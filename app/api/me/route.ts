@@ -18,7 +18,6 @@ export async function PATCH(req: Request) {
   const { currentPassword, newPassword, email, ...rest } = body;
   const data: Record<string, unknown> = { ...rest };
   if (newPassword) {
-    if (!currentPassword || !verifyPassword(currentPassword, u.passwordHash)) return fail(403, 'Para trocar a senha, confirme sua senha atual.');
     data.passwordHash = hashPassword(newPassword);
   }
   if (email && email !== u.email) {

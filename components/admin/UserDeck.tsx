@@ -23,7 +23,7 @@ export function UserDeck({ user, draft, onDraftChange, onClose, onSaved }: { use
   const [pw, setPw] = useState({ current: '', next: '', confirm: '' });
   const setP = (patch: Partial<typeof pw>) => setPw((x) => ({ ...x, ...patch }));
   const changingPw = pw.next.length > 0;
-  const [errs, setErrs] = useState<{ name?: boolean; email?: boolean; pwCurrent?: boolean; pwNext?: boolean; pwConfirm?: boolean }>({});
+  const [errs, setErrs] = useState<{ name?: boolean; email?: boolean; pwNext?: boolean; pwConfirm?: boolean }>({});
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const emailChanged = form.email.trim().toLowerCase() !== user.email;
@@ -32,8 +32,8 @@ export function UserDeck({ user, draft, onDraftChange, onClose, onSaved }: { use
     if (to > 0 && !form.name.trim()) return { at: 0, flags: { name: true } };
     if (to > 2 && !EMAIL_RE.test(form.email.trim())) return { at: 2, flags: { email: true } };
     if (to > 3 && changingPw) {
-      const flags = { pwCurrent: !pw.current, pwNext: pw.next.length < 8, pwConfirm: pw.next !== pw.confirm };
-      if (flags.pwCurrent || flags.pwNext || flags.pwConfirm) return { at: 3, flags };
+      const flags = { pwNext: pw.next.length < 8, pwConfirm: pw.next !== pw.confirm };
+      if (flags.pwNext || flags.pwConfirm) return { at: 3, flags };
     }
     if (to > 3 && emailChanged && !pw.current) return { at: 2, flags: { email: true } };
     return null;
@@ -41,7 +41,7 @@ export function UserDeck({ user, draft, onDraftChange, onClose, onSaved }: { use
   const submit = async () => {
     setBusy(true); setServerError(null);
     try {
-      const r = await fetch('/api/me', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: form.name.trim(), title: form.title.trim(), phone: form.phone.trim(), avatar: form.avatar, email: form.email.trim(), ...(emailChanged || changingPw ? { currentPassword: pw.current } : {}), ...(changingPw ? { newPassword: pw.next } : {}) }) });
+      const r = await fetch('/api/me', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: form.name.trim(), title: form.title.trim(), phone: form.phone.trim(), avatar: form.avatar, email: form.email.trim(), ...(emailChanged ? { currentPassword: pw.current } : {}), ...(changingPw ? { newPassword: pw.next } : {}) }) });
       const data = await r.json();
       if (!r.ok) { setServerError(data.error ?? 'Não deu para salvar. Tente de novo.'); return; }
       d.done(); await fetch(`/api/drafts?scope=udata&entityId=${user.id}`, { method: 'DELETE' }).catch(() => {}); onSaved();
@@ -76,9 +76,6 @@ export function UserDeck({ user, draft, onDraftChange, onClose, onSaved }: { use
     </>) },
     { id: 'senha', size: 'sm', bg: '#FFD9A0', node: (<>
       <Title>Quer trocar a senha?</Title><Help>Deixe em branco para manter a atual.</Help>
-      <label htmlFor="uw-senha-atual" style={label()}>SENHA ATUAL</label>
-      <input id="uw-senha-atual" type="password" autoComplete="current-password" value={pw.current} onChange={(e) => { setP({ current: e.target.value }); setErrs((x) => ({ ...x, pwCurrent: false })); }} style={cardInput} />
-      <Err show={errs.pwCurrent}>Digite sua senha atual para trocar.</Err>
       <label htmlFor="uw-senha-nova" style={label()}>NOVA SENHA · MÍNIMO 8 CARACTERES</label>
       <input id="uw-senha-nova" type="password" autoComplete="new-password" value={pw.next} onChange={(e) => { setP({ next: e.target.value }); setErrs((x) => ({ ...x, pwNext: false })); }} style={cardInput} />
       <Err show={errs.pwNext}>A nova senha precisa ter pelo menos 8 caracteres.</Err>
