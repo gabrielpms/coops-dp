@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { label } from '../ds/tokens';
+import { SHEET_EVENT } from '@/lib/alerts/client';
 
 /** Um sheet por vez: o componente é montado por quem o controla; este contador garante o aviso em dev. */
 let openSheets = 0;
@@ -17,6 +18,7 @@ export function BottomSheet({ tag, title, onClose, children, sub = 'Uma pergunta
     const body = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     ref.current?.focus();
+    document.dispatchEvent(new CustomEvent(SHEET_EVENT, { detail: 'bottom-sheet' })); // uma sheet por vez: fecha a de avisos
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') closeRef.current(); };
     window.addEventListener('keydown', esc);
     return () => { openSheets--; document.body.style.overflow = body; window.removeEventListener('keydown', esc); prev?.focus?.(); };
