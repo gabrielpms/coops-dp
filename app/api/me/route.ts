@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { userPatchSchema } from '@/lib/validation';
-import { verifyPassword } from '@/lib/password';
+import { hashPassword, verifyPassword } from '@/lib/password';
 import { fail, isResponse, json, parse, requireUser } from '@/lib/api/http';
 
 export async function GET() {
@@ -15,8 +15,12 @@ export async function PATCH(req: Request) {
   if (isResponse(u)) return u;
   const body = await parse(req, userPatchSchema);
   if (isResponse(body)) return body;
-  const { currentPassword, email, ...rest } = body;
+  const { currentPassword, newPassword, email, ...rest } = body;
   const data: Record<string, unknown> = { ...rest };
+  if (newPassword) {
+    if (!currentPassword || !verifyPassword(currentPassword, u.passwordHash)) return fail(403, 'Para trocar a senha, confirme sua senha atual.');
+    data.passwordHash = hashPassword(newPassword);
+  }
   if (email && email !== u.email) {
     if (!currentPassword || !verifyPassword(currentPassword, u.passwordHash)) return fail(403, 'Para trocar o e-mail, confirme sua senha atual.');
     if (await db.user.findUnique({ where: { email } })) return fail(409, 'Esse e-mail já está em uso por outra conta.');

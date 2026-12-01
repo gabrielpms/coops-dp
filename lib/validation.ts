@@ -116,7 +116,8 @@ export const userPatchSchema = z.object({
   phone: text(40).optional(),
   avatar: avatarSchema.optional(),
   email: text(200).toLowerCase().regex(EMAIL_RE, 'Coloque um e-mail válido para seguir').optional(),
-  currentPassword: z.string().max(128).optional(), // exigida só quando o e-mail muda
+  currentPassword: z.string().max(128).optional(), // exigida quando o e-mail ou a senha mudam
+  newPassword: z.string().min(8, 'A nova senha precisa ter pelo menos 8 caracteres').max(128, 'A senha pode ter no máximo 128 caracteres').optional(),
 });
 export const projectDataSchema = z.object({
   name: text(120).min(1, 'Escreva o nome da empresa'),
