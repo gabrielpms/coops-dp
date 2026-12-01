@@ -13,5 +13,5 @@ export default async function ProjectLayout({ children, params }: { children: Re
     db.person.findFirst({ where: { projectId, userId: u.id, deletedAt: null }, select: { id: true } }),
   ]);
   if (!project) return <>{children}</>; // a página responde 404
-  return <ProjectProvider value={{ id: project.id, name: project.name, mePersonId: me?.id ?? null }}>{children}</ProjectProvider>;
+  return <ProjectProvider value={{ id: project.id, name: project.name, mePersonId: me?.id ?? null, viewerRole: u.role === 'MANAGER' ? 'manager' : 'member' }}>{children}</ProjectProvider>;
 }

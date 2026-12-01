@@ -1,4 +1,5 @@
 'use client';
+import { retriggerAlerts } from '@/lib/alerts/client';
 import { AnalysisOverlay } from '@/components/initiative/AnalysisOverlay';
 import { useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -95,6 +96,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
   };
   const identify = async () => {
     setAnalysing('running'); setLive(null); setEngineNote(null); setError(null);
+    retriggerAlerts('run-analysis'); // regra 04: tentar a ação afetada traz de volta o aviso dispensado
     try {
       const res = await fetch(`${api}/analysis`, { method: 'POST' });
       const data = await res.json().catch(() => ({}));

@@ -1,4 +1,5 @@
 'use client';
+import { InlineNotice } from '@/components/alerts/InlineNotice';
 import { useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
@@ -55,7 +56,7 @@ export function SkillsClient({ user, person, projectId, cycle, isOwn, canGrade, 
           back={{ href: `/p/${projectId}/pessoas/${person.id}`, label: `← ${isOwn ? 'Meu perfil' : person.name}` }}
           title={isOwn ? 'Autoavaliação de skills' : `Skills ${fn.endsWith('a') ? 'da' : 'do'} ${fn}`}
           desc={isOwn ? 'Dê sua nota de 1 a 5 em cada carta. Toque no nome da skill para ver o que cada nível significa e as evidências do ciclo.' : `Nota de 1 a 5 por skill, lado a lado com a nota do manager.${canGrade ? ' Você dá a nota do manager.' : ''}`} />
-        {warn && <div role="alert" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', borderRadius: 14, border: '1.5px solid #FF8A5B', padding: '10px 14px', fontSize: 14 }}>{warn.msg}<button type="button" onClick={warn.retry} style={{ fontFamily: 'inherit', fontWeight: 600, color: '#0E0E12', background: '#FF8A5B', border: 0, borderRadius: 10, minHeight: 36, padding: '0 14px', cursor: 'pointer' }}>Tentar de novo</button></div>}
+        {warn && <InlineNotice action={{ label: 'Tentar de novo', onClick: warn.retry }}>{warn.msg}</InlineNotice>}
         {skills.length === 0 ? (
           <div style={{ borderRadius: 22, border: '1.5px dashed #4A4858', padding: 28, display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 560 }}>
             <b style={{ fontSize: 20 }}>O projeto ainda não tem skills</b>
