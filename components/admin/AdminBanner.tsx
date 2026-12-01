@@ -39,7 +39,7 @@ export function AdminCard({ bg, icon, big, bigLabel, tag, kicker, title, foot, o
   bg: string; icon: ReactNode; big: string; bigLabel: string; tag?: string; kicker: string; title: string; foot: string; onClick: (e: MouseEvent<HTMLButtonElement>) => void; aria: string;
 }) {
   return (
-    <button type="button" onClick={onClick} aria-label={aria} className="coops-card ad-hv" style={{ fontFamily: 'inherit', textAlign: 'left', height: 340, boxSizing: 'border-box', borderRadius: 22, background: bg, color: '#0E0E12', border: '2px solid #0E0E12', padding: 20, display: 'flex', flexDirection: 'column', gap: 10, cursor: 'pointer', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}>
+    <button type="button" onClick={onClick} aria-label={aria} className="coops-card coops-enter ad-hv" style={{ fontFamily: 'inherit', textAlign: 'left', height: 340, boxSizing: 'border-box', borderRadius: 22, background: bg, color: '#0E0E12', border: '2px solid #0E0E12', padding: 20, display: 'flex', flexDirection: 'column', gap: 10, cursor: 'pointer', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}>
       <span style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         {icon}
         <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 44, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{big}</span><span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, marginTop: 6 }}>{bigLabel}</span></span>
@@ -57,7 +57,7 @@ export function AdminCard({ bg, icon, big, bigLabel, tag, kicker, title, foot, o
 /** Carta tracejada "adicionar" no fim do deck. */
 export function AddCard({ title, sub, onClick }: { title: string; sub: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="tw-add" style={{ fontFamily: 'inherit', height: 340, boxSizing: 'border-box', borderRadius: 22, background: 'transparent', border: '1.5px dashed #4A4858', color: '#F5F2EC', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, cursor: 'pointer', padding: 20 }}>
+    <button type="button" onClick={onClick} className="tw-add coops-enter" style={{ fontFamily: 'inherit', height: 340, boxSizing: 'border-box', borderRadius: 22, background: 'transparent', border: '1.5px dashed #4A4858', color: '#F5F2EC', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, cursor: 'pointer', padding: 20 }}>
       <span style={{ width: 52, height: 52, borderRadius: '50%', border: '1.5px solid #4A4858', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></span>
       <span style={{ fontSize: 17, fontWeight: 600 }}>{title}</span><span style={{ fontSize: 13, color: '#A3A1AD', textAlign: 'center' }}>{sub}</span>
     </button>

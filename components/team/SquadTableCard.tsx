@@ -32,7 +32,7 @@ export function SquadTableCard({ href, squad, seats }: { href: string; squad: { 
   const cards = small ? { w: 26, h: 34, top: 115, r: 5, lefts: [45, 73, 101, 129] } : { w: 20, h: 27, top: 89, r: 4, lefts: [60, 80, 100, 120] };
   const empty = n === 0;
   return (
-    <CoopsLink className="coops-m" href={href} aria-label={`Abrir a mesa do time ${squad.name}`} style={{ color: '#0E0E12', textDecoration: 'none', borderRadius: 24, background: '#B7A6FF', border: '2px solid #0E0E12', overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: 360, boxShadow: '6px 6px 0 #4B36B0' }}>
+    <CoopsLink className="coops-m coops-enter" href={href} aria-label={`Abrir a mesa do time ${squad.name}`} style={{ color: '#0E0E12', textDecoration: 'none', borderRadius: 24, background: '#B7A6FF', border: '2px solid #0E0E12', overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: 360, boxShadow: '6px 6px 0 #4B36B0' }}>
       <div style={{ padding: '14px 16px 0', display: 'flex', justifyContent: 'space-between', ...label(11, '0.06em') }}><span>MESA DO TIME</span><span>{n} {n === 1 ? 'PESSOA' : 'PESSOAS'}</span></div>
       {empty ? (
         <div className="coops-av" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 'none', height: 204, paddingTop: 2 }}>

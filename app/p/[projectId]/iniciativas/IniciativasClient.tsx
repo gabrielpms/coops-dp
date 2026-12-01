@@ -61,7 +61,7 @@ export function IniciativasClient({ user, project, items, draft: d0, readiness }
             </button>
           )}
           {shown.map((i) => (
-            <CoopsLink key={i.id} href={`/p/${project.id}/iniciativas/${i.id}`} className="coops-card" style={{ ...card, background: i.status === 'ENCERRADA' ? '#CFCDD6' : '#B7A6FF' }}>
+            <CoopsLink key={i.id} href={`/p/${project.id}/iniciativas/${i.id}`} className="coops-card coops-enter" style={{ ...card, background: i.status === 'ENCERRADA' ? '#CFCDD6' : '#B7A6FF' }}>
               <span style={label(11, '0.08em')}>{i.moment ? `MOMENTO ${i.moment} · ${MOMENTS[i.moment].toUpperCase()}` : 'MOMENTO · A IDENTIFICAR'}</span>
               <span style={{ marginTop: 'auto', fontSize: 24, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{i.product}</span>
               <span style={{ borderTop: '1.5px solid #0E0E12', paddingTop: 10, fontSize: 13, lineHeight: 1.4 }}>{i.problem || 'Problema ainda não informado.'}</span>

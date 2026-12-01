@@ -26,6 +26,6 @@ export function PersonCard({ person, top, topRight, href, onSelect, selected, ar
       <span role="img" aria-label="4 decks" style={{ marginTop: 'auto', paddingTop: 14, display: 'flex', gap: 4 }}>{['#B7A6FF', '#F3D36B', '#F5A9D6', '#FF8A5B'].map((c) => <span key={c} style={{ width: 10, height: 14, borderRadius: 3, background: c }} />)}</span>
     </div>
   </>);
-  if (href) return <CoopsLink className="coops-m" href={href} aria-label={ariaLabel} style={style}>{body}</CoopsLink>;
-  return <button type="button" className="coops-m" onClick={onSelect} aria-pressed={!!selected} aria-label={ariaLabel} style={style}>{body}</button>;
+  if (href) return <CoopsLink className="coops-m coops-enter" href={href} aria-label={ariaLabel} style={style}>{body}</CoopsLink>;
+  return <button type="button" className="coops-m coops-enter" onClick={onSelect} aria-pressed={!!selected} aria-label={ariaLabel} style={style}>{body}</button>;
 }
