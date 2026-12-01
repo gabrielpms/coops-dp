@@ -2,7 +2,7 @@
 import { useCallback, useLayoutEffect, useRef } from 'react';
 import { afterPaint, captureOrigin, markNew, playCardEnter, type BannerEls, type Snap } from './deckMotion';
 
-type Pending = { snap: Snap; known: Set<string>; at: number; banner?: () => BannerEls; started: boolean };
+type Pending = { snap: Snap; known: Set<string>; at: number; banner?: () => BannerEls; onLand?: () => void; started: boolean };
 
 /**
  * Entrada de carta nova num grid (decks do squad, Time). Uso:
@@ -16,10 +16,10 @@ export function useDeckEntry(ids: string[]) {
   const gridRef = useRef<HTMLDivElement>(null);
   const pending = useRef<Pending | null>(null);
 
-  const capture = useCallback((banner?: () => BannerEls) => {
+  const capture = useCallback((banner?: () => BannerEls, onLand?: () => void) => {
     pending.current = {
       snap: captureOrigin({ sheetCard: document.querySelector('[data-deck-summary]'), grid: gridRef.current }),
-      known: new Set(ids), at: Date.now(), banner, started: false,
+      known: new Set(ids), at: Date.now(), banner, onLand, started: false,
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ids.join('|')]);
@@ -37,7 +37,7 @@ export function useDeckEntry(ids: string[]) {
     fresh.forEach((id) => grid?.querySelector<HTMLElement>(`[data-card-id="${CSS.escape(id)}"]`)?.style.setProperty('visibility', 'hidden'));
     afterPaint().then(() => {
       pending.current = null;
-      void playCardEnter(p.snap, { grid: gridRef.current, newId: fresh[0], banner: p.banner?.() });
+      void playCardEnter(p.snap, { grid: gridRef.current, newId: fresh[0], banner: p.banner, onLand: p.onLand });
       fresh.slice(1).forEach((id) => {
         const el = gridRef.current?.querySelector<HTMLElement>(`[data-card-id="${CSS.escape(id)}"]`);
         if (el) { el.style.visibility = ''; markNew(el); }

@@ -99,16 +99,18 @@ export function captureOrigin({ sheetCard, grid }: { sheetCard?: Element | null;
  * Depois que a nova carta já está no grid (use afterPaint()). `newId` é o `data-card-id` dela.
  * As demais cartas deslizam da posição antiga para a nova (FLIP, por id); a nova voa em arco e pousa.
  */
-export function playCardEnter(snap: Snap, { grid, newId, banner = {}, onLand }: { grid: Element | null; newId: string; banner?: BannerEls; onLand?: () => void }): Promise<void> {
+export function playCardEnter(snap: Snap, { grid, newId, banner, onLand }: { grid: Element | null; newId: string; banner?: BannerEls | (() => BannerEls); onLand?: () => void }): Promise<void> {
   return new Promise((resolve) => {
     const target = grid ? cardsOf(grid).find((c) => c.getAttribute(ID) === newId) : null;
     if (!grid || !target) return resolve();
 
     const land = () => {
       markNew(target);
-      bumpStats(banner.stats);
-      if (snap.empty) deckBirth(banner);
-      onLand?.();
+      const els = () => (typeof banner === 'function' ? banner() : banner) ?? {};
+      bumpStats(els().stats);
+      onLand?.(); // o componente troca o estado do banner (contorno sólido, camadas, subtítulo)...
+      // ...e só depois do render o nascimento do deck anima os elementos que acabaram de aparecer
+      if (snap.empty) requestAnimationFrame(() => requestAnimationFrame(() => deckBirth(els())));
       resolve();
     };
 

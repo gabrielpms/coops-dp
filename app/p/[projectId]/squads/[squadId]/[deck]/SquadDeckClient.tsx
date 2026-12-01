@@ -45,9 +45,13 @@ export function SquadDeckClient({ user, projectId, squad, deck, isManager, cards
   // Movimento (pacote coops-motion-deck): carta nova voa da sheet e pousa; ao abrir, as não vistas ganham anel + NOVA.
   const bannerRef = useRef<HTMLElement | null>(null);
   const { gridRef, capture } = useDeckEntry(shown.map((c) => c.id));
-  const banner = () => ({ icon: bannerRef.current?.querySelector('.coops-dkban-ic'), stats: bannerRef.current?.querySelectorAll('[data-stat]') });
+  // "O deck nasce": enquanto a primeira carta voa, o banner segue no estado vazio (contorno tracejado, sem camadas, sem subtítulo)
+  const [holdEmpty, setHoldEmpty] = useState(false);
+  const empty = cards.length === 0 || holdEmpty;
+  const layers = empty ? 0 : cards.length >= 3 ? 2 : 1; // pilha atrás do ícone: 1 camada com 1+ cartas, 2 com 3+
+  const banner = () => ({ icon: bannerRef.current?.querySelector('.coops-dkban-ic'), layer1: bannerRef.current?.querySelector('[data-layer="1"]'), subtitle: bannerRef.current?.querySelector('[data-subtitle]'), stats: bannerRef.current?.querySelectorAll('[data-stat]') });
   const [live, setLive] = useState('');
-  const done = () => { if (!edit?.card) { capture(banner); setLive(`${fem ? 'Nova' : 'Novo'} ${meta.one} criad${fem ? 'a' : 'o'} em ${meta.title}`); } setEdit(null); refresh(); };
+  const done = () => { if (!edit?.card) { if (cards.length === 0) { setHoldEmpty(true); window.setTimeout(() => setHoldEmpty(false), 4000); } capture(banner, () => setHoldEmpty(false)); setLive(`${fem ? 'Nova' : 'Novo'} ${meta.one} criad${fem ? 'a' : 'o'} em ${meta.title}`); } setEdit(null); refresh(); };
   const seenOnce = useRef(false);
   useEffect(() => {
     if (seenOnce.current) return;
@@ -86,12 +90,16 @@ export function SquadDeckClient({ user, projectId, squad, deck, isManager, cards
         <BackLink href={`/p/${projectId}/squads/${squad.id}`} label={squad.name} onNavigate={rememberBack} />
         <section ref={bannerRef} className="coops-icdemo coops-dkban" aria-labelledby="dk-title" style={{ position: 'relative', borderRadius: 28, border: '2px solid #0E0E12', background: meta.color, color: '#0E0E12', padding: '26px 30px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '24px 28px', overflow: 'hidden', boxShadow: '0 18px 40px rgba(0,0,0,0.45)' }}>
           <span aria-hidden="true" className="coops-dkban-ring" style={{ position: 'absolute', right: -70, bottom: -110, width: 320, height: 320, borderRadius: '50%', border: '2px solid rgba(14,14,18,0.18)', boxShadow: '0 0 0 44px rgba(14,14,18,0.04)', pointerEvents: 'none' }} />
-          <div aria-hidden="true" className="coops-dkban-ic" style={{ position: 'relative', flex: 'none', width: 116, height: 116, boxSizing: 'border-box', borderRadius: 24, border: '2px solid #0E0E12', background: 'rgba(245,242,236,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div aria-hidden="true" style={{ position: 'relative', flex: 'none', width: 116, height: 116 }}>
+          {layers >= 2 && <span className="coops-dkly" data-layer="2" style={{ background: 'rgba(245,242,236,0.25)', transform: 'rotate(-4deg) translate(-4px,-5px)' }} />}
+          {layers >= 1 && <span className="coops-dkly" data-layer="1" style={{ background: 'rgba(245,242,236,0.4)', transform: 'rotate(3deg) translate(3px,-3px)' }} />}
+          <div className="coops-dkban-ic" style={{ position: 'relative', width: '100%', height: '100%', boxSizing: 'border-box', borderRadius: 24, border: empty ? '2px dashed #0E0E12' : '2px solid #0E0E12', background: 'rgba(245,242,236,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <svg width="84" height="84" viewBox="0 0 64 64" fill="none" stroke="#0E0E12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ overflow: 'visible' }}>{(ICP[meta.slug] ?? []).map(([c, d], i) => <path key={i} className={c || undefined} d={d} />)}</svg>
+          </div>
           </div>
           <div style={{ position: 'relative', flex: '1 1 380px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
             <h1 id="dk-title" style={{ margin: 0, fontSize: 'clamp(34px, 6vw, 52px)', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1 }}>{meta.title}</h1>
-            <p style={{ margin: '0 0 8px', fontSize: 17, lineHeight: 1.4 }}>{meta.desc}</p>
+            {!empty && <p data-subtitle style={{ margin: '0 0 8px', fontSize: 17, lineHeight: 1.4 }}>{meta.desc}</p>}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {[[open.length, open.length === 1 ? 'ativa' : 'ativas'], [closed.length, closed.length === 1 ? 'encerrada' : 'encerradas']].map(([n, t]) => <span key={String(t)} data-stat style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, border: '1.5px solid #0E0E12', borderRadius: 999, padding: '6px 12px', fontSize: 13, fontWeight: 600, background: 'rgba(245,242,236,0.55)' }}><span style={{ fontFamily: "'JetBrains Mono', monospace" }}>{n}</span>{t}</span>)}
             </div>
@@ -136,10 +144,10 @@ export function SquadDeckClient({ user, projectId, squad, deck, isManager, cards
             </button>); })}
           {isManager && filter === 'ABERTA' && <button type="button" onClick={() => setEdit({ card: null })} className="tw-add" style={{ fontFamily: 'inherit', height: 340, boxSizing: 'border-box', borderRadius: 22, background: 'transparent', border: '1.5px dashed #4A4858', color: '#F5F2EC', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, cursor: 'pointer', padding: 20 }}>
             <span style={{ width: 52, height: 52, borderRadius: '50%', border: '1.5px solid #4A4858', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></span>
-            <span style={{ fontSize: 17, fontWeight: 600 }}>{open.length ? `${fem ? 'Nova' : 'Novo'} ${meta.one}` : `Criar ${fem ? 'a primeira' : 'o primeiro'} ${meta.one}`}</span>
+            {cards.length === 0 ? <><span style={{ fontSize: 17, fontWeight: 600, textAlign: 'center' }}>Este deck ainda não tem cartas</span><span style={{ fontSize: 14, fontWeight: 600, color: '#0E0E12', background: '#B7A6FF', borderRadius: 12, padding: '10px 16px' }}>Cadastrar a primeira carta</span></> : <span style={{ fontSize: 17, fontWeight: 600 }}>{open.length ? `${fem ? 'Nova' : 'Novo'} ${meta.one}` : `Criar ${fem ? 'a primeira' : 'o primeiro'} ${meta.one}`}</span>}
           </button>}
         </div>
-        {shown.length === 0 && (!isManager || filter === 'ENCERRADA') && <p style={{ margin: 0, color: '#A3A1AD' }}>{filter === 'ENCERRADA' ? 'Nenhuma carta encerrada.' : meta.empty + '.'}</p>}
+        {shown.length === 0 && (!isManager || filter === 'ENCERRADA') && <p style={{ margin: 0, color: '#A3A1AD' }}>{filter === 'ENCERRADA' ? 'Nenhuma carta encerrada.' : cards.length === 0 ? 'Este deck ainda não tem cartas.' : meta.empty + '.'}</p>}
       </div>
 
       {cur && focus && (
