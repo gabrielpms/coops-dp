@@ -21,7 +21,7 @@ export async function projectAlerts(projectId: string, now = Date.now()): Promis
   const ready = await projectReadiness(projectId, '');
   if (!ready.agent.ok) {
     out.push({
-      id: 'integration:anthropic', pages: ['iniciativas', 'mesa'], severity: 'block', category: 'Integrações', icon: 'plug', groupKey: 'integration',
+      id: 'integration:anthropic', pages: ['iniciativas'], severity: 'block', category: 'Integrações', icon: 'plug', groupKey: 'integration',
       title: 'O agente não analisa iniciativas enquanto a Anthropic não estiver conectada',
       body: `${ready.agent.reason ?? 'A conexão está incompleta.'} Até lá, você ainda pode montar a mesa e anexar material.`,
       action: { label: 'Conectar Anthropic', key: 'open-integrations' }, resolver: 'manager', triggers: ['run-analysis'], createdAt: p.createdAt.getTime(),
@@ -29,7 +29,7 @@ export async function projectAlerts(projectId: string, now = Date.now()): Promis
   }
   if (!ready.figma.ok) {
     out.push({
-      id: 'integration:figma', pages: ['mesa'], severity: 'warn', category: 'Integrações', icon: 'plug', groupKey: 'integration',
+      id: 'integration:figma', pages: ['iniciativas'], severity: 'warn', category: 'Integrações', icon: 'plug', groupKey: 'integration',
       title: 'Não dá para importar telas por link do Figma',
       body: 'Suba as telas em PNG ou PDF na mesa. Um link do Figma sozinho não é lido pelo agente.',
       action: { label: 'Conectar Figma', key: 'open-integrations' }, resolver: 'manager', triggers: ['paste-figma-link'], createdAt: p.createdAt.getTime(),
