@@ -5,9 +5,11 @@ import { ProjectCard } from '@/components/ds/ProjectCard';
 import { ProjectDeck, type ProjectDraft } from '@/components/wizard/ProjectDeck';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { label } from '@/components/ds/tokens';
+import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
 export function HubClient({ user, projects, draft: initialDraft }: { user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: any }; projects: any[]; draft: ProjectDraft | null }) {
   const [deck, setDeck] = useState(false);
+  const { gridRef, capture } = useDeckEntry(projects.map((p) => p.id));
   const [draft, setDraft] = useState<ProjectDraft | null>(initialDraft);
   const { refresh } = useCoopsRouter();
   const first = user.name.split(' ')[0];
@@ -24,7 +26,7 @@ export function HubClient({ user, projects, draft: initialDraft }: { user: { nam
           </div>
           {isManager && <button type="button" className="hb-new" onClick={() => setDeck(true)} style={{ color: '#0E0E12', background: '#B7A6FF', border: 0, fontWeight: 600, fontSize: 15, borderRadius: 14, padding: '14px 20px', minHeight: 48, cursor: 'pointer' }}>+ Novo projeto</button>}
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 32, alignItems: 'stretch' }}>
+        <div ref={gridRef} style={{ display: 'flex', flexWrap: 'wrap', gap: 32, alignItems: 'stretch' }}>
           {projects.map((p, i) => <ProjectCard key={p.id} p={p} role={user.role} depth={i === 0 ? 2 : 1} />)}
           {isManager && (
             <div style={{ flex: '0 1 360px', display: 'flex', padding: '14px 18px 0 0' }}>
@@ -40,7 +42,7 @@ export function HubClient({ user, projects, draft: initialDraft }: { user: { nam
           {!isManager && !projects.length && <p style={{ color: '#A3A1AD', fontSize: 17, maxWidth: 520 }}>Você ainda não está em nenhum projeto. Quando um manager aceitar seu convite, o projeto aparece aqui.</p>}
         </div>
       </div>
-      {deck && <ProjectDeck mode="create" draft={draft} onDraftChange={setDraft} onClose={() => setDeck(false)} onSaved={() => { setDeck(false); refresh(); }} />}
+      {deck && <ProjectDeck mode="create" draft={draft} onDraftChange={setDraft} onClose={() => setDeck(false)} onSaved={() => { capture(); setDeck(false); refresh(); }} />}
     </div>
   );
 }

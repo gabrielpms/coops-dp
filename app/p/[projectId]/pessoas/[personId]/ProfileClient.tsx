@@ -13,6 +13,7 @@ import { label } from '@/components/ds/tokens';
 import { firstName, plural, tenureLong } from '@/lib/format';
 import { PersonSquadDeck } from '@/components/team/PersonSquadDeck';
 import type { SquadOpt } from '@/components/team/SquadChoice';
+import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
 const MONTHS_UP = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
 const qOf = (c: string) => c.split('-')[1] ?? c;
@@ -35,6 +36,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
 }) {
   const { refresh } = useCoopsRouter();
   const [deck, setDeck] = useState(false);
+  const { gridRef, capture } = useDeckEntry(powerUps.map((u) => u.id)); // power up novo voa da sheet até a lista
   const [squadDeck, setSquadDeck] = useState(false);
   const [draft, setDraft] = useState(d0);
   const [sticky, setSticky] = useState(false);
@@ -130,9 +132,9 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
 
         <section aria-label="Power ups" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}><h2 style={{ margin: 0, fontSize: 24, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>Power ups<InfoTip label="O que são power ups">Ações para acelerar o desenvolvimento: mentorias, cursos e projetos paralelos. Cursos aqui também entram no Brain gym, com o mesmo progresso.</InfoTip></h2></div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+          <div ref={gridRef} style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
             {powerUps.map((u) => (
-              <div key={u.id} className="coops-pu" tabIndex={0} style={{ ...slot, borderRadius: 18, background: '#17171D', border: '1px solid #2C2C36', padding: 16, display: 'flex', gap: 14, alignItems: 'center' }}>
+              <div key={u.id} data-card-id={u.id} className="coops-pu" tabIndex={0} style={{ ...slot, borderRadius: 18, background: '#17171D', border: '1px solid #2C2C36', padding: 16, display: 'flex', gap: 14, alignItems: 'center' }}>
                 <span className="pu-tile" aria-hidden="true" style={{ flex: '0 0 44px', height: 44, borderRadius: 12, background: '#8FE3C8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E0E12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path className="pu-spk" d="M3.5 5.5 6 7" /><path className="pu-spk pu-spk2" d="M20.5 3.5 18.5 6" /><path className="pu-spk pu-spk3" d="M21 17.5 18.5 16.5" /><path className="pu-spk pu-spk4" d="M3 18.5 5.5 17" /><path className="pu-bolt" d="M13 2 4 14h7l-1 8 9-12h-7z" /></svg>
                 </span>
@@ -192,7 +194,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
           </div>
         </section>
       </div>
-      {deck && <PowerUpDeck personId={person.id} personName={person.name} skills={project.skills} draft={draft} onDraftChange={setDraft} onClose={() => setDeck(false)} onSaved={() => { setDeck(false); refresh(); }} />}
+      {deck && <PowerUpDeck personId={person.id} personName={person.name} skills={project.skills} draft={draft} onDraftChange={setDraft} onClose={() => setDeck(false)} onSaved={() => { capture(); setDeck(false); refresh(); }} />}
       {squadDeck && asManager && <PersonSquadDeck projectId={project.id} person={{ id: person.id, name: person.name }} squads={squadOptions} currentSquadId={person.squads[0]?.id ?? null} onClose={() => setSquadDeck(false)} onSaved={() => { setSquadDeck(false); refresh(); }} />}
     </div>
   );

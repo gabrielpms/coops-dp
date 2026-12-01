@@ -8,6 +8,7 @@ import { ProjectDeck, type ProjectDraft } from '@/components/wizard/ProjectDeck'
 import { Avatar } from '@/components/avatar/Avatar';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
+import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
 type AdminProject = { id: string; name: string; segment: string; tagline: string; counts: { squads: number; people: number; initiatives: number }; leaderships: number; categories: number };
 const plural = (n: number, a: string, b: string) => (n === 1 ? a : b);
@@ -21,7 +22,8 @@ export function AdminClient({ user, projects, integration, projectDraft: pd0, us
   const [projectDraft, setProjectDraft] = useState(pd0);
   const [userDraft, setUserDraft] = useState(ud0);
   const meAvatar = { ...DEFAULT_AVATAR_CFG, ...(user.avatar ?? DEFAULT_AVATAR) };
-  const done = () => { setDeck(null); refresh(); };
+  const { gridRef, capture } = useDeckEntry(projects.map((p) => p.id));
+  const done = () => { if (deck === 'project') capture(); setDeck(null); refresh(); };
   const view = tab === 'projetos' ? 'admin' : 'me';
 
   return (
@@ -40,10 +42,10 @@ export function AdminClient({ user, projects, integration, projectDraft: pd0, us
             })}
           </div>
         )}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
+        <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
           {view === 'admin' ? <>
             {projects.map((p) => (
-              <AdminCard key={p.id} bg="#B7A6FF" icon={isFinSegment(p.segment) ? <IconBrief bg="#B7A6FF" /> : <IconHeart bg="#B7A6FF" />} big={pad(p.counts.squads)} bigLabel={p.counts.squads === 1 ? 'SQUAD' : 'SQUADS'} kicker={p.segment.toUpperCase()} title={p.name}
+              <AdminCard key={p.id} cardId={p.id} bg="#B7A6FF" icon={isFinSegment(p.segment) ? <IconBrief bg="#B7A6FF" /> : <IconHeart bg="#B7A6FF" />} big={pad(p.counts.squads)} bigLabel={p.counts.squads === 1 ? 'SQUAD' : 'SQUADS'} kicker={p.segment.toUpperCase()} title={p.name}
                 foot={`${p.leaderships} ${plural(p.leaderships, 'liderança', 'lideranças')} · ${p.categories} ${plural(p.categories, 'categoria', 'categorias')} de skill · Gerenciar o projeto →`} aria={`Gerenciar o projeto ${p.name}`}
                 onClick={() => go(`/admin/${p.id}`)} />
             ))}

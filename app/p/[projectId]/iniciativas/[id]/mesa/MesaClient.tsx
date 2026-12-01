@@ -10,6 +10,7 @@ import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { BottomSheet } from '@/components/sheet/BottomSheet';
 import { cardInput, darkBtn, label } from '@/components/ds/tokens';
 import { CONTEXT_KINDS, CONTEXT_META } from '@/lib/validation';
+import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
 type Kind = (typeof CONTEXT_KINDS)[number];
 type Att = { id: string; kind: string; name: string; size: number };
@@ -55,9 +56,10 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
       return data;
     } catch { setError('Sem conexão. Tente de novo.'); return null; } finally { setBusy(false); }
   };
+  const { gridRef, capture } = useDeckEntry(CONTEXT_KINDS.filter((k) => cards.some((c) => c.kind === k)));
   const open = (k: Kind) => { const c = onTable(k); setText(c?.text ?? ''); setLinks(c?.links ?? []); setLink(''); setError(null); setNotice(null); setFigmaUrl(''); setEditing(k); };
   const addLink = () => { const v = link.trim(); if (v && !links.includes(v)) setLinks([...links, v]); setLink(''); };
-  const saveCard = async () => { const pending = link.trim(); const all = pending && !links.includes(pending) ? [...links, pending] : links; if (!text.trim() && !all.length && filesOf(editing!).length) { setEditing(null); return; } if (await call(`${api}/context/${editing}`, 'PUT', { text, links: all })) { setEditing(null); refresh(); } };
+  const saveCard = async () => { const pending = link.trim(); const all = pending && !links.includes(pending) ? [...links, pending] : links; if (!text.trim() && !all.length && filesOf(editing!).length) { setEditing(null); return; } if (await call(`${api}/context/${editing}`, 'PUT', { text, links: all })) { if (!onTable(editing!)) capture(); setEditing(null); refresh(); } };
   const remove = async () => { if (await call(`${api}/context/${editing}`, 'DELETE')) { setEditing(null); refresh(); } };
   /** Envio em 3 passos: pede a URL, envia direto ao armazenamento e confirma. */
   const upload = async (file: File) => {
@@ -155,7 +157,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
           {error && !editing && !closing && <span role="alert" style={{ fontSize: 14, fontWeight: 600, color: '#FF8A5B' }}>{error}</span>}
         </section>
 
-        <section aria-label="Cartas da mesa" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
+        <section ref={gridRef} aria-label="Cartas da mesa" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
           <div className="coops-ichov" tabIndex={0} style={{ ...box, background: '#B7A6FF', gridColumn: 'span 2', minHeight: 300, borderRadius: 30, boxShadow: '12px 12px 0 #4B36B0', margin: '0 12px 12px 0', padding: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <svg width="60" height="60" viewBox="0 0 64 64" fill="none" stroke="#0E0E12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path className="ic-tw" d="M12 10v6M9 13h6" /><path className="ic-tw ic-tw2" d="M53 26v5M50.5 28.5h5" /><path className="ic-tw ic-tw3" d="M10 36h.01" /><path className="ic-tw ic-tw4" d="M55 8h.01" /><g className="ic-rocket"><path d="M32 6c10 8 14 20 10 34H22C18 26 22 14 32 6z" /><circle cx="32" cy="24" r="5" /><path d="M22 40l-8 10h12M42 40l8 10H38" /></g><path className="ic-fire" d="M26 42c0 7 3 11 6 19 3-8 6-12 6-19" /><path className="ic-fire ic-fire2" d="M29.5 42c0 4 1 7 2.5 11 1.5-4 2.5-7 2.5-11" /></svg>
@@ -170,7 +172,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
           {CONTEXT_KINDS.map((k) => {
             const m = CONTEXT_META[k], c = onTable(k);
             return c ? (
-              <div key={k} style={{ ...box, background: m.bg }}>
+              <div key={k} data-card-id={k} style={{ ...box, background: m.bg }}>
                 <span style={label(11, '0.08em')}>{m.title.toUpperCase()}</span>
                 {c.text && <span style={{ fontSize: 15, lineHeight: 1.4, whiteSpace: 'pre-wrap' }}>{c.text}</span>}
                 {filesOf(k).map((f) => <a key={f.id} href={`/api/attachments/${f.id}`} target="_blank" rel="noopener noreferrer" style={{ color: '#0E0E12', fontSize: 13, wordBreak: 'break-all' }}>📎 {f.name} · {sizeLabel(f.size)}</a>)}
