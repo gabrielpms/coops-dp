@@ -1,5 +1,6 @@
 'use client';
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { consumeReturn, playDeckReturn } from '@/lib/motion/deckMotion';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { BackLink } from '@/components/nav/BackLink';
 import { Avatar, type AvatarConfig } from '@/components/avatar/Avatar';
@@ -16,7 +17,8 @@ const ORDER: SquadDeckId[] = ['DESAFIO', 'FRENTE', 'ESTRATEGIA', 'INDICADOR', 'A
 const STAGE_AV: { left: number; top: number; size: number; cls: string }[] = [{ left: 10, top: 78, size: 95, cls: 'h17-av h17-av1' }, { left: 135, top: -2, size: 110, cls: 'h17-av h17-av2' }, { left: 275, top: 78, size: 95, cls: 'h17-av h17-av3' }];
 const CARDS = [['#FF8A5B', 72, -16, -20, 0], ['#F5A9D6', 118, -8, -10, 40], ['#B7A6FF', 164, 0, 0, 80], ['#F3D36B', 210, 8, 10, 120], ['#C9F0B8', 256, 16, 20, 160]] as const;
 
-export function SquadHomeClient({ user, projectId, squad, isManager, people, counts, cycle, healthAvg, healthN, candidates, skills, memberDraft: md0 }: {
+export function SquadHomeClient({ unseen, user, projectId, squad, isManager, people, counts, cycle, healthAvg, healthN, candidates, skills, memberDraft: md0 }: {
+  /** cartas novas (de decks já abertos antes) por deck */ unseen: Record<string, { count: number; latestTitle: string }>;
   /** pessoas do projeto que ainda não estão neste squad (só o manager recebe) */ candidates: Candidate[]; skills: string[]; memberDraft: MemberDraft | null;
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; projectId: string; squad: { id: string; name: string; color: string; description?: string }; isManager: boolean;
   people: { id: string; name: string; title: string; avatar: AvatarConfig | null; crown: boolean }[]; counts: Record<SquadDeckId, number>; cycle: string; healthAvg: number | null; healthN: number;
@@ -25,6 +27,22 @@ export function SquadHomeClient({ user, projectId, squad, isManager, people, cou
   const [add, setAdd] = useState<null | 'choice' | 'member'>(null);
   const [memberDraft, setMemberDraft] = useState(md0);
   const base = `/p/${projectId}/squads/${squad.id}`;
+  // "O deck volta para o lugar": o banner do deck voa até a pilha dele, o número rola e aparece "N NOVAS".
+  const pilesRef = useRef<HTMLDivElement>(null);
+  const played = useRef(false);
+  useLayoutEffect(() => {
+    if (played.current) return;
+    played.current = true;
+    const back = consumeReturn();
+    const piles = [...(pilesRef.current?.querySelectorAll<HTMLElement>('[data-pile]') ?? [])];
+    piles.forEach((pileEl) => {
+      const deckId = ORDER.find((k) => DECK_META[k].slug === pileEl.dataset.pile);
+      const frontEl = pileEl.querySelector<HTMLElement>('.coops-front');
+      if (!deckId || !frontEl) return;
+      playDeckReturn({ pileEl, frontEl, backLayerEl: pileEl.querySelector('.coops-b2'), countEl: pileEl.querySelector<HTMLElement>('[data-count]'), squadId: squad.id, deckId, total: counts[deckId], unseen: unseen[deckId], back, siblings: piles.filter((x) => x !== pileEl) });
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const decks: (DeckDef & { count: string; label: string; foot: string })[] = [
     ...ORDER.map((d) => { const m = DECK_META[d]; const [b1, b2] = COL[m.slug]; return { key: m.slug, href: `${base}/${m.slug}`, title: m.title, sub: SUB[m.slug], bg: m.color, b1, b2, parts: ICP[m.slug], kicker: m.title.toUpperCase(), count: String(counts[d]).padStart(2, '0'), label: plural(counts[d], 'CARTA', 'CARTAS'), foot: counts[d] ? `${counts[d]} ${plural(counts[d], 'aberto', 'abertos')}` : m.empty }; }),
     { key: 'saude', href: `${base}/saude`, title: 'Saúde do time', sub: SUB.saude, bg: '#A9D8F5', b1: COL.saude[0], b2: COL.saude[1], parts: ICP.saude, kicker: 'SAÚDE DO TIME', count: healthAvg !== null ? healthAvg.toFixed(1).replace('.', ',') : '—', label: 'MÉDIA DO TIME', foot: healthAvg !== null ? `Média de ${healthN} pessoas · 4 perguntas` : 'A média aparece a partir de 3 respostas' },
@@ -64,14 +82,14 @@ export function SquadHomeClient({ user, projectId, squad, isManager, people, cou
         </section>
         <section aria-label="Decks do squad" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}><h2 style={{ margin: 0, fontSize: 24, fontWeight: 700 }}>Decks do squad</h2><span style={{ fontSize: 14, color: '#A3A1AD', display: 'inline-flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>Escolha um deck para ver as cartas<CoopsLink href={`${base}/ciclos`} style={{ fontWeight: 600, color: '#B7A6FF', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>Histórico de ciclos →</CoopsLink></span></div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 28 }}>
+          <div ref={pilesRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 28 }}>
             {decks.map((d) => (
-              <div key={d.key} className="coops-pile" style={{ position: 'relative', height: 380 }}>
+              <div key={d.key} data-pile={d.key} className="coops-pile" style={{ position: 'relative', height: 380 }}>
                 {layer(d.b2, 22, 0, 0, 5, 'coops-b2')}{layer(d.b1, 12, 10, 10, 2.5, 'coops-b1')}
-                <CoopsLink href={d.href} className="coops-front" aria-label={`Abrir ${d.title}`} style={{ ...front, background: d.bg }}>
+                <CoopsLink href={d.href} className="coops-front" aria-label={`Abrir ${d.title}${(() => { const n = unseen[ORDER.find((k) => DECK_META[k].slug === d.key) ?? '']?.count ?? 0; return n ? ` · ${n} ${n > 1 ? 'cartas novas' : 'carta nova'}` : ''; })()}`} style={{ ...front, background: d.bg }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="#0E0E12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ overflow: 'visible' }}>{d.parts.map(([c, dd], i) => <path key={i} className={c || undefined} d={dd} />)}</svg>
-                    <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 44, fontWeight: 600, lineHeight: 1 }}>{d.count}</span><span style={{ ...mono, fontSize: 11 }}>{d.label}</span></span>
+                    <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span data-count style={{ fontSize: 44, fontWeight: 600, lineHeight: 1 }}>{d.count}</span><span style={{ ...mono, fontSize: 11 }}>{d.label}</span></span>
                   </div>
                   <span style={{ marginTop: 'auto', ...mono, fontSize: 11, letterSpacing: '0.08em' }}>{d.kicker}</span>
                   <span style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.15 }}>{d.sub}</span>

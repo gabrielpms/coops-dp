@@ -13,6 +13,7 @@ import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { label, mono } from '@/components/ds/tokens';
 import { cycleLabel, firstName } from '@/lib/format';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
+import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
 type Filter = 'todas' | 'OBJETIVO' | 'FOCO' | 'anteriores';
 const FILTERS: [Filter, string][] = [['todas', 'Ciclo atual'], ['OBJETIVO', 'Objetivos'], ['FOCO', 'Focos'], ['anteriores', 'Ciclos anteriores']];
@@ -38,6 +39,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
   const objs = now.filter((g) => g.kind === 'OBJETIVO');
   const avg = objs.length ? Math.round((objs.reduce((a, g) => a + g.progress, 0) / (objs.length * 5)) * 100) : 0;
   const shown = filter === 'anteriores' ? [] : now.filter((g) => filter === 'todas' || g.kind === filter);
+  const { gridRef, capture } = useDeckEntry(shown.map((g) => g.id));
   const cur = sheet?.k === 'detail' ? goals.find((g) => g.id === sheet.id) : null;
   const pastCycles = [...new Set(past.map((g) => g.cycle))];
 
@@ -72,7 +74,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
         <div role="tablist" aria-label="Filtrar a jornada" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {FILTERS.map(([f, text]) => { const on = filter === f; return <button key={f} type="button" role="tab" aria-selected={on} onClick={() => pick(f)} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 14, color: on ? '#0E0E12' : '#F5F2EC', background: on ? '#F5F2EC' : 'transparent', border: on ? 0 : '1px solid #4A4858', borderRadius: 999, minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{text}</button>; })}
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
+        <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
           {(filter === 'todas') && objs.length > 0 && (
             <article aria-label="Progresso do ciclo" className="coops-card" style={{ height: 340, boxSizing: 'border-box', borderRadius: 22, background: '#F5F2EC', color: '#0E0E12', border: '2px solid #0E0E12', padding: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
               <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}><JourneyCardIcon kind="prog" /><span style={{ fontSize: 44, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{avg}%</span></span>
@@ -80,7 +82,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
             </article>
           )}
           {shown.map((g) => (
-            <article key={g.id} className="coops-card" style={{ height: 340, boxSizing: 'border-box', borderRadius: 22, background: g.kind === 'OBJETIVO' ? '#FF8A5B' : '#F3D36B', color: '#0E0E12', border: '2px solid #0E0E12', padding: 20, display: 'flex', flexDirection: 'column', gap: 10, boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}>
+            <article key={g.id} data-card-id={g.id} className="coops-card" style={{ height: 340, boxSizing: 'border-box', borderRadius: 22, background: g.kind === 'OBJETIVO' ? '#FF8A5B' : '#F3D36B', color: '#0E0E12', border: '2px solid #0E0E12', padding: 20, display: 'flex', flexDirection: 'column', gap: 10, boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}>
               <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}><JourneyCardIcon kind={g.kind === 'OBJETIVO' ? 'goal' : 'foco'} /><span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 44, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{g.kind === 'OBJETIVO' ? `${g.progress}/5` : `${g.levelFrom}→${g.levelTo}`}</span><span style={label(11, '0')}>{g.kind === 'OBJETIVO' ? (g.progress >= 5 ? 'ATINGIDO' : 'PROGRESSO') : 'NÍVEL'}</span></span></span>
               <button type="button" className="jr-open" onClick={(e) => setSheet({ k: 'detail', id: g.id, rect: (e.currentTarget.closest('.coops-card') ?? e.currentTarget).getBoundingClientRect() })} aria-label={`Abrir ${g.title}`} style={{ marginTop: 'auto', fontFamily: 'inherit', textAlign: 'left', background: 'none', border: 0, padding: 0, color: 'inherit', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 8, minHeight: 44 }}>
                 <span style={label(11, '0.08em')}>{g.kind === 'OBJETIVO' ? 'OBJETIVO' : 'FOCO DE DESENVOLVIMENTO'} · {cycleLabel(g.cycle)}</span>
@@ -112,7 +114,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
           </div>
         </BottomSheet>
       )}
-      {sheet?.k === 'new' && <JourneyDeck key={sheet.kind} personId={person.id} personName={isOwn ? 'você' : fn} kind={sheet.kind} skills={skills} cycleName={cycleLabel(cycle)} draft={dr[sheet.kind]} onDraftChange={(d) => setDr((x) => ({ ...x, [sheet.kind]: d }))} onChangeType={() => setSheet({ k: 'pick' })} onClose={() => setSheet(null)} onSaved={() => { setSheet(null); refresh(); }} />}
+      {sheet?.k === 'new' && <JourneyDeck key={sheet.kind} personId={person.id} personName={isOwn ? 'você' : fn} kind={sheet.kind} skills={skills} cycleName={cycleLabel(cycle)} draft={dr[sheet.kind]} onDraftChange={(d) => setDr((x) => ({ ...x, [sheet.kind]: d }))} onChangeType={() => setSheet({ k: 'pick' })} onClose={() => setSheet(null)} onSaved={() => { capture(); setSheet(null); refresh(); }} />}
       {sheet?.k === 'detail' && cur && (() => { const bg = cur.kind === 'OBJETIVO' ? '#FF8A5B' : '#F3D36B'; return (
         <FocusCard origin={sheet.rect} bg={bg} ariaLabel={cur.title} onClose={() => setSheet(null)}>
           <div className="coops-fx-body" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>

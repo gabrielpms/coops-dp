@@ -8,6 +8,7 @@ import { InitiativeDeck, type InitiativeDraft } from '@/components/initiative/In
 import { label } from '@/components/ds/tokens';
 import type { Readiness } from '@/lib/agent/readiness';
 import { plural } from '@/lib/format';
+import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
 export type InitiativeItem = { id: string; product: string; problem: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; createdAt: string };
 const MOMENTS = ['', 'Entendimento do desafio', 'Soft prepare', 'Explore the solutions', 'Risk mitigation', 'Articulando decisões'];
@@ -15,12 +16,13 @@ const MOMENTS = ['', 'Entendimento do desafio', 'Soft prepare', 'Explore the sol
 export function IniciativasClient({ user, project, items, draft: d0 }: {
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; project: { id: string; name: string }; items: InitiativeItem[]; draft: InitiativeDraft | null; readiness: Readiness;
 }) {
-  const { go: push } = useCoopsRouter();
+  const { go: push, refresh } = useCoopsRouter();
   const [tab, setTab] = useState<'ABERTA' | 'ENCERRADA'>('ABERTA');
   const [deck, setDeck] = useState(false);
   const [draft, setDraft] = useState(d0);
   const isManager = user.role === 'MANAGER';
   const shown = items.filter((i) => i.status === tab);
+  const { gridRef, capture } = useDeckEntry(shown.map((x) => x.id));
   const count = (s: 'ABERTA' | 'ENCERRADA') => items.filter((i) => i.status === s).length;
   const card = { color: '#0E0E12', borderRadius: 22, border: '2px solid #0E0E12', padding: 20, display: 'flex', flexDirection: 'column', gap: 10, height: 260, boxSizing: 'border-box', boxShadow: '0 16px 36px rgba(0,0,0,0.45)', textDecoration: 'none' } as const;
   const pill = (on: boolean) => ({ fontFamily: 'inherit', fontWeight: 600, fontSize: 14, minHeight: 44, padding: '0 16px', borderRadius: 999, cursor: 'pointer', color: on ? '#0E0E12' : '#F5F2EC', background: on ? '#B7A6FF' : 'transparent', border: on ? '2px solid #0E0E12' : '1.5px solid #4A4858' }) as const;
@@ -49,7 +51,7 @@ export function IniciativasClient({ user, project, items, draft: d0 }: {
             </div>
           </section>
         )}
-        <section aria-label="Lista de iniciativas" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
+        <section ref={gridRef} aria-label="Lista de iniciativas" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
           {isManager && tab === 'ABERTA' && items.length > 0 && (
             <button type="button" onClick={() => setDeck(true)} className="in-new" aria-label="Nova iniciativa" style={{ ...card, background: 'transparent', color: '#F5F2EC', border: '1.5px dashed #4A4858', boxShadow: 'none', alignItems: 'flex-start', justifyContent: 'flex-start', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
               <span className="in-plus" aria-hidden="true" style={{ width: 56, height: 56, boxSizing: 'border-box', borderRadius: 16, border: '1.5px solid #4A4858', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></span>
@@ -59,7 +61,7 @@ export function IniciativasClient({ user, project, items, draft: d0 }: {
             </button>
           )}
           {shown.map((i) => (
-            <CoopsLink key={i.id} href={`/p/${project.id}/iniciativas/${i.id}`} className="coops-card coops-enter" style={{ ...card, background: i.status === 'ENCERRADA' ? '#CFCDD6' : '#B7A6FF' }}>
+            <CoopsLink key={i.id} data-card-id={i.id} href={`/p/${project.id}/iniciativas/${i.id}`} className="coops-card coops-enter" style={{ ...card, background: i.status === 'ENCERRADA' ? '#CFCDD6' : '#B7A6FF' }}>
               <span style={label(11, '0.08em')}>{i.moment ? `MOMENTO ${i.moment} · ${MOMENTS[i.moment].toUpperCase()}` : 'MOMENTO · A IDENTIFICAR'}</span>
               <span style={{ marginTop: 'auto', fontSize: 24, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{i.product}</span>
               <span style={{ borderTop: '1.5px solid #0E0E12', paddingTop: 10, fontSize: 13, lineHeight: 1.4 }}>{i.problem || 'Problema ainda não informado.'}</span>
@@ -69,7 +71,13 @@ export function IniciativasClient({ user, project, items, draft: d0 }: {
         </section>
         <p style={{ margin: 0, color: '#A3A1AD', fontSize: 14 }}>{items.length} {plural(items.length, 'iniciativa', 'iniciativas')} no projeto.</p>
       </div>
-      {deck && <InitiativeDeck projectId={project.id} draft={draft} onDraftChange={setDraft} onClose={() => setDeck(false)} onSaved={(id) => { setDeck(false); push(`/p/${project.id}/iniciativas/${id}`); }} />}
+      {deck && <InitiativeDeck projectId={project.id} draft={draft} onDraftChange={setDraft} onClose={() => setDeck(false)} onSaved={(id) => {
+        // a carta nova voa até a lista e só então a pessoa segue para a conferência dela
+        const plays = tab === 'ABERTA' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        if (plays) capture();
+        setDeck(false); refresh();
+        window.setTimeout(() => push(`/p/${project.id}/iniciativas/${id}`), plays ? 1500 : 0);
+      }} />}
     </div>
   );
 }

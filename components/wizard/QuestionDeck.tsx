@@ -37,7 +37,7 @@ export function QuestionDeck({ tag, cards, step, onGo, nextLabel, busy, busyLabe
           const t = g < 0 ? 'translate(-118%, 24px) rotate(-12deg)' : `translate(${g * 16}px, ${-g * 12}px) rotate(${g * 3}deg) scale(${1 - g * 0.03})`;
           const active = g === 0;
           return (
-            <div key={c.id} className="coops-wz-card" aria-hidden={!active} inert={!active}
+            <div key={c.id} className="coops-wz-card" data-deck-summary={c.summary ? '' : undefined} aria-hidden={!active} inert={!active}
               style={{ gridArea: '1 / 1', position: 'relative', boxSizing: 'border-box', borderRadius: 26, background: c.bg, color: '#0E0E12', border: '2px solid #0E0E12', padding: 26, display: 'flex', flexDirection: 'column', gap: 14, overflowY: 'auto',
                 transform: t, opacity: g < 0 ? 0 : g > 2 ? 0 : 1, zIndex: g < 0 ? 20 : 10 - g, pointerEvents: active ? 'auto' : 'none', boxShadow: '0 18px 40px rgba(0,0,0,0.45)',
                 transition: 'transform 520ms cubic-bezier(.65,0,.25,1), opacity 400ms ease' }}>

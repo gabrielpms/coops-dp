@@ -13,6 +13,7 @@ import { label } from '@/components/ds/tokens';
 import { MONTHS, STATUS_LABEL, STATUS_LONG, firstName, plural } from '@/lib/format';
 import { hostOf } from '@/lib/validation';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
+import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
 type Filter = 'todas' | 'ENTREGUE' | 'EM_ANDAMENTO' | 'PAUSADA';
 const FILTERS: [Filter, string][] = [['todas', 'Todas'], ['ENTREGUE', 'Entregues'], ['EM_ANDAMENTO', 'Em andamento'], ['PAUSADA', 'Pausadas']];
@@ -36,7 +37,8 @@ export function EntregasClient({ user, person, projectId, isOwn, initiatives, de
   const pick = (f: Filter) => { setFilter(f); try { localStorage.setItem(LS, f); } catch {} };
   const count = (f: Filter) => (f === 'todas' ? deliveries.length : deliveries.filter((d) => d.status === f).length);
   const shown = filter === 'todas' ? deliveries : deliveries.filter((d) => d.status === filter);
-  const done = () => { setDeck(null); refresh(); };
+  const { gridRef, capture } = useDeckEntry(shown.map((d) => d.id));
+  const done = () => { if (!deck?.editing) capture(); setDeck(null); refresh(); };
   const open = (d: DeliveryView, el: HTMLElement) => { last.current = el; setImpOpen(false); setImpact(''); setImpactErr(false); setFocus({ d, rect: el.getBoundingClientRect() }); };
   const saveImpact = async () => {
     if (!focus) return;
@@ -57,9 +59,9 @@ export function EntregasClient({ user, person, projectId, isOwn, initiatives, de
         <div role="tablist" aria-label="Filtrar entregas" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {FILTERS.map(([f, text]) => { const on = filter === f; return <button key={f} type="button" role="tab" aria-selected={on} onClick={() => pick(f)} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 14, color: on ? '#0E0E12' : '#F5F2EC', background: on ? '#F5F2EC' : 'transparent', border: on ? 0 : '1px solid #4A4858', borderRadius: 999, minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{text} · {count(f)}</button>; })}
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
+        <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
           {shown.map((d) => (
-            <button key={d.id} type="button" className="coops-card" aria-label={`Abrir a entrega ${d.title}`} onClick={(e) => open(d, e.currentTarget)}
+            <button key={d.id} data-card-id={d.id} type="button" className="coops-card" aria-label={`Abrir a entrega ${d.title}`} onClick={(e) => open(d, e.currentTarget)}
               style={{ fontFamily: 'inherit', textAlign: 'left', height: 340, boxSizing: 'border-box', borderRadius: 22, background: '#8FE3C8', color: '#0E0E12', border: '2px solid #0E0E12', padding: 20, display: 'flex', flexDirection: 'column', gap: 10, cursor: 'pointer', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}>
               <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', width: '100%' }}>
                 <DeliveryCardIcon />

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import '@/styles/tokens.css';
 import '@/styles/motion.css';
+import '@/styles/deck-motion.css';
 import '@/styles/base.css';
 import '@/styles/profile.css';
 import '@/styles/prototype.css';

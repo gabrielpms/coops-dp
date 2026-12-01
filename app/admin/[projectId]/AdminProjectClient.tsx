@@ -13,6 +13,7 @@ import { LeadershipDeck, type LeadershipDraft, type LeadershipView, type LeadPer
 import { Avatar, type AvatarConfig } from '@/components/avatar/Avatar';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
+import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
 type Tab = 'lid' | 'hab' | 'dados';
 type Deck = { kind: 'user' } | { kind: 'cycles' } | { kind: 'lead'; editing: LeadershipView | null } | { kind: 'cat'; editing: CategoryView | null } | { kind: 'dados'; step: number };
@@ -32,7 +33,9 @@ export function AdminProjectClient({ user, project, categories, looseSkills, lea
   const [dData, setDData] = useState(drafts.pdata);
   const [dUser, setDUser] = useState(drafts.udata);
   const meAvatar = { ...DEFAULT_AVATAR_CFG, ...(user.avatar ?? DEFAULT_AVATAR) };
-  const done = () => { setDeck(null); refresh(); };
+  // carta nova (liderança/categoria) voa da sheet até o grid
+  const { gridRef, capture } = useDeckEntry([...leaderships.map((l) => l.id), ...categories.map((c) => c.id)]);
+  const done = () => { if ((deck?.kind === 'lead' || deck?.kind === 'cat') && !deck.editing) capture(); setDeck(null); refresh(); };
   const dataInitial = { name: project.name, segment: project.segment, indicators: project.indicators, competitors: project.competitors };
 
   const banner: Record<Tab, { view: BannerView; title: string; desc: string; cta: { label: string; onClick: () => void } }> = {
@@ -53,17 +56,17 @@ export function AdminProjectClient({ user, project, categories, looseSkills, lea
           {tabs.map(([id, text]) => { const on = tab === id; return <button key={id} type="button" role="tab" aria-selected={on} onClick={() => setTab(id)} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 14, color: on ? '#0E0E12' : '#F5F2EC', background: on ? '#F5F2EC' : 'transparent', border: on ? 0 : '1px solid #4A4858', borderRadius: 999, minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{text}</button>; })}
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
+        <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
           {tab === 'lid' && <>
             {leaderships.map((l) => (
-              <AdminCard key={l.id} bg="#F3D36B" icon={<AvatarIcon bg={(l.avatar as AvatarConfig | null)?.bg ?? '#B7A6FF'}><Avatar {...DEFAULT_AVATAR_CFG} {...(l.avatar ?? {})} crown={false} size={52} label="" /></AvatarIcon>}
+              <AdminCard key={l.id} cardId={l.id} bg="#F3D36B" icon={<AvatarIcon bg={(l.avatar as AvatarConfig | null)?.bg ?? '#B7A6FF'}><Avatar {...DEFAULT_AVATAR_CFG} {...(l.avatar ?? {})} crown={false} size={52} label="" /></AvatarIcon>}
                 big={pad(l.memberIds.length)} bigLabel={l.memberIds.length === 1 ? 'PESSOA REPORTA' : 'PESSOAS REPORTAM'} tag={l.invited ? 'CONVITE ENVIADO' : undefined} kicker="LIDERANÇA" title={l.name} foot={leadFoot(l)} aria={`Associar squads e pessoas a ${l.name}`} onClick={() => setDeck({ kind: 'lead', editing: l })} />
             ))}
             <AddCard title="Adicionar liderança" sub="Crie o acesso de uma pessoa e associe squads e membros" onClick={() => setDeck({ kind: 'lead', editing: null })} />
           </>}
           {tab === 'hab' && <>
             {categories.map((c) => (
-              <AdminCard key={c.id} bg="#F5A9D6" icon={<IconDeck bg="#F5A9D6" />} big={pad(c.skills.length)} bigLabel={c.skills.length === 1 ? 'SKILL' : 'SKILLS'} kicker="CATEGORIA" title={c.name} foot={c.skills.join(', ')} aria={`Editar a categoria ${c.name}`} onClick={() => setDeck({ kind: 'cat', editing: c })} />
+              <AdminCard key={c.id} cardId={c.id} bg="#F5A9D6" icon={<IconDeck bg="#F5A9D6" />} big={pad(c.skills.length)} bigLabel={c.skills.length === 1 ? 'SKILL' : 'SKILLS'} kicker="CATEGORIA" title={c.name} foot={c.skills.join(', ')} aria={`Editar a categoria ${c.name}`} onClick={() => setDeck({ kind: 'cat', editing: c })} />
             ))}
             <AddCard title="Nova categoria" sub="Agrupe skills que aparecem no deck de Skills do time" onClick={() => setDeck({ kind: 'cat', editing: null })} />
           </>}

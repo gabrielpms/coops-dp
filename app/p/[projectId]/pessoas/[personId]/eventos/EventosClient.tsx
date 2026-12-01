@@ -15,6 +15,7 @@ import { label } from '@/components/ds/tokens';
 import { EVENT_TYPE_LABEL } from '@/lib/validation';
 import { MONTHS, MONTHS_LONG, firstName } from '@/lib/format';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
+import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
 type Type = EventKind | 'ENTREGA';
 export type EventView = { id: string; type: Type; title: string; date: string; data: Record<string, any>; archived: boolean; mine: boolean; author: string; comments: { id: string; authorName: string; text: string; createdAt: string }[] };
@@ -40,6 +41,7 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
   const pick = (f: string) => { setFilter(f); try { localStorage.setItem(LS, f); } catch {} };
   const active = events.filter((e) => !e.archived), archived = events.filter((e) => e.archived);
   const base = filter === 'arquivados' ? archived : filter === 'todos' ? active : active.filter((e) => e.type === filter);
+  const { gridRef, capture } = useDeckEntry(base.map((e) => e.id));
   const types: [string, string, number][] = [['todos', 'Todos', active.length], ...(['CHECKIN', 'FEEDBACK', 'ENTREGA', 'PROMOCAO', 'MERITO', 'MUDANCA_TIME'] as Type[]).map((t) => [t, EVENT_TYPE_LABEL[t], active.filter((e) => e.type === t).length] as [string, string, number])];
   if (archived.length) types.push(['arquivados', 'Arquivados', archived.length]);
   const cur = focus ? events.find((e) => e.id === focus.id) : null;
@@ -64,9 +66,9 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
         <div role="tablist" aria-label="Filtrar registros" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {types.map(([f, t, n]) => { const on = filter === f; return <button key={f} type="button" role="tab" aria-selected={on} onClick={() => pick(f)} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 14, color: on ? '#0E0E12' : '#F5F2EC', background: on ? '#F5F2EC' : 'transparent', border: on ? 0 : '1px solid #4A4858', borderRadius: 999, minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{t} · {n}</button>; })}
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 28 }}>
+        <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 28 }}>
           {base.map((e) => (
-            <div key={e.id} className="coops-pile" style={{ position: 'relative', height: 380 }}>
+            <div key={e.id} data-card-id={e.id} className="coops-pile" style={{ position: 'relative', height: 380 }}>
             <button type="button" className={`coops-front${e.type === 'PROMOCAO' ? ' ev-promo' : ''}`} aria-label={`Abrir o registro ${e.title}`} onClick={(ev) => { lastEl.current = ev.currentTarget; setCom(''); setComErr(''); setComOpen(false); setFocus({ id: e.id, rect: ev.currentTarget.getBoundingClientRect() }); }}
               style={{ position: 'absolute', left: 0, top: 24, right: 22, fontFamily: 'inherit', textAlign: 'left', height: 340, boxSizing: 'border-box', borderRadius: 22, background: e.archived ? '#A3A1AD' : COLOR[e.type], color: '#0E0E12', border: '2px solid #0E0E12', padding: 20, display: 'flex', flexDirection: 'column', gap: 10, cursor: 'pointer', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}>
               <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', width: '100%' }}><EventTypeIcon type={e.type} /><span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 44, fontWeight: 600, lineHeight: 1 }}>{e.date.slice(8, 10)}</span><span style={label(11, '0')}>{MONTHS[Number(e.date.slice(5, 7)) - 1]}</span></span></span>
@@ -92,7 +94,7 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
           </div>
         </BottomSheet>
       )}
-      {sheet?.k === 'new' && <EventDeck key={sheet.kind} personId={person.id} personName={isOwn ? 'você' : fn} kind={sheet.kind} draft={dr[sheet.kind]} onDraftChange={(d) => setDr((x) => ({ ...x, [sheet.kind]: d }))} onChangeType={() => (isManager ? setSheet({ k: 'pick' }) : setSheet(null))} onClose={() => setSheet(null)} onSaved={() => { setSheet(null); refresh(); }} />}
+      {sheet?.k === 'new' && <EventDeck key={sheet.kind} personId={person.id} personName={isOwn ? 'você' : fn} kind={sheet.kind} draft={dr[sheet.kind]} onDraftChange={(d) => setDr((x) => ({ ...x, [sheet.kind]: d }))} onChangeType={() => (isManager ? setSheet({ k: 'pick' }) : setSheet(null))} onClose={() => setSheet(null)} onSaved={() => { capture(); setSheet(null); refresh(); }} />}
 
       {cur && focus && (
         <FocusCard origin={focus.rect} bg={cur.archived ? '#A3A1AD' : COLOR[cur.type]} ariaLabel={cur.title} extraClass={cur.type === 'PROMOCAO' ? 'ev-promo' : undefined} onClose={() => { setFocus(null); lastEl.current?.focus?.(); }}>

@@ -12,6 +12,7 @@ import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { label, mono } from '@/components/ds/tokens';
 import { firstName, plural } from '@/lib/format';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
+import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
 type Filter = 'todos' | 'fila' | 'estudando' | 'concluido';
 const FILTERS: [Filter, string][] = [['todos', 'Todos'], ['fila', 'Na fila'], ['estudando', 'Estudando'], ['concluido', 'Concluídos']];
@@ -37,6 +38,7 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
   const pick = (f: Filter) => { setFilter(f); try { localStorage.setItem(LS, f); } catch {} };
   const count = (f: Filter) => (f === 'todos' ? items.length : items.filter((i) => state(i) === f).length);
   const shown = filter === 'todos' ? items : items.filter((i) => state(i) === filter);
+  const { gridRef, capture } = useDeckEntry(shown.map((i) => i.id));
   const cur = sheet?.k === 'detail' ? items.find((i) => i.id === sheet.id) : null;
 
   // progresso (+/−): otimista e salvo na hora
@@ -80,11 +82,11 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
         <div role="tablist" aria-label="Filtrar conteúdos" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {FILTERS.map(([f, text]) => { const on = filter === f; return <button key={f} type="button" role="tab" aria-selected={on} onClick={() => pick(f)} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 14, color: on ? '#0E0E12' : '#F5F2EC', background: on ? '#F5F2EC' : 'transparent', border: on ? 0 : '1px solid #4A4858', borderRadius: 999, minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{text} · {count(f)}</button>; })}
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
+        <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
           {shown.map((it) => {
             const pct = Math.round((it.progress / it.total) * 100), st = state(it);
             return (
-              <article key={it.id} className="coops-card" style={{ borderRadius: 24, background: st === 'concluido' ? '#A3A1AD' : '#F5A9D6', color: '#0E0E12', border: '2px solid #0E0E12', padding: 18, display: 'flex', flexDirection: 'column', gap: 12, minHeight: 340, boxSizing: 'border-box' }}>
+              <article key={it.id} data-card-id={it.id} className="coops-card" style={{ borderRadius: 24, background: st === 'concluido' ? '#A3A1AD' : '#F5A9D6', color: '#0E0E12', border: '2px solid #0E0E12', padding: 18, display: 'flex', flexDirection: 'column', gap: 12, minHeight: 340, boxSizing: 'border-box' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
                   <span className="bgi-wrap" style={{ flex: 'none', width: 56, height: 56, lineHeight: 0 }}><span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>{STUDY_META[it.type].label}</span><StudyTypeIcon type={it.type} /></span>
                   <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 38, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{pct}%</span><span style={{ ...mono, fontSize: 10 }}>{STATE_LABEL[st]}</span></span>
@@ -108,7 +110,7 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
       </div>
 
       {sheet?.k === 'pick' && <TypePicker onPick={(type) => setSheet({ k: 'new', type })} onClose={() => setSheet(null)} />}
-      {sheet?.k === 'new' && <StudyDeck personId={person.id} type={sheet.type} skills={skills} draft={draft} onDraftChange={setDraft} onChangeType={() => setSheet({ k: 'pick' })} onClose={() => setSheet(null)} onSaved={() => { setSheet(null); refresh(); }} />}
+      {sheet?.k === 'new' && <StudyDeck personId={person.id} type={sheet.type} skills={skills} draft={draft} onDraftChange={setDraft} onChangeType={() => setSheet({ k: 'pick' })} onClose={() => setSheet(null)} onSaved={() => { capture(); setSheet(null); refresh(); }} />}
       {sheet?.k === 'detail' && cur && (
         <FocusCard origin={sheet.rect} bg="#F5A9D6" ariaLabel={cur.title} onClose={() => setSheet(null)}>
           <div className="coops-fx-body" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
