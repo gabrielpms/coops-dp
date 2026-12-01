@@ -17,5 +17,5 @@ export default async function ProjectLayout({ children, params }: { children: Re
   if (!project) return <>{children}</>; // a página responde 404
   if (me) await syncPersonAvatar(u.id, projectId, u.avatar as Record<string, unknown> | null).catch(() => {});
   const manager = await resolveProjectManager(project, u.id);
-  return <ProjectProvider value={{ id: project.id, name: project.name, mePersonId: me?.id ?? null, manager }}>{children}</ProjectProvider>;
+  return <ProjectProvider value={{ id: project.id, name: project.name, mePersonId: me?.id ?? null, manager, viewerRole: u.role === 'MANAGER' ? 'manager' : 'member' }}>{children}</ProjectProvider>;
 }

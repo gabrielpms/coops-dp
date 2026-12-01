@@ -1,4 +1,5 @@
 'use client';
+import { InlineNotice } from '@/components/alerts/InlineNotice';
 import { useEffect, useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { BackLink } from '@/components/nav/BackLink';
@@ -97,7 +98,7 @@ export function SquadDeckClient({ user, projectId, squad, deck, isManager, cards
             <CoopsLink key={t.k} href={`/p/${projectId}/squads/${squad.id}/${t.slug}`} role="tab" aria-selected={on} className="coops-dktab" style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 14, color: on ? '#0E0E12' : '#F5F2EC', background: on ? '#F5F2EC' : 'transparent', border: `1px solid ${on ? '#F5F2EC' : '#3A3846'}`, borderRadius: 999, minHeight: 44, padding: '0 14px 0 10px', display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}><span aria-hidden="true" style={{ width: 14, height: 14, boxSizing: 'border-box', borderRadius: 4, border: '1.5px solid #0E0E12', background: t.color }} />{t.label}{t.n !== null && <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: on ? '#0E0E12' : '#A3A1AD' }}>{t.n}</span>}</CoopsLink>); })}
         </div>
         {!isManager && <p style={{ margin: 0, color: '#A3A1AD', fontSize: 14 }}>Você está vendo como time. Só o manager edita este deck.</p>}
-        {warn && <div role="alert" style={{ borderRadius: 14, border: '1.5px solid #FF8A5B', padding: '10px 14px', fontSize: 14 }}>{warn}</div>}
+        {warn && <InlineNotice>{warn}</InlineNotice>}
         <div role="tablist" aria-label="Filtrar cartas" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {([['ABERTA', 'Ativas', open.length], ['ENCERRADA', 'Encerradas', closed.length]] as const).map(([f, t, n]) => { const on = filter === f; return <button key={f} type="button" role="tab" aria-selected={on} onClick={() => pick(f)} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 14, color: on ? '#0E0E12' : '#F5F2EC', background: on ? '#F5F2EC' : 'transparent', border: on ? 0 : '1px solid #4A4858', borderRadius: 999, minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{t} · {n}</button>; })}
         </div>
