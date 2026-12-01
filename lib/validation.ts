@@ -117,6 +117,7 @@ export const userPatchSchema = z.object({
   avatar: avatarSchema.optional(),
   email: text(200).toLowerCase().regex(EMAIL_RE, 'Coloque um e-mail válido para seguir').optional(),
   currentPassword: z.string().max(128).optional(), // exigida só quando o e-mail muda
+  newPassword: z.string().min(8, 'A nova senha precisa ter pelo menos 8 caracteres').max(128, 'A senha pode ter no máximo 128 caracteres').optional(),
 });
 export const projectDataSchema = z.object({
   name: text(120).min(1, 'Escreva o nome da empresa'),
@@ -218,9 +219,9 @@ export type SquadCardInput = z.infer<typeof squadCardSchema>;
 export const cardStatusSchema = z.object({ status: z.enum(['ABERTA', 'ENCERRADA']) });
 export const SQUAD_DECK_SLUGS = { desafios: 'DESAFIO', frentes: 'FRENTE', estrategia: 'ESTRATEGIA', indicadores: 'INDICADOR', alavancas: 'ALAVANCA' } as const;
 
-// ---------- Eventos da pessoa (M6) ----------
+// ---------- Registros da pessoa (M6) ----------
 const items = z.array(text(300).min(1)).max(20).default([]);
-const evBase = { title: text(160).min(1, 'Dê um título ao evento para seguir.'), date: day.optional(), body: text(2000).optional().default('') };
+const evBase = { title: text(160).min(1, 'Dê um título ao registro para seguir.'), date: day.optional(), body: text(2000).optional().default('') };
 export const eventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CHECKIN'), ...evBase, pedidos: items, radar: items, combinados: items, proximo: items }),
   z.object({ type: z.literal('FEEDBACK'), ...evBase, autor: text(120).optional().default(''), anexos: z.array(text(300).min(1)).max(10).default([]) }),
@@ -256,6 +257,9 @@ export const CONTEXT_META: Record<(typeof CONTEXT_KINDS)[number], { title: strin
 export const contextCardSchema = z.object({ text: text(2000).optional().default(''), links: z.array(urlText).max(10).default([]) })
   .refine((v) => v.text || v.links.length, 'Escreva algo ou adicione um link.');
 export const closeSchema = z.object({ outcome: z.enum(['ENTREGUE', 'PARCIAL', 'CANCELADA']), note: text(1000).optional().default('') });
+
+export const figmaTokenSchema = z.object({ token: z.string().trim().min(20, 'Cole o token inteiro').max(300).regex(/^[A-Za-z0-9_.-]+$/, 'Esse token tem caracteres que o Figma não usa') });
+export const figmaImportSchema = z.object({ kind: z.enum(CONTEXT_KINDS), url: z.string().trim().min(1, 'Cole o link do Figma').max(500) });
 
 // ---------- Anexos (M8.3) ----------
 export const attachmentRequestSchema = z.object({

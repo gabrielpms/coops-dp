@@ -31,6 +31,7 @@ model User {
   passwordHash   String? // scrypt; nulo em contas antigas, criadas antes da senha
   accessPassword String? // senha criada pela liderança, cifrada (lib/secret.ts); só a liderança do projeto a consulta
   anthropicKey    String? // chave da API da Anthropic do dono da conta, cifrada (lib/secret.ts); nunca volta ao navegador
+  figmaToken      String? // token pessoal do Figma do dono da conta, cifrado (lib/secret.ts); usado para importar telas por link
   anthropicModel  String? // modelo usado pelo agente das iniciativas
   anthropicSkillsOff String[] @default([]) // skills do motor desligadas pelo dono (não entram nas análises)
   anthropicSkills Json? // skills do motor enviadas ao workspace da API: { [chave]: { skillId, displayTitle, hash, uploadedAt } }
@@ -98,6 +99,7 @@ model Project {
   squads          Squad[]
   persons         Person[]
   initiatives     Initiative[]
+  alertDismissals AlertDismissal[]
 
   @@index([ownerId])
 }
@@ -404,11 +406,13 @@ model StudyItem {
   progress  Int       @default(0) // blocos concluídos
   total     Int       @default(10)
   notes     String?
+  powerUpId String?   // power up do tipo CURSO que originou este conteúdo (os dois andam juntos: progresso e remoção)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
 
   @@index([personId])
+  @@index([powerUpId])
 }
 
 // ---------- Jornada e Saúde (M6) ----------
@@ -609,4 +613,15 @@ model AgentRun {
   updatedAt    DateTime   @updatedAt
 
   @@index([initiativeId, createdAt])
+}
+
+// ---------- Avisos (DS · Avisos): dispensados por pessoa; voltam em 7 dias ou ao tentar a ação afetada ----------
+model AlertDismissal {
+  userId      String
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  alertId     String
+  dismissedAt DateTime @default(now())
+
+  @@id([userId, projectId, alertId])
 }

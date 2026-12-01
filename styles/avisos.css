@@ -1,0 +1,146 @@
+/* =====================================================================
+   Coops · DS · Avisos (Opção C · pill agrupado + bottom sheet)
+   Depende só destes tokens. Fontes: Schibsted Grotesk + JetBrains Mono.
+   ===================================================================== */
+:root {
+  /* base do DS */
+  --coops-ink: #0E0E12;          /* fundo da app, contornos, texto sobre cor */
+  --coops-paper: #F5F2EC;        /* texto sobre preto */
+  --coops-surface: #17171D;      /* sheet, cards de fundo */
+  --coops-line: #2C2C36;         /* bordas sutis no preto */
+  --coops-dash: #3A3846;         /* pills inativos, tracejados */
+  --coops-mute: #A3A1AD;         /* texto secundário */
+  --coops-lilac: #B7A6FF;        /* acento / pill ativo */
+  --coops-mint: #8FE3C8;         /* sucesso, "tudo certo", foco */
+
+  /* níveis de aviso: SEMPRE fundo cheio + texto preto (nunca contorno colorido no preto) */
+  --coops-alert-block: #FF8A5B;  /* 1 · Bloqueio */
+  --coops-alert-warn:  #F3D36B;  /* 2 · Atenção  */
+  --coops-alert-info:  #B7A6FF;  /* 3 · Info     */
+  --coops-icon-plate: rgba(245, 242, 236, .55); /* caixa clara do ícone sobre a cor */
+
+  /* raio, sombra, movimento */
+  --coops-r-pill: 999px;
+  --coops-r-card: 22px;
+  --coops-r-sheet: 30px;
+  --coops-r-icon: 14px;
+  --coops-shadow-card: 0 12px 26px rgba(0, 0, 0, .4);
+  --coops-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --coops-ease-inout: cubic-bezier(.65, 0, .25, 1);
+  --coops-ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+
+  --coops-font: 'Schibsted Grotesk', system-ui, sans-serif;
+  --coops-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* ---------- utilitários ---------- */
+.coops-amono { font-family: var(--coops-mono); letter-spacing: .08em; text-transform: uppercase; }
+.coops-adot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--coops-ink); flex: none; }
+.coops-adot[data-sev="block"] { background: var(--coops-alert-block); }
+.coops-adot[data-sev="warn"]  { background: var(--coops-alert-warn); }
+.coops-adot[data-sev="info"]  { background: var(--coops-alert-info); }
+.coops-asr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- ícone · grid 64 · contorno preto 2px · anima no hover ---------- */
+.coops-aic { width: 100%; height: 100%; fill: none; stroke: var(--coops-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; transition: transform .4s var(--coops-ease-spring); }
+.coops-aicbox { width: 52px; height: 52px; flex: none; display: grid; place-items: center; padding: 8px; box-sizing: border-box; border: 2px solid var(--coops-ink); border-radius: var(--coops-r-icon); background: var(--coops-icon-plate); }
+.coops-acard:hover .coops-aic, .coops-acard:focus-within .coops-aic { transform: rotate(-8deg) scale(1.08); }
+
+/* ---------- botões ---------- */
+.coops-abtn { font: 600 13px/1 var(--coops-font); min-height: 40px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--coops-ink); background: var(--coops-ink); color: var(--coops-paper); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.coops-abtn--ghost { background: transparent; color: inherit; border-color: currentColor; }
+.coops-abtn:focus-visible, .coops-afpill:focus-visible, .coops-apill:focus-visible { outline: 3px solid var(--coops-mint); outline-offset: 2px; }
+
+/* =====================================================================
+   PILL AGRUPADO (fica no canto superior direito do banner da página)
+   ===================================================================== */
+.coops-apill {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 40px; padding: 6px 12px 6px 6px; box-sizing: border-box;
+  font: 700 11px/1 var(--coops-mono); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--coops-ink); border: 2px solid var(--coops-ink); border-radius: var(--coops-r-pill);
+  cursor: pointer; transition: background-color .3s ease, transform .2s ease;
+}
+.coops-apill[data-sev="block"] { background: var(--coops-alert-block); }
+.coops-apill[data-sev="warn"]  { background: var(--coops-alert-warn); }
+.coops-apill[data-sev="info"]  { background: var(--coops-alert-info); }
+.coops-apill:hover { transform: translateY(-1px); }
+.coops-apill__n { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; box-sizing: border-box; border-radius: var(--coops-r-pill); background: var(--coops-ink); color: var(--coops-paper); font-size: 11px; overflow: hidden; }
+.coops-apill__dots { display: flex; gap: 3px; }
+.coops-apill__dots .coops-adot { width: 8px; height: 8px; }
+.coops-apill__dots .coops-adot[data-sev="block"] { animation: coopsPulse 1.6s ease-in-out infinite; } /* só bloqueio pulsa */
+.coops-apill__more { font-size: 10px; }
+@keyframes coopsPulse { 50% { transform: scale(1.5); opacity: .4; } }
+/* posição: slot no canto superior direito do banner da página (o banner precisa de position: relative) */
+.coops-banner-alerts { position: absolute; top: 22px; right: 22px; z-index: 2; }
+@media (max-width: 640px) { .coops-banner-alerts { position: static; flex: 0 0 100%; margin-bottom: 12px; } .coops-banner-alerts:not(:has(.coops-apill)) { display: none; } }
+
+/* =====================================================================
+   BOTTOM SHEET (uma por vez na app)
+   ===================================================================== */
+.coops-ascrim { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, .6); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.coops-ascrim.is-on { opacity: 1; pointer-events: auto; }
+.coops-asheet {
+  position: fixed; z-index: 90; left: 0; right: 0; bottom: 0; max-height: 88vh; overflow: auto;
+  background: var(--coops-surface); color: var(--coops-paper); font-family: var(--coops-font);
+  border-radius: var(--coops-r-sheet) var(--coops-r-sheet) 0 0; border-top: 1px solid var(--coops-line);
+  padding: 14px 16px 32px; box-sizing: border-box;
+  transform: translateY(105%); visibility: hidden;
+  transition: transform .4s var(--coops-ease-out), visibility 0s .4s;
+}
+.coops-asheet.is-on { transform: none; visibility: visible; transition: transform .4s var(--coops-ease-out); }
+.coops-asheet__grab { width: 44px; height: 5px; border-radius: 9px; background: var(--coops-dash); margin: 0 auto 14px; }
+.coops-asheet__in { max-width: 980px; margin: 0 auto; }
+.coops-asheet__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.coops-asheet__kicker { font-size: 10.5px; color: var(--coops-lilac); }
+.coops-asheet__title { margin: 6px 0 0; font-size: 26px; letter-spacing: -.02em; }
+
+/* filtros = pills do DS */
+.coops-afpills { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 18px; }
+.coops-afpill { font: 600 14px/1 var(--coops-font); padding: 11px 16px; border-radius: var(--coops-r-pill); border: 1.5px solid var(--coops-dash); color: var(--coops-paper); background: transparent; cursor: pointer; }
+.coops-afpill[aria-pressed="true"] { background: var(--coops-lilac); color: var(--coops-ink); border-color: var(--coops-lilac); }
+
+/* lista de cartas de aviso */
+.coops-alist { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.coops-acard {
+  position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 220px; box-sizing: border-box;
+  padding: 16px; border-radius: var(--coops-r-card); border: 2px solid var(--coops-ink);
+  color: var(--coops-ink); box-shadow: var(--coops-shadow-card);
+}
+.coops-acard[data-sev="block"] { background: var(--coops-alert-block); }
+.coops-acard[data-sev="warn"]  { background: var(--coops-alert-warn); }
+.coops-acard[data-sev="info"]  { background: var(--coops-alert-info); }
+.coops-acard__hd { display: flex; align-items: center; gap: 12px; }
+.coops-acard__sev { font: 700 10px/1.3 var(--coops-mono); letter-spacing: .08em; text-transform: uppercase; }
+.coops-acard__title { margin: 6px 0 0; font-size: 18px; line-height: 1.2; letter-spacing: -.01em; padding-bottom: 8px; border-bottom: 1.5px solid var(--coops-ink); }
+.coops-acard__body { margin: 0; font-size: 13.5px; line-height: 1.45; }
+.coops-acard__who { margin-top: auto; font: 700 10px/1 var(--coops-mono); letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+.coops-acard__acts { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.coops-aempty { border: 1.5px dashed var(--coops-dash); border-radius: var(--coops-r-card); padding: 28px; text-align: center; color: var(--coops-mute); }
+.coops-aempty b { display: block; color: var(--coops-mint); font-size: 18px; margin-bottom: 4px; }
+
+/* toast de confirmação */
+.coops-atoast {
+  position: fixed; z-index: 100; left: 50%; bottom: 24px;
+  transform: translate(-50%, calc(100% + 48px)); visibility: hidden;
+  background: var(--coops-mint); color: var(--coops-ink); border: 2px solid var(--coops-ink); border-radius: var(--coops-r-pill);
+  padding: 10px 16px; font: 600 14px/1.3 var(--coops-font);
+  transition: transform .35s var(--coops-ease-spring), visibility 0s .35s;
+}
+.coops-atoast.is-on { transform: translate(-50%, 0); visibility: visible; transition: transform .35s var(--coops-ease-spring); }
+
+@media (max-width: 640px) {
+  .coops-alist { grid-template-columns: 1fr; }
+  .coops-asheet__title { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coops-apill, .coops-apill__dots .coops-adot, .coops-asheet, .coops-ascrim, .coops-atoast, .coops-aic { animation: none !important; transition: none !important; }
+}
+
+/* faixa de aviso inline (resposta a uma ação, regra 02): fundo cheio, texto preto, sem contorno colorido */
+.coops-anotice { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; box-sizing: border-box; padding: 12px 16px; border-radius: 16px; border: 2px solid var(--coops-ink); color: var(--coops-ink); font: 500 14px/1.4 var(--coops-font); box-shadow: var(--coops-shadow-card); }
+.coops-anotice[data-sev="block"] { background: var(--coops-alert-block); }
+.coops-anotice[data-sev="warn"]  { background: var(--coops-alert-warn); }
+.coops-anotice[data-sev="info"]  { background: var(--coops-alert-info); }
+.coops-anotice .coops-abtn { min-height: 36px; }

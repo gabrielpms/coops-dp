@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
+import { InfoTip } from '@/components/ds/InfoTip';
+import { BackLink } from '@/components/nav/BackLink';
 import { Avatar, type AvatarConfig } from '@/components/avatar/Avatar';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
@@ -77,8 +79,11 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
   const pillTenure = person.joinedAt ? tenureLong(person.joinedAt) : tenureLong(person.createdAt).replace(/ de casa$/, ' no Coops');
   const leads = person.squads.some((q) => q.crown);
   const pillMain = person.mainSkill ? `Skill principal · ${person.mainSkill}` : null;
-  const back = isManager && !isOwn ? { href: `/p/${project.id}/time`, text: '← Time' } : { href: '/hub', text: '← Hub de projetos' };
-  const barCta = isOwn ? { href: `${base}/saude`, text: 'Fazer check-in' } : { href: `${base}/eventos`, text: '+ Check-in' };
+  const back = isManager && !isOwn ? { href: `/p/${project.id}/time`, text: 'Gestão de time' } : { href: '/hub', text: 'Hub de projetos' };
+  // Ação do header fixo: só aparece quando há algo a fazer. Para a própria pessoa, o check-in de saúde do ciclo (se ainda não respondido);
+  // para o manager, registrar um novo item (check-in 1:1, feedback…). Os rótulos dizem exatamente o que abre.
+  const healthPending = !healthSummary || !healthSummary.current;
+  const barCta = isOwn ? (healthPending ? { href: `${base}/saude`, text: `Check-in de saúde · ${qOf(curCycle)}` } : null) : { href: `${base}/eventos`, text: '+ Novo registro' };
 
   return (
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 56px' }}>
@@ -91,12 +96,12 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
             {pillTenure && <span style={{ fontSize: 12, fontWeight: 600, color: '#F5F2EC', background: '#0E0E12', borderRadius: 999, padding: '5px 10px' }}>{pillTenure}</span>}
           </span>
           <span aria-hidden="true" style={{ flex: '1 1 auto' }} />
-          <CoopsLink href={barCta.href} className="coops-card mb-btn" style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', fontWeight: 600, fontSize: 14, color: '#F5F2EC', background: '#0E0E12', borderRadius: 12, minHeight: 44, boxSizing: 'border-box', padding: '0 16px', textDecoration: 'none' }}>{barCta.text}</CoopsLink>
+          {barCta && <CoopsLink href={barCta.href} className="coops-card mb-btn" style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', fontWeight: 600, fontSize: 14, color: '#F5F2EC', background: '#0E0E12', borderRadius: 12, minHeight: 44, boxSizing: 'border-box', padding: '0 16px', textDecoration: 'none' }}>{barCta.text}</CoopsLink>}
         </div>
       </div>
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 32 }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
-        <CoopsLink href={back.href} style={{ fontSize: 14, color: '#A3A1AD', textDecoration: 'none', alignSelf: 'flex-start', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>{back.text}</CoopsLink>
+        <BackLink href={back.href} label={back.text} />
 
         <section className="h06" aria-label={`Perfil de ${person.name}`} style={{ position: 'relative', overflow: 'hidden', borderRadius: 36, background: '#B7A6FF', color: '#0E0E12', border: '2px solid #0E0E12', padding: '44px 28px 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 14 }}>
           <div className="h06-ring" aria-hidden="true" style={{ position: 'absolute', left: -60, top: -60, width: 220, height: 220, borderRadius: '50%', border: '1.5px solid rgba(14,14,18,0.25)' }} />
@@ -113,18 +118,18 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
             {pillTenure && <span className="h06-pill h06-pill2" style={{ fontSize: 14, fontWeight: 600, color: '#F5F2EC', background: '#0E0E12', borderRadius: 999, padding: '8px 14px' }}>{pillTenure}</span>}
             {asManager && <button type="button" onClick={() => setSquadDeck(true)} className="coops-card" style={{ fontFamily: 'inherit', fontSize: 14, fontWeight: 600, color: '#0E0E12', background: 'transparent', border: '1.5px dashed #0E0E12', borderRadius: 999, minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{person.squads.length ? 'Mudar de squad' : '+ Colocar em um squad'}</button>}
           </div>
+          {champions.map((c) => (
+            <CoopsLink key={c.id} href={`/p/${project.id}/squads/${c.squadId}/frentes`} className="coops-card" aria-label={`Ver a frente ${c.title}`} style={{ position: 'relative', marginTop: 12, width: '100%', maxWidth: 620, boxSizing: 'border-box', borderRadius: 22, background: '#F5A9D6', color: '#0E0E12', border: '2px solid #0E0E12', padding: '14px 16px', textDecoration: 'none', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 14, textAlign: 'left' }}>
+              <span aria-hidden="true" style={{ flex: '0 0 44px', height: 44, borderRadius: 12, border: '1.5px solid currentColor', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M3 18 5 7l5 5 2-7 2 7 5-5 2 11z" /></svg></span>
+              <span style={{ flex: '1 1 260px', display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}><span style={{ ...mono(11, '0.08em') }}>CHAMPION DA FRENTE · {c.squadName.toUpperCase()}</span><span style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.25 }}>{c.title} · {c.pct}%</span></span>
+              <span style={{ fontWeight: 600, fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0 6px' }}>Ver frente <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+            </CoopsLink>
+          ))}
         </section>
 
-        {champions.map((c) => (
-          <CoopsLink key={c.id} href={`/p/${project.id}/squads/${c.squadId}/frentes`} className="coops-card" aria-label={`Ver a frente ${c.title}`} style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', borderRadius: 22, background: '#F5A9D6', color: '#0E0E12', border: '2px solid #0E0E12', padding: '14px 18px', textDecoration: 'none', boxShadow: '0 12px 28px rgba(0,0,0,0.4)' }}>
-            <span aria-hidden="true" style={{ flex: '0 0 44px', height: 44, borderRadius: 12, border: '1.5px solid #0E0E12', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0E0E12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8l4 4 5-7 5 7 4-4-2 10H5z" /></svg></span>
-            <span style={{ flex: '1 1 220px', display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}><span style={{ ...mono(11, '0.08em') }}>CHAMPION DA FRENTE · {c.squadName.toUpperCase()}</span><span style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.2 }}>{c.title} · {c.pct}%</span></span>
-            <span style={{ fontWeight: 600, fontSize: 15 }}>Ver frente →</span>
-          </CoopsLink>
-        ))}
 
         <section aria-label="Power ups" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}><h2 style={{ margin: 0, fontSize: 24, fontWeight: 700 }}>Power ups</h2><span style={{ fontSize: 14, color: '#A3A1AD' }}>Mentorias, cursos e projetos paralelos</span></div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}><h2 style={{ margin: 0, fontSize: 24, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>Power ups<InfoTip label="O que são power ups">Ações para acelerar o desenvolvimento: mentorias, cursos e projetos paralelos. Cursos aqui também entram no Brain gym, com o mesmo progresso.</InfoTip></h2></div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
             {powerUps.map((u) => (
               <div key={u.id} className="coops-pu" tabIndex={0} style={{ ...slot, borderRadius: 18, background: '#17171D', border: '1px solid #2C2C36', padding: 16, display: 'flex', gap: 14, alignItems: 'center' }}>
@@ -161,8 +166,8 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, lineHeight: 1.45 }}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>Só a pessoa e o manager veem</span>
               {rule(healthSummary ? `Respondido no ${qOf(healthSummary.cycle)}${healthSummary.delta !== null ? ` · ${healthSummary.delta > 0 ? '+' : healthSummary.delta < 0 ? '−' : ''}${Math.abs(healthSummary.delta).toFixed(1).replace('.', ',')} vs ${qOf(healthSummary.prevCycle!)}` : ''}` : 'Quatro perguntas, uma por dimensão')}
             </>)}
-            {eventSummary.total === 0 ? <EmptyDeckCard kind="eventos" asManager={asManager} skillCount={nSkills} href={`${base}/eventos`} /> : pile(`${base}/eventos`, 'Abrir o deck de Eventos', '#B7A6FF', { b2: '#4B36B0', b1: '#8B74F2' }, <PiEventos />, eventSummary.last ? eventSummary.last.date.slice(8, 10) : String(eventSummary.total), eventSummary.last ? MONTHS_UP[Number(eventSummary.last.date.slice(5, 7)) - 1] : plural(eventSummary.total, 'CARTA', 'CARTAS'), <>
-              {kicker(eventSummary.last ? `EVENTOS · ${eventSummary.last.type.replace('_', ' ')}` : 'EVENTOS')}{title(eventSummary.last?.title ?? 'Nenhum evento ainda')}
+            {eventSummary.total === 0 ? <EmptyDeckCard kind="eventos" asManager={asManager} skillCount={nSkills} href={`${base}/eventos`} /> : pile(`${base}/eventos`, 'Abrir o deck de Registros', '#B7A6FF', { b2: '#4B36B0', b1: '#8B74F2' }, <PiEventos />, eventSummary.last ? eventSummary.last.date.slice(8, 10) : String(eventSummary.total), eventSummary.last ? MONTHS_UP[Number(eventSummary.last.date.slice(5, 7)) - 1] : plural(eventSummary.total, 'CARTA', 'CARTAS'), <>
+              {kicker(eventSummary.last ? `REGISTROS · ${eventSummary.last.type.replace('_', ' ')}` : 'REGISTROS')}{title(eventSummary.last?.title ?? 'Nenhum registro ainda')}
               {rule(`${eventSummary.total} ${plural(eventSummary.total, 'carta', 'cartas')} · ${eventSummary.checkins} ${plural(eventSummary.checkins, 'check-in', 'check-ins')} · ${eventSummary.feedbacks} ${plural(eventSummary.feedbacks, 'feedback', 'feedbacks')}`)}
             </>)}
             {skillsSummary.rated === 0 ? <EmptyDeckCard kind="skills" asManager={asManager} skillCount={nSkills} href={`${base}/skills`} /> : pile(`${base}/skills`, 'Abrir o deck de Skills', '#F3D36B', { b2: '#B8962F', b1: '#D9B84B' }, <PiSkills />, skillsSummary.rated ? dec(skillsSummary.avg) : '—', 'MÉDIA / 5', <>

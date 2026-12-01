@@ -8,8 +8,8 @@ import { label } from '../ds/tokens';
 export type PersonCardData = { id: string; name: string; title: string; avatar: AvatarConfig | null; mainSkill: string; invited?: boolean };
 
 /** Carta de pessoa do Time (Coops05): faixa colorida com o avatar, nome, cargo e skill. Vira link ou botão de escolha. */
-export function PersonCard({ person, top, topRight, href, onSelect, selected, ariaLabel }: {
-  person: PersonCardData; top: string; topRight: string; href?: string; onSelect?: () => void; selected?: boolean; ariaLabel: string;
+export function PersonCard({ person, top, topRight, href, onSelect, selected, ariaLabel, isNew }: {
+  person: PersonCardData; top: string; topRight: string; href?: string; onSelect?: () => void; selected?: boolean; ariaLabel: string; isNew?: boolean;
 }) {
   const cfg = { ...DEFAULT_AVATAR_CFG, ...(person.avatar ?? {}) };
   const style = { color: '#F5F2EC', textDecoration: 'none', fontFamily: 'inherit', textAlign: 'inherit', padding: 0, borderRadius: 24, background: '#17171D', border: selected ? '2px solid #B7A6FF' : '1.5px solid #2C2C36', boxShadow: selected ? '6px 6px 0 #4B36B0' : undefined, overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: 360, cursor: 'pointer', width: '100%' } as const;
@@ -26,6 +26,6 @@ export function PersonCard({ person, top, topRight, href, onSelect, selected, ar
       <span role="img" aria-label="4 decks" style={{ marginTop: 'auto', paddingTop: 14, display: 'flex', gap: 4 }}>{['#B7A6FF', '#F3D36B', '#F5A9D6', '#FF8A5B'].map((c) => <span key={c} style={{ width: 10, height: 14, borderRadius: 3, background: c }} />)}</span>
     </div>
   </>);
-  if (href) return <CoopsLink className="coops-m" href={href} aria-label={ariaLabel} style={style}>{body}</CoopsLink>;
-  return <button type="button" className="coops-m" onClick={onSelect} aria-pressed={!!selected} aria-label={ariaLabel} style={style}>{body}</button>;
+  if (href) return <CoopsLink className={`coops-m coops-enter${isNew ? ' coops-new' : ''}`} href={href} aria-label={ariaLabel} style={style}>{body}</CoopsLink>;
+  return <button type="button" className={`coops-m coops-enter${isNew ? ' coops-new' : ''}`} onClick={onSelect} aria-pressed={!!selected} aria-label={ariaLabel} style={style}>{body}</button>;
 }

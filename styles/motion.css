@@ -267,3 +267,40 @@
 .coops-tg:not(:disabled):hover{transform:scale(1.06)}
 .coops-tg{transition:transform .18s cubic-bezier(.34,1.56,.64,1),background-color .2s ease}
 @media (prefers-reduced-motion:reduce){.coops-tg{transition:none}}
+
+/* Botão "Voltar" padrão (components/nav/BackLink): pílula visível, sempre acima do banner, à esquerda */
+.coops-back{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:0 18px 0 14px;border-radius:999px;border:1.5px solid #4A4858;background:#17171D;color:#F5F2EC;font-size:15px;text-decoration:none;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.coops-back b{font-weight:600}
+.coops-back svg{flex:none;transition:transform .2s ease}
+.coops-back:hover{background:#22222B;border-color:#B7A6FF}
+.coops-back:hover svg{transform:translateX(-3px)}
+.coops-back:focus-visible{outline:3px solid #B7A6FF;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.coops-back,.coops-back svg{transition:none}.coops-back:hover svg{transform:none}}
+
+/* Ícone de mais informação (components/ds/InfoTip): alvo de toque de 44 px com círculo visual de 28 px */
+.coops-info{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-8px 0;padding:0;border:0;background:transparent;color:#A3A1AD;cursor:pointer;border-radius:50%;transition:color .2s ease}
+.coops-info::before{content:"";position:absolute;width:28px;height:28px;border-radius:50%;border:1.5px solid #3A3846;transition:border-color .2s ease,background .2s ease}
+.coops-info svg{position:relative}
+.coops-info:hover,.coops-info[aria-expanded="true"]{color:#F5F2EC}
+.coops-info:hover::before,.coops-info[aria-expanded="true"]::before{border-color:#B7A6FF;background:rgba(183,166,255,0.12)}
+.coops-info:focus-visible{outline:3px solid #B7A6FF;outline-offset:-2px}
+.coops-info-pop{animation:hbPop 200ms cubic-bezier(.34,1.4,.64,1) both;transform-origin:top left}
+@media (prefers-reduced-motion:reduce){.coops-info,.coops-info::before{transition:none}.coops-info-pop{animation:none}}
+
+/* Entrada de cartas novas: sobem com fade, em sequência (até a 8ª). `backwards` solta o estado final e deixa hover/active livres.
+   A cortina entre páginas (base.css) cobre os primeiros ~300 ms, então a entrada começa depois dela para ser vista. */
+:root{--enter-base:300ms}
+.coops-enter,.coops-card{animation:coopsRise 460ms cubic-bezier(.22,1,.36,1) var(--enter-base) backwards}
+.coops-enter:nth-child(2),.coops-card:nth-child(2){animation-delay:calc(var(--enter-base) + 70ms)}
+.coops-enter:nth-child(3),.coops-card:nth-child(3){animation-delay:calc(var(--enter-base) + 140ms)}
+.coops-enter:nth-child(4),.coops-card:nth-child(4){animation-delay:calc(var(--enter-base) + 210ms)}
+.coops-enter:nth-child(5),.coops-card:nth-child(5){animation-delay:calc(var(--enter-base) + 280ms)}
+.coops-enter:nth-child(6),.coops-card:nth-child(6){animation-delay:calc(var(--enter-base) + 350ms)}
+.coops-enter:nth-child(7),.coops-card:nth-child(7){animation-delay:calc(var(--enter-base) + 420ms)}
+.coops-enter:nth-child(n+8),.coops-card:nth-child(n+8){animation-delay:calc(var(--enter-base) + 490ms)}
+@media (prefers-reduced-motion: reduce){.coops-enter,.coops-card{animation:none!important}}
+
+/* Carta que acabou de ser criada/adicionada: entra do fundo girando, sem esperar a cortina (a tela já está aberta). */
+.coops-new,.coops-new:nth-child(n){animation:coopsNew 650ms cubic-bezier(.34,1.56,.64,1) backwards}
+@keyframes coopsNew{from{opacity:0;transform:translateY(60px) rotate(-6deg) scale(.85)}}
+@media (prefers-reduced-motion: reduce){.coops-new,.coops-new:nth-child(n){animation:none!important}}
