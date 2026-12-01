@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppHeader, DEFAULT_AVATAR } from '@/components/ds/AppHeader';
 import { BackLink } from '@/components/nav/BackLink';
 import { Avatar, type AvatarConfig } from '@/components/avatar/Avatar';
@@ -40,6 +40,18 @@ export function TimeClient({ user, project, persons, squads, memberDraft: md0, s
   // com a aba de um squad aberta, adicionar pergunta primeiro: pessoa nova ou usuário já criado
   const openAdd = () => setDeck(inSquad ? 'pick' : 'member');
   const shown = filter === 'todos' ? persons : persons.filter((p) => p.squadIds.includes(filter));
+  // Cartas que acabaram de entrar (membro ou squad criado, pessoa adicionada ao squad) ganham a entrada em destaque.
+  // Trocar de filtro só reinicia a referência: não conta como carta nova.
+  const seen = useRef<{ filter: string; ids: Set<string> } | null>(null);
+  const [fresh, setFresh] = useState<Set<string>>(new Set());
+  const visibleIds = [...shown.map((p) => `p:${p.id}`), ...squads.filter((s) => s.id === filter).map((s) => `s:${s.id}`)].join('|');
+  useEffect(() => {
+    const ids = new Set(visibleIds ? visibleIds.split('|') : []);
+    const prev = seen.current;
+    seen.current = { filter, ids };
+    if (!prev || prev.filter !== filter) { setFresh(new Set()); return; }
+    setFresh(new Set([...ids].filter((id) => !prev.ids.has(id))));
+  }, [visibleIds, filter]);
   const squadName = (id: string) => squads.find((s) => s.id === id)?.name ?? '';
   const closeAndRefresh = () => { setDeck(null); refresh(); };
   const btnPrimary = { fontFamily: 'inherit', fontWeight: 600, fontSize: 14, color: '#0E0E12', background: '#B7A6FF', border: 0, borderRadius: 14, minHeight: 48, padding: '0 18px', cursor: 'pointer' } as const;
@@ -99,11 +111,11 @@ export function TimeClient({ user, project, persons, squads, memberDraft: md0, s
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(196px, 1fr))', gap: 20 }}>
           {squads.filter((s) => s.id === filter).map((s) => (
-            <SquadTableCard key={s.id} href={`/p/${project.id}/squads/${s.id}`} squad={s}
+            <SquadTableCard key={s.id} isNew={fresh.has(`s:${s.id}`)} href={`/p/${project.id}/squads/${s.id}`} squad={s}
               seats={[...s.members].sort((x, y) => Number(y.crown) - Number(x.crown)).map((m) => ({ avatar: persons.find((p) => p.id === m.personId)?.avatar ?? null, crown: m.crown }))} />
           ))}
           {shown.map((p) => (
-            <PersonCard key={p.id} href={`/p/${project.id}/pessoas/${p.id}`} ariaLabel={`Abrir ${p.name}`}
+            <PersonCard key={p.id} isNew={fresh.has(`p:${p.id}`)} href={`/p/${project.id}/pessoas/${p.id}`} ariaLabel={`Abrir ${p.name}`}
               person={{ id: p.id, name: p.name, title: p.title, mainSkill: p.mainSkill, invited: p.invited, avatar: p.isMe ? { ...DEFAULT_AVATAR_CFG, ...(user.avatar ?? DEFAULT_AVATAR) } : p.avatar }} // o dono usa o mesmo avatar do cabeçalho
               top={(p.squadIds[0] ? squadName(p.squadIds[0]) : 'SEM SQUAD').toUpperCase()} topRight={p.isMe ? 'VOCÊ' : tenure(p.joinedAt)} />
           ))}

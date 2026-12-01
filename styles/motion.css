@@ -299,3 +299,8 @@
 .coops-enter:nth-child(7),.coops-card:nth-child(7){animation-delay:calc(var(--enter-base) + 420ms)}
 .coops-enter:nth-child(n+8),.coops-card:nth-child(n+8){animation-delay:calc(var(--enter-base) + 490ms)}
 @media (prefers-reduced-motion: reduce){.coops-enter,.coops-card{animation:none!important}}
+
+/* Carta que acabou de ser criada/adicionada: entra do fundo girando, sem esperar a cortina (a tela já está aberta). */
+.coops-new,.coops-new:nth-child(n){animation:coopsNew 650ms cubic-bezier(.34,1.56,.64,1) backwards}
+@keyframes coopsNew{from{opacity:0;transform:translateY(60px) rotate(-6deg) scale(.85)}}
+@media (prefers-reduced-motion: reduce){.coops-new,.coops-new:nth-child(n){animation:none!important}}
