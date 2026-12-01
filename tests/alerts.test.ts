@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DISMISS_TTL, actionFor, groupAlerts, isDismissed, pillSummary, retriggerIds, sortAlerts, visibleAlerts, type Alert } from '@/lib/alerts/rules';
 
 const mk = (o: Partial<Alert> & { id: string }): Alert => ({
-  severity: 'warn', category: 'Time', icon: 'info', title: o.id, body: '', action: { label: 'Ver', key: 'open' }, resolver: 'manager', createdAt: 1000, ...o,
+  pages: ['time'], severity: 'warn', category: 'Time', icon: 'info', title: o.id, body: '', action: { label: 'Ver', key: 'open' }, resolver: 'manager', createdAt: 1000, ...o,
 });
 const NOW = 10 * DISMISS_TTL;
 

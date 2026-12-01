@@ -71,9 +71,9 @@
 .coops-apill__dots .coops-adot[data-sev="block"] { animation: coopsPulse 1.6s ease-in-out infinite; } /* só bloqueio pulsa */
 .coops-apill__more { font-size: 10px; }
 @keyframes coopsPulse { 50% { transform: scale(1.5); opacity: .4; } }
-/* posição: slot no canto superior direito do banner da página (o banner precisa de position: relative) */
-.coops-banner-alerts { position: absolute; top: 22px; right: 22px; z-index: 2; }
-@media (max-width: 640px) { .coops-banner-alerts { position: static; flex: 0 0 100%; margin-bottom: 12px; } .coops-banner-alerts:not(:has(.coops-apill)) { display: none; } }
+/* posição: na linha do "Voltar", à direita (BackLink com `alerts`). Sem avisos o pill some e sobra só o botão. */
+.coops-backrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.coops-backrow .coops-back { align-self: auto; }
 
 /* =====================================================================
    BOTTOM SHEET (uma por vez na app)
