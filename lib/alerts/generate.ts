@@ -21,7 +21,7 @@ export async function projectAlerts(projectId: string, now = Date.now()): Promis
   const ready = await projectReadiness(projectId, '');
   if (!ready.agent.ok) {
     out.push({
-      id: 'integration:anthropic', severity: 'block', category: 'Integrações', icon: 'plug', groupKey: 'integration',
+      id: 'integration:anthropic', pages: ['iniciativas', 'mesa'], severity: 'block', category: 'Integrações', icon: 'plug', groupKey: 'integration',
       title: 'O agente não analisa iniciativas enquanto a Anthropic não estiver conectada',
       body: `${ready.agent.reason ?? 'A conexão está incompleta.'} Até lá, você ainda pode montar a mesa e anexar material.`,
       action: { label: 'Conectar Anthropic', key: 'open-integrations' }, resolver: 'manager', triggers: ['run-analysis'], createdAt: p.createdAt.getTime(),
@@ -29,7 +29,7 @@ export async function projectAlerts(projectId: string, now = Date.now()): Promis
   }
   if (!ready.figma.ok) {
     out.push({
-      id: 'integration:figma', severity: 'warn', category: 'Integrações', icon: 'plug', groupKey: 'integration',
+      id: 'integration:figma', pages: ['mesa'], severity: 'warn', category: 'Integrações', icon: 'plug', groupKey: 'integration',
       title: 'Não dá para importar telas por link do Figma',
       body: 'Suba as telas em PNG ou PDF na mesa. Um link do Figma sozinho não é lido pelo agente.',
       action: { label: 'Conectar Figma', key: 'open-integrations' }, resolver: 'manager', triggers: ['paste-figma-link'], createdAt: p.createdAt.getTime(),
@@ -39,7 +39,7 @@ export async function projectAlerts(projectId: string, now = Date.now()): Promis
   for (const i of p.invites) {
     if (now - i.createdAt.getTime() < INVITE_STALE_DAYS * DAY) continue;
     out.push({
-      id: `invite:${i.id}`, severity: 'warn', category: 'Time', icon: 'people', groupKey: 'invite-pending',
+      id: `invite:${i.id}`, pages: ['time'], severity: 'warn', category: 'Time', icon: 'people', groupKey: 'invite-pending',
       title: `${i.name} ainda não entrou no projeto`,
       body: 'O convite está pendente há mais de 3 dias. Reenvie ou confira o e-mail.',
       action: { label: 'Ver o time', key: 'open-team' }, resolver: 'manager', createdAt: i.createdAt.getTime(),
@@ -48,7 +48,7 @@ export async function projectAlerts(projectId: string, now = Date.now()): Promis
 
   if (p._count.skills === 0) {
     out.push({
-      id: 'usage:no-skills', severity: 'info', category: 'Uso', icon: 'info',
+      id: 'usage:no-skills', pages: ['skills'], severity: 'info', category: 'Uso', icon: 'info',
       title: 'As notas de skills ficam vazias até o projeto ter skills',
       body: 'Defina as skills do projeto na Administração para o time começar a se avaliar.',
       action: { label: 'Definir skills', key: 'open-admin' }, resolver: 'manager', createdAt: p.createdAt.getTime(),

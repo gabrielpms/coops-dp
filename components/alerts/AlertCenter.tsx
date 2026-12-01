@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { useProject } from '../ds/ProjectContext';
 import { useCoopsRouter } from '../nav/useCoopsRouter';
 import { RETRIGGER_EVENT, SHEET_EVENT } from '@/lib/alerts/client';
-import { RESOLVER_LABEL, SEVERITY, actionFor, pillSummary, retriggerIds, visibleAlerts, type Alert, type Dismissed } from '@/lib/alerts/rules';
+import { RESOLVER_LABEL, SEVERITY, actionFor, pillSummary, retriggerIds, visibleAlerts, type Alert, type AlertPage, type Dismissed } from '@/lib/alerts/rules';
 import { ALERT_ICONS } from './icons';
 
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,9 +13,9 @@ const plural = (n: number, one: string, many: string) => (n > 1 ? many : one);
 
 /**
  * Pill agrupado + bottom sheet de avisos (DS · Avisos, opção C).
- * Vai dentro de `<div className="coops-banner-alerts">` no banner da página. Sem avisos, não renderiza nada.
+ * Fica na linha do "Voltar" (`<BackLink alerts="página" />`), só na página onde o aviso acontece. Sem avisos, não renderiza nada.
  */
-export function AlertCenter() {
+export function AlertCenter({ page }: { page: AlertPage }) {
   const project = useProject();
   const { go } = useCoopsRouter();
   const uid = useId();
@@ -36,7 +36,7 @@ export function AlertCenter() {
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const projectId = project?.id;
   const viewerRole = project?.viewerRole ?? 'member';
-  const api = `/api/projects/${projectId}/alerts`;
+  const api = `/api/projects/${projectId}/alerts?page=${page}`;
 
   const list = useMemo(() => visibleAlerts(raw, { dismissed, groupTitle }), [raw, dismissed]);
   const summary = pillSummary(list);
