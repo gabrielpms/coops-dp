@@ -6,7 +6,7 @@ export type Severity = 'block' | 'warn' | 'info';
 export type AlertIcon = 'plug' | 'cal' | 'sync' | 'gauge' | 'people' | 'info' | 'warn' | 'stop';
 export type Resolver = 'manager' | 'inviter' | 'self' | 'none';
 /** Página onde o aviso acontece: ele só aparece lá (avisos são contextuais, nunca globais). */
-export type AlertPage = 'iniciativas' | 'mesa' | 'time' | 'skills';
+export type AlertPage = 'iniciativas' | 'time' | 'skills';
 export type ViewerRole = 'manager' | 'member';
 
 export type Alert = {
