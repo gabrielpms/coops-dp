@@ -176,6 +176,7 @@ model Squad {
   members     SquadMembership[]
   leaderships LeadershipSquad[]
   cards       SquadCard[]
+  deckSeen    SquadDeckSeen[]
 }
 
 model Person {
@@ -624,4 +625,15 @@ model AlertDismissal {
   dismissedAt DateTime @default(now())
 
   @@id([userId, projectId, alertId])
+}
+
+// ---------- Decks do squad: última vez que a pessoa abriu cada deck (selo "N NOVAS" na lista de decks) ----------
+model SquadDeckSeen {
+  userId  String
+  squadId String
+  squad   Squad     @relation(fields: [squadId], references: [id], onDelete: Cascade)
+  deck    SquadDeck
+  seenAt  DateTime  @default(now())
+
+  @@id([userId, squadId, deck])
 }

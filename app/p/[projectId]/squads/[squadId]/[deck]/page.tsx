@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { db } from '@/lib/db';
 import { loadSquadPage } from '@/lib/squad';
 import { readDraft } from '@/lib/drafts';
+import { unseenByDeck } from '@/lib/squadSeen';
 import { SLUG_TO_DECK } from '@/components/squad/types';
 import { SquadDeckClient } from './SquadDeckClient';
 import { SaudeTimeClient } from './SaudeTimeClient';
@@ -31,6 +32,7 @@ export default async function SquadDeckPage({ params }: { params: Promise<{ proj
   }
   const deck = SLUG_TO_DECK[slug];
   if (!deck) notFound();
+  const unseen = (await unseenByDeck(user.id, squadId))[deck];
   const [cards, members, challenges, draft, openByDeck] = await Promise.all([
     db.squadCard.findMany({ where: { squadId, deck, deletedAt: null }, orderBy: { createdAt: 'asc' } }),
     db.squadMembership.findMany({ where: { squadId }, include: { person: { select: { id: true, name: true, avatar: true, deletedAt: true } } } }),
@@ -39,7 +41,7 @@ export default async function SquadDeckPage({ params }: { params: Promise<{ proj
     db.squadCard.groupBy({ by: ['deck'], where: { squadId, deletedAt: null, status: 'ABERTA' }, _count: true }),
   ]);
   return (
-    <SquadDeckClient {...header} deck={deck} deckCounts={Object.fromEntries(openByDeck.map((g) => [g.deck, g._count]))} isManager={isManager} draft={draft}
+    <SquadDeckClient {...header} deck={deck} unseenIds={unseen?.ids ?? []} deckCounts={Object.fromEntries(openByDeck.map((g) => [g.deck, g._count]))} isManager={isManager} draft={draft}
       people={members.filter((m) => !m.person.deletedAt).map((m) => ({ id: m.person.id, name: m.person.name, avatar: (m.person.avatar as any) ?? null }))}
       challenges={challenges}
       cards={cards.map((c) => ({ id: c.id, deck: c.deck, title: c.title, status: c.status, closedAt: c.closedAt ? c.closedAt.toISOString() : null, level: c.level, championPersonId: c.championPersonId, data: (c.data as any) ?? {} }))} />

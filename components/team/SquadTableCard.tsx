@@ -21,7 +21,7 @@ const SEATS: Record<number, Pos[]> = {
 const CARDS = ['#FF8A5B', '#F5A9D6', '#B7A6FF', '#F3D36B'];
 
 /** Carta do squad na tela Time: mesa redonda com as pessoas sentadas em volta e as cartas no centro (Coops05-Time). */
-export function SquadTableCard({ href, squad, seats, isNew }: { isNew?: boolean; href: string; squad: { id: string; name: string; description?: string }; seats: Seat[] }) {
+export function SquadTableCard({ href, squad, seats, cardId }: { cardId?: string; href: string; squad: { id: string; name: string; description?: string }; seats: Seat[] }) {
   const n = seats.length;
   const small = n <= 3; // até 3 lugares: mesa maior e avatares maiores
   const layout = SEATS[small ? Math.max(n, 1) : Math.min(n, 8)]; // 1, 2 ou 3 lugares: só as pessoas que já entraram
@@ -32,7 +32,7 @@ export function SquadTableCard({ href, squad, seats, isNew }: { isNew?: boolean;
   const cards = small ? { w: 26, h: 34, top: 115, r: 5, lefts: [45, 73, 101, 129] } : { w: 20, h: 27, top: 89, r: 4, lefts: [60, 80, 100, 120] };
   const empty = n === 0;
   return (
-    <CoopsLink className={`coops-m coops-enter${isNew ? ' coops-new' : ''}`} href={href} aria-label={`Abrir a mesa do time ${squad.name}`} style={{ color: '#0E0E12', textDecoration: 'none', borderRadius: 24, background: '#B7A6FF', border: '2px solid #0E0E12', overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: 360, boxShadow: '6px 6px 0 #4B36B0' }}>
+    <CoopsLink className="coops-m coops-enter" data-card-id={cardId} href={href} aria-label={`Abrir a mesa do time ${squad.name}`} style={{ color: '#0E0E12', textDecoration: 'none', borderRadius: 24, background: '#B7A6FF', border: '2px solid #0E0E12', overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: 360, boxShadow: '6px 6px 0 #4B36B0' }}>
       <div style={{ padding: '14px 16px 0', display: 'flex', justifyContent: 'space-between', ...label(11, '0.06em') }}><span>MESA DO TIME</span><span>{n} {n === 1 ? 'PESSOA' : 'PESSOAS'}</span></div>
       {empty ? (
         <div className="coops-av" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 'none', height: 204, paddingTop: 2 }}>

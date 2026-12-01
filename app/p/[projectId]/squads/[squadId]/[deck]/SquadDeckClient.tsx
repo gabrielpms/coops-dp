@@ -13,11 +13,13 @@ import { DECK_META, type Action, type SquadCardView, type SquadDeckId, type Squa
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { label } from '@/components/ds/tokens';
 import { MONTHS } from '@/lib/format';
+import { useDeckEntry } from '@/lib/motion/useDeckEntry';
+import { highlightUnseen, rememberReturn } from '@/lib/motion/deckMotion';
 
 const TREND = { sobe: '▲ SOBE', desce: '▼ DESCE', estavel: '● ESTÁVEL' } as const;
 type Filter = 'ABERTA' | 'ENCERRADA';
 
-export function SquadDeckClient({ user, projectId, squad, deck, isManager, cards: initial, people, challenges, draft: d0, deckCounts }: { deckCounts: Record<string, number>;
+export function SquadDeckClient({ user, projectId, squad, deck, isManager, cards: initial, people, challenges, draft: d0, deckCounts, unseenIds }: { deckCounts: Record<string, number>; unseenIds: string[];
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; projectId: string; squad: { id: string; name: string }; deck: SquadDeckId; isManager: boolean;
   cards: SquadCardView[]; people: SquadPerson[]; challenges: { id: string; title: string }[]; draft: CardDraft | null;
 }) {
@@ -40,7 +42,21 @@ export function SquadDeckClient({ user, projectId, squad, deck, isManager, cards
   const shown = filter === 'ABERTA' ? open : closed;
   const cur = focus ? cards.find((c) => c.id === focus.id) : null;
   const personOf = (id: string | null) => people.find((p) => p.id === id) ?? null;
-  const done = () => { setEdit(null); refresh(); };
+  // Movimento (pacote coops-motion-deck): carta nova voa da sheet e pousa; ao abrir, as não vistas ganham anel + NOVA.
+  const bannerRef = useRef<HTMLElement | null>(null);
+  const { gridRef, capture } = useDeckEntry(shown.map((c) => c.id));
+  const banner = () => ({ icon: bannerRef.current?.querySelector('.coops-dkban-ic'), stats: bannerRef.current?.querySelectorAll('[data-stat]') });
+  const [live, setLive] = useState('');
+  const done = () => { if (!edit?.card) { capture(banner); setLive(`${fem ? 'Nova' : 'Novo'} ${meta.one} criad${fem ? 'a' : 'o'} em ${meta.title}`); } setEdit(null); refresh(); };
+  const seenOnce = useRef(false);
+  useEffect(() => {
+    if (seenOnce.current) return;
+    seenOnce.current = true;
+    if (unseenIds.length) afterPaintHighlight(gridRef.current, unseenIds);
+    fetch(`/api/squads/${squad.id}/decks/${meta.slug}/seen`, { method: 'POST' }).catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const rememberBack = () => rememberReturn({ bannerEl: bannerRef.current, squadId: squad.id, deckId: deck });
 
   const call = async (c: SquadCardView, body: unknown, optimistic: (x: SquadCardView) => SquadCardView) => {
     const prev = latest.current; latest.current = prev.map((x) => (x.id === c.id ? optimistic(x) : x)); setCards(latest.current); setWarn(null);
@@ -67,8 +83,8 @@ export function SquadDeckClient({ user, projectId, squad, deck, isManager, cards
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 28 }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
-        <BackLink href={`/p/${projectId}/squads/${squad.id}`} label={squad.name} />
-        <section className="coops-icdemo coops-dkban" aria-labelledby="dk-title" style={{ position: 'relative', borderRadius: 28, border: '2px solid #0E0E12', background: meta.color, color: '#0E0E12', padding: '26px 30px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '24px 28px', overflow: 'hidden', boxShadow: '0 18px 40px rgba(0,0,0,0.45)' }}>
+        <BackLink href={`/p/${projectId}/squads/${squad.id}`} label={squad.name} onNavigate={rememberBack} />
+        <section ref={bannerRef} className="coops-icdemo coops-dkban" aria-labelledby="dk-title" style={{ position: 'relative', borderRadius: 28, border: '2px solid #0E0E12', background: meta.color, color: '#0E0E12', padding: '26px 30px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '24px 28px', overflow: 'hidden', boxShadow: '0 18px 40px rgba(0,0,0,0.45)' }}>
           <span aria-hidden="true" className="coops-dkban-ring" style={{ position: 'absolute', right: -70, bottom: -110, width: 320, height: 320, borderRadius: '50%', border: '2px solid rgba(14,14,18,0.18)', boxShadow: '0 0 0 44px rgba(14,14,18,0.04)', pointerEvents: 'none' }} />
           <div aria-hidden="true" className="coops-dkban-ic" style={{ position: 'relative', flex: 'none', width: 116, height: 116, boxSizing: 'border-box', borderRadius: 24, border: '2px solid #0E0E12', background: 'rgba(245,242,236,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <svg width="84" height="84" viewBox="0 0 64 64" fill="none" stroke="#0E0E12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ overflow: 'visible' }}>{(ICP[meta.slug] ?? []).map(([c, d], i) => <path key={i} className={c || undefined} d={d} />)}</svg>
@@ -77,11 +93,11 @@ export function SquadDeckClient({ user, projectId, squad, deck, isManager, cards
             <h1 id="dk-title" style={{ margin: 0, fontSize: 'clamp(34px, 6vw, 52px)', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1 }}>{meta.title}</h1>
             <p style={{ margin: '0 0 8px', fontSize: 17, lineHeight: 1.4 }}>{meta.desc}</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {[[open.length, open.length === 1 ? 'ativa' : 'ativas'], [closed.length, closed.length === 1 ? 'encerrada' : 'encerradas']].map(([n, t]) => <span key={String(t)} style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, border: '1.5px solid #0E0E12', borderRadius: 999, padding: '6px 12px', fontSize: 13, fontWeight: 600, background: 'rgba(245,242,236,0.55)' }}><span style={{ fontFamily: "'JetBrains Mono', monospace" }}>{n}</span>{t}</span>)}
+              {[[open.length, open.length === 1 ? 'ativa' : 'ativas'], [closed.length, closed.length === 1 ? 'encerrada' : 'encerradas']].map(([n, t]) => <span key={String(t)} data-stat style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, border: '1.5px solid #0E0E12', borderRadius: 999, padding: '6px 12px', fontSize: 13, fontWeight: 600, background: 'rgba(245,242,236,0.55)' }}><span style={{ fontFamily: "'JetBrains Mono', monospace" }}>{n}</span>{t}</span>)}
             </div>
           </div>
           <div style={{ position: 'relative', flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 14 }}>
-            <CoopsLink href={`/p/${projectId}/squads/${squad.id}`} aria-label={`Voltar para a mesa do ${squad.name}`} className="coops-mban-me" style={{ flex: 'none', width: 112, height: 84, boxSizing: 'border-box', borderRadius: 18, background: '#B7A6FF', border: '2px solid #0E0E12', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', textDecoration: 'none' }}>
+            <CoopsLink href={`/p/${projectId}/squads/${squad.id}`} onClick={rememberBack} aria-label={`Voltar para a mesa do ${squad.name}`} className="coops-mban-me" style={{ flex: 'none', width: 112, height: 84, boxSizing: 'border-box', borderRadius: 18, background: '#B7A6FF', border: '2px solid #0E0E12', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', textDecoration: 'none' }}>
               <div aria-hidden="true" style={{ position: 'relative', width: 80, height: 78, flex: 'none' }}>
                 <span style={{ position: 'absolute', left: 10, top: 17, width: 60, height: 60, boxSizing: 'border-box', borderRadius: '50%', background: '#8B74F2', border: '1.5px solid #0E0E12' }} />
                 <span style={{ position: 'absolute', left: 10, top: 14, width: 60, height: 60, boxSizing: 'border-box', borderRadius: '50%', background: '#F5F2EC', border: '1.5px solid #0E0E12' }} />
@@ -98,13 +114,14 @@ export function SquadDeckClient({ user, projectId, squad, deck, isManager, cards
             <CoopsLink key={t.k} href={`/p/${projectId}/squads/${squad.id}/${t.slug}`} role="tab" aria-selected={on} className="coops-dktab" style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 14, color: on ? '#0E0E12' : '#F5F2EC', background: on ? '#F5F2EC' : 'transparent', border: `1px solid ${on ? '#F5F2EC' : '#3A3846'}`, borderRadius: 999, minHeight: 44, padding: '0 14px 0 10px', display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}><span aria-hidden="true" style={{ width: 14, height: 14, boxSizing: 'border-box', borderRadius: 4, border: '1.5px solid #0E0E12', background: t.color }} />{t.label}{t.n !== null && <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: on ? '#0E0E12' : '#A3A1AD' }}>{t.n}</span>}</CoopsLink>); })}
         </div>
         {!isManager && <p style={{ margin: 0, color: '#A3A1AD', fontSize: 14 }}>Você está vendo como time. Só o manager edita este deck.</p>}
+        <span role="status" aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{live}</span>
         {warn && <InlineNotice>{warn}</InlineNotice>}
         <div role="tablist" aria-label="Filtrar cartas" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {([['ABERTA', 'Ativas', open.length], ['ENCERRADA', 'Encerradas', closed.length]] as const).map(([f, t, n]) => { const on = filter === f; return <button key={f} type="button" role="tab" aria-selected={on} onClick={() => pick(f)} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 14, color: on ? '#0E0E12' : '#F5F2EC', background: on ? '#F5F2EC' : 'transparent', border: on ? 0 : '1px solid #4A4858', borderRadius: 999, minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{t} · {n}</button>; })}
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
+        <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
           {shown.map((c) => { const f = face(c); const closedCard = c.status === 'ENCERRADA'; return (
-            <button key={c.id} type="button" className="coops-card coops-enter" aria-label={`Abrir ${c.title}`} onClick={(e) => { lastEl.current = e.currentTarget; setFocus({ id: c.id, rect: e.currentTarget.getBoundingClientRect() }); }}
+            <button key={c.id} data-card-id={c.id} type="button" className="coops-card coops-enter" aria-label={`Abrir ${c.title}`} onClick={(e) => { lastEl.current = e.currentTarget; setFocus({ id: c.id, rect: e.currentTarget.getBoundingClientRect() }); }}
               style={{ fontFamily: 'inherit', textAlign: 'left', height: 340, boxSizing: 'border-box', borderRadius: 22, background: closedCard ? '#A3A1AD' : meta.color, color: '#0E0E12', border: '2px solid #0E0E12', padding: 20, display: 'flex', flexDirection: 'column', gap: 10, cursor: 'pointer', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}>
               <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', width: '100%' }}>
                 {f.champ ? <span style={{ lineHeight: 0, borderRadius: '50%', border: '2px solid #0E0E12', background: '#F5F2EC' }}><Avatar {...DEFAULT_AVATAR_CFG} {...(f.champ.avatar ?? {})} crown size={52} label={`Champion ${f.champ.name}`} /></span> : <svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="#0E0E12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{(ICP[meta.slug] ?? []).map(([c, d], i) => <path key={i} className={c || undefined} d={d} />)}</svg>}
@@ -150,6 +167,7 @@ export function SquadDeckClient({ user, projectId, squad, deck, isManager, cards
     </div>
   );
 }
+const afterPaintHighlight = (grid: Element | null, ids: string[]) => setTimeout(() => highlightUnseen(grid, ids), 450);
 const ALV: Record<string, string> = { COMECANDO: 'Começando', EM_TESTE: 'Em teste', EM_USO: 'Em uso', CONCLUIDA: 'Concluída' };
 const Block = ({ k, v }: { k: string; v: string }) => v ? <div style={{ borderRadius: 14, background: 'rgba(245,242,236,0.6)', border: '1.5px solid #0E0E12', padding: 14, display: 'flex', flexDirection: 'column', gap: 6 }}><span style={label(10)}>{k}</span><span style={{ fontSize: 15, lineHeight: 1.45 }}>{v}</span></div> : null;
 const Btn = ({ onClick, children }: { onClick: () => void; children: React.ReactNode }) => <button type="button" onClick={onClick} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 14, color: '#0E0E12', background: 'transparent', border: '1.5px solid #0E0E12', borderRadius: 12, minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{children}</button>;
