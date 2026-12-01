@@ -1,7 +1,7 @@
 'use client';
 import { retriggerAlerts } from '@/lib/alerts/client';
 import { AnalysisOverlay } from '@/components/initiative/AnalysisOverlay';
-import { IntegrationNotice } from '@/components/initiative/IntegrationNotice';
+import { AlertCenter } from '@/components/alerts/AlertCenter';
 import type { Readiness } from '@/lib/agent/readiness';
 import { useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -19,7 +19,7 @@ type Card = { kind: string; text: string; links: string[] };
 const MOMENTS = ['', 'Entendimento do desafio', 'Soft prepare', 'Explore the solutions', 'Risk mitigation', 'Articulando decisões'];
 const OUTCOMES = { ENTREGUE: 'Entregue', PARCIAL: 'Entregue em parte', CANCELADA: 'Cancelada' } as const;
 
-export function MesaClient({ user, projectId, initiative, cards, attachments, resolved, hasAnalysis, isOwner, readiness }: {
+export function MesaClient({ user, projectId, initiative, cards, attachments, resolved, hasAnalysis, isOwner }: {
   readiness: Readiness;
   /** já existe uma análise concluída do agente para esta iniciativa */ hasAnalysis: boolean; /** quem vê é o dono do projeto (cuida da chave da Anthropic) */ isOwner: boolean;
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; projectId: string;
@@ -141,8 +141,8 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 32 }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
         <BackLink href={`/p/${projectId}/iniciativas`} label="Iniciativas" />
-        <IntegrationNotice readiness={readiness} compact />
-        <section style={{ display: 'flex', flexDirection: 'column', gap: 8, borderRadius: 32, background: '#17171D', border: '1px solid #2C2C36', padding: 'clamp(20px, 4vw, 36px)' }}>
+        <section style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 8, borderRadius: 32, background: '#17171D', border: '1px solid #2C2C36', padding: 'clamp(20px, 4vw, 36px)' }}>
+          <div className="coops-banner-alerts"><AlertCenter /></div>
           <span style={{ ...label(12, '0.1em'), color: '#B7A6FF' }}>{initiative.product.toUpperCase()} · MESA DA INICIATIVA</span>
           <h1 style={{ margin: 0, fontSize: 'clamp(32px, 5vw, 48px)', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1.05 }}>Dê profundidade com cartas de contexto</h1>
           {closed && <span style={{ ...label(12, '0.08em'), color: '#F3D36B' }}>ENCERRADA · {OUTCOMES[initiative.closeOutcome as keyof typeof OUTCOMES]?.toUpperCase()}{initiative.closeNote ? ` · ${initiative.closeNote}` : ''}</span>}

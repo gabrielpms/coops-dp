@@ -6,14 +6,14 @@ import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { InitiativeDeck, type InitiativeDraft } from '@/components/initiative/InitiativeDeck';
 import { label } from '@/components/ds/tokens';
-import { IntegrationNotice } from '@/components/initiative/IntegrationNotice';
+import { AlertCenter } from '@/components/alerts/AlertCenter';
 import type { Readiness } from '@/lib/agent/readiness';
 import { plural } from '@/lib/format';
 
 export type InitiativeItem = { id: string; product: string; problem: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; createdAt: string };
 const MOMENTS = ['', 'Entendimento do desafio', 'Soft prepare', 'Explore the solutions', 'Risk mitigation', 'Articulando decisões'];
 
-export function IniciativasClient({ user, project, items, draft: d0, readiness }: {
+export function IniciativasClient({ user, project, items, draft: d0 }: {
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; project: { id: string; name: string }; items: InitiativeItem[]; draft: InitiativeDraft | null; readiness: Readiness;
 }) {
   const { go: push } = useCoopsRouter();
@@ -31,8 +31,8 @@ export function IniciativasClient({ user, project, items, draft: d0, readiness }
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 32 }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
         <BackLink href="/hub" label="Hub de projetos" />
-        <IntegrationNotice readiness={readiness} />
-        <section style={{ display: 'flex', flexDirection: 'column', gap: 8, borderRadius: 32, background: '#17171D', border: '1px solid #2C2C36', padding: 'clamp(20px, 4vw, 36px)' }}>
+        <section style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 8, borderRadius: 32, background: '#17171D', border: '1px solid #2C2C36', padding: 'clamp(20px, 4vw, 36px)' }}>
+          <div className="coops-banner-alerts"><AlertCenter /></div>
           <span style={{ ...label(12, '0.1em'), color: '#B7A6FF' }}>{project.name.toUpperCase()}</span>
           <h1 style={{ margin: 0, fontSize: 'clamp(36px, 6vw, 52px)', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1 }}>Iniciativas</h1>
           <div role="tablist" aria-label="Filtrar iniciativas" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>

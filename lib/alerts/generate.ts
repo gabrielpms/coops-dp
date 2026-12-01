@@ -1,5 +1,5 @@
 import { db } from '@/lib/db';
-import { openSecret } from '@/lib/secret';
+import { projectReadiness } from '@/lib/agent/readiness';
 import type { Alert } from './rules';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -11,7 +11,6 @@ export async function projectAlerts(projectId: string, now = Date.now()): Promis
     where: { id: projectId },
     select: {
       createdAt: true,
-      owner: { select: { anthropicKey: true } },
       _count: { select: { skills: true } },
       invites: { where: { status: 'PENDING' }, select: { id: true, name: true, createdAt: true } },
     },
@@ -19,12 +18,21 @@ export async function projectAlerts(projectId: string, now = Date.now()): Promis
   if (!p) return [];
   const out: Alert[] = [];
 
-  if (!openSecret(p.owner.anthropicKey)) {
+  const ready = await projectReadiness(projectId, '');
+  if (!ready.agent.ok) {
     out.push({
-      id: 'integration:anthropic', severity: 'block', category: 'Integrações', icon: 'plug',
-      title: 'O agente não analisa iniciativas enquanto a chave não estiver conectada',
-      body: 'Conecte a chave da Anthropic para voltar a rodar análises. Até lá, você ainda pode montar a mesa e anexar material.',
-      action: { label: 'Conectar chave', key: 'open-integrations' }, resolver: 'manager', triggers: ['run-analysis'], createdAt: p.createdAt.getTime(),
+      id: 'integration:anthropic', severity: 'block', category: 'Integrações', icon: 'plug', groupKey: 'integration',
+      title: 'O agente não analisa iniciativas enquanto a Anthropic não estiver conectada',
+      body: `${ready.agent.reason ?? 'A conexão está incompleta.'} Até lá, você ainda pode montar a mesa e anexar material.`,
+      action: { label: 'Conectar Anthropic', key: 'open-integrations' }, resolver: 'manager', triggers: ['run-analysis'], createdAt: p.createdAt.getTime(),
+    });
+  }
+  if (!ready.figma.ok) {
+    out.push({
+      id: 'integration:figma', severity: 'warn', category: 'Integrações', icon: 'plug', groupKey: 'integration',
+      title: 'Não dá para importar telas por link do Figma',
+      body: 'Suba as telas em PNG ou PDF na mesa. Um link do Figma sozinho não é lido pelo agente.',
+      action: { label: 'Conectar Figma', key: 'open-integrations' }, resolver: 'manager', triggers: ['paste-figma-link'], createdAt: p.createdAt.getTime(),
     });
   }
 

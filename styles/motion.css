@@ -287,8 +287,15 @@
 .coops-info-pop{animation:hbPop 200ms cubic-bezier(.34,1.4,.64,1) both;transform-origin:top left}
 @media (prefers-reduced-motion:reduce){.coops-info,.coops-info::before{transition:none}.coops-info-pop{animation:none}}
 
-/* Entrada de cartas novas: sobem com fade, em sequência (até a 8ª). `backwards` solta o estado final e deixa hover/active livres. */
-.coops-enter{animation:coopsRise 420ms cubic-bezier(.22,1,.36,1) backwards}
-.coops-enter:nth-child(2){animation-delay:60ms}.coops-enter:nth-child(3){animation-delay:120ms}.coops-enter:nth-child(4){animation-delay:180ms}
-.coops-enter:nth-child(5){animation-delay:240ms}.coops-enter:nth-child(6){animation-delay:300ms}.coops-enter:nth-child(7){animation-delay:360ms}.coops-enter:nth-child(n+8){animation-delay:420ms}
-@media (prefers-reduced-motion: reduce){.coops-enter{animation:none!important}}
+/* Entrada de cartas novas: sobem com fade, em sequência (até a 8ª). `backwards` solta o estado final e deixa hover/active livres.
+   A cortina entre páginas (base.css) cobre os primeiros ~300 ms, então a entrada começa depois dela para ser vista. */
+:root{--enter-base:300ms}
+.coops-enter,.coops-card{animation:coopsRise 460ms cubic-bezier(.22,1,.36,1) var(--enter-base) backwards}
+.coops-enter:nth-child(2),.coops-card:nth-child(2){animation-delay:calc(var(--enter-base) + 70ms)}
+.coops-enter:nth-child(3),.coops-card:nth-child(3){animation-delay:calc(var(--enter-base) + 140ms)}
+.coops-enter:nth-child(4),.coops-card:nth-child(4){animation-delay:calc(var(--enter-base) + 210ms)}
+.coops-enter:nth-child(5),.coops-card:nth-child(5){animation-delay:calc(var(--enter-base) + 280ms)}
+.coops-enter:nth-child(6),.coops-card:nth-child(6){animation-delay:calc(var(--enter-base) + 350ms)}
+.coops-enter:nth-child(7),.coops-card:nth-child(7){animation-delay:calc(var(--enter-base) + 420ms)}
+.coops-enter:nth-child(n+8),.coops-card:nth-child(n+8){animation-delay:calc(var(--enter-base) + 490ms)}
+@media (prefers-reduced-motion: reduce){.coops-enter,.coops-card{animation:none!important}}
