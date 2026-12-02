@@ -15,12 +15,16 @@
 .coops-pile:hover .coops-b1{transform:rotate(6deg) translateX(10px)!important}
 .coops-pile:hover .coops-b2{transform:rotate(11deg) translateX(20px)!important}
 .coops-card:hover,.coops-card:focus-visible{transform:translateY(-10px) rotate(-1.5deg)!important;outline:none}
-.coops-pile .coops-front:active,.coops-pile .coops-front:focus,.coops-card:active,.coops-card:focus{animation:coopsPull .55s cubic-bezier(.65,0,.25,1) 1}
+.coops-pile .coops-front:active,.coops-pile .coops-front:focus{animation:coopsPull .55s cubic-bezier(.65,0,.25,1) 1}
+/* a entrada (coopsRise) fica na lista de animações: sem isso, ao soltar o clique a carta reiniciava a entrada e sumia por um instante */
+.coops-card:active,.coops-card:focus{animation:coopsRise 460ms cubic-bezier(.22,1,.36,1) var(--ed,var(--enter-base)) backwards,coopsPull .55s cubic-bezier(.65,0,.25,1) 1}
 @keyframes coopsPull{0%{transform:translateY(-16px) rotate(-2deg)}50%{transform:translateY(-44px) scale(1.04) rotate(0)}100%{transform:translateY(-16px) rotate(-2deg)}}
 .coops-m.coops-go{animation:coopsPress .5s cubic-bezier(.2,.8,.2,1) 1}
+.coops-m.coops-enter.coops-go{animation:coopsRise 460ms cubic-bezier(.22,1,.36,1) var(--ed,var(--enter-base)) backwards,coopsPress .5s cubic-bezier(.2,.8,.2,1) 1}
 .coops-m.coops-go .coops-av{animation:coopsWave .5s cubic-bezier(.34,1.4,.64,1) 1}
 @keyframes coopsPress{0%{transform:translateY(-8px) rotate(-1.5deg)}25%{transform:translateY(-2px) scale(.97)}100%{transform:translateY(-8px) rotate(-1.5deg)}}
-.coops-front.coops-go,.coops-card.coops-go{animation:coopsPull .55s cubic-bezier(.65,0,.25,1) 1}
+.coops-front.coops-go{animation:coopsPull .55s cubic-bezier(.65,0,.25,1) 1}
+.coops-card.coops-go{animation:coopsRise 460ms cubic-bezier(.22,1,.36,1) var(--ed,var(--enter-base)) backwards,coopsPull .55s cubic-bezier(.65,0,.25,1) 1}
 @media (prefers-reduced-motion: reduce){.coops-m,.coops-av,.coops-front,.coops-b1,.coops-b2,.coops-card{transition:none!important;animation:none!important}}
 @keyframes coopsSheetIn{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @keyframes coopsFadeIn{from{opacity:0}to{opacity:1}}
@@ -290,13 +294,13 @@
 /* Entrada de cartas novas: sobem com fade, em sequência (até a 8ª). `backwards` solta o estado final e deixa hover/active livres.
    A cortina entre páginas (base.css) cobre os primeiros ~300 ms, então a entrada começa depois dela para ser vista. */
 :root{--enter-base:300ms}
-.coops-enter,.coops-card{animation:coopsRise 460ms cubic-bezier(.22,1,.36,1) var(--enter-base) backwards}
-.coops-enter:nth-child(2),.coops-card:nth-child(2){animation-delay:calc(var(--enter-base) + 70ms)}
-.coops-enter:nth-child(3),.coops-card:nth-child(3){animation-delay:calc(var(--enter-base) + 140ms)}
-.coops-enter:nth-child(4),.coops-card:nth-child(4){animation-delay:calc(var(--enter-base) + 210ms)}
-.coops-enter:nth-child(5),.coops-card:nth-child(5){animation-delay:calc(var(--enter-base) + 280ms)}
-.coops-enter:nth-child(6),.coops-card:nth-child(6){animation-delay:calc(var(--enter-base) + 350ms)}
-.coops-enter:nth-child(7),.coops-card:nth-child(7){animation-delay:calc(var(--enter-base) + 420ms)}
-.coops-enter:nth-child(n+8),.coops-card:nth-child(n+8){animation-delay:calc(var(--enter-base) + 490ms)}
+.coops-enter,.coops-card{animation:coopsRise 460ms cubic-bezier(.22,1,.36,1) var(--ed,var(--enter-base)) backwards}
+.coops-enter:nth-child(2),.coops-card:nth-child(2){--ed:calc(var(--enter-base) + 70ms)}
+.coops-enter:nth-child(3),.coops-card:nth-child(3){--ed:calc(var(--enter-base) + 140ms)}
+.coops-enter:nth-child(4),.coops-card:nth-child(4){--ed:calc(var(--enter-base) + 210ms)}
+.coops-enter:nth-child(5),.coops-card:nth-child(5){--ed:calc(var(--enter-base) + 280ms)}
+.coops-enter:nth-child(6),.coops-card:nth-child(6){--ed:calc(var(--enter-base) + 350ms)}
+.coops-enter:nth-child(7),.coops-card:nth-child(7){--ed:calc(var(--enter-base) + 420ms)}
+.coops-enter:nth-child(n+8),.coops-card:nth-child(n+8){--ed:calc(var(--enter-base) + 490ms)}
 @media (prefers-reduced-motion: reduce){.coops-enter,.coops-card{animation:none!important}}
 
