@@ -506,7 +506,8 @@ Draft(userId, scope, entityId?, payload JSON)     ← rascunhos de deck de pergu
 | Ver decks de qualquer pessoa do projeto | ✔ | só os próprios |
 | Registrar eventos (check-in, feedback, promoção, mérito, mudança) | ✔ | — (vê os próprios) |
 | Nota do manager em skills | ✔ | — |
-| Autoavaliação, brain gym, jornada, saúde, entregas | vê | ✔ (os próprios) |
+| Autoavaliação, brain gym, saúde, entregas | vê | ✔ (os próprios) |
+| Jornada (criar, editar e remover cartas do ciclo) | ✔ (de qualquer pessoa) | ✔ (a própria) |
 | Criar iniciativa e usar o agente | ✔ | ✔ |
 | Editar os próprios dados e o avatar | ✔ | ✔ |
 

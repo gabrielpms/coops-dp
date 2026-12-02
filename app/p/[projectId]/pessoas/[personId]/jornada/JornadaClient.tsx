@@ -33,6 +33,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
   const [dr, setDr] = useState(drafts);
   const [warn, setWarn] = useState<string | null>(null);
   const fn = firstName(person.name);
+  const canEdit = isOwn || user.role === 'MANAGER'; // a própria pessoa ou o manager do projeto monta a jornada
   useEffect(() => { try { const v = localStorage.getItem(LS) as Filter | null; if (v && FILTERS.some(([f]) => f === v)) setFilter(v); } catch {} }, []);
   const pick = (f: Filter) => { setFilter(f); try { localStorage.setItem(LS, f); } catch {} };
   const now = goals.filter((g) => g.cycle === cycle), past = goals.filter((g) => g.cycle !== cycle);
@@ -55,7 +56,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
         {[1, 2, 3, 4, 5].map((n) => {
           const on = n <= g.progress;
           const st = { fontFamily: mono.fontFamily, fontSize: big ? 15 : 13, fontWeight: 700, height: big ? 52 : 44, borderRadius: big ? 12 : 11, background: on ? '#0E0E12' : 'transparent', color: on ? (g.kind === 'OBJETIVO' ? '#FF8A5B' : '#F3D36B') : '#0E0E12', border: '2px solid #0E0E12', padding: 0 } as const;
-          return isOwn
+          return canEdit
             ? <button key={n} type="button" className="jr-pip" aria-label={`${g.title}: progresso ${n} de 5`} aria-pressed={g.progress === n} onClick={(e) => { e.stopPropagation(); void setProgress(g, g.progress === n ? n - 1 : n); }} style={{ ...st, cursor: 'pointer' }}>{n}</button>
             : <span key={n} role="img" aria-label={`Progresso ${n} de 5${g.progress === n ? ' (atual)' : ''}`} style={{ ...st, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{n}</span>;
         })}
@@ -95,7 +96,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
             <article key={c} className="coops-card" style={{ minHeight: 200, boxSizing: 'border-box', borderRadius: 22, background: '#A3A1AD', color: '#0E0E12', border: '2px solid #0E0E12', padding: 20, display: 'flex', flexDirection: 'column', gap: 8 }}>
               <JourneyCardIcon kind="past" /><span style={label(11, '0.08em')}>CICLO · {cycleLabel(c)}</span><span style={{ fontSize: 20, fontWeight: 600 }}>{gs.length} {gs.length === 1 ? 'carta' : 'cartas'}</span><span style={{ fontSize: 14, lineHeight: 1.4 }}>{gs.map((g) => g.title).join(' · ')}</span>
             </article>); })}
-          {isOwn && filter !== 'anteriores' && <button type="button" onClick={() => setSheet({ k: 'pick' })} className="tw-add" style={{ fontFamily: 'inherit', height: 340, boxSizing: 'border-box', borderRadius: 22, background: 'transparent', border: '1.5px dashed #4A4858', color: '#F5F2EC', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, cursor: 'pointer', padding: 20 }}>
+          {canEdit && filter !== 'anteriores' && <button type="button" onClick={() => setSheet({ k: 'pick' })} className="tw-add" style={{ fontFamily: 'inherit', height: 340, boxSizing: 'border-box', borderRadius: 22, background: 'transparent', border: '1.5px dashed #4A4858', color: '#F5F2EC', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, cursor: 'pointer', padding: 20 }}>
             <span style={{ width: 52, height: 52, borderRadius: '50%', border: '1.5px solid #4A4858', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></span>
             <span style={{ fontSize: 17, fontWeight: 600 }}>{now.length ? 'Nova carta' : 'Montar a jornada do ciclo'}</span><span style={{ fontSize: 13, color: '#A3A1AD', textAlign: 'center' }}>Objetivo com sinal ou foco de desenvolvimento</span>
           </button>}
@@ -133,7 +134,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
               <Row k="POR QUÊ" v={cur.why || 'Sem contexto registrado.'} /><Row k="SINAL" v={cur.signal} />{cur.measure && <Row k="PRAZO OU MEDIDA" v={cur.measure} />}
             </> : <><Row k="NÍVEL" v={`de ${cur.levelFrom} para ${cur.levelTo}`} /><Row k="COMO VAI PRATICAR" v={cur.practice || 'Sem passos ainda.'} /></>}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between' }}>
-              {isOwn ? <button type="button" onClick={remove} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 14, color: '#0E0E12', background: 'transparent', border: '1.5px solid #0E0E12', borderRadius: 12, minHeight: 48, padding: '0 16px', cursor: 'pointer' }}>Remover da jornada</button> : <span />}
+              {canEdit ? <button type="button" onClick={remove} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 14, color: '#0E0E12', background: 'transparent', border: '1.5px solid #0E0E12', borderRadius: 12, minHeight: 48, padding: '0 16px', cursor: 'pointer' }}>Remover da jornada</button> : <span />}
               <button type="button" onClick={() => setSheet(null)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 15, color: '#F5F2EC', background: '#0E0E12', border: 0, borderRadius: 14, minHeight: 48, padding: '0 22px', cursor: 'pointer' }}>Fechar</button>
             </div>
           </div>

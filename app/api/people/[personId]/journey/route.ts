@@ -2,13 +2,14 @@ import { db } from '@/lib/db';
 import { isResponse, json, parse } from '@/lib/api/http';
 import { journeySchema } from '@/lib/validation';
 import { projectCycle } from '@/lib/projectCycle';
-import { ownerAccess } from '@/lib/person';
+import { personAccess } from '@/lib/person';
 
 type Ctx = { params: Promise<{ personId: string }> };
 
+/** A própria pessoa ou um manager do projeto monta a jornada (o IC só vê/edita a dele; o manager monta a dos outros). */
 export async function POST(req: Request, { params }: Ctx) {
   const { personId } = await params;
-  const ctx = await ownerAccess(personId);
+  const ctx = await personAccess(personId);
   if (isResponse(ctx)) return ctx;
   const b = await parse(req, journeySchema);
   if (isResponse(b)) return b;
