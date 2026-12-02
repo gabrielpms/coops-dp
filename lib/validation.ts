@@ -181,16 +181,18 @@ export const powerUpSchema = z.object({
 export const currentCycle = (d = new Date()) => `${d.getFullYear()}-Q${Math.floor(d.getMonth() / 3) + 1}`;
 
 // ---------- Jornada e Saúde (M6) ----------
+const journeyActivity = z.object({ title: text(500).min(1, 'Escreva a atividade.'), signal: text(2000).min(1, 'Escreva o sinal desta atividade.') });
 export const journeySchema = z.object({
   kind: z.enum(['OBJETIVO', 'FOCO']),
   title: text(2000).min(1, 'Escreva para seguir.'),
   why: text(2000).optional().default(''),
   signal: text(2000).optional().default(''),
   measure: text(2000).optional().default(''),
+  activities: z.array(journeyActivity).max(20).optional().default([]),
   levelFrom: z.number().int().min(1).max(5).optional(),
   levelTo: z.number().int().min(1).max(5).optional(),
   practice: text(2000).optional().default(''),
-}).refine((v) => v.kind !== 'OBJETIVO' || !!v.signal.trim(), { message: 'Escreva o sinal para seguir.', path: ['signal'] })
+}).refine((v) => v.kind !== 'OBJETIVO' || v.activities.length > 0 || !!v.signal.trim(), { message: 'Cadastre ao menos uma atividade, cada uma com o seu sinal.', path: ['activities'] })
   .refine((v) => v.kind !== 'FOCO' || (v.levelFrom !== undefined && v.levelTo !== undefined && v.levelTo > v.levelFrom), { message: 'A meta precisa ser maior que o nível de hoje.', path: ['levelTo'] });
 export const journeyPatchSchema = z.object({ progress: z.number().int().min(0).max(5) });
 const score = z.number().int().min(1, 'Responda as quatro perguntas').max(5);

@@ -22,6 +22,8 @@ const ID = 'data-card-id';
 export const prefersReducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 export const afterPaint = () => new Promise<void>((r) => setTimeout(() => requestAnimationFrame(() => r()), 60));
 
+/** A carta de verdade dentro do elemento com `data-card-id` (ex.: a frente de uma pilha). Sem `data-card-face`, é o próprio elemento. */
+const faceOf = (el: HTMLElement) => el.querySelector<HTMLElement>('[data-card-face]') ?? el;
 const cardsOf = (grid: Element) => [...grid.querySelectorAll<HTMLElement>(`[${ID}]`)];
 
 /** Traços de impacto em contorno (sem confete). */
@@ -47,7 +49,8 @@ export function squash(el: HTMLElement) {
 }
 
 /** Anel menta + selo "NOVA" por `ms`. Idempotente. */
-export function markNew(el: HTMLElement | null, ms: number = TIMING.newHighlight, label = 'NOVA') {
+export function markNew(host: HTMLElement | null, ms: number = TIMING.newHighlight, label = 'NOVA') {
+  const el = host ? faceOf(host) : null;
   if (!el || el.querySelector(':scope > .coops-newtag')) return;
   el.classList.add('coops-ringed-card');
   const tag = document.createElement('span');
@@ -131,15 +134,18 @@ export function playCardEnter(snap: Snap, { grid, newId, banner, onLand }: { gri
       c.animate([{ transform: `translate(${o.left - n.left}px,${o.top - n.top}px)` }, { transform: 'none' }], { duration: TIMING.shift, delay: i++ * TIMING.shiftStagger, easing: EASE.out, fill: 'backwards' });
     }
 
-    const to = target.getBoundingClientRect();
+    const face0 = faceOf(target);
+    const to = face0.getBoundingClientRect();
+    const cs = getComputedStyle(face0);
+    const radius = cs.borderRadius && cs.borderRadius !== '0px' ? cs.borderRadius : '22px';
     const fr = snap.from;
     const f = document.createElement('div');
     f.setAttribute('aria-hidden', 'true');
-    f.style.cssText = `position:fixed;z-index:9000;pointer-events:none;overflow:hidden;border-radius:26px;border:2px solid #0E0E12;box-shadow:0 30px 60px rgba(0,0,0,.6);left:${fr.left}px;top:${fr.top}px;width:${fr.width}px;height:${fr.height}px;background:${snap.bg};color:#0E0E12;font-family:${getComputedStyle(target).fontFamily}`;
-    const face = target.cloneNode(true) as HTMLElement;
+    f.style.cssText = `position:fixed;z-index:9000;pointer-events:none;overflow:hidden;border-radius:26px;border:2px solid #0E0E12;box-shadow:0 30px 60px rgba(0,0,0,.6);left:${fr.left}px;top:${fr.top}px;width:${fr.width}px;height:${fr.height}px;background:${snap.bg};color:#0E0E12;font-family:${cs.fontFamily}`;
+    const face = face0.cloneNode(true) as HTMLElement;
     face.removeAttribute(ID);
     face.querySelectorAll('.coops-newtag').forEach((n) => n.remove());
-    face.style.cssText += ';visibility:visible;position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;box-shadow:none;transform:none;opacity:0;margin:0';
+    face.style.cssText += ';visibility:visible;position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;box-shadow:none;transform:none;opacity:0;margin:0;animation:none';
     f.appendChild(face);
     document.body.appendChild(f);
     face.animate([{ opacity: 0 }, { opacity: 1 }], { duration: TIMING.faceSwap, delay: 160, fill: 'forwards' });
@@ -150,12 +156,12 @@ export function playCardEnter(snap: Snap, { grid, newId, banner, onLand }: { gri
     f.animate([
       { left: `${fr.left}px`, top: `${fr.top}px`, width: `${fr.width}px`, height: `${fr.height}px`, transform: 'rotate(0)' },
       { left: `${mx}px`, top: `${my}px`, width: `${(fr.width + to.width) / 2}px`, height: `${(fr.height + to.height) / 2}px`, transform: 'rotate(-9deg)', offset: 0.45, easing: 'cubic-bezier(.3,0,.5,1)' },
-      { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px`, transform: 'rotate(0)', borderRadius: '22px' },
+      { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px`, transform: 'rotate(0)', borderRadius: radius },
     ], { duration: snap.empty ? TIMING.flightBirth : TIMING.flight, easing: EASE.flight, fill: 'forwards' }).onfinish = () => {
       target.style.visibility = '';
       f.remove();
       impactTicks(to);
-      squash(target);
+      squash(face0);
       land();
     };
   });

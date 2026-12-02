@@ -40,7 +40,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
   const objs = now.filter((g) => g.kind === 'OBJETIVO');
   const avg = objs.length ? Math.round((objs.reduce((a, g) => a + g.progress, 0) / (objs.length * 5)) * 100) : 0;
   const shown = filter === 'anteriores' ? [] : now.filter((g) => filter === 'todas' || g.kind === filter);
-  const { gridRef, capture } = useDeckEntry(shown.map((g) => g.id));
+  const { gridRef, capture } = useDeckEntry(shown.map((g) => g.id), goals.map((g) => g.id));
   const cur = sheet?.k === 'detail' ? goals.find((g) => g.id === sheet.id) : null;
   const pastCycles = [...new Set(past.map((g) => g.cycle))];
 
@@ -87,9 +87,9 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
               <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}><JourneyCardIcon kind={g.kind === 'OBJETIVO' ? 'goal' : 'foco'} /><span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 44, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{g.kind === 'OBJETIVO' ? `${g.progress}/5` : `${g.levelFrom}→${g.levelTo}`}</span><span style={label(11, '0')}>{g.kind === 'OBJETIVO' ? (g.progress >= 5 ? 'ATINGIDO' : 'PROGRESSO') : 'NÍVEL'}</span></span></span>
               <button type="button" className="jr-open" onClick={(e) => setSheet({ k: 'detail', id: g.id, rect: (e.currentTarget.closest('.coops-card') ?? e.currentTarget).getBoundingClientRect() })} aria-label={`Abrir ${g.title}`} style={{ marginTop: 'auto', fontFamily: 'inherit', textAlign: 'left', background: 'none', border: 0, padding: 0, color: 'inherit', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 8, minHeight: 44 }}>
                 <span style={label(11, '0.08em')}>{g.kind === 'OBJETIVO' ? 'OBJETIVO' : 'FOCO DE DESENVOLVIMENTO'} · {cycleLabel(g.cycle)}</span>
-                <span style={{ fontSize: 21, fontWeight: 600, lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{g.title}&nbsp;<span aria-hidden="true">›</span></span>
+                <span style={{ fontSize: 21, fontWeight: 600, lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{g.kind === 'OBJETIVO' ? clip(g.title, CARD_MAX) : g.title}&nbsp;<span aria-hidden="true">›</span></span>
               </button>
-              {g.kind === 'OBJETIVO' ? <div style={{ borderTop: '1.5px solid #0E0E12', paddingTop: 10 }}>{pips(g)}</div> : <span style={{ borderTop: '1.5px solid #0E0E12', paddingTop: 10, fontSize: 13 }}>{g.practice || 'Sem passos ainda'}</span>}
+              {g.kind === 'OBJETIVO' ? <div style={{ borderTop: '1.5px solid #0E0E12', paddingTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>{g.activities.length > 0 && <span style={{ fontSize: 13 }}>{g.activities.length} {g.activities.length === 1 ? 'atividade' : 'atividades'}, cada uma com o seu sinal</span>}{pips(g)}</div> : <span style={{ borderTop: '1.5px solid #0E0E12', paddingTop: 10, fontSize: 13 }}>{g.practice || 'Sem passos ainda'}</span>}
             </article>
           ))}
           {filter === 'anteriores' && pastCycles.map((c) => { const gs = past.filter((g) => g.cycle === c); return (
@@ -115,7 +115,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
           </div>
         </BottomSheet>
       )}
-      {sheet?.k === 'new' && <JourneyDeck key={sheet.kind} personId={person.id} personName={isOwn ? 'você' : fn} kind={sheet.kind} skills={skills} cycleName={cycleLabel(cycle)} draft={dr[sheet.kind]} onDraftChange={(d) => setDr((x) => ({ ...x, [sheet.kind]: d }))} onChangeType={() => setSheet({ k: 'pick' })} onClose={() => setSheet(null)} onSaved={() => { capture(); setSheet(null); refresh(); }} />}
+      {sheet?.k === 'new' && <JourneyDeck key={sheet.kind} personId={person.id} personName={isOwn ? 'você' : fn} kind={sheet.kind} skills={skills} cycleName={cycleLabel(cycle)} draft={dr[sheet.kind]} onDraftChange={(d) => setDr((x) => ({ ...x, [sheet.kind]: d }))} onChangeType={() => setSheet({ k: 'pick' })} onClose={() => setSheet(null)} onSaved={() => { capture(); if (filter !== 'todas' && filter !== sheet.kind) pick(sheet.kind); setSheet(null); refresh(); }} />}
       {sheet?.k === 'detail' && cur && (() => { const bg = cur.kind === 'OBJETIVO' ? '#FF8A5B' : '#F3D36B'; return (
         <FocusCard origin={sheet.rect} bg={bg} ariaLabel={cur.title} onClose={() => setSheet(null)}>
           <div className="coops-fx-body" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -131,7 +131,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
                 <div style={{ display: 'flex', justifyContent: 'space-between', ...mono, fontSize: 11 }}><span>PROGRESSO DO OBJETIVO</span><b>{PROG[Math.max(0, cur.progress - 1)] || `${cur.progress} DE 5`}</b></div>
                 {pips(cur, true)}
               </div>
-              <Row k="POR QUÊ" v={cur.why || 'Sem contexto registrado.'} /><Row k="SINAL" v={cur.signal} />{cur.measure && <Row k="PRAZO OU MEDIDA" v={cur.measure} />}
+              <Row k="POR QUÊ" v={cur.why || 'Sem contexto registrado.'} />{cur.activities.length > 0 ? <ActivityList items={cur.activities} /> : cur.signal ? <Row k="SINAL" v={cur.signal} /> : null}{cur.measure && <Row k="PRAZO OU MEDIDA" v={cur.measure} />}
             </> : <><Row k="NÍVEL" v={`de ${cur.levelFrom} para ${cur.levelTo}`} /><Row k="COMO VAI PRATICAR" v={cur.practice || 'Sem passos ainda.'} /></>}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between' }}>
               {canEdit ? <button type="button" onClick={remove} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 14, color: '#0E0E12', background: 'transparent', border: '1.5px solid #0E0E12', borderRadius: 12, minHeight: 48, padding: '0 16px', cursor: 'pointer' }}>Remover da jornada</button> : <span />}
@@ -143,4 +143,18 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
     </div>
   );
 }
+/** O texto do objetivo no card da lista fica em até 360 caracteres; o completo abre no detalhe. */
+const CARD_MAX = 360;
+const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n).trimEnd()}…` : s);
+const ActivityList = ({ items }: { items: { title: string; signal: string }[] }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <span style={{ ...label(10), color: 'rgba(14,14,18,0.68)' }}>ATIVIDADES E SINAIS · {items.length}</span>
+    {items.map((a, i) => (
+      <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 4, borderRadius: 14, background: 'rgba(245,242,236,0.55)', border: '1.5px solid #0E0E12', padding: '12px 14px' }}>
+        <b style={{ fontSize: 15, lineHeight: 1.35 }}>{i + 1}. {a.title}</b>
+        <span style={{ fontSize: 14, lineHeight: 1.45 }}><span style={{ ...label(10), color: 'rgba(14,14,18,0.68)' }}>SINAL </span>{a.signal}</span>
+      </div>
+    ))}
+  </div>
+);
 const Row = ({ k, v }: { k: string; v: string }) => <div style={{ display: 'flex', flexDirection: 'column', gap: 4, borderRadius: 14, background: 'rgba(245,242,236,0.55)', border: '1.5px solid #0E0E12', padding: '12px 14px' }}><span style={{ ...label(10), color: 'rgba(14,14,18,0.68)' }}>{k}</span><span style={{ fontSize: 15, lineHeight: 1.45 }}>{v}</span></div>;

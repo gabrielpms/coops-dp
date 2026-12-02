@@ -12,17 +12,18 @@ type Pending = { snap: Snap; known: Set<string>; at: number; banner?: () => Bann
  * Quando um id novo aparece em `ids`, a carta é escondida já no layout (sem piscar), voa da carta de resumo
  * da sheet e pousa com amassado, traços, anel menta e selo NOVA.
  */
-export function useDeckEntry(ids: string[]) {
+export function useDeckEntry(ids: string[], knownIds?: string[]) {
+  // `knownIds`: todas as cartas que já existem, mesmo as que o filtro atual esconde (para o filtro poder mudar junto com a criação)
   const gridRef = useRef<HTMLDivElement>(null);
   const pending = useRef<Pending | null>(null);
 
   const capture = useCallback((banner?: () => BannerEls, onLand?: () => void) => {
     pending.current = {
       snap: captureOrigin({ sheetCard: document.querySelector('[data-deck-summary]'), grid: gridRef.current }),
-      known: new Set(ids), at: Date.now(), banner, onLand, started: false,
+      known: new Set(knownIds ?? ids), at: Date.now(), banner, onLand, started: false,
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ids.join('|')]);
+  }, [ids.join('|'), (knownIds ?? []).join('|')]);
 
   const key = ids.join('|');
   useLayoutEffect(() => {

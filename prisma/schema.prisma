@@ -430,7 +430,8 @@ model JourneyGoal {
   kind        JourneyKind
   title       String // objetivo: o resultado; foco: a skill
   why         String?
-  signal      String? // objetivo: o sinal que será acompanhado
+  signal      String? // objetivo (legado): um sinal único; os novos usam `activities`
+  activities  Json        @default("[]") // objetivo: [{ title, signal }] — atividades, cada uma com o seu sinal
   measure     String? // prazo ou medida
   levelFrom   Int? // foco: nível de hoje (1-5)
   levelTo     Int? // foco: meta do ciclo (1-5)
