@@ -8,13 +8,13 @@ export const dynamic = 'force-dynamic';
 
 export default async function JornadaPage({ params }: { params: Promise<{ projectId: string; personId: string }> }) {
   const { projectId, personId } = await params;
-  const { user, person, isOwn } = await loadPersonPage(projectId, personId);
+  const { user, person, isOwn, isManager } = await loadPersonPage(projectId, personId);
   const { cycle } = await projectCycle(projectId);
   const [goals, skills, dGoal, dFoco] = await Promise.all([
     db.journeyGoal.findMany({ where: { personId, deletedAt: null }, orderBy: [{ cycle: 'desc' }, { createdAt: 'asc' }] }),
     db.skill.findMany({ where: { projectId }, orderBy: { position: 'asc' }, select: { name: true } }),
-    isOwn ? readDraft<any>(user.id, 'journey:OBJETIVO', personId) : null,
-    isOwn ? readDraft<any>(user.id, 'journey:FOCO', personId) : null,
+    isOwn || isManager ? readDraft<any>(user.id, 'journey:OBJETIVO', personId) : null,
+    isOwn || isManager ? readDraft<any>(user.id, 'journey:FOCO', personId) : null,
   ]);
   return (
     <JornadaClient
