@@ -159,3 +159,16 @@ describe('jornada · objetivo com atividades', () => {
     expect(journeySchema.safeParse({ ...base, title: 'a'.repeat(2001), activities: [{ title: 'x', signal: 'y' }] }).success).toBe(false);
   });
 });
+
+import { cycleWeeks } from '@/lib/cycles';
+describe('cycleWeeks (semana do ciclo)', () => {
+  it('conta a semana dentro do ciclo trimestral', () => {
+    expect(cycleWeeks('2026-Q4', new Date(2026, 9, 1))).toMatchObject({ week: 1, total: 14 });
+    expect(cycleWeeks('2026-Q4', new Date(2026, 10, 15))?.week).toBe(7);
+    expect(cycleWeeks('2026-Q4', new Date(2026, 11, 31))?.week).toBe(14);
+  });
+  it('não passa do total e ignora id inválido', () => {
+    expect(cycleWeeks('2026-Q4', new Date(2027, 2, 1))?.week).toBe(14);
+    expect(cycleWeeks('xx')).toBeNull();
+  });
+});

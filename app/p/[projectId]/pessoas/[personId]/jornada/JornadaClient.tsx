@@ -12,6 +12,7 @@ import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { label, mono } from '@/components/ds/tokens';
 import { cycleLabel, firstName } from '@/lib/format';
+import { cycleWeeks } from '@/lib/cycles';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
@@ -29,7 +30,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
   const latest = useRef(initial);
   useEffect(() => { setGoals(initial); latest.current = initial; }, [initial]);
   const [filter, setFilter] = useState<Filter>('todas');
-  const [sheet, setSheet] = useState<{ k: 'pick' } | { k: 'new'; kind: JourneyKind } | { k: 'detail'; id: string; rect: DOMRect | null } | null>(null);
+  const [sheet, setSheet] = useState<{ k: 'pick' } | { k: 'new'; kind: JourneyKind } | { k: 'detail'; id: string; rect: DOMRect | null } | { k: 'prog'; rect: DOMRect | null } | null>(null);
   const [dr, setDr] = useState(drafts);
   const [warn, setWarn] = useState<string | null>(null);
   const fn = firstName(person.name);
@@ -41,6 +42,12 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
   const avg = objs.length ? Math.round((objs.reduce((a, g) => a + g.progress, 0) / (objs.length * 5)) * 100) : 0;
   const shown = filter === 'anteriores' ? [] : now.filter((g) => filter === 'todas' || g.kind === filter);
   const { gridRef, capture } = useDeckEntry(shown.map((g) => g.id), goals.map((g) => g.id));
+  const reached = objs.filter((g) => g.progress === 5).length; // objetivos com o sinal atingido
+  const wk = cycleWeeks(cycle);
+  const openProg = (e: React.MouseEvent<HTMLElement>) => {
+    if (e.currentTarget.tagName === 'ARTICLE' && (e.target as HTMLElement).closest('button, a')) return; // o botão do título cuida do próprio clique
+    setSheet({ k: 'prog', rect: (e.currentTarget.closest('.coops-card') ?? e.currentTarget).getBoundingClientRect() });
+  };
   const cur = sheet?.k === 'detail' ? goals.find((g) => g.id === sheet.id) : null;
   const pastCycles = [...new Set(past.map((g) => g.cycle))];
 
@@ -77,9 +84,11 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
         </div>
         <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
           {(filter === 'todas') && objs.length > 0 && (
-            <article aria-label="Progresso do ciclo" className="coops-card" style={{ height: 340, boxSizing: 'border-box', borderRadius: 22, background: '#F5F2EC', color: '#0E0E12', border: '2px solid #0E0E12', padding: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}><JourneyCardIcon kind="prog" /><span style={{ fontSize: 44, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{avg}%</span></span>
-              <span style={{ marginTop: 'auto', ...label(11, '0.08em') }}>PROGRESSO · {cycleLabel(cycle)}</span><span style={{ fontSize: 21, fontWeight: 600 }}>Média dos objetivos</span><span style={{ borderTop: '1.5px solid #0E0E12', paddingTop: 10, fontSize: 13 }}>{objs.length} {objs.length === 1 ? 'objetivo' : 'objetivos'} no ciclo</span>
+            <article aria-label="Progresso do ciclo" data-card-id="prog" className="coops-card" onClick={openProg} style={{ cursor: 'pointer', height: 340, boxSizing: 'border-box', borderRadius: 22, background: '#FF8A5B', color: '#0E0E12', border: '2px solid #0E0E12', padding: 20, display: 'flex', flexDirection: 'column', gap: 10, boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}>
+              <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}><JourneyCardIcon kind="prog" /><span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 44, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{avg}%</span><span style={{ ...mono, fontSize: 11 }}>DO CICLO</span></span></span>
+              <span style={{ marginTop: 'auto', ...label(11, '0.08em') }}>PROGRESSO · {cycleLabel(cycle)}</span>
+              <button type="button" className="jr-open" onClick={openProg} aria-label="Abrir progresso do ciclo" style={{ fontFamily: 'inherit', textAlign: 'left', color: '#0E0E12', background: 'none', border: 0, padding: 0, cursor: 'pointer', fontSize: 21, fontWeight: 600, lineHeight: 1.2 }}>{reached} de {objs.length} {objs.length === 1 ? 'sinal atingido' : 'sinais atingidos'}&nbsp;<span aria-hidden="true">›</span></button>
+              <span style={{ width: '100%', boxSizing: 'border-box', fontSize: 13, lineHeight: 1.4, borderTop: '1.5px solid #0E0E12', paddingTop: 10 }}>Média dos objetivos{wk ? ` · semana ${wk.week} de ${wk.total}` : ''}</span>
             </article>
           )}
           {shown.map((g) => (
@@ -116,6 +125,35 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
         </BottomSheet>
       )}
       {sheet?.k === 'new' && <JourneyDeck key={sheet.kind} personId={person.id} personName={isOwn ? 'você' : fn} kind={sheet.kind} skills={skills} cycleName={cycleLabel(cycle)} draft={dr[sheet.kind]} onDraftChange={(d) => setDr((x) => ({ ...x, [sheet.kind]: d }))} onChangeType={() => setSheet({ k: 'pick' })} onClose={() => setSheet(null)} onSaved={() => { capture(); if (filter !== 'todas' && filter !== sheet.kind) pick(sheet.kind); setSheet(null); refresh(); }} />}
+      {sheet?.k === 'prog' && (
+        <FocusCard origin={sheet.rect} bg="#FF8A5B" ariaLabel="Progresso do ciclo" onClose={() => setSheet(null)}>
+          <div className="coops-fx-body" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <span style={{ ...mono, fontSize: 12, color: 'rgba(14,14,18,0.68)' }}>JORNADA › PROGRESSO DO CICLO · {cycleLabel(cycle)}</span>
+                <h2 style={{ margin: 0, fontSize: 30, fontWeight: 800, letterSpacing: '-0.025em', lineHeight: 1.1 }}>{avg}% dos sinais atingidos</h2>
+              </div>
+              <FocusClose onClick={() => setSheet(null)} />
+            </div>
+            {wk && <div style={{ borderRadius: 14, background: '#FF8A5B', border: '2px solid #0E0E12', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <span style={{ ...label(10), color: 'rgba(14,14,18,0.68)' }}>RITMO</span>
+              <span style={{ fontSize: 15, lineHeight: 1.45 }}>Semana {wk.week} de {wk.total}, fecha em {wk.lastDay.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')}. {avg >= Math.round((wk.week / wk.total) * 100) ? 'No ritmo para esta semana do ciclo.' : `Abaixo do ritmo para a semana ${wk.week}.`}</span>
+            </div>}
+            {objs.map((g, i) => (
+              <div key={g.id} style={{ borderRadius: 14, background: 'rgba(245,242,236,0.55)', border: '1.5px solid #0E0E12', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <span style={{ ...label(10), color: 'rgba(14,14,18,0.68)' }}>OBJETIVO {String(i + 1).padStart(2, '0')} · {g.progress === 5 ? 'SINAL ATINGIDO' : g.progress === 0 ? 'NÃO INICIADO' : 'EM ANDAMENTO'}</span>
+                <b style={{ fontSize: 15, lineHeight: 1.35 }}>{g.title}</b>
+                {g.activities.length > 0
+                  ? g.activities.map((a, k) => <span key={k} style={{ fontSize: 14, lineHeight: 1.4 }}>{k + 1}. {a.title} <span style={{ ...label(10), color: 'rgba(14,14,18,0.68)' }}>SINAL</span> {a.signal}</span>)
+                  : g.signal && <span style={{ fontSize: 14, lineHeight: 1.4 }}>Sinal: {g.signal}</span>}
+              </div>
+            ))}
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <button type="button" onClick={() => setSheet(null)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 15, color: '#F5F2EC', background: '#0E0E12', border: 0, borderRadius: 14, minHeight: 48, padding: '0 22px', cursor: 'pointer' }}>Fechar</button>
+            </div>
+          </div>
+        </FocusCard>
+      )}
       {sheet?.k === 'detail' && cur && (() => { const bg = cur.kind === 'OBJETIVO' ? '#FF8A5B' : '#F3D36B'; return (
         <FocusCard origin={sheet.rect} bg={bg} ariaLabel={cur.title} onClose={() => setSheet(null)}>
           <div className="coops-fx-body" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
