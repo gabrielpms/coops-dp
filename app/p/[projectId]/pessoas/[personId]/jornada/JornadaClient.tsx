@@ -40,7 +40,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
   const objs = now.filter((g) => g.kind === 'OBJETIVO');
   const avg = objs.length ? Math.round((objs.reduce((a, g) => a + g.progress, 0) / (objs.length * 5)) * 100) : 0;
   const shown = filter === 'anteriores' ? [] : now.filter((g) => filter === 'todas' || g.kind === filter);
-  const { gridRef, capture } = useDeckEntry(shown.map((g) => g.id));
+  const { gridRef, capture } = useDeckEntry(shown.map((g) => g.id), goals.map((g) => g.id));
   const cur = sheet?.k === 'detail' ? goals.find((g) => g.id === sheet.id) : null;
   const pastCycles = [...new Set(past.map((g) => g.cycle))];
 
@@ -115,7 +115,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
           </div>
         </BottomSheet>
       )}
-      {sheet?.k === 'new' && <JourneyDeck key={sheet.kind} personId={person.id} personName={isOwn ? 'você' : fn} kind={sheet.kind} skills={skills} cycleName={cycleLabel(cycle)} draft={dr[sheet.kind]} onDraftChange={(d) => setDr((x) => ({ ...x, [sheet.kind]: d }))} onChangeType={() => setSheet({ k: 'pick' })} onClose={() => setSheet(null)} onSaved={() => { capture(); setSheet(null); refresh(); }} />}
+      {sheet?.k === 'new' && <JourneyDeck key={sheet.kind} personId={person.id} personName={isOwn ? 'você' : fn} kind={sheet.kind} skills={skills} cycleName={cycleLabel(cycle)} draft={dr[sheet.kind]} onDraftChange={(d) => setDr((x) => ({ ...x, [sheet.kind]: d }))} onChangeType={() => setSheet({ k: 'pick' })} onClose={() => setSheet(null)} onSaved={() => { capture(); if (filter !== 'todas' && filter !== sheet.kind) pick(sheet.kind); setSheet(null); refresh(); }} />}
       {sheet?.k === 'detail' && cur && (() => { const bg = cur.kind === 'OBJETIVO' ? '#FF8A5B' : '#F3D36B'; return (
         <FocusCard origin={sheet.rect} bg={bg} ariaLabel={cur.title} onClose={() => setSheet(null)}>
           <div className="coops-fx-body" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
