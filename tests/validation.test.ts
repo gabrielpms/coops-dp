@@ -143,3 +143,19 @@ describe('squad da pessoa', () => {
     expect(personSquadSchema.safeParse({}).success).toBe(false);
   });
 });
+
+describe('jornada · objetivo com atividades', () => {
+  const base = { kind: 'OBJETIVO' as const, title: 'Liderar a pesquisa do produto' };
+  it('exige ao menos uma atividade, cada uma com o seu sinal', () => {
+    expect(journeySchema.safeParse({ ...base }).success).toBe(false);
+    expect(journeySchema.safeParse({ ...base, activities: [{ title: 'Entrevistar 5 usuários', signal: '' }] }).success).toBe(false);
+    expect(journeySchema.safeParse({ ...base, activities: [{ title: 'Entrevistar 5 usuários', signal: '5 relatos publicados' }] }).success).toBe(true);
+  });
+  it('aceita o sinal único antigo quando não há atividades', () => {
+    expect(journeySchema.safeParse({ ...base, signal: 'Entrega no ar' }).success).toBe(true);
+  });
+  it('aceita até 2000 caracteres no título', () => {
+    expect(journeySchema.safeParse({ ...base, title: 'a'.repeat(2000), activities: [{ title: 'x', signal: 'y' }] }).success).toBe(true);
+    expect(journeySchema.safeParse({ ...base, title: 'a'.repeat(2001), activities: [{ title: 'x', signal: 'y' }] }).success).toBe(false);
+  });
+});

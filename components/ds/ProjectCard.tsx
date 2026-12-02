@@ -11,7 +11,7 @@ export function ProjectCard({ p, depth = 2, badge, tone = 'default', role = 'MAN
     <div className="coops-enter" data-card-id={p.id} style={{ flex: '0 1 360px', position: 'relative', padding: '14px 18px 0 0' }}>
       {depth === 2 && <div aria-hidden="true" style={{ position: 'absolute', left: 18, top: 0, right: 0, bottom: 18, borderRadius: 26, background: '#4B36B0', border: '2px solid #0E0E12', transform: 'rotate(3deg)' }} />}
       {depth >= 1 && <div aria-hidden="true" style={{ position: 'absolute', left: 9, top: 7, right: 9, bottom: 9, borderRadius: 26, background: '#8B74F2', border: '2px solid #0E0E12', transform: depth === 2 ? 'rotate(1.5deg)' : 'rotate(2deg)' }} />}
-      <article style={{ position: 'relative', borderRadius: 26, background: '#B7A6FF', color: '#0E0E12', border: '2px solid #0E0E12', padding: 24, display: 'flex', flexDirection: 'column', gap: 18, boxShadow: depth === 2 ? '0 20px 40px rgba(0,0,0,0.45)' : 'none' }}>
+      <article data-card-face style={{ position: 'relative', borderRadius: 26, background: '#B7A6FF', color: '#0E0E12', border: '2px solid #0E0E12', padding: 24, display: 'flex', flexDirection: 'column', gap: 18, boxShadow: depth === 2 ? '0 20px 40px rgba(0,0,0,0.45)' : 'none' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="#0E0E12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={segmentIcon(p.segment)} /></svg>
           <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
