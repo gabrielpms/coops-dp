@@ -21,6 +21,16 @@ export function cycleRange(id: string): { start: Date; end: Date; months: CycleM
   return { start: new Date(y, (n - 1) * months, 1), end: new Date(y, n * months, 1), months };
 }
 
+/** Semana do ciclo em que estamos ("semana 7 de 13") e o último dia dele. */
+export function cycleWeeks(id: string, now = new Date()): { week: number; total: number; lastDay: Date } | null {
+  const r = cycleRange(id);
+  if (!r) return null;
+  const WEEK = 7 * 24 * 60 * 60 * 1000;
+  const total = Math.max(1, Math.ceil((r.end.getTime() - r.start.getTime()) / WEEK));
+  const week = Math.min(total, Math.max(1, Math.floor((now.getTime() - r.start.getTime()) / WEEK) + 1));
+  return { week, total, lastDay: new Date(r.end.getTime() - 24 * 60 * 60 * 1000) };
+}
+
 /** Ciclos da duração atual, do mais recente ao mais antigo, desde `from` até o ciclo corrente. */
 export function cyclesSince(from: Date, months: CycleMonths = 3, now = new Date()): string[] {
   const out: string[] = [];
