@@ -682,3 +682,6 @@ section[role=dialog]{padding-left:16px!important;padding-right:16px!important}.s
 .mesa-cta:hover .mesa-cd,.mesa-cta:focus-visible .mesa-cd{animation:mesaCd .9s ease-in-out infinite}
 @keyframes mesaCd{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){.mesa-cta,.mesa-cd{transition:none;animation:none!important}}
+
+/* Jornada: os ícones do protótipo usam a caixa de transformação padrão (view-box); só o confete (.jr-cf) usa fill-box. A regra global `.coops-card svg *` os entortava. */
+svg.jr-ic *:not(.jr-cf){transform-box:view-box}
