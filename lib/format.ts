@@ -17,3 +17,7 @@ export function tenureLong(iso: string | null | undefined, now = new Date()): st
 export const cycleLabel = (c: string) => { const [y, q] = c.split('-'); return `${q} ${y}`; };
 export const STATUS_LABEL = { ENTREGUE: 'ENTREGUE', EM_ANDAMENTO: 'EM ANDAMENTO', PAUSADA: 'PAUSADA' } as const;
 export const STATUS_LONG = { ENTREGUE: 'Entregue', EM_ANDAMENTO: 'Em andamento', PAUSADA: 'Pausada' } as const;
+
+/** Texto de objetivo exibido nos cards: no máximo 288 caracteres (o completo abre no detalhe). */
+export const OBJECTIVE_CARD_MAX = 288;
+export const clip = (s: string, n: number = OBJECTIVE_CARD_MAX) => (s.length > n ? `${s.slice(0, n).trimEnd()}…` : s);
