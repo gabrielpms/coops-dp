@@ -72,8 +72,8 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
     </div>
   );
   const kicker = (t: string) => <span style={{ ...mono(11), marginTop: 'auto' }}>{t}</span>;
-  const title = (t: string) => <span style={{ fontSize: 21, fontWeight: 600, lineHeight: 1.2 }}>{t}</span>;
-  const rule = (t: string) => <span style={{ fontSize: 13, borderTop: '1.5px solid #0E0E12', paddingTop: 10 }}>{t}</span>;
+  const title = (t: string) => <span style={{ fontSize: 21, fontWeight: 600, lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{t}</span>; // até 3 linhas no card; o texto completo abre no deck
+  const rule = (t: string) => <span style={{ fontSize: 13, borderTop: '1.5px solid #0E0E12', paddingTop: 10, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{t}</span>;
   const dec = (n: number) => n.toFixed(1).replace('.', ',');
   const squadLine = person.squads.length ? person.squads.map((q) => q.name.toUpperCase()).join(' · ') : project.name.toUpperCase();
   const chips = [['-156px', '-12px', '-16deg', '0ms', '#A9D8F5', '0ms'], ['-128px', '48px', '-6deg', '50ms', '#F3D36B', '180ms'], ['-118px', '-72px', '-24deg', '100ms', '#8FE3C8', '360ms'], ['128px', '-52px', '12deg', '150ms', '#F5A9D6', '540ms'], ['126px', '62px', '20deg', '200ms', '#FF8A5B', '720ms'], ['172px', '22px', '8deg', '250ms', '#D9CFFF', '900ms']];
