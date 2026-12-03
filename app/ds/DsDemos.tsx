@@ -4,6 +4,9 @@ import { FocusCard, FocusClose } from '@/components/ds/FocusCard';
 import { DateCalendar } from '@/components/team/DateCalendar';
 import { AnalysisOverlay } from '@/components/initiative/AnalysisOverlay';
 import { mono } from '@/components/ds/tokens';
+import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
+import { BannerStar } from '@/components/person/BannerIcons';
+import type { AvatarConfig } from '@/components/avatar/Avatar';
 
 const btn = { fontFamily: 'inherit', fontWeight: 600, fontSize: 15, minHeight: 48, padding: '0 20px', borderRadius: 14, cursor: 'pointer' } as const;
 
@@ -35,4 +38,9 @@ export function DsDemos() {
       {an && <AnalysisOverlay contextCount={4} resolvedCount={2} ready onDone={() => setAn(false)} onCancel={() => setAn(false)} />}
     </>
   );
+}
+
+/** Banner de deck da página /ds: fica aqui (client) porque o `cta` leva uma função, que um Server Component não pode passar. */
+export function BannerDemo({ avatar }: { avatar: Partial<AvatarConfig> }) {
+  return <OpenDeckBanner bg="#F3D36B" icon={<BannerStar />} back={{ href: '/ds', label: 'Voltar' }} title="Título do deck" desc="Descrição curta do que mora nesse deck." chip="Só você e seu manager veem" avatar={avatar as AvatarConfig} avatarBg="#D9B84B" avatarCrown cta={{ label: '+ Carta', onClick: () => {} }} />;
 }
