@@ -1,7 +1,7 @@
 import { Avatar, BGS, HAIRS, SHIRTS, SKINS } from '@/components/avatar/Avatar';
 import { label, mono, chipStyle } from '@/components/ds/tokens';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
-import { DsDemos } from './DsDemos';
+import { BannerDemo, DsDemos } from './DsDemos';
 import { InfoTip } from '@/components/ds/InfoTip';
 import { BannerBrain, BannerDelivery, BannerEvents, BannerJourney, BannerStar, DeliveryCardIcon } from '@/components/person/BannerIcons';
 import { BannerHeart, DimIcon } from '@/components/person/HealthIcons';
@@ -51,7 +51,7 @@ export default function DS() {
       <Sec t="Avatar"><div style={row}>
         {HAIRS.map((h, i) => <Avatar key={h} hairStyle={h} skin={SKINS[i % SKINS.length]} bg={BGS[i % BGS.length]} shirtStyle={SHIRTS[i % SHIRTS.length]} crown={i % 4 === 0} glasses={i % 3 === 0} size={96} label={h} />)}
       </div></Sec>
-      <Sec t="Banner do deck" d="Ícone animado no hover ou foco do banner; o avatar leva de volta ao perfil."><OpenDeckBanner bg="#F3D36B" icon={<BannerStar />} back={{ href: '/ds', label: 'Voltar' }} title="Título do deck" desc="Descrição curta do que mora nesse deck." chip="Só você e seu manager veem" avatar={{ hairStyle: 'coque', skin: SKINS[4] }} avatarBg="#D9B84B" avatarCrown cta={{ label: '+ Carta', onClick: () => {} }} /></Sec>
+      <Sec t="Banner do deck" d="Ícone animado no hover ou foco do banner; o avatar leva de volta ao perfil."><BannerDemo avatar={{ hairStyle: 'coque', skin: SKINS[4] }} /></Sec>
       <Sec t="Ícones de banner" d="Um por deck: Skills, Brain gym, Jornada, Entregas, Registros e Saúde."><div style={row}>
         {[['skills', '#F3D36B', <BannerStar key="a" size={56} />], ['brain gym', '#F5A9D6', <BannerBrain key="b" size={56} />], ['jornada', '#FF8A5B', <BannerJourney key="c" size={56} />], ['entregas', '#8FE3C8', <BannerDelivery key="d" size={56} />], ['eventos', '#B7A6FF', <BannerEvents key="e" size={56} />]].map(([n, bg, ic]) => <Cell key={String(n)} bg={String(bg)} name={String(n)}>{ic}</Cell>)}
         <Cell bg="#A9D8F5" name="saúde"><BannerHeart /></Cell>
