@@ -10,7 +10,7 @@ import { PowerUpDeck, type PowerUpDraft } from '@/components/person/PowerUpDeck'
 import { EmptyDeckCard } from '@/components/person/EmptyDeckCard';
 import { PiBrain, PiEntregas, PiEventos, PiJornada, PiSaude, PiSkills } from '@/components/person/ProfileIcons';
 import { label } from '@/components/ds/tokens';
-import { firstName, plural, tenureLong } from '@/lib/format';
+import { clip, firstName, plural, tenureLong } from '@/lib/format';
 import { PersonSquadDeck } from '@/components/team/PersonSquadDeck';
 import type { SquadOpt } from '@/components/team/SquadChoice';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
@@ -183,7 +183,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
               {rule(studySummary.latest ? `${studySummary.latest.pct}% · ${studySummary.total} ${plural(studySummary.total, 'conteúdo', 'conteúdos')}` : 'Livros, cursos e vídeos ligados às suas skills')}
             </>)}
             {journeySummary.total === 0 ? <EmptyDeckCard kind="jornada" asManager={asManager} skillCount={nSkills} href={`${base}/jornada`} /> : pile(`${base}/jornada`, 'Abrir o deck de Jornada', '#FF8A5B', {}, <PiJornada />, journeySummary.goals ? `${journeySummary.avg}%` : String(journeySummary.total), journeySummary.goals ? 'DO CICLO' : plural(journeySummary.total, 'CARTA', 'CARTAS'), <>
-              {kicker('JORNADA · OBJETIVOS')}{title(journeySummary.first ?? 'Jornada do ciclo vazia')}
+              {kicker('JORNADA · OBJETIVOS')}{title(journeySummary.first ? clip(journeySummary.first) : 'Jornada do ciclo vazia')}
               {journeySummary.goals > 0 && <span style={{ fontSize: 13, lineHeight: 1.45 }}>{journeySummary.goals} {plural(journeySummary.goals, 'objetivo', 'objetivos')} no ciclo · {journeySummary.done} de {journeySummary.goals} {plural(journeySummary.done, 'atingido', 'atingidos')}</span>}
               {rule(journeySummary.focos.length ? `${journeySummary.focos.length} ${plural(journeySummary.focos.length, 'foco', 'focos')} · ${journeySummary.focos.join(' e ')}` : `${journeySummary.total} ${plural(journeySummary.total, 'carta', 'cartas')} no ciclo`)}
             </>)}

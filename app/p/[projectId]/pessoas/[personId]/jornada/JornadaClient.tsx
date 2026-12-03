@@ -11,7 +11,7 @@ import { JourneyDeck, type JourneyDraft, type JourneyKind, type JourneyView } fr
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { label, mono } from '@/components/ds/tokens';
-import { cycleLabel, firstName } from '@/lib/format';
+import { clip, cycleLabel, firstName } from '@/lib/format';
 import { cycleWeeks } from '@/lib/cycles';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
@@ -96,7 +96,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
               <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}><JourneyCardIcon kind={g.kind === 'OBJETIVO' ? 'goal' : 'foco'} /><span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 44, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{g.kind === 'OBJETIVO' ? `${g.progress}/5` : `${g.levelFrom}→${g.levelTo}`}</span><span style={label(11, '0')}>{g.kind === 'OBJETIVO' ? (g.progress >= 5 ? 'ATINGIDO' : 'PROGRESSO') : 'NÍVEL'}</span></span></span>
               <button type="button" className="jr-open" onClick={(e) => setSheet({ k: 'detail', id: g.id, rect: (e.currentTarget.closest('.coops-card') ?? e.currentTarget).getBoundingClientRect() })} aria-label={`Abrir ${g.title}`} style={{ marginTop: 'auto', fontFamily: 'inherit', textAlign: 'left', background: 'none', border: 0, padding: 0, color: 'inherit', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 8, minHeight: 44 }}>
                 <span style={label(11, '0.08em')}>{g.kind === 'OBJETIVO' ? 'OBJETIVO' : 'FOCO DE DESENVOLVIMENTO'} · {cycleLabel(g.cycle)}</span>
-                <span style={{ fontSize: 21, fontWeight: 600, lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{g.kind === 'OBJETIVO' ? clip(g.title, CARD_MAX) : g.title}&nbsp;<span aria-hidden="true">›</span></span>
+                <span style={{ fontSize: 21, fontWeight: 600, lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{g.kind === 'OBJETIVO' ? clip(g.title) : g.title}&nbsp;<span aria-hidden="true">›</span></span>
               </button>
               {g.kind === 'OBJETIVO' ? <div style={{ borderTop: '1.5px solid #0E0E12', paddingTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>{g.activities.length > 0 && <span style={{ fontSize: 13 }}>{g.activities.length} {g.activities.length === 1 ? 'atividade' : 'atividades'}, cada uma com o seu sinal</span>}{pips(g)}</div> : <span style={{ borderTop: '1.5px solid #0E0E12', paddingTop: 10, fontSize: 13 }}>{g.practice || 'Sem passos ainda'}</span>}
             </article>
@@ -181,9 +181,6 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
     </div>
   );
 }
-/** O texto do objetivo no card da lista fica em até 360 caracteres; o completo abre no detalhe. */
-const CARD_MAX = 360;
-const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n).trimEnd()}…` : s);
 const ActivityList = ({ items }: { items: { title: string; signal: string }[] }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
     <span style={{ ...label(10), color: 'rgba(14,14,18,0.68)' }}>ATIVIDADES E SINAIS · {items.length}</span>

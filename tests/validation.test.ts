@@ -172,3 +172,12 @@ describe('cycleWeeks (semana do ciclo)', () => {
     expect(cycleWeeks('xx')).toBeNull();
   });
 });
+
+import { clip, OBJECTIVE_CARD_MAX } from '@/lib/format';
+describe('clip (texto de objetivo nos cards)', () => {
+  it('limita a 288 caracteres com reticências', () => {
+    expect(OBJECTIVE_CARD_MAX).toBe(288);
+    expect(clip('a'.repeat(288))).toBe('a'.repeat(288));
+    expect(clip('a'.repeat(300))).toBe(`${'a'.repeat(288)}…`);
+  });
+});
