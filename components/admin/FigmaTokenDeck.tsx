@@ -36,7 +36,7 @@ export function FigmaTokenDeck({ configured, last4, onClose, onSaved }: { config
     setStep(to);
   };
   const cards: DeckCard[] = [
-    { id: 'token', size: 'lg', bg: '#F5A9D6', node: (<>
+    { id: 'token', size: 'lg', bg: 'var(--deck-brain)', node: (<>
       <Title>{configured ? 'Trocar o token do Figma?' : 'Cole o token pessoal do Figma'}</Title>
       <Help>{configured ? `Hoje o token termina em ${last4}. Deixe em branco para manter.` : 'Ele é cifrado e só os 4 últimos caracteres aparecem aqui. ' + GUIDES.figma.why}</Help>
       <GuideSteps guide="figma" />
@@ -44,7 +44,7 @@ export function FigmaTokenDeck({ configured, last4, onClose, onSaved }: { config
       <Err show={!!errToken}>{errToken}</Err>
       {configured && <button type="button" disabled={busy} onClick={() => void call('DELETE')} style={{ ...darkBtn, alignSelf: 'flex-start' }}>Desconectar o Figma</button>}
     </>) },
-    { id: 'resumo', size: 'sm', bg: '#B7A6FF', summary: true, node: (<>
+    { id: 'resumo', size: 'sm', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere?</Title><Help>Ao salvar, o Coops testa o token no Figma antes de guardá-lo.</Help>
       <SummaryRow k="TOKEN" v={token.trim() ? 'Novo token (será testado)' : configured ? `Mantido · •••• ${last4}` : '—'} />
       <SummaryRow k="PARA QUE SERVE" v="Importar as telas de um link do Figma para a análise da iniciativa" />

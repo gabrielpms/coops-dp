@@ -53,33 +53,33 @@ export function AdminProjectClient({ user, project, categories, looseSkills, lea
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
         <AdminBanner view={b.view} title={b.title} desc={`${project.name} · ${b.desc}`} meAvatar={meAvatar} onMe={() => setDeck({ kind: 'user' })} back={{ href: '/admin', label: 'Todos os projetos' }} cta={b.cta} />
         <div role="tablist" aria-label="Administração do projeto" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          {tabs.map(([id, text]) => { const on = tab === id; return <button key={id} type="button" role="tab" aria-selected={on} onClick={() => setTab(id)} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 14, color: on ? '#0E0E12' : '#F5F2EC', background: on ? '#F5F2EC' : 'transparent', border: on ? 0 : '1px solid #4A4858', borderRadius: 999, minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{text}</button>; })}
+          {tabs.map(([id, text]) => { const on = tab === id; return <button key={id} type="button" role="tab" aria-selected={on} onClick={() => setTab(id)} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 14, color: on ? 'var(--ink-900)' : 'var(--paper)', background: on ? 'var(--paper)' : 'transparent', border: on ? 0 : '1px solid var(--ink-400)', borderRadius: 999, minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{text}</button>; })}
         </div>
 
         <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
           {tab === 'lid' && <>
             {leaderships.map((l) => (
-              <AdminCard key={l.id} cardId={l.id} bg="#F3D36B" icon={<AvatarIcon bg={(l.avatar as AvatarConfig | null)?.bg ?? '#B7A6FF'}><Avatar {...DEFAULT_AVATAR_CFG} {...(l.avatar ?? {})} crown={false} size={52} label="" /></AvatarIcon>}
+              <AdminCard key={l.id} cardId={l.id} bg="var(--deck-skills)" icon={<AvatarIcon bg={(l.avatar as AvatarConfig | null)?.bg ?? 'var(--lilac-300)'}><Avatar {...DEFAULT_AVATAR_CFG} {...(l.avatar ?? {})} crown={false} size={52} label="" /></AvatarIcon>}
                 big={pad(l.memberIds.length)} bigLabel={l.memberIds.length === 1 ? 'PESSOA REPORTA' : 'PESSOAS REPORTAM'} tag={l.invited ? 'CONVITE ENVIADO' : undefined} kicker="LIDERANÇA" title={l.name} foot={leadFoot(l)} aria={`Associar squads e pessoas a ${l.name}`} onClick={() => setDeck({ kind: 'lead', editing: l })} />
             ))}
             <AddCard title="Adicionar liderança" sub="Crie o acesso de uma pessoa e associe squads e membros" onClick={() => setDeck({ kind: 'lead', editing: null })} />
           </>}
           {tab === 'hab' && <>
             {categories.map((c) => (
-              <AdminCard key={c.id} cardId={c.id} bg="#F5A9D6" icon={<IconDeck bg="#F5A9D6" />} big={pad(c.skills.length)} bigLabel={c.skills.length === 1 ? 'SKILL' : 'SKILLS'} kicker="CATEGORIA" title={c.name} foot={c.skills.join(', ')} aria={`Editar a categoria ${c.name}`} onClick={() => setDeck({ kind: 'cat', editing: c })} />
+              <AdminCard key={c.id} cardId={c.id} bg="var(--deck-brain)" icon={<IconDeck bg="var(--deck-brain)" />} big={pad(c.skills.length)} bigLabel={c.skills.length === 1 ? 'SKILL' : 'SKILLS'} kicker="CATEGORIA" title={c.name} foot={c.skills.join(', ')} aria={`Editar a categoria ${c.name}`} onClick={() => setDeck({ kind: 'cat', editing: c })} />
             ))}
             <AddCard title="Nova categoria" sub="Agrupe skills que aparecem no deck de Skills do time" onClick={() => setDeck({ kind: 'cat', editing: null })} />
           </>}
           {tab === 'dados' && <>
-            <AdminCard bg="#A9D8F5" icon={<IconBuild />} big="01" bigLabel="EMPRESA" kicker={project.segment.toUpperCase()} title={project.name} foot="Nome e segmento da empresa" aria="Editar empresa e segmento" onClick={() => setDeck({ kind: 'dados', step: 0 })} />
-            <AdminCard bg="#F3D36B" icon={<IconBars />} big={pad(project.indicators.length)} bigLabel={project.indicators.length === 1 ? 'INDICADOR' : 'INDICADORES'} kicker="INDICADORES-CHAVE" title="Indicadores-chave" foot={project.indicators.join(', ') || 'Nenhum ainda'} aria="Editar indicadores-chave" onClick={() => setDeck({ kind: 'dados', step: 1 })} />
-            <AdminCard bg="#F5A9D6" icon={<IconBino bg="#F5A9D6" />} big={pad(project.competitors.length)} bigLabel={project.competitors.length === 1 ? 'CONCORRENTE' : 'CONCORRENTES'} kicker="MERCADO" title="Concorrentes" foot={project.competitors.join(', ') || 'Nenhum ainda'} aria="Editar concorrentes" onClick={() => setDeck({ kind: 'dados', step: 2 })} />
-            <AdminCard bg="#8FE3C8" icon={<IconCycle bg="#8FE3C8" />} big={String(project.cycleMonths).padStart(2, '0')} bigLabel="MESES" kicker="CICLOS" title="Duração dos ciclos" foot={`${CYCLE_NAME[project.cycleMonths]} · o histórico guarda cada ciclo`} aria="Editar a duração dos ciclos" onClick={() => setDeck({ kind: 'cycles' })} />
-            <AdminCard bg="#B7A6FF" icon={<IconUsers bg="#B7A6FF" />} big={pad(managedUsers.length)} bigLabel={managedUsers.length === 1 ? 'USUÁRIO' : 'USUÁRIOS'} kicker="ACESSOS" title="Usuários" foot={managedUsers.map((m) => m.name).join(', ') || 'Edite dados e senha, bloqueie o acesso ou exclua'} aria="Abrir o deck de usuários" onClick={() => go(`/admin/${project.id}/usuarios`)} />
+            <AdminCard bg="var(--deck-saude)" icon={<IconBuild />} big="01" bigLabel="EMPRESA" kicker={project.segment.toUpperCase()} title={project.name} foot="Nome e segmento da empresa" aria="Editar empresa e segmento" onClick={() => setDeck({ kind: 'dados', step: 0 })} />
+            <AdminCard bg="var(--deck-skills)" icon={<IconBars />} big={pad(project.indicators.length)} bigLabel={project.indicators.length === 1 ? 'INDICADOR' : 'INDICADORES'} kicker="INDICADORES-CHAVE" title="Indicadores-chave" foot={project.indicators.join(', ') || 'Nenhum ainda'} aria="Editar indicadores-chave" onClick={() => setDeck({ kind: 'dados', step: 1 })} />
+            <AdminCard bg="var(--deck-brain)" icon={<IconBino bg="var(--deck-brain)" />} big={pad(project.competitors.length)} bigLabel={project.competitors.length === 1 ? 'CONCORRENTE' : 'CONCORRENTES'} kicker="MERCADO" title="Concorrentes" foot={project.competitors.join(', ') || 'Nenhum ainda'} aria="Editar concorrentes" onClick={() => setDeck({ kind: 'dados', step: 2 })} />
+            <AdminCard bg="var(--deck-agente)" icon={<IconCycle bg="var(--deck-agente)" />} big={String(project.cycleMonths).padStart(2, '0')} bigLabel="MESES" kicker="CICLOS" title="Duração dos ciclos" foot={`${CYCLE_NAME[project.cycleMonths]} · o histórico guarda cada ciclo`} aria="Editar a duração dos ciclos" onClick={() => setDeck({ kind: 'cycles' })} />
+            <AdminCard bg="var(--lilac-300)" icon={<IconUsers bg="var(--lilac-300)" />} big={pad(managedUsers.length)} bigLabel={managedUsers.length === 1 ? 'USUÁRIO' : 'USUÁRIOS'} kicker="ACESSOS" title="Usuários" foot={managedUsers.map((m) => m.name).join(', ') || 'Edite dados e senha, bloqueie o acesso ou exclua'} aria="Abrir o deck de usuários" onClick={() => go(`/admin/${project.id}/usuarios`)} />
           </>}
         </div>
         {tab === 'hab' && looseSkills.length > 0 && (
-          <p style={{ margin: 0, fontSize: 14, color: '#A3A1AD', lineHeight: 1.5 }}>{looseSkills.length} {plural(looseSkills.length, 'skill do projeto está', 'skills do projeto estão')} sem categoria: {looseSkills.join(', ')}.</p>
+          <p style={{ margin: 0, fontSize: 14, color: 'var(--ink-300)', lineHeight: 1.5 }}>{looseSkills.length} {plural(looseSkills.length, 'skill do projeto está', 'skills do projeto estão')} sem categoria: {looseSkills.join(', ')}.</p>
         )}
       </div>
 

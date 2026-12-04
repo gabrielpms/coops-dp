@@ -2,9 +2,9 @@
 /* Coops · Motion · Carta nova no deck
    Tokens e classes usados por deck-motion.js. Cores do DS Coops. */
 :root {
-  --coops-ink: #0E0E12;
-  --coops-paper: #F5F2EC;
-  --coops-mint: #8FE3C8;      /* anel e selo de "novo" */
+  --coops-ink: var(--ink-900);
+  --coops-paper: var(--paper);
+  --coops-mint: var(--deck-agente);      /* anel e selo de "novo" */
   --coops-ring: 0 0 0 3px var(--coops-ink), 0 0 0 7px var(--coops-mint), 0 16px 36px rgba(0,0,0,.45);
   --coops-ease-out: cubic-bezier(.22,1,.36,1);
   --coops-ease-spring: cubic-bezier(.34,1.56,.64,1);

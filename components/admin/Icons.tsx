@@ -1,5 +1,5 @@
 /** Ícones animados da Administração: o gesto roda no hover/foco do card (classes `ad-*` em styles/motion.css). */
-const base = { width: 56, height: 56, viewBox: '0 0 64 64', fill: 'none', stroke: '#0E0E12', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, style: { overflow: 'visible' } } as const;
+const base = { width: 56, height: 56, viewBox: '0 0 64 64', fill: 'none', stroke: 'var(--ink-900)', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, style: { overflow: 'visible' } } as const;
 
 export const IconBrief = ({ bg }: { bg: string }) => (
   <svg className="ad-ic" {...base}><path className="ad-bh" d="M24 20v-6h16v6" /><rect x="12" y="20" width="40" height="34" rx="3" fill={bg} /><path d="M12 34h40M28 34v6h8v-6" /></svg>
@@ -16,7 +16,7 @@ export const IconBars = () => (
 
 /** Ícone grande do banner. */
 export function BannerIcon({ kind, bg }: { kind: 'admin' | 'me' | 'lid' | 'hab' | 'dados' | 'usr' | 'int'; bg: string }) {
-  const p = { width: 84, height: 84, viewBox: '0 0 64 64', fill: 'none', stroke: '#0E0E12', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
+  const p = { width: 84, height: 84, viewBox: '0 0 64 64', fill: 'none', stroke: 'var(--ink-900)', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
   if (kind === 'admin') return <svg {...p}><path d="M10 18h44M10 32h44M10 46h44" /><g className="ad-k1"><circle cx="20" cy="18" r="5" fill={bg} /></g><g className="ad-k2"><circle cx="42" cy="32" r="5" fill={bg} /></g><g className="ad-k3"><circle cx="26" cy="46" r="5" fill={bg} /></g></svg>;
   if (kind === 'me') return <svg {...p}><rect x="10" y="14" width="44" height="36" rx="5" fill={bg} /><path d="M26 14v-4h12v4" /><circle cx="23" cy="28" r="5" /><path d="M15 42c1.5-4 4.5-6 8-6s6.5 2 8 6" /><path className="ad-id" d="M36 26h12" /><path className="ad-id ad-id2" d="M36 34h8" /></svg>;
   if (kind === 'int') return <svg {...p}><path d="M24 8v14M40 8v14" /><rect x="14" y="22" width="36" height="18" rx="6" fill={bg} /><path d="M32 40v6c0 6 5 8 10 8h8" /><path className="ad-tr" d="M52 8l-5 8h8l-5 8" /></svg>;
@@ -30,7 +30,7 @@ export const IconBino = ({ bg }: { bg: string }) => (
   <svg className="ad-ic" {...base}><g className="ad-bino"><path d="M14 34l5-16h8l2 16M50 34l-5-16h-8l-2 16" /><path d="M29 28h6" /><circle cx="20" cy="42" r="10" fill={bg} /><circle cx="44" cy="42" r="10" fill={bg} /><path className="ad-gl" d="M15 39a6 6 0 0 1 5-4M39 39a6 6 0 0 1 5-4" /></g></svg>
 );
 export const AvatarIcon = ({ children, bg }: { children: React.ReactNode; bg: string }) => (
-  <span className="ad-av" style={{ display: 'block', width: 56, height: 56, borderRadius: '50%', overflow: 'hidden', border: '2px solid #0E0E12', boxSizing: 'border-box', lineHeight: 0, background: bg }}>{children}</span>
+  <span className="ad-av" style={{ display: 'block', width: 56, height: 56, borderRadius: '50%', overflow: 'hidden', border: '2px solid var(--ink-900)', boxSizing: 'border-box', lineHeight: 0, background: bg }}>{children}</span>
 );
 
 export const IconHeart = ({ bg }: { bg: string }) => (

@@ -24,10 +24,10 @@ const LAST = 2;
 export function TypePicker({ onPick, onClose }: { onPick: (t: StudyType) => void; onClose: () => void }) {
   return (
     <BottomSheet tag="BRAIN GYM · NOVO CONTEÚDO" title="O que você vai estudar?" onClose={onClose}>
-      <p style={{ margin: 0, fontSize: 14, color: '#A3A1AD' }}>Escolha uma carta. Depois vêm as perguntas, uma por carta.</p>
+      <p style={{ margin: 0, fontSize: 14, color: 'var(--ink-300)' }}>Escolha uma carta. Depois vêm as perguntas, uma por carta.</p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 12 }}>
         {(Object.keys(STUDY_META) as StudyType[]).map((t) => (
-          <button key={t} type="button" onClick={() => onPick(t)} className="coops-card ev-opt" style={{ ['--evs' as string]: '#B0507F', fontFamily: 'inherit', textAlign: 'left', minHeight: 150, borderRadius: 18, background: '#F5A9D6', color: '#0E0E12', border: '2px solid #0E0E12', padding: 16, display: 'flex', flexDirection: 'column', gap: 6, cursor: 'pointer' }}>
+          <button key={t} type="button" onClick={() => onPick(t)} className="coops-card ev-opt" style={{ ['--evs' as string]: '#B0507F', fontFamily: 'inherit', textAlign: 'left', minHeight: 150, borderRadius: 18, background: 'var(--deck-brain)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 16, display: 'flex', flexDirection: 'column', gap: 6, cursor: 'pointer' }}>
             <span style={{ fontSize: 20, fontWeight: 700 }}>{STUDY_META[t].label}</span><span style={{ fontSize: 13, lineHeight: 1.4 }}>{STUDY_META[t].hint}</span>
           </button>
         ))}
@@ -64,14 +64,14 @@ export function StudyDeck({ personId, type, skills, draft, onDraftChange, onChan
     d.goTo(to);
   };
   const cards: DeckCard[] = [
-    { id: 'titulo', bg: '#F5A9D6', node: (<>
+    { id: 'titulo', bg: 'var(--deck-brain)', node: (<>
       <Title>{m.q}</Title><Help>Vira o título da carta no deck.</Help>
       <input type="text" aria-label="Título do conteúdo" value={form.title} onChange={(e) => { set({ title: e.target.value }); setErrTitle(false); }} style={cardInput} />
       <Err show={errTitle}>Dê um título ao conteúdo para seguir.</Err>
       <span style={label()}>TAMANHO · OPCIONAL</span>
       <div role="radiogroup" aria-label="Tamanho" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{SIZES.map((n) => <button key={n} type="button" role="radio" aria-checked={form.total === n} className="tw-chip" onClick={() => set({ total: n })} style={chipStyle(form.total === n)}>{n} blocos</button>)}</div>
     </>) },
-    { id: 'extra', bg: '#F3D36B', optional: true, node: (<>
+    { id: 'extra', bg: 'var(--deck-skills)', optional: true, node: (<>
       <Title>Quer completar a carta?</Title><Help>Tudo aqui é opcional. Dá para pular e adicionar depois.</Help>
       <label htmlFor="sw-link" style={label()}>LINK</label>
       <input id="sw-link" type="text" placeholder="https://" value={form.url} onChange={(e) => set({ url: e.target.value })} style={cardInput} />
@@ -81,14 +81,14 @@ export function StudyDeck({ personId, type, skills, draft, onDraftChange, onChan
         {skills.map((s) => <button key={s.id} type="button" role="radio" aria-checked={form.skillId === s.id} className="tw-chip" onClick={() => set({ skillId: s.id })} style={chipStyle(form.skillId === s.id)}>{s.name}</button>)}
       </div>
     </>) },
-    { id: 'resumo', bg: '#B7A6FF', summary: true, node: (<>
+    { id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere a carta?</Title><Help>Ela entra no seu Brain gym na fila, com 0 de {form.total} blocos.</Help>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><SummaryRow k={m.label.toUpperCase()} v={form.title || '—'} /><SummaryRow k="SKILL" v={skills.find((s) => s.id === form.skillId)?.name ?? 'Nenhuma'} /><SummaryRow k="LINK" v={form.url || 'Sem link'} /></div>
     </>) },
   ];
   return (
     <BottomSheet tag={TAG} title={`Novo ${m.label.toLowerCase()}`} onClose={onClose}>
-      <button type="button" onClick={onChangeType} style={{ alignSelf: 'flex-start', fontFamily: 'inherit', fontSize: 14, color: '#B7A6FF', background: 'none', border: 0, minHeight: 44, cursor: 'pointer', padding: 0 }}>Trocar o tipo</button>
+      <button type="button" onClick={onChangeType} style={{ alignSelf: 'flex-start', fontFamily: 'inherit', fontSize: 14, color: 'var(--lilac-300)', background: 'none', border: 0, minHeight: 44, cursor: 'pointer', padding: 0 }}>Trocar o tipo</button>
       <QuestionDeck tag={TAG} cards={cards} step={d.step} onGo={go} busy={busy} busyLabel="Criando carta…" error={serverError} nextLabel={d.step === LAST ? 'Criar carta' : 'Próxima'} />
     </BottomSheet>
   );

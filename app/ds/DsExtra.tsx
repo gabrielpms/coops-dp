@@ -24,8 +24,8 @@ export function CardsDemo() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
-        <AdminCard bg="#B7A6FF" icon={<IconBrief bg="#B7A6FF" />} big="03" bigLabel="SQUADS" kicker="PROJETO" title="Nimbo Pay" foot="2 lideranças · 3 categorias de skills" onClick={noop} aria="Abrir projeto" />
-        <AdminCard bg="#F3D36B" icon={<IconUsers bg="#F3D36B" />} big="12" bigLabel="USUÁRIOS" kicker="ACESSOS" title="Usuários" foot="Edite, bloqueie ou exclua acessos" onClick={noop} aria="Abrir usuários" />
+        <AdminCard bg="var(--lilac-300)" icon={<IconBrief bg="var(--lilac-300)" />} big="03" bigLabel="SQUADS" kicker="PROJETO" title="Nimbo Pay" foot="2 lideranças · 3 categorias de skills" onClick={noop} aria="Abrir projeto" />
+        <AdminCard bg="var(--deck-skills)" icon={<IconUsers bg="var(--deck-skills)" />} big="12" bigLabel="USUÁRIOS" kicker="ACESSOS" title="Usuários" foot="Edite, bloqueie ou exclua acessos" onClick={noop} aria="Abrir usuários" />
         <AddCard title="Novo projeto" sub="Empresa, estratégia, skills e mercado em um só deck" onClick={noop} />
       </div>
       <div style={{ ...row, alignItems: 'flex-start' }}>
@@ -54,7 +54,7 @@ export function AlertsDemo() {
           <button key={s} type="button" className="coops-apill" data-sev={s}><span className="coops-apill__n">{3 - i}</span><span>Avisos</span>
             <span className="coops-apill__dots" aria-hidden="true">{Array.from({ length: 3 - i }, (_, k) => <span key={k} className="coops-adot" data-sev={['block', 'warn', 'info'][i + k] ?? 'info'} />)}</span></button>
         ))}
-        <span style={{ color: '#A3A1AD', fontSize: 14 }}>O pill usa a cor do aviso mais grave; o ponto de bloqueio pulsa.</span>
+        <span style={{ color: 'var(--ink-300)', fontSize: 14 }}>O pill usa a cor do aviso mais grave; o ponto de bloqueio pulsa.</span>
       </div>
       <div className="coops-alist" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
         {cards.map(([sev, lab, cat, title, body, icon, act, dismiss]) => (
@@ -66,8 +66,8 @@ export function AlertsDemo() {
         ))}
       </div>
       <div style={row}>{(Object.keys(ALERT_ICONS) as (keyof typeof ALERT_ICONS)[]).map((k) => (
-        <div key={k} className="coops-card" tabIndex={0} style={{ width: 110, boxSizing: 'border-box', borderRadius: 18, background: '#F3D36B', border: '2px solid #0E0E12', color: '#0E0E12', padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <svg viewBox="0 0 64 64" width="44" height="44" fill="none" stroke="#0E0E12" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ALERT_ICONS[k] }} /><span style={{ ...mono, fontSize: 10 }}>{k}</span>
+        <div key={k} className="coops-card" tabIndex={0} style={{ width: 110, boxSizing: 'border-box', borderRadius: 18, background: 'var(--deck-skills)', border: '2px solid var(--ink-900)', color: 'var(--ink-900)', padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <svg viewBox="0 0 64 64" width="44" height="44" fill="none" stroke="var(--ink-900)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ALERT_ICONS[k] }} /><span style={{ ...mono, fontSize: 10 }}>{k}</span>
         </div>))}</div>
       <InlineNotice action={{ label: 'Tentar de novo', onClick: noop }}>Não deu para salvar a mudança.</InlineNotice>
       <div className="coops-atoast is-on" role="status" style={{ position: 'static', transform: 'none', alignSelf: 'flex-start' }}>Tudo certo</div>
@@ -81,21 +81,21 @@ export function MotionDemo() {
   const [items, setItems] = useState([1, 2, 3]);
   const { gridRef, capture } = useDeckEntry(items.map(String));
   const card = (i: number, extra = {}) => (
-    <div key={i} data-card-id={String(i)} className="coops-card" tabIndex={0} style={{ height: 150, boxSizing: 'border-box', borderRadius: 22, background: ['#F3D36B', '#F5A9D6', '#FF8A5B', '#8FE3C8', '#A9D8F5'][i % 5], color: '#0E0E12', border: '2px solid #0E0E12', padding: 16, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', ...extra }}><span style={{ ...mono, fontSize: 11 }}>CARTA {String(i).padStart(2, '0')}</span></div>
+    <div key={i} data-card-id={String(i)} className="coops-card" tabIndex={0} style={{ height: 150, boxSizing: 'border-box', borderRadius: 22, background: ['var(--deck-skills)', 'var(--deck-brain)', 'var(--deck-jornada)', 'var(--deck-agente)', 'var(--deck-saude)'][i % 5], color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 16, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', ...extra }}><span style={{ ...mono, fontSize: 11 }}>CARTA {String(i).padStart(2, '0')}</span></div>
   );
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div style={{ ...row, alignItems: 'center' }}><button type="button" style={{ ...btn, background: '#B7A6FF' }} onClick={() => setN((x) => x + 1)}>Repetir a entrada</button><span style={{ color: '#A3A1AD', fontSize: 14 }}>coopsRise · 460 ms · escada de 70 ms · começa depois da cortina (300 ms)</span></div>
-        <div key={n} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 16 }}>{[1, 2, 3, 4, 5].map((i) => <div key={i} className="coops-enter" style={{ height: 90, borderRadius: 18, background: '#17171D', border: '1.5px solid #2C2C36', display: 'flex', alignItems: 'flex-end', padding: 12, ...mono, fontSize: 11 } as never}>#{i}</div>)}</div>
+        <div style={{ ...row, alignItems: 'center' }}><button type="button" style={{ ...btn, background: 'var(--lilac-300)' }} onClick={() => setN((x) => x + 1)}>Repetir a entrada</button><span style={{ color: 'var(--ink-300)', fontSize: 14 }}>coopsRise · 460 ms · escada de 70 ms · começa depois da cortina (300 ms)</span></div>
+        <div key={n} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 16 }}>{[1, 2, 3, 4, 5].map((i) => <div key={i} className="coops-enter" style={{ height: 90, borderRadius: 18, background: 'var(--ink-800)', border: '1.5px solid var(--ink-600)', display: 'flex', alignItems: 'flex-end', padding: 12, ...mono, fontSize: 11 } as never}>#{i}</div>)}</div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ ...row, alignItems: 'center' }}>
-          <button type="button" style={{ ...btn, background: '#8FE3C8' }} onClick={() => { capture(); setItems((a) => [...a, Math.max(0, ...a) + 1]); }}>Criar carta</button>
-          <button type="button" style={{ ...btn, background: 'transparent', color: '#F5F2EC', border: '1.5px solid #4A4858' }} onClick={() => setItems([1, 2, 3])}>Reiniciar</button>
-          <span style={{ color: '#A3A1AD', fontSize: 14 }}>Voo da carta de resumo até o grid, FLIP das outras, amassado, traços, anel e selo NOVA.</span>
+          <button type="button" style={{ ...btn, background: 'var(--deck-agente)' }} onClick={() => { capture(); setItems((a) => [...a, Math.max(0, ...a) + 1]); }}>Criar carta</button>
+          <button type="button" style={{ ...btn, background: 'transparent', color: 'var(--paper)', border: '1.5px solid var(--ink-400)' }} onClick={() => setItems([1, 2, 3])}>Reiniciar</button>
+          <span style={{ color: 'var(--ink-300)', fontSize: 14 }}>Voo da carta de resumo até o grid, FLIP das outras, amassado, traços, anel e selo NOVA.</span>
         </div>
-        <div data-deck-summary className="coops-card" style={{ width: 220, height: 120, boxSizing: 'border-box', borderRadius: 26, background: '#B7A6FF', color: '#0E0E12', border: '2px solid #0E0E12', padding: 16, ...mono, fontSize: 11 } as never}>RESUMO · CONFERE A CARTA?</div>
+        <div data-deck-summary className="coops-card" style={{ width: 220, height: 120, boxSizing: 'border-box', borderRadius: 26, background: 'var(--lilac-300)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 16, ...mono, fontSize: 11 } as never}>RESUMO · CONFERE A CARTA?</div>
         <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 16 }}>{items.map((i) => card(i))}</div>
       </div>
     </div>
@@ -107,9 +107,9 @@ export function WizardDemo() {
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
   const cards: DeckCard[] = [
-    { id: 'a', bg: '#FF8A5B', node: (<><Title>Qual é o objetivo?</Title><Help>Vira o título da carta.</Help><textarea aria-label="Objetivo" value={name} onChange={(e) => setName(e.target.value)} style={{ ...cardInput, minHeight: 110, resize: 'vertical' }} /><Err show={step === 0 && name.length > 0 && name.length < 3}>Escreva um pouco mais.</Err></>) },
-    { id: 'b', bg: '#F5F2EC', optional: true, node: (<><Title>Por que agora?</Title><Help>Opcional. O contexto ajuda a lembrar o combinado.</Help><textarea aria-label="Por quê" style={{ ...cardInput, minHeight: 110, resize: 'vertical' }} /></>) },
-    { id: 'r', bg: '#B7A6FF', summary: true, node: (<><Title>Confere a carta?</Title><Help>Ela entra na jornada do ciclo.</Help><span style={{ fontSize: 15 }}>{name || '—'}</span></>) },
+    { id: 'a', bg: 'var(--deck-jornada)', node: (<><Title>Qual é o objetivo?</Title><Help>Vira o título da carta.</Help><textarea aria-label="Objetivo" value={name} onChange={(e) => setName(e.target.value)} style={{ ...cardInput, minHeight: 110, resize: 'vertical' }} /><Err show={step === 0 && name.length > 0 && name.length < 3}>Escreva um pouco mais.</Err></>) },
+    { id: 'b', bg: 'var(--paper)', optional: true, node: (<><Title>Por que agora?</Title><Help>Opcional. O contexto ajuda a lembrar o combinado.</Help><textarea aria-label="Por quê" style={{ ...cardInput, minHeight: 110, resize: 'vertical' }} /></>) },
+    { id: 'r', bg: 'var(--lilac-300)', summary: true, node: (<><Title>Confere a carta?</Title><Help>Ela entra na jornada do ciclo.</Help><span style={{ fontSize: 15 }}>{name || '—'}</span></>) },
   ];
   return <div style={{ maxWidth: 560 }}><QuestionDeck tag="DS · DECK DE PERGUNTAS" cards={cards} step={step} onGo={(k) => setStep(Math.max(0, Math.min(2, k)))} nextLabel={step === 2 ? 'Criar carta' : 'Próxima'} /></div>;
 }
@@ -118,8 +118,8 @@ export function WizardDemo() {
 export function LoaderDemo() {
   return (
     <div style={{ ...row, alignItems: 'center' }}>
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, color: '#A3A1AD' }}><Spinner size={22} /> Salvando…</span>
-      <div style={{ position: 'relative', width: 320, height: 200, borderRadius: 22, border: '1.5px solid #2C2C36', overflow: 'hidden' }}><ScreenLoader fill={false} /></div>
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, color: 'var(--ink-300)' }}><Spinner size={22} /> Salvando…</span>
+      <div style={{ position: 'relative', width: 320, height: 200, borderRadius: 22, border: '1.5px solid var(--ink-600)', overflow: 'hidden' }}><ScreenLoader fill={false} /></div>
       <span style={label(11, '0')}>aparece só se a espera passar de 250 ms</span>
     </div>
   );

@@ -27,7 +27,7 @@ const faceOf = (el: HTMLElement) => el.querySelector<HTMLElement>('[data-card-fa
 const cardsOf = (grid: Element) => [...grid.querySelectorAll<HTMLElement>(`[${ID}]`)];
 
 /** Traços de impacto em contorno (sem confete). */
-export function impactTicks(rect: DOMRect, { atTop = false, color = '#F5F2EC' } = {}) {
+export function impactTicks(rect: DOMRect, { atTop = false, color = 'var(--paper)' } = {}) {
   const y = atTop ? rect.top + 6 : rect.top + rect.height - 4;
   const [a1, a2, a3] = atTop ? [0.36, 0.5, 0.62] : [0.42, 0.56, 0.68];
   [-160, -125, -55, -20].forEach((a) => {
@@ -92,7 +92,7 @@ export function captureOrigin({ sheetCard, grid }: { sheetCard?: Element | null;
   const cards = grid ? cardsOf(grid) : [];
   return {
     from: sheetCard ? sheetCard.getBoundingClientRect() : null,
-    bg: sheetCard ? getComputedStyle(sheetCard).backgroundColor : '#F5F2EC',
+    bg: sheetCard ? getComputedStyle(sheetCard).backgroundColor : 'var(--paper)',
     old: new Map(cards.map((c) => [c.getAttribute(ID) as string, c.getBoundingClientRect()])),
     empty: cards.length === 0,
   };
@@ -141,7 +141,7 @@ export function playCardEnter(snap: Snap, { grid, newId, banner, onLand }: { gri
     const fr = snap.from;
     const f = document.createElement('div');
     f.setAttribute('aria-hidden', 'true');
-    f.style.cssText = `position:fixed;z-index:9000;pointer-events:none;overflow:hidden;border-radius:26px;border:2px solid #0E0E12;box-shadow:0 30px 60px rgba(0,0,0,.6);left:${fr.left}px;top:${fr.top}px;width:${fr.width}px;height:${fr.height}px;background:${snap.bg};color:#0E0E12;font-family:${cs.fontFamily}`;
+    f.style.cssText = `position:fixed;z-index:9000;pointer-events:none;overflow:hidden;border-radius:26px;border:2px solid var(--ink-900);box-shadow:0 30px 60px rgba(0,0,0,.6);left:${fr.left}px;top:${fr.top}px;width:${fr.width}px;height:${fr.height}px;background:${snap.bg};color:var(--ink-900);font-family:${cs.fontFamily}`;
     const face = face0.cloneNode(true) as HTMLElement;
     face.removeAttribute(ID);
     face.querySelectorAll('.coops-newtag').forEach((n) => n.remove());
@@ -216,7 +216,7 @@ export function showNewBadge(pileEl: HTMLElement, { count, latestTitle, frontEl 
   const pk = document.createElement('span');
   pk.className = 'coops-peek';
   pk.setAttribute('aria-hidden', 'true');
-  pk.style.background = frontEl ? getComputedStyle(frontEl).backgroundColor : '#F5F2EC';
+  pk.style.background = frontEl ? getComputedStyle(frontEl).backgroundColor : 'var(--paper)';
   const label = document.createElement('span');
   label.textContent = count > 1 ? 'MAIS RECENTE' : 'CARTA NOVA';
   pk.append(label, document.createTextNode(latestTitle || ''));
@@ -247,7 +247,7 @@ export function playDeckReturn({ pileEl, frontEl, backLayerEl, countEl, squadId,
 
   const f = document.createElement('div');
   f.setAttribute('aria-hidden', 'true');
-  f.style.cssText = `position:fixed;z-index:9000;pointer-events:none;border:2px solid #0E0E12;box-shadow:0 30px 60px rgba(0,0,0,.6);background:${back!.bg};left:${fr.left}px;top:${fr.top}px;width:${fr.width}px;height:${fr.height}px;border-radius:28px`;
+  f.style.cssText = `position:fixed;z-index:9000;pointer-events:none;border:2px solid var(--ink-900);box-shadow:0 30px 60px rgba(0,0,0,.6);background:${back!.bg};left:${fr.left}px;top:${fr.top}px;width:${fr.width}px;height:${fr.height}px;border-radius:28px`;
   document.body.appendChild(f);
   f.animate([
     { left: `${fr.left}px`, top: `${fr.top}px`, width: `${fr.width}px`, height: `${fr.height}px`, borderRadius: '28px' },

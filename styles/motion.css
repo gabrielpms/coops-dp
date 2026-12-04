@@ -4,8 +4,8 @@
 /* Coops · scroll */
 /* Coops · interações padrão (DS) */
 .coops-m{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease,border-color .25s ease}
-.coops-m:hover,.coops-m:focus-visible{transform:translateY(-8px) rotate(-1.5deg)!important;box-shadow:8px 8px 0 #4B36B0!important;border-color:#B7A6FF!important;outline:none}
-.coops-m:active{transform:translateY(-2px) scale(.97)!important;box-shadow:3px 3px 0 #4B36B0!important;transition-duration:80ms}
+.coops-m:hover,.coops-m:focus-visible{transform:translateY(-8px) rotate(-1.5deg)!important;box-shadow:8px 8px 0 var(--lilac-700)!important;border-color:var(--lilac-300)!important;outline:none}
+.coops-m:active{transform:translateY(-2px) scale(.97)!important;box-shadow:3px 3px 0 var(--lilac-700)!important;transition-duration:80ms}
 .coops-av{display:block;line-height:0;transform-origin:50% 90%}
 .coops-m:focus .coops-av,.coops-m:active .coops-av{animation:coopsWave .5s cubic-bezier(.34,1.4,.64,1) 1}
 @keyframes coopsWave{30%{transform:translateY(-12px) rotate(-6deg)}60%{transform:translateY(-6px) rotate(5deg)}100%{transform:none}}
@@ -32,17 +32,17 @@
 /* Coops · cadastro de membro e squad */
 .tw-chip{transition:transform .16s ease,background .2s ease}.tw-chip:hover{transform:translateY(-2px)}.tw-chip:active{transform:scale(.96)}
 .tw-sw{transition:transform .16s ease,box-shadow .2s ease}.tw-sw:hover{transform:scale(1.08)}
-.tw-row:focus-visible,.tw-crown:focus-visible,.tw-chip:focus-visible,.tw-sw:focus-visible{outline:3px solid #0E0E12;outline-offset:2px}
-.tw-add{transition:border-color .2s ease,transform .3s cubic-bezier(.34,1.56,.64,1)}.tw-add:hover{border-color:#B7A6FF!important;transform:translateY(-6px)}
+.tw-row:focus-visible,.tw-crown:focus-visible,.tw-chip:focus-visible,.tw-sw:focus-visible{outline:3px solid var(--ink-900);outline-offset:2px}
+.tw-add{transition:border-color .2s ease,transform .3s cubic-bezier(.34,1.56,.64,1)}.tw-add:hover{border-color:var(--lilac-300)!important;transform:translateY(-6px)}
 @media (prefers-reduced-motion:reduce){.tw-chip,.tw-sw,.tw-add{transition:none}}
-.hb-av{transition:transform .2s ease,box-shadow .2s ease}.hb-av:hover{transform:scale(1.06)}.hb-av:focus-visible{outline:3px solid #B7A6FF;outline-offset:3px}
-.hb-item{transition:background .18s ease}.hb-item:hover,.hb-item:focus-visible{background:#212129;outline:none}
+.hb-av{transition:transform .2s ease,box-shadow .2s ease}.hb-av:hover{transform:scale(1.06)}.hb-av:focus-visible{outline:3px solid var(--lilac-300);outline-offset:3px}
+.hb-item{transition:background .18s ease}.hb-item:hover,.hb-item:focus-visible{background:var(--ink-700);outline:none}
 @keyframes hbPop{from{opacity:0;transform:scale(.9) translateY(-6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.hb-av,.hb-item{transition:none}}
 
 /* Coops · cadastro de projeto (deck de perguntas) */
-.hb-new{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}.hb-new:hover{transform:translateY(-2px)}.hb-new:active{transform:scale(.96)}.hb-new:focus-visible{outline:3px solid #F5F2EC;outline-offset:3px}
-.hb-add{transition:border-color .2s ease,transform .3s cubic-bezier(.34,1.56,.64,1)}.hb-add:hover{border-color:#B7A6FF!important;transform:translateY(-6px)}.hb-add:focus-visible{outline:3px solid #B7A6FF;outline-offset:3px}
+.hb-new{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}.hb-new:hover{transform:translateY(-2px)}.hb-new:active{transform:scale(.96)}.hb-new:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+.hb-add{transition:border-color .2s ease,transform .3s cubic-bezier(.34,1.56,.64,1)}.hb-add:hover{border-color:var(--lilac-300)!important;transform:translateY(-6px)}.hb-add:focus-visible{outline:3px solid var(--lilac-300);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.hb-new,.hb-add{transition:none}}
 
 /* Coops · primeiro acesso */
@@ -90,7 +90,7 @@
 .ad-w{fill:transparent}
 .ad-hv:hover .ad-w,.ad-hv:focus-visible .ad-w{animation:adWin 2.4s steps(1) infinite}
 .ad-w2{animation-delay:.2s!important}.ad-w3{animation-delay:.4s!important}.ad-w4{animation-delay:.6s!important}.ad-w5{animation-delay:.8s!important}.ad-w6{animation-delay:1s!important}
-@keyframes adWin{0%{fill:transparent}20%,75%{fill:#0E0E12}90%,100%{fill:transparent}}
+@keyframes adWin{0%{fill:transparent}20%,75%{fill:var(--ink-900)}90%,100%{fill:transparent}}
 .ad-bar{transform-box:fill-box!important;transform-origin:50% 100%}
 .ad-hv:hover .ad-bar,.ad-hv:focus-visible .ad-bar{animation:adBar 1.6s cubic-bezier(.34,1.4,.64,1) infinite}
 .ad-bar2{animation-delay:.15s!important}.ad-bar3{animation-delay:.3s!important}
@@ -108,7 +108,7 @@
 .ad-static:hover .ad-key,.ad-static:focus-visible .ad-key{animation:adKey 1.8s cubic-bezier(.34,1.4,.64,1) infinite}
 @keyframes adKey{0%,100%{transform:rotate(0)}35%,60%{transform:rotate(-35deg)}}
 .ad-back{transition:transform .2s ease}.ad-back:hover{transform:translateX(-4px)}
-.ad-back:focus-visible,.ad-cta:focus-visible{outline:3px solid #B7A6FF;outline-offset:3px}
+.ad-back:focus-visible,.ad-cta:focus-visible{outline:3px solid var(--lilac-300);outline-offset:3px}
 /* Usuários (mitose): o boneco se divide em dois, cada um em dois, e os quatro voltam a ser um */
 .ad-m{transform-origin:32px 52px}
 .ad-m2,.ad-m3,.ad-m4{opacity:0}
@@ -129,8 +129,8 @@
 .coops-mban:hover .coops-mban-ic{transform:rotate(-4deg) scale(1.04)}
 .coops-mban-me{transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
 .coops-mban:hover .coops-mban-me{transform:translateY(-3px) rotate(3deg)}
-.coops-mban-back:hover{color:#0E0E12!important;text-decoration:underline!important}
-.coops-mban-back:focus-visible,.coops-mban-btn:focus-visible,.coops-mban-me:focus-visible{outline:3px solid #0E0E12;outline-offset:3px}
+.coops-mban-back:hover{color:var(--ink-900)!important;text-decoration:underline!important}
+.coops-mban-back:focus-visible,.coops-mban-btn:focus-visible,.coops-mban-me:focus-visible{outline:3px solid var(--ink-900);outline-offset:3px}
 .coops-mban-btn{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
 .coops-mban-btn:hover{transform:translateY(-2px)}
 .coops-mban-btn:active{transform:scale(.96)}
@@ -173,7 +173,7 @@
 
 /* Coops · estados vazios do time: reagem ao hover do painel */
 .ep{transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .25s ease,box-shadow .35s ease}
-.ep:hover{transform:translateY(-4px);border-color:#B7A6FF!important;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.ep:hover{transform:translateY(-4px);border-color:var(--lilac-300)!important;box-shadow:0 18px 40px rgba(0,0,0,.4)}
 .ep-c1,.ep-c2,.ep-c3,.ep-dash{transition:transform .5s cubic-bezier(.34,1.3,.64,1),border-color .25s ease}
 .ep:hover .ep-c1{transform:translateY(-8px) rotate(-2deg)}
 .ep:hover .ep-c2{transform:translateX(10px) rotate(8deg)}
@@ -267,27 +267,27 @@
 @media (prefers-reduced-motion:reduce){.zs-t,.zs-m,.zs-b,.zs-sp{animation:none!important}.zs-sp{opacity:0}}
 
 /* chave liga/desliga das skills (Administração › Integrações) */
-.coops-tg:focus-visible{outline:3px solid #0E0E12;outline-offset:3px}
+.coops-tg:focus-visible{outline:3px solid var(--ink-900);outline-offset:3px}
 .coops-tg:not(:disabled):hover{transform:scale(1.06)}
 .coops-tg{transition:transform .18s cubic-bezier(.34,1.56,.64,1),background-color .2s ease}
 @media (prefers-reduced-motion:reduce){.coops-tg{transition:none}}
 
 /* Botão "Voltar" padrão (components/nav/BackLink): pílula visível, sempre acima do banner, à esquerda */
-.coops-back{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:0 18px 0 14px;border-radius:999px;border:1.5px solid #4A4858;background:#17171D;color:#F5F2EC;font-size:15px;text-decoration:none;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.coops-back{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:0 18px 0 14px;border-radius:999px;border:1.5px solid var(--ink-400);background:var(--ink-800);color:var(--paper);font-size:15px;text-decoration:none;transition:background .2s ease,border-color .2s ease,transform .2s ease}
 .coops-back b{font-weight:600}
 .coops-back svg{flex:none;transition:transform .2s ease}
-.coops-back:hover{background:#22222B;border-color:#B7A6FF}
+.coops-back:hover{background:#22222B;border-color:var(--lilac-300)}
 .coops-back:hover svg{transform:translateX(-3px)}
-.coops-back:focus-visible{outline:3px solid #B7A6FF;outline-offset:3px}
+.coops-back:focus-visible{outline:3px solid var(--lilac-300);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.coops-back,.coops-back svg{transition:none}.coops-back:hover svg{transform:none}}
 
 /* Ícone de mais informação (components/ds/InfoTip): alvo de toque de 44 px com círculo visual de 28 px */
-.coops-info{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-8px 0;padding:0;border:0;background:transparent;color:#A3A1AD;cursor:pointer;border-radius:50%;transition:color .2s ease}
-.coops-info::before{content:"";position:absolute;width:28px;height:28px;border-radius:50%;border:1.5px solid #3A3846;transition:border-color .2s ease,background .2s ease}
+.coops-info{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-8px 0;padding:0;border:0;background:transparent;color:var(--ink-300);cursor:pointer;border-radius:50%;transition:color .2s ease}
+.coops-info::before{content:"";position:absolute;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink-500);transition:border-color .2s ease,background .2s ease}
 .coops-info svg{position:relative}
-.coops-info:hover,.coops-info[aria-expanded="true"]{color:#F5F2EC}
-.coops-info:hover::before,.coops-info[aria-expanded="true"]::before{border-color:#B7A6FF;background:rgba(183,166,255,0.12)}
-.coops-info:focus-visible{outline:3px solid #B7A6FF;outline-offset:-2px}
+.coops-info:hover,.coops-info[aria-expanded="true"]{color:var(--paper)}
+.coops-info:hover::before,.coops-info[aria-expanded="true"]::before{border-color:var(--lilac-300);background:color-mix(in srgb, var(--lilac-300) 12%, transparent)}
+.coops-info:focus-visible{outline:3px solid var(--lilac-300);outline-offset:-2px}
 .coops-info-pop{animation:hbPop 200ms cubic-bezier(.34,1.4,.64,1) both;transform-origin:top left}
 @media (prefers-reduced-motion:reduce){.coops-info,.coops-info::before{transition:none}.coops-info-pop{animation:none}}
 

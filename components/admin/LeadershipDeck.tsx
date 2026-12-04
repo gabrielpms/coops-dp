@@ -73,11 +73,11 @@ export function LeadershipDeck({ projectId, editing, squads, people, draft, onDr
     set({ squadIds: [...form.squadIds, s.id], memberIds: [...form.memberIds, ...add] });
   };
   const toggleMember = (id: string) => set({ memberIds: form.memberIds.includes(id) ? form.memberIds.filter((x) => x !== id) : [...form.memberIds, id] });
-  const rowStyle = (on: boolean) => ({ display: 'flex', alignItems: 'center', gap: 10, minHeight: 56, width: '100%', boxSizing: 'border-box', textAlign: 'left', fontFamily: 'inherit', color: '#0E0E12', cursor: 'pointer', borderRadius: 14, border: '1.5px solid #0E0E12', background: on ? '#F5F2EC' : 'rgba(245,242,236,0.45)', padding: '6px 10px' }) as const;
-  const pillOn = (on: boolean, t: string) => <span style={{ marginLeft: 'auto', ...label(10), border: '1.5px solid #0E0E12', borderRadius: 999, padding: '3px 8px', background: on ? '#0E0E12' : 'transparent', color: on ? '#F5F2EC' : '#0E0E12', whiteSpace: 'nowrap' }}>{t}</span>;
+  const rowStyle = (on: boolean) => ({ display: 'flex', alignItems: 'center', gap: 10, minHeight: 56, width: '100%', boxSizing: 'border-box', textAlign: 'left', fontFamily: 'inherit', color: 'var(--ink-900)', cursor: 'pointer', borderRadius: 14, border: '1.5px solid var(--ink-900)', background: on ? 'var(--paper)' : 'color-mix(in srgb, var(--paper) 45%, transparent)', padding: '6px 10px' }) as const;
+  const pillOn = (on: boolean, t: string) => <span style={{ marginLeft: 'auto', ...label(10), border: '1.5px solid var(--ink-900)', borderRadius: 999, padding: '3px 8px', background: on ? 'var(--ink-900)' : 'transparent', color: on ? 'var(--paper)' : 'var(--ink-900)', whiteSpace: 'nowrap' }}>{t}</span>;
 
   const cards: DeckCard[] = [
-    { id: 'quem', size: 'sm', bg: '#F3D36B', node: (<>
+    { id: 'quem', size: 'sm', bg: 'var(--deck-skills)', node: (<>
       <Title>Quem vai liderar?</Title><Help>{editing ? 'Dá para ajustar nome, cargo, avatar, squads e pessoas.' : self ? 'Você usa a sua própria carta do Time. Não precisa de convite.' : 'A pessoa recebe um convite para entrar como manager deste projeto.'}</Help>
       {canBeSelf && <button type="button" aria-pressed={self} onClick={toggleSelf} style={{ ...chipStyle(self), alignSelf: 'flex-start', minHeight: 44, padding: '0 16px' }}>{self ? '✓ Eu serei a liderança' : 'Eu serei a liderança'}</button>}
       <input type="text" aria-label="Nome da liderança" placeholder="Ex.: Marina Lopes" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErrs((x) => ({ ...x, name: false })); }} style={cardInput} />
@@ -92,39 +92,39 @@ export function LeadershipDeck({ projectId, editing, squads, people, draft, onDr
       {!editing && <AccessFields id="lw-senha" email={form.email.trim()} password={password} onPassword={(v) => { setPassword(v); setErrs((x) => ({ ...x, password: false })); }} error={errs.password} />}
       </>}
     </>) },
-    { id: 'avatar', size: 'lg', bg: '#F5F2EC', node: (<><Title>Monte o avatar</Title><Help>Ele aparece na carta de liderança e no topo da plataforma para essa pessoa.</Help><AvatarEditor value={form.avatar} onChange={(avatar) => set({ avatar: { ...avatar, crown: true } })} /></>) },
-    { id: 'squads', size: 'sm', bg: '#8FE3C8', optional: true, node: (<>
+    { id: 'avatar', size: 'lg', bg: 'var(--paper)', node: (<><Title>Monte o avatar</Title><Help>Ele aparece na carta de liderança e no topo da plataforma para essa pessoa.</Help><AvatarEditor value={form.avatar} onChange={(avatar) => set({ avatar: { ...avatar, crown: true } })} /></>) },
+    { id: 'squads', size: 'sm', bg: 'var(--deck-agente)', optional: true, node: (<>
       <Title>Quais squads ficam com essa liderança?</Title><Help>Toque para incluir. As pessoas do squad entram junto e dá para ajustar na próxima carta.</Help>
       {squads.length === 0 && <span style={{ fontSize: 14 }}>Ainda não há squads neste projeto. Crie na Gestão de time.</span>}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>{squads.map((s) => { const on = form.squadIds.includes(s.id); return (
         <button key={s.id} type="button" aria-pressed={on} onClick={() => toggleSquad(s)} style={rowStyle(on)}>
-          <span aria-hidden="true" style={{ width: 14, height: 14, borderRadius: '50%', background: s.color, border: '2px solid #0E0E12', flex: 'none' }} />
+          <span aria-hidden="true" style={{ width: 14, height: 14, borderRadius: '50%', background: s.color, border: '2px solid var(--ink-900)', flex: 'none' }} />
           <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}><span style={{ fontSize: 15, fontWeight: 700 }}>{s.name}</span><span style={{ fontSize: 12 }}>{s.personIds.length} {s.personIds.length === 1 ? 'pessoa' : 'pessoas'} · {s.leader && s.leader !== editing?.name ? `hoje com ${s.leader}` : 'sem liderança'}</span></span>
           {pillOn(on, on ? 'INCLUÍDO' : 'INCLUIR')}
         </button>); })}</div>
     </>) },
-    { id: 'pessoas', size: 'sm', bg: '#A9D8F5', optional: true, node: (<>
+    { id: 'pessoas', size: 'sm', bg: 'var(--deck-saude)', optional: true, node: (<>
       <Title>Quem reporta para essa liderança?</Title><Help>As pessoas dos squads escolhidos já vêm marcadas. Toque para tirar ou incluir alguém.</Help>
       {reports.length === 0 && <span style={{ fontSize: 14 }}>Ainda não há outras pessoas no time.</span>}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>{reports.map((p) => { const on = form.memberIds.includes(p.id); return (
         <button key={p.id} type="button" aria-pressed={on} onClick={() => toggleMember(p.id)} style={rowStyle(on)}>
-          <span style={{ lineHeight: 0, borderRadius: '50%', border: '2px solid #0E0E12', flex: 'none' }}><Avatar {...(p.avatar ?? DEFAULT_AVATAR_CFG)} size={36} label="" /></span>
+          <span style={{ lineHeight: 0, borderRadius: '50%', border: '2px solid var(--ink-900)', flex: 'none' }}><Avatar {...(p.avatar ?? DEFAULT_AVATAR_CFG)} size={36} label="" /></span>
           <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}><span style={{ fontSize: 15, fontWeight: 700 }}>{p.name}</span><span style={{ fontSize: 12 }}>{[p.title, p.squadNames.join(', ') || 'sem squad', p.leader && p.leader !== editing?.name ? `hoje com ${p.leader}` : ''].filter(Boolean).join(' · ')}</span></span>
           {pillOn(on, on ? 'REPORTA' : 'INCLUIR')}
         </button>); })}</div>
     </>) },
-    { id: 'resumo', size: 'sm', bg: '#B7A6FF', summary: true, node: (<>
+    { id: 'resumo', size: 'sm', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere a liderança?</Title>
       <Help>{editing ? 'Squads e pessoas escolhidos saem da liderança anterior.' : self ? 'Squads e pessoas escolhidos saem da liderança anterior.' : `Ao confirmar, a pessoa já pode entrar com ${form.email.trim() || 'o e-mail informado'} e a senha que você criou. Squads e pessoas escolhidos saem da liderança anterior.`}</Help>
       <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        <span style={{ lineHeight: 0, borderRadius: '50%', border: '2px solid #0E0E12' }} aria-hidden="true"><Avatar {...form.avatar} crown size={110} label="" /></span>
+        <span style={{ lineHeight: 0, borderRadius: '50%', border: '2px solid var(--ink-900)' }} aria-hidden="true"><Avatar {...form.avatar} crown size={110} label="" /></span>
         <div style={{ flex: '1 1 220px', display: 'flex', flexDirection: 'column', gap: 8 }}>
           <SummaryRow k="LIDERANÇA" v={`${form.name || '—'}${form.title ? ` · ${form.title}` : ''}`} />
           <SummaryRow k="SQUADS" v={form.squadIds.length ? form.squadIds.map((i) => squads.find((s) => s.id === i)?.name).filter(Boolean).join(', ') : 'Nenhum squad'} />
           <SummaryRow k="REPORTAM" v={form.memberIds.length ? `${form.memberIds.length} ${form.memberIds.length === 1 ? 'pessoa' : 'pessoas'}` : 'Ninguém ainda'} />
         </div>
       </div>
-      {editing && <button type="button" disabled={busy} onClick={() => { if (window.confirm(`Remover a liderança de ${editing.name}? A carta da pessoa continua no time.`)) void call('DELETE'); }} style={{ alignSelf: 'flex-start', fontFamily: 'inherit', fontWeight: 600, fontSize: 14, color: '#0E0E12', background: 'transparent', border: '1.5px solid #0E0E12', borderRadius: 12, minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>Remover esta liderança</button>}
+      {editing && <button type="button" disabled={busy} onClick={() => { if (window.confirm(`Remover a liderança de ${editing.name}? A carta da pessoa continua no time.`)) void call('DELETE'); }} style={{ alignSelf: 'flex-start', fontFamily: 'inherit', fontWeight: 600, fontSize: 14, color: 'var(--ink-900)', background: 'transparent', border: '1.5px solid var(--ink-900)', borderRadius: 12, minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>Remover esta liderança</button>}
     </>) },
   ];
   return (

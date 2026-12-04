@@ -13,16 +13,16 @@ import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { MODELS, type SkillStatus } from '@/lib/agent/catalog';
 import type { IntegrationState } from '@/lib/agent/settings';
 
-const STATUS_BG: Record<SkillStatus, string> = { ENVIADA: '#8FE3C8', PENDENTE: '#F5F2EC', DESATUALIZADA: '#F3D36B' };
-const OFF_BG = '#A3A1AD';
+const STATUS_BG: Record<SkillStatus, string> = { ENVIADA: 'var(--deck-agente)', PENDENTE: 'var(--paper)', DESATUALIZADA: 'var(--deck-skills)' };
+const OFF_BG = 'var(--ink-300)';
 const STATUS_TXT: Record<SkillStatus, string> = { ENVIADA: 'ENVIADA', PENDENTE: 'PENDENTE', DESATUALIZADA: 'DESATUALIZADA' };
 
 /** Chave liga/desliga (role="switch"): trilho com contorno em tinta, bolinha menta quando ligada. Fica sobre o card, fora do botão dele. */
 function Toggle({ on, label, busy, onChange }: { on: boolean; label: string; busy: boolean; onChange: (next: boolean) => void }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={busy} onClick={() => onChange(!on)} className="coops-tg"
-      style={{ position: 'absolute', top: 22, left: 90, zIndex: 2, width: 54, height: 32, boxSizing: 'border-box', borderRadius: 999, border: '2px solid #0E0E12', background: on ? '#0E0E12' : 'transparent', padding: 3, cursor: busy ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: on ? 'flex-end' : 'flex-start', transition: 'background-color .2s ease' }}>
-      <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: '50%', background: on ? '#8FE3C8' : '#0E0E12', transition: 'background-color .2s ease' }} />
+      style={{ position: 'absolute', top: 22, left: 90, zIndex: 2, width: 54, height: 32, boxSizing: 'border-box', borderRadius: 999, border: '2px solid var(--ink-900)', background: on ? 'var(--ink-900)' : 'transparent', padding: 3, cursor: busy ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: on ? 'flex-end' : 'flex-start', transition: 'background-color .2s ease' }}>
+      <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: '50%', background: on ? 'var(--deck-agente)' : 'var(--ink-900)', transition: 'background-color .2s ease' }} />
     </button>
   );
 }
@@ -67,9 +67,9 @@ export function IntegracoesClient({ user, state, }: { user: { name: string; emai
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
         <AdminBanner view="int" title="Integrações" desc="A chave da Anthropic e as 4 skills que são o motor da análise das iniciativas, mais o token do Figma para importar telas por link. As chaves são cifradas e só você as gerencia. O passo a passo de onde achar cada chave está dentro do cadastro, na primeira carta." meAvatar={meAvatar} back={{ href: '/admin', label: 'Administração' }}
           cta={state.configured ? { label: busy === 'skills' ? 'Enviando…' : allSent ? 'Atualizar as 4 skills' : 'Enviar as 4 skills', onClick: () => busy === null && call('skills') } : { label: 'Cadastrar a chave', onClick: () => setDeck(true) }} />
-        {msg && <div role="status" style={{ borderRadius: 16, padding: '12px 16px', fontSize: 15, fontWeight: 600, background: msg.ok ? '#8FE3C8' : '#FF8A5B', color: '#0E0E12', border: '2px solid #0E0E12' }}>{msg.text}</div>}
+        {msg && <div role="status" style={{ borderRadius: 16, padding: '12px 16px', fontSize: 15, fontWeight: 600, background: msg.ok ? 'var(--deck-agente)' : 'var(--deck-jornada)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)' }}>{msg.text}</div>}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
-          <AdminCard bg="#A9D8F5" icon={<IconPlug bg="#A9D8F5" />} big={state.configured ? 'ON' : 'OFF'} bigLabel="CHAVE" kicker="ANTHROPIC" title="Chave da API" foot={state.configured ? `Conectada · •••• ${state.last4} · modelo ${modelName}` : 'Não configurada. Toque para ver onde achar a chave e cadastrar'} aria="Cadastrar ou trocar a chave da Anthropic" onClick={() => setDeck(true)} />
+          <AdminCard bg="var(--deck-saude)" icon={<IconPlug bg="var(--deck-saude)" />} big={state.configured ? 'ON' : 'OFF'} bigLabel="CHAVE" kicker="ANTHROPIC" title="Chave da API" foot={state.configured ? `Conectada · •••• ${state.last4} · modelo ${modelName}` : 'Não configurada. Toque para ver onde achar a chave e cadastrar'} aria="Cadastrar ou trocar a chave da Anthropic" onClick={() => setDeck(true)} />
           {state.skills.map((s, i) => {
             const bg = s.enabled ? STATUS_BG[s.status] : OFF_BG;
             return (
@@ -80,9 +80,9 @@ export function IntegracoesClient({ user, state, }: { user: { name: string; emai
               </div>
             );
           })}
-          <AdminCard bg="#F5A9D6" icon={<IconPlug bg="#F5A9D6" />} big={state.figma.configured ? 'ON' : 'OFF'} bigLabel="TOKEN" kicker="FIGMA" title="Importar telas por link" foot={state.figma.configured ? `Conectado · •••• ${state.figma.last4}` : 'Opcional. Toque para ver onde achar o token e importar telas por link'} aria="Cadastrar ou trocar o token do Figma" onClick={() => setFigmaDeck(true)} />
-          <button type="button" onClick={() => busy === null && call('test')} className={test ? 'coops-card' : 'tw-add'} aria-live="polite" style={{ fontFamily: 'inherit', height: 340, boxSizing: 'border-box', borderRadius: 22, background: test ? (test.ok ? '#8FE3C8' : '#FF8A5B') : 'transparent', border: test ? '2px solid #0E0E12' : '1.5px dashed #4A4858', color: test ? '#0E0E12' : '#F5F2EC', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, cursor: 'pointer', padding: 20, boxShadow: test ? '0 16px 36px rgba(0,0,0,0.45)' : undefined }}>
-            <span style={{ width: 52, height: 52, borderRadius: '50%', border: `1.5px solid ${test ? '#0E0E12' : '#4A4858'}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <AdminCard bg="var(--deck-brain)" icon={<IconPlug bg="var(--deck-brain)" />} big={state.figma.configured ? 'ON' : 'OFF'} bigLabel="TOKEN" kicker="FIGMA" title="Importar telas por link" foot={state.figma.configured ? `Conectado · •••• ${state.figma.last4}` : 'Opcional. Toque para ver onde achar o token e importar telas por link'} aria="Cadastrar ou trocar o token do Figma" onClick={() => setFigmaDeck(true)} />
+          <button type="button" onClick={() => busy === null && call('test')} className={test ? 'coops-card' : 'tw-add'} aria-live="polite" style={{ fontFamily: 'inherit', height: 340, boxSizing: 'border-box', borderRadius: 22, background: test ? (test.ok ? 'var(--deck-agente)' : 'var(--deck-jornada)') : 'transparent', border: test ? '2px solid var(--ink-900)' : '1.5px dashed var(--ink-400)', color: test ? 'var(--ink-900)' : 'var(--paper)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, cursor: 'pointer', padding: 20, boxShadow: test ? '0 16px 36px rgba(0,0,0,0.45)' : undefined }}>
+            <span style={{ width: 52, height: 52, borderRadius: '50%', border: `1.5px solid ${test ? 'var(--ink-900)' : 'var(--ink-400)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               {busy === 'test' ? <Spinner /> : test ? (test.ok
                 ? <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l4.5 4.5L19 7" /></svg>
                 : <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>)
@@ -90,7 +90,7 @@ export function IntegracoesClient({ user, state, }: { user: { name: string; emai
             </span>
             <span style={{ ...label(11, '0.08em') }}>{busy === 'test' ? 'TESTANDO' : test ? (test.ok ? 'CONEXÃO OK' : 'FALHOU') : 'TESTE DE PONTA A PONTA'}</span>
             <span style={{ fontSize: 17, fontWeight: 600 }}>{busy === 'test' ? 'Testando…' : test ? (test.ok ? 'Tudo certo' : 'Não conectou') : 'Testar conexão'}</span>
-            <span style={{ fontSize: 13, color: test ? '#0E0E12' : '#A3A1AD', textAlign: 'center', maxWidth: 220 }}>{busy === 'test' ? 'Falando com a Anthropic com a chave e as skills ligadas' : test ? `${test.text} Toque para testar de novo.` : 'Faz uma chamada de ponta a ponta com a chave, o modelo e as skills ligadas'}</span>
+            <span style={{ fontSize: 13, color: test ? 'var(--ink-900)' : 'var(--ink-300)', textAlign: 'center', maxWidth: 220 }}>{busy === 'test' ? 'Falando com a Anthropic com a chave e as skills ligadas' : test ? `${test.text} Toque para testar de novo.` : 'Faz uma chamada de ponta a ponta com a chave, o modelo e as skills ligadas'}</span>
           </button>
         </div>
       </div>

@@ -14,10 +14,10 @@ const ICONS: Record<EmptyDeckKind, string[]> = {
 export function EmptyDeckCard({ kind, asManager, skillCount, href }: { kind: EmptyDeckKind; asManager: boolean; skillCount: number; href: string }) {
   const m = asManager;
   const d = {
-    eventos: { label: 'REGISTROS', color: '#B7A6FF', tint: 'rgba(183,166,255,0.06)', title: m ? 'Nenhum check-in ainda' : 'Nenhum registro ainda', hint: m ? 'Registre o primeiro check-in. Feedbacks e entregas também moram aqui.' : 'Adicione feedbacks recebidos e entregas de destaque. Check-ins vêm do manager.', cta: m ? '+ Primeiro check-in' : '+ Feedback ou entrega' },
-    skills: { label: 'SKILLS', color: '#F3D36B', tint: 'rgba(243,211,107,0.06)', title: 'Skills ainda sem nota', hint: m ? `${skillCount} skills do projeto esperando sua avaliação.` : `Faça sua autoavaliação nas ${skillCount} skills do projeto.`, cta: m ? 'Avaliar skills' : 'Fazer autoavaliação' },
-    gym: { label: 'BRAIN GYM', color: '#F5A9D6', tint: 'rgba(245,169,214,0.06)', title: 'Nada em estudo', hint: 'Livros, vídeos, artigos e cursos, com o progresso de cada um.', cta: m ? 'Sugerir conteúdo' : '+ Primeiro estudo' },
-    jornada: { label: 'JORNADA', color: '#FF8A5B', tint: 'rgba(255,138,91,0.06)', title: 'Sem objetivo no ciclo', hint: m ? 'Defina com a pessoa o objetivo, os sinais e o foco do ciclo.' : 'O objetivo é definido junto com seu manager no próximo check-in.', cta: 'Definir objetivo' },
+    eventos: { label: 'REGISTROS', color: 'var(--lilac-300)', tint: 'color-mix(in srgb, var(--lilac-300) 6%, transparent)', title: m ? 'Nenhum check-in ainda' : 'Nenhum registro ainda', hint: m ? 'Registre o primeiro check-in. Feedbacks e entregas também moram aqui.' : 'Adicione feedbacks recebidos e entregas de destaque. Check-ins vêm do manager.', cta: m ? '+ Primeiro check-in' : '+ Feedback ou entrega' },
+    skills: { label: 'SKILLS', color: 'var(--deck-skills)', tint: 'rgba(243,211,107,0.06)', title: 'Skills ainda sem nota', hint: m ? `${skillCount} skills do projeto esperando sua avaliação.` : `Faça sua autoavaliação nas ${skillCount} skills do projeto.`, cta: m ? 'Avaliar skills' : 'Fazer autoavaliação' },
+    gym: { label: 'BRAIN GYM', color: 'var(--deck-brain)', tint: 'rgba(245,169,214,0.06)', title: 'Nada em estudo', hint: 'Livros, vídeos, artigos e cursos, com o progresso de cada um.', cta: m ? 'Sugerir conteúdo' : '+ Primeiro estudo' },
+    jornada: { label: 'JORNADA', color: 'var(--deck-jornada)', tint: 'rgba(255,138,91,0.06)', title: 'Sem objetivo no ciclo', hint: m ? 'Defina com a pessoa o objetivo, os sinais e o foco do ciclo.' : 'O objetivo é definido junto com seu manager no próximo check-in.', cta: 'Definir objetivo' },
   }[kind];
   const locked = kind === 'jornada' && !m;
   return (
@@ -27,10 +27,10 @@ export function EmptyDeckCard({ kind, asManager, skillCount, href }: { kind: Emp
         <svg width="84" height="84" viewBox="0 0 64 64" fill="none" stroke={d.color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="3 3" aria-hidden="true">{ICONS[kind].map((p) => <path key={p} d={p} />)}</svg>
       </span>
       <span style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.2 }}>{d.title}</span>
-      <span style={{ fontSize: 14, lineHeight: 1.45, color: '#A3A1AD' }}>{d.hint}</span>
+      <span style={{ fontSize: 14, lineHeight: 1.45, color: 'var(--ink-300)' }}>{d.hint}</span>
       {locked
-        ? <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, fontSize: 14, color: '#A3A1AD', border: '1.5px dashed #4A4858', borderRadius: 12 }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>Vem do seu manager</span>
-        : <CoopsLink href={href} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 14, color: '#0E0E12', background: d.color, border: 0, borderRadius: 12, minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>{d.cta}</CoopsLink>}
+        ? <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, fontSize: 14, color: 'var(--ink-300)', border: '1.5px dashed var(--ink-400)', borderRadius: 12 }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>Vem do seu manager</span>
+        : <CoopsLink href={href} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 14, color: 'var(--ink-900)', background: d.color, border: 0, borderRadius: 12, minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>{d.cta}</CoopsLink>}
     </article>
   );
 }

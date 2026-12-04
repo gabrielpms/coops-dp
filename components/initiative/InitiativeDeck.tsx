@@ -59,23 +59,23 @@ export function InitiativeDeck({ projectId, draft, onDraftChange, onClose, onSav
   const Help = ({ children }: { children: string }) => <span style={{ fontSize: 14, lineHeight: 1.45 }}>{children}</span>;
   const area = { ...cardInput, minHeight: 130, resize: 'vertical' } as const;
   const cards: DeckCard[] = [
-    { id: 'produto', bg: '#B7A6FF', node: (<>
+    { id: 'produto', bg: 'var(--lilac-300)', node: (<>
       <Title>Qual é o produto?</Title><Help>A frente do produto onde a iniciativa acontece. É o nome que aparece na carta.</Help>
       <input type="text" aria-label="Produto da iniciativa" maxLength={160} placeholder="Ex.: Abertura de conta" value={form.product} onChange={(e) => { set({ product: e.target.value }); setErr(false); }} style={cardInput} />
       {err && <span role="alert" style={{ fontSize: 14, fontWeight: 600 }}>Escreva o produto para seguir.</span>}
     </>) },
-    { id: 'problema', bg: '#F3D36B', optional: true, node: (<>
+    { id: 'problema', bg: 'var(--deck-skills)', optional: true, node: (<>
       <Title>Qual é o problema?</Title><Help>O que está acontecendo hoje. Se ainda não está claro, pode pular: o agente pergunta depois.</Help>
       <textarea aria-label="Problema" maxLength={1000} placeholder="Ex.: 4 em cada 10 pessoas abandonam o cadastro na etapa de documentos." value={form.problem} onChange={(e) => set({ problem: e.target.value })} style={area} />
     </>) },
-    { id: 'necessidade', bg: '#A9D8F5', optional: true, node: (<>
+    { id: 'necessidade', bg: 'var(--deck-saude)', optional: true, node: (<>
       <Title>O que o negócio precisa?</Title><Help>A necessidade por trás da iniciativa. Se ficar em branco, o agente deduz e pede a sua confirmação.</Help>
       <textarea aria-label="Necessidade" maxLength={1000} placeholder="Ex.: Aumentar a conclusão do cadastro sem piorar a segurança." value={form.need} onChange={(e) => set({ need: e.target.value })} style={area} />
     </>) },
-    { id: 'resumo', bg: '#B7A6FF', summary: true, node: (<>
+    { id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere a iniciativa?</Title><Help>Em seguida o agente confere se entendeu.</Help>
       {([['PRODUTO', form.product], ['PROBLEMA', form.problem || 'Ainda não informado'], ['NECESSIDADE', form.need || 'O agente deduz e pede confirmação']] as const).map(([k, v]) => (
-        <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 2, borderRadius: 12, background: 'rgba(245,242,236,0.6)', border: '1.5px solid #0E0E12', padding: '10px 12px' }}><span style={label(10)}>{k}</span><span style={{ fontSize: 14, lineHeight: 1.4 }}>{v}</span></div>
+        <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 2, borderRadius: 12, background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: '10px 12px' }}><span style={label(10)}>{k}</span><span style={{ fontSize: 14, lineHeight: 1.4 }}>{v}</span></div>
       ))}
     </>) },
   ];

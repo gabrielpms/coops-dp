@@ -30,12 +30,12 @@ export function PersonSquadDeck({ projectId, person, squads, currentSquadId, onC
   const go = (k: number) => { const to = Math.max(0, k); if (to > 1) { void submit(); return; } setStep(to); };
 
   const cards: DeckCard[] = [
-    { id: 'squad', bg: '#8FE3C8', node: (<>
+    { id: 'squad', bg: 'var(--deck-agente)', node: (<>
       <Title>Em qual squad {first} fica?</Title>
       <Help>{squads.length ? 'A pessoa senta à mesa do squad escolhido. Quem já estava em outro squad muda para este.' : 'Ainda não há squads neste projeto. Crie um na tela Time.'}</Help>
       <SquadChoice squads={squads} value={squadId} onChange={setSquadId} />
     </>) },
-    { id: 'resumo', bg: '#B7A6FF', summary: true, node: (<>
+    { id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere?</Title><Help>{squadId ? `${person.name} passa a sentar à mesa de ${chosen?.name ?? 'este squad'}.` : `${person.name} fica sem squad.`}</Help>
       <SummaryRow k="PESSOA" v={person.name} /><SummaryRow k="SQUAD" v={chosen?.name ?? 'Sem squad'} />
     </>) },

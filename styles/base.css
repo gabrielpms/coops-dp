@@ -1,10 +1,10 @@
-body{margin:0;background:#0E0E12;color:#F5F2EC;font-family:var(--font-text)}
-a{color:#B7A6FF}a:hover{color:#D9CFFF}
+body{margin:0;background:var(--ink-900);color:var(--paper);font-family:var(--font-text)}
+a{color:var(--lilac-300)}a:hover{color:var(--lilac-200)}
 button,input,textarea{font-family:inherit}
 :focus-visible{outline:3px solid var(--lilac-300);outline-offset:2px}
 /* Coops · transição entre páginas */
-body::after{content:"";position:fixed;inset:0;z-index:9999;background:#0E0E12;pointer-events:none;animation:coopsCurtainIn .5s cubic-bezier(.22,1,.36,1) .05s both}
-body::before{content:"";position:fixed;inset:0;z-index:9998;background:#0E0E12;pointer-events:none;opacity:0;transition:opacity .26s ease}
+body::after{content:"";position:fixed;inset:0;z-index:9999;background:var(--ink-900);pointer-events:none;animation:coopsCurtainIn .5s cubic-bezier(.22,1,.36,1) .05s both}
+body::before{content:"";position:fixed;inset:0;z-index:9998;background:var(--ink-900);pointer-events:none;opacity:0;transition:opacity .26s ease}
 html.coops-leaving body::before{opacity:1}
 @media (prefers-reduced-motion: reduce){body::after,body::before{animation:none!important;transition:none!important;opacity:0!important}}
 /* Coops · scroll */
@@ -12,11 +12,11 @@ html.coops-leaving body::before{opacity:1}
 *::-webkit-scrollbar{width:10px;height:10px}
 *::-webkit-scrollbar-track{background:transparent}
 *::-webkit-scrollbar-thumb{background:rgba(127,124,140,.55);border-radius:999px;border:3px solid transparent;background-clip:padding-box}
-*::-webkit-scrollbar-thumb:hover{background:rgba(183,166,255,.8);background-clip:padding-box;border:3px solid transparent}
+*::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb, var(--lilac-300) 80%, transparent);background-clip:padding-box;border:3px solid transparent}
 *::-webkit-scrollbar-corner{background:transparent}
-.coops-wz-card{scrollbar-color:rgba(14,14,18,.35) transparent}
-.coops-wz-card::-webkit-scrollbar-thumb{background:rgba(14,14,18,.3);background-clip:padding-box}
-.coops-wz-card::-webkit-scrollbar-thumb:hover{background:rgba(14,14,18,.55);background-clip:padding-box}
+.coops-wz-card{scrollbar-color:color-mix(in srgb, var(--ink-900) 35%, transparent) transparent}
+.coops-wz-card::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--ink-900) 30%, transparent);background-clip:padding-box}
+.coops-wz-card::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb, var(--ink-900) 55%, transparent);background-clip:padding-box}
 .coops-wz-card::-webkit-scrollbar-track{margin:18px 0}
 .coops-wz-card>*{flex-shrink:0}
 @media (max-width:900px){.coops-sheet{padding:12px 16px 32px!important;max-height:100%!important;border-radius:24px 24px 0 0!important}}

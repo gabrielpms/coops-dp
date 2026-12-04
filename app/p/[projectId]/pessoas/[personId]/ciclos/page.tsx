@@ -45,17 +45,17 @@ export default async function PessoaCiclos({ params, searchParams }: { params: P
   const fn = firstName(person.name);
   const rated = skills.map((s) => ({ s, r: ratings.find((x) => x.skillId === s.id) })).filter((x) => x.r && (x.r.selfScore || x.r.managerScore));
   const sections: HistSection[] = [
-    { id: 'saude', title: 'Saúde', kicker: 'SAÚDE · CHECK-IN', bg: '#A9D8F5', href: `${base}/saude`, empty: 'Nenhum check-in de saúde neste ciclo.',
+    { id: 'saude', title: 'Saúde', kicker: 'SAÚDE · CHECK-IN', bg: 'var(--deck-saude)', href: `${base}/saude`, empty: 'Nenhum check-in de saúde neste ciclo.',
       items: health ? [{ title: 'Check-in do ciclo', big: dec((health.saude + health.design + health.produto + health.negocio) / 4), bigLabel: 'MÉDIA / 5', meta: HEALTH_DIMS.map((d) => `${d.title}: ${health[d.id as 'saude' | 'design' | 'produto' | 'negocio']}`).join(' · '), foot: health.note ? `“${health.note}”` : undefined }] : [] },
-    { id: 'skills', title: 'Skills', kicker: 'SKILL', bg: '#F3D36B', href: `${base}/skills`, empty: 'Nenhuma skill avaliada neste ciclo.',
+    { id: 'skills', title: 'Skills', kicker: 'SKILL', bg: 'var(--deck-skills)', href: `${base}/skills`, empty: 'Nenhuma skill avaliada neste ciclo.',
       items: rated.map(({ s, r }) => ({ title: s.name, big: r!.selfScore ? String(r!.selfScore) : '—', bigLabel: isOwn ? 'SUA NOTA' : `NOTA DE ${fn.toUpperCase()}`, foot: `Manager: ${r!.managerScore ?? '—'}` })) },
-    { id: 'jornada', title: 'Jornada', kicker: 'JORNADA', bg: '#FF8A5B', href: `${base}/jornada`, empty: 'Nenhum objetivo ou foco neste ciclo.',
+    { id: 'jornada', title: 'Jornada', kicker: 'JORNADA', bg: 'var(--deck-jornada)', href: `${base}/jornada`, empty: 'Nenhum objetivo ou foco neste ciclo.',
       items: goals.map((g) => ({ title: g.title, big: g.kind === 'OBJETIVO' ? `${goalPercent({ progress: g.progress, activities: parseActivities(g.activities) })}%` : `${g.levelFrom ?? 0}→${g.levelTo ?? 0}`, bigLabel: g.kind === 'OBJETIVO' ? (goalReached({ progress: g.progress, activities: parseActivities(g.activities) }) ? 'ATINGIDO' : 'PROGRESSO') : 'NÍVEL', meta: g.kind === 'OBJETIVO' ? g.signal ?? undefined : g.practice ?? undefined, foot: g.kind === 'OBJETIVO' ? 'Objetivo' : 'Foco de desenvolvimento' })) },
-    { id: 'eventos', title: 'Registros', kicker: 'REGISTRO', bg: '#B7A6FF', href: `${base}/eventos`, empty: 'Nenhum registro neste ciclo.',
+    { id: 'eventos', title: 'Registros', kicker: 'REGISTRO', bg: 'var(--lilac-300)', href: `${base}/eventos`, empty: 'Nenhum registro neste ciclo.',
       items: events.map((e) => ({ title: e.title, big: day(e.date), bigLabel: EVENT_TYPE_LABEL[e.type as keyof typeof EVENT_TYPE_LABEL]?.toUpperCase() })) },
-    { id: 'entregas', title: 'Entregas', kicker: 'ENTREGA', bg: '#8FE3C8', href: `${base}/entregas`, empty: 'Nenhuma entrega neste ciclo.',
+    { id: 'entregas', title: 'Entregas', kicker: 'ENTREGA', bg: 'var(--deck-agente)', href: `${base}/entregas`, empty: 'Nenhuma entrega neste ciclo.',
       items: deliveries.map((d) => ({ title: d.title, big: day(d.date), bigLabel: STATUS[d.status as keyof typeof STATUS]?.toUpperCase(), meta: d.description ?? undefined, foot: d.impact ? `Impacto: ${d.impact}` : 'Impacto pendente' })) },
-    { id: 'brain', title: 'Brain gym', kicker: 'BRAIN GYM', bg: '#F5A9D6', href: `${base}/brain-gym`, empty: 'Nada estudado neste ciclo.',
+    { id: 'brain', title: 'Brain gym', kicker: 'BRAIN GYM', bg: 'var(--deck-brain)', href: `${base}/brain-gym`, empty: 'Nada estudado neste ciclo.',
       items: study.map((s) => ({ title: s.title, big: `${Math.round((s.progress / s.total) * 100)}%`, bigLabel: s.type, foot: s.skill?.name ? `Ligado a ${s.skill.name}` : undefined })) },
   ];
   return (

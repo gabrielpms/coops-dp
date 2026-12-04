@@ -18,6 +18,16 @@ Implementação do [PRD](./docs/PRD-Coops.md). Protótipos de referência em [`d
 
 `/p/[id]/time` e `/p/[id]/iniciativas` são páginas provisórias (Marcos 2 e 4).
 
+## Design system: fonte única
+
+`styles/tokens.css` define as cores (`--ink-*`, `--lilac-*`, `--paper`, `--deck-*`), os raios e as fontes. A plataforma e a página `/ds` leem os mesmos tokens, então **mudou o token, mudam os dois no próximo deploy**. A página `/ds` também lista tokens, animações e componentes direto do código e do CSS.
+
+- Em código novo, use `var(--ink-900)` etc. (em `style={{ ... }}`, em atributos SVG `fill`/`stroke` e nos `.css`), nunca o hex.
+- Transparência: `color-mix(in srgb, var(--ink-900) 18%, transparent)` no lugar de `rgba(14,14,18,.18)`.
+- `tests/tokens.test.ts` falha se uma cor da paleta voltar a ser escrita à mão. Ficam de fora só os dados que não são CSS (avatares, dados da landing, `SQUAD_COLORS` salvas no banco e o `themeColor` do layout).
+- `python3 scripts/tokenize-colors.py` converte cores soltas de um trecho antigo para os tokens.
+- Página estática do design system: com o app em dev, `node scripts/build-ds-html.mjs` gera `docs/design-system.html`.
+
 ## Rodar
 
 ```bash
