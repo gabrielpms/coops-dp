@@ -6,6 +6,7 @@ import { CycleHistory, type HistSection } from '@/components/ds/CycleHistory';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { EVENT_TYPE_LABEL, HEALTH_DIMS } from '@/lib/validation';
 import { firstName } from '@/lib/format';
+import { goalPercent, goalReached, parseActivities } from '@/lib/journeyProgress';
 
 export const dynamic = 'force-dynamic';
 const STATUS = { ENTREGUE: 'Entregue', EM_ANDAMENTO: 'Em andamento', PAUSADA: 'Pausada' } as const;
@@ -49,7 +50,7 @@ export default async function PessoaCiclos({ params, searchParams }: { params: P
     { id: 'skills', title: 'Skills', kicker: 'SKILL', bg: '#F3D36B', href: `${base}/skills`, empty: 'Nenhuma skill avaliada neste ciclo.',
       items: rated.map(({ s, r }) => ({ title: s.name, big: r!.selfScore ? String(r!.selfScore) : '—', bigLabel: isOwn ? 'SUA NOTA' : `NOTA DE ${fn.toUpperCase()}`, foot: `Manager: ${r!.managerScore ?? '—'}` })) },
     { id: 'jornada', title: 'Jornada', kicker: 'JORNADA', bg: '#FF8A5B', href: `${base}/jornada`, empty: 'Nenhum objetivo ou foco neste ciclo.',
-      items: goals.map((g) => ({ title: g.title, big: g.kind === 'OBJETIVO' ? `${g.progress}/5` : `${g.levelFrom ?? 0}→${g.levelTo ?? 0}`, bigLabel: g.kind === 'OBJETIVO' ? (g.progress >= 5 ? 'ATINGIDO' : 'PROGRESSO') : 'NÍVEL', meta: g.kind === 'OBJETIVO' ? g.signal ?? undefined : g.practice ?? undefined, foot: g.kind === 'OBJETIVO' ? 'Objetivo' : 'Foco de desenvolvimento' })) },
+      items: goals.map((g) => ({ title: g.title, big: g.kind === 'OBJETIVO' ? `${goalPercent({ progress: g.progress, activities: parseActivities(g.activities) })}%` : `${g.levelFrom ?? 0}→${g.levelTo ?? 0}`, bigLabel: g.kind === 'OBJETIVO' ? (goalReached({ progress: g.progress, activities: parseActivities(g.activities) }) ? 'ATINGIDO' : 'PROGRESSO') : 'NÍVEL', meta: g.kind === 'OBJETIVO' ? g.signal ?? undefined : g.practice ?? undefined, foot: g.kind === 'OBJETIVO' ? 'Objetivo' : 'Foco de desenvolvimento' })) },
     { id: 'eventos', title: 'Registros', kicker: 'REGISTRO', bg: '#B7A6FF', href: `${base}/eventos`, empty: 'Nenhum registro neste ciclo.',
       items: events.map((e) => ({ title: e.title, big: day(e.date), bigLabel: EVENT_TYPE_LABEL[e.type as keyof typeof EVENT_TYPE_LABEL]?.toUpperCase() })) },
     { id: 'entregas', title: 'Entregas', kicker: 'ENTREGA', bg: '#8FE3C8', href: `${base}/entregas`, empty: 'Nenhuma entrega neste ciclo.',

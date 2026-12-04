@@ -181,7 +181,7 @@ export const powerUpSchema = z.object({
 export const currentCycle = (d = new Date()) => `${d.getFullYear()}-Q${Math.floor(d.getMonth() / 3) + 1}`;
 
 // ---------- Jornada e Saúde (M6) ----------
-const journeyActivity = z.object({ title: text(500).min(1, 'Escreva a atividade.'), signal: text(2000).min(1, 'Escreva o sinal desta atividade.') });
+const journeyActivity = z.object({ title: text(500).min(1, 'Escreva a atividade.'), signal: text(2000).min(1, 'Escreva o sinal desta atividade.'), status: z.enum(['NAO', 'PARCIAL', 'ATINGIDA']).optional() });
 export const journeySchema = z.object({
   kind: z.enum(['OBJETIVO', 'FOCO']),
   title: text(2000).min(1, 'Escreva para seguir.'),
@@ -194,7 +194,11 @@ export const journeySchema = z.object({
   practice: text(2000).optional().default(''),
 }).refine((v) => v.kind !== 'OBJETIVO' || v.activities.length > 0 || !!v.signal.trim(), { message: 'Cadastre ao menos uma atividade, cada uma com o seu sinal.', path: ['activities'] })
   .refine((v) => v.kind !== 'FOCO' || (v.levelFrom !== undefined && v.levelTo !== undefined && v.levelTo > v.levelFrom), { message: 'A meta precisa ser maior que o nível de hoje.', path: ['levelTo'] });
-export const journeyPatchSchema = z.object({ progress: z.number().int().min(0).max(5) });
+// progresso manual (0-5) só vale para objetivos antigos, sem atividades; nos novos, marca-se o estado de uma atividade
+export const journeyPatchSchema = z.object({
+  progress: z.number().int().min(0).max(5).optional(),
+  activity: z.object({ index: z.number().int().min(0).max(19), status: z.enum(['NAO', 'PARCIAL', 'ATINGIDA']) }).optional(),
+}).refine((v) => v.progress !== undefined || v.activity !== undefined, { message: 'Nada para salvar.' });
 const score = z.number().int().min(1, 'Responda as quatro perguntas').max(5);
 export const healthSchema = z.object({ saude: score, design: score, produto: score, negocio: score, note: text(1000).optional().default('') });
 export const HEALTH_DIMS = [
