@@ -21,7 +21,9 @@ import { join } from 'node:path';
 const COLORS: [string, string][] = [['lilac-100', '#EEE9FF'], ['lilac-200', '#D9CFFF'], ['lilac-300', '#B7A6FF'], ['lilac-500', '#8B74F2'], ['lilac-700', '#4B36B0'], ['ink-900', '#0E0E12'], ['ink-800', '#17171D'], ['ink-700', '#212129'], ['ink-600', '#2C2C36'], ['ink-400', '#4A4858'], ['ink-300', '#A3A1AD'], ['paper', '#F5F2EC'], ['skills', '#F3D36B'], ['brain gym', '#F5A9D6'], ['jornada', '#FF8A5B'], ['agente', '#8FE3C8'], ['saúde', '#A9D8F5'], ['alavancas', '#C9F0B8']];
 
 
-const Sec = ({ t, d, children }: { t: string; d?: string; children: React.ReactNode }) => <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}><div><h2 style={{ margin: 0, fontSize: 28 }}>{t}</h2>{d && <p style={{ margin: '4px 0 0', color: '#A3A1AD', fontSize: 15 }}>{d}</p>}</div>{children}</section>;
+const slug = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const Sec = ({ t, d, children }: { t: string; d?: string; children: React.ReactNode }) => <section id={slug(t)} className="ds-sec" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}><div><h2 style={{ margin: 0, fontSize: 28 }}><a href={`#${slug(t)}`} className="ds-anchor">{t}</a></h2>{d && <p style={{ margin: '4px 0 0', color: '#A3A1AD', fontSize: 15 }}>{d}</p>}</div>{children}</section>;
+const GroupHead = ({ id, title, desc }: { id: string; title: string; desc: string }) => <header id={id} className="ds-group"><span className="ds-kicker">{title.toUpperCase()}</span><p style={{ margin: 0, color: '#A3A1AD', fontSize: 15 }}>{desc}</p></header>;
 const Cell = ({ bg, name, children }: { bg: string; name: string; children: React.ReactNode }) => <div className="coops-card" tabIndex={0} style={{ width: 150, boxSizing: 'border-box', borderRadius: 20, background: bg, color: '#0E0E12', border: '2px solid #0E0E12', padding: 14, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 10 }}>{children}<span style={{ ...mono, fontSize: 10 }}>{name}</span></div>;
 const row = { display: 'flex', flexWrap: 'wrap', gap: 16 } as const;
 // Variáveis e animações lidas direto do CSS do app: a página não envelhece quando um token ou @keyframes muda.
@@ -32,6 +34,56 @@ const keyframes = KEYFRAME_FILES.map((f) => [f, [...new Set([...css(f).matchAll(
 const isColor = (v: string) => /^(#|rgb)/i.test(v);
 
 
+
+const GROUPS = [["fundamentos","Fundamentos","Cores, tokens e tipografia: a base de tudo.",["Cores","Tokens","Tipografia"]],["componentes","Componentes","Controles, cartas, decks, avisos e estados da interface.",["Botões e controles","Seleção e campos","Mais informação","Cartas e pilha","Cartas do app","Banner do deck","Deck de perguntas","Calendário, carta em foco e agente","Avisos","Estados vazios","Carregamento"]],["icones","Ícones e avatares","Um ícone animado por deck, tipo e pergunta; o avatar da pessoa.",["Avatar","Ícones de banner","Administração · ícones de banner","Saúde · um ícone por pergunta","Brain gym · tipos de estudo","Deck de registros · tipos de carta","Entregas · carta de entrega","Jornada · objetivo e foco","Mesa do time · decks do squad","Agente · confere o entendimento","Deck de ferramentas · ícone por tipo"]],["movimento","Movimento","Como as cartas entram, voam e reagem.",["Movimento · carta nova","Catálogo de animações"]]] as const;
+const DS_CSS = `
+html{scroll-behavior:smooth}
+.ds-shell{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1536px;margin:0 auto}
+.ds-nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:28px 12px 28px 24px;border-right:1px solid #2C2C36;display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
+.ds-nav input{font:inherit;font-size:14px;color:#F5F2EC;background:#17171D;border:1.5px solid #2C2C36;border-radius:10px;padding:0 12px;min-height:40px}
+.ds-nav details{border-top:1px solid #2C2C36;padding-top:8px}
+.ds-nav summary{cursor:pointer;list-style:none;font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.1em;color:#B7A6FF;min-height:36px;display:flex;align-items:center;justify-content:space-between}
+.ds-nav summary::-webkit-details-marker{display:none}
+.ds-nav summary::after{content:'+';font-size:16px}.ds-nav details[open] summary::after{content:'–'}
+.ds-nav a{display:block;font-size:14px;color:#A3A1AD;text-decoration:none;padding:7px 10px;border-radius:8px;line-height:1.3}
+.ds-nav a:hover{background:#17171D;color:#F5F2EC}
+.ds-nav a[aria-current=true]{background:#B7A6FF;color:#0E0E12;font-weight:600}
+.ds-nav .ds-top{font-size:13px;color:#A3A1AD}
+.ds-side{display:flex;flex-direction:column;gap:14px}
+.ds-chips{display:none}
+.ds-main{padding:48px 32px 96px;display:flex;flex-direction:column;gap:48px;min-width:0}
+.ds-group{display:flex;flex-direction:column;gap:6px;padding-top:24px;border-top:2px solid #2C2C36;scroll-margin-top:16px}
+.ds-kicker{font:700 12px/1 'JetBrains Mono',monospace;letter-spacing:.14em;color:#B7A6FF}
+.ds-sec{scroll-margin-top:24px}
+.ds-anchor{color:inherit;text-decoration:none}.ds-anchor:hover::after{content:' #';color:#4A4858}
+.ds-jump{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.ds-jump a{display:flex;flex-direction:column;gap:6px;padding:16px;border:1.5px solid #2C2C36;border-radius:18px;background:#17171D;color:#F5F2EC;text-decoration:none}
+.ds-jump a:hover{border-color:#B7A6FF}
+@media (max-width:900px){
+  .ds-shell{grid-template-columns:minmax(0,1fr)}
+  .ds-nav{position:sticky;top:0;z-index:40;max-height:none;overflow:visible;padding:10px 16px;border-right:0;border-bottom:1px solid #2C2C36;background:rgba(14,14,18,.94);backdrop-filter:blur(8px)}
+  .ds-side{display:none}
+  .ds-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+  .ds-chips a{flex:none;white-space:nowrap;border:1px solid #3A3846;border-radius:999px;padding:6px 12px}
+  .ds-main{padding:32px 16px 64px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}`;
+// Destaque do item da seção visível e filtro do menu; script inline para funcionar também na página estática.
+const DS_JS = `(function(){var nav=document.querySelector('.ds-nav');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a[href^="#"]'));var secs=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1))}).filter(Boolean);
+function mark(id){links.forEach(function(a){if(a.getAttribute('href')==='#'+id){a.setAttribute('aria-current','true');var d=a.closest('details');if(d&&!d.open&&!nav.querySelector('input').value)d.open=true;if(window.innerWidth<=900)a.scrollIntoView({inline:'center',block:'nearest'})}else a.removeAttribute('aria-current')})}
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)mark(e.target.id)})},{rootMargin:'-20% 0px -70% 0px'});secs.forEach(function(s){io.observe(s)})}
+var q=nav.querySelector('input');if(q)q.addEventListener('input',function(){var t=q.value.trim().toLowerCase();nav.querySelectorAll('details').forEach(function(d){var any=false;d.querySelectorAll('a').forEach(function(a){var ok=!t||a.textContent.toLowerCase().indexOf(t)>-1;a.hidden=!ok;if(ok)any=true});d.hidden=!any;if(t&&any)d.open=true})})})();`;
+const DsNav = () => (
+  <nav className="ds-nav" aria-label="Seções do design system">
+    <div className="ds-side">
+      <input type="search" id="ds-search" aria-label="Buscar no design system" placeholder="Buscar seção ou ícone…" />
+      <a href="#topo" className="ds-top">↑ Início</a>
+      {GROUPS.map(([gid, gt, , items]) => <details key={gid} open><summary>{gt.toUpperCase()}</summary>{items.map((t) => <a key={t} href={`#${slug(t)}`}>{t}</a>)}</details>)}
+    </div>
+    <div className="ds-chips">{GROUPS.flatMap(([, , , items]) => items).map((t) => <a key={t} href={`#${slug(t)}`}>{t}</a>)}</div>
+  </nav>
+);
+
 // Página interna de conferência visual do DS (PRD §4): reúne os componentes reais do app. Passe o mouse ou foque para ver as micro-interações.
 export default function DS() {
   if (process.env.NODE_ENV === 'production') return null;
@@ -40,8 +92,16 @@ export default function DS() {
   const study = ['LIVRO', 'VIDEO', 'ARTIGO', 'CURSO', 'PODCAST', 'LINK'] as const;
   const events = ['CHECKIN', 'FEEDBACK', 'PROMOCAO', 'MERITO', 'MUDANCA_TIME', 'ENTREGA'] as const;
   return (
-    <main style={{ maxWidth: 1216, margin: '0 auto', padding: '48px 32px 96px', display: 'flex', flexDirection: 'column', gap: 48 }}>
-      <h1 style={{ margin: 0, fontSize: 64, fontWeight: 800, letterSpacing: '-0.035em' }}>Design System</h1>
+    <div className="ds-shell">
+    <style>{DS_CSS}</style>
+    <DsNav />
+    <main className="ds-main">
+      <div id="topo" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <h1 style={{ margin: 0, fontSize: 64, fontWeight: 800, letterSpacing: '-0.035em' }}>Design System</h1>
+        <p style={{ margin: 0, color: '#A3A1AD', fontSize: 17, maxWidth: 680 }}>Os componentes reais do Coops, na ordem em que se usam: fundamentos, componentes, ícones e movimento. Passe o mouse ou foque (Tab) para ver as micro-interações.</p>
+        <div className="ds-jump">{GROUPS.map(([gid, gt, gd, items]) => <a key={gid} href={`#${gid}`}><span className="ds-kicker">{gt.toUpperCase()}</span><span style={{ fontSize: 14, color: '#A3A1AD', lineHeight: 1.4 }}>{gd}</span><span style={{ fontSize: 12, color: '#B7A6FF' }}>{items.length} seções</span></a>)}</div>
+      </div>
+      <GroupHead id="fundamentos" title="Fundamentos" desc="Cores, tokens e tipografia: a base de tudo." />
       <Sec t="Cores"><div style={row}>{COLORS.map(([n, c]) => <div key={n} style={{ width: 120 }}><div style={{ height: 64, borderRadius: 14, background: c, border: '2px solid #2C2C36' }} /><span style={label(11, '0')}>{n}<br />{c}</span></div>)}</div></Sec>
       <Sec t="Tokens" d="Lidos de styles/tokens.css e styles/avisos.css."><div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         {(['tokens.css', 'avisos.css'] as const).map((f) => { const all = vars(f); const cols = all.filter(([, v]) => isColor(v)), others = all.filter(([, v]) => !isColor(v)); return (
@@ -53,6 +113,7 @@ export default function DS() {
       </div></Sec>
       <Sec t="Tipografia" d="Schibsted Grotesk para texto; JetBrains Mono para rótulos e números pequenos."><div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={{ fontSize: 52, fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1 }}>Título 52 · 800</span><span style={{ fontSize: 34, fontWeight: 800, letterSpacing: '-0.025em' }}>Título de carta 34</span><span style={{ fontSize: 21, fontWeight: 700 }}>Título 21 · 700</span><span style={{ fontSize: 16 }}>Texto 16, para leitura confortável em cartas e formulários.</span><span style={{ fontSize: 13 }}>Apoio 13</span><span style={{ ...mono, fontSize: 11, letterSpacing: '0.08em' }}>RÓTULO MONO 11 · LETRA ESPAÇADA</span></div></Sec>
+      <GroupHead id="componentes" title="Componentes" desc="Controles, cartas, decks, avisos e estados da interface." />
       <Sec t="Botões e controles"><div style={{ ...row, alignItems: 'center' }}>
         <button style={{ minHeight: 48, padding: '0 20px', borderRadius: 14, border: 0, background: '#B7A6FF', fontWeight: 600, fontSize: 15 }}>Primário</button>
         <button style={{ minHeight: 48, padding: '0 20px', borderRadius: 14, border: 0, background: '#F5F2EC', fontWeight: 600, fontSize: 15 }}>Neutro</button>
@@ -60,22 +121,34 @@ export default function DS() {
         <button className="coops-mban-btn" style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 14, color: '#F5F2EC', background: '#0E0E12', border: '2px solid #F5F2EC', borderRadius: 12, minHeight: 48, padding: '0 18px' }}>+ Ação do banner</button>
         <button className="coops-x" aria-label="Fechar" style={{ width: 44, height: 44, borderRadius: 14, background: '#F5F2EC', border: '1.5px solid #0E0E12', color: '#0E0E12', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
       </div></Sec>
-      <Sec t="Mais informação" d="Ícone ao lado do título de uma área; o balão abre ao clicar, focar ou passar o mouse. Fecha com Esc."><div style={{ ...row, alignItems: 'center' }}><h3 style={{ margin: 0, fontSize: 24, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>Título da área<InfoTip label="Mais informação sobre a área">Texto de apoio curto que explica a área sem ocupar espaço na tela.</InfoTip></h3></div></Sec>
       <Sec t="Seleção e campos"><div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 560 }}>
         <div style={row}>{['Um', 'Dois', 'Três'].map((t, i) => <button key={t} type="button" className="tw-chip" aria-pressed={i === 0} style={chipStyle(i === 0)}>{t}</button>)}</div>
         <div role="tablist" aria-label="Exemplo de abas" style={row}>{['Todas', 'Ativas', 'Encerradas'].map((t, i) => <button key={t} type="button" role="tab" aria-selected={i === 0} style={{ fontFamily: 'inherit', fontWeight: i === 0 ? 600 : 400, fontSize: 14, color: i === 0 ? '#0E0E12' : '#F5F2EC', background: i === 0 ? '#F5F2EC' : 'transparent', border: i === 0 ? 0 : '1px solid #4A4858', borderRadius: 999, minHeight: 44, padding: '0 16px' }}>{t}</button>)}</div>
         <input aria-label="Exemplo de campo" placeholder="Campo de texto" style={{ fontFamily: 'inherit', fontSize: 16, color: '#F5F2EC', background: '#17171D', border: '1.5px solid #2C2C36', borderRadius: 12, padding: '12px 14px' }} />
         <textarea aria-label="Exemplo de área" rows={3} placeholder="Área de texto" style={{ fontFamily: 'inherit', fontSize: 16, color: '#F5F2EC', background: '#17171D', border: '1.5px solid #2C2C36', borderRadius: 12, padding: '12px 14px' }} />
       </div></Sec>
+      <Sec t="Mais informação" d="Ícone ao lado do título de uma área; o balão abre ao clicar, focar ou passar o mouse. Fecha com Esc."><div style={{ ...row, alignItems: 'center' }}><h3 style={{ margin: 0, fontSize: 24, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>Título da área<InfoTip label="Mais informação sobre a área">Texto de apoio curto que explica a área sem ocupar espaço na tela.</InfoTip></h3></div></Sec>
+      <Sec t="Cartas e pilha" d="Carta, pilha de cartas e carta encerrada."><div style={{ ...row, alignItems: 'flex-start' }}>
+        <div className="coops-card" tabIndex={0} style={{ width: 260, height: 300, boxSizing: 'border-box', borderRadius: 22, background: '#F3D36B', border: '2px solid #0E0E12', color: '#0E0E12', padding: 20, display: 'flex', flexDirection: 'column', gap: 10, boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}><span style={{ ...mono, fontSize: 11 }}>CARTA</span><span style={{ marginTop: 'auto', fontSize: 22, fontWeight: 700 }}>Carta comum</span><span style={{ borderTop: '1.5px solid #0E0E12', paddingTop: 10, fontSize: 13 }}>Levanta e inclina no hover</span></div>
+        <div className="coops-pile" style={{ position: 'relative', width: 280, height: 340 }}><div className="coops-b2" style={{ position: 'absolute', left: 22, top: 0, right: 0, height: 300, borderRadius: 22, background: '#4B36B0', border: '2px solid #0E0E12', transform: 'rotate(5deg)' }} /><div className="coops-b1" style={{ position: 'absolute', left: 12, top: 10, right: 10, height: 300, borderRadius: 22, background: '#8B74F2', border: '2px solid #0E0E12', transform: 'rotate(2.5deg)' }} /><div className="coops-front" tabIndex={0} style={{ position: 'absolute', left: 0, top: 24, right: 22, height: 300, boxSizing: 'border-box', borderRadius: 22, background: '#B7A6FF', border: '2px solid #0E0E12', color: '#0E0E12', padding: 20, display: 'flex', flexDirection: 'column', gap: 10 }}><span style={{ ...mono, fontSize: 11 }}>PILHA</span><span style={{ marginTop: 'auto', fontSize: 22, fontWeight: 700 }}>Deck empilhado</span></div></div>
+        <div style={{ width: 260, height: 300, boxSizing: 'border-box', borderRadius: 22, background: '#A3A1AD', border: '2px solid #0E0E12', color: '#0E0E12', padding: 20, display: 'flex', flexDirection: 'column', gap: 10 }}><span style={{ ...mono, fontSize: 11 }}>ENCERRADA</span><span style={{ marginTop: 'auto', fontSize: 22, fontWeight: 700 }}>Carta encerrada</span></div>
+      </div></Sec>
+      <Sec t="Cartas do app" d="Cartas reais da Administração, do Hub e do Time, com dados de exemplo."><CardsDemo /></Sec>
+      <Sec t="Banner do deck" d="Ícone animado no hover ou foco do banner; o avatar leva de volta ao perfil."><BannerDemo avatar={{ hairStyle: 'coque', skin: SKINS[4] }} /></Sec>
+      <Sec t="Deck de perguntas" d="Uma carta por vez; as próximas aparecem atrás e as respondidas saem pela esquerda."><WizardDemo /></Sec>
       <Sec t="Calendário, carta em foco e agente" d="Demos interativas dos componentes reais."><DsDemos /></Sec>
+      <Sec t="Avisos" d="Pill agrupado por gravidade, cartas de aviso (bloqueio, atenção, info), ícones, aviso em linha e toast."><AlertsDemo /></Sec>
+      <Sec t="Estados vazios" d="Contorno tracejado na cor do deck, com a primeira ação."><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>{(['eventos', 'skills', 'gym', 'jornada'] as const).map((k) => <EmptyDeckCard key={k} kind={k} asManager skillCount={5} href="/ds" />)}</div></Sec>
+      <Sec t="Carregamento"><LoaderDemo /></Sec>
+      <GroupHead id="icones" title="Ícones e avatares" desc="Um ícone animado por deck, tipo e pergunta; o avatar da pessoa." />
       <Sec t="Avatar"><div style={row}>
         {HAIRS.map((h, i) => <Avatar key={h} hairStyle={h} skin={SKINS[i % SKINS.length]} bg={BGS[i % BGS.length]} shirtStyle={SHIRTS[i % SHIRTS.length]} crown={i % 4 === 0} glasses={i % 3 === 0} size={96} label={h} />)}
       </div></Sec>
-      <Sec t="Banner do deck" d="Ícone animado no hover ou foco do banner; o avatar leva de volta ao perfil."><BannerDemo avatar={{ hairStyle: 'coque', skin: SKINS[4] }} /></Sec>
       <Sec t="Ícones de banner" d="Um por deck: Skills, Brain gym, Jornada, Entregas, Registros e Saúde."><div style={row}>
         {[['skills', '#F3D36B', <BannerStar key="a" size={56} />], ['brain gym', '#F5A9D6', <BannerBrain key="b" size={56} />], ['jornada', '#FF8A5B', <BannerJourney key="c" size={56} />], ['entregas', '#8FE3C8', <BannerDelivery key="d" size={56} />], ['eventos', '#B7A6FF', <BannerEvents key="e" size={56} />]].map(([n, bg, ic]) => <Cell key={String(n)} bg={String(bg)} name={String(n)}>{ic}</Cell>)}
         <Cell bg="#A9D8F5" name="saúde"><BannerHeart /></Cell>
       </div></Sec>
+      <Sec t="Administração · ícones de banner"><div style={row}>{(['admin', 'me', 'lid', 'hab', 'dados', 'usr', 'int'] as const).map((k) => <Cell key={k} bg="#B7A6FF" name={k}><BannerIcon kind={k} bg="#B7A6FF" /></Cell>)}</div></Sec>
       <Sec t="Saúde · um ícone por pergunta"><div style={row}>{(['saude', 'design', 'produto', 'negocio'] as const).map((k) => <Cell key={k} bg="#A9D8F5" name={k}><DimIcon id={k} ink="#0E0E12" bg="#A9D8F5" /></Cell>)}</div></Sec>
       <Sec t="Brain gym · tipos de estudo"><div style={row}>{study.map((t) => <Cell key={t} bg="#F5A9D6" name={t.toLowerCase()}><StudyTypeIcon type={t} /></Cell>)}</div></Sec>
       <Sec t="Deck de registros · tipos de carta"><div style={row}>{events.map((t) => <Cell key={t} bg="#B7A6FF" name={t.toLowerCase()}><EventTypeIcon type={t} /></Cell>)}</div></Sec>
@@ -84,20 +157,12 @@ export default function DS() {
       <Sec t="Mesa do time · decks do squad"><div style={row}>{Object.entries(ICP).map(([k, parts]) => <Cell key={k} bg="#B7A6FF" name={k}><svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="#0E0E12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ overflow: 'visible' }}>{parts.map(([c, d], i) => <path key={i} className={c || undefined} d={d} />)}</svg></Cell>)}</div></Sec>
       <Sec t="Agente · confere o entendimento"><div style={row}>{agentKinds.map((k) => <Cell key={k} bg="#8FE3C8" name={k}><AgentCardIcon kind={k} /></Cell>)}</div></Sec>
       <Sec t="Deck de ferramentas · ícone por tipo"><div style={row}>{toolKinds.map((k) => <Cell key={k} bg="#F3D36B" name={k}><svg width="52" height="52" viewBox="0 0 64 64" fill="none" stroke="#0E0E12" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ overflow: 'visible' }}>{TOOL_ICON_PARTS[k].map(([c, , d], i) => <path key={i} className={c || undefined} d={d} />)}</svg></Cell>)}</div></Sec>
-      <Sec t="Cartas e pilha" d="Carta, pilha de cartas e carta encerrada."><div style={{ ...row, alignItems: 'flex-start' }}>
-        <div className="coops-card" tabIndex={0} style={{ width: 260, height: 300, boxSizing: 'border-box', borderRadius: 22, background: '#F3D36B', border: '2px solid #0E0E12', color: '#0E0E12', padding: 20, display: 'flex', flexDirection: 'column', gap: 10, boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}><span style={{ ...mono, fontSize: 11 }}>CARTA</span><span style={{ marginTop: 'auto', fontSize: 22, fontWeight: 700 }}>Carta comum</span><span style={{ borderTop: '1.5px solid #0E0E12', paddingTop: 10, fontSize: 13 }}>Levanta e inclina no hover</span></div>
-        <div className="coops-pile" style={{ position: 'relative', width: 280, height: 340 }}><div className="coops-b2" style={{ position: 'absolute', left: 22, top: 0, right: 0, height: 300, borderRadius: 22, background: '#4B36B0', border: '2px solid #0E0E12', transform: 'rotate(5deg)' }} /><div className="coops-b1" style={{ position: 'absolute', left: 12, top: 10, right: 10, height: 300, borderRadius: 22, background: '#8B74F2', border: '2px solid #0E0E12', transform: 'rotate(2.5deg)' }} /><div className="coops-front" tabIndex={0} style={{ position: 'absolute', left: 0, top: 24, right: 22, height: 300, boxSizing: 'border-box', borderRadius: 22, background: '#B7A6FF', border: '2px solid #0E0E12', color: '#0E0E12', padding: 20, display: 'flex', flexDirection: 'column', gap: 10 }}><span style={{ ...mono, fontSize: 11 }}>PILHA</span><span style={{ marginTop: 'auto', fontSize: 22, fontWeight: 700 }}>Deck empilhado</span></div></div>
-        <div style={{ width: 260, height: 300, boxSizing: 'border-box', borderRadius: 22, background: '#A3A1AD', border: '2px solid #0E0E12', color: '#0E0E12', padding: 20, display: 'flex', flexDirection: 'column', gap: 10 }}><span style={{ ...mono, fontSize: 11 }}>ENCERRADA</span><span style={{ marginTop: 'auto', fontSize: 22, fontWeight: 700 }}>Carta encerrada</span></div>
-      </div></Sec>
-      <Sec t="Estados vazios" d="Contorno tracejado na cor do deck, com a primeira ação."><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>{(['eventos', 'skills', 'gym', 'jornada'] as const).map((k) => <EmptyDeckCard key={k} kind={k} asManager skillCount={5} href="/ds" />)}</div></Sec>
-      <Sec t="Cartas do app" d="Cartas reais da Administração, do Hub e do Time, com dados de exemplo."><CardsDemo /></Sec>
-      <Sec t="Avisos" d="Pill agrupado por gravidade, cartas de aviso (bloqueio, atenção, info), ícones, aviso em linha e toast."><AlertsDemo /></Sec>
+      <GroupHead id="movimento" title="Movimento" desc="Como as cartas entram, voam e reagem." />
       <Sec t="Movimento · carta nova" d="Entrada em escada e voo da carta nova (módulo lib/motion/deckMotion). Respeita prefers-reduced-motion."><MotionDemo />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8, marginTop: 8 }}>{Object.entries(TIMING).map(([k, v]) => <div key={k} style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #2C2C36', padding: '6px 0' }}><span style={label(11, '0')}>{k}</span><span style={{ ...label(11, '0'), color: '#A3A1AD' }}>{v}</span></div>)}</div></Sec>
-      <Sec t="Deck de perguntas" d="Uma carta por vez; as próximas aparecem atrás e as respondidas saem pela esquerda."><WizardDemo /></Sec>
-      <Sec t="Carregamento"><LoaderDemo /></Sec>
-      <Sec t="Administração · ícones de banner"><div style={row}>{(['admin', 'me', 'lid', 'hab', 'dados', 'usr', 'int'] as const).map((k) => <Cell key={k} bg="#B7A6FF" name={k}><BannerIcon kind={k} bg="#B7A6FF" /></Cell>)}</div></Sec>
       <Sec t="Catálogo de animações" d="Todos os @keyframes do app, por arquivo de estilo. Os ícones animam ao passar o mouse nas seções acima."><div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>{keyframes.map(([f, ks]) => <div key={f} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><span style={label(12, '0.1em')}>{f.toUpperCase()} · {ks.length}</span><div style={row}>{ks.map((k) => <span key={k} style={{ ...label(11, '0'), border: '1.5px solid #2C2C36', borderRadius: 999, padding: '4px 10px' }}>{k}</span>)}</div></div>)}</div></Sec>
     </main>
+    <script dangerouslySetInnerHTML={{ __html: DS_JS }} />
+    </div>
   );
 }

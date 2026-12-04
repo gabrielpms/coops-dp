@@ -3,6 +3,7 @@ import { loadPersonPage } from '@/lib/person';
 import { readDraft } from '@/lib/drafts';
 import { projectCycle } from '@/lib/projectCycle';
 import { JornadaClient } from './JornadaClient';
+import { parseActivities } from '@/lib/journeyProgress';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,7 +22,7 @@ export default async function JornadaPage({ params }: { params: Promise<{ projec
     <JornadaClient
       user={{ name: user.name, email: user.email, role: user.role, avatar: user.avatar as any }}
       person={{ id: person.id, name: person.name, avatar: (person.avatar as any) ?? null }} projectId={projectId} isOwn={isOwn} cycle={cycle} skills={skills.map((s) => s.name)} skillLevels={Object.fromEntries(ratings.map((r) => [r.skill.name, r.selfScore as number]))}
-      goals={goals.map((g) => ({ id: g.id, kind: g.kind, cycle: g.cycle, title: g.title, why: g.why ?? '', signal: g.signal ?? '', activities: Array.isArray(g.activities) ? (g.activities as { title: string; signal: string }[]) : [], measure: g.measure ?? '', levelFrom: g.levelFrom ?? 0, levelTo: g.levelTo ?? 0, practice: g.practice ?? '', progress: g.progress }))}
+      goals={goals.map((g) => ({ id: g.id, kind: g.kind, cycle: g.cycle, title: g.title, why: g.why ?? '', signal: g.signal ?? '', activities: parseActivities(g.activities), measure: g.measure ?? '', levelFrom: g.levelFrom ?? 0, levelTo: g.levelTo ?? 0, practice: g.practice ?? '', progress: g.progress }))}
       drafts={{ OBJETIVO: dGoal, FOCO: dFoco }}
     />
   );

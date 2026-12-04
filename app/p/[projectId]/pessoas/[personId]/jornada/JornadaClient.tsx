@@ -13,6 +13,7 @@ import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { label, mono } from '@/components/ds/tokens';
 import { clip, cycleLabel, firstName } from '@/lib/format';
 import { cycleWeeks } from '@/lib/cycles';
+import { ACTIVITY_STATUSES, STATUS_LABEL, cycleProgress, goalFraction, goalPercent, goalReached, statusOf, type ActivityStatus } from '@/lib/journeyProgress';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
@@ -40,10 +41,9 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
   const pick = (f: Filter) => { setFilter(f); try { localStorage.setItem(LS, f); } catch {} };
   const now = goals.filter((g) => g.cycle === cycle), past = goals.filter((g) => g.cycle !== cycle);
   const objs = now.filter((g) => g.kind === 'OBJETIVO');
-  const avg = objs.length ? Math.round((objs.reduce((a, g) => a + g.progress, 0) / (objs.length * 5)) * 100) : 0;
+  const { percent: avg, reached } = cycleProgress(objs); // média do ciclo e objetivos com todas as atividades alcançadas
   const shown = filter === 'anteriores' ? [] : now.filter((g) => filter === 'todas' || g.kind === filter);
   const { gridRef, capture } = useDeckEntry(shown.map((g) => g.id), goals.map((g) => g.id));
-  const reached = objs.filter((g) => g.progress === 5).length; // objetivos com o sinal atingido
   const wk = cycleWeeks(cycle);
   const openProg = (e: React.MouseEvent<HTMLElement>) => {
     if (e.currentTarget.tagName === 'ARTICLE' && (e.target as HTMLElement).closest('button, a')) return; // o botão do título cuida do próprio clique
@@ -56,6 +56,14 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
     const prev = latest.current; latest.current = prev.map((x) => (x.id === g.id ? { ...x, progress: n } : x)); setGoals(latest.current); setWarn(null);
     try { const r = await fetch(`/api/people/${person.id}/journey/${g.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ progress: n }) }); if (!r.ok) throw new Error(); }
     catch { latest.current = prev; setGoals(prev); setWarn('Não deu para salvar o progresso.'); }
+  };
+  // O estado de cada atividade define o progresso do objetivo: não alcançada 0, parcial 0,5, alcançada 1.
+  const setActivityStatus = async (g: JourneyView, index: number, status: ActivityStatus) => {
+    const prev = latest.current;
+    latest.current = prev.map((x) => (x.id === g.id ? { ...x, activities: x.activities.map((a, i) => (i === index ? { ...a, status } : a)) } : x));
+    setGoals(latest.current); setWarn(null);
+    try { const r = await fetch(`/api/people/${person.id}/journey/${g.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ activity: { index, status } }) }); if (!r.ok) throw new Error(); }
+    catch { latest.current = prev; setGoals(prev); setWarn('Não deu para salvar o estado da atividade.'); }
   };
   const remove = async () => { if (!cur || !window.confirm('Remover esta carta da jornada?')) return; await fetch(`/api/people/${person.id}/journey/${cur.id}`, { method: 'DELETE' }); setSheet(null); refresh(); };
   const pips = (g: JourneyView, big?: boolean) => (
@@ -94,12 +102,12 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
           )}
           {shown.map((g) => (
             <article key={g.id} data-card-id={g.id} className="coops-card" onClick={(e) => { if ((e.target as HTMLElement).closest('button, a, input, textarea')) return; setSheet({ k: 'detail', id: g.id, rect: e.currentTarget.getBoundingClientRect() }); }} style={{ cursor: 'pointer', height: 340, boxSizing: 'border-box', borderRadius: 22, background: g.kind === 'OBJETIVO' ? '#FF8A5B' : '#F3D36B', color: '#0E0E12', border: '2px solid #0E0E12', padding: 20, display: 'flex', flexDirection: 'column', gap: 10, boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}>
-              <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}><JourneyCardIcon kind={g.kind === 'OBJETIVO' ? 'goal' : 'foco'} /><span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 44, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{g.kind === 'OBJETIVO' ? `${g.progress}/5` : `${g.levelFrom}→${g.levelTo}`}</span><span style={label(11, '0')}>{g.kind === 'OBJETIVO' ? (g.progress >= 5 ? 'ATINGIDO' : 'PROGRESSO') : 'NÍVEL'}</span></span></span>
+              <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}><JourneyCardIcon kind={g.kind === 'OBJETIVO' ? 'goal' : 'foco'} /><span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 44, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{g.kind === 'OBJETIVO' ? (g.activities.length > 0 ? `${goalPercent(g)}%` : `${g.progress}/5`) : `${g.levelFrom}→${g.levelTo}`}</span><span style={label(11, '0')}>{g.kind === 'OBJETIVO' ? (goalReached(g) ? 'ATINGIDO' : 'PROGRESSO') : 'NÍVEL'}</span></span></span>
               <button type="button" className="jr-open" onClick={(e) => setSheet({ k: 'detail', id: g.id, rect: (e.currentTarget.closest('.coops-card') ?? e.currentTarget).getBoundingClientRect() })} aria-label={`Abrir ${g.title}`} style={{ marginTop: 'auto', fontFamily: 'inherit', textAlign: 'left', background: 'none', border: 0, padding: 0, color: 'inherit', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 8, minHeight: 44 }}>
                 <span style={label(11, '0.08em')}>{g.kind === 'OBJETIVO' ? 'OBJETIVO' : 'FOCO DE DESENVOLVIMENTO'} · {cycleLabel(g.cycle)}</span>
                 <span style={{ fontSize: 21, fontWeight: 600, lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{g.kind === 'OBJETIVO' ? clip(g.title) : g.title}&nbsp;<span aria-hidden="true">›</span></span>
               </button>
-              {g.kind === 'OBJETIVO' ? <div style={{ borderTop: '1.5px solid #0E0E12', paddingTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>{g.activities.length > 0 && <span style={{ fontSize: 13 }}>{g.activities.length} {g.activities.length === 1 ? 'atividade' : 'atividades'}, cada uma com o seu sinal</span>}{pips(g)}</div> : <span style={{ borderTop: '1.5px solid #0E0E12', paddingTop: 10, fontSize: 13 }}>{g.practice || 'Sem passos ainda'}</span>}
+              {g.kind === 'OBJETIVO' ? <div style={{ borderTop: '1.5px solid #0E0E12', paddingTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>{g.activities.length > 0 ? <><span style={{ fontSize: 13 }}>{goalPercent(g)}% · {g.activities.filter((a) => statusOf(a) === 'ATINGIDA').length} de {g.activities.length} {g.activities.length === 1 ? 'atividade alcançada' : 'atividades alcançadas'}</span><SegBar goal={g} /></> : pips(g)}</div> : <span style={{ borderTop: '1.5px solid #0E0E12', paddingTop: 10, fontSize: 13 }}>{g.practice || 'Sem passos ainda'}</span>}
             </article>
           ))}
           {filter === 'anteriores' && pastCycles.map((c) => { const gs = past.filter((g) => g.cycle === c); return (
@@ -142,7 +150,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
             </div>}
             {objs.map((g, i) => (
               <div key={g.id} style={{ borderRadius: 14, background: 'rgba(245,242,236,0.55)', border: '1.5px solid #0E0E12', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span style={{ ...label(10), color: 'rgba(14,14,18,0.68)' }}>OBJETIVO {String(i + 1).padStart(2, '0')} · {g.progress === 5 ? 'SINAL ATINGIDO' : g.progress === 0 ? 'NÃO INICIADO' : 'EM ANDAMENTO'}</span>
+                <span style={{ ...label(10), color: 'rgba(14,14,18,0.68)' }}>OBJETIVO {String(i + 1).padStart(2, '0')} · {goalPercent(g)}% · {goalReached(g) ? 'ATINGIDO' : goalFraction(g) === 0 ? 'NÃO INICIADO' : 'EM ANDAMENTO'}</span>
                 <b style={{ fontSize: 15, lineHeight: 1.35 }}>{g.title}</b>
                 {g.activities.length > 0
                   ? g.activities.map((a, k) => <span key={k} style={{ fontSize: 14, lineHeight: 1.4 }}>{k + 1}. {a.title} <span style={{ ...label(10), color: 'rgba(14,14,18,0.68)' }}>SINAL</span> {a.signal}</span>)
@@ -167,10 +175,10 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
             </div>
             {cur.kind === 'OBJETIVO' ? <>
               <div style={{ borderRadius: 20, background: 'rgba(245,242,236,0.55)', border: '1.5px solid #0E0E12', padding: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', ...mono, fontSize: 11 }}><span>PROGRESSO DO OBJETIVO</span><b>{PROG[Math.max(0, cur.progress - 1)] || `${cur.progress} DE 5`}</b></div>
-                {pips(cur, true)}
+                <div style={{ display: 'flex', justifyContent: 'space-between', ...mono, fontSize: 11 }}><span>PROGRESSO DO OBJETIVO</span><b>{cur.activities.length > 0 ? `${goalPercent(cur)}% · ${goalReached(cur) ? 'ATINGIDO' : goalFraction(cur) === 0 ? 'NÃO INICIADO' : 'EM ANDAMENTO'}` : (PROG[Math.max(0, cur.progress - 1)] || `${cur.progress} DE 5`)}</b></div>
+                {cur.activities.length > 0 ? <SegBar goal={cur} big /> : pips(cur, true)}
               </div>
-              <Row k="POR QUÊ" v={cur.why || 'Sem contexto registrado.'} />{cur.activities.length > 0 ? <ActivityList items={cur.activities} /> : cur.signal ? <Row k="SINAL" v={cur.signal} /> : null}{cur.measure && <Row k="PRAZO OU MEDIDA" v={cur.measure} />}
+              <Row k="POR QUÊ" v={cur.why || 'Sem contexto registrado.'} />{cur.activities.length > 0 ? <ActivityList items={cur.activities} canEdit={canEdit} onStatus={(i, st) => void setActivityStatus(cur, i, st)} /> : cur.signal ? <Row k="SINAL" v={cur.signal} /> : null}{cur.measure && <Row k="PRAZO OU MEDIDA" v={cur.measure} />}
             </> : <><Row k="NÍVEL" v={`de ${cur.levelFrom} para ${cur.levelTo}`} /><Row k="COMO VAI PRATICAR" v={cur.practice || 'Sem passos ainda.'} /></>}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between' }}>
               {canEdit ? <button type="button" onClick={remove} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 14, color: '#0E0E12', background: 'transparent', border: '1.5px solid #0E0E12', borderRadius: 12, minHeight: 48, padding: '0 16px', cursor: 'pointer' }}>Remover da jornada</button> : <span />}
@@ -182,15 +190,34 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
     </div>
   );
 }
-const ActivityList = ({ items }: { items: { title: string; signal: string }[] }) => (
+/** Barra do objetivo: um segmento por atividade (cheio = alcançada, metade = parcial, vazio = não alcançada). */
+const SegBar = ({ goal, big }: { goal: JourneyView; big?: boolean }) => (
+  <div role="img" aria-label={`${goalPercent(goal)}% das atividades: ${goal.activities.map((a) => STATUS_LABEL[statusOf(a)].toLowerCase()).join(', ')}`} style={{ display: 'flex', gap: big ? 6 : 4 }}>
+    {goal.activities.map((a, i) => { const st = statusOf(a); return <span key={i} style={{ flex: 1, minWidth: 0, height: big ? 22 : 14, borderRadius: big ? 8 : 6, border: '2px solid #0E0E12', background: st === 'ATINGIDA' ? '#0E0E12' : st === 'PARCIAL' ? 'linear-gradient(90deg, #0E0E12 50%, transparent 50%)' : 'transparent' }} />; })}
+  </div>
+);
+/** Atividades do objetivo, cada uma com o sinal e o estado (a pessoa e o manager marcam). */
+const ActivityList = ({ items, canEdit, onStatus }: { items: { title: string; signal: string; status?: ActivityStatus }[]; canEdit: boolean; onStatus: (i: number, s: ActivityStatus) => void }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
     <span style={{ ...label(10), color: 'rgba(14,14,18,0.68)' }}>ATIVIDADES E SINAIS · {items.length}</span>
-    {items.map((a, i) => (
-      <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 4, borderRadius: 14, background: 'rgba(245,242,236,0.55)', border: '1.5px solid #0E0E12', padding: '12px 14px' }}>
-        <b style={{ fontSize: 15, lineHeight: 1.35 }}>{i + 1}. {a.title}</b>
-        <span style={{ fontSize: 14, lineHeight: 1.45 }}><span style={{ ...label(10), color: 'rgba(14,14,18,0.68)' }}>SINAL </span>{a.signal}</span>
-      </div>
-    ))}
+    {items.map((a, i) => {
+      const cur = statusOf(a);
+      return (
+        <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 8, borderRadius: 14, background: 'rgba(245,242,236,0.55)', border: '1.5px solid #0E0E12', padding: '12px 14px' }}>
+          <b style={{ fontSize: 15, lineHeight: 1.35 }}>{i + 1}. {a.title}</b>
+          <span style={{ fontSize: 14, lineHeight: 1.45 }}><span style={{ ...label(10), color: 'rgba(14,14,18,0.68)' }}>SINAL </span>{a.signal}</span>
+          <div role="radiogroup" aria-label={`Estado da atividade ${a.title}`} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {ACTIVITY_STATUSES.map((st) => {
+              const on = cur === st;
+              const style = { fontFamily: 'inherit', fontWeight: 600, fontSize: 13, minHeight: 44, padding: '0 14px', borderRadius: 12, border: '1.5px solid #0E0E12', background: on ? '#0E0E12' : 'transparent', color: on ? '#F5F2EC' : '#0E0E12' } as const;
+              return canEdit
+                ? <button key={st} type="button" role="radio" aria-checked={on} className="jr-pip" onClick={() => onStatus(i, st)} style={{ ...style, cursor: 'pointer' }}>{STATUS_LABEL[st]}</button>
+                : on ? <span key={st} style={{ ...style, display: 'inline-flex', alignItems: 'center' }}>{STATUS_LABEL[st]}</span> : null;
+            })}
+          </div>
+        </div>
+      );
+    })}
   </div>
 );
 const Row = ({ k, v }: { k: string; v: string }) => <div style={{ display: 'flex', flexDirection: 'column', gap: 4, borderRadius: 14, background: 'rgba(245,242,236,0.55)', border: '1.5px solid #0E0E12', padding: '12px 14px' }}><span style={{ ...label(10), color: 'rgba(14,14,18,0.68)' }}>{k}</span><span style={{ fontSize: 15, lineHeight: 1.45 }}>{v}</span></div>;

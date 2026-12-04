@@ -7,7 +7,7 @@ import { Err, Help, SummaryRow, Title } from '../wizard/parts';
 import { cardInput, chipStyle, label } from '../ds/tokens';
 
 export type JourneyKind = 'OBJETIVO' | 'FOCO';
-export type JourneyActivity = { title: string; signal: string };
+export type JourneyActivity = { title: string; signal: string; status?: 'NAO' | 'PARCIAL' | 'ATINGIDA' };
 export type JourneyForm = { title: string; why: string; signal: string; measure: string; levelFrom: number; levelTo: number; practice: string; activities: JourneyActivity[] };
 export type JourneyDraft = Draft<JourneyForm>;
 export type JourneyView = { id: string; kind: JourneyKind; cycle: string; title: string; why: string; signal: string; activities: JourneyActivity[]; measure: string; levelFrom: number; levelTo: number; practice: string; progress: number };
