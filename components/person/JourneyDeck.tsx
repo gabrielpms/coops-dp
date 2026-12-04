@@ -13,8 +13,8 @@ export type JourneyDraft = Draft<JourneyForm>;
 export type JourneyView = { id: string; kind: JourneyKind; cycle: string; title: string; why: string; signal: string; activities: JourneyActivity[]; measure: string; levelFrom: number; levelTo: number; practice: string; progress: number };
 const empty: JourneyForm = { title: '', why: '', signal: '', measure: '', levelFrom: 0, levelTo: 0, practice: '', activities: [] };
 
-export function JourneyDeck({ personId, personName, kind, skills, cycleName, draft, onDraftChange, onChangeType, onClose, onSaved }: {
-  personId: string; personName: string; kind: JourneyKind; skills: string[]; cycleName: string; draft: JourneyDraft | null; onDraftChange: (d: JourneyDraft | null) => void; onChangeType: () => void; onClose: () => void; onSaved: () => void;
+export function JourneyDeck({ personId, personName, kind, skills, skillLevels = {}, selfAssess = false, cycleName, draft, onDraftChange, onChangeType, onClose, onSaved }: {
+  personId: string; personName: string; kind: JourneyKind; skills: string[]; skillLevels?: Record<string, number>; selfAssess?: boolean; cycleName: string; draft: JourneyDraft | null; onDraftChange: (d: JourneyDraft | null) => void; onChangeType: () => void; onClose: () => void; onSaved: () => void;
 }) {
   const isGoal = kind === 'OBJETIVO';
   const LAST = isGoal ? 4 : 3; // objetivo: título, por quê, atividades, sinais, resumo
@@ -67,14 +67,14 @@ export function JourneyDeck({ personId, personName, kind, skills, cycleName, dra
     </>) : (<>
       <Title>Qual skill {personName} vai treinar?</Title><Help>Escolha uma das skills do time ou escreva outra.</Help>
       <input type="text" aria-label="Skill" value={form.title} onChange={(e) => { set({ title: e.target.value }); setErrs({}); }} style={cardInput} />
-      <div role="group" aria-label="Skills do projeto" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{skills.map((s) => <button key={s} type="button" aria-pressed={form.title === s} className="tw-chip" onClick={() => { set({ title: s }); setErrs({}); }} style={chipStyle(form.title === s)}>{s}</button>)}</div>
+      <div role="group" aria-label="Skills do projeto" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{skills.map((s) => <button key={s} type="button" aria-pressed={form.title === s} className="tw-chip" onClick={() => { set({ title: s, ...(selfAssess && skillLevels[s] ? { levelFrom: skillLevels[s] } : {}) }); setErrs({}); }} style={chipStyle(form.title === s)}>{s}</button>)}</div>
       <Err show={errs.title}>Escolha ou escreva uma skill para seguir.</Err>
     </>) },
     { id: 'q2', bg: '#F5F2EC', optional: isGoal, node: isGoal ? (<>
       <Title>Por que esse objetivo agora?</Title><Help>Opcional. O contexto ajuda a lembrar o combinado no fim do ciclo.</Help>
       <textarea aria-label="Por quê" value={form.why} onChange={(e) => set({ why: e.target.value })} style={{ ...cardInput, minHeight: 130, resize: 'vertical' }} />
     </>) : (<>
-      <Title>Onde está e aonde quer chegar?</Title><Help>O nível de hoje e a meta para o fim do ciclo, na mesma escala das skills.</Help>
+      <Title>Onde está e aonde quer chegar?</Title><Help>O nível de hoje e a meta para o fim do ciclo, na mesma escala das skills.{selfAssess && skills.some((x) => x.toLowerCase() === form.title.trim().toLowerCase()) ? ' O nível de hoje também atualiza a sua autoavaliação em Skills.' : ''}</Help>
       <span style={label()}>NÍVEL HOJE</span>{scale('levelFrom', 'Nível hoje')}
       <span style={label()}>META NO FIM DO CICLO</span>{scale('levelTo', 'Meta no fim do ciclo')}
       <Err show={errs.level}>A meta precisa ser maior que o nível de hoje.</Err>
