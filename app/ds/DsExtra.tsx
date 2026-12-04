@@ -29,10 +29,10 @@ export function CardsDemo() {
         <AddCard title="Novo projeto" sub="Empresa, estratégia, skills e mercado em um só deck" onClick={noop} />
       </div>
       <div style={{ ...row, alignItems: 'flex-start' }}>
-        <ProjectCard p={{ id: 'x', name: 'Nimbo Pay', segment: 'Fintech', tagline: 'Pagamentos para pequenas empresas', counts: { squads: 3, people: 14, initiatives: 6 }, manager: { name: 'Gabriel', isMe: true } }} depth={2} />
+        <ProjectCard p={{ id: 'x', name: 'Nimbo Pay', segment: 'Fintech', tagline: 'Pagamentos para pequenas empresas', counts: { squads: 3, people: 14, initiatives: 6 }, manager: { name: 'Carla', isMe: true } }} depth={2} />
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(196px, 1fr))', gap: 20 }}>
-        <PersonCard href="#" ariaLabel="Abrir Luan" person={{ id: 'p1', name: 'Luan Souza', title: 'Product Designer', mainSkill: 'Pesquisa', avatar: av }} top="PAGAMENTOS" topRight="2 ANOS" />
+        <PersonCard href="#" ariaLabel="Abrir Mariana" person={{ id: 'p1', name: 'Mariana Costa', title: 'Product Designer', mainSkill: 'Pesquisa', avatar: av }} top="PAGAMENTOS" topRight="2 ANOS" />
         <PersonCard href="#" ariaLabel="Abrir Ana" person={{ id: 'p2', name: 'Ana Lima', title: 'Design Lead', mainSkill: 'Estratégia', invited: true, avatar: av }} top="SEM SQUAD" topRight="NOVA" />
         <SquadTableCard href="#" squad={{ id: 's1', name: 'Pagamentos', description: 'Cuida da jornada de pagamentos' }} seats={[{ avatar: av, crown: true }, { avatar: av, crown: false }, { avatar: av, crown: false }]} />
       </div>
@@ -44,7 +44,7 @@ export function CardsDemo() {
 export function AlertsDemo() {
   const cards: [string, string, string, string, string, keyof typeof ALERT_ICONS, string, boolean][] = [
     ['block', 'BLOQUEIO', 'Integrações', 'O agente não analisa iniciativas enquanto a Anthropic não estiver conectada', 'Conecte a chave para voltar a rodar análises. Até lá, você ainda pode montar a mesa.', 'plug', 'Conectar Anthropic', false],
-    ['warn', 'ATENÇÃO', 'Time', 'Luan ainda não entrou no projeto', 'O convite está pendente há mais de 3 dias. Reenvie ou confira o e-mail.', 'people', 'Ver o time', true],
+    ['warn', 'ATENÇÃO', 'Time', 'Mariana ainda não entrou no projeto', 'O convite está pendente há mais de 3 dias. Reenvie ou confira o e-mail.', 'people', 'Ver o time', true],
     ['info', 'INFO', 'Uso', 'As notas de skills ficam vazias até o projeto ter skills', 'Defina as skills na Administração para o time começar a se avaliar.', 'info', 'Definir skills', true],
   ];
   return (
