@@ -4,20 +4,20 @@
    ===================================================================== */
 :root {
   /* base do DS */
-  --coops-ink: #0E0E12;          /* fundo da app, contornos, texto sobre cor */
-  --coops-paper: #F5F2EC;        /* texto sobre preto */
-  --coops-surface: #17171D;      /* sheet, cards de fundo */
-  --coops-line: #2C2C36;         /* bordas sutis no preto */
-  --coops-dash: #3A3846;         /* pills inativos, tracejados */
-  --coops-mute: #A3A1AD;         /* texto secundário */
-  --coops-lilac: #B7A6FF;        /* acento / pill ativo */
-  --coops-mint: #8FE3C8;         /* sucesso, "tudo certo", foco */
+  --coops-ink: var(--ink-900);          /* fundo da app, contornos, texto sobre cor */
+  --coops-paper: var(--paper);        /* texto sobre preto */
+  --coops-surface: var(--ink-800);      /* sheet, cards de fundo */
+  --coops-line: var(--ink-600);         /* bordas sutis no preto */
+  --coops-dash: var(--ink-500);         /* pills inativos, tracejados */
+  --coops-mute: var(--ink-300);         /* texto secundário */
+  --coops-lilac: var(--lilac-300);        /* acento / pill ativo */
+  --coops-mint: var(--deck-agente);         /* sucesso, "tudo certo", foco */
 
   /* níveis de aviso: SEMPRE fundo cheio + texto preto (nunca contorno colorido no preto) */
-  --coops-alert-block: #FF8A5B;  /* 1 · Bloqueio */
-  --coops-alert-warn:  #F3D36B;  /* 2 · Atenção  */
-  --coops-alert-info:  #B7A6FF;  /* 3 · Info     */
-  --coops-icon-plate: rgba(245, 242, 236, .55); /* caixa clara do ícone sobre a cor */
+  --coops-alert-block: var(--deck-jornada);  /* 1 · Bloqueio */
+  --coops-alert-warn:  var(--deck-skills);  /* 2 · Atenção  */
+  --coops-alert-info:  var(--lilac-300);  /* 3 · Info     */
+  --coops-icon-plate: color-mix(in srgb, var(--paper) 55%, transparent); /* caixa clara do ícone sobre a cor */
 
   /* raio, sombra, movimento */
   --coops-r-pill: 999px;

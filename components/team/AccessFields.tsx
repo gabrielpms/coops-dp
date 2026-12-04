@@ -19,7 +19,7 @@ export function AccessFields({ email, password, onPassword, error, id }: { email
         <button type="button" onClick={() => onPassword(generatePassword())} style={{ ...darkBtn, flex: 'none', minHeight: 52 }}>Gerar</button>
       </div>
       {error && <span role="alert" style={{ fontSize: 14, fontWeight: 600 }}>A senha precisa ter pelo menos {MIN_PASSWORD} caracteres.</span>}
-      <button type="button" onClick={copy} disabled={!password || !email} style={{ ...darkBtn, alignSelf: 'flex-start', background: 'transparent', color: '#0E0E12', border: '1.5px solid #0E0E12', minHeight: 44, opacity: !password || !email ? 0.5 : 1 }}>{copied ? 'Copiado ✓' : 'Copiar e-mail e senha'}</button>
+      <button type="button" onClick={copy} disabled={!password || !email} style={{ ...darkBtn, alignSelf: 'flex-start', background: 'transparent', color: 'var(--ink-900)', border: '1.5px solid var(--ink-900)', minHeight: 44, opacity: !password || !email ? 0.5 : 1 }}>{copied ? 'Copiado ✓' : 'Copiar e-mail e senha'}</button>
     </>
   );
 }

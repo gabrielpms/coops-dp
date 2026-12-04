@@ -9,4 +9,4 @@ export const ICP: Record<string, Part[]> = {
   alavancas: [['', 'M26 34l-7 16h14z'], ['ic-arm', 'M6 42 58 22'], ['ic-w', 'M48 8h10v12H48z']],
 };
 export const SUB: Record<string, string> = { desafios: 'O que trava o squad agora', frentes: 'Onde o squad está jogando as cartas', estrategia: 'Para onde o squad está indo', indicadores: 'Como o squad sabe que está indo bem', alavancas: 'O que acelera o squad', saude: 'Como o squad está se sentindo' };
-export const COL: Record<string, [string, string]> = { desafios: ['#E06A3C', '#B84F26'], frentes: ['#D987B8', '#B0668F'], estrategia: ['#8B74F2', '#4B36B0'], indicadores: ['#D9B84B', '#B8962F'], saude: ['#7FB8DD', '#4F8DB3'], alavancas: ['#9FD68A', '#74B35E'] };
+export const COL: Record<string, [string, string]> = { desafios: ['#E06A3C', '#B84F26'], frentes: ['#D987B8', '#B0668F'], estrategia: ['var(--lilac-500)', 'var(--lilac-700)'], indicadores: ['#D9B84B', '#B8962F'], saude: ['#7FB8DD', '#4F8DB3'], alavancas: ['#9FD68A', '#74B35E'] };

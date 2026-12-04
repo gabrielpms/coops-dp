@@ -10,7 +10,7 @@ import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 
 const status = (u: ManagedUser) => (u.blocked ? 'BLOQUEADO' : u.pending ? 'SEM ACESSO' : 'ATIVO');
-const bgOf = (u: ManagedUser) => (u.blocked ? '#FF8A5B' : u.pending ? '#F3D36B' : '#B7A6FF');
+const bgOf = (u: ManagedUser) => (u.blocked ? 'var(--deck-jornada)' : u.pending ? 'var(--deck-skills)' : 'var(--lilac-300)');
 
 export function UsuariosClient({ user, project, users, squads }: { user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; project: { id: string; name: string }; users: ManagedUser[]; squads: SquadOpt[] }) {
   const { refresh } = useCoopsRouter();
@@ -23,14 +23,14 @@ export function UsuariosClient({ user, project, users, squads }: { user: { name:
         <AdminBanner view="usr" title="Usuários" desc={`${project.name} · Toque numa carta para editar os dados, redefinir a senha, bloquear o acesso ou excluir.`} meAvatar={meAvatar} back={{ href: `/admin/${project.id}`, label: 'Administração do projeto' }} />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
           {users.map((m) => (
-            <AdminCard key={m.id} bg={bgOf(m)} icon={<AvatarIcon bg={(m.avatar as AvatarConfig | null)?.bg ?? '#F5F2EC'}><Avatar {...DEFAULT_AVATAR_CFG} {...(m.avatar ?? {})} crown={m.role === 'MANAGER'} size={52} label="" /></AvatarIcon>}
+            <AdminCard key={m.id} bg={bgOf(m)} icon={<AvatarIcon bg={(m.avatar as AvatarConfig | null)?.bg ?? 'var(--paper)'}><Avatar {...DEFAULT_AVATAR_CFG} {...(m.avatar ?? {})} crown={m.role === 'MANAGER'} size={52} label="" /></AvatarIcon>}
               big={m.role === 'MANAGER' ? 'MGR' : 'IC'} bigLabel={status(m)} kicker="USUÁRIO" title={m.name} foot={`${squads.find((q) => q.id === m.squadId)?.name ?? 'Sem squad'} · ${m.email || 'Sem e-mail'}`} aria={`Abrir o usuário ${m.name}`} onClick={() => setOpen(m)} />
           ))}
           {users.length === 0 && (
-            <div style={{ height: 340, boxSizing: 'border-box', borderRadius: 22, border: '1.5px dashed #4A4858', color: '#F5F2EC', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 20 }}>
-              <span aria-hidden="true" style={{ width: 52, height: 52, borderRadius: '50%', border: '1.5px solid #4A4858', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" /></svg></span>
+            <div style={{ height: 340, boxSizing: 'border-box', borderRadius: 22, border: '1.5px dashed var(--ink-400)', color: 'var(--paper)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 20 }}>
+              <span aria-hidden="true" style={{ width: 52, height: 52, borderRadius: '50%', border: '1.5px solid var(--ink-400)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" /></svg></span>
               <span style={{ fontSize: 17, fontWeight: 600 }}>Nenhum outro usuário</span>
-              <span style={{ fontSize: 13, color: '#A3A1AD', textAlign: 'center' }}>Quem você cadastrar no Time ou na Liderança aparece aqui para editar, bloquear ou excluir</span>
+              <span style={{ fontSize: 13, color: 'var(--ink-300)', textAlign: 'center' }}>Quem você cadastrar no Time ou na Liderança aparece aqui para editar, bloquear ou excluir</span>
             </div>
           )}
         </div>

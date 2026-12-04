@@ -5,23 +5,23 @@ export const label = (size = 11, ls = '0.06em'): CSSProperties => ({ ...mono, fo
 
 /** Campo sobre carta clara (deck de perguntas) */
 export const cardInput: CSSProperties = {
-  fontFamily: 'inherit', fontSize: 17, lineHeight: 1.5, color: '#0E0E12', background: 'rgba(245,242,236,0.65)',
-  border: '1.5px solid rgba(14,14,18,0.3)', borderRadius: 12, padding: '12px 14px', boxSizing: 'border-box', width: '100%', minHeight: 52,
+  fontFamily: 'inherit', fontSize: 17, lineHeight: 1.5, color: 'var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 65%, transparent)',
+  border: '1.5px solid color-mix(in srgb, var(--ink-900) 30%, transparent)', borderRadius: 12, padding: '12px 14px', boxSizing: 'border-box', width: '100%', minHeight: 52,
 };
 /** Campo sobre a mesa (formulários escuros) */
 export const deskInput = (focus = false): CSSProperties => ({
-  fontFamily: 'inherit', fontSize: 16, color: '#F5F2EC', background: '#17171D', borderRadius: 10, minHeight: 52, padding: '0 14px',
-  border: `1.5px solid ${focus ? '#B7A6FF' : '#2C2C36'}`, boxShadow: focus ? '0 0 0 4px rgba(183,166,255,0.18)' : 'none', boxSizing: 'border-box', width: '100%',
+  fontFamily: 'inherit', fontSize: 16, color: 'var(--paper)', background: 'var(--ink-800)', borderRadius: 10, minHeight: 52, padding: '0 14px',
+  border: `1.5px solid ${focus ? 'var(--lilac-300)' : 'var(--ink-600)'}`, boxShadow: focus ? '0 0 0 4px color-mix(in srgb, var(--lilac-300) 18%, transparent)' : 'none', boxSizing: 'border-box', width: '100%',
 });
 export const darkBtn: CSSProperties = {
-  flex: 'none', fontFamily: 'inherit', fontWeight: 600, fontSize: 15, color: '#F5F2EC', background: '#0E0E12', border: 0, borderRadius: 12, minHeight: 52, padding: '0 18px', cursor: 'pointer',
+  flex: 'none', fontFamily: 'inherit', fontWeight: 600, fontSize: 15, color: 'var(--paper)', background: 'var(--ink-900)', border: 0, borderRadius: 12, minHeight: 52, padding: '0 18px', cursor: 'pointer',
 };
 export const chipStyle = (on: boolean): CSSProperties => ({
-  fontFamily: 'inherit', fontWeight: 600, fontSize: 13, textAlign: 'left', color: on ? '#F5F2EC' : '#0E0E12', background: on ? '#0E0E12' : 'transparent',
-  border: '1.5px solid #0E0E12', borderRadius: 12, minHeight: 38, padding: '6px 12px', cursor: 'pointer',
+  fontFamily: 'inherit', fontWeight: 600, fontSize: 13, textAlign: 'left', color: on ? 'var(--paper)' : 'var(--ink-900)', background: on ? 'var(--ink-900)' : 'transparent',
+  border: '1.5px solid var(--ink-900)', borderRadius: 12, minHeight: 38, padding: '6px 12px', cursor: 'pointer',
 });
 export const removableChip: CSSProperties = {
-  fontFamily: 'inherit', fontWeight: 600, fontSize: 14, color: '#F5F2EC', background: '#0E0E12', border: '1.5px solid #0E0E12', borderRadius: 999,
+  fontFamily: 'inherit', fontWeight: 600, fontSize: 14, color: 'var(--paper)', background: 'var(--ink-900)', border: '1.5px solid var(--ink-900)', borderRadius: 999,
   minHeight: 40, padding: '6px 10px 6px 14px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8,
 };
 

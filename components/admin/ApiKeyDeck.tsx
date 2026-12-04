@@ -38,14 +38,14 @@ export function ApiKeyDeck({ configured, last4, model: model0, onClose, onSaved 
     setStep(to);
   };
   const cards: DeckCard[] = [
-    { id: 'chave', size: 'lg', bg: '#A9D8F5', node: (<>
+    { id: 'chave', size: 'lg', bg: 'var(--deck-saude)', node: (<>
       <Title>{configured ? 'Trocar a chave da Anthropic?' : 'Cole a chave da API da Anthropic'}</Title>
       <Help>{configured ? `Hoje a chave termina em ${last4}. Deixe em branco para manter e só mudar o modelo.` : 'Ela é cifrada e só os 4 últimos caracteres aparecem aqui. ' + GUIDES.anthropic.why}</Help>
       <GuideSteps guide="anthropic" />
       <input type="password" aria-label="Chave da API da Anthropic" autoComplete="off" spellCheck={false} placeholder="sk-ant-…" value={apiKey} onChange={(e) => { setApiKey(e.target.value); setErrKey(null); }} style={cardInput} />
       <Err show={!!errKey}>{errKey}</Err>
     </>) },
-    { id: 'modelo', size: 'sm', bg: '#F3D36B', node: (<>
+    { id: 'modelo', size: 'sm', bg: 'var(--deck-skills)', node: (<>
       <Title>Qual modelo o agente usa?</Title><Help>Vale para todas as análises dos seus projetos. Dá para mudar quando quiser.</Help>
       <span style={label()}>MODELO</span>
       <div role="radiogroup" aria-label="Modelo" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -55,7 +55,7 @@ export function ApiKeyDeck({ configured, last4, model: model0, onClose, onSaved 
           </button>); })}
       </div>
     </>) },
-    { id: 'resumo', size: 'sm', bg: '#B7A6FF', summary: true, node: (<>
+    { id: 'resumo', size: 'sm', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere?</Title><Help>Ao salvar, o Coops testa a chave na Anthropic antes de guardá-la.</Help>
       <SummaryRow k="CHAVE" v={apiKey.trim() ? 'Nova chave (será testada)' : configured ? `Mantida · •••• ${last4}` : '—'} />
       <SummaryRow k="MODELO" v={MODELS.find((m) => m.id === model)?.name ?? model} />

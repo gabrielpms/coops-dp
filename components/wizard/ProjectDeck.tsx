@@ -125,7 +125,7 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
   const n = form.invites.length;
   const cnt = (c: number, a: string, b: string) => (c ? `${c} ${c === 1 ? a : b}` : 'Nenhum ainda');
   const cards: DeckCard[] = [
-    { id: 'empresa', bg: '#B7A6FF', node: (<>
+    { id: 'empresa', bg: 'var(--lilac-300)', node: (<>
       <Title>Qual é a empresa?</Title><Help>O nome e o segmento aparecem na carta do projeto no hub.</Help>
       <input id="pw-nome" type="text" aria-label="Nome da empresa" placeholder="Ex.: Nimbo Pay" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErrs((x) => ({ ...x, name: false })); }} style={cardInput} />
       <Err show={errs.name}>Escreva o nome da empresa para seguir.</Err>
@@ -138,11 +138,11 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
       <Mono htmlFor="pw-desc">EM UMA FRASE · OPCIONAL</Mono>
       <input id="pw-desc" type="text" placeholder="Ex.: Conta digital para quem abre a primeira conta" value={form.tagline} onChange={(e) => set({ tagline: e.target.value })} style={cardInput} />
     </>) },
-    { id: 'estrategia', bg: '#F5F2EC', optional: true, node: (<>
+    { id: 'estrategia', bg: 'var(--paper)', optional: true, node: (<>
       <Title>Para onde a empresa está indo?</Title><Help>E como o design contribui. O agente usa isso para dar contexto às iniciativas.</Help>
       <textarea aria-label="Estratégia da empresa" placeholder="Ex.: Ser a primeira conta de quem nunca teve banco, com abertura simples e educação financeira no próprio app." value={form.strategy} onChange={(e) => set({ strategy: e.target.value })} style={{ ...cardInput, minHeight: 150, resize: 'vertical' }} />
     </>) },
-    { id: 'indicadores', bg: '#F3D36B', optional: true, node: (<>
+    { id: 'indicadores', bg: 'var(--deck-skills)', optional: true, node: (<>
       <Title>Quais são os indicadores-chave?</Title><Help>Os números que mostram se o produto vai bem. Orientam iniciativas e entregas.</Help>
       {addRow("ind", "indicators", "Ex.: Retenção em 30 dias", "Novo indicador")}
       {chips("indicators", form.indicators)}
@@ -151,7 +151,7 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
         {INDICATOR_SUGGESTIONS.filter((s) => !form.indicators.includes(s)).map((s) => <button key={s} type="button" className="tw-chip" onClick={() => set({ indicators: [...form.indicators, s] })} style={chipStyle(false)}>+ {s}</button>)}
       </div>
     </>) },
-    { id: 'mercado', bg: '#F5A9D6', optional: true, node: (<>
+    { id: 'mercado', bg: 'var(--deck-brain)', optional: true, node: (<>
       <Title>Quem são os concorrentes?</Title><Help>Concorrentes e links de referência ajudam o agente a comparar soluções.</Help>
       {addRow("con", "competitors", "Ex.: Lume Bank", "Novo concorrente")}
       {chips("competitors", form.competitors)}
@@ -159,7 +159,7 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
       {addRow("link", "links", "https://", "Novo link de referência")}
       {chips("links", form.links)}
     </>) },
-    { id: 'skills', bg: '#F3D36B', node: (<>
+    { id: 'skills', bg: 'var(--deck-skills)', node: (<>
       <Title>Quais skills o time desenvolve?</Title><Help>Escolha entre as sugestões ou escreva as suas. Depois você organiza em categorias na administração.</Help>
       {addRow("skill", "skills", "Ex.: Escrita de interface", "Nova skill")}
       {chips("skills", form.skills)}
@@ -169,9 +169,9 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
       </div>
       <Err show={errs.skills}>Escolha pelo menos uma skill para seguir.</Err>
     </>) },
-    { id: 'convites', bg: '#A9D8F5', optional: true, node: (<>
+    { id: 'convites', bg: 'var(--deck-saude)', optional: true, node: (<>
       <Title>Quem entra na plataforma?</Title><Help>Cada pessoa recebe um convite por e-mail. Dá para convidar mais gente depois.</Help>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, borderRadius: 16, border: '1.5px solid #0E0E12', background: 'rgba(245,242,236,0.55)', padding: 12 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, borderRadius: 16, border: '1.5px solid var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 55%, transparent)', padding: 12 }}>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <input type="text" aria-label="Nome da pessoa" placeholder="Nome" value={typed.pn} onChange={(e) => setTyped((t) => ({ ...t, pn: e.target.value }))} style={{ ...cardInput, flex: '1 1 160px', width: 'auto' }} />
           <input type="email" aria-label="E-mail da pessoa" placeholder="nome@empresa.com" value={typed.pe} onChange={(e) => setTyped((t) => ({ ...t, pe: e.target.value }))} style={{ ...cardInput, flex: '1 1 200px', width: 'auto' }} />
@@ -189,28 +189,28 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
       <Err show={errs.invite}>Coloque nome e um e-mail válido para convidar.</Err>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         {form.invites.map((it, i) => (
-          <div key={it.email} style={{ display: 'flex', alignItems: 'center', gap: 10, borderRadius: 12, border: '1.5px solid #0E0E12', background: '#F5F2EC', padding: '8px 8px 8px 12px' }}>
+          <div key={it.email} style={{ display: 'flex', alignItems: 'center', gap: 10, borderRadius: 12, border: '1.5px solid var(--ink-900)', background: 'var(--paper)', padding: '8px 8px 8px 12px' }}>
             <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column' }}><span style={{ fontSize: 15, fontWeight: 700 }}>{it.name}</span><span style={{ fontSize: 12 }}>{it.email}</span></span>
-            <span style={{ ...label(10), border: '1.5px solid #0E0E12', borderRadius: 999, padding: '3px 8px' }}>{it.position}</span>
-            <button type="button" aria-label={`Tirar ${it.name}`} onClick={() => set({ invites: form.invites.filter((_, j) => j !== i) })} style={{ width: 44, height: 44, border: 0, background: 'transparent', cursor: 'pointer', color: '#0E0E12', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <span style={{ ...label(10), border: '1.5px solid var(--ink-900)', borderRadius: 999, padding: '3px 8px' }}>{it.position}</span>
+            <button type="button" aria-label={`Tirar ${it.name}`} onClick={() => set({ invites: form.invites.filter((_, j) => j !== i) })} style={{ width: 44, height: 44, border: 0, background: 'transparent', cursor: 'pointer', color: 'var(--ink-900)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
             </button>
           </div>
         ))}
       </div>
     </>) },
-    { id: 'resumo', bg: '#B7A6FF', summary: true, node: (<>
+    { id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere o projeto?</Title>
       <Help>{n ? `Ao criar, os convites vão para ${n} ${n === 1 ? 'pessoa' : 'pessoas'}.` : 'Dá para convidar pessoas depois, na gestão de time.'}</Help>
       <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        <div aria-hidden="true" style={{ flex: '0 0 220px', borderRadius: 20, background: '#F5F2EC', border: '2px solid #0E0E12', padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div aria-hidden="true" style={{ flex: '0 0 220px', borderRadius: 20, background: 'var(--paper)', border: '2px solid var(--ink-900)', padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <svg width="40" height="40" viewBox="0 0 64 64" fill="none" stroke="#0E0E12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={segmentIcon(form.segment)} /></svg>
+            <svg width="40" height="40" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={segmentIcon(form.segment)} /></svg>
             <span style={label(10, '0')}>{(form.segment || 'Segmento').toUpperCase()}</span>
           </span>
           <span style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{form.name || 'Nome da empresa'}</span>
           <span style={{ fontSize: 12, lineHeight: 1.35 }}>{form.tagline || 'A frase da empresa aparece aqui.'}</span>
-          <span style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 4, borderTop: '1.5px solid #0E0E12', paddingTop: 8 }}>
+          <span style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 4, borderTop: '1.5px solid var(--ink-900)', paddingTop: 8 }}>
             {[[0, 'squads'], [n, 'pessoas'], [0, 'iniciativas']].map(([v, l]) => <span key={l} style={{ display: 'flex', flexDirection: 'column' }}><b style={{ fontSize: 18, fontWeight: 600 }}>{v}</b><span style={{ fontSize: 10 }}>{l}</span></span>)}
           </span>
         </div>
@@ -221,7 +221,7 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
             ['MERCADO', `${cnt(form.competitors.length, 'concorrente', 'concorrentes')} · ${cnt(form.links.length, 'referência', 'referências').toLowerCase()}`],
             ['SKILLS', form.skills.join(', ')],
             ['PESSOAS', n ? form.invites.map((x) => `${x.name.split(' ')[0]} (${x.position === 'IC' ? 'IC' : 'Manager'})`).join(', ') : 'Ninguém convidado ainda'],
-          ].map(([k, v]) => <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 2, borderRadius: 12, background: 'rgba(245,242,236,0.6)', border: '1.5px solid #0E0E12', padding: '10px 12px' }}><span style={label(10)}>{k}</span><span style={{ fontSize: 14, lineHeight: 1.4 }}>{v}</span></div>)}
+          ].map(([k, v]) => <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 2, borderRadius: 12, background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: '10px 12px' }}><span style={label(10)}>{k}</span><span style={{ fontSize: 14, lineHeight: 1.4 }}>{v}</span></div>)}
         </div>
       </div>
     </>) },

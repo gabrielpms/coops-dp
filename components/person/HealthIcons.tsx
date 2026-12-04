@@ -7,5 +7,5 @@ export function DimIcon({ id, ink, bg }: { id: 'saude' | 'design' | 'produto' | 
   return <svg {...svgP} stroke={ink}><g className="sh-pz1"><path d="M6 20h22v8a4 4 0 0 1 0 8v8H6z" fill={bg} /></g><g className="sh-pz2"><path d="M36 20h22v24H36v-8a4 4 0 0 0 0-8z" fill={bg} /></g><path className="sh-sp" d="M32 10v-5M24 13l-3-4M40 13l3-4M32 54v5" /></svg>;
 }
 
-export const BannerHeart = () => <svg width="84" height="84" viewBox="0 0 64 64" fill="none" stroke="#0E0E12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ overflow: 'visible' }}><path className="ic-heart" d="M32 54S8 40 8 24a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 16-24 30-24 30z" /><path className="ic-ecg" d="M14 30h10l4-8 6 16 4-8h12" /></svg>;
+export const BannerHeart = () => <svg width="84" height="84" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ overflow: 'visible' }}><path className="ic-heart" d="M32 54S8 40 8 24a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 16-24 30-24 30z" /><path className="ic-ecg" d="M14 30h10l4-8 6 16 4-8h12" /></svg>;
 

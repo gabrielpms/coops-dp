@@ -12,7 +12,7 @@ export function SquadChoice({ squads, value, onChange }: { squads: SquadOpt[]; v
         const on = value === s.id;
         return (
           <button key={s.id} type="button" role="radio" aria-checked={on} className="tw-chip" onClick={() => onChange(s.id)} style={{ ...chipStyle(on), display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-            <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: '50%', background: s.color, border: '1.5px solid #0E0E12' }} />{s.name}
+            <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: '50%', background: s.color, border: '1.5px solid var(--ink-900)' }} />{s.name}
           </button>
         );
       })}

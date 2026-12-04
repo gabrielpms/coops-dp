@@ -12,16 +12,16 @@ import { MOMENTS } from '@/lib/tools';
 import type { Resultados } from '@/lib/agent/schemas';
 
 type Key = 'resumo' | 'heuristica' | 'metricas' | 'estrategia';
-const SEV: Record<string, [string, string]> = { CRITICO: ['CRÍTICO', '#FF8A5B'], ALTO: ['ALTO', '#F3D36B'], MEDIO: ['MÉDIO', '#F5F2EC'], BAIXO: ['BAIXO', '#8FE3C8'] };
+const SEV: Record<string, [string, string]> = { CRITICO: ['CRÍTICO', 'var(--deck-jornada)'], ALTO: ['ALTO', 'var(--deck-skills)'], MEDIO: ['MÉDIO', 'var(--paper)'], BAIXO: ['BAIXO', 'var(--deck-agente)'] };
 const LVL: Record<string, string> = { ALTO: 'Alto', MEDIO: 'Médio', BAIXO: 'Baixo' };
 const FRENTE: Record<string, string> = { heuristica: 'Heurística', metricas: 'Métricas', estrategia: 'Estratégia' };
 const CAMADA: Record<string, string> = { NEGOCIO: 'Negócio', PRODUTO: 'Produto', EXPERIENCIA: 'Experiência' };
 const PLAUS: Record<string, string> = { PROVAVEL: 'Provável', PLAUSIVEL: 'Plausível', POSSIVEL: 'Possível', SURPRESA: 'Surpresa' };
 const OWNER: Record<string, string> = { DESIGN: 'Design', PRODUTO: 'Produto', DADOS: 'Dados', ENGENHARIA: 'Engenharia' };
 
-const Pill = ({ children, bg = 'transparent', fg = '#0E0E12' }: { children: ReactNode; bg?: string; fg?: string }) => <span style={{ ...label(10, '0.06em'), background: bg, color: fg, border: '1.5px solid #0E0E12', borderRadius: 999, padding: '2px 8px', whiteSpace: 'nowrap' }}>{children}</span>;
+const Pill = ({ children, bg = 'transparent', fg = 'var(--ink-900)' }: { children: ReactNode; bg?: string; fg?: string }) => <span style={{ ...label(10, '0.06em'), background: bg, color: fg, border: '1.5px solid var(--ink-900)', borderRadius: 999, padding: '2px 8px', whiteSpace: 'nowrap' }}>{children}</span>;
 const Sec = ({ title, children }: { title: string; children: ReactNode }) => <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><span style={label(11, '0.08em')}>{title}</span>{children}</section>;
-const Item = ({ children }: { children: ReactNode }) => <div style={{ borderRadius: 12, background: 'rgba(245,242,236,0.6)', border: '1.5px solid #0E0E12', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, lineHeight: 1.45 }}>{children}</div>;
+const Item = ({ children }: { children: ReactNode }) => <div style={{ borderRadius: 12, background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, lineHeight: 1.45 }}>{children}</div>;
 const Bullets = ({ items }: { items: string[] }) => <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, lineHeight: 1.45 }}>{items.map((t, i) => <li key={i}>{t}</li>)}</ul>;
 
 export function AnaliseClient({ user, projectId, initiative, results, when, model }: {
@@ -33,27 +33,27 @@ export function AnaliseClient({ user, projectId, initiative, results, when, mode
   const open = (key: Key) => (ev: MouseEvent<HTMLElement>) => { lastEl.current = ev.currentTarget; setFocus({ key, rect: ev.currentTarget.getBoundingClientRect() }); };
   const close = () => { setFocus(null); lastEl.current?.focus?.(); };
   const back = `/p/${projectId}/iniciativas/${initiative.id}/mesa`;
-  const empty = (txt: string) => <div style={{ height: 340, boxSizing: 'border-box', borderRadius: 22, border: '1.5px dashed #4A4858', color: '#A3A1AD', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 24, fontSize: 14 }}>{txt}</div>;
+  const empty = (txt: string) => <div style={{ height: 340, boxSizing: 'border-box', borderRadius: 22, border: '1.5px dashed var(--ink-400)', color: 'var(--ink-300)', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 24, fontSize: 14 }}>{txt}</div>;
   const date = new Date(when).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
 
   const body: Record<Key, { bg: string; title: string; kicker: string; node: ReactNode }> = {
-    resumo: { bg: '#B7A6FF', title: 'Resumo e prioridades', kicker: 'RESUMO', node: c && (<>
+    resumo: { bg: 'var(--lilac-300)', title: 'Resumo e prioridades', kicker: 'RESUMO', node: c && (<>
       <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5 }}>{c.resumo}</p>
       {c.maiorRisco && <Sec title="MAIOR RISCO"><span style={{ fontSize: 14, lineHeight: 1.45 }}>{c.maiorRisco}</span></Sec>}
       {c.recomendacao && <Sec title="RECOMENDAÇÃO PRINCIPAL"><span style={{ fontSize: 14, lineHeight: 1.45 }}>{c.recomendacao}</span></Sec>}
-      {c.prioridades.length > 0 && <Sec title="PRIORIDADES CRUZADAS">{c.prioridades.map((p, i) => <Item key={i}><b>{p.item}</b><span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{p.frentes.map((f) => <Pill key={f}>{FRENTE[f]}</Pill>)}<Pill bg="#0E0E12" fg="#F5F2EC">IMPACTO {LVL[p.impacto].toUpperCase()}</Pill><Pill>ESFORÇO {LVL[p.esforco].toUpperCase()}</Pill>{p.tela && <Pill>{p.tela.toUpperCase()}</Pill>}</span></Item>)}</Sec>}
+      {c.prioridades.length > 0 && <Sec title="PRIORIDADES CRUZADAS">{c.prioridades.map((p, i) => <Item key={i}><b>{p.item}</b><span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{p.frentes.map((f) => <Pill key={f}>{FRENTE[f]}</Pill>)}<Pill bg="var(--ink-900)" fg="var(--paper)">IMPACTO {LVL[p.impacto].toUpperCase()}</Pill><Pill>ESFORÇO {LVL[p.esforco].toUpperCase()}</Pill>{p.tela && <Pill>{p.tela.toUpperCase()}</Pill>}</span></Item>)}</Sec>}
       {c.proximosPassos.length > 0 && <Sec title="PRÓXIMOS PASSOS">{c.proximosPassos.map((p, i) => <Item key={i}><span>{p.acao}</span><span><Pill>{OWNER[p.dono].toUpperCase()}</Pill></span></Item>)}</Sec>}
     </>) },
-    heuristica: { bg: '#F3D36B', title: 'Heurística de usabilidade', kicker: 'HEURÍSTICA', node: h && (<>
+    heuristica: { bg: 'var(--deck-skills)', title: 'Heurística de usabilidade', kicker: 'HEURÍSTICA', node: h && (<>
       <Sec title={`SCORE ${h.score}/100`}><span style={{ fontSize: 15, lineHeight: 1.5 }}>{h.resumo}</span></Sec>
       <Sec title={`ACHADOS · ${h.achados.length}`}>{h.achados.map((a, i) => <Item key={i}><span style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}><Pill bg={SEV[a.severidade][1]}>{SEV[a.severidade][0]}</Pill>{a.tela && <Pill>{a.tela.toUpperCase()}</Pill>}{a.principio && <Pill>{a.principio.toUpperCase()}</Pill>}</span><b>{a.titulo}</b><span>{a.descricao}</span>{a.recomendacao && <span><b>Recomendação: </b>{a.recomendacao}</span>}</Item>)}</Sec>
     </>) },
-    metricas: { bg: '#8FE3C8', title: 'Métricas e tagueamento', kicker: 'MÉTRICAS', node: m && (<>
+    metricas: { bg: 'var(--deck-agente)', title: 'Métricas e tagueamento', kicker: 'MÉTRICAS', node: m && (<>
       <Sec title={m.confirmada ? 'CORE ACTION' : 'CORE ACTION · A CONFIRMAR'}><span style={{ fontSize: 15, lineHeight: 1.5 }}>{m.coreAction}</span></Sec>
       {(['NEGOCIO', 'PRODUTO', 'EXPERIENCIA'] as const).map((k) => { const l = m.pontos.filter((p) => p.camada === k); return l.length ? <Sec key={k} title={`CAMADA ${CAMADA[k].toUpperCase()} · ${l.length}`}>{l.map((p, i) => <Item key={i}><span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{p.tela && <Pill>{p.tela.toUpperCase()}</Pill>}</span><b>{p.evento}</b>{p.porque && <span>{p.porque}</span>}</Item>)}</Sec> : null; })}
       {m.lacunas.length > 0 && <Sec title="LACUNAS DE DESIGN"><Bullets items={m.lacunas} /></Sec>}
     </>) },
-    estrategia: { bg: '#F5A9D6', title: 'Leitura estratégica', kicker: 'ESTRATÉGIA', node: e && (<>
+    estrategia: { bg: 'var(--deck-brain)', title: 'Leitura estratégica', kicker: 'ESTRATÉGIA', node: e && (<>
       <Sec title={`MATURIDADE ${e.score}/100 · PROBLEMA ${e.problema.veredito}`}><span style={{ fontSize: 15, lineHeight: 1.5 }}>{e.problema.justificativa}</span></Sec>
       {e.gaps.length > 0 && <Sec title="GAPS DA SOLUÇÃO">{e.gaps.map((g, i) => <Item key={i}><span><Pill bg={SEV[g.severidade][1]}>{SEV[g.severidade][0]}</Pill></span><b>{g.titulo}</b><span>{g.descricao}</span></Item>)}</Sec>}
       {e.cenarios.length > 0 && <Sec title="CENÁRIOS NEGATIVOS">{e.cenarios.map((s, i) => <Item key={i}><span><Pill>{PLAUS[s.plausibilidade].toUpperCase()}</Pill></span><b>{s.titulo}</b>{s.sinalAlerta && <span><b>Sinal de alerta: </b>{s.sinalAlerta}</span>}{s.mitigacao && <span><b>Mitigação: </b>{s.mitigacao}</span>}</Item>)}</Sec>}
@@ -70,26 +70,26 @@ export function AnaliseClient({ user, projectId, initiative, results, when, mode
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
         <BackLink href={back} label="Mesa da iniciativa" alerts="iniciativas" />
         <section aria-label="Parecer do agente" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <span style={{ ...label(12, '0.1em'), color: '#8FE3C8' }}>{initiative.product.toUpperCase()} · ANÁLISE DO AGENTE</span>
+          <span style={{ ...label(12, '0.1em'), color: 'var(--deck-agente)' }}>{initiative.product.toUpperCase()} · ANÁLISE DO AGENTE</span>
           <h1 style={{ margin: 0, fontSize: 'clamp(32px, 5vw, 48px)', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1.05 }}>Parecer da iniciativa</h1>
           {c && <p style={{ margin: 0, maxWidth: 760, fontSize: 17, lineHeight: 1.5 }}>{c.resumo}</p>}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {c?.scoreUsabilidade != null && <span style={{ fontSize: 14, fontWeight: 600, color: '#0E0E12', background: '#F3D36B', borderRadius: 999, padding: '8px 14px' }}>Usabilidade {c.scoreUsabilidade}/100</span>}
-            {c?.scoreEstrategico != null && <span style={{ fontSize: 14, fontWeight: 600, color: '#0E0E12', background: '#F5A9D6', borderRadius: 999, padding: '8px 14px' }}>Maturidade estratégica {c.scoreEstrategico}/100</span>}
-            {c && <span style={{ fontSize: 14, fontWeight: 600, color: '#0E0E12', background: '#8FE3C8', borderRadius: 999, padding: '8px 14px' }}>Momento {c.momento} · {MOMENTS[c.momento]}</span>}
+            {c?.scoreUsabilidade != null && <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink-900)', background: 'var(--deck-skills)', borderRadius: 999, padding: '8px 14px' }}>Usabilidade {c.scoreUsabilidade}/100</span>}
+            {c?.scoreEstrategico != null && <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink-900)', background: 'var(--deck-brain)', borderRadius: 999, padding: '8px 14px' }}>Maturidade estratégica {c.scoreEstrategico}/100</span>}
+            {c && <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink-900)', background: 'var(--deck-agente)', borderRadius: 999, padding: '8px 14px' }}>Momento {c.momento} · {MOMENTS[c.momento]}</span>}
           </div>
-          {c?.coreAction && <div style={{ maxWidth: 760, borderRadius: 16, border: '1.5px solid #4A4858', padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 4 }}><span style={{ ...label(11, '0.08em'), color: '#A3A1AD' }}>CORE ACTION</span><span style={{ fontSize: 15, lineHeight: 1.45 }}>{c.coreAction}</span></div>}
-          {results.rotear?.suposicoes?.length ? <details style={{ maxWidth: 760, borderRadius: 16, border: '1.5px solid #4A4858', padding: '12px 16px' }}><summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: 14, minHeight: 28 }}>Suposições do agente · {results.rotear.suposicoes.length}</summary><ul style={{ margin: '10px 0 0', paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14, lineHeight: 1.5, color: '#C9C7D1' }}>{results.rotear.suposicoes.map((t, i) => <li key={i}>{t}</li>)}</ul></details> : null}
+          {c?.coreAction && <div style={{ maxWidth: 760, borderRadius: 16, border: '1.5px solid var(--ink-400)', padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 4 }}><span style={{ ...label(11, '0.08em'), color: 'var(--ink-300)' }}>CORE ACTION</span><span style={{ fontSize: 15, lineHeight: 1.45 }}>{c.coreAction}</span></div>}
+          {results.rotear?.suposicoes?.length ? <details style={{ maxWidth: 760, borderRadius: 16, border: '1.5px solid var(--ink-400)', padding: '12px 16px' }}><summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: 14, minHeight: 28 }}>Suposições do agente · {results.rotear.suposicoes.length}</summary><ul style={{ margin: '10px 0 0', paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14, lineHeight: 1.5, color: '#C9C7D1' }}>{results.rotear.suposicoes.map((t, i) => <li key={i}>{t}</li>)}</ul></details> : null}
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
             <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/momento`} style={{ fontWeight: 600, fontSize: 15, minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>Ver ferramentas do momento →</CoopsLink>
-            <span style={{ fontSize: 13, color: '#A3A1AD' }}>Gerada em {date}{model ? ` · ${model}` : ''}</span>
+            <span style={{ fontSize: 13, color: 'var(--ink-300)' }}>Gerada em {date}{model ? ` · ${model}` : ''}</span>
           </div>
         </section>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
-          {c && <AdminCard bg="#B7A6FF" icon={<IconDeck bg="#B7A6FF" />} big={String(c.prioridades.length).padStart(2, '0')} bigLabel={c.prioridades.length === 1 ? 'PRIORIDADE' : 'PRIORIDADES'} kicker="PARECER" title="Resumo e prioridades" foot={c.recomendacao || c.maiorRisco || 'Próximos passos e maior risco'} aria="Abrir o resumo e as prioridades" onClick={open('resumo')} />}
-          {h ? <AdminCard bg="#F3D36B" icon={<IconBino bg="#F3D36B" />} big={String(h.score)} bigLabel="SCORE" kicker="HEURÍSTICA" title="Usabilidade" foot={`${h.achados.length} ${h.achados.length === 1 ? 'achado' : 'achados'} · ${h.resumo}`} aria="Abrir a heurística de usabilidade" onClick={open('heuristica')} /> : empty('Heurística não analisada: não havia telas anexadas.')}
-          {m ? <AdminCard bg="#8FE3C8" icon={<IconBars />} big={String(m.pontos.length).padStart(2, '0')} bigLabel="PONTOS" kicker="MÉTRICAS" title="Tagueamento" foot={`Core action: ${m.coreAction}`} aria="Abrir as métricas e o tagueamento" onClick={open('metricas')} /> : empty('Métricas não analisadas: não havia telas anexadas.')}
-          {e ? <AdminCard bg="#F5A9D6" icon={<IconCycle bg="#F5A9D6" />} big={String(e.score)} bigLabel="MATURIDADE" kicker="ESTRATÉGIA" title="Leitura estratégica" foot={`Problema ${e.problema.veredito.toLowerCase()} · ${e.problema.justificativa}`} aria="Abrir a leitura estratégica" onClick={open('estrategia')} /> : empty('Estratégia não analisada.')}
+          {c && <AdminCard bg="var(--lilac-300)" icon={<IconDeck bg="var(--lilac-300)" />} big={String(c.prioridades.length).padStart(2, '0')} bigLabel={c.prioridades.length === 1 ? 'PRIORIDADE' : 'PRIORIDADES'} kicker="PARECER" title="Resumo e prioridades" foot={c.recomendacao || c.maiorRisco || 'Próximos passos e maior risco'} aria="Abrir o resumo e as prioridades" onClick={open('resumo')} />}
+          {h ? <AdminCard bg="var(--deck-skills)" icon={<IconBino bg="var(--deck-skills)" />} big={String(h.score)} bigLabel="SCORE" kicker="HEURÍSTICA" title="Usabilidade" foot={`${h.achados.length} ${h.achados.length === 1 ? 'achado' : 'achados'} · ${h.resumo}`} aria="Abrir a heurística de usabilidade" onClick={open('heuristica')} /> : empty('Heurística não analisada: não havia telas anexadas.')}
+          {m ? <AdminCard bg="var(--deck-agente)" icon={<IconBars />} big={String(m.pontos.length).padStart(2, '0')} bigLabel="PONTOS" kicker="MÉTRICAS" title="Tagueamento" foot={`Core action: ${m.coreAction}`} aria="Abrir as métricas e o tagueamento" onClick={open('metricas')} /> : empty('Métricas não analisadas: não havia telas anexadas.')}
+          {e ? <AdminCard bg="var(--deck-brain)" icon={<IconCycle bg="var(--deck-brain)" />} big={String(e.score)} bigLabel="MATURIDADE" kicker="ESTRATÉGIA" title="Leitura estratégica" foot={`Problema ${e.problema.veredito.toLowerCase()} · ${e.problema.justificativa}`} aria="Abrir a leitura estratégica" onClick={open('estrategia')} /> : empty('Estratégia não analisada.')}
         </div>
       </div>
       {cur && focus && (

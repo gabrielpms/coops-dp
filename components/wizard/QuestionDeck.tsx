@@ -38,7 +38,7 @@ export function QuestionDeck({ tag, cards, step, onGo, nextLabel, busy, busyLabe
           const active = g === 0;
           return (
             <div key={c.id} className="coops-wz-card" data-deck-summary={c.summary ? '' : undefined} aria-hidden={!active} inert={!active}
-              style={{ gridArea: '1 / 1', position: 'relative', boxSizing: 'border-box', borderRadius: 26, background: c.bg, color: '#0E0E12', border: '2px solid #0E0E12', padding: 26, display: 'flex', flexDirection: 'column', gap: 14, overflowY: 'auto',
+              style={{ gridArea: '1 / 1', position: 'relative', boxSizing: 'border-box', borderRadius: 26, background: c.bg, color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 26, display: 'flex', flexDirection: 'column', gap: 14, overflowY: 'auto',
                 transform: t, opacity: g < 0 ? 0 : g > 2 ? 0 : 1, zIndex: g < 0 ? 20 : 10 - g, pointerEvents: active ? 'auto' : 'none', boxShadow: '0 18px 40px rgba(0,0,0,0.45)',
                 transition: 'transform 520ms cubic-bezier(.65,0,.25,1), opacity 400ms ease' }}>
               <div ref={active ? innerRef : undefined} style={{ display: 'flex', flexDirection: 'column', gap: 14, flex: adaptive ? '0 0 auto' : '1 0 auto' }}>
@@ -52,17 +52,17 @@ export function QuestionDeck({ tag, cards, step, onGo, nextLabel, busy, busyLabe
         })}
       </div>
       {busy && <span role="status" aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{busyLabel}</span>}
-      {error && <span role="alert" style={{ fontSize: 14, fontWeight: 600, color: '#FF8A5B' }}>{error}</span>}
+      {error && <span role="alert" style={{ fontSize: 14, fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 8 }}>
-        <button type="button" onClick={() => step > 0 && onGo(step - 1)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 15, color: '#F5F2EC', background: 'transparent', border: '1.5px solid #4A4858', borderRadius: 14, minHeight: 48, padding: '0 18px', cursor: 'pointer', opacity: step === 0 ? 0.4 : 1 }}>Voltar</button>
+        <button type="button" onClick={() => step > 0 && onGo(step - 1)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 15, color: 'var(--paper)', background: 'transparent', border: '1.5px solid var(--ink-400)', borderRadius: 14, minHeight: 48, padding: '0 18px', cursor: 'pointer', opacity: step === 0 ? 0.4 : 1 }}>Voltar</button>
         <div style={{ display: 'flex', gap: 2 }}>
           {cards.map((c, k) => (
             <button key={c.id} type="button" aria-label={`Ir para a pergunta ${k + 1}`} onClick={() => onGo(k)} style={{ width: 28, height: 44, padding: 0, border: 0, background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ width: 22, height: 6, borderRadius: 3, background: k <= step ? '#B7A6FF' : '#2C2C36' }} />
+              <span style={{ width: 22, height: 6, borderRadius: 3, background: k <= step ? 'var(--lilac-300)' : 'var(--ink-600)' }} />
             </button>
           ))}
         </div>
-        <button type="button" disabled={busy} onClick={() => onGo(step + 1)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 15, color: '#0E0E12', background: '#B7A6FF', border: '2px solid #0E0E12', borderRadius: 14, minHeight: 48, padding: '0 20px', cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1, display: 'inline-flex', alignItems: 'center', gap: 10 }}>{busy && <Spinner />}{busy ? busyLabel : nextLabel}</button>
+        <button type="button" disabled={busy} onClick={() => onGo(step + 1)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 15, color: 'var(--ink-900)', background: 'var(--lilac-300)', border: '2px solid var(--ink-900)', borderRadius: 14, minHeight: 48, padding: '0 20px', cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1, display: 'inline-flex', alignItems: 'center', gap: 10 }}>{busy && <Spinner />}{busy ? busyLabel : nextLabel}</button>
       </div>
     </>
   );

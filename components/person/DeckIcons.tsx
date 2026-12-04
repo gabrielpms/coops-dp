@@ -1,4 +1,4 @@
-const b = { width: 56, height: 56, viewBox: '0 0 64 64', fill: 'none', stroke: '#0E0E12', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, className: 'di', style: { overflow: 'visible' } } as const;
+const b = { width: 56, height: 56, viewBox: '0 0 64 64', fill: 'none', stroke: 'var(--ink-900)', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, className: 'di', style: { overflow: 'visible' } } as const;
 export const DiStar = () => <svg {...b}><path className="di-star" d="M32 6l7 15 16 2-12 11 3 16-14-8-14 8 3-16L9 23l16-2z" /></svg>;
 export const DiBook = () => <svg {...b}><path d="M12 14h16a4 4 0 0 1 4 4v36a4 4 0 0 0-4-4H12z" /><path className="di-pg" d="M52 14H36a4 4 0 0 0-4 4v36a4 4 0 0 1 4-4h16z" /></svg>;
 export const DiRocket = () => <svg {...b}><g className="di-rk"><path d="M32 6c10 8 14 20 10 34H22C18 26 22 14 32 6z" /><circle cx="32" cy="24" r="5" /><path d="M22 40l-8 10h12M42 40l8 10H38" /><path className="di-fl" d="M28 44c0 6 2 10 4 12 2-2 4-6 4-12" /></g></svg>;

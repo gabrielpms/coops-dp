@@ -10,12 +10,12 @@ export function PasswordField({ id, label, value, onChange, autoComplete, hint, 
   const [focus, setFocus] = useState(false);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <label htmlFor={id} style={{ fontSize: 14, color: '#A3A1AD' }}>{label}</label>
+      <label htmlFor={id} style={{ fontSize: 14, color: 'var(--ink-300)' }}>{label}</label>
       <div style={{ position: 'relative' }}>
         <input id={id} type={show ? 'text' : 'password'} autoComplete={autoComplete} required={required} value={value} onChange={(e) => onChange(e.target.value)} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} style={{ ...deskInput(focus), paddingRight: 64 }} />
-        <button type="button" onClick={() => setShow((s) => !s)} aria-pressed={show} aria-label={show ? 'Ocultar senha' : 'Mostrar senha'} style={{ position: 'absolute', right: 4, top: 4, width: 52, height: 44, border: 0, background: 'transparent', color: '#B7A6FF', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{show ? 'Ocultar' : 'Mostrar'}</button>
+        <button type="button" onClick={() => setShow((s) => !s)} aria-pressed={show} aria-label={show ? 'Ocultar senha' : 'Mostrar senha'} style={{ position: 'absolute', right: 4, top: 4, width: 52, height: 44, border: 0, background: 'transparent', color: 'var(--lilac-300)', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{show ? 'Ocultar' : 'Mostrar'}</button>
       </div>
-      {hint && <span style={{ fontSize: 13, color: '#A3A1AD' }}>{hint}</span>}
+      {hint && <span style={{ fontSize: 13, color: 'var(--ink-300)' }}>{hint}</span>}
     </div>
   );
 }

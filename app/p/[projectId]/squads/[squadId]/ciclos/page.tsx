@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 const MIN_ANSWERS = 3; // abaixo disso o agregado poderia identificar quem respondeu
 const dec = (n: number) => n.toFixed(1).replace('.', ',');
 const ORDER: SquadDeckId[] = ['DESAFIO', 'FRENTE', 'ESTRATEGIA', 'INDICADOR', 'ALAVANCA'];
-const BG: Record<SquadDeckId, string> = { DESAFIO: '#FF8A5B', FRENTE: '#F5A9D6', ESTRATEGIA: '#B7A6FF', INDICADOR: '#F3D36B', ALAVANCA: '#C9F0B8' };
+const BG: Record<SquadDeckId, string> = { DESAFIO: 'var(--deck-jornada)', FRENTE: 'var(--deck-brain)', ESTRATEGIA: 'var(--lilac-300)', INDICADOR: 'var(--deck-skills)', ALAVANCA: 'var(--deck-alavancas)' };
 
 export default async function SquadCiclos({ params, searchParams }: { params: Promise<{ projectId: string; squadId: string }>; searchParams: Promise<{ c?: string }> }) {
   const { projectId, squadId } = await params;
@@ -46,13 +46,13 @@ export default async function SquadCiclos({ params, searchParams }: { params: Pr
             foot: [x.status === 'ENCERRADA' ? 'Encerrada' : 'Ativa', acoes.length ? `${acoes.filter((a) => a.done).length}/${acoes.length} ações` : ''].filter(Boolean).join(' · ') };
         }) } satisfies HistSection;
     }),
-    { id: 'saude', title: 'Saúde do time', kicker: 'SAÚDE', bg: '#A9D8F5', href: `${base}/saude`, empty: latest.length ? `Só ${latest.length} ${latest.length === 1 ? 'resposta' : 'respostas'} neste ciclo: o agregado aparece a partir de ${MIN_ANSWERS}, para não identificar ninguém.` : 'Nenhum check-in de saúde neste ciclo.',
+    { id: 'saude', title: 'Saúde do time', kicker: 'SAÚDE', bg: 'var(--deck-saude)', href: `${base}/saude`, empty: latest.length ? `Só ${latest.length} ${latest.length === 1 ? 'resposta' : 'respostas'} neste ciclo: o agregado aparece a partir de ${MIN_ANSWERS}, para não identificar ninguém.` : 'Nenhum check-in de saúde neste ciclo.',
       items: latest.length >= MIN_ANSWERS ? HEALTH_DIMS.map((d) => ({ title: d.title, big: dec(avg(d.id as 'saude')), bigLabel: 'MÉDIA DO TIME', foot: `${latest.length} ${latest.length === 1 ? 'resposta' : 'respostas'}` })) : [] },
   ];
   return (
     <CycleHistory user={{ name: user.name, email: user.email, role: user.role, avatar: user.avatar as any }} title="Histórico de ciclos"
       desc={`O que o ${squad.name} tinha em cada ciclo: desafios, frentes, estratégia, indicadores, alavancas e a saúde do time. Só para consulta.`}
-      back={{ href: base, label: `${squad.name}` }} cycles={cycles} current={current} selected={selected} hrefFor={(x) => `${base}/ciclos?c=${x}`} sections={sections} accent="#B7A6FF"
-      note={<span style={{ color: '#A3A1AD', fontSize: 14 }}>As cartas aparecem no ciclo em que existiam. A saúde é a média das respostas do ciclo, só com 3 ou mais respostas.</span>} />
+      back={{ href: base, label: `${squad.name}` }} cycles={cycles} current={current} selected={selected} hrefFor={(x) => `${base}/ciclos?c=${x}`} sections={sections} accent="var(--lilac-300)"
+      note={<span style={{ color: 'var(--ink-300)', fontSize: 14 }}>As cartas aparecem no ciclo em que existiam. A saúde é a média das respostas do ciclo, só com 3 ou mais respostas.</span>} />
   );
 }
