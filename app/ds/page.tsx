@@ -12,6 +12,11 @@ import { AgentCardIcon, type AgentKind } from '@/components/initiative/AgentIcon
 import { EmptyDeckCard } from '@/components/person/EmptyDeckCard';
 import { TOOL_ICON_PARTS } from '@/lib/toolIcons';
 import { ICP } from '@/components/squad/deckIcons';
+import { AlertsDemo, CardsDemo, LoaderDemo, MotionDemo, WizardDemo } from './DsExtra';
+import { BannerIcon } from '@/components/admin/Icons';
+import { TIMING } from '@/lib/motion/deckMotion';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const COLORS: [string, string][] = [['lilac-100', '#EEE9FF'], ['lilac-200', '#D9CFFF'], ['lilac-300', '#B7A6FF'], ['lilac-500', '#8B74F2'], ['lilac-700', '#4B36B0'], ['ink-900', '#0E0E12'], ['ink-800', '#17171D'], ['ink-700', '#212129'], ['ink-600', '#2C2C36'], ['ink-400', '#4A4858'], ['ink-300', '#A3A1AD'], ['paper', '#F5F2EC'], ['skills', '#F3D36B'], ['brain gym', '#F5A9D6'], ['jornada', '#FF8A5B'], ['agente', '#8FE3C8'], ['saúde', '#A9D8F5'], ['alavancas', '#C9F0B8']];
 
@@ -19,6 +24,13 @@ const COLORS: [string, string][] = [['lilac-100', '#EEE9FF'], ['lilac-200', '#D9
 const Sec = ({ t, d, children }: { t: string; d?: string; children: React.ReactNode }) => <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}><div><h2 style={{ margin: 0, fontSize: 28 }}>{t}</h2>{d && <p style={{ margin: '4px 0 0', color: '#A3A1AD', fontSize: 15 }}>{d}</p>}</div>{children}</section>;
 const Cell = ({ bg, name, children }: { bg: string; name: string; children: React.ReactNode }) => <div className="coops-card" tabIndex={0} style={{ width: 150, boxSizing: 'border-box', borderRadius: 20, background: bg, color: '#0E0E12', border: '2px solid #0E0E12', padding: 14, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 10 }}>{children}<span style={{ ...mono, fontSize: 10 }}>{name}</span></div>;
 const row = { display: 'flex', flexWrap: 'wrap', gap: 16 } as const;
+// Variáveis e animações lidas direto do CSS do app: a página não envelhece quando um token ou @keyframes muda.
+const css = (f: string) => { try { return readFileSync(join(process.cwd(), 'styles', f), 'utf8'); } catch { return ''; } };
+const vars = (f: string) => [...css(f).matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)].map(([, k, v]) => [k, v.trim()] as [string, string]);
+const KEYFRAME_FILES = ['motion.css', 'prototype.css', 'profile.css', 'deck-motion.css', 'avisos.css'];
+const keyframes = KEYFRAME_FILES.map((f) => [f, [...new Set([...css(f).matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]))]] as [string, string[]]).filter(([, k]) => k.length);
+const isColor = (v: string) => /^(#|rgb)/i.test(v);
+
 
 // Página interna de conferência visual do DS (PRD §4): reúne os componentes reais do app. Passe o mouse ou foque para ver as micro-interações.
 export default function DS() {
@@ -31,6 +43,14 @@ export default function DS() {
     <main style={{ maxWidth: 1216, margin: '0 auto', padding: '48px 32px 96px', display: 'flex', flexDirection: 'column', gap: 48 }}>
       <h1 style={{ margin: 0, fontSize: 64, fontWeight: 800, letterSpacing: '-0.035em' }}>Design System</h1>
       <Sec t="Cores"><div style={row}>{COLORS.map(([n, c]) => <div key={n} style={{ width: 120 }}><div style={{ height: 64, borderRadius: 14, background: c, border: '2px solid #2C2C36' }} /><span style={label(11, '0')}>{n}<br />{c}</span></div>)}</div></Sec>
+      <Sec t="Tokens" d="Lidos de styles/tokens.css e styles/avisos.css."><div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        {(['tokens.css', 'avisos.css'] as const).map((f) => { const all = vars(f); const cols = all.filter(([, v]) => isColor(v)), others = all.filter(([, v]) => !isColor(v)); return (
+          <div key={f} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}><span style={label(12, '0.1em')}>{f.toUpperCase()}</span>
+            <div style={row}>{cols.map(([k, v]) => <div key={k} style={{ width: 150 }}><div style={{ height: 44, borderRadius: 12, background: v, border: '2px solid #2C2C36' }} /><span style={label(10, '0')}>{k}<br />{v}</span></div>)}</div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 8 }}>{others.map(([k, v]) => <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, borderBottom: '1px solid #2C2C36', padding: '6px 0' }}><span style={label(11, '0')}>{k}</span><span style={{ ...label(11, '0'), color: '#A3A1AD', textAlign: 'right' }}>{v}</span></div>)}</div>
+          </div>); })}
+        <div style={row}>{[['r-input', 10], ['r-button', 14], ['r-card', 22], ['r-card-lg', 26], ['r-sheet', 32]].map(([n, r]) => <div key={n} style={{ width: 120 }}><div style={{ height: 64, borderRadius: Number(r), background: '#17171D', border: '2px solid #4A4858' }} /><span style={label(10, '0')}>{n} · {r}px</span></div>)}</div>
+      </div></Sec>
       <Sec t="Tipografia" d="Schibsted Grotesk para texto; JetBrains Mono para rótulos e números pequenos."><div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={{ fontSize: 52, fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1 }}>Título 52 · 800</span><span style={{ fontSize: 34, fontWeight: 800, letterSpacing: '-0.025em' }}>Título de carta 34</span><span style={{ fontSize: 21, fontWeight: 700 }}>Título 21 · 700</span><span style={{ fontSize: 16 }}>Texto 16, para leitura confortável em cartas e formulários.</span><span style={{ fontSize: 13 }}>Apoio 13</span><span style={{ ...mono, fontSize: 11, letterSpacing: '0.08em' }}>RÓTULO MONO 11 · LETRA ESPAÇADA</span></div></Sec>
       <Sec t="Botões e controles"><div style={{ ...row, alignItems: 'center' }}>
@@ -70,6 +90,14 @@ export default function DS() {
         <div style={{ width: 260, height: 300, boxSizing: 'border-box', borderRadius: 22, background: '#A3A1AD', border: '2px solid #0E0E12', color: '#0E0E12', padding: 20, display: 'flex', flexDirection: 'column', gap: 10 }}><span style={{ ...mono, fontSize: 11 }}>ENCERRADA</span><span style={{ marginTop: 'auto', fontSize: 22, fontWeight: 700 }}>Carta encerrada</span></div>
       </div></Sec>
       <Sec t="Estados vazios" d="Contorno tracejado na cor do deck, com a primeira ação."><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>{(['eventos', 'skills', 'gym', 'jornada'] as const).map((k) => <EmptyDeckCard key={k} kind={k} asManager skillCount={5} href="/ds" />)}</div></Sec>
+      <Sec t="Cartas do app" d="Cartas reais da Administração, do Hub e do Time, com dados de exemplo."><CardsDemo /></Sec>
+      <Sec t="Avisos" d="Pill agrupado por gravidade, cartas de aviso (bloqueio, atenção, info), ícones, aviso em linha e toast."><AlertsDemo /></Sec>
+      <Sec t="Movimento · carta nova" d="Entrada em escada e voo da carta nova (módulo lib/motion/deckMotion). Respeita prefers-reduced-motion."><MotionDemo />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8, marginTop: 8 }}>{Object.entries(TIMING).map(([k, v]) => <div key={k} style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #2C2C36', padding: '6px 0' }}><span style={label(11, '0')}>{k}</span><span style={{ ...label(11, '0'), color: '#A3A1AD' }}>{v}</span></div>)}</div></Sec>
+      <Sec t="Deck de perguntas" d="Uma carta por vez; as próximas aparecem atrás e as respondidas saem pela esquerda."><WizardDemo /></Sec>
+      <Sec t="Carregamento"><LoaderDemo /></Sec>
+      <Sec t="Administração · ícones de banner"><div style={row}>{(['admin', 'me', 'lid', 'hab', 'dados', 'usr', 'int'] as const).map((k) => <Cell key={k} bg="#B7A6FF" name={k}><BannerIcon kind={k} bg="#B7A6FF" /></Cell>)}</div></Sec>
+      <Sec t="Catálogo de animações" d="Todos os @keyframes do app, por arquivo de estilo. Os ícones animam ao passar o mouse nas seções acima."><div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>{keyframes.map(([f, ks]) => <div key={f} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><span style={label(12, '0.1em')}>{f.toUpperCase()} · {ks.length}</span><div style={row}>{ks.map((k) => <span key={k} style={{ ...label(11, '0'), border: '1.5px solid #2C2C36', borderRadius: 999, padding: '4px 10px' }}>{k}</span>)}</div></div>)}</div></Sec>
     </main>
   );
 }
