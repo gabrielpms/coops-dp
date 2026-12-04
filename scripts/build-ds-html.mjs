@@ -23,20 +23,13 @@ for (const [, n] of [...html.matchAll(/<div hidden id="S:(\d+)">/g)]) {
 }
 
 // 2) estático: sem scripts do Next (a hidratação não existe fora do app) nem pré-carregamentos
-html = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<link[^>]+rel="(preload|modulepreload)"[^>]*>/g, '');
+html = html.replace(/<script[\s\S]*?<\/script>/g, (tag) => (tag.startsWith('<script>(function(){var nav=') ? tag : '')) // fica só o script do menu (destaque da seção e busca).replace(/<link[^>]+rel="(preload|modulepreload)"[^>]*>/g, '');
 
-// 3) navegação por seção: id em cada <h2> e uma barra fixa com os títulos
-const titles = [];
-html = html.replace(/<h2 style="([^"]*)">([^<]*)<\/h2>/g, (_, style, t) => {
-  const id = t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  titles.push([id, t.replace(/&amp;/g, '&')]);
-  return `<h2 id="${id}" style="${style};scroll-margin-top:72px">${t}</h2>`;
-});
-const nav = `<nav aria-label="Seções" style="position:sticky;top:0;z-index:50;background:rgba(14,14,18,.92);backdrop-filter:blur(8px);border-bottom:1px solid #2C2C36;padding:10px 24px;display:flex;gap:8px;overflow-x:auto;white-space:nowrap">${titles.map(([id, t]) => `<a href="#${id}" style="font:600 13px 'Schibsted Grotesk',system-ui,sans-serif;color:#F5F2EC;text-decoration:none;border:1px solid #3A3846;border-radius:999px;padding:6px 12px">${t}</a>`).join('')}</nav>`;
-const note = `<p style="margin:0 auto;max-width:1216px;padding:16px 32px 0;color:#A3A1AD;font:14px 'Schibsted Grotesk',system-ui,sans-serif">Versão estática gerada de <code>/ds</code>. Passe o mouse ou foque (Tab) nas cartas e ícones para ver as micro-interações em CSS. Os botões das demos (repetir a entrada, criar carta, deck de perguntas) só funcionam na página <code>/ds</code> do app.</p>`;
-html = html.replace(/<body([^>]*)>/, (m) => `${m}${nav}${note}`);
+// 3) o menu lateral e as âncoras já vêm da própria página /ds; aqui só o aviso de versão estática
+const note = `<p style="margin:0;padding:12px 24px;background:#17171D;border-bottom:1px solid #2C2C36;color:#A3A1AD;font:14px 'Schibsted Grotesk',system-ui,sans-serif">Versão estática gerada de <code>/ds</code>. Passe o mouse ou foque (Tab) nas cartas e ícones para ver as micro-interações em CSS. Os botões das demos (repetir a entrada, criar carta, deck de perguntas) só funcionam na página <code>/ds</code> do app.</p>`;
+html = html.replace(/<body([^>]*)>/, (m) => `${m}${note}`);
 html = html.replace(/<title>[^<]*<\/title>/, '<title>Coops · Design System</title>');
 
 mkdirSync('docs', { recursive: true });
 writeFileSync('docs/design-system.html', html);
-console.log(`docs/design-system.html · ${(html.length / 1024).toFixed(0)} KB · ${titles.length} seções`);
+console.log(`docs/design-system.html · ${(html.length / 1024).toFixed(0)} KB · ${(html.match(/class="ds-sec"/g) ?? []).length} seções`);
