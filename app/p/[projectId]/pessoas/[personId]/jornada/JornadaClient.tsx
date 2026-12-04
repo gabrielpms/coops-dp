@@ -21,7 +21,8 @@ const FILTERS: [Filter, string][] = [['todas', 'Ciclo atual'], ['OBJETIVO', 'Obj
 const LS = 'coops.filter.jornada';
 const PROG = ['COMEÇANDO', '', '', '', 'SINAL ATINGIDO'];
 
-export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, goals: initial, drafts }: {
+export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, skillLevels, goals: initial, drafts }: {
+  /** autoavaliação atual de cada skill do projeto (nome → 1-5) */ skillLevels: Record<string, number>;
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null }; projectId: string; isOwn: boolean; cycle: string; skills: string[];
   goals: JourneyView[]; drafts: Record<JourneyKind, JourneyDraft | null>;
 }) {
@@ -124,7 +125,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, g
           </div>
         </BottomSheet>
       )}
-      {sheet?.k === 'new' && <JourneyDeck key={sheet.kind} personId={person.id} personName={isOwn ? 'você' : fn} kind={sheet.kind} skills={skills} cycleName={cycleLabel(cycle)} draft={dr[sheet.kind]} onDraftChange={(d) => setDr((x) => ({ ...x, [sheet.kind]: d }))} onChangeType={() => setSheet({ k: 'pick' })} onClose={() => setSheet(null)} onSaved={() => { capture(); if (filter !== 'todas' && filter !== sheet.kind) pick(sheet.kind); setSheet(null); refresh(); }} />}
+      {sheet?.k === 'new' && <JourneyDeck key={sheet.kind} personId={person.id} personName={isOwn ? 'você' : fn} kind={sheet.kind} skills={skills} skillLevels={skillLevels} selfAssess={isOwn} cycleName={cycleLabel(cycle)} draft={dr[sheet.kind]} onDraftChange={(d) => setDr((x) => ({ ...x, [sheet.kind]: d }))} onChangeType={() => setSheet({ k: 'pick' })} onClose={() => setSheet(null)} onSaved={() => { capture(); if (filter !== 'todas' && filter !== sheet.kind) pick(sheet.kind); setSheet(null); refresh(); }} />}
       {sheet?.k === 'prog' && (
         <FocusCard origin={sheet.rect} bg="#FF8A5B" ariaLabel="Progresso do ciclo" onClose={() => setSheet(null)}>
           <div className="coops-fx-body" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
