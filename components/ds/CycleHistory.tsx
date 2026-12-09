@@ -19,33 +19,33 @@ export function CycleHistory({ user, title, desc, back, cycles, current, selecte
 }) {
   return (
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
-      <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 28 }}>
+      <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
         <OpenDeckBanner bg={accent} icon={<Icon />} back={back} title={title} desc={desc} avatar={avatar ?? undefined} avatarBg="#5FC4A6" avatarCrown />
-        <div role="tablist" aria-label="Ciclos" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <div role="tablist" aria-label="Ciclos" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
           {cycles.map((c) => { const on = c === selected; return (
-            <CoopsLink key={c} href={hrefFor(c)} role="tab" aria-selected={on} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 14, color: on ? 'var(--ink-900)' : 'var(--paper)', background: on ? 'var(--paper)' : 'transparent', border: on ? 0 : '1px solid var(--ink-400)', borderRadius: 999, minHeight: 44, padding: '0 16px', display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
-              {cycleLabel(c)}{c === current && <span style={{ ...mono, fontSize: 10, border: '1.5px solid currentColor', borderRadius: 999, padding: '1px 6px' }}>EM ANDAMENTO</span>}
+            <CoopsLink key={c} href={hrefFor(c)} role="tab" aria-selected={on} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 'var(--fs-14)', color: on ? 'var(--ink-900)' : 'var(--paper)', background: on ? 'var(--paper)' : 'transparent', border: on ? 0 : '1px solid var(--ink-400)', borderRadius: 'var(--r-pill)', minHeight: 44, padding: '0 16px', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)', textDecoration: 'none' }}>
+              {cycleLabel(c)}{c === current && <span style={{ ...mono, fontSize: 'var(--fs-10)', border: '1.5px solid currentColor', borderRadius: 'var(--r-pill)', padding: '1px 6px' }}>EM ANDAMENTO</span>}
             </CoopsLink>); })}
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 12 }}>
-          <h2 style={{ margin: 0, fontSize: 28, fontWeight: 800, letterSpacing: '-0.025em' }}>{cycleLabel(selected)}</h2>
-          <span style={{ color: 'var(--ink-300)', fontSize: 15 }}>{cycleSpan(selected)}{selected === current ? ' · ainda em andamento' : ' · ciclo encerrado'}</span>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 'var(--sp-12)' }}>
+          <h2 style={{ margin: 0, fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.025em' }}>{cycleLabel(selected)}</h2>
+          <span style={{ color: 'var(--ink-300)', fontSize: 'var(--fs-15)' }}>{cycleSpan(selected)}{selected === current ? ' · ainda em andamento' : ' · ciclo encerrado'}</span>
         </div>
         {note}
         {sections.map((s) => (
-          <section key={s.id} aria-label={s.title} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-              <h3 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{s.title}</h3><span style={{ ...label(11), color: 'var(--ink-300)' }}>{s.items.length} {s.items.length === 1 ? 'REGISTRO' : 'REGISTROS'}</span>
-              {s.href && <CoopsLink href={s.href} style={{ fontSize: 14, marginLeft: 'auto', color: 'var(--lilac-300)' }}>Abrir o deck →</CoopsLink>}
+          <section key={s.id} aria-label={s.title} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--sp-10)', flexWrap: 'wrap' }}>
+              <h3 style={{ margin: 0, fontSize: 'var(--fs-22)', fontWeight: 700 }}>{s.title}</h3><span style={{ ...label(11), color: 'var(--ink-300)' }}>{s.items.length} {s.items.length === 1 ? 'REGISTRO' : 'REGISTROS'}</span>
+              {s.href && <CoopsLink href={s.href} style={{ fontSize: 'var(--fs-14)', marginLeft: 'auto', color: 'var(--lilac-300)' }}>Abrir o deck →</CoopsLink>}
             </div>
-            {s.items.length === 0 ? <div style={{ borderRadius: 18, border: '1.5px dashed var(--ink-400)', padding: '16px 18px', color: 'var(--ink-300)', fontSize: 15 }}>{s.empty}</div> : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 16 }}>
+            {s.items.length === 0 ? <div style={{ borderRadius: 'var(--r-18)', border: '1.5px dashed var(--ink-400)', padding: '16px 18px', color: 'var(--ink-300)', fontSize: 'var(--fs-15)' }}>{s.empty}</div> : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 'var(--sp-16)' }}>
                 {s.items.map((i, k) => (
-                  <article key={k} className="coops-card" style={{ boxSizing: 'border-box', minHeight: 170, borderRadius: 20, background: s.bg, color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, ...label(10, '0.08em') }}><span>{s.kicker}</span>{i.big && <span style={{ textAlign: 'right' }}><b style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1, display: 'block' }}>{i.big}</b>{i.bigLabel}</span>}</span>
-                    <span style={{ marginTop: 'auto', fontSize: 18, fontWeight: 700, lineHeight: 1.2 }}>{i.title}</span>
-                    {i.meta && <span style={{ fontSize: 13, lineHeight: 1.4 }}>{i.meta}</span>}
+                  <article key={k} className="coops-card" style={{ boxSizing: 'border-box', minHeight: 170, borderRadius: 'var(--r-18)', background: s.bg, color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
+                    <span style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--sp-8)', ...label(10, '0.08em') }}><span>{s.kicker}</span>{i.big && <span style={{ textAlign: 'right' }}><b style={{ fontSize: 'var(--fs-28)', fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1, display: 'block' }}>{i.big}</b>{i.bigLabel}</span>}</span>
+                    <span style={{ marginTop: 'auto', fontSize: 'var(--fs-18)', fontWeight: 700, lineHeight: 1.2 }}>{i.title}</span>
+                    {i.meta && <span style={{ fontSize: 'var(--fs-13)', lineHeight: 1.4 }}>{i.meta}</span>}
                     {i.foot && <span style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 8, fontSize: 12.5, lineHeight: 1.35 }}>{i.foot}</span>}
                   </article>
                 ))}

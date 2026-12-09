@@ -1,0 +1,21 @@
+// Troca borderRadius/fontSize/gap/padding numéricos pelos tokens da escala (styles/tokens.css). Valores fora da escala vão para o mais próximo (empate: o menor).
+// Uso: node scripts/ds-migrar-escala.mjs arquivo1.tsx arquivo2.tsx   (imprime o que mudou fora da escala, para revisão visual)
+import { readFileSync, writeFileSync } from 'node:fs';
+
+const SCALE = { r: [10, 12, 14, 18, 22, 26, 32], fs: [10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 28], sp: [4, 6, 8, 10, 12, 16, 20, 28] };
+const KIND = { borderRadius: 'r', fontSize: 'fs', gap: 'sp', rowGap: 'sp', columnGap: 'sp', padding: 'sp' };
+const nearest = (list, n) => list.reduce((best, v) => (Math.abs(v - n) < Math.abs(best - n) ? v : best), list[0]);
+
+for (const file of process.argv.slice(2)) {
+  const snapped = [];
+  const out = readFileSync(file, 'utf8').replace(/\b(borderRadius|fontSize|gap|rowGap|columnGap|padding)(\s*:\s*)(\d+)\b(?!\s*[%.\w'"])/g, (m, prop, sep, num) => {
+    const n = Number(num), kind = KIND[prop];
+    if (n === 0) return m;
+    if (kind === 'r' && n >= 99) return `${prop}${sep}'var(--r-pill)'`;
+    const to = SCALE[kind].includes(n) ? n : nearest(SCALE[kind], n);
+    if (to !== n) snapped.push(`${prop} ${n}→${to}`);
+    return `${prop}${sep}'var(--${kind}-${to})'`;
+  });
+  writeFileSync(file, out);
+  console.log(`${file}${snapped.length ? '\n  fora da escala: ' + [...new Set(snapped)].join(', ') : ''}`);
+}

@@ -12,7 +12,7 @@ const walk = (dir: string): string[] => readdirSync(join(ROOT, dir)).flatMap((n)
 });
 const read = (f: string) => readFileSync(join(ROOT, f), 'utf8');
 const files = [...walk('app'), ...walk('components')].filter((f) => /\.tsx?$/.test(f) && !/^app\/ds(-|\/)/.test(f));
-const LOOSE = /\b(borderRadius|fontSize|gap|rowGap|columnGap|padding)\s*:\s*\d+\b/g;
+const LOOSE = /\b(borderRadius|fontSize|gap|rowGap|columnGap|padding)\s*:\s*[1-9]\d*\b/g;
 const count = (f: string) => (read(f).match(LOOSE) ?? []).length;
 const BASELINE = join(ROOT, 'tests/tokens-escala.baseline.json');
 
@@ -26,7 +26,7 @@ describe('escala de raios, fontes e espaços', () => {
     for (const t of ['--r-14', '--r-pill', '--fs-14', '--sp-8']) expect(css).toContain(t + ':');
   });
   it('nenhum arquivo ganha valores soltos (borderRadius, fontSize, gap, padding)', () => {
-    const worse = Object.entries(current).filter(([f, n]) => n > (baseline[f] ?? 0)).map(([f, n]) => `${f}: ${n} (limite ${baseline[f] ?? 0})`);
+    const worse = (Object.entries(current) as [string, number][]).filter(([f, n]) => n > (baseline[f] ?? 0)).map(([f, n]) => `${f}: ${n} (limite ${baseline[f] ?? 0})`);
     expect(worse, `Use var(--r-*), var(--fs-*) ou var(--sp-*) de styles/tokens.css:\n${worse.join('\n')}`).toEqual([]);
   });
 });

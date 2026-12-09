@@ -26,7 +26,7 @@ export function InfoTip({ label, children, align = 'left' }: { label: string; ch
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M12 11v5.5" /><path d="M12 7.6v.01" /></svg>
       </button>
       {shown && (
-        <span id={id} role="tooltip" className="coops-info-pop" style={{ position: 'absolute', top: 'calc(100% + 4px)', [align === 'left' ? 'left' : 'right']: 0, zIndex: 20, width: 300, maxWidth: 'calc(100vw - 48px)', boxSizing: 'border-box', borderRadius: 16, background: 'var(--ink-800)', border: '1.5px solid var(--ink-600)', boxShadow: '0 24px 50px rgba(0,0,0,0.55)', padding: '12px 14px', fontSize: 14, fontWeight: 400, lineHeight: 1.45, color: 'var(--paper)', textAlign: 'left', letterSpacing: 0 }}>{children}</span>
+        <span id={id} role="tooltip" className="coops-info-pop" style={{ position: 'absolute', top: 'calc(100% + 4px)', [align === 'left' ? 'left' : 'right']: 0, zIndex: 20, width: 300, maxWidth: 'calc(100vw - 48px)', boxSizing: 'border-box', borderRadius: 'var(--r-14)', background: 'var(--ink-800)', border: '1.5px solid var(--ink-600)', boxShadow: '0 24px 50px rgba(0,0,0,0.55)', padding: '12px 14px', fontSize: 'var(--fs-14)', fontWeight: 400, lineHeight: 1.45, color: 'var(--paper)', textAlign: 'left', letterSpacing: 0 }}>{children}</span>
       )}
     </span>
   );
