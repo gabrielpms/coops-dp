@@ -73,75 +73,75 @@ export function SaudeClient({ user, person, projectId, isOwn, history, draft, cy
 
   return (
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
-      <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 28 }}>
+      <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
         <OpenDeckBanner bg="var(--deck-saude)" icon={<BannerHeart />} avatar={{ ...DEFAULT_AVATAR_CFG, ...(person.avatar ?? {}) }} avatarBg="#7FB8DD" avatarCrown avatarHref={`/p/${projectId}/pessoas/${person.id}`}
           back={{ href: `/p/${projectId}/pessoas/${person.id}`, label: `${isOwn ? 'Meu perfil' : person.name}` }}
           title={isOwn ? 'Check-in de saúde' : `Saúde de ${fn}`}
           desc={isOwn ? 'Dê sua nota de 1 a 5 em cada carta. Só você e seu manager veem as respostas.' : `O que ${fn} respondeu no período. Use como ponto de partida do próximo 1:1, não como avaliação.`}
           chip={isOwn ? 'Só você e seu manager veem' : `Só ${fn} e você veem`} />
-        {!isOwn && !last ? <p style={{ margin: 0, color: 'var(--ink-300)', fontSize: 16 }}>{fn} ainda não fez nenhum check-in de saúde.</p> : (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 28, alignItems: 'flex-start' }}>
+        {!isOwn && !last ? <p style={{ margin: 0, color: 'var(--ink-300)', fontSize: 'var(--fs-16)' }}>{fn} ainda não fez nenhum check-in de saúde.</p> : (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-28)', alignItems: 'flex-start' }}>
             <div style={{ flex: '999 1 560px', minWidth: 0 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: 18 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: 'var(--sp-16)' }}>
                 {HEALTH_DIMS.map((q) => {
                   const val = shown[q.id], on = val > 0, ink = on ? 'var(--ink-900)' : 'var(--paper)', cardBg = on ? 'var(--deck-saude)' : 'var(--ink-800)';
                   const p = prev ? prev[q.id] : 0, diff = on && p ? val - p : null;
                   const diffBg = diff === null ? 'var(--ink-300)' : diff === 0 ? 'var(--paper)' : diff > 0 ? 'var(--deck-agente)' : 'var(--deck-jornada)';
                   return (
-                    <article key={q.id} className="coops-card" aria-label={q.title} style={{ minHeight: 360, boxSizing: 'border-box', borderRadius: 24, background: cardBg, color: 'var(--ink-900)', border: on ? '2px solid var(--ink-900)' : '2px dashed var(--deck-saude)', padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-                        <span style={{ fontFamily: mono, fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', color: on ? 'var(--deck-saude)' : 'var(--ink-900)', background: ink, border: `1.5px solid ${ink}`, borderRadius: 999, padding: '4px 8px' }}>{TAG[q.id]}</span>
-                        <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', color: ink }}><span style={{ fontSize: 38, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{on ? val : '—'}</span><span style={{ fontFamily: mono, fontSize: 10 }}>{isOwn ? 'SUA NOTA' : `NOTA DE ${fn.toUpperCase()}`}</span></span>
+                    <article key={q.id} className="coops-card" aria-label={q.title} style={{ minHeight: 360, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: cardBg, color: 'var(--ink-900)', border: on ? '2px solid var(--ink-900)' : '2px dashed var(--deck-saude)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--sp-8)' }}>
+                        <span style={{ fontFamily: mono, fontSize: 'var(--fs-10)', fontWeight: 700, letterSpacing: '0.06em', color: on ? 'var(--deck-saude)' : 'var(--ink-900)', background: ink, border: `1.5px solid ${ink}`, borderRadius: 'var(--r-pill)', padding: '4px 8px' }}>{TAG[q.id]}</span>
+                        <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', color: ink }}><span style={{ fontSize: 38, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{on ? val : '—'}</span><span style={{ fontFamily: mono, fontSize: 'var(--fs-10)' }}>{isOwn ? 'SUA NOTA' : `NOTA DE ${fn.toUpperCase()}`}</span></span>
                       </div>
                       <span style={{ lineHeight: 0, alignSelf: 'flex-start' }}><DimIcon id={q.id} ink={ink} bg={cardBg} /></span>
-                      <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 6, color: ink }}><span style={{ fontSize: 21, fontWeight: 700, lineHeight: 1.15 }}>{q.title}</span><span style={{ fontSize: 13, lineHeight: 1.45, opacity: 0.85 }}>{q.help}</span></div>
-                      <div role="group" aria-label={`Nota para ${q.title}`} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 5 }}>
+                      <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)', color: ink }}><span style={{ fontSize: 'var(--fs-20)', fontWeight: 700, lineHeight: 1.15 }}>{q.title}</span><span style={{ fontSize: 'var(--fs-13)', lineHeight: 1.45, opacity: 0.85 }}>{q.help}</span></div>
+                      <div role="group" aria-label={`Nota para ${q.title}`} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 'var(--sp-4)' }}>
                           {[1, 2, 3, 4, 5].map((n) => {
                             const filled = n <= val;
-                            const st = { fontFamily: mono, fontSize: 13, fontWeight: 700, height: isOwn ? 44 : 40, borderRadius: 11, background: filled ? 'var(--ink-900)' : 'transparent', color: filled ? 'var(--deck-saude)' : ink, border: `2px solid ${on ? 'var(--ink-900)' : 'var(--ink-400)'}`, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' } as const;
+                            const st = { fontFamily: mono, fontSize: 'var(--fs-13)', fontWeight: 700, height: isOwn ? 44 : 40, borderRadius: 'var(--r-10)', background: filled ? 'var(--ink-900)' : 'transparent', color: filled ? 'var(--deck-saude)' : ink, border: `2px solid ${on ? 'var(--ink-900)' : 'var(--ink-400)'}`, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' } as const;
                             return isOwn
                               ? <button key={n} type="button" aria-label={`${q.title}: nota ${n}`} aria-pressed={val === n} onClick={() => { dirty.current = true; setV({ ...v, [q.id]: n }); setSent(false); setErr(null); }} style={{ ...st, cursor: 'pointer' }}>{n}</button>
                               : <span key={n} role="img" aria-label={`${q.title}: nota ${n}${val === n ? ' (resposta)' : ''}`} style={st}>{n}</span>;
                           })}
                         </div>
-                        <span style={{ display: 'flex', justifyContent: 'space-between', fontFamily: mono, fontSize: 10, color: ink }}><span>{q.lo.toUpperCase()}</span><span>{q.hi.toUpperCase()}</span></span>
+                        <span style={{ display: 'flex', justifyContent: 'space-between', fontFamily: mono, fontSize: 'var(--fs-10)', color: ink }}><span>{q.lo.toUpperCase()}</span><span>{q.hi.toUpperCase()}</span></span>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: `1.5px solid ${ink}`, paddingTop: 10, color: ink }}>
-                        <span style={{ fontSize: 13 }}>{prev ? prev.cycle.split('-')[1] : 'Anterior'}: <strong>{p || '—'}</strong></span>
-                        <span style={{ fontFamily: mono, fontSize: 11, fontWeight: 700, color: 'var(--ink-900)', background: diffBg, border: '1.5px solid var(--ink-900)', borderRadius: 6, padding: '3px 6px' }}>{diff === null ? '—' : diff === 0 ? '=' : diff > 0 ? `+${diff}` : String(diff)}</span>
+                        <span style={{ fontSize: 'var(--fs-13)' }}>{prev ? prev.cycle.split('-')[1] : 'Anterior'}: <strong>{p || '—'}</strong></span>
+                        <span style={{ fontFamily: mono, fontSize: 'var(--fs-11)', fontWeight: 700, color: 'var(--ink-900)', background: diffBg, border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-10)', padding: '3px 6px' }}>{diff === null ? '—' : diff === 0 ? '=' : diff > 0 ? `+${diff}` : String(diff)}</span>
                       </div>
                     </article>
                   );
                 })}
               </div>
             </div>
-            <aside style={{ flex: '1 1 320px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div className="sh-avg" tabIndex={0} style={{ borderRadius: 26, background: 'var(--deck-saude)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 22, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: '8px 8px 0 #4F8DB3' }}>
+            <aside style={{ flex: '1 1 320px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
+              <div className="sh-avg" tabIndex={0} style={{ borderRadius: 'var(--r-26)', background: 'var(--deck-saude)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)', boxShadow: '8px 8px 0 #4F8DB3' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <svg width="52" height="52" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ overflow: 'visible' }}><path className="sh-hb" style={{ transformBox: 'fill-box' }} d="M32 54S8 40 8 24a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 16-24 30-24 30z" /><path className="sh-ecg" d="M14 30h10l4-8 6 16 4-8h12" /></svg>
-                  <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 52, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{avg ? fmt(avg) : '—'}</span><span style={{ fontFamily: mono, fontSize: 11 }}>MÉDIA / 5</span></span>
+                  <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 52, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{avg ? fmt(avg) : '—'}</span><span style={{ fontFamily: mono, fontSize: 'var(--fs-11)' }}>MÉDIA / 5</span></span>
                 </div>
-                {bars.length > 0 && <div role="img" aria-label={`Média por ciclo: ${bars.map((b) => `${b.c.split('-')[1]} ${fmt(b.val)}`).join(', ')}`} style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 52 }}>
-                  {bars.map((b, i) => <span key={b.c} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}><span style={{ width: '100%', height: Math.round((b.val / 5) * 40), borderRadius: 4, background: i === bars.length - 1 ? 'var(--ink-900)' : 'var(--paper)', border: '1.5px solid var(--ink-900)', boxSizing: 'border-box' }} /><span style={{ fontFamily: mono, fontSize: 9 }}>{b.c.split('-')[1]}</span></span>)}
+                {bars.length > 0 && <div role="img" aria-label={`Média por ciclo: ${bars.map((b) => `${b.c.split('-')[1]} ${fmt(b.val)}`).join(', ')}`} style={{ display: 'flex', alignItems: 'flex-end', gap: 'var(--sp-6)', height: 52 }}>
+                  {bars.map((b, i) => <span key={b.c} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--sp-4)' }}><span style={{ width: '100%', height: Math.round((b.val / 5) * 40), borderRadius: 4, background: i === bars.length - 1 ? 'var(--ink-900)' : 'var(--paper)', border: '1.5px solid var(--ink-900)', boxSizing: 'border-box' }} /><span style={{ fontFamily: mono, fontSize: 'var(--fs-10)' }}>{b.c.split('-')[1]}</span></span>)}
                 </div>}
-                <span style={{ fontSize: 14, borderTop: '1.5px solid var(--ink-900)', paddingTop: 10 }}>{avg ? trendTxt : 'Dê uma nota para ver a média'}</span>
+                <span style={{ fontSize: 'var(--fs-14)', borderTop: '1.5px solid var(--ink-900)', paddingTop: 10 }}>{avg ? trendTxt : 'Dê uma nota para ver a média'}</span>
               </div>
-              {low && <div className="coops-pu" style={{ borderRadius: 18, background: 'var(--ink-800)', border: '1px solid var(--ink-600)', padding: '14px 16px', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+              {low && <div className="coops-pu" style={{ borderRadius: 'var(--r-18)', background: 'var(--ink-800)', border: '1px solid var(--ink-600)', padding: '14px 16px', display: 'flex', gap: 'var(--sp-12)', alignItems: 'flex-start' }}>
                 <svg width="32" height="32" viewBox="0 0 100 100" aria-hidden="true" style={{ flex: 'none' }}><path d="M50 6 60 38 94 50 60 62 50 94 40 62 6 50 40 38z" fill="var(--deck-agente)" stroke="var(--ink-900)" strokeWidth="3" strokeLinejoin="round" /><circle cx="44" cy="48" r="3.5" fill="var(--ink-900)" /><circle cx="56" cy="48" r="3.5" fill="var(--ink-900)" /></svg>
-                <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span style={{ fontFamily: mono, fontSize: 11, color: 'var(--deck-agente)' }}>AGENTE</span><span style={{ fontSize: 14, lineHeight: 1.45 }}>{isOwn ? low.tip : MGR_TIPS[low.id](fn)}</span></span>
+                <span style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><span style={{ fontFamily: mono, fontSize: 'var(--fs-11)', color: 'var(--deck-agente)' }}>AGENTE</span><span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.45 }}>{isOwn ? low.tip : MGR_TIPS[low.id](fn)}</span></span>
               </div>}
               {isOwn ? <>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <label htmlFor="sd-nota" style={{ fontSize: 14, color: 'var(--ink-300)' }}>Quer contar algo para o manager? (opcional)</label>
-                  <textarea id="sd-nota" rows={4} value={note} onChange={(e) => { dirty.current = true; setNote(e.target.value); setSent(false); }} placeholder="Como foram as últimas semanas" style={{ fontFamily: 'inherit', fontSize: 16, lineHeight: 1.5, color: 'var(--paper)', background: 'var(--ink-800)', border: '1.5px solid var(--ink-600)', borderRadius: 12, padding: '12px 14px', resize: 'vertical', boxSizing: 'border-box', width: '100%' }} />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
+                  <label htmlFor="sd-nota" style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>Quer contar algo para o manager? (opcional)</label>
+                  <textarea id="sd-nota" rows={4} value={note} onChange={(e) => { dirty.current = true; setNote(e.target.value); setSent(false); }} placeholder="Como foram as últimas semanas" style={{ fontFamily: 'inherit', fontSize: 'var(--fs-16)', lineHeight: 1.5, color: 'var(--paper)', background: 'var(--ink-800)', border: '1.5px solid var(--ink-600)', borderRadius: 'var(--r-12)', padding: '12px 14px', resize: 'vertical', boxSizing: 'border-box', width: '100%' }} />
                 </div>
-                {err && <span role="alert" style={{ fontSize: 14, fontWeight: 600, color: 'var(--deck-jornada)' }}>{err}</span>}
-                <button type="button" disabled={busy} onClick={send} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 52, color: 'var(--ink-900)', background: sent ? 'var(--paper)' : 'var(--lilac-300)', border: 0, fontFamily: 'inherit', fontWeight: 600, fontSize: 16, borderRadius: 14, cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1 }}>{busy && <Spinner />}{busy ? 'Enviando…' : sent ? 'Check-in enviado ✓' : 'Enviar check-in de saúde'}</button>
+                {err && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{err}</span>}
+                <button type="button" disabled={busy} onClick={send} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-10)', minHeight: 52, color: 'var(--ink-900)', background: sent ? 'var(--paper)' : 'var(--lilac-300)', border: 0, fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-16)', borderRadius: 'var(--r-14)', cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1 }}>{busy && <Spinner />}{busy ? 'Enviando…' : sent ? 'Check-in enviado ✓' : 'Enviar check-in de saúde'}</button>
               </> : <>
-                {last?.note && <div style={{ borderRadius: 18, background: 'var(--ink-800)', border: '1px solid var(--ink-600)', padding: 16, display: 'flex', flexDirection: 'column', gap: 6 }}><span style={{ fontFamily: mono, fontSize: 11, color: 'var(--ink-300)' }}>COMENTÁRIO DE {fn.toUpperCase()}</span><span style={{ fontSize: 15, lineHeight: 1.5 }}>“{last.note}”</span></div>}
-                <a href={`/p/${projectId}/pessoas/${person.id}/eventos`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 52, color: 'var(--ink-900)', background: 'var(--lilac-300)', textDecoration: 'none', fontWeight: 600, fontSize: 16, borderRadius: 14 }}>Levar para o próximo 1:1</a>
+                {last?.note && <div style={{ borderRadius: 'var(--r-18)', background: 'var(--ink-800)', border: '1px solid var(--ink-600)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={{ fontFamily: mono, fontSize: 'var(--fs-11)', color: 'var(--ink-300)' }}>COMENTÁRIO DE {fn.toUpperCase()}</span><span style={{ fontSize: 'var(--fs-15)', lineHeight: 1.5 }}>“{last.note}”</span></div>}
+                <a href={`/p/${projectId}/pessoas/${person.id}/eventos`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 52, color: 'var(--ink-900)', background: 'var(--lilac-300)', textDecoration: 'none', fontWeight: 600, fontSize: 'var(--fs-16)', borderRadius: 'var(--r-14)' }}>Levar para o próximo 1:1</a>
               </>}
             </aside>
           </div>
