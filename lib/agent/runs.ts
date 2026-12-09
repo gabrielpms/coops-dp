@@ -39,7 +39,7 @@ type Run = NonNullable<Awaited<ReturnType<typeof db.agentRun.findUnique>>>;
 export function publicRun(run: Run) {
   const st = run.state as unknown as RunState;
   return {
-    id: run.id, status: run.status as 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED', createdAt: run.createdAt.toISOString(), error: run.error,
+    id: run.id, source: run.source, status: run.status as 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED', createdAt: run.createdAt.toISOString(), error: run.error,
     steps: st.steps.map((s) => ({ id: s.id, label: s.label, status: s.status, error: s.error ?? null })),
     progress: progress(st),
     result: run.status === 'DONE' ? st.results : null,
