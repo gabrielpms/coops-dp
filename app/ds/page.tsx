@@ -86,6 +86,11 @@ const DsNav = () => (
 // Página interna de conferência visual do DS (PRD §4): reúne os componentes reais do app. Passe o mouse ou foque para ver as micro-interações.
 export default function DS() {
   if (process.env.NODE_ENV === 'production') return null;
+  return <DsPage />;
+}
+
+// O mesmo conteúdo também é servido ao vivo, em produção, no endereço longo e secreto (app/ds-<token>): não existe cópia que envelheça.
+export function DsPage() {
   const toolKinds = Object.keys(TOOL_ICON_PARTS);
   const agentKinds: AgentKind[] = ['prod', 'prob', 'nec', 'ask', 'ctx'];
   const study = ['LIVRO', 'VIDEO', 'ARTIGO', 'CURSO', 'PODCAST', 'LINK'] as const;
