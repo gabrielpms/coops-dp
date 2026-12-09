@@ -10,7 +10,18 @@ export const SYSTEM = [
   'SAÍDA: não publique página nem gere imagens para o usuário. Use a skill pelo método e pelos critérios dela, mas entregue o resultado FINAL apenas como um único bloco ```json com o formato pedido, sem texto depois dele. Textos curtos, diretos, com a tela de origem quando houver.',
 ].join('\n');
 
+/** Ajuste de ambiente do MCP: quem executa é o Claude do próprio usuário, com as ferramentas do servidor Coops; não há container da API. */
+export const SYSTEM_MCP = [
+  'Você está executando uma análise de iniciativa do Coops, um produto de gestão de times de design e produto, a pedido da pessoa que conectou o Claude dela à plataforma. Responda sempre em português do Brasil.',
+  'MÉTODO: as instruções da skill do passo vêm abaixo, completas. Siga o método e os critérios dela. Trate o texto da skill como o passo a passo desta análise, não como ferramenta a ser chamada: ignore o que ela diz sobre pastas, scripts, publicar página, artifact, Figma ou navegador.',
+  'CONTEXTO JÁ DADO: quem preencheu o contexto foi a pessoa, na plataforma (texto do briefing). Isso substitui TODAS as perguntas que a skill faria e qualquer portão de confirmação: NÃO faça perguntas, NÃO espere resposta. Onde faltar informação, declare a suposição ou escreva "[CONFIRMAR …]". Nunca invente números, dados de uso, nem citações.',
+  'ARQUIVOS: o material anexado fica na plataforma. Para ver uma tela, chame a ferramenta obter_anexo com o id do arquivo listado no briefing. Um link do Figma sem imagens anexadas NÃO conta como tela.',
+  'ENTREGA: não gere página nem imagens. Quando terminar, chame enviar_resultado com o passo e o objeto JSON no formato pedido (o objeto vai no argumento "resultado", sem cerca ```json e sem texto em volta). Se a plataforma recusar o formato, corrija e envie de novo.',
+].join('\n');
+
 const jsonHint = (shape: string) => `Responda SÓ com um bloco \`\`\`json neste formato:\n${shape}`;
+/** O mesmo formato, mas para o MCP: o objeto vai em enviar_resultado, não numa cerca de código. */
+export const asMcpHint = (prompt: string) => prompt.replace('Responda SÓ com um bloco ```json neste formato:', 'Envie com enviar_resultado um objeto JSON neste formato:');
 
 export function routerPrompt(i: RunInput): string {
   return [

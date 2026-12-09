@@ -47,6 +47,22 @@ model User {
   drafts        Draft[]
   persons       Person[]
   loginTokens   LoginToken[]
+  mcpTokens     McpToken[]
+}
+
+// Token pessoal para conectar o Claude do usuário ao MCP da plataforma. Só o hash fica guardado; o valor aparece uma vez, ao criar.
+model McpToken {
+  id         String    @id @default(uuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  tokenHash  String    @unique
+  last4      String
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
 }
 
 model LoginToken {
@@ -602,6 +618,7 @@ model AgentRun {
   initiativeId String
   initiative   Initiative @relation(fields: [initiativeId], references: [id], onDelete: Cascade)
   kind         String     @default("ANALISE")
+  source       String     @default("API") // API: o servidor chama a Anthropic com a chave do dono · MCP: o Claude do usuário executa as skills e envia o resultado
   status       String     @default("QUEUED") // QUEUED · RUNNING · DONE · FAILED
   state        Json // { steps, files, results }: passos, arquivos já enviados à Anthropic e a saída validada de cada passo
   input        Json? // retrato do contexto no momento da execução (auditoria)
