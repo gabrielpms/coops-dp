@@ -63,7 +63,7 @@ export function UserDeck({ user, draft, onDraftChange, onClose, onSaved }: { use
       <Err show={errs.name}>Escreva seu nome para seguir.</Err>
       <label htmlFor="uw-cargo" style={label()}>CARGO · OPCIONAL</label>
       <input id="uw-cargo" type="text" value={form.title} placeholder="Ex.: Head de Design" onChange={(e) => set({ title: e.target.value })} style={cardInput} />
-      <div role="group" aria-label="Sugestões de cargo" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{LEADER_TITLES.map((t) => <button key={t} type="button" aria-pressed={form.title === t} className="tw-chip" onClick={() => set({ title: t })} style={chipStyle(form.title === t)}>{t}</button>)}</div>
+      <div role="group" aria-label="Sugestões de cargo" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{LEADER_TITLES.map((t) => <button key={t} type="button" aria-pressed={form.title === t} className="tw-chip" onClick={() => set({ title: t })} style={chipStyle(form.title === t)}>{t}</button>)}</div>
     </>) },
     { id: 'avatar', size: 'lg', bg: 'var(--paper)', node: (<><Title>Monte o avatar</Title><Help>Ele aparece no topo da plataforma, no seu perfil e nos decks.</Help><AvatarEditor value={form.avatar} onChange={(avatar) => set({ avatar })} /></>) },
     { id: 'email', size: 'sm', bg: 'var(--deck-saude)', node: (<>
@@ -85,9 +85,9 @@ export function UserDeck({ user, draft, onDraftChange, onClose, onSaved }: { use
     </>) },
     { id: 'resumo', size: 'sm', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere seus dados?</Title><Help>As mudanças aparecem em todos os projetos.</Help>
-      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+      <div style={{ display: 'flex', gap: 'var(--sp-16)', flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <span style={{ lineHeight: 0, borderRadius: '50%', border: '2px solid var(--ink-900)' }} aria-hidden="true"><Avatar {...form.avatar} size={120} label="" /></span>
-        <div style={{ flex: '1 1 220px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ flex: '1 1 220px', display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
           <SummaryRow k="NOME" v={form.name || '—'} /><SummaryRow k="CARGO" v={form.title || 'Sem cargo'} /><SummaryRow k="E-MAIL" v={form.email || '—'} /><SummaryRow k="SENHA" v={changingPw ? 'Será trocada' : 'Sem mudança'} />
         </div>
       </div>

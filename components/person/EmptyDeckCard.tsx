@@ -21,16 +21,16 @@ export function EmptyDeckCard({ kind, asManager, skillCount, href }: { kind: Emp
   }[kind];
   const locked = kind === 'jornada' && !m;
   return (
-    <article className="coops-card" aria-label={`Deck de ${d.label.toLowerCase()} vazio`} style={{ minHeight: 360, boxSizing: 'border-box', borderRadius: 22, background: d.tint, border: `2px dashed ${d.color}`, padding: 22, display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <span style={{ display: 'flex', justifyContent: 'space-between', ...mono, fontSize: 11, letterSpacing: '0.06em', color: d.color }}><span>{d.label}</span><span>0 CARTAS</span></span>
+    <article className="coops-card" aria-label={`Deck de ${d.label.toLowerCase()} vazio`} style={{ minHeight: 360, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: d.tint, border: `2px dashed ${d.color}`, padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
+      <span style={{ display: 'flex', justifyContent: 'space-between', ...mono, fontSize: 'var(--fs-11)', letterSpacing: '0.06em', color: d.color }}><span>{d.label}</span><span>0 CARTAS</span></span>
       <span style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 120 }}>
         <svg width="84" height="84" viewBox="0 0 64 64" fill="none" stroke={d.color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="3 3" aria-hidden="true">{ICONS[kind].map((p) => <path key={p} d={p} />)}</svg>
       </span>
-      <span style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.2 }}>{d.title}</span>
-      <span style={{ fontSize: 14, lineHeight: 1.45, color: 'var(--ink-300)' }}>{d.hint}</span>
+      <span style={{ fontSize: 'var(--fs-20)', fontWeight: 700, lineHeight: 1.2 }}>{d.title}</span>
+      <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.45, color: 'var(--ink-300)' }}>{d.hint}</span>
       {locked
-        ? <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, fontSize: 14, color: 'var(--ink-300)', border: '1.5px dashed var(--ink-400)', borderRadius: 12 }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>Vem do seu manager</span>
-        : <CoopsLink href={href} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 14, color: 'var(--ink-900)', background: d.color, border: 0, borderRadius: 12, minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>{d.cta}</CoopsLink>}
+        ? <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-6)', minHeight: 44, fontSize: 'var(--fs-14)', color: 'var(--ink-300)', border: '1.5px dashed var(--ink-400)', borderRadius: 'var(--r-12)' }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>Vem do seu manager</span>
+        : <CoopsLink href={href} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--ink-900)', background: d.color, border: 0, borderRadius: 'var(--r-12)', minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>{d.cta}</CoopsLink>}
     </article>
   );
 }

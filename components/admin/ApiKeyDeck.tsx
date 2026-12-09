@@ -48,10 +48,10 @@ export function ApiKeyDeck({ configured, last4, model: model0, onClose, onSaved 
     { id: 'modelo', size: 'sm', bg: 'var(--deck-skills)', node: (<>
       <Title>Qual modelo o agente usa?</Title><Help>Vale para todas as análises dos seus projetos. Dá para mudar quando quiser.</Help>
       <span style={label()}>MODELO</span>
-      <div role="radiogroup" aria-label="Modelo" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div role="radiogroup" aria-label="Modelo" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
         {MODELS.map((m) => { const on = model === m.id; return (
-          <button key={m.id} type="button" role="radio" aria-checked={on} className="tw-chip" onClick={() => setModel(m.id)} style={{ ...chipStyle(on), display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2, padding: '10px 14px' }}>
-            <b style={{ fontSize: 15 }}>{m.name}</b><span style={{ fontSize: 12, fontWeight: 400 }}>{m.hint}</span>
+          <button key={m.id} type="button" role="radio" aria-checked={on} className="tw-chip" onClick={() => setModel(m.id)} style={{ ...chipStyle(on), display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--sp-4)', padding: '10px 14px' }}>
+            <b style={{ fontSize: 'var(--fs-15)' }}>{m.name}</b><span style={{ fontSize: 'var(--fs-12)', fontWeight: 400 }}>{m.hint}</span>
           </button>); })}
       </div>
     </>) },

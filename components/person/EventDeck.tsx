@@ -20,8 +20,8 @@ function ListEditor({ items, onChange, aria, ph }: { items: string[]; onChange: 
   const [v, setV] = useState('');
   const add = () => { const t = v.trim(); if (t) { onChange([...items, t]); setV(''); } };
   return (<>
-    {items.map((it, i) => <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, borderRadius: 12, border: '1.5px solid var(--ink-900)', background: 'var(--paper)', padding: '6px 6px 6px 12px' }}><span style={{ ...label(11), fontWeight: 700 }}>{i + 1}</span><span style={{ flex: 1, fontSize: 14 }}>{it}</span><button type="button" aria-label={`Remover ${it}`} onClick={() => onChange(items.filter((_, j) => j !== i))} style={{ width: 44, height: 44, border: 0, background: 'transparent', cursor: 'pointer' }}>✕</button></div>)}
-    <form onSubmit={(e) => { e.preventDefault(); add(); }} style={{ display: 'flex', gap: 8 }}><input type="text" aria-label={aria} placeholder={ph} value={v} onChange={(e) => setV(e.target.value)} style={{ ...cardInput, flex: '1 1 auto' }} /><button type="submit" style={darkBtn}>+ Adicionar</button></form>
+    {items.map((it, i) => <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', borderRadius: 'var(--r-12)', border: '1.5px solid var(--ink-900)', background: 'var(--paper)', padding: '6px 6px 6px 12px' }}><span style={{ ...label(11), fontWeight: 700 }}>{i + 1}</span><span style={{ flex: 1, fontSize: 'var(--fs-14)' }}>{it}</span><button type="button" aria-label={`Remover ${it}`} onClick={() => onChange(items.filter((_, j) => j !== i))} style={{ width: 44, height: 44, border: 0, background: 'transparent', cursor: 'pointer' }}>✕</button></div>)}
+    <form onSubmit={(e) => { e.preventDefault(); add(); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}><input type="text" aria-label={aria} placeholder={ph} value={v} onChange={(e) => setV(e.target.value)} style={{ ...cardInput, flex: '1 1 auto' }} /><button type="submit" style={darkBtn}>+ Adicionar</button></form>
   </>);
 }
 
@@ -66,7 +66,7 @@ export function EventDeck({ personId, personName, kind, draft, onDraftChange, on
   const text = (id: string, bg: string, q: string, help: string, key: 'body' | 'msg', aria: string, optional = true): DeckCard => ({ id, bg, optional, node: (<><Title>{q}</Title><Help>{help}</Help><textarea aria-label={aria} value={form[key]} onChange={(e) => set({ [key]: e.target.value })} style={{ ...cardInput, minHeight: 170, resize: 'vertical' }} /></>) });
   const list = (id: string, bg: string, q: string, help: string, key: 'pedidos' | 'radar' | 'combinados' | 'proximo', aria: string): DeckCard => ({ id, bg, optional: true, node: (<><Title>{q}</Title><Help>{help}</Help><ListEditor items={form[key]} onChange={(v) => set({ [key]: v })} aria={aria} ph="Escreva e adicione" /></>) });
   const dePara = (q: string, help: string, a: string, b: string): DeckCard => ({ id: 'depara', bg: 'var(--deck-skills)', optional: true, node: (<><Title>{q}</Title><Help>{help}</Help><label htmlFor="ev-de" style={label()}>DE</label><input id="ev-de" type="text" placeholder={a} value={form.de} onChange={(e) => set({ de: e.target.value })} style={cardInput} /><label htmlFor="ev-para" style={label()}>PARA</label><input id="ev-para" type="text" placeholder={b} value={form.para} onChange={(e) => set({ para: e.target.value })} style={cardInput} /></>) });
-  const summary = (rows: [string, string][]): DeckCard => ({ id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<><Title>Confere {kind === 'CHECKIN' ? 'o check-in' : kind === 'FEEDBACK' ? 'o feedback' : 'o registro'}?</Title><Help>Ele entra no deck de Registros de {personName} como uma carta de {lbl.toLowerCase()}.</Help><div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{rows.map(([k, v]) => <SummaryRow key={k} k={k} v={v} />)}</div></>) });
+  const summary = (rows: [string, string][]): DeckCard => ({ id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<><Title>Confere {kind === 'CHECKIN' ? 'o check-in' : kind === 'FEEDBACK' ? 'o feedback' : 'o registro'}?</Title><Help>Ele entra no deck de Registros de {personName} como uma carta de {lbl.toLowerCase()}.</Help><div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>{rows.map(([k, v]) => <SummaryRow key={k} k={k} v={v} />)}</div></>) });
 
   let cards: DeckCard[] = [];
   if (kind === 'CHECKIN') cards = [first, text('conv', 'var(--paper)', 'Como foi a conversa?', 'Um resumo curto para lembrar do contexto depois.', 'body', 'Resumo da conversa'),
@@ -88,7 +88,7 @@ export function EventDeck({ personId, personName, kind, draft, onDraftChange, on
 
   return (
     <BottomSheet tag={TAG} title={`Novo ${lbl.toLowerCase()}`} onClose={onClose}>
-      <button type="button" onClick={onChangeType} style={{ alignSelf: 'flex-start', fontFamily: 'inherit', fontSize: 14, color: 'var(--lilac-300)', background: 'none', border: 0, minHeight: 44, cursor: 'pointer', padding: 0 }}>Trocar o tipo</button>
+      <button type="button" onClick={onChangeType} style={{ alignSelf: 'flex-start', fontFamily: 'inherit', fontSize: 'var(--fs-14)', color: 'var(--lilac-300)', background: 'none', border: 0, minHeight: 44, cursor: 'pointer', padding: 0 }}>Trocar o tipo</button>
       <QuestionDeck tag={TAG} cards={cards} step={d.step} onGo={go} busy={busy} busyLabel="Registrando…" error={serverError} nextLabel={d.step === LAST ? 'Registrar' : 'Próxima'} />
     </BottomSheet>
   );

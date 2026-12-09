@@ -56,8 +56,8 @@ export function PowerUpDeck({ personId, personName, skills, draft, onDraftChange
   const cards: DeckCard[] = [
     { id: 'tipo', bg: 'var(--lilac-300)', node: (<>
       <Title>Que tipo de power up?</Title><Help>Power up é uma ação que acelera o seu desenvolvimento: uma mentoria, um curso ou um projeto paralelo.</Help>
-      <div role="radiogroup" aria-label="Tipo de power up" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {TYPES.map((x) => <button key={x.id} type="button" role="radio" aria-checked={t === x.id} onClick={() => { set({ type: x.id }); setErrs({}); }} style={{ fontFamily: 'inherit', textAlign: 'left', minHeight: 64, borderRadius: 14, border: '2px solid var(--ink-900)', background: x.bg, boxShadow: t === x.id ? '0 0 0 3px var(--paper), 0 0 0 5px var(--ink-900)' : 'none', padding: '10px 14px', cursor: 'pointer', color: 'var(--ink-900)' }}><span style={{ display: 'block', fontSize: 17, fontWeight: 700 }}>{x.label}</span><span style={{ fontSize: 13 }}>{x.hint}</span></button>)}
+      <div role="radiogroup" aria-label="Tipo de power up" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
+        {TYPES.map((x) => <button key={x.id} type="button" role="radio" aria-checked={t === x.id} onClick={() => { set({ type: x.id }); setErrs({}); }} style={{ fontFamily: 'inherit', textAlign: 'left', minHeight: 64, borderRadius: 'var(--r-14)', border: '2px solid var(--ink-900)', background: x.bg, boxShadow: t === x.id ? '0 0 0 3px var(--paper), 0 0 0 5px var(--ink-900)' : 'none', padding: '10px 14px', cursor: 'pointer', color: 'var(--ink-900)' }}><span style={{ display: 'block', fontSize: 'var(--fs-16)', fontWeight: 700 }}>{x.label}</span><span style={{ fontSize: 'var(--fs-13)' }}>{x.hint}</span></button>)}
       </div>
       <Err show={errs.type}>Escolha um tipo para seguir.</Err>
     </>) },
@@ -69,22 +69,22 @@ export function PowerUpDeck({ personId, personName, skills, draft, onDraftChange
     { id: 'skill', bg: 'var(--deck-skills)', optional: true, node: (<>
       <Title>Que skill ele acelera?</Title><Help>Ajuda o manager a ligar o power up ao PDI.</Help>
       <input type="text" aria-label="Skill acelerada" placeholder="Ex.: Pesquisa" value={form.skill} onChange={(e) => set({ skill: e.target.value })} style={cardInput} />
-      {skills.length > 0 && <div role="group" aria-label="Skills do projeto" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{skills.map((s) => <button key={s} type="button" aria-pressed={form.skill === s} className="tw-chip" onClick={() => set({ skill: s })} style={chipStyle(form.skill === s)}>{s}</button>)}</div>}
+      {skills.length > 0 && <div role="group" aria-label="Skills do projeto" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{skills.map((s) => <button key={s} type="button" aria-pressed={form.skill === s} className="tw-chip" onClick={() => set({ skill: s })} style={chipStyle(form.skill === s)}>{s}</button>)}</div>}
     </>) },
     { id: 'ritmo', bg: 'var(--deck-brain)', optional: true, node: t === 'MENTORIA' ? (<>
       <Title>Com que frequência?</Title><Help>O ritmo combinado entre vocês.</Help>
-      <div role="radiogroup" aria-label="Frequência" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{FREQS.map((f) => <button key={f} type="button" role="radio" aria-checked={form.frequency === f} className="tw-chip" onClick={() => set({ frequency: f })} style={chipStyle(form.frequency === f)}>{f}</button>)}</div>
+      <div role="radiogroup" aria-label="Frequência" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{FREQS.map((f) => <button key={f} type="button" role="radio" aria-checked={form.frequency === f} className="tw-chip" onClick={() => set({ frequency: f })} style={chipStyle(form.frequency === f)}>{f}</button>)}</div>
     </>) : (<>
       <Title>Quanto você já fez?</Title><Help>Dá para atualizar depois.</Help>
       <span style={{ ...label(11), }}>{form.progress}% CONCLUÍDO</span>
-      <div role="radiogroup" aria-label="Progresso" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{[0, 10, 25, 50, 75, 100].map((n) => <button key={n} type="button" role="radio" aria-checked={form.progress === n} className="tw-chip" onClick={() => set({ progress: n })} style={chipStyle(form.progress === n)}>{n === 0 ? 'Ainda não comecei' : `${n}%`}</button>)}</div>
+      <div role="radiogroup" aria-label="Progresso" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{[0, 10, 25, 50, 75, 100].map((n) => <button key={n} type="button" role="radio" aria-checked={form.progress === n} className="tw-chip" onClick={() => set({ progress: n })} style={chipStyle(form.progress === n)}>{n === 0 ? 'Ainda não comecei' : `${n}%`}</button>)}</div>
     </>) },
     { id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere o power up?</Title><Help>É assim que ele vai aparecer na lista. Aparece no perfil de {personName} e no 1:1 com o manager.</Help>
-      <div aria-hidden="true" style={{ alignSelf: 'flex-start', width: 260, borderRadius: 18, background: 'var(--deck-agente)', border: '2px solid var(--ink-900)', padding: 16, display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <span style={label(10)}>{tl.toUpperCase() || 'POWER UP'}</span><span style={{ fontSize: 20, fontWeight: 700 }}>{form.name || 'Nome do power up'}</span>
-        <span style={{ fontSize: 13 }}>{t === 'MENTORIA' ? form.frequency || 'Sem frequência' : `${form.progress}% concluído`}</span>
-        {form.skill && <span style={{ fontSize: 12, fontWeight: 600, background: 'var(--deck-skills)', border: '1.5px solid var(--ink-900)', borderRadius: 999, padding: '3px 9px', alignSelf: 'flex-start' }}>Skill: {form.skill}</span>}
+      <div aria-hidden="true" style={{ alignSelf: 'flex-start', width: 260, borderRadius: 'var(--r-18)', background: 'var(--deck-agente)', border: '2px solid var(--ink-900)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
+        <span style={label(10)}>{tl.toUpperCase() || 'POWER UP'}</span><span style={{ fontSize: 'var(--fs-20)', fontWeight: 700 }}>{form.name || 'Nome do power up'}</span>
+        <span style={{ fontSize: 'var(--fs-13)' }}>{t === 'MENTORIA' ? form.frequency || 'Sem frequência' : `${form.progress}% concluído`}</span>
+        {form.skill && <span style={{ fontSize: 'var(--fs-12)', fontWeight: 600, background: 'var(--deck-skills)', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '3px 9px', alignSelf: 'flex-start' }}>Skill: {form.skill}</span>}
       </div>
     </>) },
   ];

@@ -52,7 +52,7 @@ export function ProjectDataDeck({ projectId, initial, draft, onDraftChange, onCl
       <Err show={errs.name}>Escreva o nome da empresa para seguir.</Err>
       <label htmlFor="pd-seg" style={label()}>SEGMENTO · ESCOLHA UM OU ESCREVA O SEU</label>
       <input id="pd-seg" type="text" maxLength={60} placeholder="Ex.: Seguros, Games, Setor público…" value={form.segment} onChange={(e) => { set({ segment: e.target.value }); setErrs((x) => ({ ...x, segment: false })); }} style={cardInput} />
-      <div role="group" aria-label="Atalhos de segmento" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{SEGMENTS.map((s) => { const on = form.segment.trim().toLowerCase() === s.toLowerCase(); return <button key={s} type="button" aria-pressed={on} className="tw-chip" onClick={() => { set({ segment: s }); setErrs((x) => ({ ...x, segment: false })); }} style={chipStyle(on)}>{s}</button>; })}</div>
+      <div role="group" aria-label="Atalhos de segmento" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{SEGMENTS.map((s) => { const on = form.segment.trim().toLowerCase() === s.toLowerCase(); return <button key={s} type="button" aria-pressed={on} className="tw-chip" onClick={() => { set({ segment: s }); setErrs((x) => ({ ...x, segment: false })); }} style={chipStyle(on)}>{s}</button>; })}</div>
       <Err show={errs.segment}>Escolha ou escreva o segmento para seguir.</Err>
     </>) },
     { id: 'indicadores', bg: 'var(--deck-skills)', optional: true, node: (<>
@@ -60,7 +60,7 @@ export function ProjectDataDeck({ projectId, initial, draft, onDraftChange, onCl
       <AddRow value={typed.ind} onChange={(v) => setTyped((t) => ({ ...t, ind: v }))} onAdd={() => add('ind', 'indicators')} placeholder="Ex.: Retenção em 30 dias" aria="Novo indicador" />
       <ChipList items={form.indicators} onRemove={(i) => rm('indicators', i)} />
       <span style={label()}>SUGESTÕES</span>
-      <div role="group" aria-label="Sugestões de indicador" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{INDICATOR_SUGGESTIONS.filter((s) => !form.indicators.includes(s)).map((s) => <button key={s} type="button" className="tw-chip" onClick={() => set({ indicators: [...form.indicators, s] })} style={chipStyle(false)}>+ {s}</button>)}</div>
+      <div role="group" aria-label="Sugestões de indicador" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{INDICATOR_SUGGESTIONS.filter((s) => !form.indicators.includes(s)).map((s) => <button key={s} type="button" className="tw-chip" onClick={() => set({ indicators: [...form.indicators, s] })} style={chipStyle(false)}>+ {s}</button>)}</div>
     </>) },
     { id: 'concorrentes', bg: 'var(--deck-brain)', optional: true, node: (<>
       <Title>Quem são os concorrentes?</Title><Help>Ficam no deck da empresa e ajudam o agente a comparar soluções nas iniciativas.</Help>
@@ -69,7 +69,7 @@ export function ProjectDataDeck({ projectId, initial, draft, onDraftChange, onCl
     </>) },
     { id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere os dados?</Title><Help>Tudo isso alimenta o deck da empresa no projeto.</Help>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
         <SummaryRow k="EMPRESA" v={`${form.name || '—'} · ${form.segment || 'sem segmento'}`} />
         <SummaryRow k="INDICADORES-CHAVE" v={form.indicators.length ? form.indicators.join(', ') : 'Nenhum ainda'} />
         <SummaryRow k="CONCORRENTES" v={form.competitors.length ? form.competitors.join(', ') : 'Nenhum ainda'} />

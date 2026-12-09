@@ -32,11 +32,11 @@ export function SquadTableCard({ href, squad, seats, cardId }: { cardId?: string
   const cards = small ? { w: 26, h: 34, top: 115, r: 5, lefts: [45, 73, 101, 129] } : { w: 20, h: 27, top: 89, r: 4, lefts: [60, 80, 100, 120] };
   const empty = n === 0;
   return (
-    <CoopsLink className="coops-m coops-enter" data-card-id={cardId} href={href} aria-label={`Abrir a mesa do time ${squad.name}`} style={{ color: 'var(--ink-900)', textDecoration: 'none', borderRadius: 24, background: 'var(--lilac-300)', border: '2px solid var(--ink-900)', overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: 360, boxShadow: '6px 6px 0 var(--lilac-700)' }}>
+    <CoopsLink className="coops-m coops-enter" data-card-id={cardId} href={href} aria-label={`Abrir a mesa do time ${squad.name}`} style={{ color: 'var(--ink-900)', textDecoration: 'none', borderRadius: 'var(--r-22)', background: 'var(--lilac-300)', border: '2px solid var(--ink-900)', overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: 360, boxShadow: '6px 6px 0 var(--lilac-700)' }}>
       <div style={{ padding: '14px 16px 0', display: 'flex', justifyContent: 'space-between', ...label(11, '0.06em') }}><span>MESA DO TIME</span><span>{n} {n === 1 ? 'PESSOA' : 'PESSOAS'}</span></div>
       {empty ? (
         <div className="coops-av" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 'none', height: 204, paddingTop: 2 }}>
-          <span aria-hidden="true" style={{ width: 120, height: 120, borderRadius: '50%', border: '2px dashed var(--ink-900)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, textAlign: 'center', padding: 12, boxSizing: 'border-box' }}>Sem pessoas ainda</span>
+          <span aria-hidden="true" style={{ width: 120, height: 120, borderRadius: '50%', border: '2px dashed var(--ink-900)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-13)', textAlign: 'center', padding: 'var(--sp-12)', boxSizing: 'border-box' }}>Sem pessoas ainda</span>
         </div>
       ) : (
         <div className="coops-av" style={{ display: 'flex', justifyContent: 'center', paddingTop: table.pad }}>
@@ -53,10 +53,10 @@ export function SquadTableCard({ href, squad, seats, cardId }: { cardId?: string
           </div>
         </div>
       )}
-      <div style={{ flex: 1, padding: '14px 16px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 4 }}>
-        <span style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1, overflowWrap: 'anywhere' }}>{squad.name}</span>
-        {squad.description && <span style={{ fontSize: 14 }}>{squad.description}</span>}
-        <span style={{ marginTop: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: 'var(--paper)', background: 'var(--ink-900)', borderRadius: 999, padding: '7px 12px' }}>Sentar à mesa<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+      <div style={{ flex: 1, padding: '14px 16px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 'var(--sp-4)' }}>
+        <span style={{ fontSize: 'var(--fs-22)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1, overflowWrap: 'anywhere' }}>{squad.name}</span>
+        {squad.description && <span style={{ fontSize: 'var(--fs-14)' }}>{squad.description}</span>}
+        <span style={{ marginTop: 'auto', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-6)', fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--paper)', background: 'var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '7px 12px' }}>Sentar à mesa<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
       </div>
     </CoopsLink>
   );

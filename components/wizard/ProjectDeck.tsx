@@ -94,11 +94,11 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
   };
   const removeFrom = (field: 'indicators' | 'competitors' | 'links' | 'skills', i: number) => set({ [field]: form[field].filter((_, j) => j !== i) } as Partial<ProjectForm>);
 
-  const Title = ({ children }: { children: ReactNode }) => <span style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.15 }}>{children}</span>;
-  const Help = ({ children }: { children: ReactNode }) => <span style={{ fontSize: 14, lineHeight: 1.45 }}>{children}</span>;
-  const Err = ({ show, children }: { show?: boolean; children: ReactNode }) => (show ? <span role="alert" style={{ fontSize: 14, fontWeight: 600 }}>{children}</span> : null);
+  const Title = ({ children }: { children: ReactNode }) => <span style={{ fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.15 }}>{children}</span>;
+  const Help = ({ children }: { children: ReactNode }) => <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.45 }}>{children}</span>;
+  const Err = ({ show, children }: { show?: boolean; children: ReactNode }) => (show ? <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600 }}>{children}</span> : null);
   const chips = (field: 'indicators' | 'competitors' | 'links' | 'skills', items: string[]) => (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>
       {items.map((it, i) => (
         <button key={it} type="button" onClick={() => removeFrom(field, i)} aria-label={`Remover ${it}`} className="tw-chip" style={removableChip}>
           {it}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
@@ -107,7 +107,7 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
     </div>
   );
   const addRow = (k: 'ind' | 'con' | 'link' | 'skill', field: 'indicators' | 'competitors' | 'links' | 'skills', ph: string, aria: string) => (
-    <form onSubmit={(e) => { e.preventDefault(); addTo(field, k); }} style={{ display: 'flex', gap: 8 }}>
+    <form onSubmit={(e) => { e.preventDefault(); addTo(field, k); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}>
       <input type="text" aria-label={aria} placeholder={ph} value={typed[k]} onChange={(e) => setTyped((t) => ({ ...t, [k]: e.target.value }))} style={{ ...cardInput, flex: '1 1 auto' }} />
       <button type="submit" style={darkBtn}>Adicionar</button>
     </form>
@@ -131,7 +131,7 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
       <Err show={errs.name}>Escreva o nome da empresa para seguir.</Err>
       <Mono htmlFor="pw-segmento">SEGMENTO · ESCOLHA UM OU ESCREVA O SEU</Mono>
       <input id="pw-segmento" type="text" maxLength={60} placeholder="Ex.: Seguros, Games, Setor público…" value={form.segment} onChange={(e) => { set({ segment: e.target.value }); setErrs((x) => ({ ...x, segment: false })); }} style={cardInput} />
-      <div role="group" aria-label="Atalhos de segmento" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      <div role="group" aria-label="Atalhos de segmento" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>
         {SEGMENTS.map((s) => { const on = form.segment.trim().toLowerCase() === s.toLowerCase(); return <button key={s} type="button" aria-pressed={on} className="tw-chip" onClick={() => { set({ segment: s }); setErrs((x) => ({ ...x, segment: false })); }} style={chipStyle(on)}>{s}</button>; })}
       </div>
       <Err show={errs.segment}>Escolha ou escreva o segmento para seguir.</Err>
@@ -147,7 +147,7 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
       {addRow("ind", "indicators", "Ex.: Retenção em 30 dias", "Novo indicador")}
       {chips("indicators", form.indicators)}
       <span style={label()}>SUGESTÕES</span>
-      <div role="group" aria-label="Sugestões de indicador" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      <div role="group" aria-label="Sugestões de indicador" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>
         {INDICATOR_SUGGESTIONS.filter((s) => !form.indicators.includes(s)).map((s) => <button key={s} type="button" className="tw-chip" onClick={() => set({ indicators: [...form.indicators, s] })} style={chipStyle(false)}>+ {s}</button>)}
       </div>
     </>) },
@@ -164,22 +164,22 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
       {addRow("skill", "skills", "Ex.: Escrita de interface", "Nova skill")}
       {chips("skills", form.skills)}
       <span style={label()}>SUGESTÕES</span>
-      <div role="group" aria-label="Sugestões de skill" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      <div role="group" aria-label="Sugestões de skill" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>
         {DEFAULT_SKILLS.filter((s) => !form.skills.includes(s)).map((s) => <button key={s} type="button" className="tw-chip" onClick={() => { set({ skills: [...form.skills, s] }); setErrs((x) => ({ ...x, skills: false })); }} style={chipStyle(false)}>+ {s}</button>)}
       </div>
       <Err show={errs.skills}>Escolha pelo menos uma skill para seguir.</Err>
     </>) },
     { id: 'convites', bg: 'var(--deck-saude)', optional: true, node: (<>
       <Title>Quem entra na plataforma?</Title><Help>Cada pessoa recebe um convite por e-mail. Dá para convidar mais gente depois.</Help>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, borderRadius: 16, border: '1.5px solid var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 55%, transparent)', padding: 12 }}>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', borderRadius: 'var(--r-14)', border: '1.5px solid var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 55%, transparent)', padding: 'var(--sp-12)' }}>
+        <div style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
           <input type="text" aria-label="Nome da pessoa" placeholder="Nome" value={typed.pn} onChange={(e) => setTyped((t) => ({ ...t, pn: e.target.value }))} style={{ ...cardInput, flex: '1 1 160px', width: 'auto' }} />
           <input type="email" aria-label="E-mail da pessoa" placeholder="nome@empresa.com" value={typed.pe} onChange={(e) => setTyped((t) => ({ ...t, pe: e.target.value }))} style={{ ...cardInput, flex: '1 1 200px', width: 'auto' }} />
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)' }}>
             <span style={label()}>POSIÇÃO</span>
-            <div role="radiogroup" aria-label="Posição" style={{ display: 'flex', gap: 6 }}>
+            <div role="radiogroup" aria-label="Posição" style={{ display: 'flex', gap: 'var(--sp-6)' }}>
               {(['IC', 'MANAGER'] as const).map((p) => <button key={p} type="button" role="radio" aria-checked={pos === p} className="tw-chip" onClick={() => setPos(p)} style={chipStyle(pos === p)}>{POS_LABEL[p]}</button>)}
             </div>
           </div>
@@ -187,11 +187,11 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
         </div>
       </div>
       <Err show={errs.invite}>Coloque nome e um e-mail válido para convidar.</Err>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
         {form.invites.map((it, i) => (
-          <div key={it.email} style={{ display: 'flex', alignItems: 'center', gap: 10, borderRadius: 12, border: '1.5px solid var(--ink-900)', background: 'var(--paper)', padding: '8px 8px 8px 12px' }}>
-            <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column' }}><span style={{ fontSize: 15, fontWeight: 700 }}>{it.name}</span><span style={{ fontSize: 12 }}>{it.email}</span></span>
-            <span style={{ ...label(10), border: '1.5px solid var(--ink-900)', borderRadius: 999, padding: '3px 8px' }}>{it.position}</span>
+          <div key={it.email} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-10)', borderRadius: 'var(--r-12)', border: '1.5px solid var(--ink-900)', background: 'var(--paper)', padding: '8px 8px 8px 12px' }}>
+            <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column' }}><span style={{ fontSize: 'var(--fs-15)', fontWeight: 700 }}>{it.name}</span><span style={{ fontSize: 'var(--fs-12)' }}>{it.email}</span></span>
+            <span style={{ ...label(10), border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '3px 8px' }}>{it.position}</span>
             <button type="button" aria-label={`Tirar ${it.name}`} onClick={() => set({ invites: form.invites.filter((_, j) => j !== i) })} style={{ width: 44, height: 44, border: 0, background: 'transparent', cursor: 'pointer', color: 'var(--ink-900)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
             </button>
@@ -202,26 +202,26 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
     { id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere o projeto?</Title>
       <Help>{n ? `Ao criar, os convites vão para ${n} ${n === 1 ? 'pessoa' : 'pessoas'}.` : 'Dá para convidar pessoas depois, na gestão de time.'}</Help>
-      <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        <div aria-hidden="true" style={{ flex: '0 0 220px', borderRadius: 20, background: 'var(--paper)', border: '2px solid var(--ink-900)', padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', gap: 'var(--sp-16)', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <div aria-hidden="true" style={{ flex: '0 0 220px', borderRadius: 'var(--r-18)', background: 'var(--paper)', border: '2px solid var(--ink-900)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
           <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <svg width="40" height="40" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={segmentIcon(form.segment)} /></svg>
             <span style={label(10, '0')}>{(form.segment || 'Segmento').toUpperCase()}</span>
           </span>
-          <span style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{form.name || 'Nome da empresa'}</span>
-          <span style={{ fontSize: 12, lineHeight: 1.35 }}>{form.tagline || 'A frase da empresa aparece aqui.'}</span>
-          <span style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 4, borderTop: '1.5px solid var(--ink-900)', paddingTop: 8 }}>
-            {[[0, 'squads'], [n, 'pessoas'], [0, 'iniciativas']].map(([v, l]) => <span key={l} style={{ display: 'flex', flexDirection: 'column' }}><b style={{ fontSize: 18, fontWeight: 600 }}>{v}</b><span style={{ fontSize: 10 }}>{l}</span></span>)}
+          <span style={{ fontSize: 'var(--fs-22)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{form.name || 'Nome da empresa'}</span>
+          <span style={{ fontSize: 'var(--fs-12)', lineHeight: 1.35 }}>{form.tagline || 'A frase da empresa aparece aqui.'}</span>
+          <span style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 'var(--sp-4)', borderTop: '1.5px solid var(--ink-900)', paddingTop: 8 }}>
+            {[[0, 'squads'], [n, 'pessoas'], [0, 'iniciativas']].map(([v, l]) => <span key={l} style={{ display: 'flex', flexDirection: 'column' }}><b style={{ fontSize: 'var(--fs-18)', fontWeight: 600 }}>{v}</b><span style={{ fontSize: 'var(--fs-10)' }}>{l}</span></span>)}
           </span>
         </div>
-        <div style={{ flex: '1 1 240px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ flex: '1 1 240px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
           {[
             ['ESTRATÉGIA', form.strategy || 'Sem estratégia ainda'],
             ['INDICADORES-CHAVE', form.indicators.length ? form.indicators.join(', ') : 'Nenhum ainda'],
             ['MERCADO', `${cnt(form.competitors.length, 'concorrente', 'concorrentes')} · ${cnt(form.links.length, 'referência', 'referências').toLowerCase()}`],
             ['SKILLS', form.skills.join(', ')],
             ['PESSOAS', n ? form.invites.map((x) => `${x.name.split(' ')[0]} (${x.position === 'IC' ? 'IC' : 'Manager'})`).join(', ') : 'Ninguém convidado ainda'],
-          ].map(([k, v]) => <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 2, borderRadius: 12, background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: '10px 12px' }}><span style={label(10)}>{k}</span><span style={{ fontSize: 14, lineHeight: 1.4 }}>{v}</span></div>)}
+          ].map(([k, v]) => <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', borderRadius: 'var(--r-12)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: '10px 12px' }}><span style={label(10)}>{k}</span><span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}>{v}</span></div>)}
         </div>
       </div>
     </>) },

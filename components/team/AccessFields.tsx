@@ -14,11 +14,11 @@ export function AccessFields({ email, password, onPassword, error, id }: { email
   return (
     <>
       <label htmlFor={id} style={label()}>SENHA DE ACESSO</label>
-      <div style={{ display: 'flex', gap: 8 }}>
+      <div style={{ display: 'flex', gap: 'var(--sp-8)' }}>
         <input id={id} type="text" autoComplete="off" spellCheck={false} aria-label="Senha de acesso" placeholder={`Pelo menos ${MIN_PASSWORD} caracteres`} value={password} onChange={(e) => onPassword(e.target.value)} style={{ ...cardInput, flex: '1 1 auto', fontFamily: "'JetBrains Mono', monospace" }} />
         <button type="button" onClick={() => onPassword(generatePassword())} style={{ ...darkBtn, flex: 'none', minHeight: 52 }}>Gerar</button>
       </div>
-      {error && <span role="alert" style={{ fontSize: 14, fontWeight: 600 }}>A senha precisa ter pelo menos {MIN_PASSWORD} caracteres.</span>}
+      {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600 }}>A senha precisa ter pelo menos {MIN_PASSWORD} caracteres.</span>}
       <button type="button" onClick={copy} disabled={!password || !email} style={{ ...darkBtn, alignSelf: 'flex-start', background: 'transparent', color: 'var(--ink-900)', border: '1.5px solid var(--ink-900)', minHeight: 44, opacity: !password || !email ? 0.5 : 1 }}>{copied ? 'Copiado ✓' : 'Copiar e-mail e senha'}</button>
     </>
   );

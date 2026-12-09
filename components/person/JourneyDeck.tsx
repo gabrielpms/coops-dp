@@ -53,7 +53,7 @@ export function JourneyDeck({ personId, personName, kind, skills, skillLevels = 
     d.goTo(to);
   };
   const scale = (key: 'levelFrom' | 'levelTo', aria: string) => (
-    <div role="radiogroup" aria-label={aria} style={{ display: 'flex', gap: 6 }}>{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={form[key] === n} onClick={() => { set({ [key]: n } as Partial<JourneyForm>); setErrs({}); }} style={{ ...chipStyle(form[key] === n), minWidth: 52, minHeight: 44, textAlign: 'center' }}>{n}</button>)}</div>
+    <div role="radiogroup" aria-label={aria} style={{ display: 'flex', gap: 'var(--sp-6)' }}>{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={form[key] === n} onClick={() => { set({ [key]: n } as Partial<JourneyForm>); setErrs({}); }} style={{ ...chipStyle(form[key] === n), minWidth: 52, minHeight: 44, textAlign: 'center' }}>{n}</button>)}</div>
   );
   const kk = `${label0} · ${cycleName}`;
   void kk;
@@ -67,7 +67,7 @@ export function JourneyDeck({ personId, personName, kind, skills, skillLevels = 
     </>) : (<>
       <Title>Qual skill {personName} vai treinar?</Title><Help>Escolha uma das skills do time ou escreva outra.</Help>
       <input type="text" aria-label="Skill" value={form.title} onChange={(e) => { set({ title: e.target.value }); setErrs({}); }} style={cardInput} />
-      <div role="group" aria-label="Skills do projeto" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{skills.map((s) => <button key={s} type="button" aria-pressed={form.title === s} className="tw-chip" onClick={() => { set({ title: s, ...(selfAssess && skillLevels[s] ? { levelFrom: skillLevels[s] } : {}) }); setErrs({}); }} style={chipStyle(form.title === s)}>{s}</button>)}</div>
+      <div role="group" aria-label="Skills do projeto" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{skills.map((s) => <button key={s} type="button" aria-pressed={form.title === s} className="tw-chip" onClick={() => { set({ title: s, ...(selfAssess && skillLevels[s] ? { levelFrom: skillLevels[s] } : {}) }); setErrs({}); }} style={chipStyle(form.title === s)}>{s}</button>)}</div>
       <Err show={errs.title}>Escolha ou escreva uma skill para seguir.</Err>
     </>) },
     { id: 'q2', bg: 'var(--paper)', optional: isGoal, node: isGoal ? (<>
@@ -81,17 +81,17 @@ export function JourneyDeck({ personId, personName, kind, skills, skillLevels = 
     </>) },
     { id: 'q3', bg: 'var(--deck-skills)', optional: !isGoal, node: isGoal ? (<>
       <Title>Quais atividades vão ser realizadas?</Title><Help>Liste o que {personName} vai fazer para chegar no objetivo. No próximo passo, cada atividade ganha o seu sinal.</Help>
-      <div style={{ display: 'flex', gap: 8 }}>
+      <div style={{ display: 'flex', gap: 'var(--sp-8)' }}>
         <input type="text" aria-label="Nova atividade" value={newAct} placeholder="Ex.: Conduzir 5 entrevistas com usuários" onChange={(e) => { setNewAct(e.target.value); setErrs({}); }}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addAct(); } }} style={{ ...cardInput, flex: 1 }} />
-        <button type="button" onClick={addAct} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 14, color: 'var(--paper)', background: 'var(--ink-900)', border: 0, borderRadius: 12, minHeight: 48, padding: '0 16px', cursor: 'pointer' }}>Adicionar</button>
+        <button type="button" onClick={addAct} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--paper)', background: 'var(--ink-900)', border: 0, borderRadius: 'var(--r-12)', minHeight: 48, padding: '0 16px', cursor: 'pointer' }}>Adicionar</button>
       </div>
       <Err show={errs.acts}>Adicione ao menos uma atividade para seguir.</Err>
-      <ol aria-label="Atividades do objetivo" style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <ol aria-label="Atividades do objetivo" style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
         {acts.map((a, i) => (
-          <li key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, borderRadius: 12, border: '1.5px solid var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', padding: '6px 8px 6px 12px', fontSize: 14 }}>
+          <li key={i} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', borderRadius: 'var(--r-12)', border: '1.5px solid var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', padding: '6px 8px 6px 12px', fontSize: 'var(--fs-14)' }}>
             <span style={{ flex: 1, lineHeight: 1.35 }}>{a.title}</span>
-            <button type="button" aria-label={`Remover a atividade ${a.title}`} onClick={() => set({ activities: acts.filter((_, j) => j !== i) })} style={{ width: 44, height: 44, border: 0, background: 'transparent', cursor: 'pointer', fontSize: 18, color: 'var(--ink-900)' }}>×</button>
+            <button type="button" aria-label={`Remover a atividade ${a.title}`} onClick={() => set({ activities: acts.filter((_, j) => j !== i) })} style={{ width: 44, height: 44, border: 0, background: 'transparent', cursor: 'pointer', fontSize: 'var(--fs-18)', color: 'var(--ink-900)' }}>×</button>
           </li>
         ))}
       </ol>
@@ -103,9 +103,9 @@ export function JourneyDeck({ personId, personName, kind, skills, skillLevels = 
     ...(isGoal ? [{ id: 'q4', bg: 'var(--deck-alavancas)', node: (<>
       <Title>Qual o sinal de cada atividade?</Title><Help>O que precisa acontecer para a gente saber que a atividade foi cumprida.</Help>
       <Err show={errs.signal}>Escreva o sinal de todas as atividades para seguir.</Err>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
         {acts.map((a, i) => (
-          <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}>
             <label htmlFor={`jw-sinal-${i}`} style={label()}>{`ATIVIDADE ${i + 1} · ${a.title}`.slice(0, 80).toUpperCase()}</label>
             <textarea id={`jw-sinal-${i}`} aria-label={`Sinal da atividade ${a.title}`} value={a.signal} onChange={(e) => { set({ activities: acts.map((x, j) => (j === i ? { ...x, signal: e.target.value } : x)) }); setErrs({}); }} style={{ ...cardInput, minHeight: 70, resize: 'vertical' }} />
           </div>
@@ -116,7 +116,7 @@ export function JourneyDeck({ personId, personName, kind, skills, skillLevels = 
     </>) }] : []),
     { id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere a carta?</Title><Help>Ela entra na jornada do ciclo {cycleName}.</Help>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
         <SummaryRow k={label0} v={form.title || '—'} />
         {isGoal ? <><SummaryRow k="ATIVIDADES E SINAIS" v={acts.map((a, i) => `${i + 1}. ${a.title} → ${a.signal || 'sem sinal'}`).join('\n') || '—'} /><SummaryRow k="PRAZO OU MEDIDA" v={form.measure || 'Sem prazo'} /></> : <><SummaryRow k="NÍVEL" v={form.levelFrom && form.levelTo ? `de ${form.levelFrom} para ${form.levelTo}` : '—'} /><SummaryRow k="PRÁTICA" v={form.practice || 'Sem passos ainda'} /></>}
       </div>
@@ -124,7 +124,7 @@ export function JourneyDeck({ personId, personName, kind, skills, skillLevels = 
   ];
   return (
     <BottomSheet tag={TAG} title={isGoal ? 'Novo objetivo' : 'Novo foco de desenvolvimento'} onClose={onClose}>
-      <button type="button" onClick={onChangeType} style={{ alignSelf: 'flex-start', fontFamily: 'inherit', fontSize: 14, color: 'var(--lilac-300)', background: 'none', border: 0, minHeight: 44, cursor: 'pointer', padding: 0 }}>Trocar o tipo</button>
+      <button type="button" onClick={onChangeType} style={{ alignSelf: 'flex-start', fontFamily: 'inherit', fontSize: 'var(--fs-14)', color: 'var(--lilac-300)', background: 'none', border: 0, minHeight: 44, cursor: 'pointer', padding: 0 }}>Trocar o tipo</button>
       <QuestionDeck tag={`${TAG} · ${cycleName}`} cards={cards} step={d.step} onGo={go} busy={busy} busyLabel="Criando carta…" error={serverError} nextLabel={d.step === LAST ? 'Criar carta' : 'Próxima'} />
     </BottomSheet>
   );

@@ -17,9 +17,9 @@ export type MemberDraft = Draft<MemberForm>;
 const empty = (squadId: string | null): MemberForm => ({ name: '', title: '', avatar: { ...DEFAULT_AVATAR_CFG }, mainSkill: '', joinedAt: '', email: '', squadId });
 const TAG = 'TIME · NOVO MEMBRO';
 
-const Title = ({ children }: { children: ReactNode }) => <span style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.15 }}>{children}</span>;
-const Help = ({ children }: { children: ReactNode }) => <span style={{ fontSize: 14, lineHeight: 1.45 }}>{children}</span>;
-const Err = ({ show, children }: { show?: boolean; children: ReactNode }) => (show ? <span role="alert" style={{ fontSize: 14, fontWeight: 600 }}>{children}</span> : null);
+const Title = ({ children }: { children: ReactNode }) => <span style={{ fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.15 }}>{children}</span>;
+const Help = ({ children }: { children: ReactNode }) => <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.45 }}>{children}</span>;
+const Err = ({ show, children }: { show?: boolean; children: ReactNode }) => (show ? <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600 }}>{children}</span> : null);
 
 export function MemberDeck({ projectId, skills, squads = [], defaultSquadId = null, lockedSquad, draft, onDraftChange, onClose, onSaved }: {
   projectId: string; skills: string[]; squads?: SquadOpt[]; defaultSquadId?: string | null; /** quando o cadastro começa dentro de um squad: não pergunta, a pessoa já entra nele */ lockedSquad?: { id: string; name: string };
@@ -73,12 +73,12 @@ export function MemberDeck({ projectId, skills, squads = [], defaultSquadId = nu
       <Title>Qual é a skill principal?</Title><Help>Escreva com as suas palavras ou use uma sugestão. Vira o selo amarelo da carta.</Help>
       <input type="text" aria-label="Skill principal" placeholder="Ex.: Pesquisa" value={form.mainSkill} onChange={(e) => set({ mainSkill: e.target.value })} style={cardInput} />
       {skills.length > 0 && <><span style={label()}>SUGESTÕES DO PROJETO</span>
-        <div role="group" aria-label="Sugestões de skill" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{skills.map((s) => <button key={s} type="button" aria-pressed={form.mainSkill === s} className="tw-chip" onClick={() => set({ mainSkill: s })} style={chipStyle(form.mainSkill === s)}>{s}</button>)}</div></>}
+        <div role="group" aria-label="Sugestões de skill" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{skills.map((s) => <button key={s} type="button" aria-pressed={form.mainSkill === s} className="tw-chip" onClick={() => set({ mainSkill: s })} style={chipStyle(form.mainSkill === s)}>{s}</button>)}</div></>}
     </>) },
     { id: 'entrada', size: 'sm', bg: 'var(--deck-brain)', optional: true, node: (<>
       <Title>Quando a pessoa entrou?</Title><Help>Escolha o dia no calendário. A data calcula o tempo de casa na carta.</Help>
       <DateCalendar value={form.joinedAt} onChange={(iso) => set({ joinedAt: iso })} max={new Date().toISOString().slice(0, 10)} />
-      <span style={{ fontSize: 14, fontWeight: 600 }}>{form.joinedAt ? `Tempo de casa: ${tenureLong(form.joinedAt).replace(' de casa', '')}` : 'Escolha a data para calcular o tempo de casa.'}</span>
+      <span style={{ fontSize: 'var(--fs-14)', fontWeight: 600 }}>{form.joinedAt ? `Tempo de casa: ${tenureLong(form.joinedAt).replace(' de casa', '')}` : 'Escolha a data para calcular o tempo de casa.'}</span>
     </>) },
     ...(askSquad ? [{ id: 'squad', size: 'sm' as const, bg: 'var(--deck-agente)', optional: true, node: (<>
       <Title>Em qual squad entra?</Title><Help>A pessoa senta à mesa do squad escolhido. Quem já estava em outro squad muda para este. Dá para mudar depois.</Help>
@@ -92,12 +92,12 @@ export function MemberDeck({ projectId, skills, squads = [], defaultSquadId = nu
     </>) },
     { id: 'resumo', size: 'sm', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere a carta?</Title><Help>Ao criar, a carta entra no time e a pessoa já pode entrar com {form.email.trim() || 'o e-mail informado'} e a senha <b style={{ fontFamily: "'JetBrains Mono', monospace" }}>{password || 'definida'}</b>.</Help>
-      <div aria-hidden="true" style={{ alignSelf: 'flex-start', width: 220, borderRadius: 20, background: 'var(--ink-800)', color: 'var(--paper)', border: '2px solid var(--ink-900)', overflow: 'hidden' }}>
+      <div aria-hidden="true" style={{ alignSelf: 'flex-start', width: 220, borderRadius: 'var(--r-18)', background: 'var(--ink-800)', color: 'var(--paper)', border: '2px solid var(--ink-900)', overflow: 'hidden' }}>
         <div style={{ background: form.avatar.bg ?? 'var(--lilac-300)', padding: '14px 14px 0', display: 'flex', justifyContent: 'center', borderBottom: '1.5px solid var(--ink-900)' }}><Avatar {...form.avatar} size={120} label="" /></div>
-        <div style={{ padding: 14, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textAlign: 'center' }}>
-          <span style={{ fontSize: 18, fontWeight: 700 }}>{form.name || 'Nome da pessoa'}</span>
-          <span style={{ fontSize: 13, color: 'var(--ink-300)' }}>{form.title || 'Cargo'}</span>
-          {form.mainSkill && <span style={{ marginTop: 6, fontSize: 12, fontWeight: 600, color: 'var(--ink-900)', background: 'var(--deck-skills)', borderRadius: 999, padding: '4px 10px' }}>{form.mainSkill}</span>}
+        <div style={{ padding: 'var(--sp-12)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--sp-4)', textAlign: 'center' }}>
+          <span style={{ fontSize: 'var(--fs-18)', fontWeight: 700 }}>{form.name || 'Nome da pessoa'}</span>
+          <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>{form.title || 'Cargo'}</span>
+          {form.mainSkill && <span style={{ marginTop: 6, fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--ink-900)', background: 'var(--deck-skills)', borderRadius: 'var(--r-pill)', padding: '4px 10px' }}>{form.mainSkill}</span>}
           {(lockedSquad?.name ?? squads.find((q) => q.id === form.squadId)?.name) && <span style={{ marginTop: 6, ...label(10, '0.06em') }}>SQUAD · {(lockedSquad?.name ?? squads.find((q) => q.id === form.squadId)?.name ?? '').toUpperCase()}</span>}
         </div>
       </div>
