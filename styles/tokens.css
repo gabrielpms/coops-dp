@@ -3,5 +3,9 @@
   --ink-900:#0E0E12;--ink-800:#17171D;--ink-700:#212129;--ink-600:#2C2C36;--ink-500:#3A3846;--ink-400:#4A4858;--ink-300:#A3A1AD;--paper:#F5F2EC;
   --deck-skills:#F3D36B;--deck-brain:#F5A9D6;--deck-jornada:#FF8A5B;--deck-agente:#8FE3C8;--deck-saude:#A9D8F5;--deck-alavancas:#C9F0B8;
   --r-input:10px;--r-button:14px;--r-card:22px;--r-card-lg:26px;--r-sheet:32px;
+  /* escala de raios, tipografia e espaço (px): use var(--r-14), var(--fs-14), var(--sp-8). Valores fora da escala são barrados por tests/tokens-escala.test.ts */
+  --r-10:10px;--r-12:12px;--r-14:14px;--r-18:18px;--r-22:22px;--r-26:26px;--r-32:32px;--r-pill:999px;
+  --fs-10:10px;--fs-11:11px;--fs-12:12px;--fs-13:13px;--fs-14:14px;--fs-15:15px;--fs-16:16px;--fs-18:18px;--fs-20:20px;--fs-22:22px;--fs-28:28px;
+  --sp-4:4px;--sp-6:6px;--sp-8:8px;--sp-10:10px;--sp-12:12px;--sp-16:16px;--sp-20:20px;--sp-28:28px;
   --font-text:'Schibsted Grotesk',system-ui,sans-serif;--font-mono:'JetBrains Mono',monospace;
 }
