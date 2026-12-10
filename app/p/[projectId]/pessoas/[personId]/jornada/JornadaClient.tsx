@@ -1,12 +1,12 @@
 'use client';
-import { InlineNotice } from '@/components/alerts/InlineNotice';
+import { InlineNotice } from '@/components/ds/InlineNotice';
 import { useEffect, useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
-import { BottomSheet } from '@/components/sheet/BottomSheet';
+import { BottomSheet } from '@/components/ds/BottomSheet';
 import { FocusCard, FocusClose } from '@/components/ds/FocusCard';
-import { JourneyCardIcon } from '@/components/person/JourneyCardIcon';
-import { BannerJourney } from '@/components/person/BannerIcons';
+import { JourneyCardIcon } from '@/components/ds/icons/JourneyCardIcon';
+import { BannerJourney } from '@/components/ds/icons/BannerIcons';
 import { JourneyDeck, type JourneyDraft, type JourneyKind, type JourneyView } from '@/components/person/JourneyDeck';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';

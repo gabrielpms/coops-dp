@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BottomSheet } from '../sheet/BottomSheet';
+import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { cardInput, label } from '../ds/tokens';
 

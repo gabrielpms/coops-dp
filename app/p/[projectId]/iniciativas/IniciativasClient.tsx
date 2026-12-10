@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
-import { BackLink } from '@/components/nav/BackLink';
+import { BackLink } from '@/components/ds/BackLink';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { InitiativeDeck, type InitiativeDraft } from '@/components/initiative/InitiativeDeck';

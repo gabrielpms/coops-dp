@@ -1,8 +1,8 @@
 'use client';
 import type { MouseEvent, ReactNode } from 'react';
 import { Avatar, type AvatarConfig } from '../avatar/Avatar';
-import { BackLink } from '../nav/BackLink';
-import { BannerIcon } from './Icons';
+import { BackLink } from '@/components/ds/BackLink';
+import { BannerIcon } from '@/components/ds/icons/AdminIcons';
 
 export type BannerView = 'admin' | 'me' | 'lid' | 'hab' | 'dados' | 'usr' | 'int';
 export const BANNER_BG: Record<BannerView, string> = { int: 'var(--deck-saude)', usr: 'var(--lilac-300)', admin: 'var(--lilac-300)', me: 'var(--deck-agente)', lid: 'var(--deck-skills)', hab: 'var(--deck-brain)', dados: 'var(--deck-saude)' };

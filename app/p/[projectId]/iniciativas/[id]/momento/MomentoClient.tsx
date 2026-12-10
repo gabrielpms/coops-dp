@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
-import { BackLink } from '@/components/nav/BackLink';
+import { BackLink } from '@/components/ds/BackLink';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
-import { TOOL_ICON_PARTS } from '@/lib/toolIcons';
+import { TOOL_ICON_PARTS } from '@/components/ds/icons/ToolIcons';
 import { cardInput, darkBtn, label, mono } from '@/components/ds/tokens';
 import { MOMENTS, type Tool } from '@/lib/tools';
 

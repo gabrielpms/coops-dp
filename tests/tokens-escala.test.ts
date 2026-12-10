@@ -30,3 +30,10 @@ describe('escala de raios, fontes e espaços', () => {
     expect(worse, `Use var(--r-*), var(--fs-*) ou var(--sp-*) de styles/tokens.css:\n${worse.join('\n')}`).toEqual([]);
   });
 });
+
+describe('pacote do design system', () => {
+  it('ícones ficam em components/ds/icons', () => {
+    const stray = [...walk('components'), ...walk('lib')].filter((f) => /(Icons?|icons)\.tsx?$/.test(f) && !f.startsWith('components/ds/icons/'));
+    expect(stray, `Mova para components/ds/icons (a página /ds lista essa pasta sozinha):\n${stray.join('\n')}`).toEqual([]);
+  });
+});

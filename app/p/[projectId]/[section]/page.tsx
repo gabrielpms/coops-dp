@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import { currentUser } from '@/lib/session';
 import { db } from '@/lib/db';
 import { accessibleWhere } from '@/lib/projects';
-import { BackLink } from '@/components/nav/BackLink';
+import { BackLink } from '@/components/ds/BackLink';
 
 const SECTIONS: Record<string, { title: string; when: string }> = {
   time: { title: 'Gestão de time', when: 'Marco 2 · Time' },

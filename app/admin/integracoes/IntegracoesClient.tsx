@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { AppHeader, DEFAULT_AVATAR } from '@/components/ds/AppHeader';
 import { AdminBanner, AdminCard } from '@/components/admin/AdminBanner';
-import { IconDeck, IconPlug } from '@/components/admin/Icons';
+import { IconDeck, IconPlug } from '@/components/ds/icons/AdminIcons';
 import { ApiKeyDeck } from '@/components/admin/ApiKeyDeck';
 import { FigmaTokenDeck } from '@/components/admin/FigmaTokenDeck';
 import { Spinner } from '@/components/ds/ScreenLoader';

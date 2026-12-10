@@ -1,8 +1,8 @@
 'use client';
 import { useState } from 'react';
-import { BottomSheet } from '../sheet/BottomSheet';
+import { BottomSheet } from '@/components/ds/BottomSheet';
 import { AdminCard } from '../admin/AdminBanner';
-import { IconUsers } from '../admin/Icons';
+import { IconUsers } from '@/components/ds/icons/AdminIcons';
 import { PersonCard, type PersonCardData } from './PersonCard';
 import { darkBtn } from '../ds/tokens';
 

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { AppHeader, DEFAULT_AVATAR } from '@/components/ds/AppHeader';
 import { AdminBanner, AdminCard, AddCard } from '@/components/admin/AdminBanner';
-import { AvatarIcon, IconBrief, IconHeart, IconPlug, isFinSegment } from '@/components/admin/Icons';
+import { AvatarIcon, IconBrief, IconHeart, IconPlug, isFinSegment } from '@/components/ds/icons/AdminIcons';
 import { UserDeck, type UserData, type UserDraft } from '@/components/admin/UserDeck';
 import { ProjectDeck, type ProjectDraft } from '@/components/wizard/ProjectDeck';
 import { Avatar } from '@/components/avatar/Avatar';

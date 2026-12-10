@@ -1,7 +1,7 @@
 'use client';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
-import { BannerHeart, DimIcon } from '@/components/person/HealthIcons';
+import { BannerHeart, DimIcon } from '@/components/ds/icons/HealthIcons';
 import { CoopsLink } from '@/components/nav/useCoopsRouter';
 import { mono } from '@/components/ds/tokens';
 import { HEALTH_DIMS } from '@/lib/validation';

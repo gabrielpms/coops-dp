@@ -19,10 +19,10 @@
  "components/admin/AdminBanner.tsx": 1,
  "components/admin/CycleDeck.tsx": 1,
  "components/avatar/AvatarEditor.tsx": 8,
+ "components/ds/BottomSheet.tsx": 1,
  "components/ds/CycleHistory.tsx": 1,
  "components/landing/Landing.tsx": 8,
  "components/landing/WishlistSheet.tsx": 1,
- "components/sheet/BottomSheet.tsx": 1,
  "components/squad/SquadCardDeck.tsx": 1,
  "components/team/PersonCard.tsx": 1,
  "components/wizard/QuestionDeck.tsx": 1

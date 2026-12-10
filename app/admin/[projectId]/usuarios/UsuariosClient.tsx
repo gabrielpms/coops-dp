@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { AppHeader, DEFAULT_AVATAR } from '@/components/ds/AppHeader';
 import { AdminBanner, AdminCard } from '@/components/admin/AdminBanner';
-import { AvatarIcon } from '@/components/admin/Icons';
+import { AvatarIcon } from '@/components/ds/icons/AdminIcons';
 import { AdminUserDeck, type ManagedUser } from '@/components/admin/AdminUserDeck';
 import type { SquadOpt } from '@/components/team/SquadChoice';
 import { Avatar, type AvatarConfig } from '@/components/avatar/Avatar';

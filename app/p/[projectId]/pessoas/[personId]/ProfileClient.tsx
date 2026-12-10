@@ -2,13 +2,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { InfoTip } from '@/components/ds/InfoTip';
-import { BackLink } from '@/components/nav/BackLink';
+import { BackLink } from '@/components/ds/BackLink';
 import { Avatar, type AvatarConfig } from '@/components/avatar/Avatar';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { PowerUpDeck, type PowerUpDraft } from '@/components/person/PowerUpDeck';
-import { EmptyDeckCard } from '@/components/person/EmptyDeckCard';
-import { PiBrain, PiEntregas, PiEventos, PiJornada, PiSaude, PiSkills } from '@/components/person/ProfileIcons';
+import { EmptyDeckCard } from '@/components/ds/EmptyDeckCard';
+import { PiBrain, PiEntregas, PiEventos, PiJornada, PiSaude, PiSkills } from '@/components/ds/icons/ProfileIcons';
 import { label } from '@/components/ds/tokens';
 import { clip, firstName, plural, tenureLong } from '@/lib/format';
 import { PersonSquadDeck } from '@/components/team/PersonSquadDeck';

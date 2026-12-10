@@ -24,6 +24,8 @@ Implementação do [PRD](./docs/PRD-Coops.md). Protótipos de referência em [`d
 
 Em produção, o design system é servido **ao vivo** em `/ds-<token longo>` (`app/ds-<token>`, com `noindex` e sem cache). Não há cópia estática: cada deploy já traz a versão atual. O `/ds` curto continua só em desenvolvimento.
 
+**Pacote do design system:** `components/ds/` guarda os componentes reutilizáveis e `components/ds/icons/` todos os ícones. A seção "Pacote do design system" da página `/ds` lista essas pastas direto do disco, e um teste impede ícone fora de `components/ds/icons`.
+
 - Em código novo, use `var(--ink-900)` etc. (em `style={{ ... }}`, em atributos SVG `fill`/`stroke` e nos `.css`), nunca o hex.
 - Transparência: `color-mix(in srgb, var(--ink-900) 18%, transparent)` no lugar de `rgba(14,14,18,.18)`.
 - `tests/tokens.test.ts` falha se uma cor da paleta voltar a ser escrita à mão. Ficam de fora só os dados que não são CSS (avatares, dados da landing, `SQUAD_COLORS` salvas no banco e o `themeColor` do layout).

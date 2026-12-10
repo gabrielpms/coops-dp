@@ -1,9 +1,9 @@
 'use client';
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
-import { BackLink } from '@/components/nav/BackLink';
+import { BackLink } from '@/components/ds/BackLink';
 import { AdminCard } from '@/components/admin/AdminBanner';
-import { IconBars, IconBino, IconCycle, IconDeck } from '@/components/admin/Icons';
+import { IconBars, IconBino, IconCycle, IconDeck } from '@/components/ds/icons/AdminIcons';
 import { FocusCard, FocusClose } from '@/components/ds/FocusCard';
 import { CoopsLink } from '@/components/nav/useCoopsRouter';
 import type { AvatarConfig } from '@/components/avatar/Avatar';

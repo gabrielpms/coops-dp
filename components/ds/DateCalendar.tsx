@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { mono } from '../ds/tokens';
+import { mono } from '@/components/ds/tokens';
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const pad = (n: number) => String(n).padStart(2, '0');

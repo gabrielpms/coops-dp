@@ -2,7 +2,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { consumeReturn, playDeckReturn } from '@/lib/motion/deckMotion';
 import { AppHeader } from '@/components/ds/AppHeader';
-import { BackLink } from '@/components/nav/BackLink';
+import { BackLink } from '@/components/ds/BackLink';
 import { Avatar, type AvatarConfig } from '@/components/avatar/Avatar';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
@@ -12,7 +12,7 @@ import { DECK_META, type SquadDeckId } from '@/components/squad/types';
 import { mono } from '@/components/ds/tokens';
 import { plural } from '@/lib/format';
 
-import { COL, ICP, SUB, type DeckDef, type Part } from '@/components/squad/deckIcons';
+import { COL, ICP, SUB, type DeckDef, type Part } from '@/components/ds/icons/SquadDeckIcons';
 const ORDER: SquadDeckId[] = ['DESAFIO', 'FRENTE', 'ESTRATEGIA', 'INDICADOR', 'ALAVANCA'];
 const STAGE_AV: { left: number; top: number; size: number; cls: string }[] = [{ left: 10, top: 78, size: 95, cls: 'h17-av h17-av1' }, { left: 135, top: -2, size: 110, cls: 'h17-av h17-av2' }, { left: 275, top: 78, size: 95, cls: 'h17-av h17-av3' }];
 const CARDS = [['var(--deck-jornada)', 72, -16, -20, 0], ['var(--deck-brain)', 118, -8, -10, 40], ['var(--lilac-300)', 164, 0, 0, 80], ['var(--deck-skills)', 210, 8, 10, 120], ['var(--deck-alavancas)', 256, 16, 20, 160]] as const;

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 import { AppHeader, DEFAULT_AVATAR } from '@/components/ds/AppHeader';
-import { BackLink } from '@/components/nav/BackLink';
+import { BackLink } from '@/components/ds/BackLink';
 import { Avatar, type AvatarConfig } from '@/components/avatar/Avatar';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';

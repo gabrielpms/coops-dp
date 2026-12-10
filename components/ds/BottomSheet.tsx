@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { label } from '../ds/tokens';
+import { label } from '@/components/ds/tokens';
 import { SHEET_EVENT } from '@/lib/alerts/client';
 
 /** Um sheet por vez: o componente é montado por quem o controla; este contador garante o aviso em dev. */

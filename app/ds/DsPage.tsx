@@ -3,19 +3,19 @@ import { label, mono, chipStyle } from '@/components/ds/tokens';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { BannerDemo, DsDemos } from './DsDemos';
 import { InfoTip } from '@/components/ds/InfoTip';
-import { BannerBrain, BannerDelivery, BannerEvents, BannerJourney, BannerStar, DeliveryCardIcon } from '@/components/person/BannerIcons';
-import { BannerHeart, DimIcon } from '@/components/person/HealthIcons';
-import { StudyTypeIcon } from '@/components/person/StudyTypeIcon';
-import { EventTypeIcon } from '@/components/person/EventTypeIcon';
-import { JourneyCardIcon } from '@/components/person/JourneyCardIcon';
-import { AgentCardIcon, type AgentKind } from '@/components/initiative/AgentIcons';
-import { EmptyDeckCard } from '@/components/person/EmptyDeckCard';
-import { TOOL_ICON_PARTS } from '@/lib/toolIcons';
-import { ICP } from '@/components/squad/deckIcons';
+import { BannerBrain, BannerDelivery, BannerEvents, BannerJourney, BannerStar, DeliveryCardIcon } from '@/components/ds/icons/BannerIcons';
+import { BannerHeart, DimIcon } from '@/components/ds/icons/HealthIcons';
+import { StudyTypeIcon } from '@/components/ds/icons/StudyTypeIcon';
+import { EventTypeIcon } from '@/components/ds/icons/EventTypeIcon';
+import { JourneyCardIcon } from '@/components/ds/icons/JourneyCardIcon';
+import { AgentCardIcon, type AgentKind } from '@/components/ds/icons/AgentIcons';
+import { EmptyDeckCard } from '@/components/ds/EmptyDeckCard';
+import { TOOL_ICON_PARTS } from '@/components/ds/icons/ToolIcons';
+import { ICP } from '@/components/ds/icons/SquadDeckIcons';
 import { AlertsDemo, CardsDemo, LoaderDemo, MotionDemo, WizardDemo } from './DsExtra';
-import { BannerIcon } from '@/components/admin/Icons';
+import { BannerIcon } from '@/components/ds/icons/AdminIcons';
 import { TIMING } from '@/lib/motion/deckMotion';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 
@@ -34,7 +34,9 @@ const isColor = (v: string) => /^(#|rgb|color-mix)/i.test(v) || /^var\(--(ink|li
 
 
 
-const GROUPS = [["fundamentos","Fundamentos","Cores, tokens e tipografia: a base de tudo.",["Cores","Tokens","Tipografia"]],["componentes","Componentes","Controles, cartas, decks, avisos e estados da interface.",["Botões e controles","Seleção e campos","Mais informação","Cartas e pilha","Cartas do app","Banner do deck","Deck de perguntas","Calendário, carta em foco e agente","Avisos","Estados vazios","Carregamento"]],["icones","Ícones e avatares","Um ícone animado por deck, tipo e pergunta; o avatar da pessoa.",["Avatar","Ícones de banner","Administração · ícones de banner","Saúde · um ícone por pergunta","Brain gym · tipos de estudo","Deck de registros · tipos de carta","Entregas · carta de entrega","Jornada · objetivo e foco","Mesa do time · decks do squad","Agente · confere o entendimento","Deck de ferramentas · ícone por tipo"]],["movimento","Movimento","Como as cartas entram, voam e reagem.",["Movimento · carta nova","Catálogo de animações"]]] as const;
+// Inventário do pacote: lido de components/ds (arquivos e exports). Ícone ou componente novo nessa pasta aparece aqui sozinho.
+const pkg = (sub: string) => { try { const dir = join(process.cwd(), 'components/ds', sub); return readdirSync(dir).filter((f) => /\.tsx?$/.test(f) && !/^tokens\.ts$/.test(f)).sort().map((f) => { const src = readFileSync(join(dir, f), 'utf8'); const names = [...new Set([...src.matchAll(/export\s+(?:default\s+)?(?:async\s+)?(?:function|const|class)\s+(\w+)/g)].map((m) => m[1]))]; return { file: f, names, lines: src.split('\n').length }; }); } catch { return []; } };
+const GROUPS = [["fundamentos","Fundamentos","Cores, tokens e tipografia: a base de tudo.",["Cores","Tokens","Tipografia","Pacote do design system"]],["componentes","Componentes","Controles, cartas, decks, avisos e estados da interface.",["Botões e controles","Seleção e campos","Mais informação","Cartas e pilha","Cartas do app","Banner do deck","Deck de perguntas","Calendário, carta em foco e agente","Avisos","Estados vazios","Carregamento"]],["icones","Ícones e avatares","Um ícone animado por deck, tipo e pergunta; o avatar da pessoa.",["Avatar","Ícones de banner","Administração · ícones de banner","Saúde · um ícone por pergunta","Brain gym · tipos de estudo","Deck de registros · tipos de carta","Entregas · carta de entrega","Jornada · objetivo e foco","Mesa do time · decks do squad","Agente · confere o entendimento","Deck de ferramentas · ícone por tipo"]],["movimento","Movimento","Como as cartas entram, voam e reagem.",["Movimento · carta nova","Catálogo de animações"]]] as const;
 const DS_CSS = `
 html{scroll-behavior:smooth}
 .ds-shell{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1536px;margin:0 auto}
@@ -109,6 +111,12 @@ export function DsPage() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 8 }}>{others.map(([k, v]) => <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, borderBottom: '1px solid var(--ink-600)', padding: '6px 0' }}><span style={label(11, '0')}>{k}</span><span style={{ ...label(11, '0'), color: 'var(--ink-300)', textAlign: 'right' }}>{v}</span></div>)}</div>
           </div>); })}
         <div style={row}>{[['r-input', 10], ['r-button', 14], ['r-card', 22], ['r-card-lg', 26], ['r-sheet', 32]].map(([n, r]) => <div key={n} style={{ width: 120 }}><div style={{ height: 64, borderRadius: Number(r), background: 'var(--ink-800)', border: '2px solid var(--ink-400)' }} /><span style={label(10, '0')}>{n} · {r}px</span></div>)}</div>
+      </div></Sec>
+      <Sec t="Pacote do design system" d="Tudo o que mora em components/ds, lido do disco: o que está aqui é o que a plataforma reutiliza."><div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        {([['components/ds/icons', 'icons'], ['components/ds', '']] as const).map(([title, sub]) => { const items = pkg(sub); return (
+          <div key={title} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><span style={label(12, '0.1em')}>{title.toUpperCase()} · {items.length} ARQUIVOS</span>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 8 }}>{items.map((i) => <div key={i.file} style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: 12, border: '1.5px solid var(--ink-600)', borderRadius: 'var(--r-14)', background: 'var(--ink-800)' }}><span style={label(12, '0')}>{i.file} · {i.lines} linhas</span><span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>{i.names.join(', ') || '—'}</span></div>)}</div>
+          </div>); })}
       </div></Sec>
       <Sec t="Tipografia" d="Schibsted Grotesk para texto; JetBrains Mono para rótulos e números pequenos."><div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={{ fontSize: 52, fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1 }}>Título 52 · 800</span><span style={{ fontSize: 34, fontWeight: 800, letterSpacing: '-0.025em' }}>Título de carta 34</span><span style={{ fontSize: 21, fontWeight: 700 }}>Título 21 · 700</span><span style={{ fontSize: 16 }}>Texto 16, para leitura confortável em cartas e formulários.</span><span style={{ fontSize: 13 }}>Apoio 13</span><span style={{ ...mono, fontSize: 11, letterSpacing: '0.08em' }}>RÓTULO MONO 11 · LETRA ESPAÇADA</span></div></Sec>

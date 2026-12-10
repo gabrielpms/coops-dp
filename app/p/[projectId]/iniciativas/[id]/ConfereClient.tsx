@@ -3,9 +3,9 @@ import { useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
-import { BottomSheet } from '@/components/sheet/BottomSheet';
+import { BottomSheet } from '@/components/ds/BottomSheet';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
-import { AgentCardIcon, BannerAgent, type AgentKind } from '@/components/initiative/AgentIcons';
+import { AgentCardIcon, BannerAgent, type AgentKind } from '@/components/ds/icons/AgentIcons';
 import { cardInput, darkBtn, label } from '@/components/ds/tokens';
 import { plural } from '@/lib/format';
 

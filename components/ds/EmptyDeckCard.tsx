@@ -1,5 +1,5 @@
-import { CoopsLink } from '../nav/useCoopsRouter';
-import { mono } from '../ds/tokens';
+import { CoopsLink } from '@/components/nav/useCoopsRouter';
+import { mono } from '@/components/ds/tokens';
 
 export type EmptyDeckKind = 'eventos' | 'skills' | 'gym' | 'jornada';
 

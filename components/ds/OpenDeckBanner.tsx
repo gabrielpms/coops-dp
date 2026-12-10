@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { Avatar, type AvatarConfig } from '../avatar/Avatar';
 import { CoopsLink } from '../nav/useCoopsRouter';
-import { BackLink } from '../nav/BackLink';
+import { BackLink } from '@/components/ds/BackLink';
 import type { AlertPage } from '@/lib/alerts/rules';
 
 /** Banner de deck aberto (`coops-mban`): caixa de ícone, "← voltar", H1, tile de avatar e ação. */

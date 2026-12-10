@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
-import { DimIcon, BannerHeart } from '@/components/person/HealthIcons';
+import { DimIcon, BannerHeart } from '@/components/ds/icons/HealthIcons';
 import { Spinner } from '@/components/ds/ScreenLoader';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';

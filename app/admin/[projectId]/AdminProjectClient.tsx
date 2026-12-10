@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { AppHeader, DEFAULT_AVATAR } from '@/components/ds/AppHeader';
 import { AdminBanner, AdminCard, AddCard, type BannerView } from '@/components/admin/AdminBanner';
-import { AvatarIcon, IconBars, IconBino, IconBuild, IconCycle, IconDeck, IconUsers } from '@/components/admin/Icons';
+import { AvatarIcon, IconBars, IconBino, IconBuild, IconCycle, IconDeck, IconUsers } from '@/components/ds/icons/AdminIcons';
 import { CycleDeck } from '@/components/admin/CycleDeck';
 import type { ManagedUser } from '@/components/admin/AdminUserDeck';
 import { CYCLE_NAME, type CycleMonths } from '@/lib/cycles';

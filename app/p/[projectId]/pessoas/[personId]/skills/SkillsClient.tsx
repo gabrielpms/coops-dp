@@ -1,10 +1,10 @@
 'use client';
-import { InlineNotice } from '@/components/alerts/InlineNotice';
+import { InlineNotice } from '@/components/ds/InlineNotice';
 import { useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { FocusCard, FocusClose } from '@/components/ds/FocusCard';
-import { BannerStar } from '@/components/person/BannerIcons';
+import { BannerStar } from '@/components/ds/icons/BannerIcons';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { CoopsLink } from '@/components/nav/useCoopsRouter';
 import { mono } from '@/components/ds/tokens';
