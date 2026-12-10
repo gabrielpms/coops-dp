@@ -38,11 +38,11 @@ export function QuestionDeck({ tag, cards, step, onGo, nextLabel, busy, busyLabe
           const active = g === 0;
           return (
             <div key={c.id} className="coops-wz-card" data-deck-summary={c.summary ? '' : undefined} aria-hidden={!active} inert={!active}
-              style={{ gridArea: '1 / 1', position: 'relative', boxSizing: 'border-box', borderRadius: 26, background: c.bg, color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 26, display: 'flex', flexDirection: 'column', gap: 14, overflowY: 'auto',
+              style={{ gridArea: '1 / 1', position: 'relative', boxSizing: 'border-box', borderRadius: 'var(--r-26)', background: c.bg, color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-28)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)', overflowY: 'auto',
                 transform: t, opacity: g < 0 ? 0 : g > 2 ? 0 : 1, zIndex: g < 0 ? 20 : 10 - g, pointerEvents: active ? 'auto' : 'none', boxShadow: '0 18px 40px rgba(0,0,0,0.45)',
                 transition: 'transform 520ms cubic-bezier(.65,0,.25,1), opacity 400ms ease' }}>
-              <div ref={active ? innerRef : undefined} style={{ display: 'flex', flexDirection: 'column', gap: 14, flex: adaptive ? '0 0 auto' : '1 0 auto' }}>
-                <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, ...label(11, '0.08em') }}>
+              <div ref={active ? innerRef : undefined} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)', flex: adaptive ? '0 0 auto' : '1 0 auto' }}>
+                <span style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--sp-8)', ...label(11, '0.08em') }}>
                   <span>{i === last ? 'RESUMO' : `PERGUNTA ${i + 1} DE ${m}${c.optional ? ' · OPCIONAL' : ''}`}</span><span>{tag}</span>
                 </span>
                 {c.node}
@@ -52,17 +52,17 @@ export function QuestionDeck({ tag, cards, step, onGo, nextLabel, busy, busyLabe
         })}
       </div>
       {busy && <span role="status" aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{busyLabel}</span>}
-      {error && <span role="alert" style={{ fontSize: 14, fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 8 }}>
-        <button type="button" onClick={() => step > 0 && onGo(step - 1)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 15, color: 'var(--paper)', background: 'transparent', border: '1.5px solid var(--ink-400)', borderRadius: 14, minHeight: 48, padding: '0 18px', cursor: 'pointer', opacity: step === 0 ? 0.4 : 1 }}>Voltar</button>
-        <div style={{ display: 'flex', gap: 2 }}>
+      {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-12)', marginTop: 8 }}>
+        <button type="button" onClick={() => step > 0 && onGo(step - 1)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-15)', color: 'var(--paper)', background: 'transparent', border: '1.5px solid var(--ink-400)', borderRadius: 'var(--r-14)', minHeight: 48, padding: '0 18px', cursor: 'pointer', opacity: step === 0 ? 0.4 : 1 }}>Voltar</button>
+        <div style={{ display: 'flex', gap: 'var(--sp-4)' }}>
           {cards.map((c, k) => (
             <button key={c.id} type="button" aria-label={`Ir para a pergunta ${k + 1}`} onClick={() => onGo(k)} style={{ width: 28, height: 44, padding: 0, border: 0, background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ width: 22, height: 6, borderRadius: 3, background: k <= step ? 'var(--lilac-300)' : 'var(--ink-600)' }} />
+              <span style={{ width: 22, height: 6, borderRadius: 'var(--r-3)', background: k <= step ? 'var(--lilac-300)' : 'var(--ink-600)' }} />
             </button>
           ))}
         </div>
-        <button type="button" disabled={busy} onClick={() => onGo(step + 1)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 15, color: 'var(--ink-900)', background: 'var(--lilac-300)', border: '2px solid var(--ink-900)', borderRadius: 14, minHeight: 48, padding: '0 20px', cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1, display: 'inline-flex', alignItems: 'center', gap: 10 }}>{busy && <Spinner />}{busy ? busyLabel : nextLabel}</button>
+        <button type="button" disabled={busy} onClick={() => onGo(step + 1)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-15)', color: 'var(--ink-900)', background: 'var(--lilac-300)', border: '2px solid var(--ink-900)', borderRadius: 'var(--r-14)', minHeight: 48, padding: '0 20px', cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-10)' }}>{busy && <Spinner />}{busy ? busyLabel : nextLabel}</button>
       </div>
     </>
   );

@@ -1,6 +1,6 @@
 'use client';
-import { CoopsLink } from './useCoopsRouter';
-import { AlertCenter } from '../alerts/AlertCenter';
+import { CoopsLink } from '@/components/nav/useCoopsRouter';
+import { AlertCenter } from '@/components/alerts/AlertCenter';
 import type { AlertPage } from '@/lib/alerts/rules';
 
 /**

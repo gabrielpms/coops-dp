@@ -1,11 +1,11 @@
 'use client';
 import { useState } from 'react';
 import { FocusCard, FocusClose } from '@/components/ds/FocusCard';
-import { DateCalendar } from '@/components/team/DateCalendar';
+import { DateCalendar } from '@/components/ds/DateCalendar';
 import { AnalysisOverlay } from '@/components/initiative/AnalysisOverlay';
 import { mono } from '@/components/ds/tokens';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
-import { BannerStar } from '@/components/person/BannerIcons';
+import { BannerStar } from '@/components/ds/icons/BannerIcons';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 
 const btn = { fontFamily: 'inherit', fontWeight: 600, fontSize: 15, minHeight: 48, padding: '0 20px', borderRadius: 14, cursor: 'pointer' } as const;

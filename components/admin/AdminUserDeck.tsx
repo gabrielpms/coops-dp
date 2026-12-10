@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { BottomSheet } from '../sheet/BottomSheet';
+import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft } from '../wizard/useDeckDraft';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
@@ -67,22 +67,22 @@ export function AdminUserDeck({ projectId, user, squads, onClose, onSaved }: { p
       <Err show={errs.name}>Escreva o nome para seguir.</Err>
       <label htmlFor="au-cargo" style={label()}>CARGO · OPCIONAL</label>
       <input id="au-cargo" type="text" value={form.title} placeholder="Ex.: Head de Design" onChange={(e) => set({ title: e.target.value })} style={cardInput} />
-      <div role="group" aria-label="Sugestões de cargo" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{LEADER_TITLES.map((t) => <button key={t} type="button" aria-pressed={form.title === t} className="tw-chip" onClick={() => set({ title: t })} style={chipStyle(form.title === t)}>{t}</button>)}</div>
+      <div role="group" aria-label="Sugestões de cargo" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{LEADER_TITLES.map((t) => <button key={t} type="button" aria-pressed={form.title === t} className="tw-chip" onClick={() => set({ title: t })} style={chipStyle(form.title === t)}>{t}</button>)}</div>
       <span style={label()}>PAPEL</span>
-      <div role="radiogroup" aria-label="Papel" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+      <div role="radiogroup" aria-label="Papel" style={{ display: 'flex', gap: 'var(--sp-6)', flexWrap: 'wrap' }}>
         {([['IC', 'IC'], ['MANAGER', 'Manager']] as const).map(([k, t]) => <button key={k} type="button" role="radio" aria-checked={form.role === k} className="tw-chip" onClick={() => set({ role: k })} style={chipStyle(form.role === k)}>{t}</button>)}
       </div>
-      <div style={{ marginTop: 8, borderTop: '1.5px solid var(--ink-900)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ marginTop: 8, borderTop: '1.5px solid var(--ink-900)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
         <span style={label(11, '0.08em')}>{pending ? 'SEM ACESSO · CRIE A SENHA NO PASSO 4' : user.blocked ? 'ACESSO BLOQUEADO' : 'ACESSO LIBERADO'}</span>
         {!confirmDel ? (
-          <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <span style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
             {!pending && <button type="button" disabled={busy} onClick={toggleBlock} style={{ ...darkBtn, minHeight: 44 }}>{user.blocked ? 'Desbloquear acesso' : 'Bloquear acesso'}</button>}
             <button type="button" onClick={() => setConfirmDel(true)} style={{ ...darkBtn, background: 'transparent', color: 'var(--ink-900)', border: '1.5px solid var(--ink-900)', minHeight: 44 }}>Excluir usuário</button>
           </span>
         ) : (
-          <div role="alert" style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14 }}>
+          <div role="alert" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', fontSize: 'var(--fs-14)' }}>
             <span>{pending ? `Isso tira ${first} do projeto.` : `Isso tira ${first} do projeto e apaga a conta se ela não estiver em outro projeto.`} Não dá para desfazer.</span>
-            <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <span style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
               <button type="button" disabled={busy} onClick={remove} style={{ ...darkBtn, minHeight: 44 }}>{busy ? 'Excluindo…' : 'Sim, excluir'}</button>
               <button type="button" onClick={() => setConfirmDel(false)} style={{ ...darkBtn, background: 'transparent', color: 'var(--ink-900)', border: '1.5px solid var(--ink-900)', minHeight: 44 }}>Voltar</button>
             </span>
@@ -105,9 +105,9 @@ export function AdminUserDeck({ projectId, user, squads, onClose, onSaved }: { p
     </>) },
     { id: 'resumo', size: 'sm', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere os dados de {first}?</Title><Help>{pending ? 'Ao salvar, a conta é criada e a pessoa já pode entrar.' : 'As mudanças aparecem em todos os projetos da pessoa.'}</Help>
-      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+      <div style={{ display: 'flex', gap: 'var(--sp-16)', flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <span style={{ lineHeight: 0, borderRadius: '50%', border: '2px solid var(--ink-900)' }} aria-hidden="true"><Avatar {...form.avatar} crown={form.role === 'MANAGER'} size={120} label="" /></span>
-        <div style={{ flex: '1 1 220px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ flex: '1 1 220px', display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
           <SummaryRow k="NOME" v={form.name || '—'} /><SummaryRow k="CARGO" v={form.title || 'Sem cargo'} /><SummaryRow k="E-MAIL" v={form.email || '—'} />
           <SummaryRow k="SQUAD" v={squads.find((q) => q.id === form.squadId)?.name ?? 'Sem squad'} /><SummaryRow k="PAPEL" v={form.role === 'MANAGER' ? 'Manager' : 'IC'} /><SummaryRow k="SENHA" v={!password ? (pending ? '—' : 'Definida pela própria pessoa') : password !== (user.password ?? '') ? 'Será definida ao salvar' : 'Continua a atual'} />
         </div>

@@ -5,7 +5,7 @@ import { useProject } from '../ds/ProjectContext';
 import { useCoopsRouter } from '../nav/useCoopsRouter';
 import { RETRIGGER_EVENT, SHEET_EVENT } from '@/lib/alerts/client';
 import { RESOLVER_LABEL, SEVERITY, actionFor, pillSummary, retriggerIds, visibleAlerts, type Alert, type AlertPage, type Dismissed } from '@/lib/alerts/rules';
-import { ALERT_ICONS } from './icons';
+import { ALERT_ICONS } from '@/components/ds/icons/AlertIcons';
 
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const groupTitle = (items: Alert[]) => items[0].groupKey === 'invite-pending' ? `${items.length} convites pendentes há mais de 3 dias` : `${items.length} ${items[0].category.toLowerCase()} pedem a mesma ação`;

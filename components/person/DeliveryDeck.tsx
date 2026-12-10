@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { BottomSheet } from '../sheet/BottomSheet';
+import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
@@ -63,12 +63,12 @@ export function DeliveryDeck({ personId, editing, initiatives, draft, onDraftCha
     </>) },
     { id: 'ini', bg: 'var(--lilac-300)', node: (<>
       <Title>Ela faz parte de alguma iniciativa?</Title><Help>Se fizer, a entrega fica ligada à mesa da iniciativa.</Help>
-      <div role="radiogroup" aria-label="Iniciativa" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      <div role="radiogroup" aria-label="Iniciativa" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>
         <button type="button" role="radio" aria-checked={!form.initiativeId} className="tw-chip" onClick={() => set({ initiativeId: '' })} style={chipStyle(!form.initiativeId)}>Nenhuma iniciativa</button>
         {initiatives.map((i) => <button key={i.id} type="button" role="radio" aria-checked={form.initiativeId === i.id} className="tw-chip" onClick={() => set({ initiativeId: i.id })} style={chipStyle(form.initiativeId === i.id)}>{i.title}</button>)}
       </div>
       <span style={label()}>COMO ELA ESTÁ?</span>
-      <div role="radiogroup" aria-label="Status" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      <div role="radiogroup" aria-label="Status" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>
         {(['ENTREGUE', 'EM_ANDAMENTO', 'PAUSADA'] as const).map((s) => <button key={s} type="button" role="radio" aria-checked={form.status === s} className="tw-chip" onClick={() => set({ status: s })} style={chipStyle(form.status === s)}>{STATUS_LONG[s]}</button>)}
       </div>
     </>) },
@@ -78,16 +78,16 @@ export function DeliveryDeck({ personId, editing, initiatives, draft, onDraftCha
     </>) },
     { id: 'links', bg: 'var(--deck-brain)', optional: true, node: (<>
       <Title>Quer anexar links?</Title><Help>Opcional. Figma, documento, PR, dashboard: o que ajuda a contar essa entrega.</Help>
-      <form onSubmit={(e) => { e.preventDefault(); addLink(); }} style={{ display: 'flex', gap: 8 }}>
+      <form onSubmit={(e) => { e.preventDefault(); addLink(); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}>
         <input type="text" aria-label="Link" placeholder="https://" value={typedLink} onChange={(e) => { setTypedLink(e.target.value); setLinkErr(false); }} style={{ ...cardInput, flex: '1 1 auto' }} /><button type="submit" style={darkBtn}>Adicionar</button>
       </form>
       <Err show={linkErr}>Esse link não parece válido. Confere e tenta de novo.</Err>
-      {form.links.length === 0 && <span style={{ fontSize: 14 }}>Nenhum link anexado ainda.</span>}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>{form.links.map((l, i) => <div key={l} style={{ display: 'flex', alignItems: 'center', gap: 8, borderRadius: 12, border: '1.5px solid var(--ink-900)', background: 'var(--paper)', padding: '6px 6px 6px 12px' }}><span style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 14 }}>{hostOf(l)}</b><br /><span style={{ fontSize: 12, wordBreak: 'break-all' }}>{l}</span></span><button type="button" aria-label={`Remover ${l}`} onClick={() => set({ links: form.links.filter((_, j) => j !== i) })} style={{ width: 44, height: 44, border: 0, background: 'transparent', cursor: 'pointer' }}>✕</button></div>)}</div>
+      {form.links.length === 0 && <span style={{ fontSize: 'var(--fs-14)' }}>Nenhum link anexado ainda.</span>}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>{form.links.map((l, i) => <div key={l} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', borderRadius: 'var(--r-12)', border: '1.5px solid var(--ink-900)', background: 'var(--paper)', padding: '6px 6px 6px 12px' }}><span style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 'var(--fs-14)' }}>{hostOf(l)}</b><br /><span style={{ fontSize: 'var(--fs-12)', wordBreak: 'break-all' }}>{l}</span></span><button type="button" aria-label={`Remover ${l}`} onClick={() => set({ links: form.links.filter((_, j) => j !== i) })} style={{ width: 44, height: 44, border: 0, background: 'transparent', cursor: 'pointer' }}>✕</button></div>)}</div>
     </>) },
     { id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere a entrega?</Title><Help>Ela entra no deck de Entregas e aparece para o manager.</Help>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
         <SummaryRow k="ENTREGA" v={form.title || '—'} /><SummaryRow k="INICIATIVA" v={ini?.title ?? 'Nenhuma iniciativa'} /><SummaryRow k="STATUS" v={STATUS_LONG[form.status]} />
         <SummaryRow k="SEU PAPEL" v={form.role || 'Sem descrição'} /><SummaryRow k="LINKS" v={form.links.length ? form.links.map(hostOf).join(', ') : 'Nenhum'} />
       </div>

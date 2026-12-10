@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BottomSheet } from '../sheet/BottomSheet';
+import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { cardInput, label } from '../ds/tokens';
 
@@ -55,14 +55,14 @@ export function InitiativeDeck({ projectId, draft, onDraftChange, onClose, onSav
     setErr(false); setStep(target); save(form, target);
   };
 
-  const Title = ({ children }: { children: string }) => <span style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.15 }}>{children}</span>;
-  const Help = ({ children }: { children: string }) => <span style={{ fontSize: 14, lineHeight: 1.45 }}>{children}</span>;
+  const Title = ({ children }: { children: string }) => <span style={{ fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.15 }}>{children}</span>;
+  const Help = ({ children }: { children: string }) => <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.45 }}>{children}</span>;
   const area = { ...cardInput, minHeight: 130, resize: 'vertical' } as const;
   const cards: DeckCard[] = [
     { id: 'produto', bg: 'var(--lilac-300)', node: (<>
       <Title>Qual é o produto?</Title><Help>A frente do produto onde a iniciativa acontece. É o nome que aparece na carta.</Help>
       <input type="text" aria-label="Produto da iniciativa" maxLength={160} placeholder="Ex.: Abertura de conta" value={form.product} onChange={(e) => { set({ product: e.target.value }); setErr(false); }} style={cardInput} />
-      {err && <span role="alert" style={{ fontSize: 14, fontWeight: 600 }}>Escreva o produto para seguir.</span>}
+      {err && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600 }}>Escreva o produto para seguir.</span>}
     </>) },
     { id: 'problema', bg: 'var(--deck-skills)', optional: true, node: (<>
       <Title>Qual é o problema?</Title><Help>O que está acontecendo hoje. Se ainda não está claro, pode pular: o agente pergunta depois.</Help>
@@ -75,7 +75,7 @@ export function InitiativeDeck({ projectId, draft, onDraftChange, onClose, onSav
     { id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere a iniciativa?</Title><Help>Em seguida o agente confere se entendeu.</Help>
       {([['PRODUTO', form.product], ['PROBLEMA', form.problem || 'Ainda não informado'], ['NECESSIDADE', form.need || 'O agente deduz e pede confirmação']] as const).map(([k, v]) => (
-        <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 2, borderRadius: 12, background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: '10px 12px' }}><span style={label(10)}>{k}</span><span style={{ fontSize: 14, lineHeight: 1.4 }}>{v}</span></div>
+        <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', borderRadius: 'var(--r-12)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: '10px 12px' }}><span style={label(10)}>{k}</span><span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}>{v}</span></div>
       ))}
     </>) },
   ];

@@ -1,12 +1,12 @@
 'use client';
 import { useState } from 'react';
 import { AdminCard, AddCard } from '@/components/admin/AdminBanner';
-import { IconBrief, IconUsers } from '@/components/admin/Icons';
+import { IconBrief, IconUsers } from '@/components/ds/icons/AdminIcons';
 import { ProjectCard } from '@/components/ds/ProjectCard';
 import { PersonCard } from '@/components/team/PersonCard';
 import { SquadTableCard } from '@/components/team/SquadTableCard';
-import { InlineNotice } from '@/components/alerts/InlineNotice';
-import { ALERT_ICONS } from '@/components/alerts/icons';
+import { InlineNotice } from '@/components/ds/InlineNotice';
+import { ALERT_ICONS } from '@/components/ds/icons/AlertIcons';
 import { QuestionDeck, type DeckCard } from '@/components/wizard/QuestionDeck';
 import { Err, Help, Title } from '@/components/wizard/parts';
 import { ScreenLoader, Spinner } from '@/components/ds/ScreenLoader';

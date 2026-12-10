@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { BottomSheet } from '../sheet/BottomSheet';
+import { BottomSheet } from '@/components/ds/BottomSheet';
 import { darkBtn, label } from '../ds/tokens';
 
 type Run = { id: string; source: string; status: 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED'; createdAt: string; error: string | null; steps: { id: string; label: string; status: 'PENDING' | 'DONE' | 'FAILED' }[]; progress: { done: number; total: number } };
-const box = { background: 'var(--ink-800)', border: '1px solid var(--ink-600)', borderRadius: 16, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 } as const;
+const box = { background: 'var(--ink-800)', border: '1px solid var(--ink-600)', borderRadius: 'var(--r-14)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' } as const;
 const POLL_MS = 3000;
 
 /** A análise roda no Claude da pessoa (MCP): aqui ela copia o pedido e acompanha os passos que o Claude vai enviando. */
@@ -41,40 +41,40 @@ export function ClaudeAnalysisSheet({ api, initiativeId, product, onClose, onCon
 
   return (
     <BottomSheet tag="ANÁLISE · SEU CLAUDE" title="Analisar com o seu Claude" sub="As skills da plataforma rodam no seu Claude. O parecer aparece aqui, na mesa." onClose={onClose}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
         {tokens === 0 && (
           <div style={{ ...box, borderColor: 'var(--deck-jornada)' }} role="status">
-            <b style={{ fontSize: 16 }}>O seu Claude ainda não está conectado à plataforma.</b>
-            <span style={{ fontSize: 14, color: 'var(--ink-300)' }}>Gere um token pessoal e conecte uma vez; depois é só pedir a análise.</span>
+            <b style={{ fontSize: 'var(--fs-16)' }}>O seu Claude ainda não está conectado à plataforma.</b>
+            <span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>Gere um token pessoal e conecte uma vez; depois é só pedir a análise.</span>
             <button type="button" onClick={onConnect} style={{ ...darkBtn, alignSelf: 'flex-start', background: 'var(--lilac-300)', color: 'var(--ink-900)' }}>Conectar o meu Claude</button>
           </div>
         )}
         <div style={box}>
           <span style={{ ...label(11, '0.08em'), color: 'var(--lilac-300)' }}>1 · NO SEU CLAUDE, PEÇA</span>
-          <div style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: 13, background: 'var(--ink-900)', border: '1px solid var(--ink-600)', borderRadius: 10, padding: '10px 12px', userSelect: 'all', wordBreak: 'break-word' }}>{prompt}</div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: 'var(--fs-13)', background: 'var(--ink-900)', border: '1px solid var(--ink-600)', borderRadius: 'var(--r-10)', padding: '10px 12px', userSelect: 'all', wordBreak: 'break-word' }}>{prompt}</div>
+          <div style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
             <button type="button" onClick={copy} style={darkBtn}>{copied ? 'Copiado' : 'Copiar o pedido'}</button>
             {tokens !== 0 && <button type="button" onClick={onConnect} style={{ ...darkBtn, background: 'transparent', border: '1.5px solid var(--ink-400)' }}>Gerenciar conexão</button>}
           </div>
         </div>
         <div style={box} aria-live="polite">
           <span style={{ ...label(11, '0.08em'), color: 'var(--lilac-300)' }}>2 · ACOMPANHE {run ? `· ${run.progress.done} DE ${run.progress.total} PASSOS` : ''}</span>
-          {!run ? <span style={{ fontSize: 15, color: 'var(--ink-300)' }}>{lost ? 'Sem conexão com a plataforma. Tentando de novo…' : 'Esperando o seu Claude começar. Esta tela se atualiza sozinha.'}</span> : (<>
-            <div role="progressbar" aria-label="Progresso da análise" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} style={{ height: 8, borderRadius: 999, background: 'var(--ink-700)', border: '1px solid var(--ink-600)', overflow: 'hidden' }}><div style={{ height: '100%', width: `${pct}%`, background: 'var(--deck-agente)', borderRadius: 999, transition: 'width 400ms ease' }} /></div>
+          {!run ? <span style={{ fontSize: 'var(--fs-15)', color: 'var(--ink-300)' }}>{lost ? 'Sem conexão com a plataforma. Tentando de novo…' : 'Esperando o seu Claude começar. Esta tela se atualiza sozinha.'}</span> : (<>
+            <div role="progressbar" aria-label="Progresso da análise" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} style={{ height: 8, borderRadius: 'var(--r-pill)', background: 'var(--ink-700)', border: '1px solid var(--ink-600)', overflow: 'hidden' }}><div style={{ height: '100%', width: `${pct}%`, background: 'var(--deck-agente)', borderRadius: 'var(--r-pill)', transition: 'width 400ms ease' }} /></div>
             {run.steps.map((s, i) => {
               const cur = s.status !== 'DONE' && run.steps.findIndex((x) => x.status !== 'DONE') === i;
               return (
-                <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 15, fontWeight: cur ? 700 : 400, color: s.status === 'DONE' || cur ? 'var(--paper)' : 'var(--ink-300)' }}>
-                  <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: '50%', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, color: 'var(--ink-900)', background: s.status === 'DONE' ? 'var(--deck-agente)' : 'transparent', border: `2px solid ${s.status === 'DONE' ? 'var(--deck-agente)' : cur ? 'var(--lilac-300)' : 'var(--ink-400)'}` }}>{s.status === 'DONE' ? '✓' : ''}</span>
+                <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-12)', fontSize: 'var(--fs-15)', fontWeight: cur ? 700 : 400, color: s.status === 'DONE' || cur ? 'var(--paper)' : 'var(--ink-300)' }}>
+                  <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: '50%', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-12)', color: 'var(--ink-900)', background: s.status === 'DONE' ? 'var(--deck-agente)' : 'transparent', border: `2px solid ${s.status === 'DONE' ? 'var(--deck-agente)' : cur ? 'var(--lilac-300)' : 'var(--ink-400)'}` }}>{s.status === 'DONE' ? '✓' : ''}</span>
                   {s.label}{cur && <span style={{ ...label(11, '0.04em'), color: 'var(--ink-300)' }}>· o seu Claude está trabalhando</span>}
                 </div>
               );
             })}
-            {run.status === 'FAILED' && <span role="alert" style={{ fontSize: 14, fontWeight: 600, color: 'var(--deck-jornada)' }}>{run.error ?? 'A análise falhou. Peça de novo ao seu Claude.'}</span>}
+            {run.status === 'FAILED' && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{run.error ?? 'A análise falhou. Peça de novo ao seu Claude.'}</span>}
           </>)}
-          {!done && <span style={{ fontSize: 13, color: 'var(--ink-300)' }}>Pode fechar e voltar depois: a análise continua de onde parou. Para recomeçar do zero, peça ao Claude com “recomeçar”.</span>}
+          {!done && <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>Pode fechar e voltar depois: a análise continua de onde parou. Para recomeçar do zero, peça ao Claude com “recomeçar”.</span>}
         </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
           {done && <button type="button" onClick={onDone} style={{ ...darkBtn, background: 'var(--deck-agente)', color: 'var(--ink-900)' }}>Ver o parecer</button>}
           <button type="button" onClick={onClose} style={{ ...darkBtn, background: 'transparent', border: '1.5px solid var(--ink-400)' }}>{done ? 'Fechar' : 'Fechar e continuar depois'}</button>
         </div>

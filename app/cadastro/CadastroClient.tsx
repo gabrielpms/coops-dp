@@ -38,50 +38,50 @@ function Carousel() {
 
   return (
     <aside onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
-      style={{ position: 'relative', flex: '1 1 420px', minHeight: 420, borderRadius: 32, background: 'var(--lilac-300)', color: 'var(--ink-900)', padding: 40, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 24, overflow: 'hidden' }}>
+      style={{ position: 'relative', flex: '1 1 420px', minHeight: 420, borderRadius: 'var(--r-32)', background: 'var(--lilac-300)', color: 'var(--ink-900)', padding: 'var(--sp-40)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 'var(--sp-20)', overflow: 'hidden' }}>
       <div aria-hidden="true" style={{ position: 'absolute', left: -70, bottom: -90, width: 300, height: 300, borderRadius: '50%', border: '1.5px solid color-mix(in srgb, var(--ink-900) 22%, transparent)' }} />
       <div aria-hidden="true" style={{ position: 'absolute', right: -60, top: 80, width: 200, height: 200, borderRadius: '50%', border: '1.5px solid color-mix(in srgb, var(--ink-900) 22%, transparent)' }} />
-      <div style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-        <span style={{ color: 'var(--ink-900)', fontSize: 26, fontWeight: 800, letterSpacing: '-0.03em' }}>coops.</span>
+      <div style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--sp-12)' }}>
+        <span style={{ color: 'var(--ink-900)', fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.03em' }}>coops.</span>
         <span style={label(12, '0.08em')}>{String(cur + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}</span>
       </div>
       <div aria-hidden="true" style={{ position: 'relative', flex: 1, minHeight: 360 }}>
         {F.map((f, i) => {
           const s = SLOTS[(i - cur + n) % n];
           return (
-            <div key={f.label} style={{ position: 'absolute', left: '50%', top: '50%', width: 230, height: 300, margin: '-150px 0 0 -150px', boxSizing: 'border-box', borderRadius: 24, background: f.bg, border: '2px solid var(--ink-900)', padding: 18, display: 'flex', flexDirection: 'column', gap: 10, zIndex: s.z, opacity: s.op, transform: s.t, boxShadow: s.sh, transition: 'transform 700ms cubic-bezier(.65,0,.25,1), opacity 500ms ease, box-shadow 500ms ease' }}>
+            <div key={f.label} style={{ position: 'absolute', left: '50%', top: '50%', width: 230, height: 300, margin: '-150px 0 0 -150px', boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: f.bg, border: '2px solid var(--ink-900)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', zIndex: s.z, opacity: s.op, transform: s.t, boxShadow: s.sh, transition: 'transform 700ms cubic-bezier(.65,0,.25,1), opacity 500ms ease, box-shadow 500ms ease' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <svg width="44" height="44" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={f.icon} /></svg>
-                <span style={{ ...label(10), border: '1.5px solid var(--ink-900)', borderRadius: 999, padding: '4px 8px' }}>{f.label}</span>
+                <span style={{ ...label(10), border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '4px 8px' }}>{f.label}</span>
               </div>
               {f.avatar && <div style={{ alignSelf: 'center', lineHeight: 0, borderRadius: '50%', border: '2px solid var(--ink-900)', marginTop: 4 }}><Avatar skin="#8D5A3B" hairStyle="blackpower" shirtStyle="gola-alta" earrings lashes crown bg="var(--deck-skills)" size={96} label="" /></div>}
-              {f.pips && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 5, marginTop: 8 }}>{[1, 2, 3, 4, 5].map((k) => <span key={k} style={{ height: 30, borderRadius: 8, border: '2px solid var(--ink-900)', background: k <= f.pips! ? 'var(--ink-900)' : 'transparent' }} />)}</div>}
-              {f.num && <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 6 }}><span style={{ fontSize: 32, fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1 }}>{f.num}</span><span style={{ display: 'block', height: 8, borderRadius: 4, background: 'color-mix(in srgb, var(--ink-900) 18%, transparent)' }}><span style={{ display: 'block', width: `${f.pct}%`, height: 8, borderRadius: 4, background: 'var(--ink-900)' }} /></span></div>}
-              <span style={{ marginTop: 'auto', fontSize: 20, fontWeight: 700, lineHeight: 1.15 }}>{f.title}</span>
-              <span style={{ fontSize: 13, lineHeight: 1.4 }}>{f.detail}</span>
+              {f.pips && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 'var(--sp-4)', marginTop: 8 }}>{[1, 2, 3, 4, 5].map((k) => <span key={k} style={{ height: 30, borderRadius: 'var(--r-10)', border: '2px solid var(--ink-900)', background: k <= f.pips! ? 'var(--ink-900)' : 'transparent' }} />)}</div>}
+              {f.num && <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={{ fontSize: 'var(--fs-28)', fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1 }}>{f.num}</span><span style={{ display: 'block', height: 8, borderRadius: 'var(--r-4)', background: 'color-mix(in srgb, var(--ink-900) 18%, transparent)' }}><span style={{ display: 'block', width: `${f.pct}%`, height: 8, borderRadius: 'var(--r-4)', background: 'var(--ink-900)' }} /></span></div>}
+              <span style={{ marginTop: 'auto', fontSize: 'var(--fs-20)', fontWeight: 700, lineHeight: 1.15 }}>{f.title}</span>
+              <span style={{ fontSize: 'var(--fs-13)', lineHeight: 1.4 }}>{f.detail}</span>
             </div>
           );
         })}
-        <div style={{ position: 'absolute', right: 0, bottom: 0, zIndex: 8, display: 'flex', alignItems: 'flex-end', gap: 8 }}>
-          <span style={{ maxWidth: 190, fontSize: 13, lineHeight: 1.3, background: 'var(--paper)', border: '2px solid var(--ink-900)', borderRadius: '14px 14px 4px 14px', padding: '8px 12px', marginBottom: 44, opacity: swap ? 0 : 1, transform: swap ? 'translateY(6px)' : 'none', transition: 'opacity 220ms ease, transform 220ms ease' }}>{F[cur].bubble}</span>
+        <div style={{ position: 'absolute', right: 0, bottom: 0, zIndex: 8, display: 'flex', alignItems: 'flex-end', gap: 'var(--sp-8)' }}>
+          <span style={{ maxWidth: 190, fontSize: 'var(--fs-13)', lineHeight: 1.3, background: 'var(--paper)', border: '2px solid var(--ink-900)', borderRadius: '14px 14px 4px 14px', padding: '8px 12px', marginBottom: 44, opacity: swap ? 0 : 1, transform: swap ? 'translateY(6px)' : 'none', transition: 'opacity 220ms ease, transform 220ms ease' }}>{F[cur].bubble}</span>
           <svg width="72" height="72" viewBox="0 0 100 100" style={{ transform: `rotate(${cur * 72}deg)`, transition: 'transform 700ms cubic-bezier(.34,1.56,.64,1)' }}>
             <path d="M50 6 60 38 94 50 60 62 50 94 40 62 6 50 40 38z" fill="var(--deck-agente)" stroke="var(--ink-900)" strokeWidth="3" strokeLinejoin="round" /><circle cx="44" cy="48" r="3.5" fill="var(--ink-900)" /><circle cx="56" cy="48" r="3.5" fill="var(--ink-900)" /><path d="M44 57c4 3 8 3 12 0" fill="none" stroke="var(--ink-900)" strokeWidth="3" strokeLinecap="round" />
           </svg>
         </div>
       </div>
-      <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
         <div aria-live="polite" style={{ position: 'relative', minHeight: 96 }}>
           {F.map((f, i) => (
-            <div key={f.label} aria-hidden={i !== cur} style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', gap: 6, opacity: i === cur ? 1 : 0, transform: i === cur ? 'none' : 'translateY(10px)', transition: 'opacity 400ms ease, transform 500ms cubic-bezier(.22,1,.36,1)', pointerEvents: 'none' }}>
-              <p style={{ margin: 0, fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{f.head}</p>
-              <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5, maxWidth: 440 }}>{f.sub}</p>
+            <div key={f.label} aria-hidden={i !== cur} style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)', opacity: i === cur ? 1 : 0, transform: i === cur ? 'none' : 'translateY(10px)', transition: 'opacity 400ms ease, transform 500ms cubic-bezier(.22,1,.36,1)', pointerEvents: 'none' }}>
+              <p style={{ margin: 0, fontSize: 'var(--fs-28)', fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{f.head}</p>
+              <p style={{ margin: 0, fontSize: 'var(--fs-16)', lineHeight: 1.5, maxWidth: 440 }}>{f.sub}</p>
             </div>
           ))}
         </div>
-        <div role="tablist" aria-label="Recursos do Coops" style={{ display: 'flex', gap: 6 }}>
+        <div role="tablist" aria-label="Recursos do Coops" style={{ display: 'flex', gap: 'var(--sp-6)' }}>
           {F.map((f, i) => (
             <button key={f.label} type="button" role="tab" aria-selected={i === cur} aria-label={f.label} onClick={() => go(i)}
-              style={{ flex: i === cur ? '4 1 0' : '1 1 0', height: 10, minWidth: 10, padding: 0, borderRadius: 5, border: '1.5px solid var(--ink-900)', background: 'color-mix(in srgb, var(--ink-900) 12%, transparent)', cursor: 'pointer', overflow: 'hidden', transition: 'flex 400ms cubic-bezier(.22,1,.36,1)' }}>
+              style={{ flex: i === cur ? '4 1 0' : '1 1 0', height: 10, minWidth: 10, padding: 0, borderRadius: 'var(--r-5)', border: '1.5px solid var(--ink-900)', background: 'color-mix(in srgb, var(--ink-900) 12%, transparent)', cursor: 'pointer', overflow: 'hidden', transition: 'flex 400ms cubic-bezier(.22,1,.36,1)' }}>
               {i === cur && <span key={cur} style={{ display: 'block', height: '100%', background: 'var(--ink-900)', animation: 'coopsFill 3600ms linear both', animationPlayState: paused ? 'paused' : 'running' }} />}
             </button>
           ))}
@@ -110,44 +110,44 @@ export function CadastroClient() {
     } catch { setError('Sem conexão. Tente de novo.'); setBusy(false); }
   };
   const field = (id: string, text: string, type: string, auto: string, ph: string, key: 'name' | 'email' | 'phone') => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <label htmlFor={id} style={{ fontSize: 14, color: 'var(--ink-300)' }}>{text}</label>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
+      <label htmlFor={id} style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>{text}</label>
       <input id={id} type={type} autoComplete={auto} placeholder={ph} value={v[key]} required={key !== 'phone'} onChange={(e) => setV({ ...v, [key]: e.target.value })} onFocus={() => setFocus(id)} onBlur={() => setFocus('')} style={deskInput(focus === id)} />
     </div>
   );
   const roleCard = (value: 'IC' | 'MANAGER', title: string, sub: string, icon: React.ReactNode) => {
     const on = v.role === value;
     return (
-      <label style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 10, borderRadius: 18, background: on ? 'var(--lilac-300)' : 'var(--ink-800)', color: on ? 'var(--ink-900)' : 'var(--paper)', border: `1.5px solid ${on ? 'var(--lilac-300)' : 'var(--ink-600)'}`, padding: 16, cursor: 'pointer', minHeight: 132, boxSizing: 'border-box' }}>
+      <label style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', borderRadius: 'var(--r-18)', background: on ? 'var(--lilac-300)' : 'var(--ink-800)', color: on ? 'var(--ink-900)' : 'var(--paper)', border: `1.5px solid ${on ? 'var(--lilac-300)' : 'var(--ink-600)'}`, padding: 'var(--sp-16)', cursor: 'pointer', minHeight: 132, boxSizing: 'border-box' }}>
         <input type="radio" name="papel" value={value} checked={on} onChange={() => setV({ ...v, role: value })} style={{ position: 'absolute', top: 16, right: 16, width: 20, height: 20, accentColor: on ? 'var(--ink-900)' : 'var(--lilac-300)' }} />
         <svg width="36" height="36" viewBox="0 0 64 64" fill="none" stroke={on ? 'var(--ink-900)' : 'var(--paper)'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
-        <span style={{ fontSize: 18, fontWeight: 700 }}>{title}</span><span style={{ fontSize: 13, color: on ? 'var(--ink-900)' : 'var(--ink-300)' }}>{sub}</span>
+        <span style={{ fontSize: 'var(--fs-18)', fontWeight: 700 }}>{title}</span><span style={{ fontSize: 'var(--fs-13)', color: on ? 'var(--ink-900)' : 'var(--ink-300)' }}>{sub}</span>
       </label>
     );
   };
   return (
-    <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: 24, display: 'flex', flexWrap: 'wrap', gap: 24 }}>
+    <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: 'var(--sp-20)', display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-20)' }}>
       <Carousel />
       <main style={{ flex: '1 1 480px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 8px' }}>
-        <form onSubmit={submit} style={{ width: '100%', maxWidth: 460, display: 'flex', flexDirection: 'column', gap: 20 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <form onSubmit={submit} style={{ width: '100%', maxWidth: 460, display: 'flex', flexDirection: 'column', gap: 'var(--sp-20)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
             <span style={{ ...label(12, '0.1em'), color: 'var(--lilac-300)' }}>CRIAR CONTA</span>
-            <h1 style={{ margin: 0, fontSize: 40, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.05 }}>Vamos montar seu deck</h1>
+            <h1 style={{ margin: 0, fontSize: 'var(--fs-40)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.05 }}>Vamos montar seu deck</h1>
           </div>
           {field('cad-nome', 'Nome', 'text', 'name', 'Marina Costa', 'name')}
           {field('cad-email', 'E-mail de trabalho', 'email', 'email', 'voce@empresa.com', 'email')}
           {field('cad-tel', 'Telefone', 'tel', 'tel', '(11) 90000-0000', 'phone')}
           <PasswordField id="cad-senha" label="Crie uma senha" autoComplete="new-password" value={v.password} onChange={(password) => setV({ ...v, password })} hint="Mínimo de 8 caracteres." />
-          <fieldset style={{ border: 0, margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <legend style={{ fontSize: 14, color: 'var(--ink-300)', marginBottom: 10, padding: 0 }}>Como você atua?</legend>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+          <fieldset style={{ border: 0, margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
+            <legend style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)', marginBottom: 10, padding: 0 }}>Como você atua?</legend>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--sp-10)' }}>
               {roleCard('IC', 'IC', 'Faço o design acontecer', <path d="M14 50l6-18 24-24 12 12-24 24zM38 14l12 12" />)}
               {roleCard('MANAGER', 'Manager', 'Lidero um time de design', <><circle cx="22" cy="22" r="8" /><circle cx="44" cy="26" r="6" /><path d="M8 52c2-10 8-16 14-16s12 6 14 16M36 52c1-7 4-12 8-12s8 5 10 12" /></>)}
             </div>
           </fieldset>
-          {error && <span role="alert" style={{ fontSize: 14, fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
-          <button type="submit" disabled={busy} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 52, color: 'var(--ink-900)', background: 'var(--lilac-300)', border: 0, fontFamily: 'inherit', fontWeight: 600, fontSize: 16, borderRadius: 14, cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1, gap: 10 }}>{busy && <Spinner />}{busy ? 'Criando conta…' : 'Criar conta'}</button>
-          <p style={{ margin: 0, fontSize: 14, color: 'var(--ink-300)', textAlign: 'center' }}>Já tem conta? <CoopsLink href="/entrar">Entrar</CoopsLink></p>
+          {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
+          <button type="submit" disabled={busy} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 52, color: 'var(--ink-900)', background: 'var(--lilac-300)', border: 0, fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-16)', borderRadius: 'var(--r-14)', cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1, gap: 'var(--sp-10)' }}>{busy && <Spinner />}{busy ? 'Criando conta…' : 'Criar conta'}</button>
+          <p style={{ margin: 0, fontSize: 'var(--fs-14)', color: 'var(--ink-300)', textAlign: 'center' }}>Já tem conta? <CoopsLink href="/entrar">Entrar</CoopsLink></p>
         </form>
       </main>
     </div>

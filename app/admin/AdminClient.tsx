@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { AppHeader, DEFAULT_AVATAR } from '@/components/ds/AppHeader';
 import { AdminBanner, AdminCard, AddCard } from '@/components/admin/AdminBanner';
-import { AvatarIcon, IconBrief, IconHeart, IconPlug, isFinSegment } from '@/components/admin/Icons';
+import { AvatarIcon, IconBrief, IconHeart, IconPlug, isFinSegment } from '@/components/ds/icons/AdminIcons';
 import { UserDeck, type UserData, type UserDraft } from '@/components/admin/UserDeck';
 import { ProjectDeck, type ProjectDraft } from '@/components/wizard/ProjectDeck';
 import { Avatar } from '@/components/avatar/Avatar';
@@ -28,21 +28,21 @@ export function AdminClient({ user, projects, integration, projectDraft: pd0, us
 
   return (
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
-      <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 28 }}>
+      <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
         <AdminBanner view={view} meAvatar={meAvatar} onMe={() => setTab('meus-dados')} back={{ href: '/hub', label: 'Hub de projetos' }}
           title={view === 'admin' ? 'Administração' : 'Meus dados'}
           desc={view === 'admin' ? 'Seus projetos, quem lidera cada time, as skills que o time desenvolve e os dados da empresa.' : 'Como você aparece no Coops: nome, cargo, e-mail e avatar.'}
           cta={view === 'admin' ? { label: '+ Novo projeto', onClick: () => setDeck('project') } : { label: 'Editar meus dados', onClick: () => setDeck('user') }} />
         {isManager && (
-          <div role="tablist" aria-label="Administração" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <div role="tablist" aria-label="Administração" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
             {([['projetos', `Projetos · ${projects.length}`], ['meus-dados', 'Meus dados']] as const).map(([id, text]) => {
               const on = tab === id;
-              return <button key={id} type="button" role="tab" aria-selected={on} onClick={() => setTab(id)} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 14, color: on ? 'var(--ink-900)' : 'var(--paper)', background: on ? 'var(--paper)' : 'transparent', border: on ? 0 : '1px solid var(--ink-400)', borderRadius: 999, minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{text}</button>;
+              return <button key={id} type="button" role="tab" aria-selected={on} onClick={() => setTab(id)} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 'var(--fs-14)', color: on ? 'var(--ink-900)' : 'var(--paper)', background: on ? 'var(--paper)' : 'transparent', border: on ? 0 : '1px solid var(--ink-400)', borderRadius: 'var(--r-pill)', minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{text}</button>;
             })}
           </div>
         )}
-        <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
+        <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>
           {view === 'admin' ? <>
             {projects.map((p) => (
               <AdminCard key={p.id} cardId={p.id} bg="var(--lilac-300)" icon={isFinSegment(p.segment) ? <IconBrief bg="var(--lilac-300)" /> : <IconHeart bg="var(--lilac-300)" />} big={pad(p.counts.squads)} bigLabel={p.counts.squads === 1 ? 'SQUAD' : 'SQUADS'} kicker={p.segment.toUpperCase()} title={p.name}

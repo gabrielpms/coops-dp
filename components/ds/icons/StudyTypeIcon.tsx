@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { StudyType } from './StudyDecks';
+import type { StudyType } from '@/components/person/StudyDecks';
 
 // Gerado a partir de docs/referencia/Coops14-BrainGym: ícones animados de cada tipo de conteúdo.
 export function StudyTypeIcon({ type }: { type: StudyType }) {

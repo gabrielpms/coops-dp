@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { BottomSheet } from '../sheet/BottomSheet';
+import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { AddRow, ChipList, Err, Help, SummaryRow, Title } from '../wizard/parts';
@@ -55,7 +55,7 @@ export function CategoryDeck({ projectId, editing, loose, draft, onDraftChange, 
       <input type="text" aria-label="Nome da categoria" placeholder="Ex.: Pesquisa e descoberta" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErrs((x) => ({ ...x, name: false })); }} style={cardInput} />
       <Err show={errs.name}>Escreva o nome da categoria para seguir.</Err>
       <span style={label()}>SUGESTÕES</span>
-      <div role="group" aria-label="Sugestões de categoria" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{CATEGORY_SUGGESTIONS.map((s) => <button key={s} type="button" aria-pressed={form.name === s} className="tw-chip" onClick={() => { set({ name: s }); setErrs((x) => ({ ...x, name: false })); }} style={chipStyle(form.name === s)}>{s}</button>)}</div>
+      <div role="group" aria-label="Sugestões de categoria" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{CATEGORY_SUGGESTIONS.map((s) => <button key={s} type="button" aria-pressed={form.name === s} className="tw-chip" onClick={() => { set({ name: s }); setErrs((x) => ({ ...x, name: false })); }} style={chipStyle(form.name === s)}>{s}</button>)}</div>
     </>) },
     { id: 'skills', bg: 'var(--deck-skills)', node: (<>
       <Title>Quais skills entram nela?</Title><Help>Escreva e toque em Adicionar. Toque numa skill para tirar.</Help>
@@ -63,13 +63,13 @@ export function CategoryDeck({ projectId, editing, loose, draft, onDraftChange, 
       <ChipList items={form.skills} onRemove={(i) => set({ skills: form.skills.filter((_, j) => j !== i) })} />
       {loose.filter((s) => !form.skills.includes(s)).length > 0 && <>
         <span style={label()}>SKILLS DO PROJETO SEM CATEGORIA</span>
-        <div role="group" aria-label="Skills sem categoria" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{loose.filter((s) => !form.skills.includes(s)).map((s) => <button key={s} type="button" className="tw-chip" onClick={() => { set({ skills: [...form.skills, s] }); setErrs((x) => ({ ...x, skills: false })); }} style={chipStyle(false)}>+ {s}</button>)}</div></>}
+        <div role="group" aria-label="Skills sem categoria" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{loose.filter((s) => !form.skills.includes(s)).map((s) => <button key={s} type="button" className="tw-chip" onClick={() => { set({ skills: [...form.skills, s] }); setErrs((x) => ({ ...x, skills: false })); }} style={chipStyle(false)}>+ {s}</button>)}</div></>}
       <Err show={errs.skills}>Adicione pelo menos uma skill para seguir.</Err>
     </>) },
     { id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere a categoria?</Title><Help>{editing ? 'As skills tiradas ficam sem categoria, mas continuam no projeto.' : 'As skills aparecem no deck de Skills de cada pessoa do projeto.'}</Help>
       <SummaryRow k={`CATEGORIA · ${form.skills.length} ${form.skills.length === 1 ? 'SKILL' : 'SKILLS'}`} v={`${form.name || 'Nome da categoria'}: ${form.skills.join(', ') || '—'}`} />
-      {editing && <button type="button" disabled={busy} onClick={() => { if (window.confirm(`Remover a categoria "${editing.name}"? As skills continuam no projeto, sem categoria.`)) void call('DELETE'); }} style={{ alignSelf: 'flex-start', fontFamily: 'inherit', fontWeight: 600, fontSize: 14, color: 'var(--ink-900)', background: 'transparent', border: '1.5px solid var(--ink-900)', borderRadius: 12, minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>Remover esta categoria</button>}
+      {editing && <button type="button" disabled={busy} onClick={() => { if (window.confirm(`Remover a categoria "${editing.name}"? As skills continuam no projeto, sem categoria.`)) void call('DELETE'); }} style={{ alignSelf: 'flex-start', fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--ink-900)', background: 'transparent', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>Remover esta categoria</button>}
     </>) },
   ];
   return (
