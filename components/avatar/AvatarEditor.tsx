@@ -27,17 +27,17 @@ export function AvatarEditor({ value, onChange }: { value: AvatarConfig; onChang
   // brincos do formato antigo (sim/não) aparecem como "Pino"
   const ear = v.earringStyle && v.earringStyle !== 'nenhum' ? v.earringStyle : v.earrings ? 'pino' : 'nenhum';
   const group = (title: string, items: readonly string[], cur: string | undefined, onPick: (i: string) => void, names: Record<string, string>) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
       <span style={label()}>{title}</span>
-      <div role="group" aria-label={title} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      <div role="group" aria-label={title} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>
         {items.map((i) => <button key={i} type="button" aria-pressed={cur === i} className="tw-chip" onClick={() => onPick(i)} style={chipStyle(cur === i)}>{names[i]}</button>)}
       </div>
     </div>
   );
   const swatches = (title: string, items: readonly (string | [string, string])[], cur: string | undefined, onPick: (c: string) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
       <span style={label()}>{title}</span>
-      <div role="group" aria-label={title} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      <div role="group" aria-label={title} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>
         {items.map((it) => {
           const [name, c] = typeof it === 'string' ? [it, it] : it;
           return (
@@ -51,9 +51,9 @@ export function AvatarEditor({ value, onChange }: { value: AvatarConfig; onChang
   const toggle = (k: 'lashes' | 'freckles' | 'blush' | 'beautyMark', name: string) => <button key={k} type="button" aria-pressed={!!v[k]} className="tw-chip" onClick={() => set({ [k]: !v[k] })} style={chipStyle(!!v[k])}>{name}</button>;
   const hasAccessory = (v.headwear && v.headwear !== 'nenhum') || ear !== 'nenhum';
   return (
-    <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+    <div style={{ display: 'flex', gap: 'var(--sp-20)', flexWrap: 'wrap', alignItems: 'flex-start' }}>
       <div style={{ flex: '0 0 auto', lineHeight: 0, borderRadius: '50%', border: '2px solid #0E0E12', margin: '0 auto' }}><Avatar {...v} size={150} label="Prévia do avatar" /></div>
-      <div style={{ flex: '1 1 260px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ flex: '1 1 260px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
         {swatches('PELE', SKINS, v.skin, (skin) => set({ skin }))}
         {swatches('FUNDO', BGS, v.bg, (bg) => set({ bg }))}
         {group('CABELO', HAIRS, v.hairStyle, (hairStyle) => set({ hairStyle }), HAIR_LABEL)}
@@ -67,7 +67,7 @@ export function AvatarEditor({ value, onChange }: { value: AvatarConfig; onChang
         {group('BRINCOS', EARRINGS, ear, (earringStyle) => set({ earringStyle, earrings: earringStyle !== 'nenhum' }), EAR_LABEL)}
         {hasAccessory && swatches('COR DO ACESSÓRIO', ACCESSORY_COLORS, v.accessoryColor, (accessoryColor) => set({ accessoryColor }))}
         {group('CAMISA', SHIRTS, v.shirtStyle, (shirtStyle) => set({ shirtStyle }), SHIRT_LABEL)}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><span style={label()}>EXTRAS</span><div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{toggle('lashes', 'Cílios')}{toggle('freckles', 'Sardas')}{toggle('blush', 'Bochechas')}{toggle('beautyMark', 'Pintinha')}</div></div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={label()}>EXTRAS</span><div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{toggle('lashes', 'Cílios')}{toggle('freckles', 'Sardas')}{toggle('blush', 'Bochechas')}{toggle('beautyMark', 'Pintinha')}</div></div>
       </div>
     </div>
   );

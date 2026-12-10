@@ -2,7 +2,7 @@
 // Uso: node scripts/ds-migrar-escala.mjs arquivo1.tsx arquivo2.tsx   (imprime o que mudou fora da escala, para revisão visual)
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const SCALE = { r: [10, 12, 14, 18, 22, 26, 32], fs: [10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 28], sp: [4, 6, 8, 10, 12, 16, 20, 28] };
+const SCALE = { r: [3, 4, 5, 10, 12, 14, 18, 22, 26, 32], fs: [9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 28, 34, 38, 40, 44, 48, 52], sp: [4, 6, 8, 10, 12, 16, 20, 28, 40, 48, 56, 96] };
 const KIND = { borderRadius: 'r', fontSize: 'fs', gap: 'sp', rowGap: 'sp', columnGap: 'sp', padding: 'sp' };
 const nearest = (list, n) => list.reduce((best, v) => (Math.abs(v - n) < Math.abs(best - n) ? v : best), list[0]);
 

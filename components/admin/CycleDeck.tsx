@@ -25,7 +25,7 @@ export function CycleDeck({ projectId, current, onClose, onSaved }: { projectId:
       <div role="radiogroup" aria-label="Duração do ciclo" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-10)' }}>
         {CYCLE_MONTHS.map((m) => { const on = months === m; return (
           <button key={m} type="button" role="radio" aria-checked={on} onClick={() => setMonths(m)} style={{ fontFamily: 'inherit', flex: '0 1 150px', minWidth: 120, minHeight: 96, boxSizing: 'border-box', borderRadius: 'var(--r-14)', padding: '12px 14px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'space-between', gap: 'var(--sp-6)', cursor: 'pointer', textAlign: 'left', background: on ? 'var(--deck-agente)' : 'transparent', color: on ? 'var(--ink-900)' : 'var(--paper)', border: `2px solid ${on ? 'var(--ink-900)' : 'var(--ink-400)'}`, boxShadow: on ? '4px 4px 0 #3E9A80' : 'none', transition: 'background .18s ease, border-color .18s ease, transform .18s ease' }}>
-            <span style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--sp-6)' }}><b style={{ fontSize: 34, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{m}</b><span style={{ ...label(11, '0.06em') }}>MESES</span></span>
+            <span style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--sp-6)' }}><b style={{ fontSize: 'var(--fs-34)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{m}</b><span style={{ ...label(11, '0.06em') }}>MESES</span></span>
             <span style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>{CYCLE_NAME[m]}</span>
           </button>); })}
       </div>

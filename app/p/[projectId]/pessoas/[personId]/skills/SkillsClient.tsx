@@ -79,7 +79,7 @@ export function SkillsClient({ user, person, projectId, cycle, isOwn, canGrade, 
                     <article key={s.id} className="coops-card" style={{ minHeight: 380, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: bg, color: 'var(--ink-900)', border: on ? '2px solid var(--ink-900)' : `2px dashed ${YEL}`, padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--sp-8)' }}>
                         <span style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{tag && <span style={{ ...mono, fontSize: 'var(--fs-10)', fontWeight: 700, letterSpacing: '0.06em', color: on ? YEL : 'var(--ink-900)', background: ink, border: `1.5px solid ${ink}`, borderRadius: 'var(--r-pill)', padding: '4px 8px' }}>{tag.toUpperCase()}</span>}</span>
-                        <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', color: ink }}><span style={{ fontSize: 38, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{on ? v : '—'}</span><span style={{ ...mono, fontSize: 'var(--fs-10)' }}>{isOwn ? 'SUA NOTA' : `NOTA DE ${fn.toUpperCase()}`}</span></span>
+                        <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', color: ink }}><span style={{ fontSize: 'var(--fs-38)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{on ? v : '—'}</span><span style={{ ...mono, fontSize: 'var(--fs-10)' }}>{isOwn ? 'SUA NOTA' : `NOTA DE ${fn.toUpperCase()}`}</span></span>
                       </div>
                       <button type="button" onClick={(e) => setOpen({ id: s.id, rect: (e.currentTarget.closest('.coops-card') ?? e.currentTarget).getBoundingClientRect() })} style={{ fontFamily: 'inherit', textAlign: 'left', background: 'transparent', border: 0, color: ink, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)', cursor: 'pointer', marginTop: 'auto' }}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-6)', fontSize: 'var(--fs-20)', fontWeight: 700, lineHeight: 1.15 }}>{s.name}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></span>
@@ -106,7 +106,7 @@ export function SkillsClient({ user, person, projectId, cycle, isOwn, canGrade, 
               <div style={{ borderRadius: 'var(--r-26)', background: YEL, color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)', boxShadow: '8px 8px 0 #B8962F' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <svg width="52" height="52" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M32 6l7 15 16 2-12 11 3 16-14-8-14 8 3-16L9 23l16-2z" /></svg>
-                  <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 52, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{avg ? fmt(avg) : '—'}</span><span style={{ ...mono, fontSize: 'var(--fs-11)' }}>{isOwn ? 'SUA MÉDIA' : `MÉDIA ${fn.toUpperCase()}`} / 5</span></span>
+                  <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-52)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{avg ? fmt(avg) : '—'}</span><span style={{ ...mono, fontSize: 'var(--fs-11)' }}>{isOwn ? 'SUA MÉDIA' : `MÉDIA ${fn.toUpperCase()}`} / 5</span></span>
                 </div>
                 <span style={{ fontSize: 'var(--fs-20)', fontWeight: 700, lineHeight: 1.2 }}>{missing ? `Falta avaliar ${missing} ${missing > 1 ? 'skills' : 'skill'}` : 'Tudo avaliado.'}</span>
                 <span style={{ fontSize: 'var(--fs-14)', borderTop: '1.5px solid var(--ink-900)', paddingTop: 10 }}>{mavg ? `Média do manager ${fmt(mavg)} · ` : ''}{gaps} {gaps === 1 ? 'diferença' : 'diferenças'} com a nota do manager</span>
@@ -122,7 +122,7 @@ export function SkillsClient({ user, person, projectId, cycle, isOwn, canGrade, 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--sp-12)' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
                 <span style={{ ...mono, fontSize: 'var(--fs-12)', color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>DECK DE SKILLS › SKILL</span>
-                <h2 style={{ margin: 0, fontSize: 34, fontWeight: 800, letterSpacing: '-0.025em', lineHeight: 1.1 }}>{cur.name}</h2>
+                <h2 style={{ margin: 0, fontSize: 'var(--fs-34)', fontWeight: 800, letterSpacing: '-0.025em', lineHeight: 1.1 }}>{cur.name}</h2>
                 {catName(cur.categoryId) && <span style={{ fontSize: 'var(--fs-16)' }}>{catName(cur.categoryId)}</span>}
               </div>
               <FocusClose onClick={() => setOpen(null)} />

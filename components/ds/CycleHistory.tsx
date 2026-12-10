@@ -46,7 +46,7 @@ export function CycleHistory({ user, title, desc, back, cycles, current, selecte
                     <span style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--sp-8)', ...label(10, '0.08em') }}><span>{s.kicker}</span>{i.big && <span style={{ textAlign: 'right' }}><b style={{ fontSize: 'var(--fs-28)', fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1, display: 'block' }}>{i.big}</b>{i.bigLabel}</span>}</span>
                     <span style={{ marginTop: 'auto', fontSize: 'var(--fs-18)', fontWeight: 700, lineHeight: 1.2 }}>{i.title}</span>
                     {i.meta && <span style={{ fontSize: 'var(--fs-13)', lineHeight: 1.4 }}>{i.meta}</span>}
-                    {i.foot && <span style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 8, fontSize: 12.5, lineHeight: 1.35 }}>{i.foot}</span>}
+                    {i.foot && <span style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 8, fontSize: 'var(--fs-12-5)', lineHeight: 1.35 }}>{i.foot}</span>}
                   </article>
                 ))}
               </div>

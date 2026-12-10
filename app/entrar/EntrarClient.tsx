@@ -25,7 +25,7 @@ export function EntrarClient() {
       <form onSubmit={submit} style={{ width: '100%', maxWidth: 460, display: 'flex', flexDirection: 'column', gap: 'var(--sp-20)' }}>
         <CoopsLink href="/" style={{ color: 'var(--paper)', textDecoration: 'none', fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.03em' }}>coops<span style={{ color: 'var(--lilac-300)' }}>.</span></CoopsLink>
         <span style={{ ...label(12, '0.1em'), color: 'var(--lilac-300)' }}>ENTRAR</span>
-        <h1 style={{ margin: 0, fontSize: 40, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.05 }}>Que bom ter você de volta</h1>
+        <h1 style={{ margin: 0, fontSize: 'var(--fs-40)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.05 }}>Que bom ter você de volta</h1>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
           <label htmlFor="ent-email" style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>E-mail de trabalho</label>
           <input id="ent-email" type="email" required autoComplete="email" placeholder="voce@empresa.com" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} style={deskInput(focus)} />

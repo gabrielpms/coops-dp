@@ -16,12 +16,12 @@ export function HubClient({ user, projects, draft: initialDraft }: { user: { nam
   const isManager = user.role === 'MANAGER';
   return (
     <div style={{ position: 'relative', overflow: 'hidden', minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 56px' }}>
-      <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 40 }}>
+      <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-40)' }}>
         <AppHeader {...user} />
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 'var(--sp-16)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
             <span style={{ ...label(12, '0.1em'), color: 'var(--lilac-300)' }}>HUB DE PROJETOS</span>
-            <h1 style={{ margin: 0, fontSize: 48, fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1 }}>Olá, {first}.</h1>
+            <h1 style={{ margin: 0, fontSize: 'var(--fs-48)', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1 }}>Olá, {first}.</h1>
             <p style={{ margin: 0, fontSize: 'var(--fs-16)', color: 'var(--ink-300)' }}>Cada projeto conecta a gestão de time e as iniciativas da mesma empresa.</p>
           </div>
           {isManager && <button type="button" className="hb-new" onClick={() => setDeck(true)} style={{ color: 'var(--ink-900)', background: 'var(--lilac-300)', border: 0, fontWeight: 600, fontSize: 'var(--fs-15)', borderRadius: 'var(--r-14)', padding: '14px 20px', minHeight: 48, cursor: 'pointer' }}>+ Novo projeto</button>}

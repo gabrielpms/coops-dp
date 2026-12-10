@@ -66,7 +66,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
       {layers.b2 && layer(layers.b2, 22, 0, 0, 5, 'coops-b2')}
       {layers.b1 && layer(layers.b1, 12, 10, 10, layers.b2 ? 2.5 : 3, 'coops-b1')}
       <CoopsLink href={href} className="coops-front" aria-label={aria} style={{ ...frontBase, background: bg }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>{icon}<span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 44, fontWeight: 600, lineHeight: 1 }}>{big}</span><span style={mono(11, '0')}>{bigLabel}</span></span></div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>{icon}<span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-44)', fontWeight: 600, lineHeight: 1 }}>{big}</span><span style={mono(11, '0')}>{bigLabel}</span></span></div>
         {kids}
       </CoopsLink>
     </div>
@@ -141,7 +141,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
                 <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
                   <span style={{ ...mono(10), color: 'var(--deck-agente)' }}>{TYPE_LABEL[u.type] ?? u.type}{u.skill ? ` · ${u.skill.toUpperCase()}` : ''}</span>
                   <span style={{ fontWeight: 600 }}>{u.name}</span>
-                  {u.type === 'MENTORIA' ? <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>{u.frequency || 'Sem frequência'}</span> : <div aria-hidden="true" style={{ height: 6, borderRadius: 3, background: 'var(--ink-600)' }}><div style={{ width: `${u.progress}%`, height: 6, borderRadius: 3, background: 'var(--deck-agente)' }} /></div>}
+                  {u.type === 'MENTORIA' ? <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>{u.frequency || 'Sem frequência'}</span> : <div aria-hidden="true" style={{ height: 6, borderRadius: 'var(--r-3)', background: 'var(--ink-600)' }}><div style={{ width: `${u.progress}%`, height: 6, borderRadius: 'var(--r-3)', background: 'var(--deck-agente)' }} /></div>}
                 </div>
                 {u.type !== 'MENTORIA' && <span style={{ ...mono(12, '0') }}>{u.progress}%</span>}
                 <button type="button" aria-label={`Remover ${u.name}`} onClick={() => removePU(u.id)} style={{ width: 44, height: 44, margin: '-8px -8px -8px 0', border: 0, background: 'transparent', cursor: 'pointer', color: 'var(--ink-300)', flex: 'none' }}>✕</button>
@@ -179,7 +179,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
             </>)}
             {studySummary.total === 0 ? <EmptyDeckCard kind="gym" asManager={asManager} skillCount={nSkills} href={`${base}/brain-gym`} /> : pile(`${base}/brain-gym`, 'Abrir o deck de Brain gym', 'var(--deck-brain)', { b1: '#D884B6' }, <PiBrain />, String(studySummary.active), 'ESTUDANDO', <>
               {kicker(studySummary.latest ? `BRAIN GYM · ${STUDY_LABEL[studySummary.latest.type] ?? ''}` : 'BRAIN GYM')}{title(studySummary.latest?.title ?? 'Nada no deck ainda')}
-              {studySummary.latest && <div aria-hidden="true" style={{ display: 'grid', gridTemplateColumns: 'repeat(10, minmax(0, 1fr))', gap: 'var(--sp-4)' }}>{Array.from({ length: 10 }, (_, i) => <span key={i} style={{ height: 14, borderRadius: 4, border: '1.5px solid var(--ink-900)', ...(i < Math.round(studySummary.latest!.pct / 10) ? { background: 'var(--ink-900)' } : {}) }} />)}</div>}
+              {studySummary.latest && <div aria-hidden="true" style={{ display: 'grid', gridTemplateColumns: 'repeat(10, minmax(0, 1fr))', gap: 'var(--sp-4)' }}>{Array.from({ length: 10 }, (_, i) => <span key={i} style={{ height: 14, borderRadius: 'var(--r-4)', border: '1.5px solid var(--ink-900)', ...(i < Math.round(studySummary.latest!.pct / 10) ? { background: 'var(--ink-900)' } : {}) }} />)}</div>}
               {rule(studySummary.latest ? `${studySummary.latest.pct}% · ${studySummary.total} ${plural(studySummary.total, 'conteúdo', 'conteúdos')}` : 'Livros, cursos e vídeos ligados às suas skills')}
             </>)}
             {journeySummary.total === 0 ? <EmptyDeckCard kind="jornada" asManager={asManager} skillCount={nSkills} href={`${base}/jornada`} /> : pile(`${base}/jornada`, 'Abrir o deck de Jornada', 'var(--deck-jornada)', {}, <PiJornada />, journeySummary.goals ? `${journeySummary.avg}%` : String(journeySummary.total), journeySummary.goals ? 'DO CICLO' : plural(journeySummary.total, 'CARTA', 'CARTAS'), <>

@@ -89,7 +89,7 @@ export function SquadHomeClient({ unseen, user, projectId, squad, isManager, peo
                 <CoopsLink href={d.href} className="coops-front" aria-label={`Abrir ${d.title}${(() => { const n = unseen[ORDER.find((k) => DECK_META[k].slug === d.key) ?? '']?.count ?? 0; return n ? ` · ${n} ${n > 1 ? 'cartas novas' : 'carta nova'}` : ''; })()}`} style={{ ...front, background: d.bg }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ overflow: 'visible' }}>{d.parts.map(([c, dd], i) => <path key={i} className={c || undefined} d={dd} />)}</svg>
-                    <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span data-count style={{ fontSize: 44, fontWeight: 600, lineHeight: 1 }}>{d.count}</span><span style={{ ...mono, fontSize: 'var(--fs-11)' }}>{d.label}</span></span>
+                    <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span data-count style={{ fontSize: 'var(--fs-44)', fontWeight: 600, lineHeight: 1 }}>{d.count}</span><span style={{ ...mono, fontSize: 'var(--fs-11)' }}>{d.label}</span></span>
                   </div>
                   <span style={{ marginTop: 'auto', ...mono, fontSize: 'var(--fs-11)', letterSpacing: '0.08em' }}>{d.kicker}</span>
                   <span style={{ fontSize: 'var(--fs-22)', fontWeight: 700, lineHeight: 1.15 }}>{d.sub}</span>

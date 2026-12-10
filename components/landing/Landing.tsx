@@ -73,18 +73,18 @@ export function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
     <div style={{ position: 'absolute', zIndex: 5, opacity: mesaFade ? 0 : 1, transform: mesaFade ? 'translateY(8px) scale(0.94)' : 'none', transition: `opacity 320ms ease ${delay}ms, transform 380ms cubic-bezier(.2,.8,.2,1) ${delay}ms`, ...pos }}><Avatar {...cur.av[i]} size={size} label="Pessoa do time" /></div>
   );
   const navLink: React.CSSProperties = { color: 'var(--ink-900)', textDecoration: 'none', fontSize: 'var(--fs-15)', padding: '12px 14px', minHeight: 44, boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center' };
-  const planCard = (on: boolean): React.CSSProperties => ({ transform: on ? 'translateY(-6px)' : 'none', boxShadow: on ? '0 24px 48px rgba(0,0,0,0.45)' : 'none', transition: 'transform 420ms cubic-bezier(.2,.8,.2,1), box-shadow 420ms ease', flex: '1 1 480px', minHeight: 440, boxSizing: 'border-box', borderRadius: 'var(--r-32)', border: '2px solid var(--ink-900)', padding: 40, display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)', position: 'relative', overflow: 'hidden', color: 'var(--ink-900)' });
+  const planCard = (on: boolean): React.CSSProperties => ({ transform: on ? 'translateY(-6px)' : 'none', boxShadow: on ? '0 24px 48px rgba(0,0,0,0.45)' : 'none', transition: 'transform 420ms cubic-bezier(.2,.8,.2,1), box-shadow 420ms ease', flex: '1 1 480px', minHeight: 440, boxSizing: 'border-box', borderRadius: 'var(--r-32)', border: '2px solid var(--ink-900)', padding: 'var(--sp-40)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)', position: 'relative', overflow: 'hidden', color: 'var(--ink-900)' });
   const mini = (bg: string, skin: string, hair: string, extra: object, tf: string, pos: React.CSSProperties, z: number, delay = 0) => (
     <div style={{ position: 'absolute', zIndex: z, width: 128, height: 176, boxSizing: 'border-box', borderRadius: 'var(--r-14)', background: 'var(--ink-800)', border: '2px solid var(--ink-900)', overflow: 'hidden', transform: tf, transition: `transform 420ms cubic-bezier(.2,.8,.2,1) ${delay}ms`, boxShadow: '0 12px 24px color-mix(in srgb, var(--ink-900) 25%, transparent)', ...pos }}>
       <div style={{ background: bg, padding: '8px 8px 0', display: 'flex', justifyContent: 'center', borderBottom: '2px solid var(--ink-900)' }}><Avatar skin={skin} hairStyle={hair} bg={bg} size={92} label="" {...extra} /></div>
-      <div style={{ padding: 'var(--sp-10)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={{ height: 6, width: '70%', borderRadius: 3, background: 'var(--paper)' }} /><span style={{ height: 6, width: '45%', borderRadius: 3, background: 'var(--ink-400)' }} /></div>
+      <div style={{ padding: 'var(--sp-10)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={{ height: 6, width: '70%', borderRadius: 'var(--r-3)', background: 'var(--paper)' }} /><span style={{ height: 6, width: '45%', borderRadius: 'var(--r-3)', background: 'var(--ink-400)' }} /></div>
     </div>
   );
 
   return (
     <div style={{ position: 'relative', overflow: 'hidden', background: 'var(--ink-900)', color: 'var(--paper)' }}>
       <section style={{ background: 'var(--lilac-300)', color: 'var(--ink-900)', borderBottom: '2px solid var(--ink-900)', padding: '24px 32px 0', overflow: 'hidden' }}>
-        <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 48 }}>
+        <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-48)' }}>
           <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-16)' }}>
             <span style={{ fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.03em' }}>coops.</span>
             <nav aria-label="Principal" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-4)', alignItems: 'center' }}>
@@ -116,7 +116,7 @@ export function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
       </div>
 
       <div style={{ padding: '0 32px' }}>
-        <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 96, paddingTop: 96 }}>
+        <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-96)', paddingTop: 96 }}>
           <section id="produtos" style={{ borderRadius: 'var(--r-32)', background: 'var(--ink-800)', border: '1px solid var(--ink-600)', padding: 'clamp(24px, 4vw, 48px)', display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-28)', alignItems: 'center' }}>
             <div style={{ flex: '1 1 360px', display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
               <span style={eyebrow('var(--lilac-300)')}>TUDO EM CIMA DA MESA</span>
@@ -141,13 +141,13 @@ export function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
             </div>
           </section>
 
-          <section id="ic" style={{ borderRadius: 'var(--r-32)', background: 'var(--paper)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'clamp(24px, 4vw, 48px)', display: 'flex', flexWrap: 'wrap-reverse', gap: 56, alignItems: 'center' }}>
+          <section id="ic" style={{ borderRadius: 'var(--r-32)', background: 'var(--paper)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'clamp(24px, 4vw, 48px)', display: 'flex', flexWrap: 'wrap-reverse', gap: 'var(--sp-56)', alignItems: 'center' }}>
             <div style={{ flex: '1 1 400px', display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
               <span style={eyebrow('var(--lilac-700)')}>PARA ICS</span>
               <h2 style={H2}>Sua coroa, seus power ups.</h2>
               <p style={{ margin: 0, fontSize: 'var(--fs-18)', lineHeight: 1.55, color: 'var(--ink-500)' }}>Registre suas entregas, acompanhe o que está estudando e veja seu objetivo do ciclo. Quando vira referência em algo, ganha a coroa de champion.</p>
               <ul style={{ margin: '4px 0 0', padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', fontSize: 'var(--fs-16)' }}>
-                {[['var(--lilac-300)', 'Feedbacks e entregas registrados antes de esquecer'], ['var(--deck-brain)', 'Estudos com progresso em blocos'], ['var(--deck-jornada)', 'Objetivo do ciclo combinado com o manager']].map(([c, t]) => <li key={t} style={{ display: 'flex', gap: 'var(--sp-12)', alignItems: 'center' }}><span style={{ width: 12, height: 16, flex: 'none', borderRadius: 3, background: c, border: '1.5px solid var(--ink-900)' }} />{t}</li>)}
+                {[['var(--lilac-300)', 'Feedbacks e entregas registrados antes de esquecer'], ['var(--deck-brain)', 'Estudos com progresso em blocos'], ['var(--deck-jornada)', 'Objetivo do ciclo combinado com o manager']].map(([c, t]) => <li key={t} style={{ display: 'flex', gap: 'var(--sp-12)', alignItems: 'center' }}><span style={{ width: 12, height: 16, flex: 'none', borderRadius: 'var(--r-3)', background: c, border: '1.5px solid var(--ink-900)' }} />{t}</li>)}
               </ul>
             </div>
             <div aria-hidden="true" onMouseEnter={() => setIc(true)} onMouseLeave={() => setIc(false)} style={{ flex: '1 1 460px', minWidth: 0, height: 440, borderRadius: 'var(--r-32)', background: 'var(--lilac-300)', border: '2px solid var(--ink-900)', position: 'relative', overflow: 'hidden' }}>
@@ -172,7 +172,7 @@ export function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
                 return (
                   <li key={m.n} tabIndex={0} onMouseEnter={() => setMoment(i)} onMouseLeave={() => setMoment((c) => (c === i ? -1 : c))} onFocus={() => setMoment(i)} onBlur={() => setMoment(-1)}
                     style={{ flex: '0 0 200px', height: 280, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: m.bg, color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', marginRight: i < MOMENTS.length - 1 ? -16 : 0, position: 'relative', zIndex: on ? 10 : i === 2 ? 2 : i === 3 ? 1 : 0, transform: on ? 'translateY(-36px) rotate(0deg) scale(1.1)' : `rotate(${m.rot}deg) translateY(${m.y}px)`, boxShadow: on ? '0 28px 56px rgba(0,0,0,0.6), 0 0 0 3px var(--paper)' : i === 2 ? '0 20px 40px rgba(0,0,0,0.5)' : 'none', transition: 'transform 220ms ease, box-shadow 220ms ease', cursor: 'default' }}>
-                    <Ico d={m.icon} size={48} /><span style={{ marginTop: 'auto', fontSize: 40, fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1 }}>{m.n}</span><span style={{ marginTop: 6, fontSize: 'var(--fs-18)', fontWeight: 600, lineHeight: 1.2 }}>{m.title}</span>
+                    <Ico d={m.icon} size={48} /><span style={{ marginTop: 'auto', fontSize: 'var(--fs-40)', fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1 }}>{m.n}</span><span style={{ marginTop: 6, fontSize: 'var(--fs-18)', fontWeight: 600, lineHeight: 1.2 }}>{m.title}</span>
                   </li>
                 );
               })}

@@ -43,7 +43,7 @@ export function AdminCard({ bg, icon, big, bigLabel, tag, kicker, title, foot, o
     <button type="button" onClick={onClick} aria-label={aria} data-card-id={cardId} className="coops-card coops-enter ad-hv" style={{ fontFamily: 'inherit', textAlign: 'left', height: 340, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: bg, color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', cursor: 'pointer', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}>
       <span style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         {icon}
-        <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 44, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{big}</span><span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 'var(--fs-11)', marginTop: 6 }}>{bigLabel}</span></span>
+        <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-44)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{big}</span><span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 'var(--fs-11)', marginTop: 6 }}>{bigLabel}</span></span>
       </span>
       <span style={{ marginTop: 'auto', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--sp-8)' }}>
         {tag && <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 'var(--fs-10)', letterSpacing: '0.06em', border: '1.5px dashed var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '2px 8px' }}>{tag}</span>}

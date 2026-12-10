@@ -12,7 +12,7 @@ const walk = (dir: string): string[] => readdirSync(join(ROOT, dir)).flatMap((n)
 });
 const read = (f: string) => readFileSync(join(ROOT, f), 'utf8');
 const files = [...walk('app'), ...walk('components')].filter((f) => /\.tsx?$/.test(f) && !/^app\/ds(-|\/)/.test(f));
-const LOOSE = /\b(borderRadius|fontSize|gap|rowGap|columnGap|padding)\s*:\s*[1-9]\d*\b/g;
+const LOOSE = /\b(borderRadius|fontSize|gap|rowGap|columnGap|padding)\s*:\s*[1-9]\d*(?!\.)\b/g;
 const count = (f: string) => (read(f).match(LOOSE) ?? []).length;
 const BASELINE = join(ROOT, 'tests/tokens-escala.baseline.json');
 

@@ -58,7 +58,7 @@ export function QuestionDeck({ tag, cards, step, onGo, nextLabel, busy, busyLabe
         <div style={{ display: 'flex', gap: 'var(--sp-4)' }}>
           {cards.map((c, k) => (
             <button key={c.id} type="button" aria-label={`Ir para a pergunta ${k + 1}`} onClick={() => onGo(k)} style={{ width: 28, height: 44, padding: 0, border: 0, background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ width: 22, height: 6, borderRadius: 3, background: k <= step ? 'var(--lilac-300)' : 'var(--ink-600)' }} />
+              <span style={{ width: 22, height: 6, borderRadius: 'var(--r-3)', background: k <= step ? 'var(--lilac-300)' : 'var(--ink-600)' }} />
             </button>
           ))}
         </div>

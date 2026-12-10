@@ -38,7 +38,7 @@ function Carousel() {
 
   return (
     <aside onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
-      style={{ position: 'relative', flex: '1 1 420px', minHeight: 420, borderRadius: 'var(--r-32)', background: 'var(--lilac-300)', color: 'var(--ink-900)', padding: 40, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 'var(--sp-20)', overflow: 'hidden' }}>
+      style={{ position: 'relative', flex: '1 1 420px', minHeight: 420, borderRadius: 'var(--r-32)', background: 'var(--lilac-300)', color: 'var(--ink-900)', padding: 'var(--sp-40)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 'var(--sp-20)', overflow: 'hidden' }}>
       <div aria-hidden="true" style={{ position: 'absolute', left: -70, bottom: -90, width: 300, height: 300, borderRadius: '50%', border: '1.5px solid color-mix(in srgb, var(--ink-900) 22%, transparent)' }} />
       <div aria-hidden="true" style={{ position: 'absolute', right: -60, top: 80, width: 200, height: 200, borderRadius: '50%', border: '1.5px solid color-mix(in srgb, var(--ink-900) 22%, transparent)' }} />
       <div style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--sp-12)' }}>
@@ -56,7 +56,7 @@ function Carousel() {
               </div>
               {f.avatar && <div style={{ alignSelf: 'center', lineHeight: 0, borderRadius: '50%', border: '2px solid var(--ink-900)', marginTop: 4 }}><Avatar skin="#8D5A3B" hairStyle="blackpower" shirtStyle="gola-alta" earrings lashes crown bg="var(--deck-skills)" size={96} label="" /></div>}
               {f.pips && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 'var(--sp-4)', marginTop: 8 }}>{[1, 2, 3, 4, 5].map((k) => <span key={k} style={{ height: 30, borderRadius: 'var(--r-10)', border: '2px solid var(--ink-900)', background: k <= f.pips! ? 'var(--ink-900)' : 'transparent' }} />)}</div>}
-              {f.num && <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={{ fontSize: 'var(--fs-28)', fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1 }}>{f.num}</span><span style={{ display: 'block', height: 8, borderRadius: 4, background: 'color-mix(in srgb, var(--ink-900) 18%, transparent)' }}><span style={{ display: 'block', width: `${f.pct}%`, height: 8, borderRadius: 4, background: 'var(--ink-900)' }} /></span></div>}
+              {f.num && <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={{ fontSize: 'var(--fs-28)', fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1 }}>{f.num}</span><span style={{ display: 'block', height: 8, borderRadius: 'var(--r-4)', background: 'color-mix(in srgb, var(--ink-900) 18%, transparent)' }}><span style={{ display: 'block', width: `${f.pct}%`, height: 8, borderRadius: 'var(--r-4)', background: 'var(--ink-900)' }} /></span></div>}
               <span style={{ marginTop: 'auto', fontSize: 'var(--fs-20)', fontWeight: 700, lineHeight: 1.15 }}>{f.title}</span>
               <span style={{ fontSize: 'var(--fs-13)', lineHeight: 1.4 }}>{f.detail}</span>
             </div>
@@ -81,7 +81,7 @@ function Carousel() {
         <div role="tablist" aria-label="Recursos do Coops" style={{ display: 'flex', gap: 'var(--sp-6)' }}>
           {F.map((f, i) => (
             <button key={f.label} type="button" role="tab" aria-selected={i === cur} aria-label={f.label} onClick={() => go(i)}
-              style={{ flex: i === cur ? '4 1 0' : '1 1 0', height: 10, minWidth: 10, padding: 0, borderRadius: 5, border: '1.5px solid var(--ink-900)', background: 'color-mix(in srgb, var(--ink-900) 12%, transparent)', cursor: 'pointer', overflow: 'hidden', transition: 'flex 400ms cubic-bezier(.22,1,.36,1)' }}>
+              style={{ flex: i === cur ? '4 1 0' : '1 1 0', height: 10, minWidth: 10, padding: 0, borderRadius: 'var(--r-5)', border: '1.5px solid var(--ink-900)', background: 'color-mix(in srgb, var(--ink-900) 12%, transparent)', cursor: 'pointer', overflow: 'hidden', transition: 'flex 400ms cubic-bezier(.22,1,.36,1)' }}>
               {i === cur && <span key={cur} style={{ display: 'block', height: '100%', background: 'var(--ink-900)', animation: 'coopsFill 3600ms linear both', animationPlayState: paused ? 'paused' : 'running' }} />}
             </button>
           ))}
@@ -132,7 +132,7 @@ export function CadastroClient() {
         <form onSubmit={submit} style={{ width: '100%', maxWidth: 460, display: 'flex', flexDirection: 'column', gap: 'var(--sp-20)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
             <span style={{ ...label(12, '0.1em'), color: 'var(--lilac-300)' }}>CRIAR CONTA</span>
-            <h1 style={{ margin: 0, fontSize: 40, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.05 }}>Vamos montar seu deck</h1>
+            <h1 style={{ margin: 0, fontSize: 'var(--fs-40)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.05 }}>Vamos montar seu deck</h1>
           </div>
           {field('cad-nome', 'Nome', 'text', 'name', 'Marina Costa', 'name')}
           {field('cad-email', 'E-mail de trabalho', 'email', 'email', 'voce@empresa.com', 'email')}

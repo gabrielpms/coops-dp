@@ -31,7 +31,7 @@ function Steps({ now, projectName }: { now: 2 | 3; projectName?: string }) {
 const Intro = ({ step, title, sub }: { step: number; title: string; sub: ReactNode }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', maxWidth: 760 }}>
     <span style={{ ...label(12, '0.1em'), color: 'var(--lilac-300)' }}>PRIMEIRO ACESSO · PASSO {step} DE 3</span>
-    <h1 style={{ margin: 0, fontSize: 52, fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1.02 }}>{title}</h1>
+    <h1 style={{ margin: 0, fontSize: 'var(--fs-52)', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1.02 }}>{title}</h1>
     <p style={{ margin: 0, fontSize: 'var(--fs-18)', lineHeight: 1.5, color: 'var(--ink-300)' }}>{sub}</p>
   </div>
 );
@@ -47,12 +47,12 @@ export function PrimeiroAcessoClient({ user, project: initial, createDraft: init
   const close = () => setDeck(null);
 
   const cardLink = { flex: '0 1 290px', height: 330, boxSizing: 'border-box', textDecoration: 'none', borderRadius: 'var(--r-22)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' } as const;
-  const big = (n: number, l: string) => <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 44, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{n}</span><span style={label(11, '0')}>{l}</span></span>;
+  const big = (n: number, l: string) => <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-44)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{n}</span><span style={label(11, '0')}>{l}</span></span>;
   const ico = (d: ReactNode, cls = 'fa-ic') => <svg className={cls} width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ overflow: 'visible' }}><g className="fa-a">{d}</g></svg>;
 
   return (
     <div style={{ position: 'relative', overflow: 'hidden', minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 56px' }}>
-      <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 40 }}>
+      <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-40)' }}>
         <AppHeader {...user} />
         {!project ? (
           <div className="fa-in" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
@@ -62,7 +62,7 @@ export function PrimeiroAcessoClient({ user, project: initial, createDraft: init
               <button type="button" className="hb-add fa-start" onClick={() => setDeck('create')} style={{ flex: '0 1 380px', minHeight: 380, textAlign: 'left', cursor: 'pointer', boxSizing: 'border-box', borderRadius: 'var(--r-26)', background: 'var(--lilac-300)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-28)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)', boxShadow: '0 0 0 3px var(--ink-900), 0 0 0 6px var(--lilac-300), 0 24px 50px rgba(0,0,0,0.5)' }}>
                 <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   {ico(<><rect x="12" y="20" width="40" height="36" rx="3" /><path d="M24 20v-8h16v8M12 34h40M28 34v6h8v-6" /></>)}
-                  <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 52, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>07</span><span style={label(11, '0')}>CARTAS · ~5 MIN</span></span>
+                  <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-52)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>07</span><span style={label(11, '0')}>CARTAS · ~5 MIN</span></span>
                 </span>
                 <span style={{ marginTop: 'auto', ...label(11, '0.08em') }}>DECK DE PERGUNTAS</span>
                 <span style={{ fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.025em', lineHeight: 1.08 }}>Criar o primeiro projeto</span>

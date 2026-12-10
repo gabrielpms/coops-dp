@@ -30,7 +30,7 @@ export function BottomSheet({ tag, title, onClose, children, sub = 'Uma pergunta
       <section ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="coops-sheet"
         style={{ animation: 'coopsSheetIn 560ms cubic-bezier(.22,1,.36,1) both', position: 'fixed', left: 0, right: 0, bottom: 0, maxHeight: 'calc(100% - 64px)', zIndex: 100, background: 'var(--ink-900)',
           borderRadius: '32px 32px 0 0', borderTop: '3px solid var(--lilac-300)', boxShadow: '0 -30px 80px rgba(0,0,0,0.6)', overflowY: 'auto', overflowX: 'hidden', padding: '12px 32px 40px', boxSizing: 'border-box', outline: 'none' }}>
-        <div aria-hidden="true" style={{ width: 56, height: 5, borderRadius: 3, background: 'var(--ink-400)', margin: '0 auto 14px' }} />
+        <div aria-hidden="true" style={{ width: 56, height: 5, borderRadius: 'var(--r-3)', background: 'var(--ink-400)', margin: '0 auto 14px' }} />
         <div style={{ maxWidth: 680, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--sp-12)' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>

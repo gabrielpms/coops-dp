@@ -23,7 +23,7 @@ export function PersonCard({ person, top, topRight, href, onSelect, selected, ar
       <span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>{person.title || 'Sem cargo ainda'}</span>
       {person.mainSkill && <span style={{ marginTop: 10, fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--ink-900)', background: 'var(--deck-skills)', borderRadius: 'var(--r-pill)', padding: '5px 10px' }}>{person.mainSkill}</span>}
       {person.invited && <span style={{ marginTop: 8, ...label(10, '0.06em'), color: '#FFC2A6', border: '1.5px dashed #FFC2A6', borderRadius: 'var(--r-pill)', padding: '4px 8px' }}>CONVITE ENVIADO</span>}
-      <span role="img" aria-label="4 decks" style={{ marginTop: 'auto', paddingTop: 14, display: 'flex', gap: 'var(--sp-4)' }}>{['var(--lilac-300)', 'var(--deck-skills)', 'var(--deck-brain)', 'var(--deck-jornada)'].map((c) => <span key={c} style={{ width: 10, height: 14, borderRadius: 3, background: c }} />)}</span>
+      <span role="img" aria-label="4 decks" style={{ marginTop: 'auto', paddingTop: 14, display: 'flex', gap: 'var(--sp-4)' }}>{['var(--lilac-300)', 'var(--deck-skills)', 'var(--deck-brain)', 'var(--deck-jornada)'].map((c) => <span key={c} style={{ width: 10, height: 14, borderRadius: 'var(--r-3)', background: c }} />)}</span>
     </div>
   </>);
   if (href) return <CoopsLink className="coops-m coops-enter" data-card-id={cardId} href={href} aria-label={ariaLabel} style={style}>{body}</CoopsLink>;
