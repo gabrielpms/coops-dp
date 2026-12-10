@@ -17,3 +17,7 @@ export async function parse<T>(req: Request, schema: { parse: (v: unknown) => T 
     return fail(400, 'Corpo inválido');
   }
 }
+
+/** Prisma P2021/P2022: a tabela ou coluna não existe, ou seja, o banco ainda não recebeu o `prisma db push` desta versão. */
+export const dbNotReady = (e: unknown) => ['P2021', 'P2022'].includes((e as { code?: string } | null)?.code ?? '');
+export const DB_NOT_READY_MSG = 'O banco ainda não tem as tabelas do MCP. Rode `npx prisma db push` no banco de produção (ou confira no log do deploy a linha "[build] prisma db push falhou").';
