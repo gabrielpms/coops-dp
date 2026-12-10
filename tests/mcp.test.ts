@@ -1,0 +1,146 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+process.env.SESSION_SECRET = 'a'.repeat(40);
+
+// Banco em memória só com o que o MCP usa.
+const store = vi.hoisted(() => ({ runs: [] as any[], init: { id: 'i1', projectId: 'p1', product: 'Checkout', problem: 'Abandono', tableOpenedAt: new Date(), moment: null as number | null }, off: [] as string[] }));
+vi.mock('@/lib/db', () => ({
+  db: {
+    initiative: { findFirst: vi.fn(async () => store.init), findMany: vi.fn(async () => []), update: vi.fn(async ({ data }: any) => { Object.assign(store.init, data); }) },
+    project: { findUnique: vi.fn(async () => ({ owner: { anthropicSkillsOff: store.off } })) },
+    agentRun: {
+      findFirst: vi.fn(async () => store.runs.filter((r) => ['QUEUED', 'RUNNING'].includes(r.status)).at(-1) ?? null),
+      findUniqueOrThrow: vi.fn(async () => store.runs.at(-1)),
+      create: vi.fn(async ({ data }: any) => { const r = { id: 'r1', createdAt: new Date(), updatedAt: new Date(), tokensIn: 0, tokensOut: 0, error: null, ...data }; store.runs.push(r); return r; }),
+      updateMany: vi.fn(async ({ data }: any) => { Object.assign(store.runs.at(-1), data, { updatedAt: new Date() }); return { count: 1 }; }),
+    },
+    $transaction: async (fn: any) => fn((await import('@/lib/db')).db),
+  },
+}));
+vi.mock('@/lib/agent/context', async (orig) => ({
+  ...(await orig<typeof import('@/lib/agent/context')>()),
+  loadRunInput: vi.fn(async () => ({
+    initiative: { product: 'Checkout', problem: 'Abandono', need: 'Reduzir abandono' },
+    project: { name: 'Banco X', segment: 'Finanças', strategy: '', indicators: ['Conversão'], competitors: [] },
+    cards: [], doubts: [],
+    attachments: [{ id: 'a1', kind: 'FLUXO', name: 'fluxo.png', mime: 'image/png', size: 10, material: 'tela' }],
+  })),
+}));
+
+import { handleRpc, TOOLS } from '@/lib/mcp/server';
+import { bearerOf } from '@/lib/mcp/token';
+
+const manager: any = { id: 'u1', role: 'MANAGER' };
+const call = async (name: string, args: object, user = manager) => {
+  const r: any = await handleRpc({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }, user);
+  return { isError: !!r.result?.isError, text: r.result?.content?.[0]?.text as string, raw: r };
+};
+const heur = { score: 62, resumo: 'ok', achados: [] };
+const metr = { coreAction: 'Pagar', confirmada: false, pontos: [], lacunas: [] };
+const estr = { score: 70, problema: { veredito: 'PARCIAL', justificativa: 'j' }, gaps: [], cenarios: [], horizontes: { h1: '', h2: '', h3: '' }, dicas: { quick: [], estruturantes: [] }, provocacoes: [] };
+const cons = { resumo: 'Resumo', scoreUsabilidade: 62, scoreEstrategico: 70, coreAction: 'Pagar', maiorRisco: 'r', recomendacao: 'x', prioridades: [], proximosPassos: [], momento: 2, motivoMomento: 'faltam dados', ferramentas: ['inventada'] };
+const route = { tipoMaterial: 'telas', frentes: ['heuristica', 'metricas', 'estrategia'], coreAction: 'Pagar', suposicoes: [], justificativa: 'j' };
+
+beforeEach(() => { store.runs.length = 0; store.off = []; store.init.moment = null; store.init.tableOpenedAt = new Date(); });
+
+describe('protocolo MCP', () => {
+  it('initialize responde com a versão pedida e anuncia tools', async () => {
+    const r: any = await handleRpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } }, manager);
+    expect(r.result.protocolVersion).toBe('2025-06-18');
+    expect(r.result.capabilities.tools).toBeDefined();
+  });
+  it('versão desconhecida cai na mais nova suportada; notificação não tem resposta', async () => {
+    const r: any = await handleRpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '1999-01-01' } }, manager);
+    expect(r.result.protocolVersion).toBe('2025-11-25');
+    expect(await handleRpc({ jsonrpc: '2.0', method: 'notifications/initialized' }, manager)).toBeNull();
+  });
+  it('tools/list expõe as 4 ferramentas', async () => {
+    const r: any = await handleRpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, manager);
+    expect(r.result.tools.map((t: any) => t.name)).toEqual(TOOLS.map((t) => t.name));
+    expect(r.result.tools).toHaveLength(4);
+  });
+  it('método e ferramenta desconhecidos viram erro JSON-RPC', async () => {
+    expect((await handleRpc({ jsonrpc: '2.0', id: 3, method: 'x/y' }, manager) as any).error.code).toBe(-32601);
+    expect((await handleRpc({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'nada' } }, manager) as any).error.code).toBe(-32602);
+  });
+  it('lê o token do cabeçalho Authorization', () => {
+    expect(bearerOf(new Request('http://x', { headers: { authorization: 'Bearer coops_mcp_abc' } }))).toBe('coops_mcp_abc');
+    expect(bearerOf(new Request('http://x'))).toBeNull();
+  });
+});
+
+describe('fluxo da análise pelo MCP', () => {
+  it('só o manager conduz a iniciativa', async () => {
+    const r = await call('obter_briefing', { iniciativaId: 'i1' }, { id: 'u2', role: 'IC' });
+    expect(r.isError).toBe(true);
+    expect(r.text).toMatch(/manager/);
+  });
+  it('exige a mesa aberta', async () => {
+    store.init.tableOpenedAt = null as any;
+    expect((await call('obter_briefing', { iniciativaId: 'i1' })).text).toMatch(/mesa/);
+  });
+  it('o primeiro briefing é o roteamento, com a skill, o contexto e o formato', async () => {
+    const r = await call('obter_briefing', { iniciativaId: 'i1' });
+    expect(r.isError).toBe(false);
+    expect(r.text).toMatch(/PASSO ATUAL: rotear/);
+    expect(r.text).toMatch(/SKILL "analise-integrada-de-material"/);
+    expect(r.text).toMatch(/INICIATIVA: Checkout/);
+    expect(r.text).toMatch(/enviar_resultado/);
+    expect(store.runs[0].source).toBe('MCP');
+  });
+  it('percorre rotear → frentes → consolidar e fecha a iniciativa no momento', async () => {
+    await call('obter_briefing', { iniciativaId: 'i1' });
+    let r = await call('enviar_resultado', { iniciativaId: 'i1', passo: 'rotear', resultado: route });
+    expect(r.text).toMatch(/PASSO ATUAL: heuristica/);
+    expect(r.text).toMatch(/Tela 1 · id a1/); // a frente de telas lista os anexos
+    expect(r.text).toMatch(/SKILL "screen-ia-usability-review"/);
+    r = await call('enviar_resultado', { iniciativaId: 'i1', passo: 'heuristica', resultado: heur });
+    expect(r.text).toMatch(/PASSO ATUAL: metricas/);
+    r = await call('enviar_resultado', { iniciativaId: 'i1', passo: 'metricas', resultado: metr });
+    r = await call('enviar_resultado', { iniciativaId: 'i1', passo: 'estrategia', resultado: estr });
+    expect(r.text).toMatch(/PASSO ATUAL: consolidar/);
+    expect(r.text).toMatch(/RESULTADOS DAS FRENTES/);
+    r = await call('enviar_resultado', { iniciativaId: 'i1', passo: 'consolidar', resultado: cons });
+    expect(r.text).toMatch(/Análise concluída/);
+    expect(store.runs[0].status).toBe('DONE');
+    expect(store.init.moment).toBe(2);
+    // ferramenta inventada sai; o catálogo do momento completa de 4 a 6
+    const fer = store.runs[0].state.results.consolidar.ferramentas as string[];
+    expect(fer).not.toContain('inventada');
+    expect(fer.length).toBeGreaterThanOrEqual(4);
+  });
+  it('recusa passo fora de ordem e formato inválido, sem avançar', async () => {
+    await call('obter_briefing', { iniciativaId: 'i1' });
+    let r = await call('enviar_resultado', { iniciativaId: 'i1', passo: 'estrategia', resultado: estr });
+    expect(r.isError).toBe(true);
+    expect(r.text).toMatch(/passo atual é "rotear"/);
+    r = await call('enviar_resultado', { iniciativaId: 'i1', passo: 'rotear', resultado: { frentes: [] } });
+    expect(r.isError).toBe(true);
+    expect(r.text).toMatch(/validação/);
+    expect(store.runs[0].state.steps.filter((s: any) => s.status === 'DONE')).toHaveLength(0);
+  });
+  it('aceita o resultado como texto JSON', async () => {
+    await call('obter_briefing', { iniciativaId: 'i1' });
+    const r = await call('enviar_resultado', { iniciativaId: 'i1', passo: 'rotear', resultado: JSON.stringify(route) });
+    expect(r.isError).toBe(false);
+  });
+  it('respeita as configurações do dono: sem orquestrador o roteamento é por regra, e frente desligada não roda', async () => {
+    store.off = ['integrada', 'metricas'];
+    const r = await call('obter_briefing', { iniciativaId: 'i1' });
+    expect(r.text).toMatch(/PASSO ATUAL: heuristica/); // o roteamento já foi resolvido pela regra
+    const steps = store.runs[0].state.steps.map((s: any) => s.id);
+    expect(steps).toEqual(['rotear', 'heuristica', 'estrategia', 'consolidar']);
+    expect(r.text).not.toMatch(/SKILL "analise-integrada/);
+  });
+  it('todas as frentes desligadas bloqueia a análise', async () => {
+    store.off = ['heuristica', 'metricas', 'estrategia'];
+    const r = await call('obter_briefing', { iniciativaId: 'i1' });
+    expect(r.isError).toBe(true);
+    expect(r.text).toMatch(/desligadas/);
+  });
+  it('sem análise em andamento, enviar_resultado orienta a chamar obter_briefing', async () => {
+    const r = await call('enviar_resultado', { iniciativaId: 'i1', passo: 'rotear', resultado: route });
+    expect(r.isError).toBe(true);
+    expect(r.text).toMatch(/obter_briefing/);
+  });
+});

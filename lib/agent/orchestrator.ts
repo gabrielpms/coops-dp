@@ -4,7 +4,7 @@ import { converse, uploadFile, type SkillRef } from './anthropic';
 import type { EngineSkillKey } from './catalog';
 import { hasScreens, sendable, type RunInput } from './context';
 import { consolidarPrompt, frontPrompt, routerPrompt, SYSTEM } from './prompts';
-import { consolidadoSchema, extractJson, FRONT_SCHEMA, routerSchema, type Frente, type Resultados, type Router } from './schemas';
+import { consolidadoSchema, extractJson, FRONT_SCHEMA, routerSchema, type Consolidado, type Frente, type Resultados, type Router } from './schemas';
 
 export type StepId = 'rotear' | Frente | 'consolidar';
 export type StepStatus = 'PENDING' | 'DONE' | 'FAILED';
@@ -14,7 +14,7 @@ export type RunState = { steps: StepState[]; files: Record<string, string>; resu
 export const LABELS: Record<StepId, string> = {
   rotear: 'Lendo o material e escolhendo as frentes', heuristica: 'Heurística de usabilidade', metricas: 'Métricas e tagueamento', estrategia: 'Leitura estratégica', consolidar: 'Consolidando o parecer',
 };
-const step = (id: StepId): StepState => ({ id, label: LABELS[id], status: 'PENDING', tokensIn: 0, tokensOut: 0 });
+export const step = (id: StepId): StepState => ({ id, label: LABELS[id], status: 'PENDING', tokensIn: 0, tokensOut: 0 });
 export const initialState = (): RunState => ({ steps: [step('rotear')], files: {}, results: {} });
 
 const FRENTES: Frente[] = ['heuristica', 'metricas', 'estrategia'];
@@ -49,6 +49,13 @@ async function ensureFiles(state: RunState, input: RunInput, deps: Deps): Promis
   return null;
 }
 
+/** 4 a 6 ferramentas: completa com as do momento quando o agente trouxe poucas. */
+export function withTools(c: Consolidado): Consolidado {
+  const ids = [...c.ferramentas];
+  for (const t of toolsOf(c.momento)) if (ids.length < 4 && !ids.includes(t.id)) ids.push(t.id);
+  return { ...c, ferramentas: ids };
+}
+
 /** Chama o agente e valida a saída; se o JSON vier inválido, pede uma vez para refazer só o formato. */
 async function ask<T>(deps: Deps, id: StepId, prompt: string, files: string[], schema: ZodType<T>): Promise<{ ok: true; value: T; tin: number; tout: number } | { ok: false; message: string; tin: number; tout: number }> {
   const content: unknown[] = [{ type: 'text', text: prompt }, ...files.map((file_id) => ({ type: 'container_upload', file_id }))];
@@ -69,7 +76,7 @@ async function ask<T>(deps: Deps, id: StepId, prompt: string, files: string[], s
 }
 
 /** Roteamento sem IA, usado se o agente não devolver um JSON válido: com telas as três frentes, sem telas só a estratégia. */
-const fallbackRouter = (input: RunInput): Router => ({ tipoMaterial: hasScreens(input) ? 'telas' : 'texto', frentes: hasScreens(input) ? [...FRENTES] : ['estrategia'], coreAction: '', suposicoes: ['O roteamento automático não respondeu em formato válido; usei a regra padrão pelo tipo de material.'], justificativa: 'Regra padrão.' });
+export const fallbackRouter = (input: RunInput): Router => ({ tipoMaterial: hasScreens(input) ? 'telas' : 'texto', frentes: hasScreens(input) ? [...FRENTES] : ['estrategia'], coreAction: '', suposicoes: ['O roteamento automático não respondeu em formato válido; usei a regra padrão pelo tipo de material.'], justificativa: 'Regra padrão.' });
 
 /** Executa o próximo passo pendente (ou refaz o que falhou) e devolve o novo estado. Nunca lança: erros ficam no passo. */
 export async function advance(prev: RunState, input: RunInput, deps: Deps): Promise<{ state: RunState; finished: boolean; failed: boolean }> {
@@ -100,11 +107,7 @@ export async function advance(prev: RunState, input: RunInput, deps: Deps): Prom
     const r = await ask(deps, 'consolidar', consolidarPrompt(input, state.results), [], consolidadoSchema);
     cur.tokensIn += r.tin; cur.tokensOut += r.tout;
     if (!r.ok) return fail(r.message);
-    const c = r.value;
-    // 4 a 6 ferramentas: completa com as do momento quando o agente trouxe poucas
-    const ids = [...c.ferramentas];
-    for (const t of toolsOf(c.momento)) if (ids.length < 4 && !ids.includes(t.id)) ids.push(t.id);
-    state.results.consolidar = { ...c, ferramentas: ids };
+    state.results.consolidar = withTools(r.value);
     cur.status = 'DONE';
     return { state, finished: true, failed: false };
   }
