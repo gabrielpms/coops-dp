@@ -48,6 +48,7 @@ model User {
   persons       Person[]
   loginTokens   LoginToken[]
   mcpTokens     McpToken[]
+  oauthCodes    OAuthCode[]
 }
 
 // Token pessoal para conectar o Claude do usuário ao MCP da plataforma. Só o hash fica guardado; o valor aparece uma vez, ao criar.
@@ -61,6 +62,37 @@ model McpToken {
   lastUsedAt DateTime?
   revokedAt  DateTime?
   createdAt  DateTime  @default(now())
+  // Tokens emitidos pelo OAuth (conector do Claude): o de acesso vale pouco tempo e é renovado com o refresh. Token criado à mão não tem nada disso.
+  clientId         String?
+  expiresAt        DateTime?
+  refreshHash      String?   @unique
+  refreshExpiresAt DateTime?
+
+  @@index([userId])
+}
+
+// Aplicativo (ex.: Claude) que se registrou sozinho para pedir acesso ao MCP em nome do usuário (OAuth, registro dinâmico).
+model OAuthClient {
+  id           String      @id @default(uuid())
+  name         String
+  redirectUris String[]
+  createdAt    DateTime    @default(now())
+  codes        OAuthCode[]
+}
+
+// Código de autorização de uso único (PKCE S256); só o hash fica guardado.
+model OAuthCode {
+  id            String      @id @default(uuid())
+  codeHash      String      @unique
+  clientId      String
+  client        OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  redirectUri   String
+  codeChallenge String
+  expiresAt     DateTime
+  usedAt        DateTime?
+  createdAt     DateTime    @default(now())
 
   @@index([userId])
 }

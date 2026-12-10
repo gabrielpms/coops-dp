@@ -5,7 +5,7 @@ import { Spinner } from '@/components/ds/ScreenLoader';
 import { PasswordField } from '@/components/ds/PasswordField';
 import { deskInput, label } from '@/components/ds/tokens';
 
-export function EntrarClient() {
+export function EntrarClient({ next }: { next?: string }) {
   const { go } = useCoopsRouter();
   const [v, setV] = useState({ email: '', password: '' });
   const [busy, setBusy] = useState(false);
@@ -17,7 +17,7 @@ export function EntrarClient() {
       const r = await fetch('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(v) });
       const d = await r.json();
       if (!r.ok) { setError(d.error ?? 'Não foi possível entrar.'); setBusy(false); return; }
-      go(d.next);
+      if (next && next.startsWith('/oauth/')) window.location.assign(next); else go(next ?? d.next);
     } catch { setError('Sem conexão. Tente de novo.'); setBusy(false); }
   };
   return (

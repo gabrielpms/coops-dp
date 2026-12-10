@@ -12,7 +12,7 @@ async function me() {
 }
 
 const urlOf = (req: Request) => `${new URL(req.url).origin}/api/mcp`;
-const list = (userId: string) => db.mcpToken.findMany({ where: { userId, revokedAt: null }, orderBy: { createdAt: 'desc' }, select: { id: true, name: true, last4: true, lastUsedAt: true, createdAt: true } });
+const list = (userId: string) => db.mcpToken.findMany({ where: { userId, revokedAt: null, OR: [{ refreshExpiresAt: null }, { refreshExpiresAt: { gt: new Date() } }] }, orderBy: { createdAt: 'desc' }, select: { id: true, name: true, last4: true, lastUsedAt: true, createdAt: true } });
 
 export async function GET(req: Request) {
   const u = await me();
