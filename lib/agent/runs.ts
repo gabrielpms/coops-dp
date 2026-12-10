@@ -25,7 +25,7 @@ export async function engineFor(projectId: string): Promise<Engine> {
   return { ok: true, deps: { key, model: owner.anthropicModel ?? DEFAULT_MODEL, skills, off: off.filter((k): k is EngineSkillKey => ENGINE_SKILLS.some((s) => s.key === k)), loadFile: loadAttachment } };
 }
 
-async function loadAttachment(id: string) {
+export async function loadAttachment(id: string) {
   if (!storageConfigured()) throw new Error('Armazenamento de arquivos não configurado.');
   const a = await db.attachment.findUnique({ where: { id }, select: { key: true, name: true, mime: true } });
   if (!a) throw new Error('Arquivo não encontrado.');
@@ -39,7 +39,7 @@ type Run = NonNullable<Awaited<ReturnType<typeof db.agentRun.findUnique>>>;
 export function publicRun(run: Run) {
   const st = run.state as unknown as RunState;
   return {
-    id: run.id, status: run.status as 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED', createdAt: run.createdAt.toISOString(), error: run.error,
+    id: run.id, source: run.source, status: run.status as 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED', createdAt: run.createdAt.toISOString(), error: run.error,
     steps: st.steps.map((s) => ({ id: s.id, label: s.label, status: s.status, error: s.error ?? null })),
     progress: progress(st),
     result: run.status === 'DONE' ? st.results : null,
@@ -60,7 +60,7 @@ export async function startRun(initiativeId: string, userId: string, model: stri
 export async function advanceRun(runId: string, initiativeId: string): Promise<{ run: PublicRun } | { error: string; status: number }> {
   const found = await db.agentRun.findFirst({ where: { id: runId, initiativeId }, include: { initiative: { select: { projectId: true } } } });
   if (!found) return { error: 'Execução não encontrada.', status: 404 };
-  if (found.status === 'DONE') return { run: publicRun(found) };
+  if (found.status === 'DONE' || found.source === 'MCP') return { run: publicRun(found) }; // análise do MCP: quem avança é o Claude do usuário
   const now = new Date();
   const locked = await db.agentRun.updateMany({ where: { id: runId, OR: [{ lockedAt: null }, { lockedAt: { lt: new Date(now.getTime() - STEP_LOCK_MS) } }] }, data: { lockedAt: now, status: 'RUNNING', error: null } });
   if (locked.count === 0) return { run: publicRun(found) }; // outro passo em andamento

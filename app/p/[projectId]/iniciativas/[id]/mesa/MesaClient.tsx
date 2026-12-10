@@ -1,8 +1,9 @@
 'use client';
 import { retriggerAlerts } from '@/lib/alerts/client';
-import { AnalysisOverlay } from '@/components/initiative/AnalysisOverlay';
+import { ClaudeAnalysisSheet } from '@/components/initiative/ClaudeAnalysisSheet';
+import { McpDeck } from '@/components/admin/McpDeck';
 import type { Readiness } from '@/lib/agent/readiness';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { BackLink } from '@/components/ds/BackLink';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
@@ -91,45 +92,9 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
     } catch { setError('Sem conexão. Tente de novo.'); } finally { setImporting(false); }
   };
   const removeFile = async (id: string) => { if (await call(`/api/attachments/${id}`, 'DELETE')) refresh(); };
-  const [analysing, setAnalysing] = useState<'off' | 'running' | 'ready'>('off');
-  // O agente analisa com animação (Coops10b) enquanto a identificação do momento roda no servidor.
-  // Com a chave e as skills configuradas, a análise é real: cada passo roda numa requisição e a tela acompanha. Sem elas, cai no agente fixo.
-  const [live, setLive] = useState<{ labels: string[]; done: number; error: string | null } | null>(null);
-  const [via, setVia] = useState<'engine' | 'stub'>('stub');
-  const [engineNote, setEngineNote] = useState<string | null>(null);
-  const runId = useRef<string | null>(null);
-  const cancelled = useRef(false);
-  const drive = async () => {
-    cancelled.current = false;
-    setLive((l) => (l ? { ...l, error: null } : l));
-    while (!cancelled.current && runId.current) {
-      let data: any = {};
-      try {
-        const res = await fetch(`${api}/analysis/${runId.current}/advance`, { method: 'POST' });
-        data = await res.json().catch(() => ({}));
-        if (!res.ok) { setLive((l) => (l ? { ...l, error: data.error ?? 'Não deu certo. Tente de novo.' } : l)); return; }
-      } catch { setLive((l) => (l ? { ...l, error: 'Sem conexão. Tente de novo.' } : l)); return; }
-      const run = data.run;
-      setLive({ labels: run.steps.map((s: { label: string }) => s.label), done: run.progress.done, error: run.status === 'FAILED' ? (run.error ?? 'Não deu certo. Tente de novo.') : null });
-      if (run.status === 'FAILED') return;
-      if (run.status === 'DONE') { setAnalysing((a) => (a === 'running' ? 'ready' : a)); return; }
-    }
-  };
-  const identify = async () => {
-    setAnalysing('running'); setLive(null); setEngineNote(null); setError(null);
-    retriggerAlerts('run-analysis'); // regra 04: tentar a ação afetada traz de volta o aviso dispensado
-    try {
-      const res = await fetch(`${api}/analysis`, { method: 'POST' });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) { runId.current = data.id; setVia('engine'); setLive({ labels: [], done: 0, error: null }); void drive(); return; }
-      if (res.status === 409 && (data.code === 'NO_KEY' || data.code === 'NO_SKILLS')) {
-        setVia('stub'); setEngineNote(data.message);
-        if (await call(`${api}/moment`, 'POST')) setAnalysing((a) => (a === 'running' ? 'ready' : a)); else setAnalysing('off');
-        return;
-      }
-      setError(data.error ?? 'Não deu certo. Tente de novo.'); setAnalysing('off');
-    } catch { setError('Sem conexão. Tente de novo.'); setAnalysing('off'); }
-  };
+  // A análise roda sempre no Claude da pessoa (MCP): o painel mostra o pedido para copiar e acompanha os passos que o Claude envia.
+  const [claude, setClaude] = useState<'off' | 'panel' | 'connect'>('off');
+  const identify = () => { retriggerAlerts('run-analysis'); setClaude('panel'); }; // regra 04: tentar a ação afetada traz de volta o aviso dispensado
   const finish = async () => { if (await call(`${api}/close`, 'POST', { outcome, note })) { setClosing(false); refresh(); } };
   const reopen = async () => { if (await call(`${api}/close`, 'DELETE')) refresh(); };
 
@@ -147,11 +112,10 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
           <h1 style={{ margin: 0, fontSize: 'clamp(32px, 5vw, 48px)', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1.05 }}>Dê profundidade com cartas de contexto</h1>
           {closed && <span style={{ ...label(12, '0.08em'), color: 'var(--deck-skills)' }}>ENCERRADA · {OUTCOMES[initiative.closeOutcome as keyof typeof OUTCOMES]?.toUpperCase()}{initiative.closeNote ? ` · ${initiative.closeNote}` : ''}</span>}
           <div style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap', marginTop: 8 }}>
-            {canEdit && <button type="button" disabled={busy} onClick={identify} style={primary}>{initiative.moment ? 'Analisar de novo' : 'Analisar com o agente'}</button>}
+            {canEdit && <button type="button" disabled={busy} onClick={identify} style={primary}>{initiative.moment ? 'Analisar de novo com o meu Claude' : 'Analisar com o meu Claude'}</button>}
             {isManager && (closed ? <button type="button" disabled={busy} onClick={reopen} style={ghost}>Reabrir</button> : <button type="button" onClick={() => { setNote(''); setError(null); setClosing(true); }} style={ghost}>Finalizar iniciativa</button>)}
           </div>
           {hasAnalysis && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/analise`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ver a análise do agente →</CoopsLink>}
-          {engineNote && <span role="status" style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>{engineNote}{isOwner && <> <CoopsLink href="/admin/integracoes" style={{ fontWeight: 600 }}>Abrir Integrações</CoopsLink></>}</span>}
           {initiative.moment && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/momento`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ver ferramentas do momento →</CoopsLink>}
           {initiative.moment && <p style={{ margin: '8px 0 0', fontSize: 'var(--fs-15)', lineHeight: 1.45 }}><b>Momento {initiative.moment} · {MOMENTS[initiative.moment]}.</b> <span style={{ color: 'var(--ink-300)' }}>{initiative.momentReason}</span></p>}
           {error && !editing && !closing && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
@@ -240,7 +204,8 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
           <button type="button" disabled={busy} onClick={finish} style={{ ...primary, alignSelf: 'flex-start' }}>{busy ? 'Salvando…' : 'Finalizar e registrar no perfil'}</button>
         </BottomSheet>
       )}
-      {analysing !== 'off' && <AnalysisOverlay contextCount={cards.length} resolvedCount={resolved.length} ready={analysing === 'ready'} onDone={() => go(`/p/${projectId}/iniciativas/${initiative.id}/${via === 'engine' ? 'analise' : 'momento'}`)} onCancel={() => { cancelled.current = true; setAnalysing('off'); }} live={via === 'engine' && live ? { labels: live.labels, done: live.done, error: live.error, onRetry: () => void drive() } : undefined} />}
+      {claude === 'panel' && <ClaudeAnalysisSheet api={api} initiativeId={initiative.id} product={initiative.product} onClose={() => { setClaude('off'); refresh(); }} onConnect={() => setClaude('connect')} onDone={() => go(`/p/${projectId}/iniciativas/${initiative.id}/analise`)} />}
+      {claude === 'connect' && <McpDeck onClose={() => setClaude('panel')} />}
     </div>
   );
 }

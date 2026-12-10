@@ -1,0 +1,160 @@
+import type { Prisma } from '@prisma/client';
+import { db } from '@/lib/db';
+import { accessibleWhere } from '@/lib/projects';
+import { readSkill } from '@/lib/agent/catalog.server';
+import { ENGINE_SKILLS, FRONT_KEYS, type EngineSkillKey } from '@/lib/agent/catalog';
+import { contextText, loadRunInput, sendable, type RunInput } from '@/lib/agent/context';
+import { fallbackRouter, initialState, LABELS, planFronts, step, withTools, type RunState, type StepId } from '@/lib/agent/orchestrator';
+import { asMcpHint, consolidarPrompt, frontPrompt, routerPrompt, SYSTEM_MCP } from '@/lib/agent/prompts';
+import { consolidadoSchema, FRONT_SCHEMA, routerSchema, type Resultados } from '@/lib/agent/schemas';
+import { latestRun, publicRun, type PublicRun } from '@/lib/agent/runs';
+import type { SessionUser } from '@/lib/session';
+
+type Fail = { ok: false; message: string };
+const bad = (message: string): Fail => ({ ok: false, message });
+
+/** O Claude do usuário só enxerga iniciativas de projetos a que ele tem acesso, e só o manager conduz a análise (a mesma regra da tela). */
+async function access(user: SessionUser, id: string): Promise<{ ok: true; initiative: { id: string; projectId: string; product: string; tableOpenedAt: Date | null } } | Fail> {
+  if (user.role !== 'MANAGER') return bad('Só o manager conduz a iniciativa.');
+  const initiative = await db.initiative.findFirst({ where: { id, project: accessibleWhere(user.id) }, select: { id: true, projectId: true, product: true, tableOpenedAt: true } });
+  return initiative ? { ok: true, initiative } : bad('Iniciativa não encontrada.');
+}
+
+/** As configurações do dono do projeto valem também no MCP: as frentes e o orquestrador que ele desligou não entram na análise. */
+export async function ownerOff(projectId: string): Promise<EngineSkillKey[]> {
+  const p = await db.project.findUnique({ where: { id: projectId }, select: { owner: { select: { anthropicSkillsOff: true } } } });
+  return (p?.owner.anthropicSkillsOff ?? []).filter((k): k is EngineSkillKey => ENGINE_SKILLS.some((s) => s.key === k));
+}
+
+export async function listInitiatives(user: SessionUser) {
+  if (user.role !== 'MANAGER') return [];
+  const rows = await db.initiative.findMany({
+    where: { project: accessibleWhere(user.id), closedAt: null },
+    orderBy: { updatedAt: 'desc' }, take: 50,
+    select: { id: true, product: true, problem: true, moment: true, tableOpenedAt: true, project: { select: { name: true } }, _count: { select: { attachments: true } } },
+  });
+  const runs = await Promise.all(rows.map((r) => latestRun(r.id)));
+  return rows.map((r, n) => ({
+    id: r.id, iniciativa: r.product, projeto: r.project.name, problema: r.problem ?? '', momento: r.moment ?? null,
+    mesaAberta: !!r.tableOpenedAt, anexos: r._count.attachments,
+    ultimaAnalise: runs[n] ? { status: runs[n]!.status, origem: runs[n]!.source, em: runs[n]!.createdAt.toISOString() } : null,
+  }));
+}
+
+type Next =
+  | { done: false; stepId: StepId; run: PublicRun; text: string }
+  | { done: true; run: PublicRun };
+
+const STEP_SKILL: Record<StepId, EngineSkillKey> = { rotear: 'integrada', heuristica: 'heuristica', metricas: 'metricas', estrategia: 'estrategia', consolidar: 'integrada' };
+
+/** Resolve o que não precisa do Claude: sem o orquestrador, o roteamento é por regra. */
+function settle(state: RunState, input: RunInput, off: readonly EngineSkillKey[]) {
+  const cur = state.steps.find((s) => s.status !== 'DONE');
+  if (cur?.id === 'rotear' && off.includes('integrada')) {
+    state.results.rotear = fallbackRouter(input);
+    cur.status = 'DONE';
+    state.steps.push(...planFronts(state.results.rotear, input, off).map(step), step('consolidar'));
+  }
+}
+
+async function skillText(id: StepId, off: readonly EngineSkillKey[]): Promise<string> {
+  const key = STEP_SKILL[id];
+  if (off.includes(key)) return '';
+  const dir = ENGINE_SKILLS.find((s) => s.key === key)!.dir;
+  const s = await readSkill(dir).catch(() => null);
+  return s ? `SKILL "${dir}" (siga este método):\n\n${s.content}` : '';
+}
+
+function promptFor(id: StepId, input: RunInput, results: Resultados): string {
+  if (id === 'rotear') return routerPrompt(input);
+  if (id === 'consolidar') return consolidarPrompt(input, results);
+  return frontPrompt(id, input, results);
+}
+
+/** Texto do briefing do passo atual: instruções do ambiente, a skill (conteúdo do repositório), o contexto e o formato de saída. */
+async function briefing(run: { id: string; initiativeId: string }, state: RunState, input: RunInput, off: readonly EngineSkillKey[]): Promise<Next> {
+  const cur = state.steps.find((s) => s.status !== 'DONE');
+  const pub = publicRun(await db.agentRun.findUniqueOrThrow({ where: { id: run.id } }));
+  if (!cur) return { done: true, run: pub };
+  const files = ['rotear', 'consolidar'].includes(cur.id) ? [] : sendable(input);
+  const anexos = files.length ? `\n\nARQUIVOS DO MATERIAL (use obter_anexo com o id, na ordem: Tela 1, Tela 2…):\n${files.map((a, n) => `- Tela ${n + 1} · id ${a.id} · ${a.name} (${a.mime})`).join('\n')}` : '';
+  const text = [
+    `ANÁLISE ${run.id} · iniciativa ${run.initiativeId}\nPASSO ATUAL: ${cur.id} — ${LABELS[cur.id]}\nPROGRESSO: ${pub.progress.done} de ${pub.progress.total} passos (o total cresce depois do roteamento)`,
+    SYSTEM_MCP,
+    await skillText(cur.id, off),
+    asMcpHint(promptFor(cur.id, input, state.results)) + anexos,
+    `QUANDO TERMINAR: chame enviar_resultado com iniciativaId "${run.initiativeId}", passo "${cur.id}" e o objeto no argumento "resultado". A resposta traz o próximo passo.`,
+  ].filter(Boolean).join('\n\n---\n\n');
+  return { done: false, stepId: cur.id, run: pub, text };
+}
+
+/** Briefing do passo atual. Abre a análise (origem MCP) se ainda não há uma em andamento; recomeça se a última falhou. */
+export async function nextBriefing(user: SessionUser, initiativeId: string, restart = false): Promise<{ ok: true; next: Next } | Fail> {
+  const a = await access(user, initiativeId);
+  if (!a.ok) return a;
+  if (!a.initiative.tableOpenedAt) return bad('Abra a mesa da iniciativa na plataforma antes de analisar.');
+  const off = await ownerOff(a.initiative.projectId);
+  if (FRONT_KEYS.every((k) => off.includes(k))) return bad('Todas as frentes de análise estão desligadas em Administração › Integrações.');
+  const open = restart ? null : await db.agentRun.findFirst({ where: { initiativeId, source: 'MCP', status: { in: ['QUEUED', 'RUNNING'] } }, orderBy: { createdAt: 'desc' } });
+  let run = open;
+  if (!run) {
+    const input = await loadRunInput(initiativeId);
+    if (!input) return bad('Iniciativa não encontrada.');
+    const state = initialState();
+    settle(state, input, off);
+    run = await db.agentRun.create({ data: { initiativeId, createdById: user.id, source: 'MCP', status: 'RUNNING', model: 'claude (usuário)', state: state as unknown as Prisma.InputJsonValue, input: input as unknown as Prisma.InputJsonValue } });
+  }
+  const state = run.state as unknown as RunState;
+  return { ok: true, next: await briefing(run, state, run.input as unknown as RunInput, off) };
+}
+
+/** Recebe o resultado de um passo, valida com os mesmos schemas do motor e devolve o briefing do passo seguinte. */
+export async function submitStep(user: SessionUser, initiativeId: string, stepId: string, raw: unknown): Promise<{ ok: true; next: Next } | Fail> {
+  const a = await access(user, initiativeId);
+  if (!a.ok) return a;
+  const run = await db.agentRun.findFirst({ where: { initiativeId, source: 'MCP', status: { in: ['QUEUED', 'RUNNING'] } }, orderBy: { createdAt: 'desc' } });
+  if (!run) return bad('Não há análise em andamento para esta iniciativa. Chame obter_briefing para começar.');
+  const state = structuredClone(run.state as unknown as RunState);
+  const input = run.input as unknown as RunInput;
+  const off = await ownerOff(a.initiative.projectId);
+  const cur = state.steps.find((s) => s.status !== 'DONE');
+  if (!cur) return bad('Esta análise já terminou.');
+  if (cur.id !== stepId) return bad(`O passo atual é "${cur.id}", não "${stepId}". Envie o resultado do passo atual.`);
+
+  let value: unknown = raw;
+  if (typeof raw === 'string') { try { value = JSON.parse(raw); } catch { return bad('O resultado precisa ser um objeto JSON válido.'); } }
+  const schema = cur.id === 'rotear' ? routerSchema : cur.id === 'consolidar' ? consolidadoSchema : FRONT_SCHEMA[cur.id];
+  const parsed = schema.safeParse(value);
+  if (!parsed.success) return bad(`O resultado não passou na validação (${parsed.error.issues.slice(0, 4).map((i) => `${i.path.join('.') || 'raiz'}: ${i.message}`).join('; ')}). Corrija e envie de novo o mesmo passo.`);
+
+  if (cur.id === 'rotear') {
+    state.results.rotear = parsed.data as never;
+    cur.status = 'DONE';
+    state.steps.push(...planFronts(state.results.rotear!, input, off).map(step), step('consolidar'));
+  } else if (cur.id === 'consolidar') {
+    state.results.consolidar = withTools(parsed.data as never);
+    cur.status = 'DONE';
+  } else {
+    (state.results as Record<string, unknown>)[cur.id] = parsed.data;
+    cur.status = 'DONE';
+  }
+  settle(state, input, off);
+  const finished = state.steps.every((s) => s.status === 'DONE');
+
+  // trava otimista: se outro envio mexeu na análise no meio do caminho, este não sobrescreve
+  const saved = await db.$transaction(async (tx) => {
+    const upd = await tx.agentRun.updateMany({ where: { id: run.id, updatedAt: run.updatedAt }, data: { state: state as unknown as Prisma.InputJsonValue, status: finished ? 'DONE' : 'RUNNING', error: null } });
+    if (upd.count === 0) return null;
+    const c = state.results.consolidar;
+    if (finished && c) await tx.initiative.update({ where: { id: initiativeId }, data: { moment: c.momento, momentReason: c.motivoMomento || c.resumo.slice(0, 300) } });
+    return tx.agentRun.findUniqueOrThrow({ where: { id: run.id } });
+  });
+  if (!saved) return bad('Outro envio alterou esta análise ao mesmo tempo. Chame obter_briefing para ver o passo atual.');
+  return { ok: true, next: await briefing(saved, state, input, off) };
+}
+
+/** Anexo da iniciativa, só se a pessoa tem acesso a ela. */
+export async function attachmentFor(user: SessionUser, attachmentId: string) {
+  if (user.role !== 'MANAGER') return null;
+  return db.attachment.findFirst({ where: { id: attachmentId, uploaded: true, initiative: { project: accessibleWhere(user.id) } }, select: { id: true, key: true, name: true, mime: true, size: true } });
+}

@@ -5,6 +5,7 @@ import { AdminBanner, AdminCard } from '@/components/admin/AdminBanner';
 import { IconDeck, IconPlug } from '@/components/ds/icons/AdminIcons';
 import { ApiKeyDeck } from '@/components/admin/ApiKeyDeck';
 import { FigmaTokenDeck } from '@/components/admin/FigmaTokenDeck';
+import { McpDeck } from '@/components/admin/McpDeck';
 import { Spinner } from '@/components/ds/ScreenLoader';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { label } from '@/components/ds/tokens';
@@ -31,6 +32,7 @@ export function IntegracoesClient({ user, state, }: { user: { name: string; emai
   const { refresh } = useCoopsRouter();
   const [deck, setDeck] = useState(false);
   const [figmaDeck, setFigmaDeck] = useState(false);
+  const [mcpDeck, setMcpDeck] = useState(false);
   const [busy, setBusy] = useState<null | 'skills' | 'test'>(null);
   const [toggling, setToggling] = useState<string | null>(null);
   const [test, setTest] = useState<{ ok: boolean; text: string } | null>(null);
@@ -65,7 +67,7 @@ export function IntegracoesClient({ user, state, }: { user: { name: string; emai
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
-        <AdminBanner view="int" title="Integrações" desc="A chave da Anthropic e as 4 skills que são o motor da análise das iniciativas, mais o token do Figma para importar telas por link. As chaves são cifradas e só você as gerencia. O passo a passo de onde achar cada chave está dentro do cadastro, na primeira carta." meAvatar={meAvatar} back={{ href: '/admin', label: 'Administração' }}
+        <AdminBanner view="int" title="Integrações" desc="A chave da Anthropic e as 4 skills que são o motor da análise das iniciativas (ou, no lugar da chave, o MCP para a análise rodar no Claude de cada pessoa), mais o token do Figma para importar telas por link. As chaves são cifradas e só você as gerencia. O passo a passo de onde achar cada chave está dentro do cadastro, na primeira carta." meAvatar={meAvatar} back={{ href: '/admin', label: 'Administração' }}
           cta={state.configured ? { label: busy === 'skills' ? 'Enviando…' : allSent ? 'Atualizar as 4 skills' : 'Enviar as 4 skills', onClick: () => busy === null && call('skills') } : { label: 'Cadastrar a chave', onClick: () => setDeck(true) }} />
         {msg && <div role="status" style={{ borderRadius: 'var(--r-14)', padding: '12px 16px', fontSize: 'var(--fs-15)', fontWeight: 600, background: msg.ok ? 'var(--deck-agente)' : 'var(--deck-jornada)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)' }}>{msg.text}</div>}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>
@@ -81,6 +83,7 @@ export function IntegracoesClient({ user, state, }: { user: { name: string; emai
             );
           })}
           <AdminCard bg="var(--deck-brain)" icon={<IconPlug bg="var(--deck-brain)" />} big={state.figma.configured ? 'ON' : 'OFF'} bigLabel="TOKEN" kicker="FIGMA" title="Importar telas por link" foot={state.figma.configured ? `Conectado · •••• ${state.figma.last4}` : 'Opcional. Toque para ver onde achar o token e importar telas por link'} aria="Cadastrar ou trocar o token do Figma" onClick={() => setFigmaDeck(true)} />
+          <AdminCard bg="var(--deck-agente)" icon={<IconPlug bg="var(--deck-agente)" />} big="MCP" bigLabel="SEU CLAUDE" kicker="CLAUDE DO USUÁRIO" title="Analisar com o seu Claude" foot="Alternativa à chave da API: a análise roda no Claude da pessoa, com as skills da plataforma. Toque para gerar um token" aria="Conectar o Claude do usuário ao MCP da plataforma" onClick={() => setMcpDeck(true)} />
           <button type="button" onClick={() => busy === null && call('test')} className={test ? 'coops-card' : 'tw-add'} aria-live="polite" style={{ fontFamily: 'inherit', height: 340, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: test ? (test.ok ? 'var(--deck-agente)' : 'var(--deck-jornada)') : 'transparent', border: test ? '2px solid var(--ink-900)' : '1.5px dashed var(--ink-400)', color: test ? 'var(--ink-900)' : 'var(--paper)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-12)', cursor: 'pointer', padding: 'var(--sp-20)', boxShadow: test ? '0 16px 36px rgba(0,0,0,0.45)' : undefined }}>
             <span style={{ width: 52, height: 52, borderRadius: '50%', border: `1.5px solid ${test ? 'var(--ink-900)' : 'var(--ink-400)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               {busy === 'test' ? <Spinner /> : test ? (test.ok
@@ -94,6 +97,7 @@ export function IntegracoesClient({ user, state, }: { user: { name: string; emai
           </button>
         </div>
       </div>
+      {mcpDeck && <McpDeck onClose={() => setMcpDeck(false)} />}
       {figmaDeck && <FigmaTokenDeck configured={state.figma.configured} last4={state.figma.last4} onClose={() => setFigmaDeck(false)} onSaved={(text) => { setFigmaDeck(false); setMsg({ ok: true, text }); refresh(); }} />}
       {deck && <ApiKeyDeck configured={state.configured} last4={state.last4} model={state.model} onClose={() => setDeck(false)} onSaved={() => { setDeck(false); setMsg({ ok: true, text: 'Integração salva. Envie as skills para o motor funcionar.' }); refresh(); }} />}
     </div>
