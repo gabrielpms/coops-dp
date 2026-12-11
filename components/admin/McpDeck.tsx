@@ -19,7 +19,16 @@ export function McpDeck({ onClose }: { onClose: () => void }) {
   const [copied, setCopied] = useState<string | null>(null);
 
   const apply = (d: { url?: string; tokens?: Tok[] }) => { if (d.url) setUrl(d.url); if (d.tokens) setTokens(d.tokens); };
-  useEffect(() => { fetch('/api/me/integrations/mcp').then((r) => r.json()).then(apply).catch(() => setError('Não deu para carregar os tokens.')); }, []);
+  useEffect(() => {
+    setUrl(`${window.location.origin}/api/mcp`); // o endereço não depende do banco: aparece mesmo se a lista de tokens falhar
+    fetch('/api/me/integrations/mcp')
+      .then(async (r) => {
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { setError(d.error ?? `Não deu para carregar os tokens (erro ${r.status}).`); setTokens([]); return; }
+        apply(d);
+      })
+      .catch(() => { setError('Sem conexão com a plataforma. Tente de novo.'); setTokens([]); });
+  }, []);
 
   const send = async (method: 'POST' | 'DELETE', body: object) => {
     setBusy(true); setError(null);
