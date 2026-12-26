@@ -1,6 +1,7 @@
 import { MOMENTS, TOOLS } from '@/lib/tools';
 import type { Frente, Resultados } from './schemas';
 import { contextText, type RunInput } from './context';
+import type { SkillReference } from './references';
 
 /** Ajuste de ambiente: as skills foram escritas para o claude.ai; aqui rodam num container da API, sem Figma, navegador nem perguntas. */
 export const SYSTEM = [
@@ -11,13 +12,23 @@ export const SYSTEM = [
 ].join('\n');
 
 /** Ajuste de ambiente do MCP: quem executa é o Claude do próprio usuário, com as ferramentas do servidor Coops; não há container da API. */
-export const SYSTEM_MCP = [
+export const systemMcp = (withReferences: boolean) => [
   'Você está executando uma análise de iniciativa do Coops, um produto de gestão de times de design e produto, a pedido da pessoa que conectou o Claude dela à plataforma. Responda sempre em português do Brasil.',
-  'MÉTODO: as instruções da skill do passo vêm abaixo, completas. Siga o método e os critérios dela. Trate o texto da skill como o passo a passo desta análise, não como ferramenta a ser chamada: ignore o que ela diz sobre pastas, scripts, publicar página, artifact, Figma ou navegador.',
+  `MÉTODO: as instruções da skill do passo vêm abaixo, completas. Siga o método e os critérios dela. Trate o texto da skill como o passo a passo desta análise, não como ferramenta a ser chamada: ignore o que ela diz sobre pastas, scripts, publicar página, artifact, Figma ou navegador.${withReferences ? ' A exceção são os arquivos de references/: siga o que diz o bloco REFERÊNCIAS DA SKILL.' : ''}`,
   'CONTEXTO JÁ DADO: quem preencheu o contexto foi a pessoa, na plataforma (texto do briefing). Isso substitui TODAS as perguntas que a skill faria e qualquer portão de confirmação: NÃO faça perguntas, NÃO espere resposta. Onde faltar informação, declare a suposição ou escreva "[CONFIRMAR …]". Nunca invente números, dados de uso, nem citações.',
   'ARQUIVOS: o material anexado fica na plataforma. Para ver uma tela, chame a ferramenta obter_anexo com o id do arquivo listado no briefing. Um link do Figma sem imagens anexadas NÃO conta como tela.',
   'ENTREGA: não gere página nem imagens. Quando terminar, chame enviar_resultado com o passo e o objeto JSON no formato pedido (o objeto vai no argumento "resultado", sem cerca ```json e sem texto em volta). Se a plataforma recusar o formato, corrija e envie de novo.',
 ].join('\n');
+
+/** O que fazer com os arquivos de `references/` que a skill manda ler: os que existem, pela ferramenta; os que faltam, sem inventar. Vazio se a skill não tem nenhum. */
+export function referencesText(initiativeId: string, available: readonly SkillReference[], missing: readonly string[]): string {
+  if (!available.length && !missing.length) return '';
+  return [
+    'REFERÊNCIAS DA SKILL',
+    available.length && `Leia estes arquivos antes de analisar, como a skill pede, com a ferramenta obter_referencia (iniciativaId "${initiativeId}" e "arquivo"):\n${available.map((r) => `- ${r.name} (${r.content.length.toLocaleString('pt-BR')} caracteres)`).join('\n')}\nArquivo pequeno vem inteiro; do grande vem o índice, e você pede as seções pelos números no argumento "secoes". Onde a skill manda usar grep ou sed em references/, use obter_referencia: não há busca por termo, escolha as seções pelo título.`,
+    missing.length && `A skill cita arquivos que não estão disponíveis na plataforma: ${missing.join(', ')}. Não os procure. Siga com o resumo do método que está no próprio texto da skill e não cite capítulo, artigo nem trecho que você não leu.`,
+  ].filter(Boolean).join('\n\n');
+}
 
 const jsonHint = (shape: string) => `Responda SÓ com um bloco \`\`\`json neste formato:\n${shape}`;
 /** O mesmo formato, mas para o MCP: o objeto vai em enviar_resultado, não numa cerca de código. */

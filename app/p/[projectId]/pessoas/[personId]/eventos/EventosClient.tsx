@@ -37,6 +37,8 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
   const [com, setCom] = useState(''); const [comBusy, setComBusy] = useState(false); const [comErr, setComErr] = useState('');
   const [comOpen, setComOpen] = useState(false);
   const [local, setLocal] = useState<Record<string, EventView['comments']>>({});
+  // os comentários publicados aqui ficam até os dados do servidor trazerem cada um deles
+  const commentsOf = (e: EventView) => [...e.comments, ...(local[e.id] ?? []).filter((c) => !e.comments.some((x) => x.id === c.id))];
   const lastEl = useRef<HTMLElement | null>(null);
   const fn = firstName(person.name);
   useEffect(() => { try { const v = localStorage.getItem(LS); if (v) setFilter(v); } catch {} }, []);
@@ -76,7 +78,7 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
               <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', width: '100%' }}><EventTypeIcon type={e.type} /><span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-44)', fontWeight: 600, lineHeight: 1 }}>{e.date.slice(8, 10)}</span><span style={label(11, '0')}>{MONTHS[Number(e.date.slice(5, 7)) - 1]}</span></span></span>
               <span style={{ marginTop: 'auto', ...label(11, '0.08em') }}>REGISTROS · {EVENT_TYPE_LABEL[e.type].toUpperCase()}{e.archived ? ' · ARQUIVADO' : ''}</span>
               <span style={{ fontSize: 'var(--fs-20)', fontWeight: 600, lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{e.title}</span>
-              <span style={{ width: '100%', boxSizing: 'border-box', fontSize: 'var(--fs-13)', borderTop: '1.5px solid var(--ink-900)', paddingTop: 10 }}>{e.type === 'FEEDBACK' ? (e.data.autor || 'Sem autor') : e.type === 'ENTREGA' ? 'Registrada em Entregas' : `${(e.comments.length + (local[e.id]?.length ?? 0))} comentário(s)`}</span>
+              <span style={{ width: '100%', boxSizing: 'border-box', fontSize: 'var(--fs-13)', borderTop: '1.5px solid var(--ink-900)', paddingTop: 10 }}>{e.type === 'FEEDBACK' ? (e.data.autor || 'Sem autor') : e.type === 'ENTREGA' ? 'Registrada em Entregas' : `${commentsOf(e).length} comentário(s)`}</span>
             </button>
             </div>
           ))}
@@ -117,12 +119,12 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
           {cur.type === 'ENTREGA' ? <CoopsLink href={`/p/${projectId}/pessoas/${person.id}/entregas`} style={{ color: 'var(--ink-900)', fontWeight: 600, minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>Ver no deck de Entregas →</CoopsLink> : (
             <div style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
               <button type="button" className="ev-com-tg" onClick={() => setComOpen((o) => !o)} aria-expanded={comOpen} style={{ fontFamily: 'inherit', color: 'var(--ink-900)', background: 'transparent', border: 0, padding: '4px 0', minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-12)', cursor: 'pointer', textAlign: 'left' }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-10)' }}><svg className="ev-com-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /><path className="ev-com-dots" d="M9 10.5h.01M12 10.5h.01M15 10.5h.01" /></svg><span style={{ ...label(11, '0.06em') }}>COMENTÁRIOS · {cur.comments.length + (local[cur.id]?.length ?? 0)}</span></span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-10)' }}><svg className="ev-com-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /><path className="ev-com-dots" d="M9 10.5h.01M12 10.5h.01M15 10.5h.01" /></svg><span style={{ ...label(11, '0.06em') }}>COMENTÁRIOS · {commentsOf(cur).length}</span></span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)', fontSize: 'var(--fs-14)', fontWeight: 600, border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '6px 12px' }}>{comOpen ? 'Fechar' : 'Comentar'}<svg className="ev-com-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink-900)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: `rotate(${comOpen ? 180 : 0}deg)`, transition: 'transform 240ms ease' }}><path d="M6 9l6 6 6-6" /></svg></span>
               </button>
               {/* os comentários ficam sempre à vista; só o campo de novo comentário abre e fecha */}
-              {(cur.comments.length + (local[cur.id]?.length ?? 0) > 0) && <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
-  {[...cur.comments, ...(local[cur.id] ?? [])].map((c) => <div key={c.id} style={{ borderRadius: 'var(--r-12)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: '8px 12px' }}><span style={{ fontSize: 'var(--fs-12)' }}><b>{c.authorName}</b> · {longDate(c.createdAt.slice(0, 10))}</span><br /><span style={{ fontSize: 'var(--fs-14)' }}>{c.text}</span></div>)}
+              {commentsOf(cur).length > 0 && <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
+  {commentsOf(cur).map((c) => <div key={c.id} style={{ borderRadius: 'var(--r-12)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: '8px 12px' }}><span style={{ fontSize: 'var(--fs-12)' }}><b>{c.authorName}</b> · {longDate(c.createdAt.slice(0, 10))}</span><br /><span style={{ fontSize: 'var(--fs-14)' }}>{c.text}</span></div>)}
               </div>}
               {comOpen && <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', animation: 'evComIn 280ms cubic-bezier(.22,1,.36,1) both' }}>
   <TextArea compact aria-label="Adicionar comentário" value={com} onChange={(e) => { setCom(e.target.value); setComErr(''); }} placeholder="Adicionar comentário" style={{ minHeight: 70 }} />

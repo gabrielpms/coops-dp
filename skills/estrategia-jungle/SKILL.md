@@ -7,8 +7,9 @@ description: "Analisa PDF, PPT ou fluxo do Figma pela lente estratégica de Gabr
 
 Fazer uma análise estratégica crítica e acionável de um material de proposta (deck, PDF, PPT, fluxo ou protótipo do Figma),
 usando o método de Gabriel Pinheiro: os livros **UX Estratégico: design aplicado a ecossistema de produtos** e
-**Estratégia Jungle: bases para um ecossistema de experiências eficazes**, o guia **Estratégia para Product Designers**
-e a palestra **Criar é fácil, decidir é estratégico**. A entrega principal é uma **interface publicada** (artifact) com as
+**Estratégia Jungle: bases para um ecossistema de experiências eficazes** (textos integrais em `references/`), o guia **Estratégia para Product Designers** (também integral em `references/`),
+a palestra **Criar é fácil, decidir é estratégico** e os **51 artigos de Gabriel no Medium** (2015–2025, texto integral em
+`references/artigos-medium.md`). A entrega principal é uma **interface publicada** (artifact) com as
 telas marcadas de forma interativa, o score e as seis análises; as telas marcadas também vão como imagens.
 
 A análise responde a seis perguntas, nesta ordem:
@@ -18,6 +19,9 @@ A análise responde a seis perguntas, nesta ordem:
 4. **Como a solução pode evoluir** numa visão de horizontes?
 5. **Como melhorar a ideia** (dicas)?
 6. **Que provocações** levar sobre problema, cenário, contexto e solução?
+
+**O motor da análise são os textos integrais dos livros e dos artigos**, em `references/`. Cada lente é aplicada a partir
+do que os livros dizem, não de um resumo de memória (ver seção 2.1).
 
 Ela serve para o designer, PM ou liderança melhorar a proposta antes de levá-la ao time e a stakeholders.
 Deve ser específica (apontar a página/tela e o trecho exato), fundamentada (citar a lente do método) e priorizada.
@@ -63,6 +67,36 @@ o time de produto de um e-commerce"). Só perguntar antes se a ambiguidade mudar
 
 Avalie o material pelo que ele **é**: um discovery inicial não precisa ter roadmap detalhado, mas precisa ter um problema claro.
 Diga o que é esperado para aquele estágio.
+
+## 2.1 Carregar o método a partir dos livros (obrigatório)
+
+Antes de aplicar as lentes, ler nos textos integrais os capítulos que sustentam cada uma. Os arquivos:
+- `references/livro-ux-estrategico.md`: *UX Estratégico* (2021), seções `## Capítulo N: título`
+- `references/livro-estrategia-jungle.md`: *Estratégia Jungle* (2024), seções `## Capítulo N: título`
+- `references/artigos-medium.md`: 51 artigos do Medium, seções `## Capítulo NN — título`
+- `references/guia-estrategia-product-designers.md`: guia *Estratégia para Product Designers* (curto, ~5 mil palavras), itens `### N. título` de 1 a 22: investigação contextual (1–10) e imersão (11–22). Ler inteiro em toda análise.
+
+Localize com `grep -n "^## " references/<arquivo>.md` e leia o capítulo inteiro. Em *Estratégia Jungle* cada capítulo é um
+parágrafo longo numa linha só: leia com `sed -n '<linha>,<linha+2>p'`. Para conceitos pontuais, `grep -n -i "termo" references/*.md`.
+
+| Lente | Leitura base (sempre) | Leitura conforme o material |
+|---|---|---|
+| 1 · Problema | Guia 12–15 (dores, necessidade, objetivo, movimento estratégico) · Jungle 6 (visões compartilhadas) · Jungle 12 (nova visão sobre a estratégia) · UX 6 (propósito) | Jungle 1 (complexidade) · Jungle 2 (eventos sistêmicos) · artigos 04, 07, 09 |
+| 2 · Gaps da solução | Guia 16–19 e 21–22 (o que habilitar, pilares, premissas, estruturas, impacto, áreas envolvidas) · UX 9 (visualizando o ecossistema) · UX 4 (formação e lastro) · Jungle 3 (ecossistemas) | UX 10 (habitantes) · UX 11 (orquestração) · Jungle 8 (mecanismos) · Jungle 4–5 (visibilidade) · métricas: artigos 17, 19–22, 44 |
+| 3 · Cenários negativos | UX 8 (seis aprendizados) · Jungle 7 (Jungle: riscos e mitigação) | artigos 34, 43 |
+| 4 · Horizontes | Guia 20 (horizontes por estrutura) · UX 5 (inovação x novidades) · Jungle 11 (o que é inovação) | UX 7 (sentido de produto) · UX 13 (futuro) · artigos 23, 40, 42 |
+| 5 · Dicas | Guia, conclusão (jornada to-be) · Jungle 7 (Jungle) · Jungle 9 (Camping Fire) · Jungle 14 (próximos passos) | UX 12 (cultura ágil) · Jungle 10 (educação e cultura) · artigos 13, 30 |
+| 6 · Provocações | Jungle 13 (cinco princípios ecossistêmicos) · UX 3 (era de experiências) | UX 1–2 (papel e novo cenário) · artigos 01, 28 |
+
+Regras de uso:
+- Ler **todas as leituras base** em toda análise; as demais entram quando o tema aparece no material
+  (ex.: material com métricas → artigos de métricas; fluxo com recorrência → UX 4 e Jungle 8).
+- Cada achado, cenário, horizonte e provocação se apoia num conceito localizado nos textos. No campo **Lente** do achado,
+  indicar a fonte: "UX Estratégico, cap. 4 — formação e lastro" ou "Medium, art. 19 — H.E.A.R.T".
+- Para entender o contexto (seção 2), use os itens 1 a 10 do guia como checklist do que o material mostra ou deixa de fora: cenário, visão de produto, atores, modelo de negócio, posicionamento, diferenciais, tendências, resultados, fricções internas e produtos vizinhos. O que faltar e mudar o diagnóstico vira achado ou pergunta.
+- Objetivo: o guia separa a declaração de objetivo ('ser protagonista da jornada X') dos indicadores que medem o sucesso ('aumentar o faturamento em 10%'). Cobre as duas coisas: a declaração e ao menos um indicador.
+- Se o texto do livro ou do guia e o resumo da seção 9 divergirem, **vale o texto integral**.
+- Parafrasear sempre; nas entregas, no máximo uma frase curta entre aspas por fonte.
 
 # 3. As seis lentes de análise
 
@@ -396,7 +430,7 @@ const DATA = {
 
 Na resposta do chat, dizer em uma frase o que a interface traz. O card do artifact já mostra o link.
 
-# 9. Base do método (referência para as lentes)
+# 9. Base do método (resumo rápido; a fonte é o texto integral em `references/`)
 
 - **Estratégia** é a habilitação de um cenário capaz de escalar, se adaptar e sustentar a entrega de valor competitivo a partir
   da inovação no longo prazo — não um caminho linear do ponto A ao B. É habilidade, não cargo.
@@ -427,6 +461,27 @@ Na resposta do chat, dizer em uma frase o que a interface traz. O card do artifa
   roadmap, outcomes, discovery, riscos, mitigação, dimensões, certezas e dúvidas) · **Camping Fire** (contexto, restrições,
   abordagem fazer/não fazer, atividades rainha/bispo/cavalo/peão, profundidade, sequenciador, "e se").
 
+## Artigos do Medium (referência complementar)
+
+O arquivo `references/artigos-medium.md` traz o texto integral dos 51 artigos de Gabriel no Medium, um capítulo por artigo
+(`## Capítulo NN — título`, seguido da data e do veículo). Ele aprofunda temas que as lentes usam. Não é preciso ler tudo:
+procure com `grep -n "^## Capítulo" references/artigos-medium.md` e leia só os capítulos ligados ao que o material pede.
+
+| Tema da análise | Capítulos |
+|---|---|
+| O que é estratégia, ser estratégico, planejamento não linear | 01, 07, 09, 23, 28 |
+| Ecossistemas, mapeamento generativo, classificação de estruturas | 06, 31, 36 |
+| Formação e lastro, renovação de expectativa, experiência estagnada, hábitos | 08, 32, 33, 34, 38 |
+| Métricas e indicadores (H.E.A.R.T, acompanhamento, papel do designer) | 17, 19, 20, 21, 22, 44 |
+| Roadmaps e horizontes | 40, 42 |
+| Inovação, alinhamento e apoio entre áreas | 10, 26, 27 |
+| Falhas e cenários negativos | 43 |
+| Cultura, facilitação e aprendizado compartilhado | 02, 24, 25, 29, 30 |
+| Design e negócio, papel do product designer, craft | 04, 12, 13 |
+| Casos e analogias (Disney+, Cyberpunk 2077, Mogli, fogão, gastronomia) | 11, 15, 18, 35, 41 |
+
+Ao usar um artigo numa análise, cite o título do capítulo e parafraseie a ideia.
+
 # 10. Regras de qualidade
 
 - **Imagens, interface e relatório batem:** todo número marcado existe na interface e todo achado com local tem marcação. Conferir antes de entregar.
@@ -440,4 +495,4 @@ Na resposta do chat, dizer em uma frase o que a interface traz. O card do artifa
 - **Estágio do material:** cobrar o que é esperado para aquele momento e dizer o que ficou fora por isso.
 - **Não inventar dados da organização;** quando faltar, virar pergunta ou provocação.
 - **Se o usuário pedir foco** (ex.: só cenários negativos, só provocações), aprofundar nessa lente e resumir as demais em poucas linhas.
-- Ao citar os livros, parafrasear; não reproduzir trechos longos.
+- Ao citar os livros e os artigos, parafrasear; não reproduzir trechos longos.

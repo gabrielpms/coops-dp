@@ -2,6 +2,7 @@ import { db } from '@/lib/db';
 import { isResponse, json, parse } from '@/lib/api/http';
 import { deliverySchema, hostOf } from '@/lib/validation';
 import { ownerAccess } from '@/lib/person';
+import { notifyDelivery } from '@/lib/notifications/events';
 import { fail } from '@/lib/api/http';
 
 type Ctx = { params: Promise<{ personId: string }> };
@@ -18,5 +19,6 @@ export async function POST(req: Request, { params }: Ctx) {
       links: { create: body.links.map((url) => ({ url, host: hostOf(url) })) } },
   });
   await db.draft.deleteMany({ where: { userId: ctx.user.id, scope: 'delivery', entityId: personId } });
+  await notifyDelivery(ctx.user, ctx.person, d);
   return json({ delivery: { id: d.id } }, 201);
 }
