@@ -46,3 +46,7 @@ As únicas diferenças de imagem para o protótipo são o ângulo das cabeças, 
 
 - Firefox e Safari: não há navegador instalado. O controle da linha do tempo tem regras próprias para cada um.
 - Celular de verdade e leitor de tela de verdade: só emulação e leitura da árvore de acessibilidade.
+
+## Depois do parecer
+
+Corrigidos pelo PM: o botão da barra fixa no celular (vão de 105 px em 390 e de 35 px em 320), o limite do nome e do e-mail no próprio campo, o erro que continuava na lista ao corrigir o e-mail ou reabrir, e "wish list" na mensagem de e-mail repetido. Com a `main` incorporada: tipos, 446 testes, build e as 106 checagens de `e2e/landing-flow.mjs` passaram. Os rostos pela metade em 1366x640 ficam como no protótipo aprovado.

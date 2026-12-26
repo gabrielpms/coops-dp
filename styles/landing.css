@@ -90,7 +90,7 @@
   .lp .apoio{font-size:var(--fs-16);margin-top:var(--sp-16);text-wrap:balance}.lp .apoio span{display:inline}
   .lp .acoes{gap:var(--sp-8)}.lp .acoes .btn{flex:1;padding:0 8px}
 }
-@media (max-width:379px){.lp .apoio{text-wrap:balance}.lp .apoio span{display:inline}.lp .acoes{flex-direction:column}.lp .btn{flex:none}}
+@media (max-width:379px){.lp .apoio{text-wrap:balance}.lp .apoio span{display:inline}.lp .acoes{flex-direction:column}.lp .acoes .btn{flex:none}}
 /* ==== página: blocos de largura inteira, sem moldura. três fundos, um por capítulo:
    lilás abre e fecha, tinta é o problema e o produto, papel é a pessoa ==== */
 .lp .bloco{padding:128px 32px;position:relative;scroll-margin-top:0;overflow:clip}
