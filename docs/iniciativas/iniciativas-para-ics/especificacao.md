@@ -1,7 +1,7 @@
 # Iniciativas para ICs
 
 Status: pronto para merge
-Pedido em: 26/12/2026 · Branch: claude/project-thread-n29ny0 · PR: (a abrir)
+Pedido em: 26/12/2026 · Branch: claude/project-thread-n29ny0 · PR: https://github.com/gabrielpms/coops-dp/pull/152
 
 ## Pedido
 
