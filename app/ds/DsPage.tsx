@@ -1,7 +1,7 @@
 import { FIELD_TONES, Input, TextArea, type FieldTone } from '@/components/ds/Field';
 import { Avatar, BGS, HAIRS, SHIRTS, SKINS } from '@/components/avatar/Avatar';
 import { label, mono, chipStyle } from '@/components/ds/tokens';
-import { BUTTON_SIZES, BUTTON_VARIANTS, Button, type ButtonVariant } from '@/components/ds/Button';
+import { BUTTON_SIZES, BUTTON_VARIANTS, Button, ButtonLink, type ButtonVariant } from '@/components/ds/Button';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { BannerDemo, DsDemos } from './DsDemos';
 import { InfoTip } from '@/components/ds/InfoTip';
@@ -128,9 +128,10 @@ export function DsPage() {
       <Sec t="Tipografia" d="Schibsted Grotesk para texto; JetBrains Mono para rótulos e números pequenos."><div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={{ fontSize: 52, fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1 }}>Título 52 · 800</span><span style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.025em' }}>Título de painel 28 · 800</span><span style={{ fontSize: 20, fontWeight: 600 }}>Título de carta 20 · 600</span><span style={{ fontSize: 16 }}>Texto 16, para leitura confortável em cartas e formulários.</span><span style={{ fontSize: 13 }}>Apoio 13</span><span style={{ ...mono, fontSize: 11, letterSpacing: '0.08em' }}>RÓTULO MONO 11 · LETRA ESPAÇADA</span></div></Sec>
       <GroupHead id="componentes" title="Componentes" desc="Controles, cartas, decks, avisos e estados da interface." />
-      <Sec t="Botões e controles" d="O componente Button de components/ds, o mesmo das telas. A aparência mora em styles/button.css: mudou lá, muda aqui e na plataforma."><div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <Sec t="Botões e controles" d="Button e ButtonLink de components/ds, os mesmos das telas. A aparência mora em styles/button.css: mudou lá, muda aqui e na plataforma."><div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         {(Object.keys(BUTTON_VARIANTS) as ButtonVariant[]).map((v) => <div key={v} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><span style={label(11, '0')}>{v} · {BUTTON_VARIANTS[v]}</span>
           <div style={{ ...row, alignItems: 'center', ...(v === 'dark' || v === 'outline' ? { background: 'var(--paper)', borderRadius: 14, padding: 16 } : {}) }}>{(v === 'primary' ? ['md'] as const : BUTTON_SIZES).map((z) => <Button key={z} variant={v} size={z}>{v} {z}</Button>)}</div></div>)}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><span style={label(11, '0')}>ButtonLink, quando o botão leva a outra página · accent com a cor do deck</span><div style={{ ...row, alignItems: 'center' }}><ButtonLink variant="ghost" size="md" href="#componentes">ButtonLink</ButtonLink><ButtonLink variant="accent" color="var(--deck-saude)" size="md" href="#componentes">Cor do deck</ButtonLink></div></div>
         <CloseDemo />
       </div></Sec>
       <Sec t="Seleção e campos" d="FilterPill, Input e TextArea de components/ds, os mesmos das telas. A aparência mora em styles/filter.css e styles/field.css."><div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 560 }}>

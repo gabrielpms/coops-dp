@@ -1,8 +1,8 @@
 'use client';
+import { ButtonLink } from '@/components/ds/Button';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { BannerHeart, DimIcon } from '@/components/ds/icons/HealthIcons';
-import { CoopsLink } from '@/components/nav/useCoopsRouter';
 import { mono } from '@/components/ds/tokens';
 import { HEALTH_DIMS } from '@/lib/validation';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
@@ -87,7 +87,7 @@ export function SaudeTimeClient({ user, projectId, squad, total, answers, enough
                 <span style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><span style={{ ...mono, fontSize: 'var(--fs-11)', color: 'var(--deck-agente)' }}>AGENTE</span><span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.45 }}>{TIPS[low.id]}</span></span>
               </div>}
               <div style={{ borderRadius: 'var(--r-18)', background: 'var(--ink-800)', border: '1px solid var(--ink-600)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={{ ...mono, fontSize: 'var(--fs-11)', color: 'var(--ink-300)' }}>RESPOSTAS DO CICLO</span><span style={{ fontSize: 'var(--fs-15)', lineHeight: 1.5 }}>{answers} de {total} {total === 1 ? 'pessoa respondeu' : 'pessoas responderam'}. O agregado aparece a partir de {min} respostas.</span></div>
-              <CoopsLink href={back} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 52, color: 'var(--ink-900)', background: 'var(--lilac-300)', textDecoration: 'none', fontWeight: 600, fontSize: 'var(--fs-16)', borderRadius: 'var(--r-14)' }}>Levar para a reunião do squad</CoopsLink>
+              <ButtonLink variant="accent" href={back}>Levar para a reunião do squad</ButtonLink>
             </aside>
           </div>
         )}

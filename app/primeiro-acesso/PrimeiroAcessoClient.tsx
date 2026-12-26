@@ -1,4 +1,5 @@
 'use client';
+import { ButtonLink } from '@/components/ds/Button';
 import { useState, type ReactNode } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { CoopsLink } from '@/components/nav/useCoopsRouter';
@@ -122,10 +123,10 @@ export function PrimeiroAcessoClient({ user, project: initial, createDraft: init
               </CoopsLink>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-12)', alignItems: 'center' }}>
-              <CoopsLink href="/hub" className="hb-new" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-10)', minHeight: 48, padding: '0 18px', borderRadius: 'var(--r-14)', border: '1.5px solid var(--ink-400)', color: 'var(--paper)', textDecoration: 'none', fontWeight: 600, fontSize: 'var(--fs-15)' }}>
+              <ButtonLink variant="ghost" size="md" href="/hub" className="hb-new">
                 <svg width="20" height="20" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="10" y="12" width="20" height="18" rx="3" /><rect x="34" y="12" width="20" height="18" rx="3" /><rect x="10" y="34" width="20" height="18" rx="3" /><rect x="34" y="34" width="20" height="18" rx="3" /></svg>
                 Ir para o hub de projetos
-              </CoopsLink>
+              </ButtonLink>
               <button type="button" onClick={() => setDeck('edit')} style={{ minHeight: 48, padding: '0 18px', borderRadius: 'var(--r-14)', border: 0, background: 'transparent', color: 'var(--lilac-300)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>Ajustar o projeto</button>
             </div>
           </div>

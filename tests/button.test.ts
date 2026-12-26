@@ -23,6 +23,15 @@ describe('botão compartilhado', () => {
     expect(read('app/layout.tsx')).toContain("'@/styles/button.css'");
     expect(read('app/ds/DsPage.tsx')).toContain('<Button ');
   });
+  it('a cor do deck entra só como variável, sem repetir a aparência', () => {
+    expect(renderToStaticMarkup(createElement(Button, { variant: 'accent', color: 'red' }, 'Ok'))).toContain('style="--btn:red"');
+    expect(read('styles/button.css')).toContain('var(--btn,var(--lilac-300))');
+  });
+  it('nenhuma tela desenha o próprio botão (ficam fora a landing, os botões só com ícone, as opções de escolha e os botões de texto)', () => {
+    const own = [...walk('app'), ...walk('components')].filter((f) => f.endsWith('.tsx') && !f.startsWith('components/landing/') && !/^(app\/ds|components\/ds\/AppHeader)/.test(f)).flatMap((f) => (read(f).match(/<(?:button|a|CoopsLink)\b[^\n]*?style=\{\{.*?\}\}/g) ?? [])
+      .filter((t) => /minHeight: (4[4-9]|5[0-2])\b/.test(t) && /borderRadius: 'var\(--r-1[24]\)'/.test(t) && /fontWeight: 600/.test(t) && !/aria-(checked|pressed|selected)=/.test(t) && !/border: 0, background: 'transparent'/.test(t)).map((t) => `${f}: ${t.slice(0, 80)}`));
+    expect(own, 'Use <Button> ou <ButtonLink> de components/ds/Button').toEqual([]);
+  });
   it('o estilo antigo copiado (darkBtn) não volta', () => {
     const back = [...walk('app'), ...walk('components')].filter((f) => /\.tsx?$/.test(f) && /\bdarkBtn\b/.test(read(f)));
     expect(back, 'Use <Button> de components/ds/Button').toEqual([]);

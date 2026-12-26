@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { InlineNotice } from '@/components/ds/InlineNotice';
 import { useEffect, useRef, useState } from 'react';
@@ -231,7 +232,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
               </div>
             ))}
             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <button type="button" onClick={() => setSheet(null)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-15)', color: 'var(--paper)', background: 'var(--ink-900)', border: 0, borderRadius: 'var(--r-14)', minHeight: 48, padding: '0 22px', cursor: 'pointer' }}>Fechar</button>
+              <Button size="md" onClick={() => setSheet(null)}>Fechar</Button>
             </div>
           </div>
         </FocusCard>
@@ -254,8 +255,8 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
               <Row k="POR QUÊ" v={cur.why || 'Sem contexto registrado.'} />{cur.activities.length > 0 ? <ActivityList items={cur.activities} canEdit={canEdit} onStatus={(i, st) => void setActivityStatus(cur, i, st)} /> : cur.signal ? <Row k="SINAL" v={cur.signal} /> : null}{cur.measure && <Row k="PRAZO OU MEDIDA" v={cur.measure} />}
             </> : <><Row k="NÍVEL" v={`de ${cur.levelFrom} para ${cur.levelTo}`} /><Row k="COMO VAI PRATICAR" v={cur.practice || 'Sem passos ainda.'} /></>}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-10)', justifyContent: 'space-between' }}>
-              {canEdit ? <button type="button" onClick={remove} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--ink-900)', background: 'transparent', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 48, padding: '0 16px', cursor: 'pointer' }}>Remover da jornada</button> : <span />}
-              <button type="button" onClick={() => setSheet(null)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-15)', color: 'var(--paper)', background: 'var(--ink-900)', border: 0, borderRadius: 'var(--r-14)', minHeight: 48, padding: '0 22px', cursor: 'pointer' }}>Fechar</button>
+              {canEdit ? <Button variant="outline" size="md" onClick={remove}>Remover da jornada</Button> : <span />}
+              <Button size="md" onClick={() => setSheet(null)}>Fechar</Button>
             </div>
           </div>
         </FocusCard>

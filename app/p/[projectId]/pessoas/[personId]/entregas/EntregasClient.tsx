@@ -1,11 +1,10 @@
 'use client';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { TextArea } from '@/components/ds/Field';
-import { Button } from '@/components/ds/Button';
+import { Button, ButtonLink } from '@/components/ds/Button';
 import { useEffect, useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
-import { CoopsLink } from '@/components/nav/useCoopsRouter';
 import { FocusCard, FocusClose } from '@/components/ds/FocusCard';
 import { DeliveryDeck, type DeliveryDraft, type DeliveryView } from '@/components/person/DeliveryDeck';
 import { DiRocket } from '@/components/ds/icons/PersonDeckIcons';
@@ -114,8 +113,8 @@ export function EntregasClient({ user, person, projectId, isOwn, initiatives, de
           </div>
           <span style={{ fontSize: 'var(--fs-13)' }}>{cur.initiativeTitle ? `Ligada à iniciativa “${cur.initiativeTitle}”` : 'Sem iniciativa ligada'}</span>
           <div className="coops-fx-foot" style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap', borderTop: '1.5px solid color-mix(in srgb, var(--ink-900) 25%, transparent)', paddingTop: 16 }}>
-            {cur.initiativeId ? <CoopsLink href={`/p/${projectId}/iniciativas/${cur.initiativeId}/mesa`} className="mesa-cta" style={{ flex: '1 1 180px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-8)', minHeight: 48, boxSizing: 'border-box', borderRadius: 'var(--r-12)', background: 'var(--ink-900)', color: 'var(--paper)', textDecoration: 'none', fontWeight: 600, fontSize: 'var(--fs-14)', padding: '0 14px' }}><svg className="mesa-cd" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5" /><path d="M9 8h6M9 12h6" /></svg>Abrir mesa da iniciativa</CoopsLink> : <span style={{ flex: '1 1 180px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 48, fontSize: 'var(--fs-13)', color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>Sem iniciativa vinculada</span>}
-            {isOwn && <button type="button" onClick={() => { const e = cur; setFocus(null); setDeck({ editing: e }); }} style={{ flex: '1 1 180px', fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--ink-900)', background: 'transparent', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 48, padding: '0 14px', cursor: 'pointer' }}>Editar entrega</button>}
+            {cur.initiativeId ? <ButtonLink size="md" href={`/p/${projectId}/iniciativas/${cur.initiativeId}/mesa`} className="mesa-cta" style={{ flex: '1 1 180px' }}><svg className="mesa-cd" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5" /><path d="M9 8h6M9 12h6" /></svg>Abrir mesa da iniciativa</ButtonLink> : <span style={{ flex: '1 1 180px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 48, fontSize: 'var(--fs-13)', color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>Sem iniciativa vinculada</span>}
+            {isOwn && <Button variant="outline" size="md" onClick={() => { const e = cur; setFocus(null); setDeck({ editing: e }); }} style={{ flex: '1 1 180px' }}>Editar entrega</Button>}
           </div>
           </div>
         </FocusCard>

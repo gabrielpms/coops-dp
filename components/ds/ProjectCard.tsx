@@ -1,4 +1,4 @@
-import { CoopsLink } from '../nav/useCoopsRouter';
+import { ButtonLink } from '@/components/ds/Button';
 import { label, segmentIcon } from './tokens';
 
 export type ProjectView = { id: string; name: string; segment: string; tagline: string; counts: { squads: number; people: number; initiatives: number }; manager?: { name: string; isMe: boolean } | null };
@@ -6,7 +6,6 @@ export type ProjectView = { id: string; name: string; segment: string; tagline: 
 /** Carta de projeto: com 2+ projetos empilha camadas (depth) */
 export function ProjectCard({ p, depth = 2, badge, tone = 'default', role = 'MANAGER' }: { p: ProjectView; depth?: 0 | 1 | 2; badge?: string; tone?: 'default'; role?: 'IC' | 'MANAGER' }) {
   const c = p.counts;
-  const btn = { display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 48, textDecoration: 'none', fontWeight: 600, fontSize: 'var(--fs-14)', borderRadius: 'var(--r-12)' } as const;
   return (
     <div className="coops-enter" data-card-id={p.id} style={{ flex: '0 1 360px', position: 'relative', padding: '14px 18px 0 0' }}>
       {depth === 2 && <div aria-hidden="true" style={{ position: 'absolute', left: 18, top: 0, right: 0, bottom: 18, borderRadius: 'var(--r-26)', background: 'var(--lilac-700)', border: '2px solid var(--ink-900)', transform: 'rotate(3deg)' }} />}
@@ -30,8 +29,8 @@ export function ProjectCard({ p, depth = 2, badge, tone = 'default', role = 'MAN
           ))}
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--sp-8)' }}>
-          <CoopsLink href={`/p/${p.id}/time`} style={{ ...btn, color: 'var(--paper)', background: 'var(--ink-900)' }}>{role === 'MANAGER' ? 'Gestão de time' : 'Meu perfil'}</CoopsLink>
-          <CoopsLink href={`/p/${p.id}/iniciativas`} style={{ ...btn, color: 'var(--ink-900)', border: '1.5px solid var(--ink-900)' }}>Iniciativas</CoopsLink>
+          <ButtonLink size="md" href={`/p/${p.id}/time`}>{role === 'MANAGER' ? 'Gestão de time' : 'Meu perfil'}</ButtonLink>
+          <ButtonLink variant="outline" size="md" href={`/p/${p.id}/iniciativas`}>Iniciativas</ButtonLink>
         </div>
       </article>
     </div>

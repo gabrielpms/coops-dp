@@ -1,3 +1,4 @@
+import { Button } from '@/components/ds/Button';
 import type { CSSProperties, ReactNode, Ref } from 'react';
 import { EcoIcon, type EcoIconName } from '@/components/ds/icons/EcosystemIcons';
 import { CoopsLink } from '@/components/nav/useCoopsRouter';
@@ -47,7 +48,7 @@ export function EcoEmpty({ color, icon, kicker, title, text, cta }: { color: str
         <span style={{ ...label(11, '0.08em'), color }}>{kicker}</span>
         <h2 style={{ margin: 0, fontSize: 'var(--fs-28)', fontWeight: 700, letterSpacing: '-0.02em' }}>{title}</h2>
         <p style={{ margin: 0, fontSize: 'var(--fs-16)', lineHeight: 1.55, color: 'var(--ink-300)' }}>{text}</p>
-        {cta && <button type="button" onClick={cta.onClick} className="hb-new" style={{ alignSelf: 'flex-start', marginTop: 6, fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-15)', color: 'var(--ink-900)', background: color, border: '2px solid var(--ink-900)', borderRadius: 'var(--r-14)', minHeight: 48, padding: '0 18px', cursor: 'pointer' }}>{cta.label}</button>}
+        {cta && <Button variant="accent" color={color} size="md" onClick={cta.onClick} className="hb-new" style={{ alignSelf: 'flex-start', marginTop: 6 }}>{cta.label}</Button>}
       </div>
     </div>
   );

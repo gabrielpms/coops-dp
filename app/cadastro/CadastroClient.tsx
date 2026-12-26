@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { Input } from '@/components/ds/Field';
 import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '@/components/avatar/Avatar';
@@ -150,7 +151,7 @@ export function CadastroClient({ invite }: { invite?: InviteView }) {
             </div>
           </fieldset>}
           {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
-          <button type="submit" disabled={busy} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 52, color: 'var(--ink-900)', background: 'var(--lilac-300)', border: 0, fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-16)', borderRadius: 'var(--r-14)', cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1, gap: 'var(--sp-10)' }}>{busy && <Spinner />}{busy ? 'Criando conta…' : 'Criar conta'}</button>
+          <Button variant="accent" type="submit" disabled={busy} style={{ cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1 }}>{busy && <Spinner />}{busy ? 'Criando conta…' : 'Criar conta'}</Button>
           <p style={{ margin: 0, fontSize: 'var(--fs-14)', color: 'var(--ink-300)', textAlign: 'center' }}>Já tem conta? <CoopsLink href={invite ? `/entrar?next=${encodeURIComponent(`/convite/${invite.code}`)}` : '/entrar'}>Entrar</CoopsLink></p>
         </form>
       </main>

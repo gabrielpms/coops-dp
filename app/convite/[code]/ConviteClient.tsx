@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Button } from '@/components/ds/Button';
+import { Button, ButtonLink } from '@/components/ds/Button';
 import { PasswordField } from '@/components/ds/PasswordField';
 import { label } from '@/components/ds/tokens';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
@@ -37,7 +37,7 @@ export function ConviteClient({ invite, me }: { invite?: InviteView; me?: { emai
           : mine ? <p style={text}>{invite.from} convidou você como {roleName}. Os managers do projeto passam a ver o seu perfil e os seus registros nele.{me!.role !== invite.position ? ` Sua conta passa a ter o papel de ${roleName}.` : ''}</p>
           : <p style={text}>O convite é para {invite.email}, e você está na conta {me?.email}. Saia e entre com o e-mail do convite.</p>}
         {mine && me?.needsPassword && <PasswordField id="cv-senha" label="Crie uma senha só sua" autoComplete="new-password" value={password} onChange={setPassword} hint="A atual foi criada por quem cadastrou você. Mínimo de 8 caracteres." />}
-        {!invite ? <CoopsLink href="/hub" className="coops-btn coops-btn--lg coops-btn--accent" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>Ir para a Coops</CoopsLink>
+        {!invite ? <ButtonLink variant="accent" href="/hub">Ir para a Coops</ButtonLink>
           : <div style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap' }}>
             {mine ? <Button variant="accent" type="submit" disabled={busy}>{busy ? 'Entrando…' : 'Entrar no projeto'}</Button> : <Button variant="accent" disabled={busy} onClick={leave}>{busy ? 'Saindo…' : 'Sair desta conta'}</Button>}
             <Button variant="ghost" disabled={busy} onClick={() => go('/hub')}>Agora não</Button>

@@ -76,7 +76,7 @@ export function ClaudeAnalysisSheet({ api, initiativeId, product, analyzed, onCl
           {!done && <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>Pode fechar e voltar depois: a análise continua de onde parou. Para recomeçar do zero, peça ao Claude com “recomeçar”.</span>}
         </div>
         <div style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
-          {done && <Button variant="accent" onClick={onDone} style={{ background: 'var(--deck-agente)' }}>Ver o parecer</Button>}
+          {done && <Button variant="accent" color="var(--deck-agente)" onClick={onDone}>Ver o parecer</Button>}
           <Button variant="ghost" onClick={onClose}>{done ? 'Fechar' : 'Fechar e continuar depois'}</Button>
         </div>
       </div>
