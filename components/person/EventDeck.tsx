@@ -1,10 +1,11 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
-import { cardInput, darkBtn, label } from '../ds/tokens';
+import { cardInput, label } from '../ds/tokens';
 import { EVENT_TYPE_LABEL } from '@/lib/validation';
 import { MONTHS_LONG } from '@/lib/format';
 
@@ -21,7 +22,7 @@ function ListEditor({ items, onChange, aria, ph }: { items: string[]; onChange: 
   const add = () => { const t = v.trim(); if (t) { onChange([...items, t]); setV(''); } };
   return (<>
     {items.map((it, i) => <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', borderRadius: 'var(--r-12)', border: '1.5px solid var(--ink-900)', background: 'var(--paper)', padding: '6px 6px 6px 12px' }}><span style={{ ...label(11), fontWeight: 700 }}>{i + 1}</span><span style={{ flex: 1, fontSize: 'var(--fs-14)' }}>{it}</span><button type="button" aria-label={`Remover ${it}`} onClick={() => onChange(items.filter((_, j) => j !== i))} style={{ width: 44, height: 44, border: 0, background: 'transparent', cursor: 'pointer' }}>✕</button></div>)}
-    <form onSubmit={(e) => { e.preventDefault(); add(); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}><input type="text" aria-label={aria} placeholder={ph} value={v} onChange={(e) => setV(e.target.value)} style={{ ...cardInput, flex: '1 1 auto' }} /><button type="submit" style={darkBtn}>+ Adicionar</button></form>
+    <form onSubmit={(e) => { e.preventDefault(); add(); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}><input type="text" aria-label={aria} placeholder={ph} value={v} onChange={(e) => setV(e.target.value)} style={{ ...cardInput, flex: '1 1 auto' }} /><Button variant="dark" type="submit">+ Adicionar</Button></form>
   </>);
 }
 

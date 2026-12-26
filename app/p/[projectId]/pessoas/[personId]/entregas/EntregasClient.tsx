@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { useEffect, useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
@@ -101,7 +102,7 @@ export function EntregasClient({ user, person, projectId, isOwn, initiatives, de
               <span style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>Impacto pendente</span>
               <textarea aria-label="Impacto da entrega" value={impact} onChange={(e) => { setImpact(e.target.value); setImpactErr(false); }} placeholder="O que mudou por causa dessa entrega?" style={{ fontFamily: 'inherit', fontSize: 'var(--fs-15)', borderRadius: 'var(--r-10)', border: '1.5px solid color-mix(in srgb, var(--ink-900) 30%, transparent)', background: 'var(--paper)', padding: '10px 12px', minHeight: 80, resize: 'vertical', boxSizing: 'border-box', width: '100%' }} />
               {impactErr && <span role="alert" style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>Escreva o impacto para salvar.</span>}
-              <button type="button" onClick={saveImpact} style={{ alignSelf: 'flex-start', fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--paper)', background: 'var(--ink-900)', border: 0, borderRadius: 'var(--r-12)', minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>Salvar impacto</button>{impOpen && <button type="button" onClick={() => { setImpOpen(false); setImpact(''); setImpactErr(false); }} style={{ alignSelf: 'flex-start', fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--ink-900)', background: 'transparent', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>Cancelar</button>}
+              <Button variant="dark" size="compact" onClick={saveImpact} style={{ alignSelf: 'flex-start' }}>Salvar impacto</Button>{impOpen && <Button variant="outline" size="compact" onClick={() => { setImpOpen(false); setImpact(''); setImpactErr(false); }} style={{ alignSelf: 'flex-start' }}>Cancelar</Button>}
             </>) : <span style={{ fontSize: 'var(--fs-14)' }}>Impacto pendente</span>}
           </div>
           <div style={{ borderRadius: 'var(--r-14)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: 'var(--sp-12)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={label(10)}>{isOwn ? 'SEU PAPEL' : `PAPEL ${fn.endsWith('a') ? 'DA' : 'DO'} ${fn.toUpperCase()}`}</span><span style={{ fontSize: 'var(--fs-15)' }}>{cur.role || 'Sem descrição'}</span></div>

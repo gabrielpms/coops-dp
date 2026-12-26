@@ -1,10 +1,10 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { AdminCard } from '../admin/AdminBanner';
 import { IconUsers } from '@/components/ds/icons/AdminIcons';
 import { PersonCard, type PersonCardData } from './PersonCard';
-import { darkBtn } from '../ds/tokens';
 
 export type Candidate = PersonCardData & { squadName: string | null };
 
@@ -51,7 +51,7 @@ export function AddToSquadSheet({ projectId, squad, candidates, onNew, onClose, 
           )}
           {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
           {candidates.length > 0 && (
-            <button type="button" disabled={!picked || busy} onClick={add} style={{ ...darkBtn, alignSelf: 'flex-start', background: 'var(--lilac-300)', color: 'var(--ink-900)', minHeight: 48, padding: '0 22px', opacity: picked ? 1 : 0.5 }}>{busy ? 'Adicionando…' : who ? `Adicionar ${who.name.split(' ')[0]} ao squad` : 'Escolha uma pessoa'}</button>
+            <Button variant="accent" size="md" disabled={!picked || busy} onClick={add} style={{ alignSelf: 'flex-start', opacity: picked ? 1 : 0.5, padding: '0 22px' }}>{busy ? 'Adicionando…' : who ? `Adicionar ${who.name.split(' ')[0]} ao squad` : 'Escolha uma pessoa'}</Button>
           )}
         </>
       )}

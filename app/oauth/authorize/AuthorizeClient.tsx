@@ -1,6 +1,7 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
-import { darkBtn, label } from '@/components/ds/tokens';
+import { label } from '@/components/ds/tokens';
 
 type Params = { client_id: string; redirect_uri: string; code_challenge: string; state: string };
 export function AuthorizeClient({ app, host, params, user, isManager, problem }: { app?: string; host?: string; params?: Params; user?: { name: string; email: string }; isManager?: boolean; problem?: string }) {
@@ -35,8 +36,8 @@ export function AuthorizeClient({ app, host, params, user, isManager, problem }:
             <span style={{ color: 'var(--ink-300)', fontSize: 'var(--fs-13)' }}>Retorno para: {host}. Você pode revogar o acesso em Administração › Integrações.</span>
           </div>
           <div style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap' }}>
-            <button type="button" disabled={busy !== null} onClick={() => decide(true)} style={{ ...darkBtn, background: 'var(--lilac-300)', color: 'var(--ink-900)', opacity: busy ? 0.7 : 1 }}>{busy === 'yes' ? 'Conectando…' : 'Permitir'}</button>
-            <button type="button" disabled={busy !== null} onClick={() => decide(false)} style={{ ...darkBtn, background: 'transparent', border: '1.5px solid var(--ink-400)' }}>{busy === 'no' ? 'Voltando…' : 'Negar'}</button>
+            <Button variant="accent" disabled={busy !== null} onClick={() => decide(true)} style={{ opacity: busy ? 0.7 : 1 }}>{busy === 'yes' ? 'Conectando…' : 'Permitir'}</Button>
+            <Button variant="ghost" disabled={busy !== null} onClick={() => decide(false)}>{busy === 'no' ? 'Voltando…' : 'Negar'}</Button>
           </div>
           {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
         </>)}

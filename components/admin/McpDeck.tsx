@@ -1,7 +1,8 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { useEffect, useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
-import { deskInput, darkBtn, label } from '../ds/tokens';
+import { deskInput, label } from '../ds/tokens';
 
 type Tok = { id: string; name: string; last4: string; lastUsedAt: string | null; createdAt: string };
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }) : 'nunca usado');
@@ -50,14 +51,14 @@ export function McpDeck({ onClose }: { onClose: () => void }) {
           <span style={{ ...label(11, '0.08em'), color: 'var(--lilac-300)' }}>OPÇÃO A · CONECTOR DO CLAUDE (SEM TOKEN)</span>
           <span style={{ fontSize: 'var(--fs-14)' }}>Nos apps do Claude que aceitam conectores remotos, adicione um conector personalizado com este endereço. Na primeira vez, a plataforma pede o seu login e a sua autorização.</span>
           <pre style={code}>{url || '…'}</pre>
-          <div><button type="button" disabled={!url} onClick={() => copy('url', url)} style={darkBtn}>{copied === 'url' ? 'Copiado' : 'Copiar o endereço'}</button></div>
+          <div><Button variant="dark" disabled={!url} onClick={() => copy('url', url)}>{copied === 'url' ? 'Copiado' : 'Copiar o endereço'}</Button></div>
         </div>
 
         <div style={box}>
           <span style={{ ...label(11, '0.08em'), color: 'var(--lilac-300)' }}>OPÇÃO B · TOKEN PESSOAL (CLAUDE CODE E OUTROS CLIENTES MCP)</span>
           <div style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
             <input aria-label="Nome do token" placeholder="Ex.: Claude Code do meu notebook" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} style={{ ...deskInput(), flex: '1 1 240px' }} />
-            <button type="button" disabled={busy || !name.trim()} onClick={create} style={{ ...darkBtn, background: 'var(--lilac-300)', color: 'var(--ink-900)', opacity: busy || !name.trim() ? 0.6 : 1 }}>{busy ? 'Gerando…' : 'Gerar token'}</button>
+            <Button variant="accent" disabled={busy || !name.trim()} onClick={create} style={{ opacity: busy || !name.trim() ? 0.6 : 1 }}>{busy ? 'Gerando…' : 'Gerar token'}</Button>
           </div>
           <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>O token dá ao seu Claude o mesmo acesso que você tem às iniciativas. Ele aparece uma única vez e dá para revogar a qualquer momento.</span>
         </div>
@@ -68,8 +69,8 @@ export function McpDeck({ onClose }: { onClose: () => void }) {
             <span style={{ fontSize: 'var(--fs-14)' }}>No Claude Code, rode no terminal:</span>
             <pre style={code}>{cmd}</pre>
             <div style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
-              <button type="button" onClick={() => copy('cmd', cmd)} style={darkBtn}>{copied === 'cmd' ? 'Copiado' : 'Copiar o comando'}</button>
-              <button type="button" onClick={() => copy('tok', fresh)} style={{ ...darkBtn, background: 'transparent', border: '1.5px solid var(--ink-400)' }}>{copied === 'tok' ? 'Copiado' : 'Copiar só o token'}</button>
+              <Button variant="dark" onClick={() => copy('cmd', cmd)}>{copied === 'cmd' ? 'Copiado' : 'Copiar o comando'}</Button>
+              <Button variant="ghost" onClick={() => copy('tok', fresh)}>{copied === 'tok' ? 'Copiado' : 'Copiar só o token'}</Button>
             </div>
             <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>Em outro cliente MCP, use o endereço <b>{url}</b> (HTTP) e o cabeçalho <b>Authorization: Bearer</b> com o token. Depois, no Claude, peça: “analise a iniciativa X da plataforma”.</span>
           </div>
@@ -80,12 +81,12 @@ export function McpDeck({ onClose }: { onClose: () => void }) {
           {tokens === null ? <span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>Carregando…</span> : tokens.length === 0 ? <span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>Nenhum token ativo.</span> : tokens.map((t) => (
             <div key={t.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--sp-12)', flexWrap: 'wrap' }}>
               <span style={{ display: 'flex', flexDirection: 'column' }}><b style={{ fontSize: 'var(--fs-15)' }}>{t.name}</b><span style={{ fontSize: 'var(--fs-12)', color: 'var(--ink-300)' }}>•••• {t.last4} · criado em {when(t.createdAt)} · {t.lastUsedAt ? `usado em ${when(t.lastUsedAt)}` : 'nunca usado'}</span></span>
-              <button type="button" disabled={busy} onClick={() => send('DELETE', { id: t.id })} aria-label={`Revogar o token ${t.name}`} style={{ ...darkBtn, minHeight: 40, background: 'transparent', border: '1.5px solid var(--ink-400)' }}>Revogar</button>
+              <Button variant="ghost" disabled={busy} onClick={() => send('DELETE', { id: t.id })} aria-label={`Revogar o token ${t.name}`} style={{ minHeight: 40 }}>Revogar</Button>
             </div>
           ))}
         </div>
         {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
-        <button type="button" onClick={onClose} style={{ ...darkBtn, alignSelf: 'flex-start', background: 'transparent', border: '1.5px solid var(--ink-400)' }}>Fechar</button>
+        <Button variant="ghost" onClick={onClose} style={{ alignSelf: 'flex-start' }}>Fechar</Button>
       </div>
     </BottomSheet>
   );

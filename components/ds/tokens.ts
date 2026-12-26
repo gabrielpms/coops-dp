@@ -13,9 +13,6 @@ export const deskInput = (focus = false): CSSProperties => ({
   fontFamily: 'inherit', fontSize: 'var(--fs-16)', color: 'var(--paper)', background: 'var(--ink-800)', borderRadius: 'var(--r-10)', minHeight: 52, padding: '0 14px',
   border: `1.5px solid ${focus ? 'var(--lilac-300)' : 'var(--ink-600)'}`, boxShadow: focus ? '0 0 0 4px color-mix(in srgb, var(--lilac-300) 18%, transparent)' : 'none', boxSizing: 'border-box', width: '100%',
 });
-export const darkBtn: CSSProperties = {
-  flex: 'none', fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-15)', color: 'var(--paper)', background: 'var(--ink-900)', border: 0, borderRadius: 'var(--r-12)', minHeight: 52, padding: '0 18px', cursor: 'pointer',
-};
 export const chipStyle = (on: boolean): CSSProperties => ({
   fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-13)', textAlign: 'left', color: on ? 'var(--paper)' : 'var(--ink-900)', background: on ? 'var(--ink-900)' : 'transparent',
   border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 38, padding: '6px 12px', cursor: 'pointer',
