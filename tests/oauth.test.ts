@@ -125,12 +125,24 @@ describe('troca de código e renovação', () => {
     mem.codes[0].expiresAt = new Date(Date.now() - 1000);
     expect(((await ex({ code, clientId })) as any).error).toBe('invalid_grant');
   });
-  it('conta bloqueada ou que deixou de ser manager não recebe token', async () => {
-    const a = await setup(); mem.users.u1.blockedAt = new Date();
-    expect(((await ex(a)) as any).error).toBe('invalid_grant');
+  it('o IC também troca o código e renova o acesso', async () => {
     mem.users.u1 = { id: 'u1', role: 'IC', blockedAt: null };
-    const b = await setup();
-    expect(((await ex(b)) as any).error).toBe('invalid_grant');
+    const s = await setup();
+    const t = (await ex(s)) as any;
+    expect((await userForToken(t.access_token))?.role).toBe('IC');
+    const n = (await refresh({ token: t.refresh_token, clientId: s.clientId })) as any;
+    expect((await userForToken(n.access_token))?.id).toBe('u1');
+  });
+  it('conta bloqueada não recebe token, não renova e perde o acesso, em qualquer papel', async () => {
+    for (const role of ['IC', 'MANAGER']) {
+      mem.users.u1 = { id: 'u1', role, blockedAt: null };
+      const a = await setup(), b = await setup();
+      const t = (await ex(a)) as any;
+      mem.users.u1.blockedAt = new Date();
+      expect(((await ex(b)) as any).error).toBe('invalid_grant');
+      expect(((await refresh({ token: t.refresh_token, clientId: a.clientId })) as any).error).toBe('invalid_grant');
+      expect(await userForToken(t.access_token)).toBeNull();
+    }
   });
   it('o refresh gira: o novo par vale, o antigo não, e o acesso antigo é substituído', async () => {
     const { clientId, code } = await setup();

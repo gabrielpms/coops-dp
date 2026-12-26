@@ -1,10 +1,11 @@
 'use client';
+import { Input } from '@/components/ds/Field';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
-import { cardInput, chipStyle, label } from '../ds/tokens';
+import { chipStyle, label } from '../ds/tokens';
 
 export type StudyType = 'CURSO' | 'LIVRO' | 'VIDEO' | 'ARTIGO' | 'PODCAST' | 'LINK';
 export const STUDY_META: Record<StudyType, { label: string; hint: string; q: string; unit: string }> = {
@@ -66,7 +67,7 @@ export function StudyDeck({ personId, type, skills, draft, onDraftChange, onChan
   const cards: DeckCard[] = [
     { id: 'titulo', bg: 'var(--deck-brain)', node: (<>
       <Title>{m.q}</Title><Help>Vira o título da carta no deck.</Help>
-      <input type="text" aria-label="Título do conteúdo" value={form.title} onChange={(e) => { set({ title: e.target.value }); setErrTitle(false); }} style={cardInput} />
+      <Input type="text" aria-label="Título do conteúdo" value={form.title} onChange={(e) => { set({ title: e.target.value }); setErrTitle(false); }} />
       <Err show={errTitle}>Dê um título ao conteúdo para seguir.</Err>
       <span style={label()}>TAMANHO · OPCIONAL</span>
       <div role="radiogroup" aria-label="Tamanho" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{SIZES.map((n) => <button key={n} type="button" role="radio" aria-checked={form.total === n} className="tw-chip" onClick={() => set({ total: n })} style={chipStyle(form.total === n)}>{n} blocos</button>)}</div>
@@ -74,7 +75,7 @@ export function StudyDeck({ personId, type, skills, draft, onDraftChange, onChan
     { id: 'extra', bg: 'var(--deck-skills)', optional: true, node: (<>
       <Title>Quer completar a carta?</Title><Help>Tudo aqui é opcional. Dá para pular e adicionar depois.</Help>
       <label htmlFor="sw-link" style={label()}>LINK</label>
-      <input id="sw-link" type="text" placeholder="https://" value={form.url} onChange={(e) => set({ url: e.target.value })} style={cardInput} />
+      <Input id="sw-link" type="text" placeholder="https://" value={form.url} onChange={(e) => set({ url: e.target.value })} />
       <span style={label()}>LIGADO A UMA SKILL</span>
       <div role="radiogroup" aria-label="Skill" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>
         <button type="button" role="radio" aria-checked={!form.skillId} className="tw-chip" onClick={() => set({ skillId: '' })} style={chipStyle(!form.skillId)}>Nenhuma</button>

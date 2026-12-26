@@ -1,10 +1,11 @@
 'use client';
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { Input, TextArea } from '@/components/ds/Field';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { AddRow, Err, Help, Title } from '../wizard/parts';
-import { cardInput, chipStyle, label } from '../ds/tokens';
+import { chipStyle, label } from '../ds/tokens';
 import { DEFAULT_LEVELS, POSITION_MAX, POSITION_SUGGESTIONS, SUGGESTED_LEVELS, insertIndex, levelSuggestion, nameKey, type PositionView } from '@/lib/positions';
 
 type LevelForm = { id?: string; name: string; responsibilities: string };
@@ -140,12 +141,11 @@ export function PositionDeck({ projectId, editing, positions, draft, onDraftChan
   };
   const describe = (name: string) => { setCurKey(nameKey(name)); go(DESCRIBE_STEP); requestAnimationFrame(() => levelRef.current?.focus({ preventScroll: true })); };
 
-  const area = (minHeight: number): CSSProperties => ({ ...cardInput, minHeight, resize: 'vertical' });
   const cards: DeckCard[] = [
     { id: 'nome', bg: BG, size: 'md', node: (<>
       <Title>Qual é a posição?</Title><Help>O nome da atividade, sem o nível. Ex.: Product Designer, e não Product Designer Sênior.</Help>
       <label htmlFor="pw-nome" style={srOnly}>Nome da posição</label>
-      <input id="pw-nome" type="text" maxLength={POSITION_MAX.name} placeholder="Ex.: Product Designer" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErr(null); }} style={cardInput} />
+      <Input id="pw-nome" type="text" maxLength={POSITION_MAX.name} placeholder="Ex.: Product Designer" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErr(null); }} />
       <Err show={err === 'name'}>Escreva o nome da posição para seguir.</Err>
       <Err show={err === 'taken'}>Já existe uma posição com esse nome.</Err>
       <span style={label()}>SUGESTÕES</span>
@@ -156,7 +156,7 @@ export function PositionDeck({ projectId, editing, positions, draft, onDraftChan
     { id: 'desc', bg: BG, size: 'md', node: (<>
       <Title>O que essa posição faz?</Title><Help>As responsabilidades da atividade, que valem para todos os níveis. Uma por linha.</Help>
       <label htmlFor="pw-desc" style={srOnly}>Responsabilidades da posição</label>
-      <textarea ref={descRef} id="pw-desc" rows={6} maxLength={POSITION_MAX.text} placeholder="Ex.: Desenha fluxos e telas a partir de problemas do usuário e do negócio." value={form.responsibilities} onChange={(e) => set({ responsibilities: e.target.value })} style={area(180)} />
+      <TextArea ref={descRef} id="pw-desc" rows={6} maxLength={POSITION_MAX.text} placeholder="Ex.: Desenha fluxos e telas a partir de problemas do usuário e do negócio." value={form.responsibilities} onChange={(e) => set({ responsibilities: e.target.value })} style={{ minHeight: 180 }} />
       <SuggestButton onClick={suggestPosition} />
     </>) },
     { id: 'niveis', bg: BG, size: 'md', node: (<>
@@ -200,7 +200,7 @@ export function PositionDeck({ projectId, editing, positions, draft, onDraftChan
           </div>
         )}
         <label htmlFor="pw-lv" style={{ fontSize: 'var(--fs-15)', fontWeight: 700, overflowWrap: 'anywhere' }}>Responsabilidades de {level?.name ?? 'o nível'}</label>
-        <textarea ref={levelRef} id="pw-lv" rows={5} maxLength={POSITION_MAX.text} placeholder="Ex.: Conduz uma frente sozinho, do problema ao handoff." value={level?.responsibilities ?? ''} onChange={(e) => setLevelText(e.target.value)} style={area(150)} />
+        <TextArea ref={levelRef} id="pw-lv" rows={5} maxLength={POSITION_MAX.text} placeholder="Ex.: Conduz uma frente sozinho, do problema ao handoff." value={level?.responsibilities ?? ''} onChange={(e) => setLevelText(e.target.value)} style={{ minHeight: 150 }} />
         <SuggestButton onClick={suggestLevel} />
       </div>
     </>) },

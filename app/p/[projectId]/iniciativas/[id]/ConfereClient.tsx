@@ -1,4 +1,5 @@
 'use client';
+import { TextArea } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -7,7 +8,7 @@ import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { AgentCardIcon, BannerAgent, type AgentKind } from '@/components/ds/icons/AgentIcons';
-import { cardInput, label } from '@/components/ds/tokens';
+import { label } from '@/components/ds/tokens';
 import { plural } from '@/lib/format';
 
 type Msg = { id: string; role: 'USER' | 'AGENT'; text: string };
@@ -18,7 +19,6 @@ export function ConfereClient({ user, projectId, initiative, doubts }: {
   initiative: { id: string; product: string; problem: string; need: string; deducedNeed: string; tableOpened: boolean }; doubts: Doubt[];
 }) {
   const { refresh, go: push } = useCoopsRouter();
-  const isManager = user.role === 'MANAGER';
   const [openId, setOpenId] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -55,7 +55,7 @@ export function ConfereClient({ user, projectId, initiative, doubts }: {
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
-        <OpenDeckBanner alertsPage="iniciativas" bg="var(--deck-agente)" icon={<BannerAgent />} back={{ href: `/p/${projectId}/iniciativas`, label: 'Iniciativas' }} title="Confere se entendi?" desc={missing > 0 ? `${initiative.product}: o agente tem ${missing} ${plural(missing, 'dúvida', 'dúvidas')} para o manager resolver antes de abrir a mesa.` : `${initiative.product}: tudo entendido. ${initiative.tableOpened ? 'A mesa já está aberta.' : 'Falta confirmar para abrir a mesa.'}`} />
+        <OpenDeckBanner alertsPage="iniciativas" bg="var(--deck-agente)" icon={<BannerAgent />} back={{ href: `/p/${projectId}/iniciativas`, label: 'Iniciativas' }} title="Confere se entendi?" desc={missing > 0 ? `${initiative.product}: o agente tem ${missing} ${plural(missing, 'dúvida', 'dúvidas')} para resolver antes de abrir a mesa.` : `${initiative.product}: tudo entendido. ${initiative.tableOpened ? 'A mesa já está aberta.' : 'Falta confirmar para abrir a mesa.'}`} />
 
         <section aria-label="O que o agente entendeu" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>
           {info('PRODUTO', 'var(--lilac-300)', initiative.product, 'prod')}
@@ -67,20 +67,20 @@ export function ConfereClient({ user, projectId, initiative, doubts }: {
               <span style={label(11, '0.08em')}>{String(n + 1).padStart(2, '0')} CONTEXTO · RESOLVIDO COM O AGENTE</span>
               <span style={{ fontSize: 'var(--fs-15)', fontWeight: 700, lineHeight: 1.3 }}>{d.question}</span>
               <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}>{d.summary}</span>
-              {isManager && !initiative.tableOpened && <Button variant="dark" size="sm" disabled={busy} onClick={() => reopen(d.id)} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Reabrir dúvida</Button>}
+              {!initiative.tableOpened && <Button variant="dark" size="sm" disabled={busy} onClick={() => reopen(d.id)} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Reabrir dúvida</Button>}
             </div>
           ) : (
             <div key={d.id} className="coops-card" style={{ ...card, background: '#9BE3C3' }}>
               <AgentCardIcon kind="ask" />
               <span style={label(11, '0.08em')}>DÚVIDA {n + 1}</span>
               <span style={{ fontSize: 'var(--fs-18)', fontWeight: 700, lineHeight: 1.3 }}>{d.question}</span>
-              {isManager ? <Button variant="dark" size="sm" onClick={() => { setOpenId(d.id); setText(''); setError(null); }} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Responder</Button> : <span style={{ marginTop: 'auto', fontSize: 'var(--fs-13)' }}>O manager responde esta dúvida.</span>}
+              <Button variant="dark" size="sm" onClick={() => { setOpenId(d.id); setText(''); setError(null); }} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Responder</Button>
             </div>
           ))}
         </section>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-16)', flexWrap: 'wrap' }}>
-          {initiative.tableOpened ? <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/mesa`} style={{ fontWeight: 600, fontSize: 'var(--fs-16)', minHeight: 52, display: 'inline-flex', alignItems: 'center' }}>Ir para a mesa →</CoopsLink> : isManager && (
+          {initiative.tableOpened ? <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/mesa`} style={{ fontWeight: 600, fontSize: 'var(--fs-16)', minHeight: 52, display: 'inline-flex', alignItems: 'center' }}>Ir para a mesa →</CoopsLink> : (
             <>
               <button type="button" disabled={missing > 0 || busy} onClick={openTable} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-16)', color: 'var(--ink-900)', background: 'var(--lilac-300)', border: '2px solid var(--ink-900)', borderRadius: 'var(--r-14)', minHeight: 52, padding: '0 22px', cursor: missing ? 'not-allowed' : 'pointer', opacity: missing ? 0.45 : 1 }}>Isso mesmo, abrir a mesa</button>
               {missing > 0 && <span style={{ ...label(12, '0.08em'), color: 'var(--deck-skills)' }}>FALTAM RESOLVER {missing} {plural(missing, 'DÚVIDA', 'DÚVIDAS')}</span>}
@@ -105,7 +105,7 @@ export function ConfereClient({ user, projectId, initiative, doubts }: {
             </div>
           ) : null}
           <form onSubmit={(e) => { e.preventDefault(); void send(); }} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
-            <textarea id="conf-reply" aria-label="Sua resposta" maxLength={2000} placeholder="Explique com suas palavras" value={text} onChange={(e) => setText(e.target.value)} style={{ ...cardInput, minHeight: 100, resize: 'vertical' }} />
+            <TextArea id="conf-reply" aria-label="Sua resposta" maxLength={2000} placeholder="Explique com suas palavras" value={text} onChange={(e) => setText(e.target.value)} style={{ minHeight: 100 }} />
             <Button variant="dark" size="md" type="submit" className="ag-send" disabled={busy || !text.trim()} style={{ alignSelf: 'flex-start', opacity: text.trim() ? 1 : 0.5 }}>{busy ? 'Enviando…' : 'Enviar'}</Button>
           </form>
           {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}

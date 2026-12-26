@@ -1,4 +1,5 @@
 'use client';
+import { TextArea } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
 import { useEffect, useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -126,7 +127,7 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
   {commentsOf(cur).map((c) => <div key={c.id} style={{ borderRadius: 'var(--r-12)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: '8px 12px' }}><span style={{ fontSize: 'var(--fs-12)' }}><b>{c.authorName}</b> · {longDate(c.createdAt.slice(0, 10))}</span><br /><span style={{ fontSize: 'var(--fs-14)' }}>{c.text}</span></div>)}
               </div>}
               {comOpen && <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', animation: 'evComIn 280ms cubic-bezier(.22,1,.36,1) both' }}>
-  <textarea aria-label="Adicionar comentário" value={com} onChange={(e) => { setCom(e.target.value); setComErr(''); }} placeholder="Adicionar comentário" style={{ fontFamily: 'inherit', fontSize: 'var(--fs-15)', borderRadius: 'var(--r-10)', border: '1.5px solid color-mix(in srgb, var(--ink-900) 30%, transparent)', background: 'var(--paper)', padding: '10px 12px', minHeight: 70, resize: 'vertical', boxSizing: 'border-box', width: '100%' }} />
+  <TextArea compact aria-label="Adicionar comentário" value={com} onChange={(e) => { setCom(e.target.value); setComErr(''); }} placeholder="Adicionar comentário" style={{ minHeight: 70 }} />
   {comErr && <span role="alert" style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>{comErr}</span>}
               </div>}
               <div className="coops-fx-foot" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)', paddingTop: 14, paddingBottom: 16 }}>

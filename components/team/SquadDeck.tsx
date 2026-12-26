@@ -1,10 +1,11 @@
 'use client';
+import { Input, TextArea } from '@/components/ds/Field';
 import { useState, type ReactNode } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { Avatar, type AvatarConfig } from '../avatar/Avatar';
-import { cardInput, label } from '../ds/tokens';
+import { label } from '../ds/tokens';
 import { SQUAD_COLORS } from '@/lib/validation';
 
 export type SquadForm = { name: string; description?: string; color: string; members: { personId: string; crown: boolean }[] };
@@ -51,9 +52,9 @@ export function SquadDeck({ projectId, persons, draft, onDraftChange, onClose, o
   const cards: DeckCard[] = [
     { id: 'nome', bg: 'var(--deck-brain)', node: (<>
       <Title>Como o squad se chama?</Title><Help>O nome vira filtro e aparece na mesa do squad.</Help>
-      <input type="text" aria-label="Nome do squad" placeholder="Ex.: Onboarding" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErrName(false); }} style={cardInput} />
+      <Input type="text" aria-label="Nome do squad" placeholder="Ex.: Onboarding" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErrName(false); }} />
       <label htmlFor="sq-desc" style={label()}>DESCRIÇÃO · OPCIONAL</label>
-      <textarea id="sq-desc" rows={3} maxLength={300} placeholder="Ex.: Cuida da jornada de entrada de novos clientes, do cadastro à primeira conta ativa." value={form.description ?? ''} onChange={(e) => set({ description: e.target.value })} style={{ ...cardInput, resize: 'none', fontFamily: 'inherit', lineHeight: 1.4 }} />
+      <TextArea id="sq-desc" rows={3} maxLength={300} placeholder="Ex.: Cuida da jornada de entrada de novos clientes, do cadastro à primeira conta ativa." value={form.description ?? ''} onChange={(e) => set({ description: e.target.value })} style={{ resize: 'none', lineHeight: 1.4 }} />
       {errName && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600 }}>Escreva o nome do squad para seguir.</span>}
     </>) },
     { id: 'cor', bg: 'var(--deck-skills)', optional: true, node: (<>

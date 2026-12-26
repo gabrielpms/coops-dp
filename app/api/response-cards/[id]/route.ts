@@ -9,7 +9,6 @@ const schema = z.object({ decision: z.enum(['KEPT', 'DISCARDED']).nullable().opt
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
   if (isResponse(user)) return user;
-  if (user.role !== 'MANAGER') return fail(403, 'Só o manager conduz a iniciativa');
   const { id } = await params;
   const body = await parse(req, schema);
   if (isResponse(body)) return body;

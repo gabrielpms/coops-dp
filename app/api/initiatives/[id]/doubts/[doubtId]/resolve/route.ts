@@ -8,7 +8,7 @@ type Ctx = { params: Promise<{ id: string; doubtId: string }> };
 /** POST: "Sim, resolver dúvida" (usa a última resposta do agente). DELETE: "Reabrir dúvida". */
 export async function POST(_: Request, { params }: Ctx) {
   const { id, doubtId } = await params;
-  const ctx = await initiativeAccess(id, true);
+  const ctx = await initiativeAccess(id);
   if (isResponse(ctx)) return ctx;
   const last = await db.agentMessage.findFirst({ where: { doubtId, role: 'AGENT', doubt: { initiativeId: id } }, orderBy: { createdAt: 'desc' } });
   if (!last) return fail(400, 'Responda a dúvida antes de resolver.');
@@ -18,7 +18,7 @@ export async function POST(_: Request, { params }: Ctx) {
 
 export async function DELETE(_: Request, { params }: Ctx) {
   const { id, doubtId } = await params;
-  const ctx = await initiativeAccess(id, true);
+  const ctx = await initiativeAccess(id);
   if (isResponse(ctx)) return ctx;
   const r = await db.agentDoubt.updateMany({ where: { id: doubtId, initiativeId: id }, data: { resolved: false, summary: null } });
   if (!r.count) return fail(404, 'Dúvida não encontrada');

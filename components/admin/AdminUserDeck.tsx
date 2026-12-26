@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
@@ -8,7 +9,7 @@ import { Err, Help, SummaryRow, Title } from '../wizard/parts';
 import { Avatar, type AvatarConfig } from '../avatar/Avatar';
 import { AvatarEditor, DEFAULT_AVATAR_CFG } from '../avatar/AvatarEditor';
 import { AccessFields, MIN_PASSWORD } from '../team/AccessFields';
-import { cardInput, chipStyle, label } from '../ds/tokens';
+import { chipStyle, label } from '../ds/tokens';
 import { EMAIL_RE, LEADER_TITLES } from '@/lib/validation';
 import { SquadChoice, type SquadOpt } from '../team/SquadChoice';
 
@@ -64,10 +65,10 @@ export function AdminUserDeck({ projectId, user, squads, onClose, onSaved }: { p
   const cards: DeckCard[] = [
     { id: 'quem', size: 'sm', bg: 'var(--deck-agente)', node: (<>
       <Title>Como {first} aparece no Coops?</Title><Help>Nome e cargo aparecem no hub e nas cartas de liderança.</Help>
-      <input type="text" aria-label="Nome" autoComplete="off" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErrs((x) => ({ ...x, name: false })); }} style={cardInput} />
+      <Input type="text" aria-label="Nome" autoComplete="off" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErrs((x) => ({ ...x, name: false })); }} />
       <Err show={errs.name}>Escreva o nome para seguir.</Err>
       <label htmlFor="au-cargo" style={label()}>CARGO · OPCIONAL</label>
-      <input id="au-cargo" type="text" value={form.title} placeholder="Ex.: Head de Design" onChange={(e) => set({ title: e.target.value })} style={cardInput} />
+      <Input id="au-cargo" type="text" value={form.title} placeholder="Ex.: Head de Design" onChange={(e) => set({ title: e.target.value })} />
       <div role="group" aria-label="Sugestões de cargo" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{LEADER_TITLES.map((t) => <button key={t} type="button" aria-pressed={form.title === t} className="tw-chip" onClick={() => set({ title: t })} style={chipStyle(form.title === t)}>{t}</button>)}</div>
       <span style={label()}>PAPEL</span>
       <div role="radiogroup" aria-label="Papel" style={{ display: 'flex', gap: 'var(--sp-6)', flexWrap: 'wrap' }}>
@@ -98,11 +99,11 @@ export function AdminUserDeck({ projectId, user, squads, onClose, onSaved }: { p
     </>) },
     { id: 'acesso', size: 'sm', bg: 'var(--deck-saude)', node: (<>
       <Title>Qual o acesso de {first}?</Title><Help>{pending ? 'Crie a senha para liberar o login e passe o e-mail e a senha para a pessoa.' : 'A pessoa entra com este e-mail e esta senha. A senha fica registrada aqui; mude para redefinir.'}</Help>
-      <input type="email" aria-label="E-mail" autoComplete="off" value={form.email} onChange={(e) => { set({ email: e.target.value }); setErrs((x) => ({ ...x, email: false })); }} style={cardInput} />
+      <Input type="email" aria-label="E-mail" autoComplete="off" value={form.email} onChange={(e) => { set({ email: e.target.value }); setErrs((x) => ({ ...x, email: false })); }} />
       <Err show={errs.email}>Coloque um e-mail válido para seguir.</Err>
       <AccessFields id="au-senha" email={form.email.trim()} password={password} onPassword={(v) => { setPassword(v); setErrs((x) => ({ ...x, password: false })); }} error={errs.password} />
       {!pending && <><label htmlFor="au-tel" style={label()}>TELEFONE · OPCIONAL</label>
-      <input id="au-tel" type="tel" autoComplete="off" value={form.phone} onChange={(e) => set({ phone: e.target.value })} style={cardInput} /></>}
+      <Input id="au-tel" type="tel" autoComplete="off" value={form.phone} onChange={(e) => set({ phone: e.target.value })} /></>}
     </>) },
     { id: 'resumo', size: 'sm', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere os dados de {first}?</Title><Help>{pending ? 'Ao salvar, a conta é criada e a pessoa já pode entrar.' : 'As mudanças aparecem em todos os projetos da pessoa.'}</Help>

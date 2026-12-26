@@ -7,7 +7,7 @@ type Ctx = { params: Promise<{ id: string }> };
 /** Última análise da iniciativa (ou null). */
 export async function GET(_: Request, { params }: Ctx) {
   const { id } = await params;
-  const ctx = await initiativeAccess(id, false);
+  const ctx = await initiativeAccess(id);
   if (isResponse(ctx)) return ctx;
   const run = await latestRun(id);
   return json({ run: run ? publicRun(run) : null });
@@ -16,7 +16,7 @@ export async function GET(_: Request, { params }: Ctx) {
 /** Cria uma análise com as skills. Sem chave, sem skills ligadas ou sem frente ligada (409 com `code`), a tela cai no agente fixo de antes. */
 export async function POST(_: Request, { params }: Ctx) {
   const { id } = await params;
-  const ctx = await initiativeAccess(id, true);
+  const ctx = await initiativeAccess(id);
   if (isResponse(ctx)) return ctx;
   if (!ctx.initiative.tableOpenedAt) return fail(409, 'Abra a mesa antes de analisar.', { code: 'NO_TABLE' });
   const engine = await engineFor(ctx.initiative.projectId);

@@ -1,10 +1,11 @@
 'use client';
+import { Input } from '@/components/ds/Field';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { AddRow, ChipList, Err, Help, SummaryRow, Title } from '../wizard/parts';
-import { cardInput, chipStyle, label } from '../ds/tokens';
+import { chipStyle, label } from '../ds/tokens';
 import { INDICATOR_SUGGESTIONS, SEGMENTS } from '@/lib/validation';
 
 export type ProjectDataForm = { name: string; segment: string; indicators: string[]; competitors: string[] };
@@ -48,10 +49,10 @@ export function ProjectDataDeck({ projectId, initial, draft, onDraftChange, onCl
   const cards: DeckCard[] = [
     { id: 'empresa', bg: 'var(--deck-saude)', node: (<>
       <Title>Qual é a empresa e o segmento?</Title><Help>O nome aparece no hub e o segmento na carta do projeto.</Help>
-      <input type="text" aria-label="Nome da empresa" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErrs((x) => ({ ...x, name: false })); }} style={cardInput} />
+      <Input type="text" aria-label="Nome da empresa" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErrs((x) => ({ ...x, name: false })); }} />
       <Err show={errs.name}>Escreva o nome da empresa para seguir.</Err>
       <label htmlFor="pd-seg" style={label()}>SEGMENTO · ESCOLHA UM OU ESCREVA O SEU</label>
-      <input id="pd-seg" type="text" maxLength={60} placeholder="Ex.: Seguros, Games, Setor público…" value={form.segment} onChange={(e) => { set({ segment: e.target.value }); setErrs((x) => ({ ...x, segment: false })); }} style={cardInput} />
+      <Input id="pd-seg" type="text" maxLength={60} placeholder="Ex.: Seguros, Games, Setor público…" value={form.segment} onChange={(e) => { set({ segment: e.target.value }); setErrs((x) => ({ ...x, segment: false })); }} />
       <div role="group" aria-label="Atalhos de segmento" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{SEGMENTS.map((s) => { const on = form.segment.trim().toLowerCase() === s.toLowerCase(); return <button key={s} type="button" aria-pressed={on} className="tw-chip" onClick={() => { set({ segment: s }); setErrs((x) => ({ ...x, segment: false })); }} style={chipStyle(on)}>{s}</button>; })}</div>
       <Err show={errs.segment}>Escolha ou escreva o segmento para seguir.</Err>
     </>) },

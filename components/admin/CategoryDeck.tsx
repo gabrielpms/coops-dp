@@ -1,11 +1,12 @@
 'use client';
+import { Input } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { AddRow, ChipList, Err, Help, SummaryRow, Title } from '../wizard/parts';
-import { cardInput, chipStyle, label } from '../ds/tokens';
+import { chipStyle, label } from '../ds/tokens';
 import { CATEGORY_SUGGESTIONS } from '@/lib/validation';
 
 export type CategoryForm = { name: string; skills: string[] };
@@ -53,7 +54,7 @@ export function CategoryDeck({ projectId, editing, loose, draft, onDraftChange, 
   const cards: DeckCard[] = [
     { id: 'nome', bg: 'var(--deck-brain)', node: (<>
       <Title>Como a categoria se chama?</Title><Help>Ela agrupa as skills no deck de Skills de cada pessoa.</Help>
-      <input type="text" aria-label="Nome da categoria" placeholder="Ex.: Pesquisa e descoberta" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErrs((x) => ({ ...x, name: false })); }} style={cardInput} />
+      <Input type="text" aria-label="Nome da categoria" placeholder="Ex.: Pesquisa e descoberta" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErrs((x) => ({ ...x, name: false })); }} />
       <Err show={errs.name}>Escreva o nome da categoria para seguir.</Err>
       <span style={label()}>SUGESTÕES</span>
       <div role="group" aria-label="Sugestões de categoria" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{CATEGORY_SUGGESTIONS.map((s) => <button key={s} type="button" aria-pressed={form.name === s} className="tw-chip" onClick={() => { set({ name: s }); setErrs((x) => ({ ...x, name: false })); }} style={chipStyle(form.name === s)}>{s}</button>)}</div>

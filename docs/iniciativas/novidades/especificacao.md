@@ -154,7 +154,7 @@ A carta nova é `--paper`, com o selo "NOVA"; a lida é `--ink-800`, sem selo. A
 - 26/12/2026: caixa dentro da plataforma primeiro, e-mail depois (Gabriel).
 - 26/12/2026: "Avisar o manager" vai ao dono do projeto, como a rota já fazia, porque é ele quem resolve integrações como o Figma (PM).
 - 26/12/2026: em comentários, recebe quem registrou o evento, que é com quem a pessoa está conversando (PM).
-- 26/12/2026: a base é a main. O PR 152, que deixa o designer abrir iniciativas, mexe nos mesmos arquivos; o QA testa também com ele junto (PM).
+- 26/12/2026: os PRs 150 a 153 e 156 entraram na main durante o trabalho e já estão juntos aqui, inclusive o que deixa o designer abrir iniciativas (PM).
 - 26/12/2026: a liderança só recebe se tiver conta ativa com papel de manager, porque sem isso a carta não abre; senão, vai ao dono (PM).
 - 26/12/2026: as mudanças no `BottomSheet` são opcionais, para não mexer nas outras folhas nesta entrega (PM).
 - 26/12/2026: "Avisar o manager" mantém o texto atual; rever a linguagem é outra conversa (PM).

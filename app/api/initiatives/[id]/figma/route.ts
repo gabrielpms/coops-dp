@@ -13,7 +13,7 @@ const MAX_FILES = 20; // o motor envia no máximo 20 arquivos (lib/agent/context
 /** Importa as telas de um link do Figma como anexos PNG da carta: daí em diante seguem o mesmo caminho dos arquivos enviados à mão. */
 export async function POST(req: Request, { params }: Ctx) {
   const { id } = await params;
-  const ctx = await initiativeAccess(id, true);
+  const ctx = await initiativeAccess(id);
   if (isResponse(ctx)) return ctx;
   if (!storageConfigured()) return fail(503, 'O envio de arquivos ainda não está configurado neste ambiente.');
   if (!ctx.initiative.tableOpenedAt) return fail(409, 'Abra a mesa antes de anexar arquivos.');

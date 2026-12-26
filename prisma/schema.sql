@@ -390,6 +390,73 @@ ALTER TABLE "Initiative" ADD CONSTRAINT "Initiative_projectId_fkey" FOREIGN KEY 
 -- AddForeignKey
 ALTER TABLE "Draft" ADD CONSTRAINT "Draft_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
+
+-- ---------- Ecossistema ----------
+-- CreateTable
+CREATE TABLE "EcoProduct" (
+    "id" TEXT NOT NULL,
+    "projectId" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "tagline" TEXT NOT NULL DEFAULT '',
+    "stage" TEXT NOT NULL,
+    "color" TEXT NOT NULL,
+    "decks" TEXT[],
+    "createdById" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    "deletedAt" TIMESTAMP(3),
+
+    CONSTRAINT "EcoProduct_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "EcoCard" (
+    "id" TEXT NOT NULL,
+    "productId" TEXT NOT NULL,
+    "deck" TEXT NOT NULL,
+    "kind" TEXT NOT NULL DEFAULT '',
+    "title" TEXT NOT NULL,
+    "description" TEXT NOT NULL DEFAULT '',
+    "level" TEXT NOT NULL DEFAULT '',
+    "value" TEXT NOT NULL DEFAULT '',
+    "target" TEXT NOT NULL DEFAULT '',
+    "scoreNow" INTEGER,
+    "scoreTarget" INTEGER,
+    "cycle" TEXT NOT NULL,
+    "createdById" TEXT,
+    "updatedById" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    "deletedAt" TIMESTAMP(3),
+
+    CONSTRAINT "EcoCard_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "EcoDeckSeen" (
+    "userId" TEXT NOT NULL,
+    "productId" TEXT NOT NULL,
+    "deck" TEXT NOT NULL,
+    "seenAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "EcoDeckSeen_pkey" PRIMARY KEY ("userId","productId","deck")
+);
+
+-- CreateIndex
+CREATE INDEX "EcoProduct_projectId_idx" ON "EcoProduct"("projectId");
+
+-- CreateIndex
+CREATE INDEX "EcoCard_productId_deck_idx" ON "EcoCard"("productId", "deck");
+
+-- AddForeignKey
+ALTER TABLE "EcoProduct" ADD CONSTRAINT "EcoProduct_projectId_fkey" FOREIGN KEY ("projectId") REFERENCES "Project"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "EcoCard" ADD CONSTRAINT "EcoCard_productId_fkey" FOREIGN KEY ("productId") REFERENCES "EcoProduct"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "EcoDeckSeen" ADD CONSTRAINT "EcoDeckSeen_productId_fkey" FOREIGN KEY ("productId") REFERENCES "EcoProduct"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
 -- CreateTable
 CREATE TABLE "Notification" (
     "id" TEXT NOT NULL,

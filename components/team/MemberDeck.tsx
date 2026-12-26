@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/components/ds/Field';
 import { AccessFields, MIN_PASSWORD } from './AccessFields';
 import { DateCalendar } from '@/components/ds/DateCalendar';
 import { tenureLong } from '@/lib/format';
@@ -8,7 +9,7 @@ import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { Avatar, type AvatarConfig } from '../avatar/Avatar';
 import { AvatarEditor, DEFAULT_AVATAR_CFG } from '../avatar/AvatarEditor';
-import { cardInput, chipStyle, label } from '../ds/tokens';
+import { chipStyle, label } from '../ds/tokens';
 import { EMAIL_RE } from '@/lib/validation';
 import { SquadChoice, type SquadOpt } from './SquadChoice';
 
@@ -63,15 +64,15 @@ export function MemberDeck({ projectId, skills, squads = [], defaultSquadId = nu
   const cards: DeckCard[] = [
     { id: 'quem', size: 'sm', bg: 'var(--lilac-300)', node: (<>
       <Title>Quem está chegando?</Title><Help>Nome e cargo aparecem na carta da pessoa.</Help>
-      <input type="text" aria-label="Nome da pessoa" placeholder="Ex.: Joana Reis" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErrs((x) => ({ ...x, name: false })); }} style={cardInput} />
+      <Input type="text" aria-label="Nome da pessoa" placeholder="Ex.: Joana Reis" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErrs((x) => ({ ...x, name: false })); }} />
       <Err show={errs.name}>Escreva o nome da pessoa para seguir.</Err>
       <label htmlFor="mw-cargo" style={label()}>CARGO · OPCIONAL</label>
-      <input id="mw-cargo" type="text" placeholder="Ex.: Senior Product Designer" value={form.title} onChange={(e) => set({ title: e.target.value })} style={cardInput} />
+      <Input id="mw-cargo" type="text" placeholder="Ex.: Senior Product Designer" value={form.title} onChange={(e) => set({ title: e.target.value })} />
     </>) },
     { id: 'avatar', size: 'lg', bg: 'var(--paper)', node: (<><Title>Monte o avatar</Title><Help>Ele aparece na carta, na mesa do squad e nos decks.</Help><AvatarEditor value={form.avatar} onChange={(avatar) => set({ avatar })} /></>) },
     { id: 'skill', size: 'sm', bg: 'var(--deck-skills)', optional: true, node: (<>
       <Title>Qual é a skill principal?</Title><Help>Escreva com as suas palavras ou use uma sugestão. Vira o selo amarelo da carta.</Help>
-      <input type="text" aria-label="Skill principal" placeholder="Ex.: Pesquisa" value={form.mainSkill} onChange={(e) => set({ mainSkill: e.target.value })} style={cardInput} />
+      <Input type="text" aria-label="Skill principal" placeholder="Ex.: Pesquisa" value={form.mainSkill} onChange={(e) => set({ mainSkill: e.target.value })} />
       {skills.length > 0 && <><span style={label()}>SUGESTÕES DO PROJETO</span>
         <div role="group" aria-label="Sugestões de skill" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{skills.map((s) => <button key={s} type="button" aria-pressed={form.mainSkill === s} className="tw-chip" onClick={() => set({ mainSkill: s })} style={chipStyle(form.mainSkill === s)}>{s}</button>)}</div></>}
     </>) },
@@ -86,7 +87,7 @@ export function MemberDeck({ projectId, skills, squads = [], defaultSquadId = nu
     </>) } as DeckCard] : []),
     { id: 'email', size: 'sm', bg: 'var(--deck-saude)', node: (<>
       <Title>Qual o acesso da pessoa?</Title><Help>Ela entra no Coops com este e-mail e a senha que você criar aqui. Passe os dois para ela.</Help>
-      <input type="email" aria-label="E-mail da pessoa" placeholder="nome@empresa.com" value={form.email} onChange={(e) => { set({ email: e.target.value }); setErrs((x) => ({ ...x, email: false })); }} style={cardInput} />
+      <Input type="email" aria-label="E-mail da pessoa" placeholder="nome@empresa.com" value={form.email} onChange={(e) => { set({ email: e.target.value }); setErrs((x) => ({ ...x, email: false })); }} />
       <Err show={errs.email}>Coloque um e-mail válido para o acesso.</Err>
       <AccessFields id="mb-senha" email={form.email.trim()} password={password} onPassword={(v) => { setPassword(v); setErrs((x) => ({ ...x, password: false })); }} error={errs.password} />
     </>) },
