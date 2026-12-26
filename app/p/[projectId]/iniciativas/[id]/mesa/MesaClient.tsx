@@ -1,7 +1,7 @@
 'use client';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { Input, TextArea } from '@/components/ds/Field';
-import { Button } from '@/components/ds/Button';
+import { Button, buttonClass } from '@/components/ds/Button';
 import { retriggerAlerts } from '@/lib/alerts/client';
 import { ClaudeAnalysisSheet } from '@/components/initiative/ClaudeAnalysisSheet';
 import { McpDeck } from '@/components/admin/McpDeck';
@@ -171,7 +171,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
               </div>
             ))}
             <span style={{ fontSize: 'var(--fs-12)', color: 'var(--ink-300)', marginTop: 4 }}>TELAS DO MATERIAL · escolha como enviar</span>
-            <label className="coops-btn coops-btn--md coops-btn--ghost" style={{ display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start', cursor: uploading ? 'wait' : 'pointer', boxSizing: 'border-box', fontSize: 'var(--fs-14)', padding: '0 16px', borderRadius: 'var(--r-14)' }}>
+            <label className={buttonClass('ghost', 'md')} style={{ alignSelf: 'flex-start', cursor: uploading ? 'wait' : 'pointer' }}>
               {uploading ? 'Enviando…' : '+ Subir PNG, PDF ou outro arquivo'}
               <input type="file" disabled={uploading || importing} style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void upload(f); }} />
             </label>

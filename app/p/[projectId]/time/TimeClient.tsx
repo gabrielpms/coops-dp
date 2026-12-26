@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { useEffect, useRef, useState } from 'react';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
@@ -60,7 +61,6 @@ export function TimeClient({ user, project, persons, squads, memberDraft: md0, s
     }
     knownSquads.current = squadIds;
   }, [squadIds]);
-  const btnPrimary = { fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--ink-900)', background: 'var(--lilac-300)', border: 0, borderRadius: 'var(--r-14)', minHeight: 48, padding: '0 18px', cursor: 'pointer' } as const;
 
   const emptyPanel = (key: string, tag: string, title: string, text: string, cta: string, onClick: () => void, visual: React.ReactNode) => (
     <div key={key} className="ep" style={{ flex: '1 1 420px', borderRadius: 'var(--r-32)', background: 'var(--ink-800)', border: '1px solid var(--ink-600)', padding: 'var(--sp-28)', display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-20)', alignItems: 'center' }}>
@@ -69,7 +69,7 @@ export function TimeClient({ user, project, persons, squads, memberDraft: md0, s
         <span style={{ ...label(11, '0.06em'), color: 'var(--lilac-300)' }}>{tag}</span>
         <h2 style={{ margin: 0, fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{title}</h2>
         <p style={{ margin: 0, fontSize: 'var(--fs-15)', color: 'var(--ink-300)', lineHeight: 1.5 }}>{text}</p>
-        <button type="button" onClick={onClick} style={{ ...btnPrimary, alignSelf: 'flex-start', fontSize: 'var(--fs-15)' }}>{cta}</button>
+        <Button variant="accent" size="md" onClick={onClick} style={{ alignSelf: 'flex-start' }}>{cta}</Button>
       </div>
     </div>
   );
@@ -86,8 +86,8 @@ export function TimeClient({ user, project, persons, squads, memberDraft: md0, s
             <h1 style={{ margin: 0, fontSize: 'clamp(36px, 6vw, 48px)', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1 }}>Gestão de time</h1>
           </div>
           <div style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap' }}>
-            <button type="button" onClick={() => setDeck('squad')} style={{ ...btnPrimary, color: 'var(--paper)', background: 'transparent', border: '1.5px solid var(--ink-400)' }}>+ Squad</button>
-            <button type="button" onClick={openAdd} style={btnPrimary}>+ Membro</button>
+            <Button variant="ghost" size="md" onClick={() => setDeck('squad')}>+ Squad</Button>
+            <Button variant="accent" size="md" onClick={openAdd}>+ Membro</Button>
           </div>
         </div>
 

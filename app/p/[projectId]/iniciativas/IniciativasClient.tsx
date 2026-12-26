@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -46,7 +47,7 @@ export function IniciativasClient({ user, project, items, draft: d0 }: {
               <span style={{ ...label(11, '0.06em'), color: 'var(--lilac-300)' }}>INICIATIVAS · NENHUMA</span>
               <span style={{ fontSize: 'var(--fs-22)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1 }}>A mesa está limpa</span>
               <span style={{ fontSize: 'var(--fs-15)', color: 'var(--ink-300)', lineHeight: 1.5 }}>Comece pela carta da iniciativa: o que é, qual problema e qual necessidade.</span>
-              <button type="button" onClick={() => setDeck(true)} style={{ alignSelf: 'flex-start', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', minHeight: 48, color: 'var(--ink-900)', background: 'var(--lilac-300)', border: 0, fontWeight: 600, fontSize: 'var(--fs-15)', borderRadius: 'var(--r-14)', padding: '0 18px', cursor: 'pointer' }}>Nova iniciativa</button>
+              <Button variant="accent" size="md" onClick={() => setDeck(true)} style={{ alignSelf: 'flex-start' }}>Nova iniciativa</Button>
             </div>
           </section>
         )}

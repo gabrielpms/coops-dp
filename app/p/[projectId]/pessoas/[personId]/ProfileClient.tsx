@@ -1,4 +1,5 @@
 'use client';
+import { ButtonLink } from '@/components/ds/Button';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { InfoTip } from '@/components/ds/InfoTip';
@@ -98,7 +99,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
             {pillTenure && <span style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--paper)', background: 'var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '5px 10px' }}>{pillTenure}</span>}
           </span>
           <span aria-hidden="true" style={{ flex: '1 1 auto' }} />
-          {barCta && <CoopsLink href={barCta.href} className="coops-card mb-btn" style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--paper)', background: 'var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 44, boxSizing: 'border-box', padding: '0 16px', textDecoration: 'none' }}>{barCta.text}</CoopsLink>}
+          {barCta && <ButtonLink size="compact" href={barCta.href} className="coops-card mb-btn" style={{ flex: 'none' }}>{barCta.text}</ButtonLink>}
         </div>
       </div>
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>

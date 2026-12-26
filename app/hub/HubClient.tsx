@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { ProjectCard } from '@/components/ds/ProjectCard';
@@ -24,7 +25,7 @@ export function HubClient({ user, projects, draft: initialDraft }: { user: { nam
             <h1 style={{ margin: 0, fontSize: 'var(--fs-48)', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1 }}>Olá, {first}.</h1>
             <p style={{ margin: 0, fontSize: 'var(--fs-16)', color: 'var(--ink-300)' }}>Cada projeto conecta a gestão de time e as iniciativas da mesma empresa.</p>
           </div>
-          {isManager && <button type="button" className="hb-new" onClick={() => setDeck(true)} style={{ color: 'var(--ink-900)', background: 'var(--lilac-300)', border: 0, fontWeight: 600, fontSize: 'var(--fs-15)', borderRadius: 'var(--r-14)', padding: '14px 20px', minHeight: 48, cursor: 'pointer' }}>+ Novo projeto</button>}
+          {isManager && <Button variant="accent" size="md" className="hb-new" onClick={() => setDeck(true)}>+ Novo projeto</Button>}
         </div>
         <div ref={gridRef} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-28)', alignItems: 'stretch' }}>
           {projects.map((p, i) => <ProjectCard key={p.id} p={p} role={user.role} depth={i === 0 ? 2 : 1} />)}

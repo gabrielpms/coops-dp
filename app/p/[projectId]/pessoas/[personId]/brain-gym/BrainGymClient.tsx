@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { TextArea } from '@/components/ds/Field';
 import { InlineNotice } from '@/components/ds/InlineNotice';
@@ -131,8 +132,8 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
             <label htmlFor="bg-notas" style={{ ...mono, fontSize: 'var(--fs-11)', color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>ANOTAÇÕES</label>
             <TextArea id="bg-notas" rows={4} readOnly={!isOwn} value={notes} onChange={(e) => setNotes(e.target.value)} />
             {isOwn && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-10)', justifyContent: 'space-between' }}>
-              <button type="button" onClick={remove} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--ink-900)', background: 'transparent', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 48, padding: '0 16px', cursor: 'pointer' }}>{cur.fromPowerUp ? 'Remover curso e power up' : 'Remover do deck'}</button>
-              <button type="button" onClick={saveNotes} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-15)', color: 'var(--paper)', background: 'var(--ink-900)', border: 0, borderRadius: 'var(--r-14)', minHeight: 48, padding: '0 22px', cursor: 'pointer' }}>Salvar</button>
+              <Button variant="outline" size="md" onClick={remove}>{cur.fromPowerUp ? 'Remover curso e power up' : 'Remover do deck'}</Button>
+              <Button size="md" onClick={saveNotes}>Salvar</Button>
             </div>}
           </div>
         </FocusCard>
