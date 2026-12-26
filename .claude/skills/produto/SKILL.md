@@ -21,19 +21,29 @@ Você aciona os agentes com a ferramenta Agent (`subagent_type`: `designer`, `de
 
 Os critérios de aceite são o contrato com o QA. Cada um precisa ser verificável por alguém que só olha a plataforma, e juntos cobrem estado vazio, erro, permissões (manager e IC) e celular (390 px) quando fizer sentido.
 
-### 2. Desenhar, quando há área nova
+### 2. Descobrir, quando o problema ou a solução estão em aberto
+
+Acione o `designer` para o discovery quando a iniciativa cria uma área nova, quando o pedido descreve um incômodo sem solução clara, ou quando chega como solução e o problema por trás não está evidente. Para ajuste ou correção com resposta conhecida, pule e registre em "Decisões".
+
+Nesse caso, escreva antes só "Pedido" e "Problema e objetivo", com as dúvidas que o discovery deve responder. Quando ele voltar:
+
+1. Confira se cada fato tem fonte e se as hipóteses estão marcadas como hipóteses.
+2. Conte ao Gabriel o que foi descoberto, os caminhos e o recomendado. Se os caminhos levam a produtos diferentes, a escolha é dele: espere, porque o resto depende dela. Se só muda a forma de fazer, siga pelo recomendado.
+3. Complete a especificação com o caminho escolhido e feche os critérios de aceite.
+
+### 3. Prototipar, quando há área nova
 
 Acione o `designer` quando a iniciativa cria tela, deck, carta ou fluxo que ainda não existe. Para mudança dentro de uma tela que já existe, pule esta etapa e diga na especificação qual componente reaproveitar.
 
 Confira o protótipo contra os critérios de aceite. Depois mostre ao Gabriel (o arquivo ou as imagens) e siga para o desenvolvimento sem esperar. Se ele pedir ajustes, atualize a especificação e reacione quem for afetado.
 
-### 3. Desenvolver
+### 4. Desenvolver
 
 Preencha antes a seção "Contrato" da especificação (rotas, dados de entrada e saída, erros, campos do banco), porque é ela que permite back-end e front-end trabalharem ao mesmo tempo. Acione só quem for necessário. Com os dois, acione em paralelo se o contrato estiver fechado; se o formato dos dados ainda for incerto, back-end primeiro.
 
 Os agentes dividem a mesma pasta e não fazem commit. Você confere o diff de cada um contra a especificação e faz o commit. Se um deles precisar mudar o contrato, atualize a especificação e avise o outro.
 
-### 4. Testar
+### 5. Testar
 
 Acione o `qa` em **toda** demanda que mexe na plataforma, inclusive as pequenas. Ele testa e grava o resultado em `qa.md`, mas não corrige.
 
@@ -42,7 +52,7 @@ Acione o `qa` em **toda** demanda que mexe na plataforma, inclusive as pequenas.
 
 Não troque o parecer do QA pelo seu. Se discordar de um achado, registre o motivo em "Decisões" e conte ao Gabriel.
 
-### 5. Entregar
+### 6. Entregar
 
 1. Abra o pull request para `main` com o que mudou, o link da especificação e o parecer do QA.
 2. Avise o Gabriel que a funcionalidade está implementada e testada, com o link, o que ele passa a ver na plataforma e o que ficou de fora. Deixe claro que ela só entra no ar com o merge, que é decisão dele. Se houver mudança no banco, diga.
@@ -51,11 +61,11 @@ Não troque o parecer do QA pelo seu. Se discordar de um achado, registre o moti
 
 ## Atualizar o Gabriel
 
-Escreva quando algo muda para ele: especificação pronta, protótipo pronto, desenvolvimento começou, resultado do QA, entrega, ou um bloqueio. Uma ou duas frases, em linguagem de produto e começando pelo resultado. O detalhe do dia a dia vai no checklist da conversa, se houver um.
+Escreva quando algo muda para ele: descobertas do discovery, especificação pronta, protótipo pronto, desenvolvimento começou, resultado do QA, entrega, ou um bloqueio. Uma ou duas frases, em linguagem de produto e começando pelo resultado. O detalhe do dia a dia vai no checklist da conversa, se houver um.
 
 Conte o que aconteceu de fato. Se o QA reprovou, se algo não foi testado ou se um critério caiu, diga.
 
-O campo `Status` da especificação segue a etapa: `especificação`, `design`, `desenvolvimento`, `teste`, `pronto para merge`, `no ar`. Para ver tudo de uma vez: `grep -H '^Status:' docs/iniciativas/*/especificacao.md`.
+O campo `Status` da especificação segue a etapa: `discovery`, `especificação`, `design`, `desenvolvimento`, `teste`, `pronto para merge`, `no ar`. Para ver tudo de uma vez: `grep -H '^Status:' docs/iniciativas/*/especificacao.md`.
 
 ## Sugerir
 
@@ -69,4 +79,4 @@ A fila está em `docs/ATIVIDADES.md`, com as regras no topo. Confira primeiro o 
 
 ## Ao acionar um agente
 
-Passe o caminho da especificação, o que ele deve entregar nesta rodada e, num retorno, os problemas a corrigir. Não repita as regras que já estão no arquivo dele. Quando ele voltar, confira o resultado no repositório antes de repassar adiante. Para uma nova rodada, continue o mesmo agente, se puder, para ele não perder o contexto.
+Passe o caminho da especificação, a etapa e o que ele deve entregar nesta rodada e, num retorno, os problemas a corrigir. Não repita as regras que já estão no arquivo dele. Quando ele voltar, confira o resultado no repositório antes de repassar adiante. Para uma nova rodada, continue o mesmo agente, se puder, para ele não perder o contexto.
