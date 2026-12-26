@@ -1,7 +1,8 @@
 'use client';
 import { useState } from 'react';
+import { Input, TextArea } from '@/components/ds/Field';
 import { BottomSheet } from '@/components/ds/BottomSheet';
-import { cardInput, label } from '@/components/ds/tokens';
+import { label } from '@/components/ds/tokens';
 import { QuestionDeck, type DeckCard } from '@/components/wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '@/components/wizard/useDeckDraft';
 import { Err, Help, Title } from '@/components/wizard/parts';
@@ -51,7 +52,7 @@ export function EcoCardDeck({ productId, deck, editing, cycle, draft, onDraftCha
   };
   const pickTitle = (title: string) => { set({ title }); setErr(false); };
   const short = (key: 'value' | 'target', text: string, ph?: string) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><label htmlFor={`eco-${key}`} style={label()}>{text}</label><input id={`eco-${key}`} type="text" placeholder={ph} maxLength={ECO_LIMITS[key]} value={form[key]} onChange={(e) => set({ [key]: e.target.value })} style={cardInput} /></div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><label htmlFor={`eco-${key}`} style={label()}>{text}</label><Input id={`eco-${key}`} type="text" placeholder={ph} maxLength={ECO_LIMITS[key]} value={form[key]} onChange={(e) => set({ [key]: e.target.value })} /></div>
   );
   const face = cardFace({ ...clean, cycle: editing?.cycle ?? cycle.id }, cycle);
 
@@ -60,13 +61,13 @@ export function EcoCardDeck({ productId, deck, editing, cycle, draft, onDraftCha
       <Title>{m.q1}</Title><Help>{m.h1}</Help>
       {rule.kinds && <Choices title={m.kL ?? 'TIPO'} items={rule.kinds} value={form.kind} onPick={(kind) => set({ kind })} />}
       <label htmlFor="eco-titulo" style={{ fontSize: 'var(--fs-15)', fontWeight: 700 }}>{m.tL}</label>
-      <input id="eco-titulo" type="text" aria-invalid={err} placeholder={m.tPh} maxLength={ECO_LIMITS.title} value={form.title} onChange={(e) => pickTitle(e.target.value)} style={cardInput} />
+      <Input id="eco-titulo" type="text" aria-invalid={err} placeholder={m.tPh} maxLength={ECO_LIMITS.title} value={form.title} onChange={(e) => pickTitle(e.target.value)} />
       <Err show={err}>Escreva {m.tL.toLowerCase()} para seguir.</Err>
       {m.sugg && <Choices title="SUGESTÕES" items={m.sugg} value={form.title} onPick={pickTitle} />}
     </>) },
     { id: 'detalhe', bg: m.bg, node: (<>
       <Title>{m.q2}</Title><Help>{m.h2}</Help>
-      <textarea aria-label={m.q2} rows={4} placeholder={m.dPh} maxLength={ECO_LIMITS.description} value={form.description} onChange={(e) => set({ description: e.target.value })} style={{ ...cardInput, minHeight: 120, resize: 'vertical' }} />
+      <TextArea aria-label={m.q2} rows={4} placeholder={m.dPh} maxLength={ECO_LIMITS.description} value={form.description} onChange={(e) => set({ description: e.target.value })} style={{ minHeight: 120 }} />
       {rule.levels && <Choices title={m.xL ?? ''} items={rule.levels} value={form.level} onPick={(level) => set({ level })} />}
       {rule.value && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 'var(--sp-10)' }}>{short('value', m.s1L ?? '', m.s1Ph)}{rule.target && short('target', m.s2L ?? '', m.s2Ph)}</div>}
       {rule.score && <><Choices title="HOJE · DE 1 A 5" items={NOTES} value={form.scoreNow as (typeof NOTES)[number] | null} onPick={(scoreNow) => set({ scoreNow })} /><Choices title="ALVO NO CICLO" items={NOTES} value={form.scoreTarget as (typeof NOTES)[number] | null} onPick={(scoreTarget) => set({ scoreTarget })} /></>}

@@ -29,7 +29,7 @@ export const TOOLS: Tool[] = [
     args: z.object({}).passthrough(),
     run: async (user) => {
       const rows = await listInitiatives(user);
-      return rows.length ? JSON.stringify(rows, null, 2) : 'Nenhuma iniciativa aberta nos seus projetos (ou a conta não é de manager).';
+      return rows.length ? JSON.stringify(rows, null, 2) : 'Nenhuma iniciativa aberta nos seus projetos.';
     },
   },
   {

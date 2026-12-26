@@ -1,9 +1,10 @@
 'use client';
+import { Input } from '@/components/ds/Field';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
-import { cardInput, chipStyle, label } from '../ds/tokens';
+import { chipStyle, label } from '../ds/tokens';
 import { GUIDES, GuideSteps } from './IntegrationGuide';
 import { MODELS } from '@/lib/agent/catalog';
 
@@ -42,7 +43,7 @@ export function ApiKeyDeck({ configured, last4, model: model0, onClose, onSaved 
       <Title>{configured ? 'Trocar a chave da Anthropic?' : 'Cole a chave da API da Anthropic'}</Title>
       <Help>{configured ? `Hoje a chave termina em ${last4}. Deixe em branco para manter e só mudar o modelo.` : 'Ela é cifrada e só os 4 últimos caracteres aparecem aqui. ' + GUIDES.anthropic.why}</Help>
       <GuideSteps guide="anthropic" />
-      <input type="password" aria-label="Chave da API da Anthropic" autoComplete="off" spellCheck={false} placeholder="sk-ant-…" value={apiKey} onChange={(e) => { setApiKey(e.target.value); setErrKey(null); }} style={cardInput} />
+      <Input type="password" aria-label="Chave da API da Anthropic" autoComplete="off" spellCheck={false} placeholder="sk-ant-…" value={apiKey} onChange={(e) => { setApiKey(e.target.value); setErrKey(null); }} />
       <Err show={!!errKey}>{errKey}</Err>
     </>) },
     { id: 'modelo', size: 'sm', bg: 'var(--deck-skills)', node: (<>

@@ -24,7 +24,6 @@ export async function GET(_: Request, { params }: Ctx) {
 export async function PATCH(_: Request, { params }: Ctx) {
   const c = await load((await params).id);
   if (isResponse(c)) return c;
-  if (c.user.role !== 'MANAGER') return fail(403, 'Só o manager conduz a iniciativa');
   if (!storageConfigured()) return fail(503, 'Armazenamento não configurado.');
   let size = 0;
   try { size = await objectSize(c.a.key); } catch { return fail(409, 'O arquivo não chegou ao armazenamento. Tente enviar de novo.'); }
@@ -36,7 +35,6 @@ export async function PATCH(_: Request, { params }: Ctx) {
 export async function DELETE(_: Request, { params }: Ctx) {
   const c = await load((await params).id);
   if (isResponse(c)) return c;
-  if (c.user.role !== 'MANAGER') return fail(403, 'Só o manager conduz a iniciativa');
   if (storageConfigured()) await removeObject(c.a.key).catch(() => {});
   await db.attachment.delete({ where: { id: c.a.id } });
   return json({ ok: true });

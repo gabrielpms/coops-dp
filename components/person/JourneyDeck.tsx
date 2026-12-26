@@ -1,10 +1,11 @@
 'use client';
+import { Input, TextArea } from '@/components/ds/Field';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
-import { cardInput, chipStyle, label } from '../ds/tokens';
+import { chipStyle, label } from '../ds/tokens';
 
 export type JourneyKind = 'OBJETIVO' | 'FOCO';
 export type JourneyActivity = { title: string; signal: string; status?: 'NAO' | 'PARCIAL' | 'ATINGIDA' };
@@ -62,17 +63,17 @@ export function JourneyDeck({ personId, personName, kind, skills, skillLevels = 
   const cards: DeckCard[] = [
     { id: 'q1', bg: 'var(--deck-jornada)', node: isGoal ? (<>
       <Title>Qual é o objetivo?</Title><Help>Vira o título da carta. Escreva como um resultado que {personName} quer alcançar.</Help>
-      <textarea aria-label="Objetivo" value={form.title} onChange={(e) => { set({ title: e.target.value }); setErrs({}); }} style={{ ...cardInput, minHeight: 130, resize: 'vertical' }} />
+      <TextArea aria-label="Objetivo" value={form.title} onChange={(e) => { set({ title: e.target.value }); setErrs({}); }} style={{ minHeight: 130 }} />
       <Err show={errs.title}>Escreva o objetivo para seguir.</Err>
     </>) : (<>
       <Title>Qual skill {personName} vai treinar?</Title><Help>Escolha uma das skills do time ou escreva outra.</Help>
-      <input type="text" aria-label="Skill" value={form.title} onChange={(e) => { set({ title: e.target.value }); setErrs({}); }} style={cardInput} />
+      <Input type="text" aria-label="Skill" value={form.title} onChange={(e) => { set({ title: e.target.value }); setErrs({}); }} />
       <div role="group" aria-label="Skills do projeto" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{skills.map((s) => <button key={s} type="button" aria-pressed={form.title === s} className="tw-chip" onClick={() => { set({ title: s, ...(selfAssess && skillLevels[s] ? { levelFrom: skillLevels[s] } : {}) }); setErrs({}); }} style={chipStyle(form.title === s)}>{s}</button>)}</div>
       <Err show={errs.title}>Escolha ou escreva uma skill para seguir.</Err>
     </>) },
     { id: 'q2', bg: 'var(--paper)', optional: isGoal, node: isGoal ? (<>
       <Title>Por que esse objetivo agora?</Title><Help>Opcional. O contexto ajuda a lembrar o combinado no fim do ciclo.</Help>
-      <textarea aria-label="Por quê" value={form.why} onChange={(e) => set({ why: e.target.value })} style={{ ...cardInput, minHeight: 130, resize: 'vertical' }} />
+      <TextArea aria-label="Por quê" value={form.why} onChange={(e) => set({ why: e.target.value })} style={{ minHeight: 130 }} />
     </>) : (<>
       <Title>Onde está e aonde quer chegar?</Title><Help>O nível de hoje e a meta para o fim do ciclo, na mesma escala das skills.{selfAssess && skills.some((x) => x.toLowerCase() === form.title.trim().toLowerCase()) ? ' O nível de hoje também atualiza a sua autoavaliação em Skills.' : ''}</Help>
       <span style={label()}>NÍVEL HOJE</span>{scale('levelFrom', 'Nível hoje')}
@@ -82,8 +83,8 @@ export function JourneyDeck({ personId, personName, kind, skills, skillLevels = 
     { id: 'q3', bg: 'var(--deck-skills)', optional: !isGoal, node: isGoal ? (<>
       <Title>Quais atividades vão ser realizadas?</Title><Help>Liste o que {personName} vai fazer para chegar no objetivo. No próximo passo, cada atividade ganha o seu sinal.</Help>
       <div style={{ display: 'flex', gap: 'var(--sp-8)' }}>
-        <input type="text" aria-label="Nova atividade" value={newAct} placeholder="Ex.: Conduzir 5 entrevistas com usuários" onChange={(e) => { setNewAct(e.target.value); setErrs({}); }}
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addAct(); } }} style={{ ...cardInput, flex: 1 }} />
+        <Input type="text" aria-label="Nova atividade" value={newAct} placeholder="Ex.: Conduzir 5 entrevistas com usuários" onChange={(e) => { setNewAct(e.target.value); setErrs({}); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addAct(); } }} style={{ flex: 1 }} />
         <button type="button" onClick={addAct} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--paper)', background: 'var(--ink-900)', border: 0, borderRadius: 'var(--r-12)', minHeight: 48, padding: '0 16px', cursor: 'pointer' }}>Adicionar</button>
       </div>
       <Err show={errs.acts}>Adicione ao menos uma atividade para seguir.</Err>
@@ -98,7 +99,7 @@ export function JourneyDeck({ personId, personName, kind, skills, skillLevels = 
     </>) : (<>
       <Title>Como vai praticar?</Title><Help>Situações reais do dia a dia em que a skill vai ser treinada.</Help>
       <label htmlFor="jw-pratica" style={label()}>PRÓXIMOS PASSOS · OPCIONAL</label>
-      <textarea id="jw-pratica" value={form.practice} onChange={(e) => set({ practice: e.target.value })} style={{ ...cardInput, minHeight: 150, resize: 'vertical' }} />
+      <TextArea id="jw-pratica" value={form.practice} onChange={(e) => set({ practice: e.target.value })} style={{ minHeight: 150 }} />
     </>) },
     ...(isGoal ? [{ id: 'q4', bg: 'var(--deck-alavancas)', node: (<>
       <Title>Qual o sinal de cada atividade?</Title><Help>O que precisa acontecer para a gente saber que a atividade foi cumprida.</Help>
@@ -107,12 +108,12 @@ export function JourneyDeck({ personId, personName, kind, skills, skillLevels = 
         {acts.map((a, i) => (
           <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}>
             <label htmlFor={`jw-sinal-${i}`} style={label()}>{`ATIVIDADE ${i + 1} · ${a.title}`.slice(0, 80).toUpperCase()}</label>
-            <textarea id={`jw-sinal-${i}`} aria-label={`Sinal da atividade ${a.title}`} value={a.signal} onChange={(e) => { set({ activities: acts.map((x, j) => (j === i ? { ...x, signal: e.target.value } : x)) }); setErrs({}); }} style={{ ...cardInput, minHeight: 70, resize: 'vertical' }} />
+            <TextArea id={`jw-sinal-${i}`} aria-label={`Sinal da atividade ${a.title}`} value={a.signal} onChange={(e) => { set({ activities: acts.map((x, j) => (j === i ? { ...x, signal: e.target.value } : x)) }); setErrs({}); }} style={{ minHeight: 70 }} />
           </div>
         ))}
       </div>
       <label htmlFor="jw-medida" style={label()}>PRAZO OU MEDIDA · OPCIONAL</label>
-      <input id="jw-medida" type="text" value={form.measure} onChange={(e) => set({ measure: e.target.value })} style={cardInput} />
+      <Input id="jw-medida" type="text" value={form.measure} onChange={(e) => set({ measure: e.target.value })} />
     </>) }] : []),
     { id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere a carta?</Title><Help>Ela entra na jornada do ciclo {cycleName}.</Help>

@@ -1,7 +1,8 @@
 'use client';
+import { Input } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
-import { cardInput, label } from '../ds/tokens';
+import { label } from '../ds/tokens';
 
 export const MIN_PASSWORD = 8;
 const ALPHABET = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -16,7 +17,7 @@ export function AccessFields({ email, password, onPassword, error, id }: { email
     <>
       <label htmlFor={id} style={label()}>SENHA DE ACESSO</label>
       <div style={{ display: 'flex', gap: 'var(--sp-8)' }}>
-        <input id={id} type="text" autoComplete="off" spellCheck={false} aria-label="Senha de acesso" placeholder={`Pelo menos ${MIN_PASSWORD} caracteres`} value={password} onChange={(e) => onPassword(e.target.value)} style={{ ...cardInput, flex: '1 1 auto', fontFamily: "'JetBrains Mono', monospace" }} />
+        <Input id={id} type="text" autoComplete="off" spellCheck={false} aria-label="Senha de acesso" placeholder={`Pelo menos ${MIN_PASSWORD} caracteres`} value={password} onChange={(e) => onPassword(e.target.value)} style={{ flex: '1 1 auto', fontFamily: "'JetBrains Mono', monospace" }} />
         <Button variant="dark" onClick={() => onPassword(generatePassword())}>Gerar</Button>
       </div>
       {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600 }}>A senha precisa ter pelo menos {MIN_PASSWORD} caracteres.</span>}

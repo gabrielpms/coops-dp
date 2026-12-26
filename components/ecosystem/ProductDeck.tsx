@@ -1,7 +1,8 @@
 'use client';
 import { useState } from 'react';
+import { Input, TextArea } from '@/components/ds/Field';
 import { BottomSheet } from '@/components/ds/BottomSheet';
-import { cardInput, label } from '@/components/ds/tokens';
+import { label } from '@/components/ds/tokens';
 import { QuestionDeck, type DeckCard } from '@/components/wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '@/components/wizard/useDeckDraft';
 import { Err, Help, Title } from '@/components/wizard/parts';
@@ -55,10 +56,10 @@ export function ProductDeck({ projectId, editing, startAt = 0, draft, onDraftCha
   const cards: DeckCard[] = [
     { id: 'nome', bg, node: (<>
       <Title>Como o produto se chama?</Title><Help>O nome que o time usa no dia a dia.</Help>
-      <input type="text" aria-label="Nome do produto" aria-invalid={err === 0} placeholder="Ex.: Nimbo Conta" maxLength={ECO_LIMITS.name} value={form.name} onChange={(e) => { set({ name: e.target.value }); setErr(null); setError(null); }} style={cardInput} />
+      <Input type="text" aria-label="Nome do produto" aria-invalid={err === 0} placeholder="Ex.: Nimbo Conta" maxLength={ECO_LIMITS.name} value={form.name} onChange={(e) => { set({ name: e.target.value }); setErr(null); setError(null); }} />
       <Err show={err === 0}>Escreva o nome do produto para seguir.</Err>
       <label htmlFor="eco-frase" style={{ fontSize: 'var(--fs-15)', fontWeight: 700 }}>Em uma frase, o que ele faz?</label>
-      <textarea id="eco-frase" rows={3} placeholder="Ex.: A conta digital para quem abre a primeira conta" maxLength={ECO_LIMITS.tagline} value={form.tagline} onChange={(e) => set({ tagline: e.target.value })} style={{ ...cardInput, minHeight: 110, resize: 'vertical' }} />
+      <TextArea id="eco-frase" rows={3} placeholder="Ex.: A conta digital para quem abre a primeira conta" maxLength={ECO_LIMITS.tagline} value={form.tagline} onChange={(e) => set({ tagline: e.target.value })} style={{ minHeight: 110 }} />
     </>) },
     { id: 'momento', bg, node: (<>
       <Title>Em que momento ele está?</Title><Help>O momento muda o que o time precisa acompanhar.</Help>

@@ -12,6 +12,7 @@ vi.mock('@/lib/db', () => ({
 import { projectAlerts } from '@/lib/alerts/generate';
 
 const manager = { id: 'u1', role: 'MANAGER' as const };
+const ic = { id: 'u2', role: 'IC' as const };
 const analysis = async (viewer: { id: string; role: 'IC' | 'MANAGER' } = manager) => (await projectAlerts('p1', viewer)).filter((a) => a.triggers?.includes('run-analysis'));
 beforeEach(() => { s.off = []; s.tokens = 0; s.error = null; });
 
@@ -20,18 +21,21 @@ describe('avisos · análise das iniciativas', () => {
     s.tokens = 1;
     expect(await analysis()).toEqual([]);
   });
-  it('sem conexão, o manager é convidado a conectar o próprio Claude, sem bloqueio', async () => {
-    const [a, ...rest] = await analysis();
-    expect(rest).toEqual([]);
-    expect(a).toMatchObject({ id: 'integration:claude', severity: 'warn', resolver: 'self' });
+  it('sem conexão, IC e manager são convidados a conectar o próprio Claude, sem bloqueio', async () => {
+    for (const viewer of [manager, ic]) {
+      const [a, ...rest] = await analysis(viewer);
+      expect(rest).toEqual([]);
+      expect(a).toMatchObject({ id: 'integration:claude', severity: 'warn', resolver: 'self' });
+    }
   });
-  it('quem não é manager não analisa, então não recebe o convite', async () => {
-    expect(await analysis({ id: 'u2', role: 'IC' })).toEqual([]);
+  it('o IC com o próprio Claude conectado não recebe o convite', async () => {
+    s.tokens = 1;
+    expect(await analysis(ic)).toEqual([]);
   });
   it('todas as frentes desligadas bloqueiam a análise para todos', async () => {
     s.off = ['heuristica', 'metricas', 'estrategia']; s.tokens = 1;
     expect(await analysis()).toMatchObject([{ id: 'integration:fronts', severity: 'block' }]);
-    expect(await analysis({ id: 'u2', role: 'IC' })).toHaveLength(1);
+    expect(await analysis(ic)).toHaveLength(1);
   });
   it('banco sem as tabelas do MCP não derruba os outros avisos; outro erro aparece', async () => {
     s.error = { code: 'P2021' };
