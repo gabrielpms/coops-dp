@@ -1,0 +1,5 @@
+/* Filtro e aba em pílula (components/ds/FilterPill.tsx). Mudou aqui, muda na página /ds e em todas as telas que usam <FilterPill>. */
+.coops-filter{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-8);min-height:44px;padding:0 16px;border:1px solid var(--ink-400);border-radius:var(--r-pill);background:transparent;color:var(--paper);font-family:inherit;font-weight:400;font-size:var(--fs-14);text-decoration:none;cursor:pointer}
+.coops-filter:hover{border-color:var(--paper)}
+.coops-filter:focus-visible{outline:3px solid var(--lilac-300);outline-offset:3px}
+.coops-filter:is([aria-selected=true],[aria-checked=true],[aria-pressed=true]){background:var(--paper);border-color:var(--paper);color:var(--ink-900);font-weight:600}

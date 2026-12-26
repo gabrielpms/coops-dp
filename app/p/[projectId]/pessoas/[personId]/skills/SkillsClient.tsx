@@ -1,4 +1,5 @@
 'use client';
+import { FilterPill } from '@/components/ds/FilterPill';
 import { InlineNotice } from '@/components/ds/InlineNotice';
 import { useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -79,7 +80,7 @@ export function SkillsClient({ user, person, projectId, cycle, isOwn, canGrade, 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-28)', alignItems: 'flex-start' }}>
             <div style={{ flex: '999 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
               <div role="tablist" aria-label="Categorias de skill" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
-                {tabs.map(([id, text, n]) => { const on = cat === id; return <button key={id} type="button" role="tab" aria-selected={on} onClick={() => setCat(id)} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 'var(--fs-14)', color: on ? 'var(--ink-900)' : 'var(--paper)', background: on ? YEL : 'transparent', border: on ? 0 : '1px solid var(--ink-400)', borderRadius: 'var(--r-pill)', minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{text} · {n}</button>; })}
+                {tabs.map(([id, text, n]) => { const on = cat === id; return <FilterPill key={id} on={on} onClick={() => setCat(id)}>{text} · {n}</FilterPill>; })}
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: 'var(--sp-16)' }}>
                 {shown.map((s) => {

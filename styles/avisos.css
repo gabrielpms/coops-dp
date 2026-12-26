@@ -49,7 +49,7 @@
 /* ---------- botões ---------- */
 .coops-abtn { font: 600 13px/1 var(--coops-font); min-height: 40px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--coops-ink); background: var(--coops-ink); color: var(--coops-paper); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .coops-abtn--ghost { background: transparent; color: inherit; border-color: currentColor; }
-.coops-abtn:focus-visible, .coops-afpill:focus-visible, .coops-apill:focus-visible { outline: 3px solid var(--coops-mint); outline-offset: 2px; }
+.coops-abtn:focus-visible, .coops-apill:focus-visible { outline: 3px solid var(--coops-mint); outline-offset: 2px; }
 
 /* =====================================================================
    PILL AGRUPADO (fica no canto superior direito do banner da página)
@@ -97,8 +97,6 @@
 
 /* filtros = pills do DS */
 .coops-afpills { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 18px; }
-.coops-afpill { font: 600 14px/1 var(--coops-font); padding: 11px 16px; border-radius: var(--coops-r-pill); border: 1.5px solid var(--coops-dash); color: var(--coops-paper); background: transparent; cursor: pointer; }
-.coops-afpill[aria-pressed="true"] { background: var(--coops-lilac); color: var(--coops-ink); border-color: var(--coops-lilac); }
 
 /* lista de cartas de aviso */
 .coops-alist { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }

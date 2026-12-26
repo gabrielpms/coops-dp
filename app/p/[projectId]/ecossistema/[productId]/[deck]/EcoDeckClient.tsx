@@ -1,4 +1,5 @@
 'use client';
+import { FilterPill } from '@/components/ds/FilterPill';
 import { useEffect, useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { BackLink } from '@/components/ds/BackLink';
@@ -74,7 +75,7 @@ export function EcoDeckClient({ user, isManager, projectId, product, deck, cards
           stats={[stat(cards.length, 'carta', 'cartas'), [cycle.short, 'ciclo atual']]} action={isManager ? { label: `+ ${m.add}`, onClick: add } : null} />
         <span role="status" aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{live}</span>
         {kinds.length > 1 && <div role="group" aria-label="Filtrar cartas" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
-          {[{ kind: ALL, n: cards.length }, ...kinds].map(({ kind, n }) => { const sel = kind === on; return <button key={kind} type="button" aria-pressed={sel} onClick={() => setFilter(kind)} style={{ fontFamily: 'inherit', fontWeight: sel ? 600 : 400, fontSize: 'var(--fs-14)', color: sel ? 'var(--ink-900)' : 'var(--paper)', background: sel ? 'var(--paper)' : 'transparent', border: `1px solid ${sel ? 'var(--paper)' : 'var(--ink-400)'}`, borderRadius: 'var(--r-pill)', minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{kind} · {n}</button>; })}
+          {[{ kind: ALL, n: cards.length }, ...kinds].map(({ kind, n }) => { const sel = kind === on; return <FilterPill key={kind} as="toggle" on={sel} onClick={() => setFilter(kind)}>{kind} · {n}</FilterPill>; })}
         </div>}
         <div ref={gridRef} style={gridStyle}>
           {shown.map((c) => { const f = cardFace(c, cycle); return (

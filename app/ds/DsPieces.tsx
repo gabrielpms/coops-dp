@@ -1,4 +1,5 @@
 'use client';
+import { FilterPill } from '@/components/ds/FilterPill';
 import { useState } from 'react';
 import { AdminBanner, AdminCard, AddCard } from '@/components/admin/AdminBanner';
 import { AvatarEditor, DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
@@ -107,4 +108,10 @@ export function EcoEmptyDemo() {
 export function AvatarEditorDemo() {
   const [v, setV] = useState(DEFAULT_AVATAR_CFG);
   return <div style={{ ...lightCard, maxWidth: 720, boxSizing: 'border-box' }}><AvatarEditor value={v} onChange={setV} /></div>;
+}
+
+/** Filtro em pílula. */
+export function FilterDemo() {
+  const [tab, setTab] = useState('Todas');
+  return <div role="tablist" aria-label="Exemplo de filtros" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>{['Todas', 'Ativas', 'Encerradas'].map((t) => <FilterPill key={t} on={tab === t} onClick={() => setTab(t)}>{t} · 4</FilterPill>)}</div>;
 }
