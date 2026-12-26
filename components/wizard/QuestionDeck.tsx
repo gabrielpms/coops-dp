@@ -4,9 +4,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { label } from '../ds/tokens';
 import { Spinner } from '../ds/ScreenLoader';
 
-/** `size`: quando alguma carta define, o deck acompanha a altura da carta aberta (`sm` ≥ 340 px, `lg` ≥ 560 px); sem isso, todas têm a altura da mais alta. */
-export type DeckCard = { id: string; bg: string; optional?: boolean; summary?: boolean; size?: 'sm' | 'lg'; node: ReactNode };
-const MIN_H: Record<'sm' | 'lg', number> = { sm: 340, lg: 560 };
+/** `size`: quando alguma carta define, o deck acompanha a altura da carta aberta (`sm` ≥ 340 px, `md` ≥ 520 px, `lg` ≥ 560 px); sem isso, todas têm a altura da mais alta. */
+export type DeckCard = { id: string; bg: string; optional?: boolean; summary?: boolean; size?: 'sm' | 'md' | 'lg'; node: ReactNode };
+const MIN_H: Record<'sm' | 'md' | 'lg', number> = { sm: 340, md: 520, lg: 560 };
 
 /** Deck de perguntas: uma carta por vez, as próximas aparecem atrás, as respondidas saem pela esquerda. */
 export function QuestionDeck({ tag, cards, step, onGo, nextLabel, busy, busyLabel = 'Salvando…', error }: {
