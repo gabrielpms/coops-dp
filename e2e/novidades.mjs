@@ -1,5 +1,5 @@
 // Caixa de Novidades (docs/iniciativas/novidades/especificacao.md). O número no começo de cada checagem é o critério de aceite.
-// Uso, no shell que carregou scripts/ambiente-teste.sh:  node e2e/novidades.mjs [regras|telas|corridas|celular]   (sem nome, roda tudo)
+// Uso, no shell que carregou scripts/ambiente-teste.sh:  node e2e/novidades.mjs [regras|telas|ic|corridas|celular]   (sem nome, roda tudo)
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -184,6 +184,22 @@ async function telas() {
   if (await m.locator('.coops-apill').count()) { await m.locator('.coops-apill').click(); await m.waitForTimeout(500); await bell(m).evaluate((x) => x.click()); await cards(m).first().waitFor(); ok('14 um sheet por vez', await m.locator('.coops-asheet.is-on').count() === 0 && await m.locator('.coops-sheet').count() === 1); await m.keyboard.press('Escape'); ok('14 a rolagem volta', await until(() => m.evaluate(() => document.body.style.overflow === ''))); }
 }
 
+// ---------------------------------------------------------------- iniciativa aberta por quem não é manager
+async function ic() {
+  const { pr, prFora, dona, joana, teo, lia, caio, fora } = await scene(3), p = await open(joana), list = `/p/${pr}/iniciativas`, next = async () => { await p.click('.coops-sheet button:text-is("Próxima")'); await p.waitForTimeout(600); };
+  await p.goto(BASE + list); await p.getByRole('button', { name: 'Nova iniciativa' }).first().click();
+  await p.getByLabel('Produto da iniciativa').fill('Abertura de conta'); await next(); await p.getByLabel('Problema').fill('Muita gente abandona o cadastro.'); await next(); await next();
+  await p.dblclick('.coops-sheet button:text-is("Criar iniciativa")'); await p.waitForURL(/iniciativas\/[0-9a-f-]{36}$/); const id = p.url().split('/').pop();
+  ok('2 a IC abre pela tela; clique duplo cria uma', await db.initiative.count({ where: { projectId: pr } }) === 1 && (await db.initiative.findUnique({ where: { id } })).createdById === joana.uid);
+  const n = Object.fromEntries(await Promise.all(Object.entries({ caio, dona, lia, teo, joana, fora }).map(async ([k, w]) => [k, await unread(w)]))); ok('2/3/4 só a liderança dela recebe', JSON.stringify(n) === JSON.stringify({ caio: 1, dona: 0, lia: 0, teo: 0, joana: 0, fora: 0 }), n);
+  const c = (await inbox(caio)).items[0]; ok('2 a carta diz quem abriu, o quê e em qual projeto', c.type === 'INICIATIVA' && c.title === 'Joana Reis abriu uma iniciativa' && c.detail === 'Abertura de conta' && c.project.name === 'Nimbo Pay' && c.href === `${list}/${id}`, c);
+  const m = await open(caio); await m.goto(BASE + '/hub'); ok('1 contador da liderança', await lbl(m, /: 1 não lida$/)); await sheet(m); await m.screenshot({ path: S + 'ic-carta.png' }); await card(m, 'INICIATIVA').click(); await m.waitForURL('**' + c.href); await settled(m);
+  ok('7 a carta abre a iniciativa e fica lida', await m.getByText('Confere se entendi?').first().waitFor({ timeout: 8000 }).then(() => true, () => false) && await until(async () => await unread(caio) === 0)); await m.reload(); ok('7 continua lida depois de recarregar', await lbl(m, /nenhuma/));
+  for (const [w, q] of [['liderança', m], ['IC', p]]) { await q.goto(BASE + list); ok(`12 ${w} vê "Aberta por Joana Reis"`, await q.getByText('Aberta por Joana Reis', { exact: true }).waitFor().then(() => true, () => false)); } await m.screenshot({ path: S + 'ic-lista.png' });
+  await teo.api('POST', `/api/projects/${pr}/initiatives`, { product: 'Do Téo' }); ok('3 IC sem liderança: vai à dona', (await inbox(dona)).items[0]?.title === 'Téo Martins abriu uma iniciativa' && await unread(caio) === 0 && await unread(lia) === 0);
+  ok('9 pessoa de outro projeto e sem sessão não abrem nem avisam', (await fora.api('POST', `/api/projects/${pr}/initiatives`, { product: 'x' })).s === 404 && (await joana.api('POST', `/api/projects/${prFora}/initiatives`, { product: 'x' })).s === 404 && (await call()('POST', `/api/projects/${pr}/initiatives`, { product: 'x' })).s === 401 && await unread(dona) === 1 && await unread(fora) === 0);
+}
+
 // ---------------------------------------------------------------- a tela se atualiza enquanto a pessoa age
 async function corridas() {
   const { joana, lia, skills } = await scene(4); const ev = await checkin(lia, joana), T = '[aria-label="Abrir o registro Prioridades do trimestre"]';
@@ -224,6 +240,6 @@ async function celular() {
   await lia.api('POST', `/api/projects/${pr}/initiatives`, { product: 'Recuperação de senha', problem: 'x '.repeat(300) }); await db.user.update({ where: { id: lia.uid }, data: { name: LONGO + ' de Albuquerque' } }); await m.goto(BASE + `/p/${pr}/iniciativas`); await m.waitForTimeout(1200); ok('12 em 390 px: nome longo em uma linha, sem estourar', await flat(m) && await m.evaluate(() => { const e = document.querySelector('.in-by'); return e.offsetHeight < 24 && [...document.querySelectorAll('[data-card-id]')].every((c) => c.offsetHeight === 260 && c.scrollHeight <= 260); })); await m.screenshot({ path: S + 'iniciativas-390.png', fullPage: true });
 }
 
-for (const [n, f] of Object.entries({ regras, telas, corridas, celular })) if (!only || only === n) { console.log(`--- ${n}`); await f(); }
+for (const [n, f] of Object.entries({ regras, telas, ic, corridas, celular })) if (!only || only === n) { console.log(`--- ${n}`); await f(); }
 console.log('ERROS NO CONSOLE:', errors.length ? [...new Set(errors)] : 'nenhum'); console.log(bad ? `${bad} FALHAS` : 'TUDO CERTO');
 await br?.close(); await db.$disconnect(); process.exitCode = bad ? 1 : 0;

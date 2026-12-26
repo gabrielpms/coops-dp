@@ -88,3 +88,55 @@ Testado em `/tmp/n152`, com porta e banco próprios. **Este caso só vale com o 
 - Uma pessoa que clica três vezes em "Avisar o manager" vira "3 pedidos de ajuda com o mesmo aviso", como se fossem três pessoas. O botão não muda depois do clique.
 - A carta abre a lista de Eventos, não o registro. Com muitos registros, a pessoa precisa procurar qual foi comentado.
 - Em 390 px, a confirmação cobre os botões da carta de aviso por dois segundos.
+
+## Rodada 2 · 26/12/2026 · APROVADO
+
+Commit testado: 594eb23, já com a main. Os problemas 1 a 4 da rodada 1 estão corrigidos, os 14 critérios passaram e não encontrei regressão. Fica um defeito que já existe na main, descrito abaixo.
+
+### Base
+
+| Item | Resultado |
+|---|---|
+| `npm run build` | Passou |
+| `npm run typecheck` e `npm test` | Não rodei de novo: o PM informou que passaram neste commit |
+| `e2e/novidades.mjs` completo | 133 de 133, no build de produção, sem erros no console. Inclui a parte nova `ic`, com 10 checagens |
+
+### Problemas da rodada 1
+
+| # | Resultado | Como verifiquei |
+|---|---|---|
+| 1 · Skills | Corrigido | Nota marcada durante a atualização e nota com envio lento continuam na tela e depois de recarregar |
+| 2 · Eventos | Corrigido | Comentário publicado durante a atualização continua; nada duplica nem some |
+| 3 · `BottomSheet` | Corrigido | `trapFocus` saiu; Tab circula, Esc fecha e o foco volta ao botão |
+| 4 · `novidades.css` | Corrigido | Movimento reduzido só atinge as Novidades. A confirmação dos Avisos segue em uma linha em 390 px |
+
+**De "3 pedidos" para "2 pedidos":** faz sentido. O teste dá dois cliques da Joana e um do Téo, ou seja, duas pessoas. A checagem não foi afrouxada: exige a contagem exata, uma carta só e apenas para a dona.
+
+### Critérios de aceite
+
+Os 14 passaram, com as mesmas verificações da rodada 1 repetidas pelo e2e. O critério 2 agora vale por inteiro: a IC abre a iniciativa pela tela, só a liderança dela recebe (dona, outra manager, colega, a própria IC e gente de outro projeto ficam em zero), a carta diz "Joana Reis abriu uma iniciativa", abre a iniciativa e continua lida ao recarregar. A lista mostra "Aberta por Joana Reis" para as duas. IC sem liderança: vai à dona. Outro projeto, 404; sem sessão, 401.
+
+### Regressão do merge
+
+- `iniciativas-ic`: 91 de 91, duas vezes, no servidor de desenvolvimento. No build de produção, para em pontos variados, aqui e na main, pelo defeito abaixo.
+- `ecossistema-flow` e `posicoes-flow`: passaram no build de produção.
+- `/ds`: abre em 1280 e 390 px, com Novidades, Ecossistema e campos. Tem um aviso de hidratação e 1 px de rolagem lateral em 390 px, iguais na main.
+- Cabeçalho com a aba Ecossistema em 390 px: manager e IC, três abas inteiras, sem rolagem lateral; nome longo do projeto corta com "…".
+- Banco: só acrescenta.
+
+### Defeito que já existe na main, fora deste escopo · PM
+
+**Importante · No build de produção, ao resolver uma dúvida da iniciativa, às vezes a tela não se atualiza.** Repeti o caminho alternando as duas versões: 9 de 36 vezes aqui e 9 de 35 na main. Com o merge do PR 152, os ICs também passam por isso. Outras ações da iniciativa, como enviar anexo e encerrar, pararam o roteiro do mesmo jeito, mas não medi a frequência.
+
+1. Abra uma iniciativa, responda uma dúvida e toque em "Sim, resolver dúvida".
+- Esperado: a dúvida aparece resolvida.
+- Obtido: em cerca de uma a cada quatro vezes, a tela continua como antes por pelo menos 6 segundos. Na rodada 1, vi que a resposta estava salva e que o servidor a devolvia.
+
+### Não testado
+
+- Leitor de tela real, Safari, Firefox, aparelho físico, banco e deploy da Vercel.
+- `eventos-flow`, `iniciativas-flow`, `jornada-saude`, `person-flow`, `admin-flow`, `squad-flow`, `time-flow`, `mcp-flow`, `segmento-livre`, `landing-flow` e `marco1-flow`: fora da regressão curta pedida.
+
+### Atritos de uso
+
+Continuam os da rodada 1, menos o dos cliques repetidos, resolvido. O botão "Avisar o manager" ainda não muda depois do clique.
