@@ -1,6 +1,6 @@
 # Ajustes da análise de iniciativas
 
-Status: pronto para merge
+Status: no ar
 Pedido em: 26/12/2026 · Branch: claude/project-thread-x9w1fb · PR: https://github.com/gabrielpms/coops-dp/pull/163
 
 ## Pedido
