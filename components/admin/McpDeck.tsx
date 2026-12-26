@@ -1,8 +1,9 @@
 'use client';
+import { Input } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
 import { useEffect, useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
-import { deskInput, label } from '../ds/tokens';
+import { label } from '../ds/tokens';
 
 type Tok = { id: string; name: string; last4: string; lastUsedAt: string | null; createdAt: string };
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }) : 'nunca usado');
@@ -57,7 +58,7 @@ export function McpDeck({ onClose }: { onClose: () => void }) {
         <div style={box}>
           <span style={{ ...label(11, '0.08em'), color: 'var(--lilac-300)' }}>OPÇÃO B · TOKEN PESSOAL (CLAUDE CODE E OUTROS CLIENTES MCP)</span>
           <div style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
-            <input aria-label="Nome do token" placeholder="Ex.: Claude Code do meu notebook" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} style={{ ...deskInput(), flex: '1 1 240px' }} />
+            <Input tone="desk" aria-label="Nome do token" placeholder="Ex.: Claude Code do meu notebook" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} style={{ flex: '1 1 240px' }} />
             <Button variant="accent" disabled={busy || !name.trim()} onClick={create} style={{ opacity: busy || !name.trim() ? 0.6 : 1 }}>{busy ? 'Gerando…' : 'Gerar token'}</Button>
           </div>
           <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>O token dá ao seu Claude o mesmo acesso que você tem às iniciativas. Ele aparece uma única vez e dá para revogar a qualquer momento.</span>

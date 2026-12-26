@@ -1,4 +1,5 @@
 'use client';
+import { TextArea } from '@/components/ds/Field';
 import { InlineNotice } from '@/components/ds/InlineNotice';
 import { useEffect, useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -127,7 +128,7 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
             </div>
             <span style={{ fontSize: 'var(--fs-14)' }}><b>Skill </b>{cur.skillName || 'nenhuma'}{cur.url && <> · <a href={/^https?:\/\//i.test(cur.url) ? cur.url : `https://${cur.url}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontWeight: 600 }}>abrir conteúdo ↗</a></>}</span>
             <label htmlFor="bg-notas" style={{ ...mono, fontSize: 'var(--fs-11)', color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>ANOTAÇÕES</label>
-            <textarea id="bg-notas" rows={4} readOnly={!isOwn} value={notes} onChange={(e) => setNotes(e.target.value)} style={{ fontFamily: 'inherit', fontSize: 'var(--fs-16)', lineHeight: 1.5, color: 'var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 65%, transparent)', border: '1.5px solid color-mix(in srgb, var(--ink-900) 30%, transparent)', borderRadius: 'var(--r-12)', padding: '12px 14px', resize: 'vertical', boxSizing: 'border-box', width: '100%' }} />
+            <TextArea id="bg-notas" rows={4} readOnly={!isOwn} value={notes} onChange={(e) => setNotes(e.target.value)} />
             {isOwn && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-10)', justifyContent: 'space-between' }}>
               <button type="button" onClick={remove} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--ink-900)', background: 'transparent', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 48, padding: '0 16px', cursor: 'pointer' }}>{cur.fromPowerUp ? 'Remover curso e power up' : 'Remover do deck'}</button>
               <button type="button" onClick={saveNotes} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-15)', color: 'var(--paper)', background: 'var(--ink-900)', border: 0, borderRadius: 'var(--r-14)', minHeight: 48, padding: '0 22px', cursor: 'pointer' }}>Salvar</button>

@@ -1,4 +1,5 @@
 'use client';
+import { TextArea } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
 import { useEffect, useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -100,7 +101,7 @@ export function EntregasClient({ user, person, projectId, isOwn, initiatives, de
               <button type="button" className="imp-cta" onClick={() => setImpOpen(true)} style={{ fontFamily: 'inherit', textAlign: 'left', color: 'var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 70%, transparent)', border: '1.5px dashed var(--ink-900)', borderRadius: 'var(--r-12)', padding: 'var(--sp-12)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', cursor: 'pointer' }}><span style={label(10)}>IMPACTO · PENDENTE</span><span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}>Já dá para ver o que mudou? Registre o número ou o sinal concreto.</span><span style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)', fontSize: 'var(--fs-14)', fontWeight: 700, background: 'var(--ink-900)', color: 'var(--paper)', borderRadius: 'var(--r-10)', padding: '8px 12px' }}><svg className="imp-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--paper)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 18l6-6 4 4 6-8" /><path d="M15 8h5v5" /></svg>Inserir impacto</span></button>
             ) : isOwn ? (<>
               <span style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>Impacto pendente</span>
-              <textarea aria-label="Impacto da entrega" value={impact} onChange={(e) => { setImpact(e.target.value); setImpactErr(false); }} placeholder="O que mudou por causa dessa entrega?" style={{ fontFamily: 'inherit', fontSize: 'var(--fs-15)', borderRadius: 'var(--r-10)', border: '1.5px solid color-mix(in srgb, var(--ink-900) 30%, transparent)', background: 'var(--paper)', padding: '10px 12px', minHeight: 80, resize: 'vertical', boxSizing: 'border-box', width: '100%' }} />
+              <TextArea compact aria-label="Impacto da entrega" value={impact} onChange={(e) => { setImpact(e.target.value); setImpactErr(false); }} placeholder="O que mudou por causa dessa entrega?" style={{ minHeight: 80 }} />
               {impactErr && <span role="alert" style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>Escreva o impacto para salvar.</span>}
               <Button variant="dark" size="compact" onClick={saveImpact} style={{ alignSelf: 'flex-start' }}>Salvar impacto</Button>{impOpen && <Button variant="outline" size="compact" onClick={() => { setImpOpen(false); setImpact(''); setImpactErr(false); }} style={{ alignSelf: 'flex-start' }}>Cancelar</Button>}
             </>) : <span style={{ fontSize: 'var(--fs-14)' }}>Impacto pendente</span>}

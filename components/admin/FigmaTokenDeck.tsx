@@ -1,10 +1,10 @@
 'use client';
+import { Input } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
-import { cardInput } from '../ds/tokens';
 import { GUIDES, GuideSteps } from './IntegrationGuide';
 
 const TAG = 'INTEGRAÇÕES · FIGMA';
@@ -41,7 +41,7 @@ export function FigmaTokenDeck({ configured, last4, onClose, onSaved }: { config
       <Title>{configured ? 'Trocar o token do Figma?' : 'Cole o token pessoal do Figma'}</Title>
       <Help>{configured ? `Hoje o token termina em ${last4}. Deixe em branco para manter.` : 'Ele é cifrado e só os 4 últimos caracteres aparecem aqui. ' + GUIDES.figma.why}</Help>
       <GuideSteps guide="figma" />
-      <input type="password" aria-label="Token pessoal do Figma" autoComplete="off" spellCheck={false} placeholder="figd_…" value={token} onChange={(e) => { setToken(e.target.value); setErrToken(null); }} style={cardInput} />
+      <Input type="password" aria-label="Token pessoal do Figma" autoComplete="off" spellCheck={false} placeholder="figd_…" value={token} onChange={(e) => { setToken(e.target.value); setErrToken(null); }} />
       <Err show={!!errToken}>{errToken}</Err>
       {configured && <Button variant="dark" disabled={busy} onClick={() => void call('DELETE')} style={{ alignSelf: 'flex-start' }}>Desconectar o Figma</Button>}
     </>) },
