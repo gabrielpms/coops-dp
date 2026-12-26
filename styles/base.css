@@ -26,3 +26,7 @@ html{scroll-behavior:smooth}
 @media (max-width:900px){.lp-hero{zoom:.5}.lp-crowd{zoom:.6}.lp-mesa{height:360px!important}}
 @media (max-width:520px){.lp-hero{zoom:.38}.lp-crowd{zoom:.45}}
 @media (max-width:900px){.lp-pill{display:none}}
+/* Cabeçalho do projeto: em telas estreitas as três abas dividem a largura (sem rolagem horizontal) */
+.coops-nav a{white-space:nowrap}
+@media (max-width:480px){.coops-nav{width:100%;box-sizing:border-box}.coops-nav a{flex:1 1 auto;text-align:center;padding:10px 6px!important;font-size:var(--fs-13)!important}}
+@media (max-width:359px){.coops-nav{flex-wrap:wrap}}
