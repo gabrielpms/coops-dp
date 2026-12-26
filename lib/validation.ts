@@ -47,7 +47,8 @@ export function hostOf(url: string): string {
 }
 
 // ---------- Wish list (M1) ----------
-export const WISH_ROLES = ['Designer IC', 'Lead / Manager', 'Head / Diretor(a)', 'Produto / Outro'] as const;
+export const WISH_ROLES = ['Designer IC', 'Lead / Manager', 'Mentor(a)', 'Head / Diretor(a)', 'Produto / Outro'] as const; // gravados como texto no banco: não renomear
+export type WishRole = (typeof WISH_ROLES)[number];
 export const WISH_TEAM_SIZES = ['Só eu', '2 a 5', '6 a 15', '16 a 40', 'Mais de 40'] as const;
 export const WISH_CHANNELS = ['E-mail', 'WhatsApp', 'LinkedIn'] as const;
 export const wishlistSchema = z.object({

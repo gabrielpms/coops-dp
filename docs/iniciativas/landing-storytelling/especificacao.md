@@ -1,6 +1,6 @@
 # Storytelling da landing page
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 26/12/2026 · Branch: claude/project-thread-hme266
 
 ## Pedido

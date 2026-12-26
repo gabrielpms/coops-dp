@@ -20,7 +20,7 @@ import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
 type Type = EventKind | 'ENTREGA';
 export type EventView = { id: string; type: Type; title: string; date: string; data: Record<string, any>; archived: boolean; mine: boolean; author: string; comments: { id: string; authorName: string; text: string; createdAt: string }[] };
-const COLOR: Record<Type, string> = { CHECKIN: 'var(--lilac-300)', FEEDBACK: 'var(--paper)', ENTREGA: 'var(--deck-agente)', PROMOCAO: '#E8C46A', MERITO: 'var(--deck-brain)', MUDANCA_TIME: 'var(--deck-agente)' };
+const COLOR: Record<Type, string> = { CHECKIN: 'var(--lilac-300)', FEEDBACK: 'var(--paper)', ENTREGA: 'var(--deck-agente)', PROMOCAO: 'var(--deck-promocao)', MERITO: 'var(--deck-brain)', MUDANCA_TIME: 'var(--deck-agente)' };
 const HINT: Record<EventKind, string> = { CHECKIN: 'Conversa 1:1 com resumo, pedidos e combinados.', FEEDBACK: 'O que alguém disse sobre o trabalho, com anexos.', PROMOCAO: 'Mudança de cargo ou de nível.', MERITO: 'Reconhecimento por algo que fez diferença.', MUDANCA_TIME: 'Saída de um squad e chegada em outro.' };
 const longDate = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return `${d} de ${MONTHS_LONG[m - 1]} de ${y}`; };
 const LS = 'coops.filter.eventos';

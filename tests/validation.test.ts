@@ -181,3 +181,21 @@ describe('clip (texto de objetivo nos cards)', () => {
     expect(clip('a'.repeat(300))).toBe(`${'a'.repeat(288)}…`);
   });
 });
+
+import { WISH_ROLES } from '@/lib/validation';
+import { ROLE_OPTIONS } from '@/components/landing/data';
+describe('papéis da wish list', () => {
+  const ok = { email: 'a@b.com', consent: true as const };
+  it('aceita quem faz mentoria', () => expect(wishlistSchema.parse({ ...ok, role: 'Mentor(a)' }).role).toBe('Mentor(a)'));
+  it('continua aceitando os papéis já gravados no banco', () => {
+    for (const role of ['Designer IC', 'Lead / Manager', 'Head / Diretor(a)', 'Produto / Outro']) expect(wishlistSchema.parse({ ...ok, role }).role).toBe(role);
+  });
+  it('não aceita inscrição sem papel', () => expect(() => wishlistSchema.parse(ok)).toThrow());
+  it('todo papel tem nome e opções próprias', () => {
+    expect(Object.keys(ROLE_OPTIONS).sort()).toEqual([...WISH_ROLES].sort());
+    for (const o of Object.values(ROLE_OPTIONS)) { expect(o.focus.length).toBeGreaterThan(1); expect(o.pains.length).toBeGreaterThan(1); expect(o.pains.length).toBeLessThanOrEqual(12); }
+  });
+  it('o convite e o formulário usam as mesmas palavras', () => {
+    expect([ROLE_OPTIONS['Lead / Manager'].nome, ROLE_OPTIONS['Mentor(a)'].nome, ROLE_OPTIONS['Designer IC'].nome]).toEqual(['Gerencio um time', 'Faço mentoria', 'Faço design']);
+  });
+});
