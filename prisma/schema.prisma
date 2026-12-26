@@ -148,6 +148,7 @@ model Project {
   persons         Person[]
   initiatives     Initiative[]
   alertDismissals AlertDismissal[]
+  ecoProducts     EcoProduct[]
 
   @@index([ownerId])
 }
@@ -686,4 +687,59 @@ model SquadDeckSeen {
   seenAt  DateTime  @default(now())
 
   @@id([userId, squadId, deck])
+}
+
+// ---------- Ecossistema ----------
+model EcoProduct {
+  id          String    @id @default(uuid())
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name        String
+  tagline     String    @default("")
+  stage       String // ECO_STAGES (lib/ecosystem.ts)
+  color       String // ECO_COLORS
+  decks       String[] // decks ligados (ECO_DECKS); desligar não apaga as cartas
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  cards    EcoCard[]
+  deckSeen EcoDeckSeen[]
+
+  @@index([projectId])
+}
+
+model EcoCard {
+  id          String     @id @default(uuid())
+  productId   String
+  product     EcoProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  deck        String
+  kind        String     @default("") // tipo, status, frequência ou fonte, conforme o deck (ECO_RULES)
+  title       String
+  description String     @default("")
+  level       String     @default("") // impacto ou confiança
+  value       String     @default("")
+  target      String     @default("")
+  scoreNow    Int?
+  scoreTarget Int?
+  cycle       String // ciclo em que a carta nasceu; não muda ao editar
+  createdById String?
+  updatedById String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  deletedAt   DateTime?
+
+  @@index([productId, deck])
+}
+
+// Última vez que cada pessoa abriu cada deck do produto (para o "N novas").
+model EcoDeckSeen {
+  userId    String
+  productId String
+  product   EcoProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  deck      String
+  seenAt    DateTime   @default(now())
+
+  @@id([userId, productId, deck])
 }
