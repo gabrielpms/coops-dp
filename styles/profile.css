@@ -97,3 +97,14 @@
 .coops-pu:hover .pu-spk2{animation-delay:.18s}.coops-pu:hover .pu-spk3{animation-delay:.36s}.coops-pu:hover .pu-spk4{animation-delay:.52s}
 @keyframes puSpark{0%{opacity:0;transform:scale(.3)}30%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(.6)}}
 @media (prefers-reduced-motion: reduce){.coops-pu,.coops-pu *{animation:none!important;transition:none!important}}
+/* Cabeçalho no celular, dentro de um projeto: marca, projeto e conta em uma linha; a navegação na segunda. O papel e o manager ficam só nas telas largas. */
+@media (max-width:640px){
+  .coops-hd--proj{gap:12px!important;flex-wrap:wrap}
+  .coops-hd--proj .coops-hd-l{display:contents!important}
+  .coops-hd--proj .coops-hd-proj{flex:1 1 0!important;min-width:0;flex-wrap:nowrap!important;overflow:hidden}
+  .coops-hd--proj .coops-hd-proj>span:first-child{min-width:0}
+  .coops-hd--proj .coops-hd-proj>span:first-child>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .coops-hd--proj .coops-hd-proj>span:not(:first-child),.coops-hd--proj .coops-hd-role{display:none!important}
+  .coops-hd--proj .coops-hd-nav{order:3;flex:1 0 100%;box-sizing:border-box}
+  .coops-hd--proj .coops-hd-nav a{flex:1;white-space:nowrap;padding:10px 8px!important;text-align:center;box-sizing:border-box;min-height:44px!important;display:flex;align-items:center;justify-content:center}
+}

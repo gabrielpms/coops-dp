@@ -6,10 +6,10 @@ import { BackLink } from '@/components/ds/BackLink';
 import type { AlertPage } from '@/lib/alerts/rules';
 
 /** Banner de deck aberto (`coops-mban`): caixa de ícone, "← voltar", H1, tile de avatar e ação. */
-export function OpenDeckBanner({ bg, icon, title, desc, back, avatar, cta, chip, avatarBg, avatarCrown, avatarHref, tile, alertsPage }: {
+export function OpenDeckBanner({ bg, icon, title, desc, back, avatar, cta, chip, avatarBg, avatarHref, tile, alertsPage }: {
   alertsPage?: AlertPage;
   bg: string; icon: ReactNode; title: string; desc: string; back: { href: string; label: string }; avatar?: AvatarConfig | null; cta?: { label: string; onClick: () => void } | null;
-  tile?: ReactNode; chip?: ReactNode; avatarBg?: string; avatarCrown?: boolean; avatarHref?: string;
+  tile?: ReactNode; chip?: ReactNode; avatarBg?: string; avatarHref?: string;
 }) {
   return (
     <>
@@ -24,7 +24,7 @@ export function OpenDeckBanner({ bg, icon, title, desc, back, avatar, cta, chip,
       </div>
       <div style={{ position: 'relative', flex: '0 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 'var(--sp-12)' }}>
         {tile && <span className="coops-mban-me" style={{ width: 112, height: 84, boxSizing: 'border-box', borderRadius: 'var(--r-18)', background: '#7FB8DD', border: '2px solid var(--ink-900)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-4)' }}>{tile}</span>}
-        {avatar && (() => { const ab = avatarBg ?? 'var(--paper)'; const st = { width: 112, height: 84, boxSizing: 'border-box', borderRadius: 'var(--r-18)', background: ab, border: '2px solid var(--ink-900)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', overflow: 'hidden', lineHeight: 0, textDecoration: 'none' } as const; const av = <Avatar {...avatar} crown={!!avatarCrown} bg={ab} size={82} label="" />; return avatarHref ? <CoopsLink href={avatarHref} aria-label={`Voltar para ${back.label.replace(/^←\s*/, '')}`} className="coops-mban-me" style={st}>{av}</CoopsLink> : <span className="coops-mban-me" style={st}>{av}</span>; })()}
+        {avatar && (() => { const ab = avatarBg ?? 'var(--paper)'; const st = { width: 112, height: 84, boxSizing: 'border-box', borderRadius: 'var(--r-18)', background: ab, border: '2px solid var(--ink-900)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', overflow: 'hidden', lineHeight: 0, textDecoration: 'none' } as const; const av = <Avatar {...avatar} bg={ab} size={82} label="" />; return avatarHref ? <CoopsLink href={avatarHref} aria-label={`Voltar para ${back.label.replace(/^←\s*/, '')}`} className="coops-mban-me" style={st}>{av}</CoopsLink> : <span className="coops-mban-me" style={st}>{av}</span>; })()}
         {cta && <button type="button" onClick={cta.onClick} className="coops-mban-btn" style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--paper)', background: 'var(--ink-900)', border: '2px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 48, padding: '0 18px', cursor: 'pointer' }}>{cta.label}</button>}
       </div>
     </section>

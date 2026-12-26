@@ -1,5 +1,6 @@
 import { db } from './db';
 import { accessibleWhere } from './projects';
+import { isLeader } from './leadership';
 import { fail, requireUser, isResponse } from './api/http';
 import type { SessionUser } from './session';
 import type { NextResponse } from 'next/server';
@@ -34,10 +35,13 @@ export async function loadPersonPage(projectId: string, personId: string) {
   if (!user) redirect('/cadastro');
   const person = await db.person.findFirst({
     where: { id: personId, projectId, deletedAt: null, project: accessibleWhere(user.id) },
-    include: { squads: { include: { squad: true } } },
+    include: { squads: { include: { squad: true } }, user: { select: { role: true } }, leads: { select: { deletedAt: true } } },
   });
   if (!person) notFound();
   const isOwn = person.userId === user.id, isManager = user.role === 'MANAGER';
   if (!isOwn && !isManager) redirect('/hub');
-  return { user, person, isOwn, isManager };
+  // A coroa marca liderança (PRD 4.5): vem do papel ou da liderança cadastrada, não do que ficou salvo no avatar.
+  const crown = isLeader(person);
+  const avatar = person.avatar || crown ? { ...((person.avatar as object | null) ?? {}), crown } : null;
+  return { user, person: { ...person, avatar }, isOwn, isManager };
 }
