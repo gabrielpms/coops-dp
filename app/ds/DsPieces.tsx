@@ -1,0 +1,110 @@
+'use client';
+import { useState } from 'react';
+import { AdminBanner, AdminCard, AddCard } from '@/components/admin/AdminBanner';
+import { AvatarEditor, DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
+import { AppHeader } from '@/components/ds/AppHeader';
+import { BottomSheet } from '@/components/ds/BottomSheet';
+import { Button } from '@/components/ds/Button';
+import { FocusClose } from '@/components/ds/FocusCard';
+import { PasswordField } from '@/components/ds/PasswordField';
+import { ProjectProvider } from '@/components/ds/ProjectContext';
+import { EcoIcon } from '@/components/ds/icons/EcosystemIcons';
+import { IconUsers } from '@/components/ds/icons/AdminIcons';
+import { label } from '@/components/ds/tokens';
+import { ECO_PILE } from '@/components/ecosystem/meta';
+import { AddTile, Choices, EcoBanner, EcoEmpty, EcoPile, Meter, RemoveLink, SectionHead } from '@/components/ecosystem/parts';
+import { AccessFields } from '@/components/team/AccessFields';
+import { SquadChoice } from '@/components/team/SquadChoice';
+import { AddRow, ChipList, SummaryRow } from '@/components/wizard/parts';
+
+const noop = () => {};
+const col = { display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' } as const;
+const grid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-28)', alignItems: 'start' } as const;
+const lightCard = { ...col, background: 'var(--deck-skills)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', borderRadius: 'var(--r-22)', padding: 'var(--sp-20)', minWidth: 0 } as const;
+const Name = ({ children }: { children: string }) => <span style={label(11, '0')}>{children}</span>;
+
+/** Cabeçalho das telas logadas, com e sem projeto. `inert`: é só vitrine, não navega nem encerra a sessão de quem abriu a página. */
+export function HeaderDemo() {
+  const project = { id: 'exemplo', name: 'Nimbo Pay', mePersonId: 'exemplo', manager: { name: 'Carla', isMe: false } };
+  return (
+    <div style={{ ...col, gap: 'var(--sp-28)' }}>
+      <div style={col}><Name>Manager, fora de um projeto</Name><div inert><AppHeader name="Carla" email="carla@exemplo.com" role="MANAGER" /></div></div>
+      <div style={col}><Name>IC, dentro de um projeto</Name><div inert><ProjectProvider value={project}><AppHeader name="Mariana" email="mariana@exemplo.com" role="IC" /></ProjectProvider></div></div>
+    </div>
+  );
+}
+
+/** Painel que sobe da base: o de verdade, aberto pelo botão. */
+export function SheetDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="accent" size="md" onClick={() => setOpen(true)} style={{ alignSelf: 'flex-start' }}>Abrir o painel</Button>
+      {open && <BottomSheet tag="DS · PAINEL" title="Título do painel" sub="Um painel por vez." onClose={() => setOpen(false)}><p style={{ margin: 0, fontSize: 'var(--fs-16)', lineHeight: 1.5 }}>Aqui entram os decks de perguntas e os formulários. Esc, o X e o clique fora fecham.</p></BottomSheet>}
+    </>
+  );
+}
+
+/** Carta, pilha, carta encerrada e as cartas de criar, com os componentes das telas. */
+export function PileDemo() {
+  const eco = ECO_PILE.lilas;
+  return (
+    <div style={grid}>
+      <AdminCard bg="var(--deck-skills)" icon={<IconUsers bg="var(--deck-skills)" />} big="12" bigLabel="NÚMERO" kicker="CARTA" title="Carta comum" foot="Levanta e inclina no hover" onClick={noop} aria="Exemplo de carta comum" />
+      <EcoPile id="ds-pilha" href="#cartas-e-pilha" aria="Exemplo de pilha de cartas" colors={eco} corner={<EcoIcon name="eco" />} count="04" countLabel="CARTAS" foot="Abre em leque no hover"><span style={{ ...label(11), marginTop: 'auto' }}>PILHA</span><span style={{ fontSize: 'var(--fs-20)', fontWeight: 600, lineHeight: 1.2 }}>Pilha de cartas</span></EcoPile>
+      <AdminCard bg="var(--ink-300)" icon={<IconUsers bg="var(--ink-300)" />} big="03" bigLabel="NÚMERO" kicker="ENCERRADA" title="Carta encerrada" foot="Mesma carta, em cinza" onClick={noop} aria="Exemplo de carta encerrada" />
+      <AddCard title="Nova carta" sub="AddCard, na Administração" onClick={noop} />
+      <AddTile title="Nova carta" sub="AddTile, no Ecossistema" onClick={noop} />
+    </div>
+  );
+}
+
+/** Os outros dois banners das telas; o de deck pessoal fica em BannerDemo. */
+export function BannersDemo() {
+  return (
+    <div style={{ ...col, gap: 'var(--sp-28)' }}>
+      <div style={col}><Name>Administração</Name><AdminBanner view="admin" title="Administração" desc="Descrição curta do que mora nesse deck." back={{ href: '#banner-do-deck', label: 'Hub de projetos' }} meAvatar={DEFAULT_AVATAR_CFG} onMe={noop} cta={{ label: '+ Projeto', onClick: noop }} /></div>
+      <div style={col}><Name>Ecossistema, com ação e só para leitura</Name>
+        <EcoBanner bg="var(--deck-saude)" kicker="NIMBO PAY · CICLO Q4" title="Ecossistema" text="Descrição curta da área." stats={[['02', 'produtos'], ['11', 'cartas']]} icon={<EcoIcon name="eco" size={84} />} action={{ label: '+ Produto', onClick: noop }} />
+        <EcoBanner bg="var(--deck-brain)" title="Apostas" text="Descrição curta do deck." stats={[['04', 'cartas']]} icon={<EcoIcon name="apostas" size={84} />} layers={2} />
+      </div>
+    </div>
+  );
+}
+
+/** Botão de fechar sobre carta clara. O do painel, sobre fundo escuro, aparece em "Painel que sobe da base". */
+export const CloseDemo = () => <div style={{ ...lightCard, padding: 'var(--sp-16)', alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center' }}><FocusClose onClick={noop} /><span style={{ fontSize: 'var(--fs-14)' }}>Fechar a carta</span></div>;
+
+/** Peças de preencher e de conferir usadas dentro dos decks de perguntas. */
+export function FormPiecesDemo() {
+  const [text, setText] = useState('');
+  const [items, setItems] = useState(['Pesquisa', 'Prototipação']);
+  const [pick, setPick] = useState<string | null>('Crescimento');
+  const [squad, setSquad] = useState<string | null>('s1');
+  const [pass, setPass] = useState('');
+  const [access, setAccess] = useState('');
+  return (
+    <div style={{ ...grid, gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))' }}>
+      <div style={lightCard}><Name>AddRow e ChipList</Name>
+        <AddRow value={text} onChange={setText} placeholder="Ex.: Estratégia" aria="Nova skill de exemplo" onAdd={() => { const t = text.trim(); if (t && !items.includes(t)) setItems([...items, t]); setText(''); }} />
+        <ChipList items={items} onRemove={(i) => setItems(items.filter((_, k) => k !== i))} />
+      </div>
+      <div style={lightCard}><Name>Choices e SquadChoice</Name>
+        <Choices title="MOMENTO" items={['Descoberta', 'Crescimento', 'Maturidade']} value={pick} onPick={setPick} />
+        <SquadChoice squads={[{ id: 's1', name: 'Pagamentos', color: 'var(--deck-jornada)' }, { id: 's2', name: 'Conta', color: 'var(--deck-agente)' }]} value={squad} onChange={setSquad} />
+      </div>
+      <div style={lightCard}><Name>AccessFields</Name><AccessFields id="ds-acesso" email="mariana@exemplo.com" password={access} onPassword={setAccess} /></div>
+      <div style={lightCard}><Name>SummaryRow, Meter e RemoveLink</Name><SummaryRow k="OBJETIVO" v="Conduzir a pesquisa do ciclo" /><Meter now={3} target={5} /><RemoveLink busy={false} onClick={noop}>Remover esta carta</RemoveLink></div>
+      <div style={col}><Name>PasswordField</Name><PasswordField id="ds-senha" label="Senha" value={pass} onChange={setPass} autoComplete="new-password" hint="Pelo menos 8 caracteres" /></div>
+    </div>
+  );
+}
+
+export function EcoEmptyDemo() {
+  return <div style={col}><SectionHead id="ds-section-head" title="Título de seção" hint="SectionHead, com o apoio à direita" /><EcoEmpty color="var(--deck-saude)" icon="eco" kicker="DECK VAZIO" title="Nenhuma carta ainda" text="Explica o que entra aqui e oferece a primeira ação." cta={{ label: 'Criar a primeira', onClick: noop }} /></div>;
+}
+
+export function AvatarEditorDemo() {
+  const [v, setV] = useState(DEFAULT_AVATAR_CFG);
+  return <div style={{ ...lightCard, maxWidth: 720, boxSizing: 'border-box' }}><AvatarEditor value={v} onChange={setV} /></div>;
+}

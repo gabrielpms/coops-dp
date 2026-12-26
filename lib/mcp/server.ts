@@ -7,7 +7,7 @@ export const SERVER_INFO = { name: 'coops', title: 'Coops · iniciativas', versi
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 // A Vercel recusa respostas acima de 4,5 MB, e o base64 aumenta o arquivo em um terço: 3 MB viram 4 MB.
 const MAX_FILE = 3 * 1024 * 1024;
-// O briefing leva a skill inteira (a de heurística passa de 65 mil caracteres). Sem este aviso, o Claude Code corta respostas acima de 50 mil e o método não chega ao modelo.
+// O briefing leva o método da skill, e as referências chegam a 60 mil caracteres por chamada. Sem este aviso, o Claude Code corta respostas acima de 50 mil e o método não chega ao modelo.
 const LONG_RESULT = { 'anthropic/maxResultSizeChars': 200_000 };
 
 const INSTRUCTIONS = [
@@ -45,11 +45,11 @@ export const TOOLS: Tool[] = [
   },
   {
     name: 'obter_referencia', title: 'Ler uma referência da skill', _meta: LONG_RESULT,
-    description: 'Lê um arquivo de references/ da skill do passo atual, pelo nome listado no briefing. Arquivo pequeno vem inteiro; do grande vem o índice das seções, e o texto delas vem ao chamar de novo com "secoes".',
-    inputSchema: { type: 'object', properties: { iniciativaId: { type: 'string', description: 'Id da iniciativa em análise' }, arquivo: { type: 'string', description: 'Nome do arquivo, como listado no briefing' }, secoes: { type: 'array', items: { type: 'integer', minimum: 0 }, description: 'Números das seções a ler, como no índice (opcional)' } }, required: ['iniciativaId', 'arquivo'], additionalProperties: false },
-    args: idArg.extend({ arquivo: z.string().min(1).max(200), secoes: z.array(z.number().int().min(0)).max(200).optional() }),
+    description: 'Lê um arquivo de references/ da skill do passo atual, pelo nome listado no briefing. Arquivo pequeno vem inteiro; do grande vem o índice das seções, e o texto vem ao chamar de novo com "capitulos" (o número no título do capítulo, como a skill cita) ou "secoes" (o número no índice), nunca os dois juntos.',
+    inputSchema: { type: 'object', properties: { iniciativaId: { type: 'string', description: 'Id da iniciativa em análise' }, arquivo: { type: 'string', description: 'Nome do arquivo, como listado no briefing' }, secoes: { type: 'array', items: { type: 'integer', minimum: 0 }, description: 'Números das seções a ler, como no índice (opcional; não combina com capitulos)' }, capitulos: { type: 'array', items: { type: 'integer', minimum: 1 }, description: 'Números dos capítulos a ler, como no título "Capítulo N" (opcional; não combina com secoes)' } }, required: ['iniciativaId', 'arquivo'], additionalProperties: false },
+    args: idArg.extend({ arquivo: z.string().min(1).max(200), secoes: z.array(z.number().int().min(0)).max(200).optional(), capitulos: z.array(z.number().int().min(1)).max(200).optional() }),
     run: async (user, a) => {
-      const r = await referenceFor(user, a.iniciativaId, a.arquivo, a.secoes);
+      const r = await referenceFor(user, a.iniciativaId, a.arquivo, { sections: a.secoes, chapters: a.capitulos });
       if (!r.ok) throw new ToolError(r.message);
       return r.text;
     },
@@ -74,7 +74,7 @@ export const TOOLS: Tool[] = [
   },
   {
     name: 'enviar_resultado', title: 'Enviar o resultado de um passo', _meta: LONG_RESULT,
-    description: 'Envia o resultado JSON do passo atual da análise. A plataforma valida o formato, guarda e devolve o briefing do passo seguinte (ou avisa que a análise terminou). Se o formato for recusado, corrija e envie de novo.',
+    description: 'Envia o resultado JSON do passo atual da análise. A plataforma valida o formato e os limites de cada campo, guarda e devolve o briefing do passo seguinte (ou avisa que a análise terminou). Se o formato for recusado, corrija e envie de novo.',
     inputSchema: { type: 'object', properties: { iniciativaId: { type: 'string' }, passo: { type: 'string', enum: ['rotear', 'heuristica', 'metricas', 'estrategia', 'consolidar'] }, resultado: { type: 'object', description: 'O objeto JSON no formato pedido no briefing' } }, required: ['iniciativaId', 'passo', 'resultado'], additionalProperties: false },
     args: idArg.extend({ passo: z.string().min(1).max(30), resultado: z.unknown() }),
     run: async (user, a) => {

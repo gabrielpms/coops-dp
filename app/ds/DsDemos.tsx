@@ -2,26 +2,22 @@
 import { useState } from 'react';
 import { FocusCard, FocusClose } from '@/components/ds/FocusCard';
 import { DateCalendar } from '@/components/ds/DateCalendar';
-import { AnalysisOverlay } from '@/components/initiative/AnalysisOverlay';
+import { Button } from '@/components/ds/Button';
 import { mono } from '@/components/ds/tokens';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { BannerStar } from '@/components/ds/icons/BannerIcons';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 
-const btn = { fontFamily: 'inherit', fontWeight: 600, fontSize: 15, minHeight: 48, padding: '0 20px', borderRadius: 14, cursor: 'pointer' } as const;
-
-/** Demos interativas do /ds: calendário, carta em foco e overlay do agente. */
+/** Demos interativas do /ds: calendário e carta em foco. */
 export function DsDemos() {
   const [date, setDate] = useState('');
   const [focus, setFocus] = useState<DOMRect | null | false>(false);
-  const [an, setAn] = useState(false);
   return (
     <>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
         <div style={{ width: 340 }}><DateCalendar value={date} onChange={setDate} max={new Date().toISOString().slice(0, 10)} /><p style={{ ...mono, fontSize: 12, color: 'var(--ink-300)' }}>{date || 'nenhuma data escolhida'}</p></div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <button type="button" onClick={(e) => setFocus(e.currentTarget.getBoundingClientRect())} style={{ ...btn, background: 'var(--deck-skills)', border: '2px solid var(--ink-900)', color: 'var(--ink-900)' }}>Abrir carta em foco</button>
-          <button type="button" onClick={() => setAn(true)} style={{ ...btn, background: 'var(--deck-agente)', border: '2px solid var(--ink-900)', color: 'var(--ink-900)' }}>Ver o agente analisando</button>
+          <Button variant="accent" size="md" onClick={(e) => setFocus(e.currentTarget.getBoundingClientRect())}>Abrir carta em foco</Button>
         </div>
       </div>
       {focus !== false && (
@@ -35,12 +31,11 @@ export function DsDemos() {
           </div>
         </FocusCard>
       )}
-      {an && <AnalysisOverlay contextCount={4} resolvedCount={2} ready onDone={() => setAn(false)} onCancel={() => setAn(false)} />}
     </>
   );
 }
 
 /** Banner de deck da página /ds: fica aqui (client) porque o `cta` leva uma função, que um Server Component não pode passar. */
 export function BannerDemo({ avatar }: { avatar: Partial<AvatarConfig> }) {
-  return <OpenDeckBanner bg="var(--deck-skills)" icon={<BannerStar />} back={{ href: '/ds', label: 'Voltar' }} title="Título do deck" desc="Descrição curta do que mora nesse deck." chip="Só você e seu manager veem" avatar={avatar as AvatarConfig} avatarBg="#D9B84B" cta={{ label: '+ Carta', onClick: () => {} }} />;
+  return <OpenDeckBanner bg="var(--deck-skills)" icon={<BannerStar />} back={{ href: '/ds', label: 'Meu perfil' }} title="Título do deck" desc="Descrição curta do que mora nesse deck." chip="Só você e seu manager veem" avatar={avatar as AvatarConfig} avatarBg="#D9B84B" cta={{ label: '+ Carta', onClick: () => {} }} />;
 }
