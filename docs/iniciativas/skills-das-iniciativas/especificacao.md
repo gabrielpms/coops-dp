@@ -1,6 +1,6 @@
 # Skills atualizadas das iniciativas
 
-Status: pronto para merge
+Status: no ar
 Pedido em: 26/12/2026 · Branch: claude/project-thread-x9w1fb · PR: https://github.com/gabrielpms/coops-dp/pull/158
 
 ## Pedido
@@ -67,3 +67,4 @@ O PR 152 remove a exigência de manager em `lib/mcp/runs.ts` e muda uma frase em
 - 26/12/2026: o e-mail pessoal do Gabriel sai da cópia pública de um artigo (PM).
 - 26/12/2026: depois do QA, o índice passou a dizer que o número da seção não é o do capítulo, e o prazo esgotado ganhou mensagem própria (PM).
 - 26/12/2026: com a entrada de "Iniciativas para ICs" na `main`, o IC com acesso ao projeto também lê as referências, porque conduz a análise (regra do Gabriel naquela iniciativa).
+- 26/12/2026: o Gabriel aprovou o merge ("pode fazer o merge dos 4 pontos que estao esperando minha aprovação").
