@@ -143,6 +143,7 @@ model Project {
   referenceLinks  ReferenceLink[]
   leaderships     Leadership[]
   skillCategories SkillCategory[]
+  jobPositions    JobPosition[]
   skills          Skill[]
   invites         Invite[]
   squads          Squad[]
@@ -197,6 +198,31 @@ model Skill {
   position   Int            @default(0)
   ratings    SkillRating[]
   studyItems StudyItem[]
+}
+
+// Posição do time (ex.: Product Designer) e a escada de níveis dela. Cada projeto tem as suas.
+model JobPosition {
+  id               String     @id @default(uuid())
+  projectId        String
+  project          Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name             String
+  responsibilities String     @default("") // valem para todos os níveis, uma por linha
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  levels           JobLevel[]
+
+  @@index([projectId])
+}
+
+model JobLevel {
+  id               String      @id @default(uuid())
+  positionId       String
+  position         JobPosition @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  name             String
+  order            Int // 0 = primeiro nível da carreira
+  responsibilities String      @default("")
+
+  @@index([positionId])
 }
 
 model Invite {
