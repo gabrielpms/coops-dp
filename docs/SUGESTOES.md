@@ -15,7 +15,9 @@ Ideias do PM para a Coops, à espera da decisão do Gabriel. O que ele aceita vi
 | 5 | **Fixar um projeto no hub** | Quem tem vários projetos | A pessoa procura o mesmo projeto entre os outros todo dia. | Pequeno | Demanda inventada para o ensaio do time em 26/12/2026; já foi construída e testada, mas não está no repositório |
 | 6 | **Ligar cada pessoa a uma posição e a um nível** | Manager e IC | As posições ficam cadastradas, mas ninguém vê em que nível está nem o que falta para o próximo. | Médio | `docs/iniciativas/posicoes-e-niveis/especificacao.md`: ficou fora desta entrega |
 | 7 | **Dizer se o indicador melhora subindo ou caindo** | Manager | No Ecossistema, um indicador que deve cair (churn, tempo) não mostra progresso, porque a plataforma não sabe a direção. | Pequeno | QA do Ecossistema, 26/12/2026 |
-| 8 | **Trazer de volta uma carta encerrada** | IC e manager | Na virada do ciclo, uma carta encerrada por engano só volta pelo "Desfazer" imediato. Depois disso, é preciso criar outra do zero. | Pequeno | `docs/iniciativas/virada-do-ciclo/qa.md`, rodada 2 |
+| 8 | **O ano da pessoa em uma linha do tempo** | Manager, mentor e IC | Saúde, power ups, estudos e promoções ficam em decks separados. Quem prepara uma conversa precisa abrir um por um para ver o que mudou. A landing já mostra essa ideia. | Médio | Bloco "O que mudou desde a última conversa?" da landing, de que o Gabriel gostou |
+| 9 | **Manter o foco dentro da ficha da lista** | Quem navega por teclado | Com a ficha aberta, a tecla Tab leva à página de trás. | Pequeno | `docs/iniciativas/landing-storytelling/qa.md`, detalhe 3 |
+| 10 | **Trazer de volta uma carta encerrada** | IC e manager | Na virada do ciclo, uma carta encerrada por engano só volta pelo "Desfazer" imediato. Depois disso, é preciso criar outra do zero. | Pequeno | `docs/iniciativas/virada-do-ciclo/qa.md`, rodada 2 |
 
 O PM começaria pela 3: é pequena e deixa todas as próximas entregas mais seguras.
 
