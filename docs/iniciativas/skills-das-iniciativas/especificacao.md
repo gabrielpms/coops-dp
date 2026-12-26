@@ -1,7 +1,7 @@
 # Skills atualizadas das iniciativas
 
 Status: pronto para merge
-Pedido em: 26/12/2026 · Branch: claude/project-thread-x9w1fb
+Pedido em: 26/12/2026 · Branch: claude/project-thread-x9w1fb · PR: https://github.com/gabrielpms/coops-dp/pull/158
 
 ## Pedido
 
