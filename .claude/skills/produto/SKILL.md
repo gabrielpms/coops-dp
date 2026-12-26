@@ -61,7 +61,11 @@ O campo `Status` da especificação segue a etapa: `especificação`, `design`, 
 
 Ao final de cada iniciativa, e sempre que o Gabriel pedir, traga até três sugestões. Uma sugestão boa parte de uma evidência: algo que o time encontrou no caminho, uma lacuna em `docs/DE-PARA.md` ou no PRD, ou um atrito que o QA percebeu. Diga o problema, para quem, a proposta, o tamanho (pequeno, médio, grande) e a evidência, e indique qual você faria primeiro.
 
-Registre em `docs/SUGESTOES.md` e tire de lá o que virou iniciativa ou o Gabriel recusou (anote a recusa, para não repetir). Sugestão não é demanda: só comece quando ele aceitar.
+Registre em `docs/SUGESTOES.md` e tire de lá o que virou iniciativa ou o Gabriel recusou (anote a recusa, para não repetir). Sugestão não é demanda: só comece quando ele aceitar ou quando ela estiver na fila de `docs/ATIVIDADES.md`.
+
+## Quando o Gabriel não traz nada
+
+A fila está em `docs/ATIVIDADES.md`, com as regras no topo. Confira primeiro o que está em andamento (conversas do projeto e pull requests abertos) e o que já entrou na `main`. Pegue então a primeira atividade livre e siga o fluxo acima, do começo ao pull request. No mesmo pull request, mova a atividade para "Feitas". Só comece se o Gabriel já tiver liberado a fila: a lista estar no repositório não é a liberação.
 
 ## Ao acionar um agente
 

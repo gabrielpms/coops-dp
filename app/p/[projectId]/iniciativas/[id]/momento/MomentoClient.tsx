@@ -148,7 +148,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays }: {
             <Button variant="ghost" size="md" onClick={() => jogar(lastPlay.toolId)}>Reabrir deck</Button>
           </section>); })()}
         {error && !play && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
-        <p style={{ margin: 0, color: 'var(--ink-300)', fontSize: 'var(--fs-14)' }}>As respostas são fixas por enquanto; o agente de IA entra no M9.</p>
+        <p style={{ margin: 0, color: 'var(--ink-300)', fontSize: 'var(--fs-14)' }}>As cartas de resposta são modelos prontos. Adapte ao seu caso antes de levar para a mesa.</p>
       </div>
 
       {dialogOpen && (

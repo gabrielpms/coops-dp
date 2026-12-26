@@ -148,7 +148,6 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
             ) : null;
           })}
         </section>
-        <p style={{ margin: 0, color: 'var(--ink-300)', fontSize: 'var(--fs-14)' }}>O deck de ferramentas do momento entra no próximo passo.</p>
       </div>
 
       {editing && (
