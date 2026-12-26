@@ -1,6 +1,6 @@
 # Virada do ciclo na Jornada
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 26/12/2026 · Branch: claude/project-thread-nnnny1 · PR: —
 
 ## Pedido
@@ -96,3 +96,4 @@ export function carryTitle(n: number, cycle: string): string;
 - 26/12 (PM): focos entram junto com objetivos, porque somem da mesma forma na virada.
 - 26/12 (PM): o prazo é revisto ao continuar, porque costuma citar uma data do ciclo que acabou e a carta não pode ser editada depois.
 - 26/12 (PM): a carta de aviso fica na grade, e não numa seção própria, pelo princípio 6 do PRD.
+- 26/12 (PM): a rota também recusa com 400 a carta que não está entre as pendências do ciclo e o "Desfazer" de carta que não está encerrada. O link do perfil usa `?virada=1` para abrir em "Ciclo atual".

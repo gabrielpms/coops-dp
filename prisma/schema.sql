@@ -389,3 +389,37 @@ ALTER TABLE "Initiative" ADD CONSTRAINT "Initiative_projectId_fkey" FOREIGN KEY 
 -- AddForeignKey
 ALTER TABLE "Draft" ADD CONSTRAINT "Draft_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
+
+-- CreateEnum
+CREATE TYPE "JourneyKind" AS ENUM ('OBJETIVO', 'FOCO');
+
+-- CreateTable
+CREATE TABLE "JourneyGoal" (
+    "id" TEXT NOT NULL,
+    "personId" TEXT NOT NULL,
+    "cycle" TEXT NOT NULL,
+    "kind" "JourneyKind" NOT NULL,
+    "title" TEXT NOT NULL,
+    "why" TEXT,
+    "signal" TEXT,
+    "activities" JSONB NOT NULL DEFAULT '[]',
+    "measure" TEXT,
+    "levelFrom" INTEGER,
+    "levelTo" INTEGER,
+    "practice" TEXT,
+    "progress" INTEGER NOT NULL DEFAULT 0,
+    "outcome" TEXT,
+    "continuedFromId" TEXT,
+    "createdById" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    "deletedAt" TIMESTAMP(3),
+
+    CONSTRAINT "JourneyGoal_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE INDEX "JourneyGoal_personId_idx" ON "JourneyGoal"("personId");
+
+-- AddForeignKey
+ALTER TABLE "JourneyGoal" ADD CONSTRAINT "JourneyGoal_personId_fkey" FOREIGN KEY ("personId") REFERENCES "Person"("id") ON DELETE CASCADE ON UPDATE CASCADE;
