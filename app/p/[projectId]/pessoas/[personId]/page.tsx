@@ -1,5 +1,6 @@
 import { db } from '@/lib/db';
 import { loadPersonPage } from '@/lib/person';
+import { healthAccess } from '@/lib/healthAccess';
 import { readDraft } from '@/lib/drafts';
 import { projectCycle } from '@/lib/projectCycle';
 import { ProfileClient } from './ProfileClient';
@@ -14,6 +15,7 @@ export const dynamic = 'force-dynamic';
 export default async function PessoaPage({ params }: { params: Promise<{ projectId: string; personId: string }> }) {
   const { projectId, personId } = await params;
   const { user, person, isOwn, isManager } = await loadPersonPage(projectId, personId);
+  const healthSeen = await healthAccess(personId, user.id);
   const { cycle } = await projectCycle(projectId);
   const [squadOptions, project, powerUps, deliveries, study, ratings, draft, goalsAll, healthRows, eventsByType, lastEvent, focos, champFrentes, allGoals] = await Promise.all([
     isManager && !isOwn ? db.squad.findMany({ where: { projectId, deletedAt: null }, orderBy: { createdAt: 'asc' }, select: { id: true, name: true, color: true } }) : Promise.resolve([] as { id: string; name: string; color: string }[]),
@@ -24,7 +26,7 @@ export default async function PessoaPage({ params }: { params: Promise<{ project
     db.skillRating.findMany({ where: { personId, cycle } }),
     readDraft<any>(user.id, 'powerup', personId),
     db.journeyGoal.findMany({ where: { personId, deletedAt: null, cycle }, select: { kind: true, title: true, progress: true, activities: true } }),
-    db.healthCheckin.findMany({ where: { personId }, orderBy: { createdAt: 'desc' }, take: 8 }),
+    healthSeen.canSee ? db.healthCheckin.findMany({ where: { personId }, orderBy: { createdAt: 'desc' }, take: 8 }) : [],
     db.personEvent.groupBy({ by: ['type'], where: { personId, archivedAt: null }, _count: { _all: true } }),
     db.personEvent.findFirst({ where: { personId, archivedAt: null }, orderBy: { date: 'desc' }, select: { title: true, type: true, date: true } }),
     db.journeyGoal.findMany({ where: { personId, deletedAt: null, cycle, kind: 'FOCO' }, select: { title: true } }),
@@ -53,6 +55,7 @@ export default async function PessoaPage({ params }: { params: Promise<{ project
       studySummary={{ total: study.length, active: study.filter((s) => s.progress < s.total).length, latest: study[0] ? { title: study[0].title, type: study[0].type, pct: Math.round((study[0].progress / study[0].total) * 100) } : null }}
       deliverySummary={{ total: deliveries.length, delivered: deliveries.filter((d) => d.status === 'ENTREGUE').length, paused: deliveries.filter((d) => d.status === 'PAUSADA').length, latest: deliveries[0] ? { title: deliveries[0].title } : null }}
       journeySummary={{ done: cycleProgress(objectivesOf(goalsAll)).reached, focos: focos.map((x) => x.title),  total: goalsAll.length, goals: objectivesOf(goalsAll).length, avg: cycleProgress(objectivesOf(goalsAll)).percent, first: goalsAll[0]?.title ?? null, carry: carry?.cycle && carry.goals.length ? carryTitle(carry.goals.length, carry.cycle) : null }}
+      healthLocked={!healthSeen.canSee} healthLeader={healthSeen.leader}
       healthSummary={healthLast ? { avg: avgH(healthLast), cycle: healthLast.cycle, current: healthLast.cycle === cycle, low: lowDim ? DIM_LOW[lowDim] : null, delta: healthPrev ? avgH(healthLast) - avgH(healthPrev) : null, prevCycle: healthPrev?.cycle ?? null } : null}
       eventSummary={{ total: eventCount + deliveries.filter((d) => d.status === 'ENTREGUE').length, last: lastEvent ? { title: lastEvent.title, type: lastEvent.type, date: lastEvent.date.toISOString().slice(0, 10) } : null, checkins: nEv('CHECKIN'), feedbacks: nEv('FEEDBACK') }}
       draft={draft}

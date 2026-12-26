@@ -52,7 +52,7 @@ node e2e/marco1-flow.mjs          # fluxo E2E com o servidor rodando em :3000 (u
 
 ## Decisões e pendências
 
-- **Login:** e-mail + senha criada no cadastro (mín. 8 caracteres, hash scrypt em `lib/password.ts`). Google fica para depois (PRD §12.5). Ainda **não há** "esqueci minha senha", verificação de e-mail nem limite de tentativas de login; contas criadas antes da senha (sem `passwordHash`) não conseguem entrar até haver recuperação de senha.
+- **Login:** e-mail + senha criada no cadastro (mín. 8 caracteres, hash scrypt em `lib/password.ts`). Google fica para depois (PRD §12.5). Ainda **não há** "esqueci minha senha" nem verificação de e-mail. A senha criada pela liderança é provisória, e o login tem limite de tentativas (`lib/throttle.ts`); contas criadas antes da senha (sem `passwordHash`) não conseguem entrar até haver recuperação de senha.
 - **Convites:** são salvos e vinculam a pessoa ao projeto quando ela cria a conta com o mesmo e-mail; o envio real é M10 (hoje só log).
 - **Estilos:** inline como nos protótipos, para manter os valores exatos; classes/animações compartilhadas em `styles/motion.css`.
 - **TanStack Query** entra com as ações otimistas do Marco 2; no Marco 1 só há criar/editar projeto e rascunhos.

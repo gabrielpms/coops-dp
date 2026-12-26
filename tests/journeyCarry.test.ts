@@ -99,7 +99,7 @@ describe('journeyCarrySchema', () => {
 // ---------- rota ----------
 type Row = Record<string, any>;
 const s = vi.hoisted(() => ({ rows: [] as Row[], user: null as any, person: null as any }));
-vi.mock('@/lib/session', () => ({ currentUser: vi.fn(async () => s.user) }));
+vi.mock('@/lib/session', () => ({ sessionUser: vi.fn(async () => s.user) }));
 vi.mock('@/lib/db', () => {
   const match = (r: Row, where: Row) => Object.entries(where).every(([k, v]) => (r[k] ?? null) === v);
   const journeyGoal = {

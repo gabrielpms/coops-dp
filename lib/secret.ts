@@ -2,7 +2,7 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:
 
 const key = () => createHash('sha256').update(`coops-access-password:${process.env.SESSION_SECRET ?? ''}`).digest();
 
-/** Cifra (AES-256-GCM) a senha criada pela liderança para que ela possa ser consultada depois. Nunca é usada no login: quem vale é o hash. */
+/** Cifra (AES-256-GCM) as chaves de integração do dono da conta (Anthropic e Figma). Senha de login nunca passa por aqui: dela só existe o hash. */
 export function sealSecret(plain: string): string {
   const iv = randomBytes(12);
   const c = createCipheriv('aes-256-gcm', key(), iv);

@@ -33,7 +33,7 @@ export function AddToSquadSheet({ projectId, squad, candidates, onNew, onClose, 
     <BottomSheet tag="SQUAD · ADICIONAR PESSOA" title={stage === 'choice' ? 'Quem entra no squad?' : 'Escolha o usuário'} sub={stage === 'choice' ? `Coloque alguém à mesa de ${squad.name}.` : 'Quem já estava em outro squad muda para este.'} onClose={onClose}>
       {stage === 'choice' ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>
-          <AdminCard bg="var(--lilac-300)" icon={<IconUsers bg="var(--lilac-300)" />} big="+" bigLabel="NOVO" kicker="CADASTRAR" title="Novo usuário" foot="Monte o avatar, crie o e-mail e a senha de acesso e já coloque no squad" aria="Cadastrar um novo usuário neste squad" onClick={onNew} />
+          <AdminCard bg="var(--lilac-300)" icon={<IconUsers bg="var(--lilac-300)" />} big="+" bigLabel="NOVO" kicker="CADASTRAR" title="Novo usuário" foot="Monte o avatar, crie o e-mail e a senha provisória e já coloque no squad" aria="Cadastrar um novo usuário neste squad" onClick={onNew} />
           <AdminCard bg="var(--deck-agente)" icon={<IconUsers bg="var(--deck-agente)" />} big={String(candidates.length).padStart(2, '0')} bigLabel={candidates.length === 1 ? 'DISPONÍVEL' : 'DISPONÍVEIS'} kicker="ESCOLHER DA LISTA" title="Usuário já cadastrado" foot={candidates.length ? 'Quem já está no projeto e ainda não está neste squad' : 'Todos do projeto já estão neste squad'} aria="Escolher um usuário já cadastrado" onClick={() => setStage('existing')} />
         </div>
       ) : (

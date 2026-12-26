@@ -26,7 +26,7 @@ const MGR_TIPS: Record<Dim, (fn: string) => string> = {
 
 const mono = "'JetBrains Mono', ui-monospace, monospace";
 const TAG: Record<Dim, string> = { saude: 'BEM-ESTAR', design: 'CLAREZA', produto: 'CLAREZA', negocio: 'CLAREZA' };
-export function SaudeClient({ user, person, projectId, isOwn, history, draft, cycle }: { cycle: string; draft: { v: Record<string, number>; note: string } | null; user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null }; projectId: string; isOwn: boolean; history: H[] }) {
+export function SaudeClient({ user, person, projectId, isOwn, leader, history, draft, cycle }: { /** quem, além da própria pessoa, vê as respostas */ leader: string | null; cycle: string; draft: { v: Record<string, number>; note: string } | null; user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null }; projectId: string; isOwn: boolean; history: H[] }) {
   const { refresh } = useCoopsRouter();
   const cur = cycle;
   const last = history[0] ?? null;
@@ -80,8 +80,8 @@ export function SaudeClient({ user, person, projectId, isOwn, history, draft, cy
         <OpenDeckBanner bg="var(--deck-saude)" icon={<BannerHeart />} avatar={{ ...DEFAULT_AVATAR_CFG, ...(person.avatar ?? {}) }} tileBg="#7FB8DD" tileHref={`/p/${projectId}/pessoas/${person.id}`}
           back={{ href: `/p/${projectId}/pessoas/${person.id}`, label: `${isOwn ? 'Meu perfil' : person.name}` }}
           title={isOwn ? 'Check-in de saúde' : `Saúde de ${fn}`}
-          desc={isOwn ? 'Dê sua nota de 1 a 5 em cada carta. Só você e seu manager veem as respostas.' : `O que ${fn} respondeu no período. Use como ponto de partida do próximo 1:1, não como avaliação.`}
-          chip={isOwn ? 'Só você e seu manager veem' : `Só ${fn} e você veem`} />
+          desc={isOwn ? `Dê sua nota de 1 a 5 em cada carta. ${leader ? `Só você e ${leader} veem` : 'Só você vê'} as respostas.` : `O que ${fn} respondeu no período. Use como ponto de partida do próximo 1:1, não como avaliação.`}
+          chip={isOwn ? (leader ? `Só você e ${leader} veem` : 'Só você vê') : `Só ${fn} e você veem`} />
         {!isOwn && !last ? <p style={{ margin: 0, color: 'var(--ink-300)', fontSize: 'var(--fs-16)' }}>{fn} ainda não fez nenhum check-in de saúde.</p> : (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-28)', alignItems: 'flex-start' }}>
             <div style={{ flex: '999 1 560px', minWidth: 0 }}>

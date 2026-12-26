@@ -9,10 +9,13 @@ if (process.env.VERCEL_ENV === 'production') {
   // DDL precisa de conexão direta (sem pooler). Sem --accept-data-loss: se algo for destrutivo, o push recusa.
   const direct = process.env.POSTGRES_URL_NON_POOLING ?? process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
   if (!direct) {
-    console.warn('[build] Nenhuma URL de banco encontrada: pulando a criação das tabelas.');
+    console.error('[build] Nenhuma URL de banco encontrada: esta versão não foi publicada.');
+    process.exit(1);
   } else {
     const r = run('npx', ['prisma', 'db', 'push', '--skip-generate'], { DATABASE_URL: direct });
-    if (r.status !== 0) console.warn('[build] prisma db push falhou: o site sobe, mas confira as tabelas no banco.');
+    // Sem as tabelas desta versão o login para de funcionar: melhor manter no ar a versão anterior.
+    if (r.status !== 0) { console.error('[build] prisma db push falhou: esta versão não foi publicada. Confira o banco e publique de novo.'); process.exit(1); }
+    if (run('node', ['scripts/senhas-provisorias.mjs'], { DATABASE_URL: direct }).status !== 0) { console.error('[build] Não deu para atualizar as senhas guardadas: esta versão não foi publicada.'); process.exit(1); }
   }
 } else if (process.env.VERCEL) {
   console.log('[build] Build fora de produção na Vercel: o banco não foi alterado.');
