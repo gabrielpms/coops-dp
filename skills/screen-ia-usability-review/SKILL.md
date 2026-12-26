@@ -55,6 +55,23 @@ No topo da página, o contexto aparece em cartões (objetivo, usuário, especifi
 
 Percorrer todas as lentes, mas só relatar o que for relevante para esta tela. Não preencher categoria por obrigação.
 
+**Base de boas práticas:** antes de analisar, ler as duas referências, ambas resumos organizados por estas lentes:
+- `references/teixeira-boas-praticas-ux.md`: *Introdução e boas práticas em UX Design* (Fabricio Teixeira, Casa do Código). Usabilidade, microtextos, formulários, prevenção de erro e checklist.
+- `references/covert-make-sense-of-any-mess.md`: *How to Make Sense of Any Mess* (Abby Covert). Estrutura (hierarquia, heterarquia, sequência, hipertexto), classificação exata × ambígua, facetas, vocabulário controlado, substantivos e verbos, e estrutura antes de superfície.
+
+Como usar o Teixeira:
+- Use as perguntas de cada lente como roteiro de varredura. Isso inclui as 4 perguntas de "diga o que fazer a seguir", as perguntas de "informação em pequenas doses" e os padrões de prevenção de erro.
+- Use o vocabulário Remover / Organizar / Esconder / Mover nas recomendações sobre excesso de informação.
+- Para achados de rótulo, CTA e mensagem, aplique a seção de microtextos.
+- Termine com o checklist do cap. 13 (Simples, Acionável, Inteligente, Agradável, Relevante) para ver se algo ficou de fora. Itens de "Relevante" viram perguntas para o time.
+Como usar o Covert:
+- Na lente A, rode as 10 perguntas de varredura do fim do arquivo.
+- Em achados de organização, nomeie o padrão de estrutura em uso e se ele combina com a tarefa.
+- Em achados de rotulagem, verifique se cada objeto tem um nome só e se cada ação tem um verbo claro (vocabulário controlado).
+- Quando o problema for estrutural, a recomendação também precisa ser estrutural. Um diagrama de caixas e setas pode ajudar a explicá-la.
+
+Citação: no campo `principio`, cite o livro quando ele sustentar o achado, no formato "Teixeira, cap. 4.4" ou "Covert, cap. 6", junto com Nielsen ou Dan Brown. Parafraseie sempre e não copie frases dos livros.
+
 ## A. Arquitetura da informação
 - **Hierarquia e prioridade:** a informação mais importante para a tarefa é a mais visível? O olhar segue a ordem certa?
 - **Organização e agrupamento:** os itens relacionados estão juntos? Os grupos fazem sentido para o modelo mental do usuário (não do organograma ou do banco de dados)?
@@ -931,6 +948,7 @@ Escrever em português, direto e específico. Sempre nomear o elemento exato ("o
 - **Análise sempre coerente:** depois de qualquer reavaliação (na página ou no chat), diagnóstico, linha do score, dimensões, quick wins, perguntas e contexto precisam refletir o novo estado. Nenhuma parte da página pode continuar falando de um problema como estava antes.
 - **Score coerente:** o score precisa ser consistente com os problemas listados. Um score alto com problemas críticos indica erro na conta.
 
+- **Erro é da interface:** escrever achados como falha da tela ("a tela não deixa claro…"), nunca do usuário.
 - **Prioridade acima de volume:** 5 a 10 problemas bem fundamentados valem mais que 30 observações rasas. Se houver muitos de baixa severidade, agrupar.
 - **Problema, não gosto pessoal:** toda crítica precisa de um princípio e de um impacto no usuário. Evitar "eu preferiria".
 - **Recomendação acionável:** dizer o que fazer, não só o que está errado.
