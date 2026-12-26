@@ -1,0 +1,84 @@
+{
+  "sugestoesPosicao": {
+    "Product Designer": "Desenha fluxos e telas a partir de problemas do usuário e do negócio.\nTesta soluções com usuários antes e depois de lançar.\nTrabalha junto com produto e engenharia, do entendimento à entrega.",
+    "UX Researcher": "Planeja e conduz pesquisas para o time decidir com evidência.\nTransforma achados em recomendações claras.\nMantém o repositório de aprendizados do projeto.",
+    "UX Writer": "Escreve os textos da interface com a voz da marca.\nCuida de clareza, consistência e acessibilidade da linguagem.\nMantém o guia de conteúdo.",
+    "Content Designer": "Estrutura o conteúdo das jornadas para a pessoa entender e agir.\nDefine hierarquia, nomenclatura e mensagens de erro.",
+    "Design Ops": "Organiza ferramentas, rituais e processos do time de design.\nMede a saúde da operação e remove atritos do dia a dia.",
+    "Design Lead": "Lidera um grupo de designers em um ou mais squads.\nGarante qualidade, ritmo e desenvolvimento das pessoas."
+  },
+  "sugestoesNivel": {
+    "Estágio": "Aprende o processo de design acompanhando o time. Executa tarefas pequenas com revisão próxima e documenta o que aprendeu.",
+    "Júnior": "Executa telas e fluxos de uma frente com apoio. Usa o design system, participa de testes com usuários e pede revisão antes de entregar.",
+    "Pleno": "Conduz uma frente sozinho, do problema ao handoff. Propõe soluções, roda testes e negocia escopo com produto e engenharia.",
+    "Sênior": "Lidera problemas ambíguos de ponta a ponta. Influencia o roadmap do squad, é referência de qualidade e apoia quem está chegando.",
+    "Especialista": "Referência no tema para vários squads. Define padrões, eleva a qualidade da disciplina e forma outras pessoas.",
+    "Principal": "Define a direção da disciplina no projeto. Resolve problemas que cruzam produtos e representa design nas decisões de negócio.",
+    "_outro": "Descreva o que {nivel} entrega: autonomia, escopo e influência no time."
+  },
+  "posicoes": [
+    {
+      "id": "p1",
+      "nome": "Product Designer",
+      "responsabilidades": "Desenha fluxos e telas a partir de problemas do usuário e do negócio.\nTesta soluções com usuários antes e depois de lançar.\nTrabalha junto com produto e engenharia, do entendimento à entrega.",
+      "niveis": [
+        {
+          "id": "p1-jr",
+          "nome": "Júnior",
+          "ordem": 0,
+          "responsabilidades": "Executa telas e fluxos de uma frente com apoio. Usa o design system, participa de testes com usuários e pede revisão antes de entregar."
+        },
+        {
+          "id": "p1-pl",
+          "nome": "Pleno",
+          "ordem": 1,
+          "responsabilidades": "Conduz uma frente sozinho, do problema ao handoff. Propõe soluções, roda testes e negocia escopo com produto e engenharia."
+        },
+        {
+          "id": "p1-sr",
+          "nome": "Sênior",
+          "ordem": 2,
+          "responsabilidades": "Lidera problemas ambíguos de ponta a ponta. Influencia o roadmap do squad, é referência de qualidade e apoia quem está chegando."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "nome": "UX Researcher",
+      "responsabilidades": "Planeja e conduz pesquisas para o time decidir com evidência.\nTransforma achados em recomendações claras.\nMantém o repositório de aprendizados do projeto.",
+      "niveis": [
+        {
+          "id": "p2-pl",
+          "nome": "Pleno",
+          "ordem": 0,
+          "responsabilidades": "Planeja e roda estudos qualitativos e quantitativos de uma frente e transforma achados em recomendações para o squad."
+        },
+        {
+          "id": "p2-sr",
+          "nome": "Sênior",
+          "ordem": 1,
+          "responsabilidades": "Define a agenda de pesquisa do projeto, escolhe os métodos e ensina o time a pesquisar com qualidade."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "nome": "UX Writer",
+      "responsabilidades": "Escreve os textos da interface com a voz da marca.\nCuida de clareza, consistência e acessibilidade da linguagem.\nMantém o guia de conteúdo.",
+      "niveis": [
+        {
+          "id": "p3-jr",
+          "nome": "Júnior",
+          "ordem": 0,
+          "responsabilidades": "Escreve textos de interface seguindo o guia de voz, com revisão de uma pessoa mais experiente."
+        },
+        {
+          "id": "p3-pl",
+          "nome": "Pleno",
+          "ordem": 1,
+          "responsabilidades": ""
+        }
+      ]
+    }
+  ]
+}

@@ -157,7 +157,7 @@ export function DsPage() {
         {[['skills', 'var(--deck-skills)', <BannerStar key="a" size={56} />], ['brain gym', 'var(--deck-brain)', <BannerBrain key="b" size={56} />], ['jornada', 'var(--deck-jornada)', <BannerJourney key="c" size={56} />], ['entregas', 'var(--deck-agente)', <BannerDelivery key="d" size={56} />], ['eventos', 'var(--lilac-300)', <BannerEvents key="e" size={56} />]].map(([n, bg, ic]) => <Cell key={String(n)} bg={String(bg)} name={String(n)}>{ic}</Cell>)}
         <Cell bg="var(--deck-saude)" name="saúde"><BannerHeart /></Cell>
       </div></Sec>
-      <Sec t="Administração · ícones de banner"><div style={row}>{(['admin', 'me', 'lid', 'hab', 'dados', 'usr', 'int'] as const).map((k) => <Cell key={k} bg="var(--lilac-300)" name={k}><BannerIcon kind={k} bg="var(--lilac-300)" /></Cell>)}</div></Sec>
+      <Sec t="Administração · ícones de banner"><div style={row}>{(['admin', 'me', 'lid', 'hab', 'dados', 'usr', 'int', 'pos'] as const).map((k) => <Cell key={k} bg="var(--lilac-300)" name={k}><BannerIcon kind={k} bg="var(--lilac-300)" /></Cell>)}</div></Sec>
       <Sec t="Saúde · um ícone por pergunta"><div style={row}>{(['saude', 'design', 'produto', 'negocio'] as const).map((k) => <Cell key={k} bg="var(--deck-saude)" name={k}><DimIcon id={k} ink="var(--ink-900)" bg="var(--deck-saude)" /></Cell>)}</div></Sec>
       <Sec t="Brain gym · tipos de estudo"><div style={row}>{study.map((t) => <Cell key={t} bg="var(--deck-brain)" name={t.toLowerCase()}><StudyTypeIcon type={t} /></Cell>)}</div></Sec>
       <Sec t="Deck de registros · tipos de carta"><div style={row}>{events.map((t) => <Cell key={t} bg="var(--lilac-300)" name={t.toLowerCase()}><EventTypeIcon type={t} /></Cell>)}</div></Sec>

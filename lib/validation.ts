@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ECO_COLORS, ECO_DECKS, ECO_LIMITS, ECO_RULES, ECO_STAGES } from './ecosystem';
+import { nameKey, POSITION_MAX } from './positions';
 
 export const SEGMENTS = ['Fintech', 'Healthtech', 'Varejo', 'Educação', 'Mobilidade', 'SaaS B2B', 'Logística', 'Mídia'] as const;
 export const DEFAULT_SKILLS = ['Pesquisa com usuários', 'Interação e protótipo', 'Visual e sistemas', 'Facilitação', 'Visão de negócio'];
@@ -141,6 +142,20 @@ export const categorySchema = z.object({
   name: text(80).min(1, 'Escreva o nome da categoria'),
   skills: z.array(text(80).min(1)).min(1, 'Adicione pelo menos uma skill').max(50),
 });
+const NO_POSITION_NAME = 'Escreva o nome da posição para seguir.', NO_LEVELS = 'Escolha pelo menos um nível para seguir.', NO_LEVEL_NAME = 'Escreva o nome do nível.';
+const responsibilities = z.string().trim().max(POSITION_MAX.text, `As responsabilidades podem ter no máximo ${POSITION_MAX.text} caracteres.`).optional().default('');
+/** Posição do time com a escada de níveis, na ordem de carreira. O `id` do nível só é usado ao editar. */
+export const positionSchema = z.object({
+  name: z.string({ message: NO_POSITION_NAME }).trim().min(1, NO_POSITION_NAME).max(POSITION_MAX.name, `O nome da posição pode ter no máximo ${POSITION_MAX.name} caracteres.`),
+  responsibilities,
+  levels: z.array(z.object({
+    id: text(80).min(1).optional(),
+    name: z.string({ message: NO_LEVEL_NAME }).trim().min(1, NO_LEVEL_NAME).max(POSITION_MAX.levelName, `O nome do nível pode ter no máximo ${POSITION_MAX.levelName} caracteres.`),
+    responsibilities,
+  }), { message: NO_LEVELS }).min(1, NO_LEVELS).max(POSITION_MAX.levels, `Uma posição pode ter no máximo ${POSITION_MAX.levels} níveis.`)
+    .refine((ls) => new Set(ls.map((l) => nameKey(l.name))).size === ls.length, 'Já existe um nível com esse nome.'),
+});
+export type PositionInput = z.infer<typeof positionSchema>;
 export const CATEGORY_SUGGESTIONS = ['Pesquisa e descoberta', 'Interação e prototipação', 'Visual e sistemas', 'Escrita e conteúdo', 'Dados e experimentação', 'Negócio e liderança'];
 export const LEADER_TITLES = ['Head de Design', 'Design Manager', 'Design Lead', 'Diretor(a) de Design'];
 

@@ -104,6 +104,20 @@
 .ad-hv:hover .ad-gl,.ad-hv:focus-visible .ad-gl{animation:adGlint 2.4s ease-in-out infinite}
 @keyframes adSweep{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
 @keyframes adGlint{0%,20%,55%,100%{opacity:0}30%,45%{opacity:1}}
+/* Posições e níveis: insígnia (escudo e três divisas) e peças do deck */
+.ad-sh{transform-origin:32px 56px;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.ad-hv:hover .ad-sh,.ad-hv:focus-visible .ad-sh{transform:rotate(-6deg) translateY(-2px)}
+.ad-ch{stroke-width:3}
+.ad-hv:hover .ad-ch,.ad-hv:focus-visible .ad-ch{animation:adRank 1.5s cubic-bezier(.34,1.4,.64,1) infinite}
+.ad-ch2{animation-delay:.15s!important}.ad-ch3{animation-delay:.3s!important}
+@keyframes adRank{0%,55%,100%{transform:none;opacity:1}18%{transform:translateY(-5px);opacity:.45}36%{transform:translateY(-2px);opacity:1}}
+/* a escada recua 12 px por degrau (no máximo 36); em tela estreita o recuo e os espaços encolhem para o nome caber */
+.pw-row{gap:10px;margin-left:calc(var(--i) * 12px)}
+@media (max-width:480px){.pw-row{gap:4px;margin-left:calc(var(--i) * 4px)}}
+.pw-mini,.pw-seg{transition:transform .16s ease,background .2s ease}
+.pw-mini:not([aria-disabled="true"]):hover,.pw-seg:hover{transform:translateY(-2px)}.pw-mini:not([aria-disabled="true"]):active{transform:scale(.94)}
+.pw-mini:focus-visible,.pw-seg:focus-visible,.pw-link:focus-visible{outline:3px solid var(--ink-900);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.pw-mini,.pw-seg{transition:none!important;transform:none!important}}
 .ad-key{transform-origin:22px 32px}
 .ad-static:hover .ad-key,.ad-static:focus-visible .ad-key{animation:adKey 1.8s cubic-bezier(.34,1.4,.64,1) infinite}
 @keyframes adKey{0%,100%{transform:rotate(0)}35%,60%{transform:rotate(-35deg)}}
