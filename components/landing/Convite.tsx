@@ -1,25 +1,32 @@
+'use client';
+import { useRef, useState } from 'react';
 import type { WishRole } from '@/lib/validation';
-import { BG_DESTAQUE, BIA, LIA, NINA, ROLE_OPTIONS } from './data';
-import { Boneco, type AbreLista } from './pecas';
+import { useCena, type Vivo } from '../avatar/AvatarVivo';
+import { MEIO, PESSOA_DO_PAPEL, ROLE_OPTIONS, TIME } from './data';
+import { Cara, vars, type AbreLista } from './pecas';
 
-const LUGARES: { papel: WishRole; cor: string; quem: typeof LIA }[] = [
-  { papel: 'Lead / Manager', cor: 'var(--lilac-300)', quem: { ...NINA, bg: BG_DESTAQUE } },
-  { papel: 'Mentor(a)', cor: 'var(--deck-agente)', quem: BIA },
-  { papel: 'Designer IC', cor: 'var(--deck-skills)', quem: LIA },
-];
+const PAPEIS: WishRole[] = ['Lead / Manager', 'Mentor(a)', 'Designer IC'];
 
 export function Convite({ onLista }: { onLista: AbreLista }) {
+  const [papel, setPapel] = useState<WishRole | null>(null);
+  const secao = useRef<HTMLElement>(null), rostos = useRef<(Vivo | null)[]>([]);
+  const cena = useCena(secao);
+  const sel = papel ? TIME.indexOf(PESSOA_DO_PAPEL[papel]) : -1;
   return (
-    <section className="bloco papel claro" id="convite" aria-labelledby="t-con">
-      <div className="texto"><h2 id="t-con">Quer experimentar a Coops?</h2><p className="corpo">Conte como você trabalha e entre na lista. Avisamos quando abrir a sua vez.</p></div>
-      <div className="lugares">
-        {LUGARES.map((l) => (
-          <button key={l.papel} className="lugar carta" type="button" style={{ background: l.cor }} onClick={(e) => onLista(e, l.papel)}>
-            <strong>{ROLE_OPTIONS[l.papel].nome}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg></strong>
-            <span aria-hidden="true"><Boneco quem={l.quem} /></span>
-          </button>
+    <section className="bloco lilas" id="convite" aria-labelledby="t-convite" ref={secao}><div className="largura">
+      <h2 id="t-convite">Quer experimentar a Coops?</h2>
+      <p className="apoio"><span>Conte como você trabalha e entre na lista. </span><span>Avisamos quando abrir a sua vez.</span></p>
+      <fieldset className="papel7"><legend className="so-leitor">Como você trabalha</legend>
+        {PAPEIS.map((p) => (
+          <label key={p} style={vars({ '--cor': PESSOA_DO_PAPEL[p].cor })}>
+            <input type="radio" name="papel" value={p} autoComplete="off" checked={p === papel} onChange={() => { setPapel(p); rostos.current[TIME.indexOf(PESSOA_DO_PAPEL[p])]?.impulso(-26, 20); }} />{ROLE_OPTIONS[p].nome}
+          </label>
         ))}
+      </fieldset>
+      <button className="btn" type="button" onClick={(e) => onLista(e, papel)}>Quero entrar na lista</button>
+      <div className="turma" aria-hidden="true">
+        {TIME.map((g, i) => <Cara key={g.nome} ref={(v) => { rostos.current[i] = v; }} p={g} className={`cara${i === (sel < 0 ? MEIO : sel) ? ' maior' : ''}`} cena={cena} mouseAntes reacao={i === sel ? 'Oi' : null} foco={sel >= 0 && i !== sel ? () => rostos.current[sel]?.el : null} />)}
       </div>
-    </section>
+    </div></section>
   );
 }

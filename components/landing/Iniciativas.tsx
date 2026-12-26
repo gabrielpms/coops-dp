@@ -1,70 +1,70 @@
 'use client';
-import { useLayoutEffect, useRef, useState } from 'react';
-import { Pista, semMovimento, vars } from './pecas';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import { useCena, type Vivo } from '../avatar/AvatarVivo';
+import { THEO } from './data';
+import { anima, Cara, type Diz } from './pecas';
 
-// A frase final é fixa por resposta: é uma demonstração, sem IA.
-const PERGUNTAS = [
-  { vaga: 'Quem é mais afetado?', q: 'Quem é mais afetado?', k: 'Mais afetado', cor: 'var(--deck-brain)', giro: '2deg', opcoes: [['Quem abre conta pelo celular', 'Quem abre conta pelo celular desiste no envio do documento.'], ['Quem troca de aparelho', 'Quem troca de aparelho desiste no envio do documento.']] },
-  { vaga: 'Como saber que deu certo?', q: 'E como saber que deu certo?', k: 'Deu certo se', cor: 'var(--deck-skills)', giro: '-1.5deg', opcoes: [['Mais gente termina o envio', 'Deu certo se mais gente terminar o envio.'], ['Menos gente pede ajuda', 'Deu certo se menos gente pedir ajuda.']] },
+/** O exemplo é fixo, sem IA. */
+const PERGUNTAS: [q: string, opcoes: string[]][] = [
+  ['Quem é mais afetado?', ['Quem abre conta pelo celular', 'Quem troca de aparelho']],
+  ['Como saber que deu certo?', ['Mais gente termina o envio', 'Menos gente pede ajuda']],
 ];
+const useAntesDePintar = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-function Estrela({ pula }: { pula: boolean }) {
+export function Iniciativas({ diz }: { diz: Diz }) {
+  const [resp, setResp] = useState<string[]>([]);
+  const [mira, setMira] = useState<Element | null>(null); // a opção com o mouse em cima
+  const [oi, setOi] = useState(false);
+  const secao = useRef<HTMLElement>(null), ficha = useRef<HTMLDivElement>(null), theo = useRef<Vivo>(null);
+  const depois = useRef<{ de?: DOMRect; tecla: boolean } | null>(null), relogio = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const cena = useCena(secao);
+  const n = resp.length, pronto = n === PERGUNTAS.length;
+  useEffect(() => () => clearTimeout(relogio.current), []);
+
+  // a resposta voa do botão para a linha dela; pelo teclado, o foco segue para o próximo botão
+  useAntesDePintar(() => {
+    const d = depois.current; depois.current = null;
+    if (!d) return;
+    const a = [...ficha.current!.querySelectorAll('.a')].at(-1), r = a?.getBoundingClientRect();
+    if (d.de && r) anima(a, [{ transform: `translate(${d.de.left - r.left}px,${d.de.top - r.top}px)` }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    if (d.tecla) ficha.current!.querySelector<HTMLElement>('.opcao,.fim button')?.focus({ preventScroll: true });
+  }, [n]);
+
+  const responde = (e: MouseEvent<HTMLElement>, o: string) => {
+    depois.current = { de: e.currentTarget.getBoundingClientRect(), tecla: e.detail === 0 };
+    setResp([...resp, o]); setMira(null); setOi(true);
+    theo.current?.impulso(-26, 20);
+    clearTimeout(relogio.current); relogio.current = setTimeout(() => setOi(false), 620);
+    diz(n + 1 === PERGUNTAS.length ? 'Agora dá para desenhar.' : PERGUNTAS[n + 1][0]);
+  };
+
   return (
-    <svg className={`estrela${pula ? ' pula' : ''}`} viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 60 38 94 50 60 62 50 94 40 62 6 50 40 38z" fill="var(--deck-agente)" stroke="var(--ink-900)" strokeWidth="3" strokeLinejoin="round" /><circle cx="44" cy="48" r="3.5" fill="var(--ink-900)" /><circle cx="56" cy="48" r="3.5" fill="var(--ink-900)" /><path d="M44 57c4 3 8 3 12 0" fill="none" stroke="var(--ink-900)" strokeWidth="3" strokeLinecap="round" /></svg>
-  );
-}
-
-export function Iniciativas() {
-  const [respostas, setRespostas] = useState<string[][]>([]);
-  const passo = respostas.length, pergunta = PERGUNTAS[passo];
-  const opcoes = useRef<HTMLDivElement>(null);
-  const cartas = useRef<(HTMLDivElement | null)[]>([]);
-  const de = useRef<DOMRect | null>(null); // de onde a resposta sai voando
-  const teclado = useRef(false);
-
-  useLayoutEffect(() => {
-    if (teclado.current) { teclado.current = false; opcoes.current?.querySelector('button')?.focus({ preventScroll: true }); }
-    const o = de.current, c = cartas.current[passo - 1]; de.current = null;
-    if (!o || !c || semMovimento()) return;
-    const a = c.parentElement!.getBoundingClientRect(), giro = `rotate(${PERGUNTAS[passo - 1].giro})`;
-    c.animate([
-      { transform: `translate(${o.left + o.width / 2 - a.left - a.width / 2}px,${o.top + o.height / 2 - a.top - a.height / 2}px) scale(.9,.4)`, opacity: 0.6, zIndex: 5 },
-      { transform: giro, opacity: 1, zIndex: 5 },
-    ], { duration: 560, easing: 'cubic-bezier(.34,1.3,.64,1)' });
-  }, [passo]);
-
-  const responde = (e: React.MouseEvent<HTMLButtonElement>, r: string[]) => { de.current = e.currentTarget.getBoundingClientRect(); teclado.current = e.detail === 0; setRespostas([...respostas, r]); };
-  return (
-    <section className="bloco lilas claro" id="iniciativas" aria-labelledby="t-ini">
-      <div className="duas">
-        <div className="texto">
-          <h2 id="t-ini">O que falta saber antes de desenhar?</h2>
-          <p className="corpo">Um pedido chega em uma frase. A Coops pergunta o que falta e reúne respostas, referências e telas. Quem faz design chega ao desenho sabendo o que resolver.</p>
-          <p className="corpo" style={{ fontWeight: 700 }}>Cada projeto desses é uma iniciativa.</p>
-          <p className="nota">Cada pessoa do time pode conectar o próprio Claude para analisar o material e receber um parecer.</p>
-        </div>
-        <div className="tampo conversa">
-          <span className="etiqueta">Exemplo</span>
-          <div className="vagas">
-            <div className="vaga"><div className="carta" style={vars({ background: 'var(--paper)', '--r': '-2deg' })}><span className="k">O pedido</span><span className="t">Pessoas desistem no envio do documento</span></div></div>
-            {PERGUNTAS.map((p, i) => (
-              <div key={p.k} className={`vaga aberta${i === passo ? ' agora' : ''}${i < passo ? ' cheia' : ''}`}>
-                <span className="k">Falta saber</span><span className="t">{p.vaga}</span>
-                {i < passo && <div className="carta" ref={(el) => { cartas.current[i] = el; }} style={vars({ background: p.cor, '--r': p.giro })}><span className="k">{p.k}</span><span className="t">{respostas[i][0]}</span></div>}
-              </div>
-            ))}
-          </div>
-          <div className="zona">
-            <div className="fala"><Estrela key={passo} pula={passo > 0} /><p className="balao" aria-live="polite">{pergunta ? pergunta.q : `${respostas.map((r) => r[1]).join(' ')} Agora dá para desenhar.`}</p></div>
-            <div className="opcoes" ref={opcoes} role="group" aria-label="Respostas">
-              {pergunta
-                ? pergunta.opcoes.map((r) => <button key={r[0]} type="button" className="opcao" onClick={(e) => responde(e, r)}>{r[0]}</button>)
-                : <button key="de-novo" type="button" className="opcao" onClick={(e) => { teclado.current = e.detail === 0; setRespostas([]); }}>Responder de novo</button>}
+    <section className="bloco tinta" id="iniciativas" aria-labelledby="t-iniciativas" ref={secao}><div className="largura lados">
+      <div className="texto">
+        <h2 id="t-iniciativas">O que falta saber antes de desenhar?</h2>
+        <p className="apoio"><span>Um pedido chega em uma frase. A Coops pergunta o que falta e reúne respostas, referências e telas. </span><span>Cada projeto desses é uma iniciativa.</span></p>
+        <p className="miudo">Cada pessoa do time pode conectar o próprio Claude para analisar o material e receber um parecer.</p>
+      </div>
+      <div className="pedido">
+        <Cara ref={theo} p={THEO} cena={cena} reacao={oi ? 'Conversa' : pronto ? 'Habilidade' : n ? 'Objetivo' : null} foco={mira ? () => mira : null} />
+        <div className="ficha" ref={ficha}>
+          <div className="topo5"><span className="cab"><span className="nome">O pedido</span><span>de exemplo</span></span><p className="grande">{'Pessoas\u00a0desistem no\u00a0envio do\u00a0documento'}</p></div>
+          {PERGUNTAS.map(([q, opcoes], i) => (
+            <div key={q} className={`linha${i < n ? ' pronta' : i > n ? ' fechada' : ''}`}>
+              <p className="q">{q}</p>
+              {i < n && <p className="a">{resp[i]}</p>}
+              {i === n && (
+                <div className={`opcoes${n ? ' entra' : ''}`} role="group" aria-label={q}>
+                  {opcoes.map((o) => <button key={o} className="opcao" type="button" onClick={(e) => responde(e, o)} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setMira(e.currentTarget); }} onPointerLeave={() => setMira(null)}>{o}</button>)}
+                </div>
+              )}
             </div>
-            {pergunta && <Pista>Escolha uma resposta</Pista>}
-          </div>
+          ))}
+          {pronto
+            ? <div className="fim entra"><p className="grande">Agora dá para desenhar.</p><button className="btn sec" type="button" onClick={(e) => { depois.current = { tecla: e.detail === 0 }; setResp([]); }}>Refazer</button></div>
+            : <p className="fim">{n ? 'Falta 1 resposta' : 'Faltam 2 respostas'} para começar a desenhar.</p>}
         </div>
       </div>
-    </section>
+    </div></section>
   );
 }

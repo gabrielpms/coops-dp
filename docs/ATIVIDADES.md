@@ -28,6 +28,7 @@ O que o time toca quando o Gabriel não traz nada, em ordem. As ideias que ainda
 | 11 | **Banner compartilhado, com Iniciativas no padrão** | Três cópias viram uma, e Iniciativas volta ao banner do protótipo. | Médio | Filtros e chips; PR 152 | Revisão de consistência do design; `docs/referencia/Coops08-Iniciativa.dc.html` |
 | 12 | **Toque e leitura no celular** | Botões com no mínimo 44 px e textos com no mínimo 11 px, como pede o PRD. | Pequeno | Filtros e chips | Revisão de consistência do design |
 | 13 | **Dizer se o indicador melhora subindo ou caindo** | Indicadores que devem cair, como churn, passam a mostrar progresso. | Pequeno | Ecossistema | QA do Ecossistema |
+| 14 | **Avatares animados na plataforma** | Estudo, pedido pelo Gabriel: levar para os avatares da plataforma a animação da hero da landing quando o mouse passa por cima (olhar, sorriso, leve movimento da cabeça). O estudo mostra onde ela ajuda e onde atrapalha (cabeçalho, cartas do Time, banner do perfil, listas com muita gente), como fica no celular e com movimento reduzido, e o peso em telas cheias. Sai com um protótipo para ele escolher. | Médio | Refino da landing | Pedido do Gabriel em 26/12/2026; `docs/iniciativas/landing-refino/prototipo.html`; `components/avatar/avatarSvg.ts` precisa ter cabeça, olhos e boca em camadas |
 
 ## Esperam uma decisão do Gabriel
 
