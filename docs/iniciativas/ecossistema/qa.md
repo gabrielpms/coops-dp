@@ -106,3 +106,33 @@ Reteste das correções P1, P3, P4 e P5 e do que elas alcançam. As quatro estã
 - Botão voltar nas telas de análise e de momento da iniciativa, que usam o mesmo componente.
 - Os outros roteiros de `e2e/`, porque a única mudança que alcança outras telas é o CSS do botão.
 - Safari, Firefox, celular físico e leitor de tela, como na rodada 1.
+
+## Rodada 3 · 26/12/2026 · **APROVADO**
+
+Conferência da junção com a `main`, que já tem Posições e níveis. As duas funcionalidades convivem e nada da `main` foi desfeito.
+
+| O que | Resultado | Como foi verificado |
+|---|---|---|
+| Diff só com o Ecossistema | Passou | `git diff origin/main`: nenhum arquivo removido; Posições, `components/admin` e `scripts/` idênticos à `main`; em `lib/validation.ts` só há adições |
+| Tabelas das duas em `schema.prisma` e `schema.sql` | Passou | `schema.sql` aplicado num banco vazio, sem erro; as tabelas `Eco*` e `Job*` ficam iguais às do `schema.prisma`. Da `main` para cá só se criam 3 tabelas, nada é apagado ou alterado |
+| `e2e/ecossistema-flow.mjs` | Passou | Tudo passou, sem erros no console |
+| `e2e/posicoes-flow.mjs` | Passou | Tudo certo, sem erros no console |
+| `e2e/marco1-flow.mjs` | Passou sozinho | Falhou uma vez em paralelo com os outros dois e passou 3 de 3 sozinho (ver P7) |
+| `npm run build` sem `VERCEL` | Passou | Dev parado; não rodou `prisma db push` |
+| Visual a 1280 e 390 px | Passou | Cabeçalho com a aba Ecossistema (manager e IC) e aba Posições e níveis: sem rolagem horizontal, sem texto cortado, sem erros no console |
+
+`npm run typecheck` e `npm test` (244) não foram repetidos: o PM informou que passaram neste mesmo código.
+
+### Problemas
+
+**P7 · Detalhe · já existia, só no teste · `marco1-flow.mjs` falha com o servidor de desenvolvimento frio e sob carga · `qa`**
+1. Suba o dev do zero e rode os três roteiros ao mesmo tempo.
+2. Esperado: o rascunho volta depois de recarregar. Obtido: campo vazio. O roteiro espera 0,9 s antes de recarregar, e a primeira compilação de `/api/drafts` levou 8 s. O código do rascunho não mudou nesta iniciativa.
+
+**P8 · Detalhe · já existia, fora desta mudança · `schema.sql` está atrasado em relação ao `schema.prisma` · `dev-backend`**
+Faltam nele tabelas e colunas antigas (perfil, squads, eventos, conta), também na `main`. As tabelas das duas iniciativas estão completas. O build não usa esse arquivo.
+
+### Não testado
+
+- Build com `VERCEL_ENV=production` e o envio das tabelas ao banco de produção.
+- Os demais roteiros de `e2e/`, Safari, Firefox, celular físico e leitor de tela.
