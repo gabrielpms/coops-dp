@@ -1,13 +1,13 @@
 'use client';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { useEffect, useRef, useState } from 'react';
+import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { AppHeader } from '@/components/ds/AppHeader';
-import { BackLink } from '@/components/ds/BackLink';
 import { EcoIcon, ecoCardIcon } from '@/components/ds/icons/EcosystemIcons';
 import { label } from '@/components/ds/tokens';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { ECO_META, cardFace, kindCounts, stat, type EcoCycle } from '@/components/ecosystem/meta';
-import { AddTile, EcoBanner, EcoEmpty, Meter, clamp, columnStyle, gridStyle, pageStyle } from '@/components/ecosystem/parts';
+import { AddTile, EcoEmpty, Meter, clamp, columnStyle, gridStyle, pageStyle } from '@/components/ecosystem/parts';
 import { EcoCardDeck, type EcoCardDraft } from '@/components/ecosystem/EcoCardDeck';
 import { EcoFocus } from '@/components/ecosystem/EcoFocus';
 import type { EcoCardView, EcoDeckId } from '@/lib/ecosystem';
@@ -39,7 +39,7 @@ export function EcoDeckClient({ user, isManager, projectId, product, deck, cards
   const { gridRef, capture } = useDeckEntry(shown.map((c) => c.id), cards.map((c) => c.id));
   const [holdEmpty, setHoldEmpty] = useState(false);
   const empty = !cards.length || holdEmpty;
-  const banner = () => { const b = bannerRef.current; return { icon: b?.querySelector('.coops-dkban-ic'), layer1: b?.querySelector('[data-layer="1"]'), subtitle: b?.querySelector('[data-subtitle]'), stats: b?.querySelectorAll('[data-stat]') }; };
+  const banner = () => { const b = bannerRef.current; return { icon: b?.querySelector('.coops-mban-ic'), layer1: b?.querySelector('[data-layer="1"]'), subtitle: b?.querySelector('[data-subtitle]'), stats: b?.querySelectorAll('[data-stat]') }; };
   const cardEl = (id: string) => gridRef.current?.querySelector<HTMLElement>(`[data-card-id="${CSS.escape(id)}"]`) ?? null;
   const saved = (card: EcoCardView) => {
     if (edit?.card) {
@@ -70,9 +70,9 @@ export function EcoDeckClient({ user, isManager, projectId, product, deck, cards
     <div style={pageStyle}>
       <div style={columnStyle}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
-        <BackLink href={`/p/${projectId}/ecossistema/${product.id}`} label={product.name} onNavigate={() => rememberReturn({ bannerEl: bannerRef.current, squadId: product.id, deckId: deck })} />
-        <EcoBanner bannerRef={bannerRef} bg={m.bg} title={m.title} text={m.sub} icon={<EcoIcon name={deck} size={84} />} layers={empty ? 0 : cards.length >= 3 ? 2 : 1} empty={empty}
-          stats={[stat(cards.length, 'carta', 'cartas'), [cycle.short, 'ciclo atual']]} action={isManager ? { label: `+ ${m.add}`, onClick: add } : null} />
+        <OpenDeckBanner back={{ href: `/p/${projectId}/ecossistema/${product.id}`, label: product.name }} onBack={() => rememberReturn({ bannerEl: bannerRef.current, squadId: product.id, deckId: deck })}
+          bannerRef={bannerRef} bg={m.bg} title={m.title} desc={m.sub} icon={<EcoIcon name={deck} size={84} />} layers={empty ? 0 : cards.length >= 3 ? 2 : 1} empty={empty}
+          stats={[stat(cards.length, 'carta', 'cartas'), [cycle.short, 'ciclo atual']]} cta={isManager ? { label: `+ ${m.add}`, onClick: add } : null} locked="Só o manager edita" />
         <span role="status" aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{live}</span>
         {kinds.length > 1 && <div role="group" aria-label="Filtrar cartas" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
           {[{ kind: ALL, n: cards.length }, ...kinds].map(({ kind, n }) => { const sel = kind === on; return <FilterPill key={kind} as="toggle" on={sel} onClick={() => setFilter(kind)}>{kind} · {n}</FilterPill>; })}

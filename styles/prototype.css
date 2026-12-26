@@ -24,7 +24,6 @@
 .tw-day[aria-pressed="true"]:hover{background:transparent!important}
 @media (prefers-reduced-motion:reduce){.tw-mk path{animation:none;stroke-dashoffset:0}}
 /* ── Coops08-Iniciativa.dc.html ── */
-@media (prefers-reduced-motion: reduce){.coops-mban-ring,.coops-mban-ic,.coops-mban-me,.coops-mban-btn{transition:none!important;transform:none!important}}
 :is(.coops-mban:hover,.coops-mban:focus-within,.coops-card:hover,.coops-card:focus-visible) .ic-rocket{animation:icRocket .9s ease-in-out infinite}
 :is(.coops-mban:hover,.coops-mban:focus-within,.coops-card:hover,.coops-card:focus-visible) .ic-fire{animation:icFire .32s ease-in-out infinite alternate}
 :is(.coops-mban:hover,.coops-mban:focus-within,.coops-card:hover,.coops-card:focus-visible) .ic-fire2{animation-duration:.24s}
@@ -458,7 +457,6 @@ section[role=dialog]{padding-left:16px!important;padding-right:16px!important}.s
 :is(.coops-mban:hover,.coops-mban:focus-within) .ic-arm{animation:icSee 1.6s cubic-bezier(.45,0,.55,1) infinite}
 :is(.coops-mban:hover,.coops-mban:focus-within) .ic-w{animation:icSeeW 1.6s cubic-bezier(.45,0,.55,1) infinite}
 @media (prefers-reduced-motion: reduce){.coops-mban svg *{animation:none!important;transition:none!important}}
-.coops-mban a:focus-visible,.coops-mban button:focus-visible{outline:3px solid var(--ink-900);outline-offset:3px}
 .ab-sh{transform-box:view-box!important;transform-origin:32px 18px}
 .ab-pp{transform-box:view-box!important;transform-origin:32px 46px}
 .ab-bm{opacity:0}
@@ -650,16 +648,6 @@ section[role=dialog]{padding-left:16px!important;padding-right:16px!important}.s
 .h17:hover h1{letter-spacing:-0.03em}
 @media (prefers-reduced-motion: reduce){.h17 *{animation:none!important;transition:none!important}}
 /* ── Coops18a-Squad-Desafios.dc.html ── */
-.coops-dkban-ring{transition:transform .8s cubic-bezier(.22,1,.36,1)}
-.coops-dkban:hover .coops-dkban-ring{transform:scale(1.12) translate(-14px,-10px)}
-.coops-dkban-ic{transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
-.coops-dkban:hover .coops-dkban-ic{transform:rotate(-4deg) scale(1.04)}
-.coops-dkban-back:hover{color:var(--ink-900)!important;text-decoration:underline!important}
-.coops-dkban-add{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
-.coops-dkban-add:hover{transform:translateY(-2px)}
-.coops-dkban-add:active{transform:scale(.96)}
-.coops-dkban a:focus-visible,.coops-dkban button:focus-visible{outline:3px solid var(--ink-900);outline-offset:3px}
-@media (prefers-reduced-motion: reduce){.coops-dkban-ring,.coops-dkban-ic,.coops-dkban-add{transition:none!important;transform:none!important}}
 /* ── Coops20-Entregas.dc.html ── */
 .coops-focus .coops-fx-body>:first-child{padding-bottom:20px;margin-bottom:2px;box-shadow:none;border-bottom:1.5px solid color-mix(in srgb, var(--ink-900) 20%, transparent)}
 .coops-focus .ent-desc{margin:0;font-size:17px;line-height:1.6;max-width:56ch}
