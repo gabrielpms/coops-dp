@@ -1,4 +1,5 @@
 'use client';
+import { AddCard, Card, CardTop } from '@/components/ds/Card';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { Input, TextArea } from '@/components/ds/Field';
 import { Button, buttonClass } from '@/components/ds/Button';
@@ -100,7 +101,6 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
   const finish = async () => { if (await call(`${api}/close`, 'POST', { outcome, note })) { setClosing(false); refresh(); } };
   const reopen = async () => { if (await call(`${api}/close`, 'DELETE')) refresh(); };
 
-  const box = { color: 'var(--ink-900)', borderRadius: 'var(--r-22)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', minHeight: 200, boxSizing: 'border-box', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' } as const;
 
   return (
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
@@ -122,31 +122,26 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
         </section>
 
         <section ref={gridRef} aria-label="Cartas da mesa" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>
-          <div className="coops-ichov ms-ini" tabIndex={0} style={{ ...box, background: 'var(--lilac-300)', minHeight: 300, borderRadius: 'var(--r-32)', boxShadow: '12px 12px 0 var(--lilac-700)', margin: '0 12px 12px 0', padding: 'var(--sp-20)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-              <svg width="60" height="60" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path className="ic-tw" d="M12 10v6M9 13h6" /><path className="ic-tw ic-tw2" d="M53 26v5M50.5 28.5h5" /><path className="ic-tw ic-tw3" d="M10 36h.01" /><path className="ic-tw ic-tw4" d="M55 8h.01" /><g className="ic-rocket"><path d="M32 6c10 8 14 20 10 34H22C18 26 22 14 32 6z" /><circle cx="32" cy="24" r="5" /><path d="M22 40l-8 10h12M42 40l8 10H38" /></g><path className="ic-fire" d="M26 42c0 7 3 11 6 19 3-8 6-12 6-19" /><path className="ic-fire ic-fire2" d="M29.5 42c0 4 1 7 2.5 11 1.5-4 2.5-7 2.5-11" /></svg>
-              <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-44)', fontWeight: 600, lineHeight: 1 }}>{String(CONTEXT_KINDS.filter((k) => onTable(k)).length).padStart(2, '0')}</span><span style={label(11, '0')}>CONTEXTOS</span></span>
-            </div>
+          <Card as="div" size="free" bg="var(--lilac-300)" className="coops-ichov ms-ini" tabIndex={0} style={{ minHeight: 300, borderRadius: 'var(--r-32)', boxShadow: '12px 12px 0 var(--lilac-700)', margin: '0 12px 12px 0' }}>
+            <CardTop big={String(CONTEXT_KINDS.filter((k) => onTable(k)).length).padStart(2, '0')} bigLabel="CONTEXTOS" icon={<svg width="60" height="60" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path className="ic-tw" d="M12 10v6M9 13h6" /><path className="ic-tw ic-tw2" d="M53 26v5M50.5 28.5h5" /><path className="ic-tw ic-tw3" d="M10 36h.01" /><path className="ic-tw ic-tw4" d="M55 8h.01" /><g className="ic-rocket"><path d="M32 6c10 8 14 20 10 34H22C18 26 22 14 32 6z" /><circle cx="32" cy="24" r="5" /><path d="M22 40l-8 10h12M42 40l8 10H38" /></g><path className="ic-fire" d="M26 42c0 7 3 11 6 19 3-8 6-12 6-19" /><path className="ic-fire ic-fire2" d="M29.5 42c0 4 1 7 2.5 11 1.5-4 2.5-7 2.5-11" /></svg>} />
             <span style={{ marginTop: 'auto', ...label(11, '0.08em') }}>A INICIATIVA</span>
             <span style={{ fontSize: 'var(--fs-22)', fontWeight: 800, lineHeight: 1.1 }}>{initiative.product}</span>
             {initiative.problem && <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}><b>Problema:</b> {initiative.problem}</span>}
             <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}><b>Necessidade:</b> {initiative.need}</span>
             {resolved.length > 0 && <span style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 8, display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', fontSize: 'var(--fs-13)', lineHeight: 1.4 }}><span style={label(10)}>RESOLVIDO COM O AGENTE</span>{resolved.map((r) => <span key={r.question}>• {r.summary}</span>)}</span>}
-          </div>
+          </Card>
           {CONTEXT_KINDS.map((k) => {
             const m = CONTEXT_META[k], c = onTable(k);
             return c ? (
-              <div key={k} data-card-id={k} style={{ ...box, background: m.bg }}>
+              <Card as="div" key={k} data-card-id={k} size="free" className="" bg={m.bg}>
                 <span style={label(11, '0.08em')}>{m.title.toUpperCase()}</span>
                 {c.text && <span style={{ fontSize: 'var(--fs-15)', lineHeight: 1.4, whiteSpace: 'pre-wrap' }}>{c.text}</span>}
                 {filesOf(k).map((f) => <a key={f.id} href={`/api/attachments/${f.id}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontSize: 'var(--fs-13)', wordBreak: 'break-all' }}>📎 {f.name} · {sizeLabel(f.size)}</a>)}
                 {c.links.map((l) => <a key={l} href={/^https?:\/\//i.test(l) ? l : `https://${l}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontSize: 'var(--fs-13)', wordBreak: 'break-all' }}>{l}</a>)}
                 {canEdit && <Button variant="dark" size="sm" onClick={() => open(k)} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Editar</Button>}
-              </div>
+              </Card>
             ) : canEdit ? (
-              <button key={k} type="button" onClick={() => open(k)} className="coops-card" aria-label={`Adicionar ${m.title}`} style={{ ...box, background: 'transparent', color: 'var(--paper)', border: '2px dashed var(--ink-400)', boxShadow: 'none', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left', justifyContent: 'center' }}>
-                <span style={{ fontSize: 'var(--fs-20)', fontWeight: 700 }}>+ {m.title}</span><span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)', lineHeight: 1.4 }}>{m.hint}</span>
-              </button>
+              <AddCard key={k} size="free" title={m.title} sub={m.hint} aria={`Adicionar ${m.title}`} onClick={() => open(k)} />
             ) : null;
           })}
         </section>

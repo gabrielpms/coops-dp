@@ -1,9 +1,10 @@
 'use client';
+import { AddCard } from '@/components/ds/Card';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppHeader, DEFAULT_AVATAR } from '@/components/ds/AppHeader';
-import { AdminBanner, AdminCard, AddCard } from '@/components/admin/AdminBanner';
+import { AdminBanner, AdminCard } from '@/components/admin/AdminBanner';
 import { AvatarIcon, IconBrief, IconHeart, IconPlug, isFinSegment } from '@/components/ds/icons/AdminIcons';
 import { UserDeck, type UserData, type UserDraft } from '@/components/admin/UserDeck';
 import { McpDeck } from '@/components/admin/McpDeck';

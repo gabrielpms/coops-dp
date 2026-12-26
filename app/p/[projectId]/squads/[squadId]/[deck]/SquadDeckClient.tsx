@@ -1,4 +1,5 @@
 'use client';
+import { AddCard, Card, CardFoot, CardKicker, CardTag, CardTitle, CardTop } from '@/components/ds/Card';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { Button } from '@/components/ds/Button';
 import { InlineNotice } from '@/components/ds/InlineNotice';
@@ -111,23 +112,16 @@ export function SquadDeckClient({ user, projectId, squad, deck, isManager, cards
         </div>
         <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>
           {shown.map((c) => { const f = face(c); const closedCard = c.status === 'ENCERRADA'; return (
-            <button key={c.id} data-card-id={c.id} type="button" className="coops-card coops-enter" aria-label={`Abrir ${c.title}`} onClick={(e) => { lastEl.current = e.currentTarget; setFocus({ id: c.id, rect: e.currentTarget.getBoundingClientRect() }); }}
-              style={{ fontFamily: 'inherit', textAlign: 'left', height: 340, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: closedCard ? 'var(--ink-300)' : meta.color, color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', cursor: 'pointer', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}>
-              <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', width: '100%' }}>
-                {f.champ ? <span style={{ lineHeight: 0, borderRadius: '50%', border: '2px solid var(--ink-900)', background: 'var(--paper)' }}><Avatar {...DEFAULT_AVATAR_CFG} {...(f.champ.avatar ?? {})} crown size={52} label={`Champion ${f.champ.name}`} /></span> : <svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{(ICP[meta.slug] ?? []).map(([c, d], i) => <path key={i} className={c || undefined} d={d} />)}</svg>}
-                <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-44)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{f.big}</span><span style={label(11, '0')}>{f.bigLabel}</span></span>
-              </span>
-              <span style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', alignItems: 'flex-start' }}>
-                {closedCard && <span style={{ ...label(10, '0.06em'), border: '1.5px dashed var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '2px 8px' }}>DESCONTINUADA EM {MONTHS[new Date(c.closedAt ?? Date.now()).getMonth()]}</span>}
-                <span style={label(11, '0.08em')}>{meta.kicker}{c.deck === 'FRENTE' && f.champ ? ` · CHAMPION ${f.champ.name.split(' ')[0].toUpperCase()}` : ''}</span>
-              </span>
-              <span style={{ fontSize: 'var(--fs-20)', fontWeight: 600, lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{c.title}</span>
-              <span style={{ width: '100%', boxSizing: 'border-box', fontSize: 'var(--fs-13)', lineHeight: 1.4, borderTop: '1.5px solid var(--ink-900)', paddingTop: 10, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{f.foot}</span>
-            </button>); })}
-          {isManager && filter === 'ABERTA' && <button type="button" onClick={() => setEdit({ card: null })} className="tw-add" style={{ fontFamily: 'inherit', height: 340, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: 'transparent', border: '1.5px dashed var(--ink-400)', color: 'var(--paper)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-12)', cursor: 'pointer', padding: 'var(--sp-20)' }}>
-            <span style={{ width: 52, height: 52, borderRadius: '50%', border: '1.5px solid var(--ink-400)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></span>
-            {cards.length === 0 ? <><span style={{ fontSize: 'var(--fs-16)', fontWeight: 600, textAlign: 'center' }}>Este deck ainda não tem cartas</span><span style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--ink-900)', background: 'var(--lilac-300)', borderRadius: 'var(--r-12)', padding: '10px 16px' }}>Cadastrar a primeira carta</span></> : <span style={{ fontSize: 'var(--fs-16)', fontWeight: 600 }}>{open.length ? `${fem ? 'Nova' : 'Novo'} ${meta.one}` : `Criar ${fem ? 'a primeira' : 'o primeiro'} ${meta.one}`}</span>}
-          </button>}
+            <Card key={c.id} data-card-id={c.id} className="coops-card coops-enter" bg={closedCard ? 'var(--ink-300)' : meta.color} aria-label={`Abrir ${c.title}`} onClick={(e) => { lastEl.current = e.currentTarget; setFocus({ id: c.id, rect: e.currentTarget.getBoundingClientRect() }); }}>
+              <CardTop big={f.big} bigLabel={f.bigLabel} icon={f.champ ? <span style={{ lineHeight: 0, borderRadius: '50%', border: '2px solid var(--ink-900)', background: 'var(--paper)' }}><Avatar {...DEFAULT_AVATAR_CFG} {...(f.champ.avatar ?? {})} crown size={52} label={`Champion ${f.champ.name}`} /></span> : <svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{(ICP[meta.slug] ?? []).map(([c, d], i) => <path key={i} className={c || undefined} d={d} />)}</svg>} />
+              {closedCard && <CardTag>DESCONTINUADA EM {MONTHS[new Date(c.closedAt ?? Date.now()).getMonth()]}</CardTag>}
+              <CardKicker>{meta.kicker}{c.deck === 'FRENTE' && f.champ ? ` · CHAMPION ${f.champ.name.split(' ')[0].toUpperCase()}` : ''}</CardKicker>
+              <CardTitle>{c.title}</CardTitle>
+              <CardFoot>{f.foot}</CardFoot>
+            </Card>); })}
+          {isManager && filter === 'ABERTA' && (cards.length === 0
+            ? <AddCard title="Este deck ainda não tem cartas" cta="Cadastrar a primeira carta" onClick={() => setEdit({ card: null })} />
+            : <AddCard title={open.length ? `${fem ? 'Nova' : 'Novo'} ${meta.one}` : `Criar ${fem ? 'a primeira' : 'o primeiro'} ${meta.one}`} onClick={() => setEdit({ card: null })} />)}
         </div>
         {shown.length === 0 && (!isManager || filter === 'ENCERRADA') && <p style={{ margin: 0, color: 'var(--ink-300)' }}>{filter === 'ENCERRADA' ? 'Nenhuma carta encerrada.' : cards.length === 0 ? 'Este deck ainda não tem cartas.' : meta.empty + '.'}</p>}
       </div>

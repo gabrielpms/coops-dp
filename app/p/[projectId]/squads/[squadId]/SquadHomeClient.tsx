@@ -1,4 +1,5 @@
 'use client';
+import { CardFoot, CardKicker, CardTitle, CardTop, DeckPile } from '@/components/ds/Card';
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { consumeReturn, playDeckReturn } from '@/lib/motion/deckMotion';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -51,8 +52,6 @@ export function SquadHomeClient({ unseen, user, projectId, squad, isManager, peo
   // o champion/coroa fica no centro da vitrine
   const top3 = stage.length >= 3 ? [stage[1], stage[0], stage[2]] : stage.length === 2 ? [stage[1], stage[0]] : stage;
   const mgr = people.filter((p) => p.crown).length;
-  const layer = (bg: string, left: number, top: number, right: number, rot: number, cls: string) => <div className={cls} aria-hidden="true" style={{ position: 'absolute', left, top, right, height: 340, borderRadius: 'var(--r-22)', background: bg, border: '2px solid var(--ink-900)', transform: `rotate(${rot}deg)` }} />;
-  const front: CSSProperties = { position: 'absolute', left: 0, top: 24, right: 22, height: 340, boxSizing: 'border-box', borderRadius: 'var(--r-22)', color: 'var(--ink-900)', textDecoration: 'none', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' };
   return (
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
@@ -84,18 +83,12 @@ export function SquadHomeClient({ unseen, user, projectId, squad, isManager, peo
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 'var(--sp-8)' }}><h2 style={{ margin: 0, fontSize: 'var(--fs-22)', fontWeight: 700 }}>Decks do squad</h2><span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-12)', flexWrap: 'wrap' }}>Escolha um deck para ver as cartas<CoopsLink href={`${base}/ciclos`} style={{ fontWeight: 600, color: 'var(--lilac-300)', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>Histórico de ciclos →</CoopsLink></span></div>
           <div ref={pilesRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-28)' }}>
             {decks.map((d) => (
-              <div key={d.key} data-pile={d.key} className="coops-pile" style={{ position: 'relative', height: 380 }}>
-                {layer(d.b2, 22, 0, 0, 5, 'coops-b2')}{layer(d.b1, 12, 10, 10, 2.5, 'coops-b1')}
-                <CoopsLink href={d.href} className="coops-front" aria-label={`Abrir ${d.title}${(() => { const n = unseen[ORDER.find((k) => DECK_META[k].slug === d.key) ?? '']?.count ?? 0; return n ? ` · ${n} ${n > 1 ? 'cartas novas' : 'carta nova'}` : ''; })()}`} style={{ ...front, background: d.bg }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ overflow: 'visible' }}>{d.parts.map(([c, dd], i) => <path key={i} className={c || undefined} d={dd} />)}</svg>
-                    <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span data-count style={{ fontSize: 'var(--fs-44)', fontWeight: 600, lineHeight: 1 }}>{d.count}</span><span style={{ ...mono, fontSize: 'var(--fs-11)' }}>{d.label}</span></span>
-                  </div>
-                  <span style={{ marginTop: 'auto', ...mono, fontSize: 'var(--fs-11)', letterSpacing: '0.08em' }}>{d.kicker}</span>
-                  <span style={{ fontSize: 'var(--fs-22)', fontWeight: 700, lineHeight: 1.15 }}>{d.sub}</span>
-                  <span style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 10, fontSize: 'var(--fs-13)', lineHeight: 1.4 }}>{d.foot}</span>
-                </CoopsLink>
-              </div>
+              <DeckPile key={d.key} id={d.key} href={d.href} bg={d.bg} b1={d.b1} b2={d.b2} aria={`Abrir ${d.title}${(() => { const n = unseen[ORDER.find((k) => DECK_META[k].slug === d.key) ?? '']?.count ?? 0; return n ? ` · ${n} ${n > 1 ? 'cartas novas' : 'carta nova'}` : ''; })()}`}>
+                <CardTop big={d.count} bigLabel={d.label} icon={<svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ overflow: 'visible' }}>{d.parts.map(([c, dd], i) => <path key={i} className={c || undefined} d={dd} />)}</svg>} />
+                <CardKicker>{d.kicker}</CardKicker>
+                <CardTitle>{d.sub}</CardTitle>
+                <CardFoot>{d.foot}</CardFoot>
+              </DeckPile>
             ))}
           </div>
         </section>

@@ -1,4 +1,5 @@
 'use client';
+import { AddCard, Card, CardFoot, CardKicker, CardTitle, CardTop } from '@/components/ds/Card';
 import { Button } from '@/components/ds/Button';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { InlineNotice } from '@/components/ds/InlineNotice';
@@ -152,45 +153,42 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
         </div>
         <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>
           {filter !== 'anteriores' && nPending > 0 && pending.cycle && (
-            <article data-card-id="virada" className="coops-card" onClick={() => setSheet({ k: 'carry' })} style={{ cursor: 'pointer', height: 340, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: 'var(--lilac-300)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}>
-              <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}><JourneyCardIcon kind="past" /><span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-44)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{nPending}</span><span style={label(11, '0')}>{nPending === 1 ? 'CARTA' : 'CARTAS'}</span></span></span>
+            <Card as="article" data-card-id="virada" onClick={() => setSheet({ k: 'carry' })} bg="var(--lilac-300)" style={{ cursor: 'pointer' }}>
+              <CardTop icon={<JourneyCardIcon kind="past" />} big={String(nPending)} bigLabel={nPending === 1 ? 'CARTA' : 'CARTAS'} />
               <button type="button" data-carry className="jr-open" aria-haspopup="dialog" onClick={(e) => { e.stopPropagation(); setSheet({ k: 'carry' }); }} style={{ marginTop: 'auto', fontFamily: 'inherit', textAlign: 'left', background: 'none', border: 0, padding: 0, color: 'inherit', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
                 <span style={label(11, '0.08em')}>JORNADA · FICOU DO {cycleLabel(pending.cycle)}</span>
                 <span style={{ fontSize: 'var(--fs-20)', fontWeight: 600, lineHeight: 1.2 }}>{carryTitle(nPending, pending.cycle)}</span>
                 <span style={{ width: '100%', boxSizing: 'border-box', borderTop: '1.5px solid var(--ink-900)', paddingTop: 10, fontSize: 'var(--fs-14)', fontWeight: 600 }}>Decidir o que continua&nbsp;<span aria-hidden="true">›</span></span>
               </button>
-            </article>
+            </Card>
           )}
           {(filter === 'todas') && objs.length > 0 && (
-            <article aria-label="Progresso do ciclo" data-card-id="prog" className="coops-card" onClick={openProg} style={{ cursor: 'pointer', height: 340, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: 'var(--deck-jornada)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}>
-              <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}><JourneyCardIcon kind="prog" /><span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-44)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{avg}%</span><span style={{ ...mono, fontSize: 'var(--fs-11)' }}>DO CICLO</span></span></span>
+            <Card as="article" aria-label="Progresso do ciclo" data-card-id="prog" onClick={openProg} bg="var(--deck-jornada)" style={{ cursor: 'pointer' }}>
+              <CardTop icon={<JourneyCardIcon kind="prog" />} big={`${avg}%`} bigLabel="DO CICLO" />
               <span style={{ marginTop: 'auto', ...label(11, '0.08em') }}>PROGRESSO · {cycleLabel(cycle)}</span>
               <button type="button" className="jr-open" onClick={openProg} aria-label="Abrir progresso do ciclo" style={{ fontFamily: 'inherit', textAlign: 'left', color: 'var(--ink-900)', background: 'none', border: 0, padding: 0, cursor: 'pointer', fontSize: 'var(--fs-20)', fontWeight: 600, lineHeight: 1.2 }}>{reached} de {objs.length} {objs.length === 1 ? 'sinal atingido' : 'sinais atingidos'}&nbsp;<span aria-hidden="true">›</span></button>
               <span style={{ width: '100%', boxSizing: 'border-box', fontSize: 'var(--fs-13)', lineHeight: 1.4, borderTop: '1.5px solid var(--ink-900)', paddingTop: 10 }}>Média dos objetivos{wk ? ` · semana ${wk.week} de ${wk.total}` : ''}</span>
-            </article>
+            </Card>
           )}
           {shown.map((g) => (
-            <article key={g.id} data-card-id={g.id} className="coops-card" onClick={(e) => { if ((e.target as HTMLElement).closest('button, a, input, textarea')) return; setSheet({ k: 'detail', id: g.id, rect: e.currentTarget.getBoundingClientRect() }); }} style={{ cursor: 'pointer', height: 340, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: g.kind === 'OBJETIVO' ? 'var(--deck-jornada)' : 'var(--deck-skills)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}>
-              <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}><JourneyCardIcon kind={g.kind === 'OBJETIVO' ? 'goal' : 'foco'} /><span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-44)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{g.kind === 'OBJETIVO' ? (g.activities.length > 0 ? `${goalPercent(g)}%` : `${g.progress}/5`) : `${g.levelFrom}→${g.levelTo}`}</span><span style={label(11, '0')}>{g.kind === 'OBJETIVO' ? (goalReached(g) ? 'ATINGIDO' : 'PROGRESSO') : 'NÍVEL'}</span></span></span>
+            <Card as="article" key={g.id} data-card-id={g.id} onClick={(e) => { if ((e.target as HTMLElement).closest('button, a, input, textarea')) return; setSheet({ k: 'detail', id: g.id, rect: e.currentTarget.getBoundingClientRect() }); }} bg={g.kind === 'OBJETIVO' ? 'var(--deck-jornada)' : 'var(--deck-skills)'} style={{ cursor: 'pointer' }}>
+              <CardTop icon={<JourneyCardIcon kind={g.kind === 'OBJETIVO' ? 'goal' : 'foco'} />} big={g.kind === 'OBJETIVO' ? (g.activities.length > 0 ? `${goalPercent(g)}%` : `${g.progress}/5`) : `${g.levelFrom}→${g.levelTo}`} bigLabel={g.kind === 'OBJETIVO' ? (goalReached(g) ? 'ATINGIDO' : 'PROGRESSO') : 'NÍVEL'} />
               <button type="button" className="jr-open" onClick={(e) => setSheet({ k: 'detail', id: g.id, rect: (e.currentTarget.closest('.coops-card') ?? e.currentTarget).getBoundingClientRect() })} aria-label={`Abrir ${g.title}`} style={{ marginTop: 'auto', fontFamily: 'inherit', textAlign: 'left', background: 'none', border: 0, padding: 0, color: 'inherit', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', minHeight: 44 }}>
                 <span style={label(11, '0.08em')}>{g.kind === 'OBJETIVO' ? 'OBJETIVO' : 'FOCO DE DESENVOLVIMENTO'} · {cycleLabel(g.cycle)}</span>
                 <span style={{ fontSize: 'var(--fs-20)', fontWeight: 600, lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{g.kind === 'OBJETIVO' ? clip(g.title) : g.title}&nbsp;<span aria-hidden="true">›</span></span>
               </button>
               {g.kind === 'OBJETIVO' ? <div style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 10, display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>{g.activities.length > 0 ? <><span style={{ fontSize: 'var(--fs-13)' }}>{goalPercent(g)}% · {g.activities.filter((a) => statusOf(a) === 'ATINGIDA').length} de {g.activities.length} {g.activities.length === 1 ? 'atividade alcançada' : 'atividades alcançadas'}</span><SegBar goal={g} /></> : pips(g)}</div> : <span style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 10, fontSize: 'var(--fs-13)' }}>{g.practice || 'Sem passos ainda'}</span>}
-            </article>
+            </Card>
           ))}
           {filter === 'anteriores' && pastCycles.map((c) => { const gs = past.filter((g) => g.cycle === c); return (
-            <article key={c} className="coops-card" style={{ minHeight: 200, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: 'var(--ink-300)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
+            <Card as="article" key={c} size="free" bg="var(--ink-300)">
               <JourneyCardIcon kind="past" /><span style={label(11, '0.08em')}>CICLO · {cycleLabel(c)}</span><span style={{ fontSize: 'var(--fs-20)', fontWeight: 600 }}>{gs.length} {gs.length === 1 ? 'carta' : 'cartas'}</span>
               <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column' }}>{gs.map((g) => (
                 <li key={g.id} style={{ borderTop: '1.5px solid var(--ink-900)', padding: '8px 0', display: 'flex', justifyContent: 'space-between', gap: 'var(--sp-12)', fontSize: 'var(--fs-14)', lineHeight: 1.4 }}>
                   <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{g.title}{g.outcome && <span style={{ display: 'block', fontSize: 'var(--fs-13)', fontWeight: 600 }}>{OUTCOME_LABEL[g.outcome]}</span>}</span><b style={{ flex: 'none' }}>{goalBig(g)}</b>
                 </li>))}</ul>
-            </article>); })}
-          {canEdit && filter !== 'anteriores' && <button type="button" onClick={() => setSheet({ k: 'pick' })} className="tw-add" style={{ fontFamily: 'inherit', height: 340, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: 'transparent', border: '1.5px dashed var(--ink-400)', color: 'var(--paper)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-12)', cursor: 'pointer', padding: 'var(--sp-20)' }}>
-            <span style={{ width: 52, height: 52, borderRadius: '50%', border: '1.5px solid var(--ink-400)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></span>
-            <span style={{ fontSize: 'var(--fs-16)', fontWeight: 600 }}>{now.length ? 'Nova carta' : 'Montar a jornada do ciclo'}</span><span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)', textAlign: 'center' }}>Objetivo com sinal ou foco de desenvolvimento</span>
-          </button>}
+            </Card>); })}
+          {canEdit && filter !== 'anteriores' && <AddCard title={now.length ? 'Nova carta' : 'Montar a jornada do ciclo'} sub="Objetivo com sinal ou foco de desenvolvimento" onClick={() => setSheet({ k: 'pick' })} />}
         </div>
         {filter === 'anteriores' && pastCycles.length === 0 && <p style={{ margin: 0, color: 'var(--ink-300)' }}>Ainda não há ciclos anteriores.</p>}
         {!isOwn && now.length === 0 && filter !== 'anteriores' && <p style={{ margin: 0, color: 'var(--ink-300)' }}>{fn} ainda não montou a jornada deste ciclo.</p>}

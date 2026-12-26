@@ -1,7 +1,8 @@
 'use client';
+import { AddCard } from '@/components/ds/Card';
 import { TextArea } from '@/components/ds/Field';
 import { useRef, useState } from 'react';
-import { AdminCard, AddCard } from '@/components/admin/AdminBanner';
+import { AdminCard } from '@/components/admin/AdminBanner';
 import { IconBrief, IconUsers } from '@/components/ds/icons/AdminIcons';
 import { ProjectCard } from '@/components/ds/ProjectCard';
 import { PersonCard } from '@/components/team/PersonCard';

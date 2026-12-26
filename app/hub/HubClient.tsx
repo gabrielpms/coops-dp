@@ -1,4 +1,5 @@
 'use client';
+import { AddCard } from '@/components/ds/Card';
 import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -31,13 +32,7 @@ export function HubClient({ user, projects, draft: initialDraft }: { user: { nam
           {projects.map((p, i) => <ProjectCard key={p.id} p={p} role={user.role} depth={i === 0 ? 2 : 1} />)}
           {isManager && (
             <div style={{ flex: '0 1 360px', display: 'flex', padding: '14px 18px 0 0' }}>
-            <button type="button" className="hb-add" onClick={() => setDeck(true)} style={{ cursor: 'pointer', background: 'transparent', flex: 1, minHeight: 330, boxSizing: 'border-box', borderRadius: 'var(--r-26)', border: '1.5px dashed var(--ink-400)', color: 'var(--paper)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-12)', padding: 'var(--sp-20)' }}>
-              <span style={{ width: 56, height: 56, borderRadius: 'var(--r-14)', border: '1.5px solid var(--ink-400)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-              </span>
-              <span style={{ fontSize: 'var(--fs-20)', fontWeight: 700 }}>Novo projeto</span>
-              <span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)', textAlign: 'center', maxWidth: 220 }}>Empresa, estratégia, skills e mercado em um só deck</span>
-            </button>
+              <AddCard size="grow" title="Novo projeto" sub="Empresa, estratégia, skills e mercado em um só deck" onClick={() => setDeck(true)} style={{ flex: 1 }} />
             </div>
           )}
           {!isManager && !projects.length && <p style={{ color: 'var(--ink-300)', fontSize: 'var(--fs-16)', maxWidth: 520 }}>Você ainda não está em nenhum projeto. Peça o link de convite ao manager do seu time e abra com esta conta.</p>}
