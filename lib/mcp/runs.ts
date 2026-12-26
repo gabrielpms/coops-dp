@@ -3,11 +3,12 @@ import { db } from '@/lib/db';
 import { accessibleWhere } from '@/lib/projects';
 import { readSkill } from '@/lib/agent/catalog.server';
 import { ENGINE_SKILLS, FRONT_KEYS, type EngineSkillKey } from '@/lib/agent/catalog';
-import { contextText, loadRunInput, sendable, type RunInput } from '@/lib/agent/context';
+import { loadRunInput, sendable, type RunInput } from '@/lib/agent/context';
 import { fallbackRouter, initialState, LABELS, planFronts, step, withTools, type RunState, type StepId } from '@/lib/agent/orchestrator';
 import { asMcpHint, consolidarPrompt, frontPrompt, referencesText, routerPrompt, systemMcp } from '@/lib/agent/prompts';
+import { OMISSIONS, omitSections } from '@/lib/agent/omissions';
 import { missingReferences, readReference } from '@/lib/agent/references';
-import { consolidadoSchema, FRONT_SCHEMA, routerSchema, type Resultados } from '@/lib/agent/schemas';
+import { STRICT_SCHEMA, type Resultados } from '@/lib/agent/schemas';
 import { latestRun, publicRun, type PublicRun } from '@/lib/agent/runs';
 import type { SessionUser } from '@/lib/session';
 
@@ -81,14 +82,14 @@ async function briefing(run: { id: string; initiativeId: string }, state: RunSta
   const cur = state.steps.find((s) => s.status !== 'DONE');
   const pub = publicRun(await db.agentRun.findUniqueOrThrow({ where: { id: run.id } }));
   if (!cur) return { done: true, run: pub };
-  const files = ['rotear', 'consolidar'].includes(cur.id) ? [] : sendable(input);
-  const anexos = files.length ? `\n\nARQUIVOS DO MATERIAL (use obter_anexo com o id, na ordem: Tela 1, Tela 2…):\n${files.map((a, n) => `- Tela ${n + 1} · id ${a.id} · ${a.name} (${a.mime})`).join('\n')}` : '';
+  const files = cur.id === 'consolidar' ? [] : sendable(input); // no roteamento, para propor a core action pelas telas e não pelo nome dos arquivos
+  const anexos = files.length ? `\n\nARQUIVOS DO MATERIAL (${cur.id === 'rotear' ? 'veja as telas antes de propor a core action; ' : ''}use obter_anexo com o id, na ordem: Tela 1, Tela 2…):\n${files.map((a, n) => `- Tela ${n + 1} · id ${a.id} · ${a.name} (${a.mime})`).join('\n')}` : '';
   const skill = await stepSkill(cur.id, off);
   const references = skill ? referencesText(run.initiativeId, skill.references, missingReferences(skill.content, skill.references)) : '';
   const text = [
     `ANÁLISE ${run.id} · iniciativa ${run.initiativeId}\nPASSO ATUAL: ${cur.id} — ${LABELS[cur.id]}\nPROGRESSO: ${pub.progress.done} de ${pub.progress.total} passos (o total cresce depois do roteamento)`,
     systemMcp(!!references),
-    skill ? `SKILL "${skill.dir}" (siga este método):\n\n${skill.content}` : '',
+    skill ? `SKILL "${skill.dir}" (siga este método):\n\n${omitSections(skill.content, OMISSIONS[cur.id]).text}` : '',
     references,
     asMcpHint(promptFor(cur.id, input, state.results)) + anexos,
     `QUANDO TERMINAR: chame enviar_resultado com iniciativaId "${run.initiativeId}", passo "${cur.id}" e o objeto no argumento "resultado". A resposta traz o próximo passo.`,
@@ -116,7 +117,19 @@ export async function nextBriefing(user: SessionUser, initiativeId: string, rest
   return { ok: true, next: await briefing(run, state, run.input as unknown as RunInput, off) };
 }
 
-/** Recebe o resultado de um passo, valida com os mesmos schemas do motor e devolve o briefing do passo seguinte. */
+const MAX_ISSUES = 40;
+/** A recusa lista todos os campos de uma vez, para o Claude corrigir numa só tentativa. */
+function refusal(issues: readonly { path: PropertyKey[]; message: string }[]): string {
+  const rest = issues.length - MAX_ISSUES;
+  return [
+    'O resultado não passou na validação e nada foi guardado. Corrija estes campos (os números contam a partir de 0):',
+    ...issues.slice(0, MAX_ISSUES).map((i) => `- ${i.path.join('.') || 'raiz'}: ${i.message}`),
+    rest > 0 && `- e mais ${rest} campo(s) com problema`,
+    'Texto acima do limite: reescreva mais curto, sem cortar frase no meio. Depois envie o objeto inteiro de novo, no mesmo passo.',
+  ].filter(Boolean).join('\n');
+}
+
+/** Recebe o resultado de um passo, valida com os mesmos campos e limites do motor (aqui, recusando o que passa do limite) e devolve o briefing do passo seguinte. */
 export async function submitStep(user: SessionUser, initiativeId: string, stepId: string, raw: unknown): Promise<{ ok: true; next: Next } | Fail> {
   const a = await access(user, initiativeId);
   if (!a.ok) return a;
@@ -131,9 +144,8 @@ export async function submitStep(user: SessionUser, initiativeId: string, stepId
 
   let value: unknown = raw;
   if (typeof raw === 'string') { try { value = JSON.parse(raw); } catch { return bad('O resultado precisa ser um objeto JSON válido.'); } }
-  const schema = cur.id === 'rotear' ? routerSchema : cur.id === 'consolidar' ? consolidadoSchema : FRONT_SCHEMA[cur.id];
-  const parsed = schema.safeParse(value);
-  if (!parsed.success) return bad(`O resultado não passou na validação (${parsed.error.issues.slice(0, 4).map((i) => `${i.path.join('.') || 'raiz'}: ${i.message}`).join('; ')}). Corrija e envie de novo o mesmo passo.`);
+  const parsed = STRICT_SCHEMA[cur.id].safeParse(value);
+  if (!parsed.success) return bad(refusal(parsed.error.issues));
 
   if (cur.id === 'rotear') {
     state.results.rotear = parsed.data as never;
@@ -154,7 +166,7 @@ export async function submitStep(user: SessionUser, initiativeId: string, stepId
     const upd = await tx.agentRun.updateMany({ where: { id: run.id, updatedAt: run.updatedAt }, data: { state: state as unknown as Prisma.InputJsonValue, status: finished ? 'DONE' : 'RUNNING', error: null } });
     if (upd.count === 0) return null;
     const c = state.results.consolidar;
-    if (finished && c) await tx.initiative.update({ where: { id: initiativeId }, data: { moment: c.momento, momentReason: c.motivoMomento || c.resumo.slice(0, 300) } });
+    if (finished && c) await tx.initiative.update({ where: { id: initiativeId }, data: { moment: c.momento, momentReason: c.motivoMomento || c.resumo } });
     return tx.agentRun.findUniqueOrThrow({ where: { id: run.id } });
   });
   if (!saved) return bad('Outro envio alterou esta análise ao mesmo tempo. Chame obter_briefing para ver o passo atual.');
@@ -162,7 +174,7 @@ export async function submitStep(user: SessionUser, initiativeId: string, stepId
 }
 
 /** Referência da skill do passo atual, só com a análise aberta e para quem conduz a iniciativa. */
-export async function referenceFor(user: SessionUser, initiativeId: string, file: string, sections?: number[]): Promise<{ ok: true; text: string } | Fail> {
+export async function referenceFor(user: SessionUser, initiativeId: string, file: string, pick: { sections?: number[]; chapters?: number[] } = {}): Promise<{ ok: true; text: string } | Fail> {
   const a = await access(user, initiativeId);
   if (!a.ok) return a;
   const run = await currentRun(initiativeId);
@@ -170,7 +182,7 @@ export async function referenceFor(user: SessionUser, initiativeId: string, file
   if (!cur) return bad('Não há análise em andamento para esta iniciativa. Chame obter_briefing para começar.');
   const skill = await stepSkill(cur.id, await ownerOff(a.initiative.projectId));
   if (!skill?.references.length) return bad(`O passo atual ("${cur.id}") não tem referências para ler. Siga o briefing.`);
-  return readReference(skill.references, file, sections);
+  return readReference(skill.references, file, pick);
 }
 
 /** Anexo da iniciativa, só se a pessoa tem acesso a ela. */

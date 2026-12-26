@@ -34,10 +34,10 @@ const tool = async (token, name, args = {}) => {
 };
 const RESULTS = {
   rotear: { tipoMaterial: 'telas', frentes: ['heuristica', 'metricas', 'estrategia'], coreAction: 'Concluir o cadastro', suposicoes: ['Uma tela só'], justificativa: 'Há tela anexada' },
-  heuristica: { score: 58, resumo: 'Formulário longo.', achados: [{ tela: 'Tela 1', titulo: 'Campos demais de uma vez', severidade: 'ALTO', principio: 'Carga cognitiva', descricao: 'Tudo numa tela só.', recomendacao: 'Dividir em etapas.' }] },
-  metricas: { coreAction: 'Concluir o cadastro', confirmada: false, pontos: [{ tela: 'Tela 1', camada: 'PRODUTO', evento: 'cadastro_enviado', porque: 'Mede a core action' }], lacunas: ['Tela de sucesso'] },
-  estrategia: { score: 64, problema: { veredito: 'PARCIAL', justificativa: 'Falta a causa.' }, gaps: [], cenarios: [], horizontes: { h1: 'Dividir', h2: 'Testar', h3: 'Repensar' }, dicas: { quick: ['Salvar rascunho'], estruturantes: [] }, provocacoes: ['E se não houvesse cadastro?'] },
-  consolidar: { resumo: 'O cadastro pede demais de uma vez.', scoreUsabilidade: 58, scoreEstrategico: 64, coreAction: 'Concluir o cadastro', maiorRisco: 'Medir tarde', recomendacao: 'Dividir em etapas', prioridades: [{ item: 'Dividir o formulário', frentes: ['heuristica'], impacto: 'ALTO', esforco: 'MEDIO', tela: 'Tela 1' }], proximosPassos: [{ acao: 'Taguear o funil', dono: 'DADOS' }], momento: 2, motivoMomento: 'Falta evidência da causa', ferramentas: [] },
+  heuristica: { score: 58, resumo: 'Formulário longo.', achados: [{ tela: 'Tela 1', titulo: 'Campos demais de uma vez', severidade: 'ALTO', principio: 'Carga cognitiva', descricao: 'Tudo numa tela só.', recomendacao: 'Dividir em etapas.' }], funciona: ['O título diz o que a pessoa vai fazer.'], perguntas: ['Em que campo as pessoas param?'] },
+  metricas: { coreAction: 'Concluir o cadastro', confirmada: false, pontos: [{ tela: 'Tela 1', camada: 'PRODUTO', evento: 'cadastro_enviado', porque: 'Mede a core action', pergunta: 'Quantas pessoas concluem?', gatilho: 'Envio aceito', atributos: 'screen_name, origem', metrica: 'Conversão do cadastro' }], lacunas: ['Tela de sucesso'] },
+  estrategia: { score: 64, problema: { veredito: 'PARCIAL', justificativa: 'Falta a causa.' }, gaps: [{ tela: 'Tela 1', titulo: 'Causa do abandono não investigada', severidade: 'ALTO', descricao: 'Não há dado por campo.', recomendacao: 'Medir por campo antes de redesenhar.', fonte: 'UX Estratégico, cap. 8' }], cenarios: [], horizontes: { h1: 'Dividir', h2: 'Testar', h3: 'Repensar' }, dicas: { quick: ['Salvar rascunho'], estruturantes: [] }, provocacoes: ['E se não houvesse cadastro?'], funciona: ['O problema tem número.'] },
+  consolidar: { resumo: 'O cadastro pede demais de uma vez.', scoreUsabilidade: 58, scoreEstrategico: 64, coreAction: 'Concluir o cadastro', maiorRisco: 'Medir tarde', recomendacao: 'Dividir em etapas', prioridades: [{ item: 'Dividir o formulário', tipo: 'DECISAO', frentes: ['heuristica'], impacto: 'ALTO', esforco: 'MEDIO', tela: 'Tela 1' }], proximosPassos: [{ acao: 'Taguear o funil', dono: 'COMPLIANCE' }], momento: 2, motivoMomento: 'Falta evidência da causa', ferramentas: [] },
 };
 
 // Leitura base que a seção 2.1 da estrategia-jungle pede em toda análise, por número de capítulo
@@ -102,15 +102,20 @@ try {
   r = await tool(token, 'enviar_resultado', { iniciativaId: iid, passo: 'rotear', resultado: RESULTS.rotear });
   r = await tool(token, 'obter_briefing', { iniciativaId: iid, recomecar: true });
   ok('recomeçar volta ao roteamento', /PASSO ATUAL: rotear/.test(r.text));
+  ok('o roteamento lista as telas com id e obter_anexo já funciona', await tool(token, 'obter_anexo', { anexoId: r.text.match(/Tela 1 · id (\S+)/)?.[1] }).then((x) => x.content[1]?.type === 'image'));
+  const capitulo = (arquivo, capitulos) => tool(token, 'obter_referencia', { iniciativaId: iid, arquivo, capitulos });
   const ler = (arquivo, secoes) => tool(token, 'obter_referencia', { iniciativaId: iid, arquivo, ...(secoes ? { secoes } : {}) });
   for (const passo of ['rotear', 'heuristica', 'metricas', 'estrategia', 'consolidar']) {
     ok(`briefing do passo ${passo}`, r.text.includes(`PASSO ATUAL: ${passo}`));
     const lista = [...(r.text.split('REFERÊNCIAS DA SKILL\n')[1] ?? '').matchAll(/^- (\S+\.md) \(/gm)].map((m) => m[1]);
+    ok(`${passo}: o formato informa os limites e o briefing não traz a página modelo`, /\(até \d+ caracteres\)/.test(r.text) && !/<!DOCTYPE|publish_files|grade\.py/.test(r.text));
     if (passo === 'heuristica') {
+      ok('heurística: briefing abaixo de 30 mil caracteres', r.text.length < 30_000);
       ok('heurística: o briefing lista as 2 referências e diz como ler', lista.length === 2 && r.text.includes('obter_referencia'));
       for (const f of lista) { const x = await ler(f); ok(`heurística: ${f} vem inteiro`, !x.isError && x.text.startsWith('#') && x.text.length > 10_000); }
       for (const f of ['../SKILL.md', 'references/../../estrategia-jungle/SKILL.md', '/etc/passwd', 'livro-ux-estrategico.md']) { const x = await ler(f); ok(`heurística: ${f} é recusado e a resposta lista os válidos`, x.isError && lista.every((v) => x.text.includes(v))); }
     } else if (passo === 'estrategia') {
+      ok('estratégia: recebe o achado numerado e o ponto de métrica', r.text.includes('#1 · ALTO · Tela 1 · Campos demais de uma vez') && r.text.includes('- Tela 1 · PRODUTO · cadastro_enviado'));
       ok('estratégia: o briefing lista as 4 referências', lista.length === 4);
       ok('estratégia: o guia vem inteiro, com os itens 1 a 22', await ler('guia-estrategia-product-designers.md').then((x) => !x.isError && Array.from({ length: 22 }, (_, i) => `\n### ${i + 1}. `).every((t) => x.text.includes(t))));
       for (const [f, capitulos] of Object.entries(LEITURA_BASE)) {
@@ -120,6 +125,7 @@ try {
           const s = secoes.find((x) => x.titulo.startsWith(`Capítulo ${c}:`)); const x = s && await ler(f, [s.n]);
           ok(`estratégia: ${f}, capítulo ${c} lido inteiro pelo índice`, !!x && !x.isError && x.text.startsWith(`## Capítulo ${c}:`) && x.text.length === s.tamanho);
         }
+        const porNumero = await capitulo(f, capitulos.slice(0, 2)); ok(`estratégia: ${f} abre pelo número do capítulo`, !porNumero.isError && porNumero.text.startsWith(`## Capítulo ${capitulos[0]}:`) && porNumero.text.includes(`\n## Capítulo ${capitulos[1]}:`));
         const tudo = await ler(f, secoes.map((x) => x.n)); ok(`estratégia: ${f} inteiro de uma vez é recusado`, tudo.isError && /menos seções/.test(tudo.text));
       }
       const artigos = secoesDoIndice((await ler('artigos-medium.md')).text).filter((x) => /^Capítulo \d\d — /.test(x.titulo));
@@ -127,6 +133,7 @@ try {
       const dois = await ler('artigos-medium.md', [artigos[8].n, artigos[3].n]);
       ok('estratégia: duas seções vêm na ordem pedida', dois.text.startsWith('## Capítulo 09') && dois.text.indexOf('\n## Capítulo 04') > 0);
       ok('estratégia: seção inexistente é recusada', await ler('artigos-medium.md', [999]).then((x) => x.isError && /inexistente/.test(x.text)));
+      ok('estratégia: capítulo inexistente é recusado', await capitulo('artigos-medium.md', [99]).then((x) => x.isError && /inexistente/.test(x.text)));
       ok('estratégia: referência da heurística é recusada', (await ler('teixeira-boas-praticas-ux.md')).isError);
     } else {
       ok(`${passo}: o briefing não fala de referências e a leitura é recusada`, !/REFERÊNCIAS DA SKILL|obter_referencia/.test(r.text) && (await ler('teixeira-boas-praticas-ux.md')).isError);
@@ -135,6 +142,10 @@ try {
       const file = await tool(token, 'obter_anexo', { anexoId: r.text.match(/Tela 1 · id (\S+)/)?.[1] });
       ok('obter_anexo devolve a tela enviada', file.content[1]?.type === 'image' && Buffer.from(file.content[1].data, 'base64').equals(png));
       await p.waitForSelector('text=/1 DE 5 PASSOS/'); await shot('2-andamento');
+    }
+    if (passo === 'heuristica') {
+      const longo = await tool(token, 'enviar_resultado', { iniciativaId: iid, passo, resultado: { ...RESULTS.heuristica, resumo: 'a'.repeat(5000) } });
+      ok('texto acima do limite é recusado com o campo, o tamanho e o limite', longo.isError && /resumo: tem 5000 caracteres e o limite é \d+/.test(longo.text));
     }
     r = await tool(token, 'enviar_resultado', { iniciativaId: iid, passo, resultado: RESULTS[passo] });
   }
@@ -164,7 +175,7 @@ try {
   const res = await (await fetch(`${BASE}/.well-known/oauth-protected-resource/api/mcp`)).json();
   const meta = await (await fetch(`${res.authorization_servers[0]}/.well-known/oauth-authorization-server`)).json();
   ok('descoberta do OAuth com o endereço do site', res.resource === `${BASE}/api/mcp` && meta.issuer === BASE);
-  const redirect = 'http://127.0.0.1:3199/callback';
+  const redirect = `http://127.0.0.1:${process.env.S3_PORT ?? 3199}/callback`;
   const client = await (await fetch(meta.registration_endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ client_name: 'Claude', redirect_uris: [redirect] }) })).json();
   const verifier = randomBytes(32).toString('base64url');
   const q = new URLSearchParams({ response_type: 'code', client_id: client.client_id, redirect_uri: redirect, code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256', state: 'abc' });
