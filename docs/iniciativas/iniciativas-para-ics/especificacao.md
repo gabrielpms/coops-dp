@@ -1,6 +1,6 @@
 # Iniciativas para ICs
 
-Status: teste
+Status: pronto para merge
 Pedido em: 26/12/2026 · Branch: claude/project-thread-n29ny0 · PR: (a abrir)
 
 ## Pedido
