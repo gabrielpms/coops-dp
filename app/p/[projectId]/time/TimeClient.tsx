@@ -1,4 +1,5 @@
 'use client';
+import { FilterPill } from '@/components/ds/FilterPill';
 import { useEffect, useRef, useState } from 'react';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 import { AppHeader, DEFAULT_AVATAR } from '@/components/ds/AppHeader';
@@ -107,9 +108,9 @@ export function TimeClient({ user, project, persons, squads, memberDraft: md0, s
           {[{ id: 'todos', name: 'Todos', color: '', n: persons.length }, ...squads.map((s) => ({ id: s.id, name: s.name, color: s.color, n: s.members.length }))].map((t) => {
             const on = filter === t.id;
             return (
-              <button key={t.id} type="button" role="tab" aria-selected={on} onClick={() => setFilter(t.id)} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 'var(--fs-14)', color: on ? 'var(--ink-900)' : 'var(--paper)', background: on ? 'var(--paper)' : 'transparent', border: on ? 0 : '1px solid var(--ink-400)', borderRadius: 'var(--r-pill)', minHeight: 44, padding: '0 16px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)' }}>
+              <FilterPill key={t.id} on={on} onClick={() => setFilter(t.id)}>
                 {t.color && <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: '50%', background: t.color, border: '1.5px solid var(--ink-900)' }} />}{t.name} · {t.n}
-              </button>
+              </FilterPill>
             );
           })}
         </div>

@@ -1,4 +1,5 @@
 'use client';
+import { FilterPill } from '@/components/ds/FilterPill';
 import { useState } from 'react';
 import { AppHeader, DEFAULT_AVATAR } from '@/components/ds/AppHeader';
 import { AdminBanner, AdminCard, AddCard, type BannerView } from '@/components/admin/AdminBanner';
@@ -57,7 +58,7 @@ export function AdminProjectClient({ user, project, positions, categories, loose
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
         <AdminBanner view={b.view} title={b.title} desc={`${project.name} · ${b.desc}`} meAvatar={meAvatar} onMe={() => setDeck({ kind: 'user' })} back={{ href: '/admin', label: 'Todos os projetos' }} cta={b.cta} />
         <div role="tablist" aria-label="Administração do projeto" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
-          {tabs.map(([id, text]) => { const on = tab === id; return <button key={id} type="button" role="tab" aria-selected={on} onClick={() => setTab(id)} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 'var(--fs-14)', color: on ? 'var(--ink-900)' : 'var(--paper)', background: on ? 'var(--paper)' : 'transparent', border: on ? 0 : '1px solid var(--ink-400)', borderRadius: 'var(--r-pill)', minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{text}</button>; })}
+          {tabs.map(([id, text]) => { const on = tab === id; return <FilterPill key={id} on={on} onClick={() => setTab(id)}>{text}</FilterPill>; })}
         </div>
 
         <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>

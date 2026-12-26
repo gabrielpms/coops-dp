@@ -1,4 +1,5 @@
 'use client';
+import { FilterPill } from '@/components/ds/FilterPill';
 import { InlineNotice } from '@/components/ds/InlineNotice';
 import { useEffect, useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -146,7 +147,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
         {warn && <InlineNotice>{warn}</InlineNotice>}
         {noteBox && !carryOpen && <div ref={noteRef} tabIndex={-1} style={{ outline: 0, scrollMargin: 'var(--sp-20)' }}>{noteBox}</div>}
         <div role="tablist" aria-label="Filtrar a jornada" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
-          {FILTERS.map(([f, text]) => { const on = filter === f; return <button key={f} type="button" role="tab" aria-selected={on} onClick={() => pick(f)} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 'var(--fs-14)', color: on ? 'var(--ink-900)' : 'var(--paper)', background: on ? 'var(--paper)' : 'transparent', border: on ? 0 : '1px solid var(--ink-400)', borderRadius: 'var(--r-pill)', minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{text}</button>; })}
+          {FILTERS.map(([f, text]) => { const on = filter === f; return <FilterPill key={f} on={on} onClick={() => pick(f)}>{text}</FilterPill>; })}
         </div>
         <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>
           {filter !== 'anteriores' && nPending > 0 && pending.cycle && (

@@ -20,7 +20,7 @@ import { AlertsDemo, CardsDemo, LoaderDemo, MotionDemo, NewsDemo, WizardDemo } f
 import { HelpBuoy, NewsBell } from '@/components/ds/icons/NewsIcons';
 import { BannerIcon, IconBars, IconBino, IconBrief, IconBuild, IconCycle, IconDeck, IconHeart, IconPlug, IconRank, IconUsers } from '@/components/ds/icons/AdminIcons';
 import { PiBrain, PiEntregas, PiEventos, PiJornada, PiSaude, PiSkills } from '@/components/ds/icons/ProfileIcons';
-import { AvatarEditorDemo, BannersDemo, CloseDemo, EcoEmptyDemo, FormPiecesDemo, HeaderDemo, PileDemo, SheetDemo } from './DsPieces';
+import { AvatarEditorDemo, BannersDemo, CloseDemo, EcoEmptyDemo, FilterDemo, FormPiecesDemo, HeaderDemo, PileDemo, SheetDemo } from './DsPieces';
 import { TIMING } from '@/lib/motion/deckMotion';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -133,9 +133,9 @@ export function DsPage() {
           <div style={{ ...row, alignItems: 'center', ...(v === 'dark' || v === 'outline' ? { background: 'var(--paper)', borderRadius: 14, padding: 16 } : {}) }}>{(v === 'primary' ? ['md'] as const : BUTTON_SIZES).map((z) => <Button key={z} variant={v} size={z}>{v} {z}</Button>)}</div></div>)}
         <CloseDemo />
       </div></Sec>
-      <Sec t="Seleção e campos" d="Input e TextArea de components/ds/Field, os mesmos das telas. A aparência mora em styles/field.css."><div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 560 }}>
+      <Sec t="Seleção e campos" d="FilterPill, Input e TextArea de components/ds, os mesmos das telas. A aparência mora em styles/filter.css e styles/field.css."><div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 560 }}>
         <div style={{ ...row, background: 'var(--paper)', borderRadius: 14, padding: 16 }}>{['Um', 'Dois', 'Três'].map((t, i) => <button key={t} type="button" className="tw-chip" aria-pressed={i === 0} style={chipStyle(i === 0)}>{t}</button>)}</div>
-        <div role="tablist" aria-label="Exemplo de abas" style={row}>{['Todas', 'Ativas', 'Encerradas'].map((t, i) => <button key={t} type="button" role="tab" aria-selected={i === 0} style={{ fontFamily: 'inherit', fontWeight: i === 0 ? 600 : 400, fontSize: 14, color: i === 0 ? 'var(--ink-900)' : 'var(--paper)', background: i === 0 ? 'var(--paper)' : 'transparent', border: i === 0 ? 0 : '1px solid var(--ink-400)', borderRadius: 999, minHeight: 44, padding: '0 16px' }}>{t}</button>)}</div>
+        <FilterDemo />
         {(Object.keys(FIELD_TONES) as FieldTone[]).map((t) => <div key={t} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><span style={label(11, '0')}>{t} · {FIELD_TONES[t]}</span>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, ...(t === 'card' ? { background: 'var(--deck-skills)', borderRadius: 14, padding: 16 } : {}) }}>
             <Input tone={t} aria-label={`Exemplo de campo ${t}`} placeholder="Campo de texto" />

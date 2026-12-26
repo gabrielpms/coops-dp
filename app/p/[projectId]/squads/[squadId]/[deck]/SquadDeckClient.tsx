@@ -1,4 +1,5 @@
 'use client';
+import { FilterPill } from '@/components/ds/FilterPill';
 import { Button } from '@/components/ds/Button';
 import { InlineNotice } from '@/components/ds/InlineNotice';
 import { useEffect, useRef, useState } from 'react';
@@ -120,13 +121,13 @@ export function SquadDeckClient({ user, projectId, squad, deck, isManager, cards
         </section>
         <div role="tablist" aria-label="Decks do squad" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
           {([...(Object.keys(DECK_META) as (keyof typeof DECK_META)[]).map((k) => ({ k: k as string, slug: DECK_META[k].slug, label: DECK_META[k].title, color: DECK_META[k].color, n: deckCounts[k] ?? 0 })), { k: 'SAUDE', slug: 'saude', label: 'Saúde do time', color: 'var(--deck-saude)', n: null as number | null }]).map((t) => { const on = t.slug === meta.slug; return (
-            <CoopsLink key={t.k} href={`/p/${projectId}/squads/${squad.id}/${t.slug}`} role="tab" aria-selected={on} className="coops-dktab" style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 'var(--fs-14)', color: on ? 'var(--ink-900)' : 'var(--paper)', background: on ? 'var(--paper)' : 'transparent', border: `1px solid ${on ? 'var(--paper)' : 'var(--ink-500)'}`, borderRadius: 'var(--r-pill)', minHeight: 44, padding: '0 14px 0 10px', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)', textDecoration: 'none' }}><span aria-hidden="true" style={{ width: 14, height: 14, boxSizing: 'border-box', borderRadius: 'var(--r-4)', border: '1.5px solid var(--ink-900)', background: t.color }} />{t.label}{t.n !== null && <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 'var(--fs-12)', color: on ? 'var(--ink-900)' : 'var(--ink-300)' }}>{t.n}</span>}</CoopsLink>); })}
+            <FilterPill key={t.k} href={`/p/${projectId}/squads/${squad.id}/${t.slug}`} on={on}><span aria-hidden="true" style={{ width: 14, height: 14, boxSizing: 'border-box', borderRadius: 'var(--r-4)', border: '1.5px solid var(--ink-900)', background: t.color }} />{t.label}{t.n !== null && <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 'var(--fs-12)', color: on ? 'var(--ink-900)' : 'var(--ink-300)' }}>{t.n}</span>}</FilterPill>); })}
         </div>
         {!isManager && <p style={{ margin: 0, color: 'var(--ink-300)', fontSize: 'var(--fs-14)' }}>Você está vendo como time. Só o manager edita este deck.</p>}
         <span role="status" aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{live}</span>
         {warn && <InlineNotice>{warn}</InlineNotice>}
         <div role="tablist" aria-label="Filtrar cartas" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
-          {([['ABERTA', 'Ativas', open.length], ['ENCERRADA', 'Encerradas', closed.length]] as const).map(([f, t, n]) => { const on = filter === f; return <button key={f} type="button" role="tab" aria-selected={on} onClick={() => pick(f)} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 'var(--fs-14)', color: on ? 'var(--ink-900)' : 'var(--paper)', background: on ? 'var(--paper)' : 'transparent', border: on ? 0 : '1px solid var(--ink-400)', borderRadius: 'var(--r-pill)', minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{t} · {n}</button>; })}
+          {([['ABERTA', 'Ativas', open.length], ['ENCERRADA', 'Encerradas', closed.length]] as const).map(([f, t, n]) => { const on = filter === f; return <FilterPill key={f} on={on} onClick={() => pick(f)}>{t} · {n}</FilterPill>; })}
         </div>
         <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>
           {shown.map((c) => { const f = face(c); const closedCard = c.status === 'ENCERRADA'; return (
