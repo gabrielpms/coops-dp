@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { Button } from '@/components/ds/Button';
 import { SegBar } from '@/components/ds/SegBar';
-import { cardInput, label } from '@/components/ds/tokens';
+import { label } from '@/components/ds/tokens';
+import { Input } from '@/components/ds/Field';
 import { JourneyCardIcon } from '@/components/ds/icons/JourneyCardIcon';
 import { useDeckDraft, type Draft } from '@/components/wizard/useDeckDraft';
 import { Err } from '@/components/wizard/parts';
@@ -56,7 +57,7 @@ export function CarrySheet({ personId, goals, cycleName, draft, onDraftChange, b
               {goal && g.activities.length > 0 && <SegBar goal={g} />}
               {goal && g.measure && <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
                 <label htmlFor={`carry-${g.id}`} style={label(11)}>PRAZO OU MEDIDA</label>
-                <input id={`carry-${g.id}`} type="text" maxLength={2000} value={form[g.id] ?? g.measure} readOnly={busy} onChange={(e) => set({ [g.id]: e.target.value })} style={cardInput} />
+                <Input id={`carry-${g.id}`} type="text" maxLength={2000} value={form[g.id] ?? g.measure} readOnly={busy} onChange={(e) => set({ [g.id]: e.target.value })} />
               </div>}
               <Err show={!!errs[g.id]}>{errs[g.id]}</Err>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-10)' }}>
