@@ -1,6 +1,6 @@
 # Skills atualizadas das iniciativas
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 26/12/2026 · Branch: claude/project-thread-x9w1fb
 
 ## Pedido
@@ -16,25 +16,25 @@ A novidade é que as duas passaram a mandar ler materiais em `references/` antes
 ## O que entra
 
 - O `SKILL.md` das duas skills, cópia exata da conta do Gabriel.
-- As referências da heurística: resumos parafraseados de Teixeira e Covert.
+- As referências da heurística (resumos parafraseados de Teixeira e Covert) e da estratégia (textos integrais dos dois livros, dos 51 artigos e do guia do Gabriel).
 - Leitura das referências pelos dois caminhos da análise.
 
 ## O que fica de fora
 
-- Os textos integrais da estratégia (dois livros, 51 artigos e o guia). O repositório é público, e onde guardá-los é decisão do Gabriel. O código já os reconhece quando estiverem em `skills/estrategia-jungle/references/`.
 - Busca por termo dentro das referências.
 - Mudança no formato do resultado ou nas telas.
 
 ## Critérios de aceite
 
-1. Os quatro `SKILL.md` do projeto são idênticos aos da conta do Gabriel.
+1. Os quatro `SKILL.md` e as seis referências do projeto são idênticos aos da conta do Gabriel, exceto pelo e-mail pessoal dele num artigo, trocado por `[e-mail removido]`.
 2. No MCP, o briefing de um passo cuja skill tem referências lista os arquivos e diz como lê-los. O de um passo sem referências não fala delas.
 3. No MCP, o Claude lê um arquivo pequeno inteiro. De um arquivo grande, recebe o índice e lê as seções que pedir.
 4. Só lê referências quem tem acesso à iniciativa, com análise aberta, e só as da skill do passo atual. Nome de arquivo fora da lista, inclusive com `../`, é recusado.
-5. Se a skill cita uma referência que não está no projeto, o briefing manda seguir com o resumo do próprio método e não citar capítulo que não leu.
+5. As referências citadas pelas skills existem no projeto, e todo capítulo cabe numa chamada. Se um dia a skill citar uma referência que não esteja no projeto, o briefing manda seguir com o resumo do próprio método e não citar capítulo que não leu.
 6. Na chave da Anthropic, o envio leva o `SKILL.md` e todas as referências, com o caminho `<skill>/references/<arquivo>`.
 7. Mudar uma referência deixa a skill "desatualizada" em Administração › Integrações. Skill sem referências mantém o hash de hoje, então orquestrador e métricas não pedem reenvio.
-8. O fluxo completo pelo MCP (`e2e/mcp-flow.mjs`) continua concluindo.
+8. Na chave da Anthropic, uma chamada pode durar até o prazo da etapa (290 s), e não mais 120 s, porque a estratégia lê cerca de 270 mil caracteres antes de analisar.
+9. O fluxo completo pelo MCP (`e2e/mcp-flow.mjs`) continua concluindo.
 
 ## Design
 
@@ -63,4 +63,5 @@ O PR 152 remove a exigência de manager em `lib/mcp/runs.ts` e muda uma frase em
 
 - 26/12/2026: "as skills atualizadas" são as da conta do Gabriel, usadas para gerar o parecer do link. O documento em si não traz o texto delas (PM).
 - 26/12/2026: referências lidas por demanda, não coladas no briefing. As da estratégia somam cerca de 975 mil caracteres (PM).
-- 26/12/2026: textos integrais fora do repositório enquanto ele for público (PM; destino em aberto com o Gabriel).
+- 26/12/2026: os livros completos entram no repositório público (Gabriel, avisado de que qualquer pessoa pode baixar e de que não dá para desfazer).
+- 26/12/2026: o e-mail pessoal do Gabriel sai da cópia pública de um artigo (PM).

@@ -54,12 +54,12 @@ describe('protocolo MCP', () => {
     expect(r.result.protocolVersion).toBe('2025-11-25');
     expect(await handleRpc({ jsonrpc: '2.0', method: 'notifications/initialized' }, manager)).toBeNull();
   });
-  it('tools/list expõe as 4 ferramentas', async () => {
+  it('tools/list expõe as 5 ferramentas', async () => {
     const r: any = await handleRpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, manager);
     expect(r.result.tools.map((t: any) => t.name)).toEqual(TOOLS.map((t) => t.name));
-    expect(r.result.tools).toHaveLength(4);
+    expect(r.result.tools).toHaveLength(5);
     // sem isto o Claude Code corta o briefing, que leva a skill inteira
-    for (const t of r.result.tools) expect(t._meta?.['anthropic/maxResultSizeChars'] ?? null).toBe(['obter_briefing', 'enviar_resultado'].includes(t.name) ? 200_000 : null);
+    for (const t of r.result.tools) expect(t._meta?.['anthropic/maxResultSizeChars'] ?? null).toBe(['obter_briefing', 'obter_referencia', 'enviar_resultado'].includes(t.name) ? 200_000 : null);
   });
   it('método e ferramenta desconhecidos viram erro JSON-RPC', async () => {
     expect((await handleRpc({ jsonrpc: '2.0', id: 3, method: 'x/y' }, manager) as any).error.code).toBe(-32601);

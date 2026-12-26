@@ -5,7 +5,8 @@ import { readSkill } from '@/lib/agent/catalog.server';
 import { ENGINE_SKILLS, FRONT_KEYS, type EngineSkillKey } from '@/lib/agent/catalog';
 import { contextText, loadRunInput, sendable, type RunInput } from '@/lib/agent/context';
 import { fallbackRouter, initialState, LABELS, planFronts, step, withTools, type RunState, type StepId } from '@/lib/agent/orchestrator';
-import { asMcpHint, consolidarPrompt, frontPrompt, routerPrompt, SYSTEM_MCP } from '@/lib/agent/prompts';
+import { asMcpHint, consolidarPrompt, frontPrompt, referencesText, routerPrompt, systemMcp } from '@/lib/agent/prompts';
+import { missingReferences, readReference } from '@/lib/agent/references';
 import { consolidadoSchema, FRONT_SCHEMA, routerSchema, type Resultados } from '@/lib/agent/schemas';
 import { latestRun, publicRun, type PublicRun } from '@/lib/agent/runs';
 import type { SessionUser } from '@/lib/session';
@@ -62,12 +63,13 @@ function settle(state: RunState, input: RunInput, off: readonly EngineSkillKey[]
   }
 }
 
-async function skillText(id: StepId, off: readonly EngineSkillKey[]): Promise<string> {
+/** A skill do passo, ou null se o dono a desligou (ou se o arquivo não está no servidor). */
+async function stepSkill(id: StepId, off: readonly EngineSkillKey[]) {
   const key = STEP_SKILL[id];
-  if (off.includes(key)) return '';
+  if (off.includes(key)) return null;
   const dir = ENGINE_SKILLS.find((s) => s.key === key)!.dir;
   const s = await readSkill(dir).catch(() => null);
-  return s ? `SKILL "${dir}" (siga este método):\n\n${s.content}` : '';
+  return s && { dir, ...s };
 }
 
 function promptFor(id: StepId, input: RunInput, results: Resultados): string {
@@ -83,10 +85,13 @@ async function briefing(run: { id: string; initiativeId: string }, state: RunSta
   if (!cur) return { done: true, run: pub };
   const files = ['rotear', 'consolidar'].includes(cur.id) ? [] : sendable(input);
   const anexos = files.length ? `\n\nARQUIVOS DO MATERIAL (use obter_anexo com o id, na ordem: Tela 1, Tela 2…):\n${files.map((a, n) => `- Tela ${n + 1} · id ${a.id} · ${a.name} (${a.mime})`).join('\n')}` : '';
+  const skill = await stepSkill(cur.id, off);
+  const references = skill ? referencesText(run.initiativeId, skill.references, missingReferences(skill.content, skill.references)) : '';
   const text = [
     `ANÁLISE ${run.id} · iniciativa ${run.initiativeId}\nPASSO ATUAL: ${cur.id} — ${LABELS[cur.id]}\nPROGRESSO: ${pub.progress.done} de ${pub.progress.total} passos (o total cresce depois do roteamento)`,
-    SYSTEM_MCP,
-    await skillText(cur.id, off),
+    systemMcp(!!references),
+    skill ? `SKILL "${skill.dir}" (siga este método):\n\n${skill.content}` : '',
+    references,
     asMcpHint(promptFor(cur.id, input, state.results)) + anexos,
     `QUANDO TERMINAR: chame enviar_resultado com iniciativaId "${run.initiativeId}", passo "${cur.id}" e o objeto no argumento "resultado". A resposta traz o próximo passo.`,
   ].filter(Boolean).join('\n\n---\n\n');
@@ -156,6 +161,18 @@ export async function submitStep(user: SessionUser, initiativeId: string, stepId
   });
   if (!saved) return bad('Outro envio alterou esta análise ao mesmo tempo. Chame obter_briefing para ver o passo atual.');
   return { ok: true, next: await briefing(saved, state, input, off) };
+}
+
+/** Referência da skill do passo atual, só com a análise aberta e para quem conduz a iniciativa. */
+export async function referenceFor(user: SessionUser, initiativeId: string, file: string, sections?: number[]): Promise<{ ok: true; text: string } | Fail> {
+  const a = await access(user, initiativeId);
+  if (!a.ok) return a;
+  const run = await currentRun(initiativeId);
+  const cur = run && isOpen(run) ? (run.state as unknown as RunState).steps.find((s) => s.status !== 'DONE') : null;
+  if (!cur) return bad('Não há análise em andamento para esta iniciativa. Chame obter_briefing para começar.');
+  const skill = await stepSkill(cur.id, await ownerOff(a.initiative.projectId));
+  if (!skill?.references.length) return bad(`O passo atual ("${cur.id}") não tem referências para ler. Siga o briefing.`);
+  return readReference(skill.references, file, sections);
 }
 
 /** Anexo da iniciativa, só se a pessoa tem acesso a ela. */
