@@ -52,16 +52,21 @@ Menu: Pessoas · Iniciativas · Ecossistema · Entrar · **Quero entrar na lista
 1. **Abertura.** Título: "Tudo o que seu time de design sabe, na mesma mesa." Apoio: "A Coops junta as conversas, os objetivos e o contexto de cada projeto. Para quem gerencia, mentora ou faz design. Estamos abrindo aos poucos." Botões "Quero entrar na lista" e "Ver como funciona". Interação: escolher uma pessoa e ver os registros dela.
 2. **A dor.** "Onde foi parar aquela conversa?" A pessoa vira os papéis soltos (mensagem, planilha, caderno) e eles viram cartas. Aqui, e só aqui, "carta" e "deck" são apresentados.
 3. **Pessoas.** "Como essa pessoa está crescendo?" Um seletor alterna "Gerencio um time" e "Faço mentoria": a pessoa fica, as cartas em destaque mudam.
-4. **Iniciativas.** "O que falta saber antes de desenhar?" A pessoa responde a uma pergunta do agente e a resposta vira carta junto do pedido. Fala com quem faz design: "Um pedido chega em uma frase. A Coops pergunta o que falta e reúne respostas, referências e telas. Quem faz design chega ao desenho sabendo o que resolver." Nota menor: a análise do material com o Claude conectado.
-5. **Ecossistema.** "Onde isso entra no produto?" Sem selo. "O Ecossistema é o mapa do seu produto: jornadas, estratégia e iniciativas num lugar só, para ninguém precisar perguntar onde está." A pessoa toca num ponto e o caminho acende, chegando à iniciativa do bloco 4.
-6. **Convite.** "Quer experimentar a Coops?" Três botões ("Gerencio um time", "Faço mentoria", "Faço design") abrem a wish list com o papel marcado. A wish list ganha o papel de mentoria. "Your design companion" vira assinatura no rodapé.
+4. **Acompanhamento** (novo, pedido do Gabriel depois do protótipo). "O que mudou desde a última conversa?" Apoio: "A Coops acompanha a pessoa entre uma conversa e outra: como ela está, o que estuda, o que faz para evoluir e cada conquista." A interação é percorrer o ano do Davi: a pessoa arrasta uma linha do tempo e as cartas entram conforme os meses passam, até a promoção, que é comemorada. Quatro recursos sempre visíveis, com o nome da plataforma e o que significam:
+   - **Saúde:** "Como a pessoa está no trabalho, a cada ciclo."
+   - **Power ups:** "Mentoria, curso ou projeto paralelo para ela evoluir."
+   - **Brain gym:** "Os livros, cursos e podcasts que ela estuda, e quanto já avançou."
+   - **Promoções:** "Cada passo na carreira, com a história de como chegou lá."
+5. **Iniciativas.** "O que falta saber antes de desenhar?" A pessoa responde a uma pergunta do agente e a resposta vira carta junto do pedido. Fala com quem faz design: "Um pedido chega em uma frase. A Coops pergunta o que falta e reúne respostas, referências e telas. Quem faz design chega ao desenho sabendo o que resolver." Nota menor: a análise do material com o Claude conectado.
+6. **Ecossistema.** "Onde isso entra no produto?" Sem selo. "O Ecossistema é o mapa do seu produto: jornadas, estratégia e iniciativas num lugar só, para ninguém precisar perguntar onde está." A pessoa toca num ponto e o caminho acende, chegando à iniciativa do bloco 5.
+7. **Convite.** "Quer experimentar a Coops?" Três botões ("Gerencio um time", "Faço mentoria", "Faço design") abrem a wish list com o papel marcado. A wish list ganha o papel de mentoria. "Your design companion" vira assinatura no rodapé.
 
-A mesma história liga os blocos: a iniciativa do bloco 4 ("Pessoas desistem no envio do documento") reaparece no mapa do bloco 5.
+A mesma história liga os blocos: a iniciativa do bloco 5 ("Pessoas desistem no envio do documento") reaparece no mapa do bloco 6.
 
 ## Critérios de aceite
 
 1. Dado um visitante novo, quando a página abre em 1280 e em 390 px, então título, apoio e "Quero entrar na lista" aparecem sem rolar e dizem o que é e para quem.
-2. Os seis blocos aparecem na ordem do roteiro, em português, e nenhum termo próprio (carta, deck, iniciativa, ecossistema) aparece no texto corrido antes de ser explicado. O menu é exceção.
+2. Os sete blocos aparecem na ordem do roteiro, em português, e nenhum termo próprio (carta, deck, iniciativa, ecossistema) aparece no texto corrido antes de ser explicado. O menu é exceção.
 3. Cada bloco tem uma interação própria, que funciona com mouse, toque e teclado, com foco visível e alvo de 44 px ou mais.
 4. O texto essencial de cada bloco se entende sem interagir.
 5. No bloco Pessoas, trocar entre time e mentoria muda o texto e as cartas, e o estado escolhido é anunciado a leitores de tela.
@@ -69,11 +74,12 @@ A mesma história liga os blocos: a iniciativa do bloco 4 ("Pessoas desistem no 
 7. Em 390 px não há rolagem horizontal, texto cortado nem elemento cobrindo texto ou botão.
 8. Com `prefers-reduced-motion`, nada se move e todo conteúdo continua acessível.
 9. Não há número de resultado, depoimento, cliente nem preço.
-10. A inscrição na wish list continua funcionando como hoje (salvar, reabrir, editar).
+10. No bloco de acompanhamento, saúde, power ups, brain gym e promoções aparecem com nome e explicação sem interagir, e a linha do tempo funciona arrastando, tocando nos meses e com as setas do teclado.
+11. A inscrição na wish list continua funcionando como hoje (salvar, reabrir, editar).
 
 ## Antes de ir ao ar
 
-- **IC conduzir iniciativas.** O bloco 4 fala com quem faz design, como no pedido e no PRD (seção 7), mas hoje o código só deixa o manager criar e conduzir (`lib/initiatives.ts`, linha 13). Ou a permissão muda antes, ou o texto volta a "Quem lidera conduz, e o time acompanha."
+- **IC conduzir iniciativas.** O bloco 5 fala com quem faz design, como no pedido e no PRD (seção 7), mas hoje o código só deixa o manager criar e conduzir (`lib/initiatives.ts`, linha 13). Ou a permissão muda antes, ou o texto volta a "Quem lidera conduz, e o time acompanha."
 - **Ecossistema.** Não está no repositório. A página só deve ser publicada quando ele estiver no ar, já que aparece como disponível.
 
 - **Formato do Ecossistema.** O mapa do protótipo (estratégia, jornadas e iniciativas ligadas) é ilustração do designer. O Gabriel precisa confirmar que o recurso real funciona assim.
@@ -88,32 +94,36 @@ A mesma história liga os blocos: a iniciativa do bloco 4 ("Pessoas desistem no 
 
 ## Design
 
-Protótipo: [prototipo.html](prototipo.html). Abre direto no navegador, com os seis blocos funcionando. Em textos, medidas e movimento, ele é a referência.
+Protótipo: [prototipo.html](prototipo.html). Abre direto no navegador, com os sete blocos funcionando. Em textos, medidas e movimento, ele é a referência.
 
 **Reaproveitar**
 
 - Avatares: `components/avatar/Avatar.tsx`. São cinco pessoas fictícias: Lia, Davi e Theo fazem design, Nina gerencia, Bia faz mentoria. Elas se repetem entre os blocos, sem coroa.
 - Cartas, linhas tracejadas, mesa escura, estrela do agente e ícones: `components/landing/Landing.tsx` e `data.ts`.
+- Acompanhamento: cores e nomes de `SaudeClient.tsx`, `PowerUpDeck.tsx`, `BrainGymClient.tsx` e `EventosClient.tsx`. Festa de `CelebrationStage.tsx` e garrafa de `EventTypeIcon.tsx`. O `#E8C46A` da promoção não tem token: proposta `--deck-promocao`.
 - Wish list: `WishlistSheet.tsx`, com o papel novo "Mentor(a)" em `WISH_ROLES` e em `ROLE_OPTIONS`. A ficha do protótipo é só ilustrativa: o formulário real continua inteiro.
 
 **Componentes novos**
 
 - **Pista:** ícone de toque e uma frase curta, sempre com a mesma cara. Ensina que dá para mexer. Serve a estados vazios e ao primeiro acesso.
 - **Seletor de dois usos** (bloco 3): dois `input radio` com a cara de pill. Setas e leitor de tela funcionam sem código extra.
-- **Papel que vira** (bloco 2) e **mapa** (bloco 5): só da landing. O mapa é ilustração, não o desenho do Ecossistema.
+- **Linha do tempo** (bloco 4): `input type=range` nativo, com pegador que mostra o mês e um ponto na cor do deck onde há registro. Pode servir ao histórico no perfil da pessoa.
+- **Papel que vira** (bloco 2) e **mapa** (bloco 6): só da landing. O mapa é ilustração, não o desenho do Ecossistema.
 
 **Comportamento que a imagem não mostra**
 
 1. *Abertura:* mouse por cima, toque, Enter ou setas escolhem a pessoa. Nina já vem escolhida, então os registros aparecem sem interagir. No celular, só a pessoa escolhida mostra cartas.
 2. *A dor:* com os três papéis virados, as cartas se juntam em um deck. O primeiro papel faz um aceno, uma vez, quando o bloco entra na tela.
 3. *Pessoas:* as cartas de um uso se recolhem atrás do Davi e as do outro saem.
-4. *Iniciativas:* são duas perguntas, uma por vez. A resposta voa até a vaga tracejada e, no fim, a estrela junta as respostas em uma frase. A frase é fixa por resposta, sem IA.
-5. *Ecossistema:* mouse por cima acende o caminho, e clique ou toque fixa. A estrela marca a iniciativa do bloco 4. No celular o mapa fica vertical, com três iniciativas em vez de cinco.
-6. *Convite:* a wish list abre com o papel marcado. Ao fechar, o foco volta ao botão.
+4. *Acompanhamento:* começa em julho, com três cartas. Arrastar e setas passam mês a mês, de março a dezembro. Tocar leva ao mês. No celular só cinco meses têm nome, e o toque vai para o mais próximo deles, para o alvo ter 44 px. Em outubro a carta de saúde troca a nota e mostra "Em março: 2" e "+2". Em dezembro, confete, pulo do Davi e garrafa tocam uma vez. O leitor de tela ouve o mês e o que há de novo.
+5. *Iniciativas:* são duas perguntas, uma por vez. A resposta voa até a vaga tracejada e, no fim, a estrela junta as respostas em uma frase. A frase é fixa por resposta, sem IA.
+6. *Ecossistema:* mouse por cima acende o caminho, e clique ou toque fixa. A estrela marca a iniciativa do bloco 5. No celular o mapa fica vertical, com três iniciativas em vez de cinco.
+7. *Convite:* a wish list abre com o papel marcado. Ao fechar, o foco volta ao botão.
 
 - **Celular (até 820 px):** ficam visíveis a marca, "Quero entrar na lista" e o botão de menu, que guarda os outros quatro itens.
 - **`prefers-reduced-motion`:** a troca é direta, sem animação.
-- **Frase acrescentada:** "Cada projeto desses é uma iniciativa." (do discovery) entrou no bloco 4 para o termo ser explicado antes do mapa.
+- **Datas do bloco 4:** o livro entra em junho, e não em agosto, para estar em 6 de 10 capítulos em julho, mês da apresentação no bloco 3.
+- **Frase acrescentada:** "Cada projeto desses é uma iniciativa." (do discovery) entrou no bloco 5 para o termo ser explicado antes do mapa.
 
 ## Decisões
 
@@ -123,4 +133,6 @@ Protótipo: [prototipo.html](prototipo.html). Abre direto no navegador, com os s
 - 26/12: título da abertura diferente do proposto no discovery. "Na mesma mesa" traz a metáfora da marca numa expressão que qualquer pessoa entende, e "tudo o que o time sabe" cobre os três pilares (PM).
 - 26/12: o botão geral "Quero entrar na lista" abre o formulário sem papel marcado, e o formulário usa as mesmas palavras do convite ("Gerencio um time", "Faço mentoria", "Faço design"). Entra no desenvolvimento, junto com as opções próprias de quem mentora (PM, sugestão do designer).
 - 26/12: protótipo conferido pelo PM em 1280 e 390 px. O desenvolvimento espera o Gabriel aprovar a história, porque texto e ordem são a escolha dele (PM).
+- 26/12: o Gabriel gostou da história e pediu de volta os diferenciais de acompanhamento: saúde, promoções, brain gym e power ups. Entram num bloco próprio, depois de Pessoas (Gabriel).
+- 26/12: a linha do tempo mostra os quatro recursos como uma história só, em vez de uma lista de funções. Ela não afirma que a Coops causou a promoção (PM).
 - 26/12: mentoria aparece como uso do pilar Pessoas, sem prometer formação de pares nem agenda, que não existem (PM).
