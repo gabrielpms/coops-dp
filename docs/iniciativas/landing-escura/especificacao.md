@@ -42,12 +42,62 @@ Com o modo escuro do Android ligado, o navegador recolore a landing por conta pr
 
 ## Design
 
-Direção: a mesma mesa, com a luz da sala apagada. O fundo escurece e as pessoas ficam acesas, então são elas e a carta escolhida que trazem a cor.
+Protótipo: [prototipo.html](prototipo.html). Abre no escuro; o botão de sol e lua troca, e `?tema=claro` abre na clara.
 
-O que o protótipo precisa mostrar: a página inteira navegável, abrindo no escuro, com o botão que volta para a clara, em 1280 e 390 px.
+Direção: a mesma mesa, com a luz da sala apagada. O fundo escurece e as pessoas ficam acesas. Só acendem a cor da pessoa, a carta escolhida e o botão principal. Composição, textos, tamanhos e interações são os da clara.
+
+### Paleta
+
+Todas as cores que mudam estão em um bloco de variáveis no topo do protótipo. Na clara, elas apontam para os tokens de hoje. As cores fixas da coluna da direita são novas e só existem no escuro.
+
+| Variável | Onde | Clara | Escura |
+|---|---|---|---|
+| `--fundo-lilas` | Abertura e convite | `--lilac-300` | `#301C62` |
+| `--fundo-papel`, `--fundo-lista` | Pessoas, acompanhamento e lista de espera | `--paper` | `#1C1730` |
+| (sem variável) | Problema, produto, barra e rodapé | `--ink-900` | `--ink-900` |
+| `--texto` | Títulos e texto | `--ink-900` | `--paper` |
+| `--texto-apoio` | Apoio em pessoas, cartas e lista | `--ink-500` | `#C3BCD6` |
+| `--texto-lilas` | Apoio no convite | `--ink-900` | `--lilac-100` |
+| `--carta` | Carta da abertura | `--paper` | `#4B368F` |
+| `--carta-quieta` | Carta das outras pessoas quando há uma escolhida | `--lilac-200` | `#3B2873` |
+| `--registro`, `--verso` | Cartas dos blocos 3 e 4, papel virado | `--lilac-200`, `--paper` | `#33295A` |
+| `--registro-falta` | Carta que ainda não aconteceu | `--lilac-100` | `#251E41` |
+| `--ficha` | Carta do pedido | `--paper` | `#241D40` |
+| `--botao`, `--botao-texto` | Botão principal | `--ink-900`, `--paper` | `--lilac-300`, `--ink-900` |
+| `--botao-2` | Botão secundário e papéis do convite | `--lilac-200` | `#4B368F` |
+| `--opcao` | Respostas da carta do pedido | `--lilac-200` | `#3D3169` |
+| `--campo`, `--campo-sobre`, `--campo-dica` | Campos e chips, mouse em cima, texto de exemplo | `--lilac-100`, `--lilac-200`, `--ink-400` | `#33295A`, `#43386F`, `#B3ABC9` |
+| `--trilha`, `--trilha-feita` | Linha do tempo | `--lilac-200`, `--ink-900` | `#43386F`, `--lilac-300` |
+| `--linha` | Divisórias | tinta a 14% | papel a 16% |
+| `--foco-base` | Contorno do teclado | `--ink-900` | `--lilac-300` |
+
+Os três papéis do bloco 2 têm variáveis próprias (`--msg`, `--balao`, `--balao-eu`, `--plan`, `--plan-linha`, `--plan-cel`, `--cad`, `--cad-linha`, `--cad-riscado`): mensagem esverdeada, planilha com o cabeçalho verde de hoje e caderno pardo com pauta. `--seta` é a seta do campo de seleção.
+
+O que acende na cor da pessoa ou do deck sempre usa texto `--ink-900`, nas duas versões.
+
+### Cabelo
+
+O cabelo preto passa do círculo em cima e sumiria no fundo escuro. No escuro, uma cópia da silhueta da cabeça, na cor da própria pessoa e com traço de 7,5, fica atrás do desenho. O círculo passa a acompanhar o cabelo. Ela se move com a cabeça, então nada descola quando a pessoa reage. Pele, cabelo e cor de cada um não mudam.
+
+No bloco 3, a pessoa escolhida perde o anel que separava o círculo do botão: no escuro ele virava uma borda preta pesada.
+
+### Onde mexer
+
+- `styles/tokens.css`: as variáveis novas. `styles/landing.css`: trocar as cores fixas por elas, sem mudar medidas.
+- `components/avatar/expressoes.ts` (`desenhoVivo`) e `vida.ts`: a camada de contorno, que entra no mesmo grupo de movimento da cabeça.
+- `components/landing/Topo.tsx` e a barra: o botão de troca. `WishlistSheet.tsx`: só as cores.
+- `app/layout.tsx`: declarar claro e escuro ao navegador, e aplicar a versão antes da primeira pintura, para a página não piscar na cor errada.
+
+### Comportamento
+
+- Sem escolha salva, segue o aparelho. O botão troca na hora, sem animação, e a escolha fica salva no navegador. No protótipo, o padrão é sempre o escuro.
+- O botão tem 44 px e fica ao lado do menu no celular, no fim dos links no computador e na barra que desce. O nome diz o que ele faz: "Usar a versão clara" ou "Usar a versão escura".
+- `color-scheme` acompanha a versão, para barra de rolagem e caixas de marcar.
 
 ## Decisões
 
 - 26/12: começar pela landing, que é onde o problema apareceu e a única parte clara (PM).
 - 26/12: além de seguir o aparelho, ter um botão de troca (PM), porque há navegador que escurece a página sem avisá-la.
 - 26/12: protótipo e teste no aparelho antes do desenvolvimento (PM).
+- 26/12: `public/teste-escuro.html` e `public/landing-escura.html` são temporárias, só para o teste no celular do Gabriel. Sair antes do merge.
+- 26/12: o teste mostra a mesma pessoa em SVG, imagem e canvas. Se só o canvas escapar do filtro, os avatares da landing passam a ser pintados nele (PM).
