@@ -1,6 +1,6 @@
 # Storytelling da landing page
 
-Status: pronto para merge
+Status: no ar
 Pedido em: 26/12/2026 · Branch: claude/project-thread-hme266
 
 ## Pedido
@@ -146,3 +146,4 @@ Protótipo: [prototipo.html](prototipo.html). Abre direto no navegador, com os s
 - 26/12: protótipo aprovado, desenvolvimento liberado (Gabriel).
 - 26/12: quem já está na lista e clica em outro papel no convite continua vendo a inscrição que fez, e muda o papel em editar. É o comportamento de hoje (PM).
 - 26/12: o bloco 5 diz que cada pessoa do time pode conectar o próprio Claude, e não só quem lidera. A página não diz se o IC conduz todas as iniciativas ou só as dele. O Gabriel decidiu depois que ele conduz todas as do projeto; o texto não precisou mudar (PM).
+- 26/12: merge aprovado (Gabriel).
