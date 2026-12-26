@@ -66,3 +66,4 @@ O PR 152 remove a exigência de manager em `lib/mcp/runs.ts` e muda uma frase em
 - 26/12/2026: os livros completos entram no repositório público (Gabriel, avisado de que qualquer pessoa pode baixar e de que não dá para desfazer).
 - 26/12/2026: o e-mail pessoal do Gabriel sai da cópia pública de um artigo (PM).
 - 26/12/2026: depois do QA, o índice passou a dizer que o número da seção não é o do capítulo, e o prazo esgotado ganhou mensagem própria (PM).
+- 26/12/2026: com a entrada de "Iniciativas para ICs" na `main`, o IC com acesso ao projeto também lê as referências, porque conduz a análise (regra do Gabriel naquela iniciativa).

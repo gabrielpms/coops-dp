@@ -150,7 +150,7 @@ describe('obter_referencia', () => {
     expect((await ler('resumo.md')).text).toMatch(/não tem referências/);
   });
   it('exige acesso à iniciativa, iniciativa aberta e análise em andamento', async () => {
-    expect((await ler('resumo.md', undefined, { id: 'u2', role: 'IC' })).isError).toBe(true);
+    expect((await ler('resumo.md', undefined, { id: 'u2', role: 'IC' })).text).toBe(SMALL); // o IC com acesso conduz a iniciativa
     at('heuristica', 'DONE');
     expect((await ler('resumo.md')).text).toMatch(/obter_briefing/);
     store.run = null;
