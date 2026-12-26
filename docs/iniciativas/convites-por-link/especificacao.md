@@ -1,7 +1,7 @@
 # Convites por link e gestão de contas
 
 Status: pronto para merge
-Pedido em: 26/12/2026 · Branch: claude/project-thread-180ijs · PR:
+Pedido em: 26/12/2026 · Branch: claude/project-thread-180ijs · PR: https://github.com/gabrielpms/coops-dp/pull/166
 
 ## Pedido
 
