@@ -1,4 +1,5 @@
 'use client';
+import { FilterPill } from '@/components/ds/FilterPill';
 import { Input, TextArea } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
 import { retriggerAlerts } from '@/lib/alerts/client';
@@ -195,9 +196,9 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
         <BottomSheet tag="INICIATIVA · FINALIZAR" title="Como essa iniciativa terminou?" onClose={() => setClosing(false)}>
           <p style={{ margin: 0, fontSize: 'var(--fs-20)', fontWeight: 700 }}>Como essa iniciativa terminou?</p>
           <div role="radiogroup" aria-label="Resultado" style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
-            {(Object.keys(OUTCOMES) as (keyof typeof OUTCOMES)[]).map((o) => <button key={o} type="button" role="radio" aria-checked={outcome === o} onClick={() => setOutcome(o)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', minHeight: 44, padding: '0 16px', borderRadius: 'var(--r-pill)', cursor: 'pointer', color: outcome === o ? 'var(--ink-900)' : 'var(--paper)', background: outcome === o ? 'var(--lilac-300)' : 'transparent', border: outcome === o ? '2px solid var(--ink-900)' : '1.5px solid var(--ink-400)' }}>{OUTCOMES[o]}</button>)}
+            {(Object.keys(OUTCOMES) as (keyof typeof OUTCOMES)[]).map((o) => <FilterPill key={o} on={outcome === o} as="radio" onClick={() => setOutcome(o)}>{OUTCOMES[o]}</FilterPill>)}
           </div>
-          <TextArea aria-label="O que ficou de aprendizado" maxLength={1000} placeholder="O que ficou de aprendizado? (opcional)" value={note} onChange={(e) => setNote(e.target.value)} style={{ minHeight: 100 }} />
+          <TextArea tone="desk" aria-label="O que ficou de aprendizado" maxLength={1000} placeholder="O que ficou de aprendizado? (opcional)" value={note} onChange={(e) => setNote(e.target.value)} style={{ minHeight: 100 }} />
           {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
           <Button variant="primary" size="md" disabled={busy} onClick={finish} style={{ cursor: busy ? 'wait' : 'pointer', alignSelf: 'flex-start' }}>{busy ? 'Salvando…' : 'Finalizar e registrar no perfil'}</Button>
         </BottomSheet>

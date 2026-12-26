@@ -1,3 +1,4 @@
+import { invitePath } from '@/lib/invites';
 import { db } from '@/lib/db';
 import { accessibleWhere, createProject, projectInclude, serializeProject } from '@/lib/projects';
 import { projectSchema } from '@/lib/validation';
@@ -21,6 +22,7 @@ export async function POST(req: Request) {
   // O rascunho só some quando o projeto é criado (PRD 6.2).
   await db.draft.deleteMany({ where: { userId: u.id, scope: 'project', entityId: '' } });
   const project = await db.project.findUniqueOrThrow({ where: { id }, include: projectInclude });
-  await Promise.all(body.invites.map((i) => sendMail(i.email, `${u.name} convidou você para a Coops`, `Você foi convidado(a) para ${body.name}. Crie sua conta com este e-mail: ${process.env.APP_URL}/cadastro`)));
+  const invites = await db.invite.findMany({ where: { projectId: id, status: 'PENDING' }, select: { id: true, email: true } });
+  await Promise.all(invites.map((i) => sendMail(i.email, `${u.name} convidou você para a Coops`, `Você foi convidado(a) para ${body.name}. Entre pelo link: ${process.env.APP_URL}${invitePath(i.id)}`)));
   return json({ project: serializeProject(project) }, 201);
 }

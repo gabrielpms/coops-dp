@@ -1,5 +1,7 @@
 'use client';
+import { FilterPill } from '@/components/ds/FilterPill';
 import { useState } from 'react';
+import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { AdminBanner, AdminCard, AddCard } from '@/components/admin/AdminBanner';
 import { AvatarEditor, DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -12,7 +14,7 @@ import { EcoIcon } from '@/components/ds/icons/EcosystemIcons';
 import { IconUsers } from '@/components/ds/icons/AdminIcons';
 import { label } from '@/components/ds/tokens';
 import { ECO_PILE } from '@/components/ecosystem/meta';
-import { AddTile, Choices, EcoBanner, EcoEmpty, EcoPile, Meter, RemoveLink, SectionHead } from '@/components/ecosystem/parts';
+import { AddTile, Choices, EcoEmpty, EcoPile, Meter, RemoveLink, SectionHead } from '@/components/ecosystem/parts';
 import { AccessFields } from '@/components/team/AccessFields';
 import { SquadChoice } from '@/components/team/SquadChoice';
 import { AddRow, ChipList, SummaryRow } from '@/components/wizard/parts';
@@ -59,14 +61,14 @@ export function PileDemo() {
   );
 }
 
-/** Os outros dois banners das telas; o de deck pessoal fica em BannerDemo. */
+/** O mesmo OpenDeckBanner nas outras telas; o de deck pessoal fica em BannerDemo. */
 export function BannersDemo() {
   return (
     <div style={{ ...col, gap: 'var(--sp-28)' }}>
       <div style={col}><Name>Administração</Name><AdminBanner view="admin" title="Administração" desc="Descrição curta do que mora nesse deck." back={{ href: '#banner-do-deck', label: 'Hub de projetos' }} meAvatar={DEFAULT_AVATAR_CFG} onMe={noop} cta={{ label: '+ Projeto', onClick: noop }} /></div>
-      <div style={col}><Name>Ecossistema, com ação e só para leitura</Name>
-        <EcoBanner bg="var(--deck-saude)" kicker="NIMBO PAY · CICLO Q4" title="Ecossistema" text="Descrição curta da área." stats={[['02', 'produtos'], ['11', 'cartas']]} icon={<EcoIcon name="eco" size={84} />} action={{ label: '+ Produto', onClick: noop }} />
-        <EcoBanner bg="var(--deck-brain)" title="Apostas" text="Descrição curta do deck." stats={[['04', 'cartas']]} icon={<EcoIcon name="apostas" size={84} />} layers={2} />
+      <div style={col}><Name>Com números; com a pilha de cartas e só para leitura</Name>
+        <OpenDeckBanner bg="var(--deck-saude)" kicker="NIMBO PAY · CICLO Q4" title="Ecossistema" desc="Descrição curta da área." stats={[['02', 'produtos'], ['11', 'cartas']]} icon={<EcoIcon name="eco" size={84} />} cta={{ label: '+ Produto', onClick: noop }} />
+        <OpenDeckBanner bg="var(--deck-brain)" title="Apostas" desc="Descrição curta do deck." stats={[['04', 'cartas']]} icon={<EcoIcon name="apostas" size={84} />} layers={2} locked="Só o manager edita" />
       </div>
     </div>
   );
@@ -107,4 +109,10 @@ export function EcoEmptyDemo() {
 export function AvatarEditorDemo() {
   const [v, setV] = useState(DEFAULT_AVATAR_CFG);
   return <div style={{ ...lightCard, maxWidth: 720, boxSizing: 'border-box' }}><AvatarEditor value={v} onChange={setV} /></div>;
+}
+
+/** Filtro em pílula. */
+export function FilterDemo() {
+  const [tab, setTab] = useState('Todas');
+  return <div role="tablist" aria-label="Exemplo de filtros" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>{['Todas', 'Ativas', 'Encerradas'].map((t) => <FilterPill key={t} on={tab === t} onClick={() => setTab(t)}>{t} · 4</FilterPill>)}</div>;
 }

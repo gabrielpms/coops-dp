@@ -7,37 +7,6 @@ const paper = (pct: number) => `color-mix(in srgb, var(--paper) ${pct}%, transpa
 const ink = (pct: number) => `color-mix(in srgb, var(--ink-900) ${pct}%, transparent)`;
 export const clamp = (lines: number): CSSProperties => ({ display: '-webkit-box', WebkitLineClamp: lines, WebkitBoxOrient: 'vertical', overflow: 'hidden', overflowWrap: 'anywhere' });
 
-/** Banner das três telas. `layers` desenha a pilha atrás do ícone (deck aberto): 1 camada com 1+ cartas, 2 com 3+. */
-export function EcoBanner({ bg, kicker, title, text, stats, icon, action, layers, empty, bannerRef }: {
-  bg: string; kicker?: string; title: string; text?: string; stats: [string, string][]; icon: ReactNode; action?: { label: string; onClick: () => void } | null; layers?: number; empty?: boolean; bannerRef?: Ref<HTMLElement>;
-}) {
-  const deck = layers !== undefined, k = deck ? 'coops-dkban' : 'coops-mban';
-  const layer = (n: number, shade: number, t: string) => <span key={n} className="coops-dkly" data-layer={n} style={{ background: `color-mix(in srgb, ${bg} ${shade}%, black)`, transform: t }} />;
-  return (
-    <section ref={bannerRef} className={deck ? 'coops-icdemo coops-dkban' : 'coops-mban'} aria-labelledby="eco-title" style={{ position: 'relative', borderRadius: 'var(--r-26)', border: '2px solid var(--ink-900)', background: bg, color: 'var(--ink-900)', padding: '26px 30px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '24px 28px', overflow: 'hidden', boxShadow: '0 18px 40px rgba(0,0,0,0.45)' }}>
-      <span aria-hidden="true" className={`${k}-ring`} style={{ position: 'absolute', right: -70, bottom: -110, width: 320, height: 320, borderRadius: '50%', border: `2px solid ${ink(18)}`, boxShadow: `0 0 0 44px ${ink(4)}`, pointerEvents: 'none' }} />
-      <div aria-hidden="true" style={{ position: 'relative', flex: 'none', width: 116, height: 116 }}>
-        {(layers ?? 0) >= 2 && layer(2, 62, 'rotate(6deg) translate(7px,-7px)')}
-        {(layers ?? 0) >= 1 && layer(1, 80, 'rotate(3deg) translate(3px,-3px)')}
-        <div className={`${k}-ic`} style={{ position: 'relative', width: '100%', height: '100%', boxSizing: 'border-box', borderRadius: 'var(--r-22)', border: `2px ${empty ? 'dashed' : 'solid'} var(--ink-900)`, background: `linear-gradient(${paper(55)}, ${paper(55)}), ${bg}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-52)', fontWeight: 800, letterSpacing: '-0.05em' }}>{icon}</div>
-      </div>
-      <div style={{ position: 'relative', flex: '1 1 380px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
-        {kicker && <span style={label(12, '0.1em')}>{kicker}</span>}
-        <h1 id="eco-title" style={{ margin: 0, fontSize: 'clamp(38px, 6vw, 52px)', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1, overflowWrap: 'anywhere' }}>{title}</h1>
-        {text && <p data-subtitle style={{ margin: 0, fontSize: 'var(--fs-16)', lineHeight: 1.45, maxWidth: 640, overflowWrap: 'anywhere' }}>{text}</p>}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)', marginTop: 6 }}>
-          {stats.map(([n, t]) => <span key={t} data-stat style={{ display: 'inline-flex', alignItems: 'baseline', gap: 'var(--sp-6)', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '6px 12px', fontSize: 'var(--fs-13)', fontWeight: 600, background: paper(55) }}><span style={mono}>{n}</span>{t}</span>)}
-        </div>
-      </div>
-      <div style={{ position: 'relative', flex: 'none' }}>
-        {action
-          ? <button type="button" className={deck ? 'coops-dkban-add' : 'coops-mban-btn'} onClick={action.onClick} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-15)', color: 'var(--paper)', background: 'var(--ink-900)', border: '2px solid var(--ink-900)', borderRadius: 'var(--r-14)', minHeight: 48, padding: '0 20px', cursor: 'pointer' }}>{action.label}</button>
-          : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)', minHeight: 48, boxSizing: 'border-box', padding: '0 14px', borderRadius: 'var(--r-12)', border: '1.5px solid var(--ink-900)', background: paper(55), fontSize: 'var(--fs-13)' }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>Só o manager edita</span>}
-      </div>
-    </section>
-  );
-}
-
 /** Pilha de cartas que leva a um produto ou a um deck. */
 export function EcoPile({ id, href, aria, colors, className = '', corner, count, countLabel, badge, footDashed, foot, children }: {
   id: string; href: string; aria: string; colors: { bg: string; b1: string; b2: string }; className?: string; corner: ReactNode; count: string; countLabel: string; badge?: string; footDashed?: boolean; foot: string; children: ReactNode;

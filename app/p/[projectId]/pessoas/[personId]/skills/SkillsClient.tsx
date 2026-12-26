@@ -1,4 +1,5 @@
 'use client';
+import { FilterPill } from '@/components/ds/FilterPill';
 import { InlineNotice } from '@/components/ds/InlineNotice';
 import { useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -64,7 +65,7 @@ export function SkillsClient({ user, person, projectId, cycle, isOwn, canGrade, 
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
-        <OpenDeckBanner alertsPage="skills" bg={YEL} icon={<BannerStar />} avatar={{ ...DEFAULT_AVATAR_CFG, ...(person.avatar ?? {}) }} avatarBg="#D9B84B" avatarHref={`/p/${projectId}/pessoas/${person.id}`}
+        <OpenDeckBanner alertsPage="skills" bg={YEL} icon={<BannerStar />} avatar={{ ...DEFAULT_AVATAR_CFG, ...(person.avatar ?? {}) }} tileBg="#D9B84B" tileHref={`/p/${projectId}/pessoas/${person.id}`}
           back={{ href: `/p/${projectId}/pessoas/${person.id}`, label: `${isOwn ? 'Meu perfil' : person.name}` }}
           title={isOwn ? 'Autoavaliação de skills' : `Skills ${fn.endsWith('a') ? 'da' : 'do'} ${fn}`}
           desc={isOwn ? 'Dê sua nota de 1 a 5 em cada carta. Toque no nome da skill para ver o que cada nível significa e as evidências do ciclo.' : `Nota de 1 a 5 por skill, lado a lado com a nota do manager.${canGrade ? ' Você dá a nota do manager.' : ''}`} />
@@ -79,7 +80,7 @@ export function SkillsClient({ user, person, projectId, cycle, isOwn, canGrade, 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-28)', alignItems: 'flex-start' }}>
             <div style={{ flex: '999 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
               <div role="tablist" aria-label="Categorias de skill" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
-                {tabs.map(([id, text, n]) => { const on = cat === id; return <button key={id} type="button" role="tab" aria-selected={on} onClick={() => setCat(id)} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 'var(--fs-14)', color: on ? 'var(--ink-900)' : 'var(--paper)', background: on ? YEL : 'transparent', border: on ? 0 : '1px solid var(--ink-400)', borderRadius: 'var(--r-pill)', minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{text} · {n}</button>; })}
+                {tabs.map(([id, text, n]) => { const on = cat === id; return <FilterPill key={id} on={on} onClick={() => setCat(id)}>{text} · {n}</FilterPill>; })}
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: 'var(--sp-16)' }}>
                 {shown.map((s) => {

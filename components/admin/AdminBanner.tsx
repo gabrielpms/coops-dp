@@ -1,37 +1,18 @@
 'use client';
 import type { MouseEvent, ReactNode } from 'react';
-import { Avatar, type AvatarConfig } from '../avatar/Avatar';
-import { BackLink } from '@/components/ds/BackLink';
+import type { AvatarConfig } from '../avatar/Avatar';
+import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { BannerIcon } from '@/components/ds/icons/AdminIcons';
 
 export type BannerView = 'admin' | 'me' | 'lid' | 'hab' | 'dados' | 'usr' | 'int' | 'pos';
 export const BANNER_BG: Record<BannerView, string> = { pos: 'var(--deck-agente)', int: 'var(--deck-saude)', usr: 'var(--lilac-300)', admin: 'var(--lilac-300)', me: 'var(--deck-agente)', lid: 'var(--deck-skills)', hab: 'var(--deck-brain)', dados: 'var(--deck-saude)' };
 
-/** Banner de deck aberto (`coops-mban`): caixa de ícone, link "← voltar", H1, avatar do usuário e ação. */
+/** Banner da Administração: o OpenDeckBanner com a cor e o ícone de cada área e o avatar de quem está logado. */
 export function AdminBanner({ view, title, desc, back, meAvatar, onMe, cta }: {
   view: BannerView; title: string; desc: string; back: { href: string; label: string }; meAvatar: AvatarConfig; onMe?: () => void;
   cta?: { label: string; onClick: () => void } | null;
 }) {
-  const bg = BANNER_BG[view];
-  return (
-    <>
-    <BackLink href={back.href} label={back.label} />
-    <section className="coops-mban ad-hv" aria-labelledby="ad-title" style={{ position: 'relative', borderRadius: 'var(--r-26)', border: '2px solid var(--ink-900)', background: bg, color: 'var(--ink-900)', padding: '26px 30px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '24px 28px', overflow: 'hidden', boxShadow: '0 18px 40px rgba(0,0,0,0.45)' }}>
-      <span aria-hidden="true" className="coops-mban-ring" style={{ position: 'absolute', right: -70, bottom: -110, width: 320, height: 320, borderRadius: '50%', border: '2px solid color-mix(in srgb, var(--ink-900) 18%, transparent)', boxShadow: '0 0 0 44px color-mix(in srgb, var(--ink-900) 4%, transparent)', pointerEvents: 'none' }} />
-      <div aria-hidden="true" className="coops-mban-ic" style={{ position: 'relative', flex: 'none', width: 116, height: 116, boxSizing: 'border-box', borderRadius: 'var(--r-22)', border: '2px solid var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 55%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><BannerIcon kind={view} bg={bg} /></div>
-      <div style={{ position: 'relative', flex: '1 1 380px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
-        <h1 id="ad-title" style={{ margin: 0, fontSize: 'clamp(34px, 6vw, 52px)', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1 }}>{title}</h1>
-        <p style={{ margin: 0, fontSize: 'var(--fs-16)', lineHeight: 1.45, maxWidth: 640 }}>{desc}</p>
-      </div>
-      <div style={{ position: 'relative', flex: '0 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 'var(--sp-12)' }}>
-        <button type="button" onClick={onMe} disabled={!onMe} aria-label="Ver os seus dados" className="coops-mban-me" style={{ flex: 'none', width: 112, height: 84, boxSizing: 'border-box', borderRadius: 'var(--r-18)', background: bg === 'var(--deck-agente)' ? 'var(--paper)' : 'var(--paper)', border: '2px solid var(--ink-900)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', overflow: 'hidden', padding: 0, cursor: onMe ? 'pointer' : 'default', lineHeight: 0 }}>
-          <Avatar {...meAvatar} crown={false} bg="var(--paper)" size={82} label="Seu avatar" />
-        </button>
-        {cta && <button type="button" onClick={cta.onClick} className="coops-mban-btn" style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--paper)', background: 'var(--ink-900)', border: '2px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 48, padding: '0 18px', cursor: 'pointer' }}>{cta.label}</button>}
-      </div>
-    </section>
-    </>
-  );
+  return <OpenDeckBanner bg={BANNER_BG[view]} icon={<BannerIcon kind={view} bg={BANNER_BG[view]} />} title={title} desc={desc} back={back} avatar={{ ...meAvatar, crown: false }} onTile={onMe} tileLabel="Ver os seus dados" cta={cta} />;
 }
 
 /** Carta do deck aberto (340 px): ícone, número grande, rótulo mono, kicker, título e rodapé. */

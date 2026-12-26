@@ -13,7 +13,7 @@ import { chipStyle, label } from '../ds/tokens';
 import { EMAIL_RE, LEADER_TITLES } from '@/lib/validation';
 import { SquadChoice, type SquadOpt } from '../team/SquadChoice';
 
-export type ManagedUser = { id: string; name: string; email: string; title: string; phone: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null; blocked: boolean; /** squad atual (um só por pessoa) */ squadId: string | null; /** pessoa do projeto que ainda não tem conta: o id é o da pessoa */ pending?: boolean; /** senha criada pela liderança (vazia se foi a própria pessoa quem criou a dela) */ password?: string };
+export type ManagedUser = { id: string; name: string; email: string; title: string; phone: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null; blocked: boolean; /** squad atual (um só por pessoa) */ squadId: string | null; /** pessoa do projeto que ainda não tem conta: o id é o da pessoa */ pending?: boolean; /** senha criada pela liderança (vazia se foi a própria pessoa quem criou a dela) */ password?: string; /** a conta também é usada em outro projeto: aqui só muda a carta da pessoa */ shared?: boolean; /** a própria pessoa criou a conta: e-mail e senha são dela */ ownLogin?: boolean; /** caminho do link de convite, enquanto ele está pendente */ inviteLink?: string };
 type Form = { name: string; title: string; avatar: AvatarConfig; email: string; phone: string; role: 'IC' | 'MANAGER'; squadId: string | null };
 const LAST = 4;
 const TAG = 'USUÁRIO · EDITAR';
@@ -21,6 +21,7 @@ const TAG = 'USUÁRIO · EDITAR';
 /** Manager edita um usuário do projeto no mesmo fluxo de "Meus dados": uma carta por vez, do nome ao resumo. */
 export function AdminUserDeck({ projectId, user, squads, onClose, onSaved }: { projectId: string; user: ManagedUser; squads: SquadOpt[]; onClose: () => void; onSaved: () => void }) {
   const pending = !!user.pending;
+  const shared = !!user.shared, lockedLogin = !pending && (shared || !!user.ownLogin);
   const start: Form = { name: user.name, title: user.title, avatar: { ...DEFAULT_AVATAR_CFG, ...(user.avatar ?? {}) }, email: user.email, phone: user.phone, role: user.role, squadId: user.squadId };
   const d = useDeckDraft<Form>({ scope: 'auser', entityId: user.id, empty: start, last: LAST, persist: false });
   const { form, set } = d;
@@ -29,6 +30,8 @@ export function AdminUserDeck({ projectId, user, squads, onClose, onSaved }: { p
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
+  const [copied, setCopied] = useState<'ok' | 'falhou' | null>(null);
+  const copyInvite = async () => { try { await navigator.clipboard.writeText(`${window.location.origin}${user.inviteLink}`); setCopied('ok'); setTimeout(() => setCopied(null), 1800); } catch { setCopied('falhou'); } };
   const first = user.name.split(' ')[0];
   const url = pending ? `/api/projects/${projectId}/people/${user.id}/account` : `/api/projects/${projectId}/users/${user.id}`;
 
@@ -71,19 +74,25 @@ export function AdminUserDeck({ projectId, user, squads, onClose, onSaved }: { p
       <Input id="au-cargo" type="text" value={form.title} placeholder="Ex.: Head de Design" onChange={(e) => set({ title: e.target.value })} />
       <div role="group" aria-label="Sugestões de cargo" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{LEADER_TITLES.map((t) => <button key={t} type="button" aria-pressed={form.title === t} className="tw-chip" onClick={() => set({ title: t })} style={chipStyle(form.title === t)}>{t}</button>)}</div>
       <span style={label()}>PAPEL</span>
-      <div role="radiogroup" aria-label="Papel" style={{ display: 'flex', gap: 'var(--sp-6)', flexWrap: 'wrap' }}>
+      {shared ? <span style={{ fontSize: 'var(--fs-14)' }}><b>{user.role === 'MANAGER' ? 'Manager' : 'IC'}</b> · A conta de {first} também é usada em outro projeto. Aqui você muda o nome, o cargo e o squad.</span> : <div role="radiogroup" aria-label="Papel" style={{ display: 'flex', gap: 'var(--sp-6)', flexWrap: 'wrap' }}>
         {([['IC', 'IC'], ['MANAGER', 'Manager']] as const).map(([k, t]) => <button key={k} type="button" role="radio" aria-checked={form.role === k} className="tw-chip" onClick={() => set({ role: k })} style={chipStyle(form.role === k)}>{t}</button>)}
-      </div>
+      </div>}
+      {user.inviteLink && <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', alignItems: 'flex-start' }}>
+        <span style={label()}>CONVITE PENDENTE</span>
+        <span style={{ fontSize: 'var(--fs-14)' }}>Envie o link só para {first}: quem abrir pode entrar no projeto como {user.role === 'MANAGER' ? 'manager' : 'IC'}.</span>
+        <Button variant="dark" size="sm" aria-live="polite" onClick={copyInvite}>{copied === 'ok' ? 'Link copiado ✓' : 'Copiar link do convite'}</Button>
+        {copied === 'falhou' && <Input type="text" readOnly aria-label="Link do convite" value={`${window.location.origin}${user.inviteLink}`} onFocus={(e) => e.target.select()} />}
+      </div>}
       <div style={{ marginTop: 8, borderTop: '1.5px solid var(--ink-900)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
         <span style={label(11, '0.08em')}>{pending ? 'SEM ACESSO · CRIE A SENHA NO PASSO 4' : user.blocked ? 'ACESSO BLOQUEADO' : 'ACESSO LIBERADO'}</span>
         {!confirmDel ? (
           <span style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
-            {!pending && <Button variant="dark" size="sm" disabled={busy} onClick={toggleBlock}>{user.blocked ? 'Desbloquear acesso' : 'Bloquear acesso'}</Button>}
+            {!pending && !shared && <Button variant="dark" size="sm" disabled={busy} onClick={toggleBlock}>{user.blocked ? 'Desbloquear acesso' : 'Bloquear acesso'}</Button>}
             <Button variant="outline" size="sm" onClick={() => setConfirmDel(true)}>Excluir usuário</Button>
           </span>
         ) : (
           <div role="alert" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', fontSize: 'var(--fs-14)' }}>
-            <span>{pending ? `Isso tira ${first} do projeto.` : `Isso tira ${first} do projeto e apaga a conta se ela não estiver em outro projeto.`} Não dá para desfazer.</span>
+            <span>{pending ? `Isso tira ${first} do projeto.` : `Isso tira ${first} do projeto${shared || user.ownLogin ? '. A conta continua sendo da pessoa' : ' e apaga a conta'}.`} Não dá para desfazer.</span>
             <span style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
               <Button variant="dark" size="sm" disabled={busy} onClick={remove}>{busy ? 'Excluindo…' : 'Sim, excluir'}</Button>
               <Button variant="outline" size="sm" onClick={() => setConfirmDel(false)}>Voltar</Button>
@@ -92,21 +101,21 @@ export function AdminUserDeck({ projectId, user, squads, onClose, onSaved }: { p
         )}
       </div>
     </>) },
-    { id: 'avatar', size: 'lg', bg: 'var(--paper)', node: (<><Title>Monte o avatar</Title><Help>Ele aparece no topo da plataforma, no perfil e nos decks.</Help><AvatarEditor value={form.avatar} onChange={(avatar) => set({ avatar })} /></>) },
+    { id: 'avatar', size: 'lg', bg: 'var(--paper)', node: (<>{shared ? <><Title>O avatar de {first}</Title><Help>Só {first} muda o próprio avatar, porque a conta também é usada em outro projeto.</Help><span style={{ alignSelf: 'center', lineHeight: 0 }}><Avatar {...form.avatar} size={200} label={`Avatar de ${first}`} /></span></> : <><Title>Monte o avatar</Title><Help>Ele aparece no topo da plataforma, no perfil e nos decks.</Help><AvatarEditor value={form.avatar} onChange={(avatar) => set({ avatar })} /></>}</>) },
     { id: 'squad', size: 'sm', bg: 'var(--deck-agente)', node: (<>
       <Title>Em qual squad {first} fica?</Title><Help>{squads.length ? 'A pessoa senta à mesa do squad escolhido. Quem já estava em outro squad muda para este.' : 'Ainda não há squads neste projeto. Crie um na tela Time.'}</Help>
       <SquadChoice squads={squads} value={form.squadId} onChange={(id) => set({ squadId: id })} />
     </>) },
     { id: 'acesso', size: 'sm', bg: 'var(--deck-saude)', node: (<>
-      <Title>Qual o acesso de {first}?</Title><Help>{pending ? 'Crie a senha para liberar o login e passe o e-mail e a senha para a pessoa.' : 'A pessoa entra com este e-mail e esta senha. A senha fica registrada aqui; mude para redefinir.'}</Help>
-      <Input type="email" aria-label="E-mail" autoComplete="off" value={form.email} onChange={(e) => { set({ email: e.target.value }); setErrs((x) => ({ ...x, email: false })); }} />
+      <Title>Qual o acesso de {first}?</Title><Help>{pending ? 'Crie a senha para liberar o login e passe o e-mail e a senha para a pessoa.' : shared ? 'A conta também é usada em outro projeto. Só a própria pessoa muda o e-mail e a senha.' : lockedLogin ? 'A própria pessoa criou a conta. Só ela muda o e-mail e a senha.' : 'A pessoa entra com este e-mail e esta senha. A senha fica registrada aqui; mude para redefinir.'}</Help>
+      <Input type="email" aria-label="E-mail" autoComplete="off" readOnly={lockedLogin} value={form.email} onChange={(e) => { set({ email: e.target.value }); setErrs((x) => ({ ...x, email: false })); }} />
       <Err show={errs.email}>Coloque um e-mail válido para seguir.</Err>
-      <AccessFields id="au-senha" email={form.email.trim()} password={password} onPassword={(v) => { setPassword(v); setErrs((x) => ({ ...x, password: false })); }} error={errs.password} />
-      {!pending && <><label htmlFor="au-tel" style={label()}>TELEFONE · OPCIONAL</label>
+      {!lockedLogin && <AccessFields id="au-senha" email={form.email.trim()} password={password} onPassword={(v) => { setPassword(v); setErrs((x) => ({ ...x, password: false })); }} error={errs.password} />}
+      {!pending && !shared && <><label htmlFor="au-tel" style={label()}>TELEFONE · OPCIONAL</label>
       <Input id="au-tel" type="tel" autoComplete="off" value={form.phone} onChange={(e) => set({ phone: e.target.value })} /></>}
     </>) },
     { id: 'resumo', size: 'sm', bg: 'var(--lilac-300)', summary: true, node: (<>
-      <Title>Confere os dados de {first}?</Title><Help>{pending ? 'Ao salvar, a conta é criada e a pessoa já pode entrar.' : 'As mudanças aparecem em todos os projetos da pessoa.'}</Help>
+      <Title>Confere os dados de {first}?</Title><Help>{pending ? 'Ao salvar, a conta é criada e a pessoa já pode entrar.' : shared ? 'As mudanças valem só neste projeto.' : 'As mudanças aparecem também na conta da pessoa.'}</Help>
       <div style={{ display: 'flex', gap: 'var(--sp-16)', flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <span style={{ lineHeight: 0, borderRadius: '50%', border: '2px solid var(--ink-900)' }} aria-hidden="true"><Avatar {...form.avatar} crown={form.role === 'MANAGER'} size={120} label="" /></span>
         <div style={{ flex: '1 1 220px', display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>

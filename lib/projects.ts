@@ -63,7 +63,9 @@ export async function updateProject(id: string, input: ProjectInput) {
     // convite removido da lista: some também a carta, se a pessoa ainda não entrou
     await tx.person.deleteMany({ where: { projectId: id, userId: null, email: { not: null, notIn: emails }, deletedAt: null, squads: { none: {} } } });
     await tx.invite.deleteMany({ where: { projectId: id, status: 'PENDING', email: { notIn: emails } } });
-    for (const i of dedupe(input.invites)) {
+    // convite já aceito não volta a valer nem ganha outra carta, mesmo que a pessoa tenha trocado de e-mail
+    const accepted = new Set((await tx.invite.findMany({ where: { projectId: id, status: 'ACCEPTED' }, select: { email: true } })).map((i) => i.email));
+    for (const i of dedupe(input.invites).filter((v) => !accepted.has(v.email))) {
       await tx.invite.upsert({ where: { projectId_email: { projectId: id, email: i.email } }, create: { projectId: id, name: i.name, email: i.email, position: i.position }, update: {} });
       const has = await tx.person.findFirst({ where: { projectId: id, email: i.email, deletedAt: null } });
       if (!has) await tx.person.create({ data: { projectId: id, name: i.name, email: i.email } });

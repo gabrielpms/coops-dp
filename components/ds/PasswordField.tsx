@@ -12,7 +12,7 @@ export function PasswordField({ id, label, value, onChange, autoComplete, hint, 
       <label htmlFor={id} style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>{label}</label>
       <div style={{ position: 'relative' }}>
         <Input tone="desk" id={id} type={show ? 'text' : 'password'} autoComplete={autoComplete} required={required} value={value} onChange={(e) => onChange(e.target.value)} style={{ paddingRight: 64 }} />
-        <button type="button" onClick={() => setShow((s) => !s)} aria-pressed={show} aria-label={show ? 'Ocultar senha' : 'Mostrar senha'} style={{ position: 'absolute', right: 4, top: 4, width: 52, height: 44, border: 0, background: 'transparent', color: 'var(--lilac-300)', fontFamily: 'inherit', fontSize: 'var(--fs-13)', fontWeight: 600, cursor: 'pointer' }}>{show ? 'Ocultar' : 'Mostrar'}</button>
+        <button type="button" onClick={() => setShow((s) => !s)} aria-pressed={show} aria-label={show ? 'Ocultar senha' : 'Mostrar senha'} style={{ position: 'absolute', right: 4, top: 4, width: 52, height: 44, border: 0, background: 'transparent', color: 'var(--lilac-300)', fontFamily: 'inherit', fontSize: 'var(--fs-13)', fontWeight: 600, whiteSpace: 'nowrap', cursor: 'pointer' }}>{show ? 'Ocultar' : 'Mostrar'}</button>
       </div>
       {hint && <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>{hint}</span>}
     </div>

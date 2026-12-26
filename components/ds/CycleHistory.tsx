@@ -1,3 +1,4 @@
+import { FilterPill } from '@/components/ds/FilterPill';
 import type { ReactNode } from 'react';
 import { AppHeader } from './AppHeader';
 import { CoopsLink } from '../nav/useCoopsRouter';
@@ -21,12 +22,12 @@ export function CycleHistory({ user, title, desc, back, cycles, current, selecte
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
-        <OpenDeckBanner bg={accent} icon={<Icon />} back={back} title={title} desc={desc} avatar={avatar ?? undefined} avatarBg="#5FC4A6" />
+        <OpenDeckBanner bg={accent} icon={<Icon />} back={back} title={title} desc={desc} avatar={avatar ?? undefined} tileBg="#5FC4A6" />
         <div role="tablist" aria-label="Ciclos" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
           {cycles.map((c) => { const on = c === selected; return (
-            <CoopsLink key={c} href={hrefFor(c)} role="tab" aria-selected={on} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 'var(--fs-14)', color: on ? 'var(--ink-900)' : 'var(--paper)', background: on ? 'var(--paper)' : 'transparent', border: on ? 0 : '1px solid var(--ink-400)', borderRadius: 'var(--r-pill)', minHeight: 44, padding: '0 16px', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)', textDecoration: 'none' }}>
+            <FilterPill key={c} href={hrefFor(c)} on={on}>
               {cycleLabel(c)}{c === current && <span style={{ ...mono, fontSize: 'var(--fs-10)', border: '1.5px solid currentColor', borderRadius: 'var(--r-pill)', padding: '1px 6px' }}>EM ANDAMENTO</span>}
-            </CoopsLink>); })}
+            </FilterPill>); })}
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 'var(--sp-12)' }}>
           <h2 style={{ margin: 0, fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.025em' }}>{cycleLabel(selected)}</h2>

@@ -38,7 +38,7 @@ export function SaudeTimeClient({ user, projectId, squad, total, answers, enough
         <OpenDeckBanner bg="var(--deck-saude)" icon={<BannerHeart />} back={{ href: back, label: `${squad.name}` }} title="Saúde do time"
           desc="A média do que o squad respondeu no período. Ninguém aparece individualmente: as notas de cada pessoa ficam no deck dela."
           chip="Só a média do time, sem respostas individuais"
-          tile={<><span style={{ fontSize: 'var(--fs-28)', fontWeight: 700, lineHeight: 1 }}>{answers}/{total}</span><span style={{ ...mono, fontSize: 'var(--fs-10)' }}>RESPONDERAM</span></>} />
+          tileBg="#7FB8DD" tile={<><span style={{ fontSize: 'var(--fs-28)', fontWeight: 700, lineHeight: 1 }}>{answers}/{total}</span><span style={{ ...mono, fontSize: 'var(--fs-10)' }}>RESPONDERAM</span></>} />
         {!avgs ? (
           <div style={{ borderRadius: 'var(--r-22)', border: '1.5px dashed var(--ink-400)', padding: 'var(--sp-28)', maxWidth: 560 }}><b style={{ fontSize: 'var(--fs-20)' }}>Ainda poucas respostas</b><p style={{ margin: '8px 0 0', color: 'var(--ink-300)', lineHeight: 1.5 }}>Mostramos o agregado a partir de {min} respostas, para não identificar quem respondeu. Hoje são {answers} de {total}.</p></div>
         ) : (
