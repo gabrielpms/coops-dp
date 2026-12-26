@@ -1,7 +1,7 @@
 # Virada do ciclo na Jornada
 
 Status: pronto para merge
-Pedido em: 26/12/2026 · Branch: claude/project-thread-nnnny1 · PR: —
+Pedido em: 26/12/2026 · Branch: claude/project-thread-nnnny1 · PR: [157](https://github.com/gabrielpms/coops-dp/pull/157)
 
 ## Pedido
 
