@@ -41,7 +41,12 @@ A página conta a história certa, mas mostra coisas demais ao mesmo tempo. O Ga
 
 ## Critérios de aceite dos outros blocos
 
-A fechar com a hero aprovada.
+1. Os seis blocos continuam na mesma ordem, com o mesmo conteúdo essencial e a mesma interação de cada um. A linha do tempo anda sozinha com o mouse em cima e também é arrastada; os decks do Ecossistema continuam largos; saúde, power ups, brain gym e promoções continuam visíveis.
+2. A página inteira parece uma peça só com a hero: mesma escala de texto, mesmos raios, cartas de papel sem borda nem sombra em repouso, cor nas pessoas e no que está escolhido.
+3. Cada bloco se entende em uma olhada: um título, um apoio curto e uma cena. O que repete ou enfeita sai.
+4. Texto e cena alinhados à mesma grade, sem coluna solta, buraco ou quebra ruim de linha.
+5. As mesmas cinco pessoas e o mesmo jeito de se mexer aparecem nos blocos que têm gente.
+6. Funciona por mouse, toque e teclado, com movimento reduzido, de 320 a 1440 px, sem rolagem horizontal.
 
 ## Design
 
@@ -88,3 +93,5 @@ Protótipo da hero: [prototipo.html](prototipo.html).
 - 26/12: o discovery ([discovery.md](discovery.md)) concluiu que o problema é ênfase demais, não conteúdo demais, e propôs seis regras visuais. Há três direções navegáveis para a hero ([hero-opcoes.html](hero-opcoes.html)); o PM recomenda a C, "A mesa". Espera a escolha do Gabriel, e os outros blocos vêm depois dela (PM).
 - 26/12: nenhuma das três direções vale como estava. O Gabriel quer "a estrutura da hero (...) a mesma, só que (...) menos poluído" e, "ao invés de 3 cards abrirem, manter como tava na versão original". A versão original é a hero anterior ao PR 149: uma carta por pessoa, que troca de conteúdo.
 - 26/12: sobre a hero refinada, o Gabriel disse que "a forma como o texto ta organizado (...) parece mal diagramado" e que achou "os avatares meio sem vida". O arranjo do texto passa a poder mudar; as cinco pessoas e a carta única continuam.
+- 26/12: hero aprovada ("ficou ótimo, adorei a animação dos avatares"). Texto de apoio pedido por ele: "Conversas, objetivos, estratégia e iniciativas em um lugar só, para quem gerencia, mentora ou faz o produto acontecer." Ele escreveu "mentora ou e faz"; ficou "ou".
+- 26/12: ele pediu uma atividade para estudar a mesma animação nos avatares da plataforma. Está em `docs/ATIVIDADES.md`, fora do escopo daqui.
