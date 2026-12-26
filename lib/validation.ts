@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ECO_COLORS, ECO_DECKS, ECO_LIMITS, ECO_RULES, ECO_STAGES } from './ecosystem';
 import { nameKey, POSITION_MAX } from './positions';
 
 export const SEGMENTS = ['Fintech', 'Healthtech', 'Varejo', 'Educação', 'Mobilidade', 'SaaS B2B', 'Logística', 'Mídia'] as const;
@@ -293,3 +294,41 @@ export const anthropicSettingsSchema = z.object({
   apiKey: z.string().trim().regex(/^sk-ant-[A-Za-z0-9_-]{20,300}$/, 'Essa não parece uma chave da Anthropic (ela começa com sk-ant-)').optional(),
   model: z.enum(['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2']).optional(),
 });
+
+// ---------- Ecossistema ----------
+const eco = (max: number, field: string) => z.string().trim().max(max, `${field} pode ter no máximo ${max} caracteres.`);
+export const ecoProductSchema = z.object({
+  name: eco(ECO_LIMITS.name, 'O nome').min(1, 'Dê um nome ao produto para seguir.'),
+  tagline: eco(ECO_LIMITS.tagline, 'A frase').optional().default(''),
+  stage: z.enum(ECO_STAGES, { message: 'Escolha o momento do produto.' }),
+  color: z.enum(ECO_COLORS, { message: 'Escolha a cor do produto.' }),
+  // sem repetição e sempre na ordem da plataforma
+  decks: z.array(z.enum(ECO_DECKS, { message: 'Esse deck não existe.' })).min(1, 'Ligue pelo menos um deck.').transform((v) => ECO_DECKS.filter((d) => v.includes(d))),
+});
+export type EcoProductInput = z.infer<typeof ecoProductSchema>;
+
+/** Carta do ecossistema: confere os campos do deck (ECO_RULES) e zera o que não é dele. */
+export const ecoCardSchema = z.object({
+  deck: z.enum(ECO_DECKS, { message: 'Esse deck não existe.' }),
+  title: eco(ECO_LIMITS.title, 'O título').min(1, 'Escreva o título da carta para seguir.'),
+  description: eco(ECO_LIMITS.description, 'A descrição').optional().default(''),
+  kind: z.string().trim().optional().default(''),
+  level: z.string().trim().optional().default(''),
+  value: eco(ECO_LIMITS.value, 'O valor').optional().default(''),
+  target: eco(ECO_LIMITS.target, 'A meta').optional().default(''),
+  scoreNow: z.number().nullable().optional().default(null),
+  scoreTarget: z.number().nullable().optional().default(null),
+}).transform((v, ctx) => {
+  const rule = ECO_RULES[v.deck];
+  const bad = (field: string, message: string) => ctx.addIssue({ code: 'custom', message, path: [field] });
+  const isScore = (n: number | null) => n !== null && Number.isInteger(n) && n >= 1 && n <= 5;
+  if (rule.kinds && !rule.kinds.includes(v.kind)) bad('kind', 'Escolha uma das opções do deck.');
+  if (rule.levels && !rule.levels.includes(v.level)) bad('level', v.deck === 'apostas' ? 'Escolha a confiança.' : 'Escolha o impacto.');
+  if (rule.score && !isScore(v.scoreNow)) bad('scoreNow', 'Dê a nota de hoje, de 1 a 5.');
+  if (rule.score && !isScore(v.scoreTarget)) bad('scoreTarget', 'Dê a nota do alvo, de 1 a 5.');
+  return {
+    deck: v.deck, title: v.title, description: v.description, kind: rule.kinds ? v.kind : '', level: rule.levels ? v.level : '',
+    value: rule.value ? v.value : '', target: rule.target ? v.target : '', scoreNow: rule.score ? v.scoreNow : null, scoreTarget: rule.score ? v.scoreTarget : null,
+  };
+});
+export type EcoCardInput = z.infer<typeof ecoCardSchema>;
