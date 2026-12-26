@@ -2,49 +2,53 @@
 import { useState } from 'react';
 import { AppHeader, DEFAULT_AVATAR } from '@/components/ds/AppHeader';
 import { AdminBanner, AdminCard, AddCard, type BannerView } from '@/components/admin/AdminBanner';
-import { AvatarIcon, IconBars, IconBino, IconBuild, IconCycle, IconDeck, IconUsers } from '@/components/ds/icons/AdminIcons';
+import { AvatarIcon, IconBars, IconBino, IconBuild, IconCycle, IconDeck, IconRank, IconUsers } from '@/components/ds/icons/AdminIcons';
 import { CycleDeck } from '@/components/admin/CycleDeck';
 import type { ManagedUser } from '@/components/admin/AdminUserDeck';
 import { CYCLE_NAME, type CycleMonths } from '@/lib/cycles';
 import { UserDeck, type UserData, type UserDraft } from '@/components/admin/UserDeck';
 import { ProjectDataDeck, type ProjectDataDraft } from '@/components/admin/ProjectDataDeck';
 import { CategoryDeck, type CategoryDraft, type CategoryView } from '@/components/admin/CategoryDeck';
+import { PositionDeck, type PositionDraft } from '@/components/admin/PositionDeck';
+import type { PositionView } from '@/lib/positions';
 import { LeadershipDeck, type LeadershipDraft, type LeadershipView, type LeadPerson, type LeadSquad } from '@/components/admin/LeadershipDeck';
 import { Avatar, type AvatarConfig } from '@/components/avatar/Avatar';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
-type Tab = 'lid' | 'hab' | 'dados';
-type Deck = { kind: 'user' } | { kind: 'cycles' } | { kind: 'lead'; editing: LeadershipView | null } | { kind: 'cat'; editing: CategoryView | null } | { kind: 'dados'; step: number };
+type Tab = 'lid' | 'pos' | 'hab' | 'dados';
+type Deck = { kind: 'user' } | { kind: 'cycles' } | { kind: 'lead'; editing: LeadershipView | null } | { kind: 'pos'; editing: PositionView | null } | { kind: 'cat'; editing: CategoryView | null } | { kind: 'dados'; step: number };
 const plural = (n: number, a: string, b: string) => (n === 1 ? a : b);
 const pad = (n: number) => String(n).padStart(2, '0');
 
-export function AdminProjectClient({ user, project, categories, looseSkills, leaderships, squads, people, drafts, managedUsers }: {
+export function AdminProjectClient({ user, project, positions, categories, looseSkills, leaderships, squads, people, drafts, managedUsers }: {
   managedUsers: ManagedUser[];
-  user: UserData; project: { id: string; name: string; segment: string; indicators: string[]; competitors: string[]; cycleMonths: CycleMonths }; categories: CategoryView[]; looseSkills: string[];
-  leaderships: LeadershipView[]; squads: LeadSquad[]; people: LeadPerson[]; drafts: { leadership: LeadershipDraft | null; category: CategoryDraft | null; pdata: ProjectDataDraft | null; udata: UserDraft | null };
+  user: UserData; project: { id: string; name: string; segment: string; indicators: string[]; competitors: string[]; cycleMonths: CycleMonths }; positions: PositionView[]; categories: CategoryView[]; looseSkills: string[];
+  leaderships: LeadershipView[]; squads: LeadSquad[]; people: LeadPerson[]; drafts: { leadership: LeadershipDraft | null; category: CategoryDraft | null; position: PositionDraft | null; pdata: ProjectDataDraft | null; udata: UserDraft | null };
 }) {
   const { go, refresh } = useCoopsRouter();
   const [tab, setTab] = useState<Tab>('lid');
   const [deck, setDeck] = useState<Deck | null>(null);
   const [dLead, setDLead] = useState(drafts.leadership);
+  const [dPos, setDPos] = useState(drafts.position);
   const [dCat, setDCat] = useState(drafts.category);
   const [dData, setDData] = useState(drafts.pdata);
   const [dUser, setDUser] = useState(drafts.udata);
   const meAvatar = { ...DEFAULT_AVATAR_CFG, ...(user.avatar ?? DEFAULT_AVATAR) };
-  // carta nova (liderança/categoria) voa da sheet até o grid
-  const { gridRef, capture } = useDeckEntry([...leaderships.map((l) => l.id), ...categories.map((c) => c.id)]);
-  const done = () => { if ((deck?.kind === 'lead' || deck?.kind === 'cat') && !deck.editing) capture(); setDeck(null); refresh(); };
+  // carta nova (liderança/posição/categoria) voa da sheet até o grid
+  const { gridRef, capture } = useDeckEntry([...leaderships.map((l) => l.id), ...positions.map((p) => p.id), ...categories.map((c) => c.id)]);
+  const done = () => { if ((deck?.kind === 'lead' || deck?.kind === 'pos' || deck?.kind === 'cat') && !deck.editing) capture(); setDeck(null); refresh(); };
   const dataInitial = { name: project.name, segment: project.segment, indicators: project.indicators, competitors: project.competitors };
 
   const banner: Record<Tab, { view: BannerView; title: string; desc: string; cta: { label: string; onClick: () => void } }> = {
     lid: { view: 'lid', title: 'Liderança', desc: 'Quem lidera cada time no projeto. Toque numa carta para associar squads e pessoas.', cta: { label: '+ Adicionar liderança', onClick: () => setDeck({ kind: 'lead', editing: null }) } },
+    pos: { view: 'pos', title: 'Posições e níveis', desc: 'As posições do time, os níveis de cada uma e o que cada nível entrega.', cta: { label: '+ Posição', onClick: () => setDeck({ kind: 'pos', editing: null }) } },
     hab: { view: 'hab', title: 'Categorias de skill', desc: 'As categorias e skills que aparecem no deck de Skills de cada pessoa do projeto.', cta: { label: '+ Nova categoria', onClick: () => setDeck({ kind: 'cat', editing: null }) } },
     dados: { view: 'dados', title: 'Dados do projeto', desc: 'Segmento, indicadores-chave e concorrentes: tudo isso alimenta o deck da empresa.', cta: { label: 'Editar dados do projeto', onClick: () => setDeck({ kind: 'dados', step: 0 }) } },
   };
   const b = banner[tab];
-  const tabs: [Tab, string][] = [['lid', `Liderança · ${leaderships.length}`], ['hab', `Categorias de skill · ${categories.length}`], ['dados', 'Dados do projeto']];
+  const tabs: [Tab, string][] = [['lid', `Liderança · ${leaderships.length}`], ['pos', `Posições e níveis · ${positions.length}`], ['hab', `Categorias de skill · ${categories.length}`], ['dados', 'Dados do projeto']];
   const leadFoot = (l: LeadershipView) => `${l.title || 'Sem cargo'} · ${l.squadIds.length ? l.squadIds.map((id) => squads.find((s) => s.id === id)?.name).filter(Boolean).join(', ') : 'nenhum squad ainda'}`;
 
   return (
@@ -63,6 +67,13 @@ export function AdminProjectClient({ user, project, categories, looseSkills, lea
                 big={pad(l.memberIds.length)} bigLabel={l.memberIds.length === 1 ? 'PESSOA REPORTA' : 'PESSOAS REPORTAM'} tag={l.invited ? 'CONVITE ENVIADO' : undefined} kicker="LIDERANÇA" title={l.name} foot={leadFoot(l)} aria={`Associar squads e pessoas a ${l.name}`} onClick={() => setDeck({ kind: 'lead', editing: l })} />
             ))}
             <AddCard title="Adicionar liderança" sub="Crie o acesso de uma pessoa e associe squads e membros" onClick={() => setDeck({ kind: 'lead', editing: null })} />
+          </>}
+          {tab === 'pos' && <>
+            {positions.map((p) => { const miss = p.levels.filter((l) => !l.responsibilities.trim()).length; return (
+              <AdminCard key={p.id} cardId={p.id} bg="var(--deck-agente)" icon={<IconRank bg="var(--deck-agente)" />} big={pad(p.levels.length)} bigLabel={plural(p.levels.length, 'NÍVEL', 'NÍVEIS')} tag={miss ? `${miss} ${plural(miss, 'NÍVEL', 'NÍVEIS')} SEM DESCRIÇÃO` : undefined}
+                kicker="POSIÇÃO" title={p.name} foot={p.levels.map((l) => l.name).join(' → ')} aria={`Ver e editar a posição ${p.name}`} onClick={() => setDeck({ kind: 'pos', editing: p })} />
+            ); })}
+            <AddCard title="Nova posição" sub="Crie a posição, os níveis e o que cada nível entrega" onClick={() => setDeck({ kind: 'pos', editing: null })} />
           </>}
           {tab === 'hab' && <>
             {categories.map((c) => (
@@ -86,6 +97,7 @@ export function AdminProjectClient({ user, project, categories, looseSkills, lea
       {deck?.kind === 'cycles' && <CycleDeck projectId={project.id} current={project.cycleMonths} onClose={() => setDeck(null)} onSaved={done} />}
       {deck?.kind === 'user' && <UserDeck user={user} draft={dUser} onDraftChange={setDUser} onClose={() => setDeck(null)} onSaved={done} />}
       {deck?.kind === 'lead' && <LeadershipDeck key={deck.editing?.id ?? 'new'} projectId={project.id} editing={deck.editing} squads={squads} people={people} draft={dLead} onDraftChange={setDLead} onClose={() => setDeck(null)} onSaved={done} />}
+      {deck?.kind === 'pos' && <PositionDeck key={deck.editing?.id ?? 'new'} projectId={project.id} editing={deck.editing} positions={positions} draft={dPos} onDraftChange={setDPos} onClose={() => setDeck(null)} onSaved={done} />}
       {deck?.kind === 'cat' && <CategoryDeck key={deck.editing?.id ?? 'new'} projectId={project.id} editing={deck.editing} loose={looseSkills} draft={dCat} onDraftChange={setDCat} onClose={() => setDeck(null)} onSaved={done} />}
       {deck?.kind === 'dados' && <ProjectDataDeck key={deck.step} projectId={project.id} initial={dataInitial} draft={{ form: dData?.form ?? dataInitial, step: deck.step }} onDraftChange={setDData} onClose={() => setDeck(null)} onSaved={done} />}
     </div>

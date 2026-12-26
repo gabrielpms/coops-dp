@@ -423,3 +423,38 @@ CREATE INDEX "JourneyGoal_personId_idx" ON "JourneyGoal"("personId");
 
 -- AddForeignKey
 ALTER TABLE "JourneyGoal" ADD CONSTRAINT "JourneyGoal_personId_fkey" FOREIGN KEY ("personId") REFERENCES "Person"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- CreateTable
+CREATE TABLE "JobPosition" (
+    "id" TEXT NOT NULL,
+    "projectId" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "responsibilities" TEXT NOT NULL DEFAULT '',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "JobPosition_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "JobLevel" (
+    "id" TEXT NOT NULL,
+    "positionId" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "order" INTEGER NOT NULL,
+    "responsibilities" TEXT NOT NULL DEFAULT '',
+
+    CONSTRAINT "JobLevel_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE INDEX "JobPosition_projectId_idx" ON "JobPosition"("projectId");
+
+-- CreateIndex
+CREATE INDEX "JobLevel_positionId_idx" ON "JobLevel"("positionId");
+
+-- AddForeignKey
+ALTER TABLE "JobPosition" ADD CONSTRAINT "JobPosition_projectId_fkey" FOREIGN KEY ("projectId") REFERENCES "Project"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "JobLevel" ADD CONSTRAINT "JobLevel_positionId_fkey" FOREIGN KEY ("positionId") REFERENCES "JobPosition"("id") ON DELETE CASCADE ON UPDATE CASCADE;

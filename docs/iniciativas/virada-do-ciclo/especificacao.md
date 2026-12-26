@@ -1,6 +1,6 @@
 # Virada do ciclo na Jornada
 
-Status: teste
+Status: pronto para merge
 Pedido em: 26/12/2026 · Branch: claude/project-thread-nnnny1 · PR: —
 
 ## Pedido
@@ -29,7 +29,7 @@ Quando o ciclo vira, os objetivos e focos em aberto vão para "Ciclos anteriores
 ## Regras
 
 - **Ciclo de origem:** entre os ciclos diferentes do atual em que a pessoa tem cartas, o que **termina** por último (`cycleRange`). Se mais de um termina na mesma data (Q4 e S2, depois de trocar a duração), todos são origem. O fim de um ciclo que passa do início do atual conta como o início do atual, para a regra valer também quando a duração diminui. Ciclos mais antigos não voltam, mesmo depois de tudo decidido.
-- **Nome no aviso:** o ciclo das cartas pendentes; se vierem de mais de um, o de início mais recente.
+- **Nome no aviso:** o ciclo das cartas pendentes; se vierem de mais de um, o de início mais recente e, no empate, o mais curto.
 - **Pendente:** carta do ciclo de origem, não removida, sem decisão e, se for objetivo, não atingida (`goalReached`). Focos sempre contam, porque não têm conclusão.
 - Não é pendente a carta que é cópia de uma carta do ciclo atual (acontece quando a duração do ciclo muda e volta).
 - Quem decide: a própria pessoa ou um manager do projeto, como no resto da Jornada.

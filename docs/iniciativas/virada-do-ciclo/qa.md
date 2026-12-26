@@ -77,7 +77,7 @@ Depois do erro numa carta, encerrar ou continuar outra limpa a mensagem e manté
 
 ### Problemas
 
-1. **Detalhe · `dev-frontend`.** O "Desfazer" some se a decisão seguinte falha. Passos: encerrar a carta A; tentar continuar a B com erro 500. Esperado: ainda poder desfazer a A, já que nada mais foi decidido. Obtido: o aviso com "Desfazer" some, e a A não tem outro caminho de volta na tela. Já era assim na rodada 1.
+1. **Detalhe · `dev-frontend`.** O "Desfazer" some se a decisão seguinte falha. Passos: encerrar a carta A; tentar continuar a B com erro 500. Esperado: ainda poder desfazer a A, já que nada mais foi decidido. Obtido: o aviso com "Desfazer" some, e a A não tem outro caminho de volta na tela. Não foi verificado se já era assim na rodada 1. **Corrigido depois pelo PM**, com verificação nova em `e2e/virada-ciclo.mjs`.
 
 ### Não testado
 
