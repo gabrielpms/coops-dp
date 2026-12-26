@@ -1,6 +1,6 @@
 # Caixa de Novidades
 
-Status: pronto para merge
+Status: no ar
 Pedido em: 26/12/2026 · Branch: claude/project-thread-6rc9ma · PR: https://github.com/gabrielpms/coops-dp/pull/160
 
 ## Pedido
