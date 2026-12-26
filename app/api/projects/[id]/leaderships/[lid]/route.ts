@@ -1,5 +1,6 @@
 import { db } from '@/lib/db';
 import { fail, isResponse, json, parse } from '@/lib/api/http';
+import { usedElsewhere } from '@/lib/accounts';
 import { leadershipSchema } from '@/lib/validation';
 import { requireManagerOfProject } from '@/lib/team';
 import { setLeadershipLinks } from '@/lib/leadership';
@@ -16,9 +17,12 @@ export async function PATCH(req: Request, { params }: Ctx) {
   if (isResponse(body)) return body;
   try {
     await db.$transaction(async (tx) => {
-      const p = await tx.person.update({ where: { id: lead.personId }, data: { name: body.name, title: body.title || null, ...(body.avatar ? { avatar: { ...body.avatar, crown: true } } : {}) } });
+      const { userId } = await tx.person.findUniqueOrThrow({ where: { id: lead.personId }, select: { userId: true } });
+      // conta usada em outro projeto: o avatar é só da pessoa (a própria pessoa muda o dela)
+      const avatar = !userId || userId === ctx.user.id || !(await usedElsewhere(tx, id, userId)) ? body.avatar : undefined;
+      await tx.person.update({ where: { id: lead.personId }, data: { name: body.name, title: body.title || null, ...(avatar ? { avatar: { ...avatar, crown: true } } : {}) } });
       // O avatar da conta (cabeçalho) acompanha a carta, senão os dois ficam diferentes
-      if (body.avatar && p.userId) await tx.user.update({ where: { id: p.userId }, data: { avatar: { ...body.avatar, crown: true } } });
+      if (avatar && userId) await tx.user.update({ where: { id: userId }, data: { avatar: { ...avatar, crown: true } } });
       await setLeadershipLinks(tx, lid, id, body.squadIds, body.memberIds.filter((m) => m !== lead.personId));
     });
   } catch (e) {

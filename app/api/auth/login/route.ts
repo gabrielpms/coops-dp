@@ -12,6 +12,6 @@ export async function POST(req: Request) {
   const ok = verifyPassword(body.password, user?.passwordHash);
   if (!user || !ok) return fail(401, 'E-mail ou senha incorretos.');
   if (user.blockedAt) return fail(403, 'Seu acesso está bloqueado. Fale com a liderança do projeto.');
-  await createSession(user.id);
+  await createSession(user);
   return json({ ok: true, next: '/hub' });
 }

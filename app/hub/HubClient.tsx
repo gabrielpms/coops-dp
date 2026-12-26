@@ -39,7 +39,7 @@ export function HubClient({ user, projects, draft: initialDraft }: { user: { nam
             </button>
             </div>
           )}
-          {!isManager && !projects.length && <p style={{ color: 'var(--ink-300)', fontSize: 'var(--fs-16)', maxWidth: 520 }}>Você ainda não está em nenhum projeto. Quando um manager aceitar seu convite, o projeto aparece aqui.</p>}
+          {!isManager && !projects.length && <p style={{ color: 'var(--ink-300)', fontSize: 'var(--fs-16)', maxWidth: 520 }}>Você ainda não está em nenhum projeto. Peça o link de convite ao manager do seu time e abra com esta conta.</p>}
         </div>
       </div>
       {deck && <ProjectDeck mode="create" draft={draft} onDraftChange={setDraft} onClose={() => setDeck(false)} onSaved={() => { capture(); setDeck(false); refresh(); }} />}

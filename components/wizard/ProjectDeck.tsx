@@ -172,7 +172,7 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
       <Err show={errs.skills}>Escolha pelo menos uma skill para seguir.</Err>
     </>) },
     { id: 'convites', bg: 'var(--deck-saude)', optional: true, node: (<>
-      <Title>Quem entra na plataforma?</Title><Help>Cada pessoa recebe um convite por e-mail. Dá para convidar mais gente depois.</Help>
+      <Title>Quem entra na plataforma?</Title><Help>Cada pessoa ganha um link de convite. Depois de criar o projeto, copie os links em Administração › Usuários e envie. Dá para convidar mais gente depois.</Help>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', borderRadius: 'var(--r-14)', border: '1.5px solid var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 55%, transparent)', padding: 'var(--sp-12)' }}>
         <div style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
           <Input type="text" aria-label="Nome da pessoa" placeholder="Nome" value={typed.pn} onChange={(e) => setTyped((t) => ({ ...t, pn: e.target.value }))} style={{ flex: '1 1 160px', width: 'auto' }} />
@@ -203,7 +203,7 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
     </>) },
     { id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere o projeto?</Title>
-      <Help>{n ? `Ao criar, os convites vão para ${n} ${n === 1 ? 'pessoa' : 'pessoas'}.` : 'Dá para convidar pessoas depois, na gestão de time.'}</Help>
+      <Help>{n ? `Ao criar, ${n === 1 ? 'o link de convite fica' : `os ${n} links de convite ficam`} em Administração › Usuários, para você enviar.` : 'Dá para convidar pessoas depois, na gestão de time.'}</Help>
       <div style={{ display: 'flex', gap: 'var(--sp-16)', alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <div aria-hidden="true" style={{ flex: '0 0 220px', borderRadius: 'var(--r-18)', background: 'var(--paper)', border: '2px solid var(--ink-900)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
           <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
