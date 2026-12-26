@@ -1,6 +1,6 @@
 # Sugestões
 
-Ideias do PM para a Coops, à espera da decisão do Gabriel. O que ele aceita vira uma pasta em `docs/iniciativas/`; o que recusa vai para o fim, com o motivo.
+Ideias do PM para a Coops, à espera da decisão do Gabriel. O que ele aceita vira uma pasta em `docs/iniciativas/`; o que recusa vai para o fim, com o motivo. A ordem em que o time toca o que já foi aceito está em [ATIVIDADES.md](ATIVIDADES.md).
 
 ## Em aberto
 
