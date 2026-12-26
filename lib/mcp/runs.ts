@@ -13,9 +13,8 @@ import type { SessionUser } from '@/lib/session';
 type Fail = { ok: false; message: string };
 const bad = (message: string): Fail => ({ ok: false, message });
 
-/** O Claude do usuário só enxerga iniciativas de projetos a que ele tem acesso, e só o manager conduz a análise (a mesma regra da tela). */
+/** O Claude do usuário só enxerga iniciativas de projetos a que ele tem acesso, e quem tem acesso conduz a análise, IC ou manager (a mesma regra da tela). */
 async function access(user: SessionUser, id: string): Promise<{ ok: true; initiative: { id: string; projectId: string; product: string; tableOpenedAt: Date | null } } | Fail> {
-  if (user.role !== 'MANAGER') return bad('Só o manager conduz a iniciativa.');
   const initiative = await db.initiative.findFirst({ where: { id, project: accessibleWhere(user.id) }, select: { id: true, projectId: true, product: true, tableOpenedAt: true, closedAt: true } });
   if (!initiative) return bad('Iniciativa não encontrada.');
   return initiative.closedAt ? bad('Esta iniciativa está encerrada. Reabra na mesa, na plataforma, para analisar.') : { ok: true, initiative };
@@ -28,7 +27,6 @@ export async function ownerOff(projectId: string): Promise<EngineSkillKey[]> {
 }
 
 export async function listInitiatives(user: SessionUser) {
-  if (user.role !== 'MANAGER') return [];
   const rows = await db.initiative.findMany({
     where: { project: accessibleWhere(user.id), closedAt: null },
     orderBy: { updatedAt: 'desc' }, take: 50,
@@ -160,6 +158,5 @@ export async function submitStep(user: SessionUser, initiativeId: string, stepId
 
 /** Anexo da iniciativa, só se a pessoa tem acesso a ela. */
 export async function attachmentFor(user: SessionUser, attachmentId: string) {
-  if (user.role !== 'MANAGER') return null;
   return db.attachment.findFirst({ where: { id: attachmentId, uploaded: true, initiative: { project: accessibleWhere(user.id) } }, select: { id: true, key: true, name: true, mime: true, size: true } });
 }

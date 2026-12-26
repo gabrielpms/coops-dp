@@ -6,7 +6,6 @@ import { accessibleWhere } from '@/lib/projects';
 export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
   if (isResponse(user)) return user;
-  if (user.role !== 'MANAGER') return fail(403, 'Só o manager conduz a iniciativa');
   const { id } = await params;
   const play = await db.toolPlay.findFirst({ where: { id, initiative: { project: accessibleWhere(user.id) } } });
   if (!play) return fail(404, 'Deck não encontrado');

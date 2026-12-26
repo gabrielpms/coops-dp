@@ -10,7 +10,7 @@ const schema = z.object({ text: z.string().trim().min(1, 'Escreva sua resposta.'
 /** A pessoa explica; o agente responde na hora (resposta fixa) e a dúvida volta a ficar aberta até a confirmação. */
 export async function POST(req: Request, { params }: Ctx) {
   const { id, doubtId } = await params;
-  const ctx = await initiativeAccess(id, true);
+  const ctx = await initiativeAccess(id);
   if (isResponse(ctx)) return ctx;
   const body = await parse(req, schema);
   if (isResponse(body)) return body;

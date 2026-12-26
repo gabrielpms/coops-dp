@@ -86,8 +86,8 @@ export async function exchangeCode(p: { code?: string; verifier?: string; client
     return err('invalid_grant', 'Este código já foi usado.');
   }
   if (!pkceOk(p.verifier, row.codeChallenge)) return err('invalid_grant', 'code_verifier não confere.');
-  const u = await db.user.findUnique({ where: { id: row.userId }, select: { blockedAt: true, role: true } });
-  if (!u || u.blockedAt || u.role !== 'MANAGER') return err('invalid_grant', 'A conta não pode mais usar o MCP.');
+  const u = await db.user.findUnique({ where: { id: row.userId }, select: { blockedAt: true } });
+  if (!u || u.blockedAt) return err('invalid_grant', 'A conta não pode mais usar o MCP.');
   const t = newPair();
   await db.mcpToken.create({ data: { userId: row.userId, name: row.client.name, tokenHash: hashToken(t.access), last4: t.access.slice(-4), clientId: row.clientId, expiresAt: new Date(Date.now() + ACCESS_TTL_S * 1000), refreshHash: hashToken(t.refresh), refreshExpiresAt: new Date(Date.now() + REFRESH_TTL_MS) } });
   return respond(t);
@@ -96,8 +96,8 @@ export async function exchangeCode(p: { code?: string; verifier?: string; client
 /** Renova: o refresh antigo deixa de valer (rotação) e o mesmo registro ganha o novo par. */
 export async function refresh(p: { token?: string; clientId?: string }): Promise<Tokens | OAuthError> {
   if (!p.token || !p.clientId) return err('invalid_request', 'Faltam parâmetros (refresh_token, client_id).');
-  const row = await db.mcpToken.findUnique({ where: { refreshHash: hashToken(p.token) }, include: { user: { select: { blockedAt: true, role: true } } } });
-  if (!row || row.revokedAt || row.clientId !== p.clientId || !row.refreshExpiresAt || row.refreshExpiresAt < new Date() || row.user.blockedAt || row.user.role !== 'MANAGER') return err('invalid_grant', 'Refresh token inválido, revogado ou expirado.');
+  const row = await db.mcpToken.findUnique({ where: { refreshHash: hashToken(p.token) }, include: { user: { select: { blockedAt: true } } } });
+  if (!row || row.revokedAt || row.clientId !== p.clientId || !row.refreshExpiresAt || row.refreshExpiresAt < new Date() || row.user.blockedAt) return err('invalid_grant', 'Refresh token inválido, revogado ou expirado.');
   const t = newPair();
   const upd = await db.mcpToken.updateMany({ where: { id: row.id, refreshHash: row.refreshHash, revokedAt: null }, data: { tokenHash: hashToken(t.access), last4: t.access.slice(-4), expiresAt: new Date(Date.now() + ACCESS_TTL_S * 1000), refreshHash: hashToken(t.refresh), refreshExpiresAt: new Date(Date.now() + REFRESH_TTL_MS) } });
   if (upd.count === 0) return err('invalid_grant', 'Refresh token já foi usado.');
