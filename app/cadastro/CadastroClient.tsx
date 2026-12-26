@@ -93,9 +93,12 @@ function Carousel() {
   );
 }
 
-export function CadastroClient() {
+export type InviteView = { code: string; project: string; from: string; name: string; email: string; position: 'IC' | 'MANAGER' };
+
+/** Cadastro. Com `invite` (link de convite), o e-mail e o papel vêm do convite. */
+export function CadastroClient({ invite }: { invite?: InviteView }) {
   const { go } = useCoopsRouter();
-  const [v, setV] = useState({ name: '', email: '', phone: '', password: '', role: 'MANAGER' as 'IC' | 'MANAGER' });
+  const [v, setV] = useState({ name: invite?.name ?? '', email: invite?.email ?? '', phone: '', password: '', role: invite?.position ?? ('MANAGER' as 'IC' | 'MANAGER') });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -104,7 +107,7 @@ export function CadastroClient() {
     setBusy(true); setError('');
     try {
       if (v.password.length < 8) { setError('A senha precisa ter pelo menos 8 caracteres'); setBusy(false); document.getElementById('cad-senha')?.focus(); return; }
-      const r = await fetch('/api/auth/signup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(v) });
+      const r = await fetch('/api/auth/signup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...v, invite: invite?.code }) });
       const d = await r.json();
       if (!r.ok) { setError(d.error ?? 'Não foi possível criar a conta.'); setBusy(false); return; }
       go(d.next);
@@ -113,7 +116,7 @@ export function CadastroClient() {
   const field = (id: string, text: string, type: string, auto: string, ph: string, key: 'name' | 'email' | 'phone') => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
       <label htmlFor={id} style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>{text}</label>
-      <Input tone="desk" id={id} type={type} autoComplete={auto} placeholder={ph} value={v[key]} required={key !== 'phone'} onChange={(e) => setV({ ...v, [key]: e.target.value })} />
+      <Input tone="desk" id={id} type={type} autoComplete={auto} placeholder={ph} value={v[key]} required={key !== 'phone'} readOnly={key === 'email' && !!invite} onChange={(e) => setV({ ...v, [key]: e.target.value })} />
     </div>
   );
   const roleCard = (value: 'IC' | 'MANAGER', title: string, sub: string, icon: React.ReactNode) => {
@@ -130,25 +133,26 @@ export function CadastroClient() {
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: 'var(--sp-20)', display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-20)' }}>
       <Carousel />
       <main style={{ flex: '1 1 480px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 8px' }}>
-        <form onSubmit={submit} style={{ width: '100%', maxWidth: 460, display: 'flex', flexDirection: 'column', gap: 'var(--sp-20)' }}>
+        <form onSubmit={submit} style={{ width: '100%', maxWidth: 460, minWidth: 0, overflowWrap: 'anywhere', display: 'flex', flexDirection: 'column', gap: 'var(--sp-20)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
-            <span style={{ ...label(12, '0.1em'), color: 'var(--lilac-300)' }}>CRIAR CONTA</span>
-            <h1 style={{ margin: 0, fontSize: 'var(--fs-40)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.05 }}>Vamos montar seu deck</h1>
+            <span style={{ ...label(12, '0.1em'), color: 'var(--lilac-300)' }}>{invite ? 'CONVITE' : 'CRIAR CONTA'}</span>
+            <h1 style={{ margin: 0, fontSize: 'var(--fs-40)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.05 }}>{invite ? `Entre em ${invite.project}` : 'Vamos montar seu deck'}</h1>
+            {invite && <p style={{ margin: 0, fontSize: 'var(--fs-16)', lineHeight: 1.5, color: 'var(--ink-300)' }}>{invite.from} convidou você como {invite.position === 'MANAGER' ? 'manager' : 'IC'}. Crie sua conta para entrar no projeto.</p>}
           </div>
           {field('cad-nome', 'Nome', 'text', 'name', 'Marina Costa', 'name')}
           {field('cad-email', 'E-mail de trabalho', 'email', 'email', 'voce@empresa.com', 'email')}
           {field('cad-tel', 'Telefone', 'tel', 'tel', '(11) 90000-0000', 'phone')}
           <PasswordField id="cad-senha" label="Crie uma senha" autoComplete="new-password" value={v.password} onChange={(password) => setV({ ...v, password })} hint="Mínimo de 8 caracteres." />
-          <fieldset style={{ border: 0, margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
+          {!invite && <fieldset style={{ border: 0, margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
             <legend style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)', marginBottom: 10, padding: 0 }}>Como você atua?</legend>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--sp-10)' }}>
               {roleCard('IC', 'IC', 'Faço o design acontecer', <path d="M14 50l6-18 24-24 12 12-24 24zM38 14l12 12" />)}
               {roleCard('MANAGER', 'Manager', 'Lidero um time de design', <><circle cx="22" cy="22" r="8" /><circle cx="44" cy="26" r="6" /><path d="M8 52c2-10 8-16 14-16s12 6 14 16M36 52c1-7 4-12 8-12s8 5 10 12" /></>)}
             </div>
-          </fieldset>
+          </fieldset>}
           {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
           <Button variant="accent" type="submit" disabled={busy} style={{ cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1 }}>{busy && <Spinner />}{busy ? 'Criando conta…' : 'Criar conta'}</Button>
-          <p style={{ margin: 0, fontSize: 'var(--fs-14)', color: 'var(--ink-300)', textAlign: 'center' }}>Já tem conta? <CoopsLink href="/entrar">Entrar</CoopsLink></p>
+          <p style={{ margin: 0, fontSize: 'var(--fs-14)', color: 'var(--ink-300)', textAlign: 'center' }}>Já tem conta? <CoopsLink href={invite ? `/entrar?next=${encodeURIComponent(`/convite/${invite.code}`)}` : '/entrar'}>Entrar</CoopsLink></p>
         </form>
       </main>
     </div>

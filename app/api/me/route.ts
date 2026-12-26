@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
 import { userPatchSchema } from '@/lib/validation';
 import { hashPassword, verifyPassword } from '@/lib/password';
+import { createSession } from '@/lib/session';
 import { fail, isResponse, json, parse, requireUser } from '@/lib/api/http';
 
 export async function GET() {
@@ -38,5 +39,6 @@ export async function PATCH(req: Request) {
     }
     return n;
   });
+  if (newPassword) await createSession(next); // as outras sessões caem; esta continua
   return json({ id: next.id, name: next.name, title: next.title, email: next.email, avatar: next.avatar });
 }

@@ -50,8 +50,8 @@ export async function projectAlerts(projectId: string, viewer: { id: string; rol
     out.push({
       id: `invite:${i.id}`, pages: ['time'], severity: 'warn', category: 'Time', icon: 'people', groupKey: 'invite-pending',
       title: `${i.name} ainda não entrou no projeto`,
-      body: 'O convite está pendente há mais de 3 dias. Reenvie ou confira o e-mail.',
-      action: { label: 'Ver o time', key: 'open-team' }, resolver: 'manager', createdAt: i.createdAt.getTime(),
+      body: 'O convite está pendente há mais de 3 dias. Copie o link em Administração › Usuários e envie de novo.',
+      action: { label: 'Abrir a administração', key: 'open-admin' }, resolver: 'manager', createdAt: i.createdAt.getTime(),
     });
   }
 

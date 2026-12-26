@@ -86,7 +86,7 @@ export function PrimeiroAcessoClient({ user, project: initial, createDraft: init
           </div>
         ) : (
           <div className="fa-in" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
-            <Intro step={3} title="Projeto criado. Bora pro time?" sub={project.pendingInvites ? `${project.name} está no ar e ${project.pendingInvites} ${project.pendingInvites === 1 ? 'convite foi enviado' : 'convites foram enviados'}. Agora monte os squads.` : `${project.name} está no ar. Monte os squads e chame o time quando quiser.`} />
+            <Intro step={3} title="Projeto criado. Bora pro time?" sub={project.pendingInvites ? `${project.name} está no ar e ${project.pendingInvites} ${project.pendingInvites === 1 ? 'convite espera' : 'convites esperam'} você enviar o link, em Administração › Usuários. Depois, monte os squads.` : `${project.name} está no ar. Monte os squads e chame o time quando quiser.`} />
             <Steps now={3} projectName={project.name} />
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-20)', alignItems: 'flex-end' }}>
               <div className="fa-pop" style={{ flex: '0 1 360px', position: 'relative', padding: '14px 18px 0 0' }}>
@@ -110,7 +110,7 @@ export function PrimeiroAcessoClient({ user, project: initial, createDraft: init
                 </span>
                 <span style={{ marginTop: 'auto', ...label(11, '0.08em') }}>GESTÃO DE TIME</span>
                 <span style={{ fontSize: 'var(--fs-22)', fontWeight: 700, lineHeight: 1.15 }}>Montar squads e chamar o time</span>
-                <span style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 10, fontSize: 'var(--fs-13)' }}>{project.pendingInvites ? 'Convites a caminho' : 'Squads e pessoas'}</span>
+                <span style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 10, fontSize: 'var(--fs-13)' }}>{project.pendingInvites ? 'Convites para enviar' : 'Squads e pessoas'}</span>
               </CoopsLink>
               <CoopsLink href={`/p/${project.id}/iniciativas`} className="coops-card fa-next" style={{ ...cardLink, background: 'var(--deck-agente)' }}>
                 <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>

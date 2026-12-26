@@ -19,12 +19,14 @@ export const avatarSchema = z.object({
   freckles: z.boolean().optional(), blush: z.boolean().optional(), beautyMark: z.boolean().optional(),
 });
 
+export const newPasswordSchema = z.string().min(8, 'A senha precisa ter pelo menos 8 caracteres').max(128, 'A senha pode ter no máximo 128 caracteres');
 export const signupSchema = z.object({
   name: text(120).min(1, 'Escreva seu nome'),
   email: text(200).toLowerCase().regex(EMAIL_RE, 'E-mail inválido'),
   phone: text(40).optional().default(''),
   role: z.enum(['IC', 'MANAGER']),
   password: z.string().min(8, 'A senha precisa ter pelo menos 8 caracteres').max(128, 'A senha pode ter no máximo 128 caracteres'),
+  invite: z.string().max(200).optional(), // código do link de convite (lib/invites.ts)
 });
 export const loginSchema = z.object({ email: text(200).toLowerCase().regex(EMAIL_RE, 'E-mail inválido'), password: z.string().min(1, 'Digite sua senha').max(128) });
 

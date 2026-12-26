@@ -34,7 +34,7 @@ export function EntrarClient({ next }: { next?: string }) {
         <PasswordField id="ent-senha" label="Senha" autoComplete="current-password" value={v.password} onChange={(password) => setV({ ...v, password })} />
         {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
         <Button variant="accent" type="submit" disabled={busy} style={{ cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1 }}>{busy && <Spinner />}{busy ? 'Entrando…' : 'Entrar'}</Button>
-        <p style={{ margin: 0, fontSize: 'var(--fs-14)', color: 'var(--ink-300)', textAlign: 'center' }}>Ainda não tem conta? <CoopsLink href="/cadastro">Criar conta</CoopsLink></p>
+        <p style={{ margin: 0, fontSize: 'var(--fs-14)', color: 'var(--ink-300)', textAlign: 'center' }}>Ainda não tem conta? <CoopsLink href={next?.startsWith('/convite/') ? next : '/cadastro'}>Criar conta</CoopsLink></p>
       </form>
     </main>
   );
