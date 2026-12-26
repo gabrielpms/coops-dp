@@ -12,3 +12,6 @@ export async function setLeadershipLinks(tx: Prisma.TransactionClient, leadershi
   await tx.leadershipSquad.createMany({ data: squadIds.map((squadId) => ({ leadershipId, squadId })) });
   await tx.leadershipMember.createMany({ data: memberIds.map((personId) => ({ leadershipId, personId })) });
 }
+
+/** Lidera quem tem conta de manager ou uma liderança ativa no projeto. É o que decide a coroa do avatar. */
+export const isLeader = (p: { user?: { role: string } | null; leads?: { deletedAt: Date | null } | null }) => p.user?.role === 'MANAGER' || (!!p.leads && !p.leads.deletedAt);
