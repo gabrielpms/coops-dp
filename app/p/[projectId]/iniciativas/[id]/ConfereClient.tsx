@@ -1,4 +1,5 @@
 'use client';
+import { Card } from '@/components/ds/Card';
 import { TextArea } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
@@ -41,13 +42,12 @@ export function ConfereClient({ user, projectId, initiative, doubts }: {
   const reopen = async (id: string) => { if (await call(`${api}/doubts/${id}/resolve`, 'DELETE')) refresh(); };
   const openTable = async () => { if (await call(`${api}/table`, 'POST')) { refresh(); push(`/p/${projectId}/iniciativas/${initiative.id}/mesa`); } };
 
-  const card = { color: 'var(--ink-900)', borderRadius: 'var(--r-22)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', minHeight: 200, boxSizing: 'border-box', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' } as const;
   const info = (tag: string, bg: string, body: string, kind: AgentKind, flag?: string) => (
-    <div key={tag} className="coops-card" style={{ ...card, background: bg }}>
+    <Card as="div" key={tag} size="free" bg={bg}>
       <AgentCardIcon kind={kind} />
       <span style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--sp-8)', ...label(11, '0.08em') }}><span>{tag}</span>{flag && <span style={{ border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '2px 8px' }}>{flag}</span>}</span>
       <span style={{ fontSize: 'var(--fs-16)', lineHeight: 1.35, fontWeight: 600 }}>{body}</span>
-    </div>
+    </Card>
   );
   const lastIsAgent = current?.messages.at(-1)?.role === 'AGENT';
 
@@ -62,20 +62,20 @@ export function ConfereClient({ user, projectId, initiative, doubts }: {
           {info('PROBLEMA', 'var(--deck-skills)', initiative.problem || 'Ainda não informado', 'prob')}
           {info('NECESSIDADE', 'var(--deck-saude)', initiative.need || initiative.deducedNeed, 'nec', initiative.need ? undefined : 'PRECISA CONFIRMAR')}
           {doubts.map((d, n) => d.resolved ? (
-            <div key={d.id} className="coops-card" style={{ ...card, background: 'var(--paper)' }}>
+            <Card as="div" key={d.id} size="free" bg="var(--paper)">
               <AgentCardIcon kind="ctx" />
               <span style={label(11, '0.08em')}>{String(n + 1).padStart(2, '0')} CONTEXTO · RESOLVIDO COM O AGENTE</span>
               <span style={{ fontSize: 'var(--fs-15)', fontWeight: 700, lineHeight: 1.3 }}>{d.question}</span>
               <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}>{d.summary}</span>
               {!initiative.tableOpened && <Button variant="dark" size="sm" disabled={busy} onClick={() => reopen(d.id)} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Reabrir dúvida</Button>}
-            </div>
+            </Card>
           ) : (
-            <div key={d.id} className="coops-card" style={{ ...card, background: '#9BE3C3' }}>
+            <Card as="div" key={d.id} size="free" bg="var(--deck-agente)">
               <AgentCardIcon kind="ask" />
               <span style={label(11, '0.08em')}>DÚVIDA {n + 1}</span>
               <span style={{ fontSize: 'var(--fs-18)', fontWeight: 700, lineHeight: 1.3 }}>{d.question}</span>
               <Button variant="dark" size="sm" onClick={() => { setOpenId(d.id); setText(''); setError(null); }} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Responder</Button>
-            </div>
+            </Card>
           ))}
         </section>
 

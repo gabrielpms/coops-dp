@@ -1,4 +1,6 @@
 'use client';
+import { EmptyPanel } from '@/components/ds/EmptyState';
+import { AddCard, Card, CardFoot, CardTitle } from '@/components/ds/Card';
 import { Button } from '@/components/ds/Button';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { useState } from 'react';
@@ -25,7 +27,6 @@ export function IniciativasClient({ user, project, items, draft: d0 }: {
   const shown = items.filter((i) => i.status === tab);
   const { gridRef, capture } = useDeckEntry(shown.map((x) => x.id));
   const count = (s: 'ABERTA' | 'ENCERRADA') => items.filter((i) => i.status === s).length;
-  const card = { color: 'var(--ink-900)', borderRadius: 'var(--r-22)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', height: 260, boxSizing: 'border-box', boxShadow: '0 16px 36px rgba(0,0,0,0.45)', textDecoration: 'none' } as const;
 
   return (
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
@@ -41,34 +42,24 @@ export function IniciativasClient({ user, project, items, draft: d0 }: {
           </div>
         </section>
         {items.length === 0 && (
-          <section aria-label="Nenhuma iniciativa" style={{ borderRadius: 'var(--r-32)', background: 'var(--ink-800)', border: '1px solid var(--ink-600)', padding: 'var(--sp-28)', display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-28)', alignItems: 'center' }}>
-            <div aria-hidden="true" className="coops-card" style={{ width: 120, height: 160, borderRadius: 'var(--r-18)', border: '2px dashed var(--lilac-300)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="var(--lilac-300)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="3 3"><path d="M32 6c10 8 14 20 10 34H22C18 26 22 14 32 6z" /><circle cx="32" cy="24" r="5" /></svg></div>
-            <div style={{ flex: '1 1 260px', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
-              <span style={{ ...label(11, '0.06em'), color: 'var(--lilac-300)' }}>INICIATIVAS · NENHUMA</span>
-              <span style={{ fontSize: 'var(--fs-22)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1 }}>A mesa está limpa</span>
-              <span style={{ fontSize: 'var(--fs-15)', color: 'var(--ink-300)', lineHeight: 1.5 }}>Comece pela carta da iniciativa: o que é, qual problema e qual necessidade.</span>
-              <Button variant="accent" size="md" onClick={() => setDeck(true)} style={{ alignSelf: 'flex-start' }}>Nova iniciativa</Button>
-            </div>
+          <section aria-label="Nenhuma iniciativa">
+            <EmptyPanel kicker="INICIATIVAS · NENHUMA" title="A mesa está limpa" text="Comece pela carta da iniciativa: o que é, qual problema e qual necessidade." cta="Nova iniciativa" onClick={() => setDeck(true)}
+              visual={<div className="coops-card" style={{ width: 120, height: 160, borderRadius: 'var(--r-18)', border: '2px dashed var(--lilac-300)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="var(--lilac-300)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="3 3"><path d="M32 6c10 8 14 20 10 34H22C18 26 22 14 32 6z" /><circle cx="32" cy="24" r="5" /></svg></div>} />
           </section>
         )}
         <section ref={gridRef} aria-label="Lista de iniciativas" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>
           {tab === 'ABERTA' && items.length > 0 && (
-            <button type="button" onClick={() => setDeck(true)} className="in-new" aria-label="Nova iniciativa" style={{ ...card, background: 'transparent', color: 'var(--paper)', border: '1.5px dashed var(--ink-400)', boxShadow: 'none', alignItems: 'flex-start', justifyContent: 'flex-start', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
-              <span className="in-plus" aria-hidden="true" style={{ width: 56, height: 56, boxSizing: 'border-box', borderRadius: 'var(--r-14)', border: '1.5px solid var(--ink-400)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></span>
-              <span style={{ marginTop: 'auto', ...label(11, '0.08em'), color: 'var(--lilac-300)' }}>NOVA INICIATIVA</span>
-              <span style={{ fontSize: 'var(--fs-20)', fontWeight: 600, lineHeight: 1.2 }}>Comece pela carta da iniciativa</span>
-              <span style={{ width: '100%', boxSizing: 'border-box', fontSize: 'var(--fs-13)', lineHeight: 1.4, borderTop: '1.5px solid var(--ink-400)', paddingTop: 10, color: 'var(--ink-300)' }}>{draft ? 'Rascunho salvo: continue de onde parou' : 'O agente ajuda a amadurecer a demanda antes de abrir a mesa'}</span>
-            </button>
+            <AddCard size="low" aria="Nova iniciativa" title="Nova iniciativa" sub={draft ? 'Rascunho salvo: continue de onde parou' : 'O agente ajuda a amadurecer a demanda antes de abrir a mesa'} onClick={() => setDeck(true)} />
           )}
           {shown.map((i) => (
-            <CoopsLink key={i.id} data-card-id={i.id} href={`/p/${project.id}/iniciativas/${i.id}`} className="coops-card coops-enter" style={{ ...card, background: i.status === 'ENCERRADA' ? '#CFCDD6' : 'var(--lilac-300)' }}>
+            <Card key={i.id} data-card-id={i.id} href={`/p/${project.id}/iniciativas/${i.id}`} size="low" bg={i.status === 'ENCERRADA' ? 'var(--ink-300)' : 'var(--lilac-300)'} className="coops-card coops-enter">
               <span style={label(11, '0.08em')}>{i.moment ? `MOMENTO ${i.moment} · ${MOMENTS[i.moment].toUpperCase()}` : 'MOMENTO · A IDENTIFICAR'}</span>
-              <span style={{ marginTop: 'auto', fontSize: 'var(--fs-22)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{i.product}</span>
-              <span style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 10, fontSize: 'var(--fs-13)', lineHeight: 1.4, display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
+              <span style={{ marginTop: 'auto' }}><CardTitle>{i.product}</CardTitle></span>
+              <CardFoot lines={0}>
                 <span className="in-prob">{i.problem || 'Problema ainda não informado.'}</span>
                 {i.createdBy && <span className="in-by" title={`Aberta por ${i.createdBy}`}>Aberta por {i.createdBy}</span>}
-              </span>
-            </CoopsLink>
+              </CardFoot>
+            </Card>
           ))}
           {shown.length === 0 && items.length > 0 && tab === 'ENCERRADA' && <p style={{ margin: 0, color: 'var(--ink-300)', fontSize: 'var(--fs-16)' }}>Nenhuma iniciativa encerrada ainda.</p>}
         </section>

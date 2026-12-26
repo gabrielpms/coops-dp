@@ -1,4 +1,5 @@
 'use client';
+import { EmptyBox } from '@/components/ds/EmptyState';
 import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
@@ -40,10 +41,7 @@ export function AddToSquadSheet({ projectId, squad, candidates, onNew, onClose, 
         <>
           <button type="button" onClick={() => { setStage('choice'); setPicked(null); setError(null); }} style={{ alignSelf: 'flex-start', fontFamily: 'inherit', fontSize: 'var(--fs-14)', color: 'var(--ink-300)', background: 'transparent', border: 0, cursor: 'pointer', minHeight: 44, padding: 0 }}>← Voltar</button>
           {candidates.length === 0 ? (
-            <div style={{ boxSizing: 'border-box', minHeight: 240, borderRadius: 'var(--r-22)', border: '1.5px dashed var(--ink-400)', color: 'var(--paper)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-8)', padding: 'var(--sp-20)', textAlign: 'center' }}>
-              <span style={{ fontSize: 'var(--fs-16)', fontWeight: 600 }}>Todos já estão neste squad</span>
-              <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>Volte e cadastre um novo usuário.</span>
-            </div>
+            <EmptyBox card title="Todos já estão neste squad"><p>Volte e cadastre um novo usuário.</p></EmptyBox>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(196px, 1fr))', gap: 'var(--sp-20)' }}>
               {candidates.map((c) => <PersonCard key={c.id} person={c} top={(c.squadName ?? 'SEM SQUAD').toUpperCase()} topRight={picked === c.id ? 'ESCOLHIDO' : ''} selected={picked === c.id} onSelect={() => setPicked(c.id)} ariaLabel={`Escolher ${c.name}`} />)}

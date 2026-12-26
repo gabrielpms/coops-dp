@@ -1,4 +1,6 @@
 'use client';
+import { EmptyPanel } from '@/components/ds/EmptyState';
+import { AddCard } from '@/components/ds/Card';
 import { Button } from '@/components/ds/Button';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { useEffect, useRef, useState } from 'react';
@@ -62,17 +64,7 @@ export function TimeClient({ user, project, persons, squads, memberDraft: md0, s
     knownSquads.current = squadIds;
   }, [squadIds]);
 
-  const emptyPanel = (key: string, tag: string, title: string, text: string, cta: string, onClick: () => void, visual: React.ReactNode) => (
-    <div key={key} className="ep" style={{ flex: '1 1 420px', borderRadius: 'var(--r-32)', background: 'var(--ink-800)', border: '1px solid var(--ink-600)', padding: 'var(--sp-28)', display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-20)', alignItems: 'center' }}>
-      <div aria-hidden="true" className="ep-visual" style={{ flex: '0 0 auto' }}>{visual}</div>
-      <div style={{ flex: '1 1 220px', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
-        <span style={{ ...label(11, '0.06em'), color: 'var(--lilac-300)' }}>{tag}</span>
-        <h2 style={{ margin: 0, fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{title}</h2>
-        <p style={{ margin: 0, fontSize: 'var(--fs-15)', color: 'var(--ink-300)', lineHeight: 1.5 }}>{text}</p>
-        <Button variant="accent" size="md" onClick={onClick} style={{ alignSelf: 'flex-start' }}>{cta}</Button>
-      </div>
-    </div>
-  );
+  const emptyPanel = (key: string, kicker: string, title: string, text: string, cta: string, onClick: () => void, visual: React.ReactNode) => <EmptyPanel key={key} className="ep" {...{ kicker, title, text, cta, onClick, visual }} />;
   const dashedCard = (children: React.ReactNode, dash = 'var(--ink-400)') => <div className="ep-dash" style={{ position: 'relative', width: 130, height: 180, borderRadius: 'var(--r-18)', border: `2px dashed ${dash}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{children}</div>;
 
   return (
@@ -125,11 +117,7 @@ export function TimeClient({ user, project, persons, squads, memberDraft: md0, s
               person={{ id: p.id, name: p.name, title: p.title, mainSkill: p.mainSkill, invited: p.invited, avatar: p.isMe ? { ...DEFAULT_AVATAR_CFG, ...(user.avatar ?? DEFAULT_AVATAR) } : p.avatar }} // o dono usa o mesmo avatar do cabeçalho
               top={(p.squadIds[0] ? squadName(p.squadIds[0]) : 'SEM SQUAD').toUpperCase()} topRight={p.isMe ? 'VOCÊ' : tenure(p.joinedAt)} />
           ))}
-          <button type="button" onClick={openAdd} className="tw-add" style={{ fontFamily: 'inherit', minHeight: 360, borderRadius: 'var(--r-22)', background: 'transparent', border: '1.5px dashed var(--ink-400)', color: 'var(--paper)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-12)', cursor: 'pointer' }}>
-            <span style={{ width: 52, height: 52, borderRadius: '50%', border: '1.5px solid var(--ink-400)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></span>
-            <span style={{ fontSize: 'var(--fs-16)', fontWeight: 600 }}>Adicionar membro</span>
-            <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>{inSquad ? 'Cadastre uma pessoa nova ou escolha um usuário já criado' : 'Monte o avatar e crie o acesso da pessoa'}</span>
-          </button>
+          <AddCard size="grow" title="Adicionar membro" sub={inSquad ? 'Cadastre uma pessoa nova ou escolha um usuário já criado' : 'Monte o avatar e crie o acesso da pessoa'} onClick={openAdd} />
         </div>
       </div>
       {deck === 'pick' && curSquad && <AddToSquadSheet projectId={project.id} squad={curSquad} onNew={() => setDeck('memberIn')} onClose={() => setDeck(null)} onSaved={closeAndRefresh}

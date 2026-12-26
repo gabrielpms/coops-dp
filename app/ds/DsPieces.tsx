@@ -1,8 +1,10 @@
 'use client';
+import { AddCard, CardFoot, CardKicker, CardTitle, CardTop, DeckPile } from '@/components/ds/Card';
+import { EmptyBox, EmptyPanel } from '@/components/ds/EmptyState';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { useState } from 'react';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
-import { AdminBanner, AdminCard, AddCard } from '@/components/admin/AdminBanner';
+import { AdminBanner, AdminCard } from '@/components/admin/AdminBanner';
 import { AvatarEditor, DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { BottomSheet } from '@/components/ds/BottomSheet';
@@ -14,7 +16,7 @@ import { EcoIcon } from '@/components/ds/icons/EcosystemIcons';
 import { IconUsers } from '@/components/ds/icons/AdminIcons';
 import { label } from '@/components/ds/tokens';
 import { ECO_PILE } from '@/components/ecosystem/meta';
-import { AddTile, Choices, EcoEmpty, EcoPile, Meter, RemoveLink, SectionHead } from '@/components/ecosystem/parts';
+import { Choices, EcoEmpty, Meter, RemoveLink, SectionHead } from '@/components/ecosystem/parts';
 import { AccessFields } from '@/components/team/AccessFields';
 import { SquadChoice } from '@/components/team/SquadChoice';
 import { AddRow, ChipList, SummaryRow } from '@/components/wizard/parts';
@@ -53,10 +55,10 @@ export function PileDemo() {
   return (
     <div style={grid}>
       <AdminCard bg="var(--deck-skills)" icon={<IconUsers bg="var(--deck-skills)" />} big="12" bigLabel="NÚMERO" kicker="CARTA" title="Carta comum" foot="Levanta e inclina no hover" onClick={noop} aria="Exemplo de carta comum" />
-      <EcoPile id="ds-pilha" href="#cartas-e-pilha" aria="Exemplo de pilha de cartas" colors={eco} corner={<EcoIcon name="eco" />} count="04" countLabel="CARTAS" foot="Abre em leque no hover"><span style={{ ...label(11), marginTop: 'auto' }}>PILHA</span><span style={{ fontSize: 'var(--fs-20)', fontWeight: 600, lineHeight: 1.2 }}>Pilha de cartas</span></EcoPile>
+      <DeckPile id="ds-pilha" href="#cartas-e-pilha" aria="Exemplo de pilha de cartas" {...eco}><CardTop icon={<EcoIcon name="eco" />} big="04" bigLabel="CARTAS" /><CardKicker>PILHA</CardKicker><CardTitle>Pilha de cartas</CardTitle><CardFoot>Abre em leque no hover</CardFoot></DeckPile>
       <AdminCard bg="var(--ink-300)" icon={<IconUsers bg="var(--ink-300)" />} big="03" bigLabel="NÚMERO" kicker="ENCERRADA" title="Carta encerrada" foot="Mesma carta, em cinza" onClick={noop} aria="Exemplo de carta encerrada" />
-      <AddCard title="Nova carta" sub="AddCard, na Administração" onClick={noop} />
-      <AddTile title="Nova carta" sub="AddTile, no Ecossistema" onClick={noop} />
+      <AddCard title="Nova carta" sub="A mesma em todas as telas" onClick={noop} />
+      <AddCard title="Este deck ainda não tem cartas" cta="Cadastrar a primeira carta" onClick={noop} />
     </div>
   );
 }
@@ -103,7 +105,9 @@ export function FormPiecesDemo() {
 }
 
 export function EcoEmptyDemo() {
-  return <div style={col}><SectionHead id="ds-section-head" title="Título de seção" hint="SectionHead, com o apoio à direita" /><EcoEmpty color="var(--deck-saude)" icon="eco" kicker="DECK VAZIO" title="Nenhuma carta ainda" text="Explica o que entra aqui e oferece a primeira ação." cta={{ label: 'Criar a primeira', onClick: noop }} /></div>;
+  return <div style={col}><SectionHead id="ds-section-head" title="Título de seção" hint="SectionHead, com o apoio à direita" /><EcoEmpty color="var(--deck-saude)" icon="eco" kicker="DECK VAZIO" title="Nenhuma carta ainda" text="Explica o que entra aqui e oferece a primeira ação." cta={{ label: 'Criar a primeira', onClick: noop }} />
+    <div style={{ display: 'flex' }}><EmptyPanel className="ep" kicker="SQUADS · NENHUM" title="Painel vazio" text="EmptyPanel: ilustração, explicação e a primeira ação." cta="+ Criar o primeiro" onClick={noop} visual={<EcoIcon name="eco" size={96} stroke="var(--lilac-300)" />} /></div>
+    <EmptyBox title="Quadro vazio"><p>EmptyBox: quando falta conteúdo e não há ação a tomar.</p></EmptyBox></div>;
 }
 
 export function AvatarEditorDemo() {

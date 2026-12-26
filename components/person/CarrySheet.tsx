@@ -1,4 +1,5 @@
 'use client';
+import { Card, CardTop } from '@/components/ds/Card';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { Button } from '@/components/ds/Button';
@@ -50,8 +51,8 @@ export function CarrySheet({ personId, goals, cycleName, draft, onDraftChange, b
         {goals.map((g) => {
           const goal = g.kind === 'OBJETIVO', busy = busyId === g.id;
           return (
-            <article key={g.id} tabIndex={-1} aria-label={g.title} aria-busy={busy} data-deck-summary={busy || undefined} className="coops-card jr-carry" style={{ boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: goal ? 'var(--deck-jornada)' : 'var(--deck-skills)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
-              <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}><JourneyCardIcon kind={goal ? 'goal' : 'foco'} /><span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-44)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{goalBig(g)}</span><span style={label(11, '0')}>{goal ? 'PROGRESSO' : 'NÍVEL'}</span></span></span>
+            <Card as="article" key={g.id} size="free" tabIndex={-1} aria-label={g.title} aria-busy={busy} data-deck-summary={busy || undefined} className="coops-card jr-carry" bg={goal ? 'var(--deck-jornada)' : 'var(--deck-skills)'}>
+              <CardTop icon={<JourneyCardIcon kind={goal ? 'goal' : 'foco'} />} big={goalBig(g)} bigLabel={goal ? 'PROGRESSO' : 'NÍVEL'} />
               <span style={label(11, '0.08em')}>{goal ? 'OBJETIVO' : 'FOCO DE DESENVOLVIMENTO'}</span>
               <h3 style={{ margin: 0, fontSize: 'var(--fs-20)', fontWeight: 600, lineHeight: 1.2, overflowWrap: 'anywhere' }}>{g.title}</h3>
               {goal && g.activities.length > 0 && <SegBar goal={g} />}
@@ -64,7 +65,7 @@ export function CarrySheet({ personId, goals, cycleName, draft, onDraftChange, b
                 <Button variant="dark" size="md" aria-disabled={!!busyId} aria-label={`Continuar neste ciclo: ${g.title}`} onClick={() => void decide(g, 'CONTINUAR')}>{busy ? 'Salvando…' : 'Continuar neste ciclo'}</Button>
                 <Button variant="outline" size="md" aria-disabled={!!busyId} aria-label={`Encerrar: ${g.title}`} onClick={() => void decide(g, 'ENCERRAR')}>Encerrar</Button>
               </div>
-            </article>
+            </Card>
           );
         })}
       </div>

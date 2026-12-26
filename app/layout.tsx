@@ -8,6 +8,7 @@ import '@/styles/button.css';
 import '@/styles/field.css';
 import '@/styles/filter.css';
 import '@/styles/banner.css';
+import '@/styles/card.css';
 import '@/styles/profile.css';
 import '@/styles/prototype.css';
 import '@/styles/avisos.css';

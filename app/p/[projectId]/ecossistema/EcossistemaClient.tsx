@@ -1,4 +1,5 @@
 'use client';
+import { AddCard, CardFoot, CardKicker, CardTitle, CardTop, DeckPile } from '@/components/ds/Card';
 import { useEffect, useState } from 'react';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -6,7 +7,7 @@ import { EcoIcon } from '@/components/ds/icons/EcosystemIcons';
 import { label } from '@/components/ds/tokens';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { ECO_META, ECO_PILE, betsInPlay, initial, stat, type EcoCycle } from '@/components/ecosystem/meta';
-import { AddTile, EcoEmpty, EcoPile, SectionHead, clamp, columnStyle, gridStyle, pageStyle } from '@/components/ecosystem/parts';
+import { EcoEmpty, SectionHead, clamp, columnStyle, gridStyle, pageStyle } from '@/components/ecosystem/parts';
 import { ProductDeck, type ProductDraft } from '@/components/ecosystem/ProductDeck';
 import type { EcoCardView, EcoProductView } from '@/lib/ecosystem';
 import { pad2, plural } from '@/lib/format';
@@ -36,14 +37,14 @@ export function EcossistemaClient({ user, isManager, project, cycle, products, d
           <SectionHead id="eco-prods" title="Produtos" hint={products.length ? 'Cada produto é uma pilha de decks. Escolha um para abrir.' : 'Cada produto é uma pilha de decks.'} />
           <div style={gridStyle}>
             {products.map((p) => { const n = p.cards.length, isNew = p.id === born; return (
-              <EcoPile key={p.id} id={p.id} href={`/p/${project.id}/ecossistema/${p.id}`} aria={`Abrir o produto ${p.name}, ${n} ${plural(n, 'carta', 'cartas')}`} colors={ECO_PILE[p.color]} className={isNew ? `eco-born${ring ? ' coops-ringed' : ''}` : ''} badge={isNew && ring ? 'NOVO PRODUTO' : undefined}
-                count={pad2(n)} countLabel={plural(n, 'CARTA', 'CARTAS')} foot={p.tagline || 'Sem frase ainda.'}
-                corner={<span aria-hidden="true" style={{ width: 56, height: 56, boxSizing: 'border-box', borderRadius: 'var(--r-18)', border: '2px solid var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.04em' }}>{initial(p.name)}</span>}>
+              <DeckPile key={p.id} id={p.id} href={`/p/${project.id}/ecossistema/${p.id}`} aria={`Abrir o produto ${p.name}, ${n} ${plural(n, 'carta', 'cartas')}`} {...ECO_PILE[p.color]} className={isNew ? `eco-born${ring ? ' coops-ringed' : ''}` : ''} badge={isNew && ring ? 'NOVO PRODUTO' : undefined}>
+                <CardTop big={pad2(n)} bigLabel={plural(n, 'CARTA', 'CARTAS')} icon={<span aria-hidden="true" style={{ width: 56, height: 56, boxSizing: 'border-box', borderRadius: 'var(--r-18)', border: '2px solid var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.04em' }}>{initial(p.name)}</span>} />
                 <span aria-hidden="true" style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 16px)', gap: 'var(--sp-6)', marginTop: 8 }}>{p.decks.map((id) => { const has = p.cards.some((c) => c.deck === id); return <span key={id} className="eco-dot" style={{ width: 16, height: 16, boxSizing: 'border-box', borderRadius: 'var(--r-5)', background: has ? ECO_META[id].bg : 'transparent', border: `1.5px ${has ? 'solid' : 'dashed'} var(--ink-900)` }} />; })}</span>
-                <span style={{ ...label(11, '0.08em'), marginTop: 'auto' }}>PRODUTO · {p.stage.toUpperCase()}</span>
-                <span style={{ fontSize: 'var(--fs-20)', fontWeight: 600, lineHeight: 1.2, ...clamp(3) }}>{p.name}</span>
-              </EcoPile>); })}
-            {isManager && products.length > 0 && <AddTile title="Novo produto" sub="Cadastre o produto e escolha os decks que ele vai ter" onClick={add} height={340} marginTop={24} />}
+                <CardKicker>PRODUTO · {p.stage.toUpperCase()}</CardKicker>
+                <CardTitle>{p.name}</CardTitle>
+                <CardFoot>{p.tagline || 'Sem frase ainda.'}</CardFoot>
+              </DeckPile>); })}
+            {isManager && products.length > 0 && <AddCard inPile title="Novo produto" sub="Cadastre o produto e escolha os decks que ele vai ter" onClick={add} />}
             {!products.length && <EcoEmpty color="var(--deck-saude)" icon="eco" kicker="NENHUM PRODUTO" title="O ecossistema ainda está vazio"
               text={isManager ? 'Cadastre o primeiro produto e escolha os decks que ele vai ter: visão, desafios, apostas, indicadores e o que mais o time acompanha.' : 'Ainda não há produtos neste projeto. Quando o manager cadastrar o primeiro, ele aparece aqui.'}
               cta={isManager ? { label: 'Cadastrar o primeiro produto', onClick: add } : null} />}

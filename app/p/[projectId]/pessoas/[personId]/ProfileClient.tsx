@@ -1,4 +1,5 @@
 'use client';
+import { CardFoot, CardKicker, CardTitle, CardTop, DeckPile } from '@/components/ds/Card';
 import { ButtonLink } from '@/components/ds/Button';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -59,22 +60,9 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
   const slot = { flex: '1 1 260px', minWidth: 0, maxWidth: 'max(260px, calc((100% - 224px) / 2))' } as const;
   const removePU = async (id: string) => { if (!window.confirm('Remover este power up?')) return; await fetch(`/api/people/${person.id}/powerups/${id}`, { method: 'DELETE' }); refresh(); };
   const mono = (size: number, ls = '0.08em') => ({ fontFamily: "'JetBrains Mono', monospace", fontSize: size, letterSpacing: ls }) as const;
-  const frontBase = { position: 'absolute', left: 0, top: 24, right: 22, height: 340, boxSizing: 'border-box', borderRadius: 'var(--r-22)', color: 'var(--ink-900)', textDecoration: 'none', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' } as const;
-  const layer = (bg: string, left: number, top: number, right: number, rot: number, cls: string) => <div className={cls} aria-hidden="true" style={{ position: 'absolute', left, top, right, height: 340, borderRadius: 'var(--r-22)', background: bg, border: '2px solid var(--ink-900)', transform: `rotate(${rot}deg)` }} />;
-  /** Pilha de cartas do protótipo: carta da frente + até duas camadas atrás. */
   const pile = (href: string, aria: string, bg: string, layers: { b2?: string; b1?: string }, icon: ReactNode, big: string, bigLabel: string, kids: ReactNode) => (
-    <div className="coops-pile" style={{ position: 'relative', height: 380 }}>
-      {layers.b2 && layer(layers.b2, 22, 0, 0, 5, 'coops-b2')}
-      {layers.b1 && layer(layers.b1, 12, 10, 10, layers.b2 ? 2.5 : 3, 'coops-b1')}
-      <CoopsLink href={href} className="coops-front" aria-label={aria} style={{ ...frontBase, background: bg }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>{icon}<span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-44)', fontWeight: 600, lineHeight: 1 }}>{big}</span><span style={mono(11, '0')}>{bigLabel}</span></span></div>
-        {kids}
-      </CoopsLink>
-    </div>
+    <DeckPile href={href} aria={aria} bg={bg} {...layers}><CardTop icon={icon} big={big} bigLabel={bigLabel} />{kids}</DeckPile>
   );
-  const kicker = (t: string) => <span style={{ ...mono(11), marginTop: 'auto' }}>{t}</span>;
-  const title = (t: string) => <span style={{ fontSize: 'var(--fs-20)', fontWeight: 600, lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{t}</span>; // até 3 linhas no card; o texto completo abre no deck
-  const rule = (t: string) => <span style={{ fontSize: 'var(--fs-13)', borderTop: '1.5px solid var(--ink-900)', paddingTop: 10, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{t}</span>;
   const dec = (n: number) => n.toFixed(1).replace('.', ',');
   const squadLine = person.squads.length ? person.squads.map((q) => q.name.toUpperCase()).join(' · ') : project.name.toUpperCase();
   const chips = [['-156px', '-12px', '-16deg', '0ms', 'var(--deck-saude)', '0ms'], ['-128px', '48px', '-6deg', '50ms', 'var(--deck-skills)', '180ms'], ['-118px', '-72px', '-24deg', '100ms', 'var(--deck-agente)', '360ms'], ['128px', '-52px', '12deg', '150ms', 'var(--deck-brain)', '540ms'], ['126px', '62px', '20deg', '200ms', 'var(--deck-jornada)', '720ms'], ['172px', '22px', '8deg', '250ms', 'var(--lilac-200)', '900ms']];
@@ -165,32 +153,32 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 'var(--sp-8)' }}><h2 style={{ margin: 0, fontSize: 'var(--fs-22)', fontWeight: 700 }}>{isOwn ? 'Meus decks' : `Decks da ${fn}`}</h2><span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-12)', flexWrap: 'wrap' }}>Toque num deck para abrir as cartas<CoopsLink href={`${base}/ciclos`} style={{ fontWeight: 600, color: 'var(--lilac-300)', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>Histórico de ciclos →</CoopsLink></span></div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-28)' }}>
             {pile(`${base}/saude`, 'Abrir o deck de Saúde', 'var(--deck-saude)', { b2: '#4F8DB3', b1: '#7FB8DD' }, <PiSaude />, healthSummary ? dec(healthSummary.avg) : '—', 'MÉDIA / 5', <>
-              {kicker('SAÚDE · CHECK-IN')}{title(healthSummary ? (healthSummary.low && (asManager || healthSummary.current) ? healthSummary.low : isOwn && !healthSummary.current ? `Check-in do ${qOf(curCycle)} esperando você` : 'Último check-in') : 'Sem check-in ainda')}
+              <CardKicker>SAÚDE · CHECK-IN</CardKicker><CardTitle>{healthSummary ? (healthSummary.low && (asManager || healthSummary.current) ? healthSummary.low : isOwn && !healthSummary.current ? `Check-in do ${qOf(curCycle)} esperando você` : 'Último check-in') : 'Sem check-in ainda'}</CardTitle>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-6)', fontSize: 'var(--fs-13)', lineHeight: 1.45 }}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>Só a pessoa e o manager veem</span>
-              {rule(healthSummary ? `Respondido no ${qOf(healthSummary.cycle)}${healthSummary.delta !== null ? ` · ${healthSummary.delta > 0 ? '+' : healthSummary.delta < 0 ? '−' : ''}${Math.abs(healthSummary.delta).toFixed(1).replace('.', ',')} vs ${qOf(healthSummary.prevCycle!)}` : ''}` : 'Quatro perguntas, uma por dimensão')}
+              <CardFoot>{healthSummary ? `Respondido no ${qOf(healthSummary.cycle)}${healthSummary.delta !== null ? ` · ${healthSummary.delta > 0 ? '+' : healthSummary.delta < 0 ? '−' : ''}${Math.abs(healthSummary.delta).toFixed(1).replace('.', ',')} vs ${qOf(healthSummary.prevCycle!)}` : ''}` : 'Quatro perguntas, uma por dimensão'}</CardFoot>
             </>)}
             {eventSummary.total === 0 ? <EmptyDeckCard kind="eventos" asManager={asManager} skillCount={nSkills} href={`${base}/eventos`} /> : pile(`${base}/eventos`, 'Abrir o deck de Registros', 'var(--lilac-300)', { b2: 'var(--lilac-700)', b1: 'var(--lilac-500)' }, <PiEventos />, eventSummary.last ? eventSummary.last.date.slice(8, 10) : String(eventSummary.total), eventSummary.last ? MONTHS_UP[Number(eventSummary.last.date.slice(5, 7)) - 1] : plural(eventSummary.total, 'CARTA', 'CARTAS'), <>
-              {kicker(eventSummary.last ? `REGISTROS · ${eventSummary.last.type.replace('_', ' ')}` : 'REGISTROS')}{title(eventSummary.last?.title ?? 'Nenhum registro ainda')}
-              {rule(`${eventSummary.total} ${plural(eventSummary.total, 'carta', 'cartas')} · ${eventSummary.checkins} ${plural(eventSummary.checkins, 'check-in', 'check-ins')} · ${eventSummary.feedbacks} ${plural(eventSummary.feedbacks, 'feedback', 'feedbacks')}`)}
+              <CardKicker>{eventSummary.last ? `REGISTROS · ${eventSummary.last.type.replace('_', ' ')}` : 'REGISTROS'}</CardKicker><CardTitle>{eventSummary.last?.title ?? 'Nenhum registro ainda'}</CardTitle>
+              <CardFoot>{`${eventSummary.total} ${plural(eventSummary.total, 'carta', 'cartas')} · ${eventSummary.checkins} ${plural(eventSummary.checkins, 'check-in', 'check-ins')} · ${eventSummary.feedbacks} ${plural(eventSummary.feedbacks, 'feedback', 'feedbacks')}`}</CardFoot>
             </>)}
             {skillsSummary.rated === 0 ? <EmptyDeckCard kind="skills" asManager={asManager} skillCount={nSkills} href={`${base}/skills`} /> : pile(`${base}/skills`, 'Abrir o deck de Skills', 'var(--deck-skills)', { b2: '#B8962F', b1: '#D9B84B' }, <PiSkills />, skillsSummary.rated ? dec(skillsSummary.avg) : '—', 'MÉDIA / 5', <>
-              {kicker('SKILLS')}
+              <CardKicker>SKILLS</CardKicker>
               {skillsSummary.top.length > 0 && <div aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)', fontSize: 'var(--fs-14)' }}>{skillsSummary.top.map((sk) => <span key={sk.name} style={{ display: 'flex', justifyContent: 'space-between' }}><span>{sk.name}</span><span style={{ fontFamily: "'JetBrains Mono', monospace" }}>{'●'.repeat(sk.self)}{'○'.repeat(5 - sk.self)}</span></span>)}</div>}
-              {rule(isOwn && skillsSummary.rated < skillsSummary.total ? `Autoavaliação do ${qOf(skillsSummary.cycle)} aberta` : `${skillsSummary.total} ${plural(skillsSummary.total, 'skill do projeto', 'skills do projeto')} · ${isOwn ? 'autoavaliação' : asManager ? 'avaliar' : 'ver notas'}`)}
+              <CardFoot>{isOwn && skillsSummary.rated < skillsSummary.total ? `Autoavaliação do ${qOf(skillsSummary.cycle)} aberta` : `${skillsSummary.total} ${plural(skillsSummary.total, 'skill do projeto', 'skills do projeto')} · ${isOwn ? 'autoavaliação' : asManager ? 'avaliar' : 'ver notas'}`}</CardFoot>
             </>)}
             {studySummary.total === 0 ? <EmptyDeckCard kind="gym" asManager={asManager} skillCount={nSkills} href={`${base}/brain-gym`} /> : pile(`${base}/brain-gym`, 'Abrir o deck de Brain gym', 'var(--deck-brain)', { b1: '#D884B6' }, <PiBrain />, String(studySummary.active), 'ESTUDANDO', <>
-              {kicker(studySummary.latest ? `BRAIN GYM · ${STUDY_LABEL[studySummary.latest.type] ?? ''}` : 'BRAIN GYM')}{title(studySummary.latest?.title ?? 'Nada no deck ainda')}
+              <CardKicker>{studySummary.latest ? `BRAIN GYM · ${STUDY_LABEL[studySummary.latest.type] ?? ''}` : 'BRAIN GYM'}</CardKicker><CardTitle>{studySummary.latest?.title ?? 'Nada no deck ainda'}</CardTitle>
               {studySummary.latest && <div aria-hidden="true" style={{ display: 'grid', gridTemplateColumns: 'repeat(10, minmax(0, 1fr))', gap: 'var(--sp-4)' }}>{Array.from({ length: 10 }, (_, i) => <span key={i} style={{ height: 14, borderRadius: 'var(--r-4)', border: '1.5px solid var(--ink-900)', ...(i < Math.round(studySummary.latest!.pct / 10) ? { background: 'var(--ink-900)' } : {}) }} />)}</div>}
-              {rule(studySummary.latest ? `${studySummary.latest.pct}% · ${studySummary.total} ${plural(studySummary.total, 'conteúdo', 'conteúdos')}` : 'Livros, cursos e vídeos ligados às suas skills')}
+              <CardFoot>{studySummary.latest ? `${studySummary.latest.pct}% · ${studySummary.total} ${plural(studySummary.total, 'conteúdo', 'conteúdos')}` : 'Livros, cursos e vídeos ligados às suas skills'}</CardFoot>
             </>)}
             {journeySummary.total === 0 ? <EmptyDeckCard kind="jornada" asManager={asManager} skillCount={nSkills} href={`${base}/jornada${journeySummary.carry ? '?virada=1' : ''}`} carry={journeySummary.carry} /> : pile(`${base}/jornada`, 'Abrir o deck de Jornada', 'var(--deck-jornada)', {}, <PiJornada />, journeySummary.goals ? `${journeySummary.avg}%` : String(journeySummary.total), journeySummary.goals ? 'DO CICLO' : plural(journeySummary.total, 'CARTA', 'CARTAS'), <>
-              {kicker('JORNADA · OBJETIVOS')}{title(journeySummary.first ? clip(journeySummary.first) : 'Jornada do ciclo vazia')}
+              <CardKicker>JORNADA · OBJETIVOS</CardKicker><CardTitle>{journeySummary.first ? clip(journeySummary.first) : 'Jornada do ciclo vazia'}</CardTitle>
               {journeySummary.goals > 0 && <span style={{ fontSize: 'var(--fs-13)', lineHeight: 1.45 }}>{journeySummary.goals} {plural(journeySummary.goals, 'objetivo', 'objetivos')} no ciclo · {journeySummary.done} de {journeySummary.goals} {plural(journeySummary.done, 'atingido', 'atingidos')}</span>}
-              {rule(journeySummary.focos.length ? `${journeySummary.focos.length} ${plural(journeySummary.focos.length, 'foco', 'focos')} · ${journeySummary.focos.join(' e ')}` : `${journeySummary.total} ${plural(journeySummary.total, 'carta', 'cartas')} no ciclo`)}
+              <CardFoot>{journeySummary.focos.length ? `${journeySummary.focos.length} ${plural(journeySummary.focos.length, 'foco', 'focos')} · ${journeySummary.focos.join(' e ')}` : `${journeySummary.total} ${plural(journeySummary.total, 'carta', 'cartas')} no ciclo`}</CardFoot>
             </>)}
             {pile(`${base}/entregas`, 'Abrir o deck de Entregas', 'var(--deck-agente)', { b1: '#5FC4A6' }, <PiEntregas />, String(deliverySummary.delivered), plural(deliverySummary.delivered, 'ENTREGUE', 'ENTREGUES'), <>
-              {kicker('ENTREGAS')}{title(deliverySummary.latest?.title ?? 'Nenhuma entrega ainda')}
-              {rule(`${deliverySummary.total} ${plural(deliverySummary.total, 'entrega', 'entregas')}${deliverySummary.paused ? ` · ${deliverySummary.paused} ${plural(deliverySummary.paused, 'pausada', 'pausadas')}` : ''}`)}
+              <CardKicker>ENTREGAS</CardKicker><CardTitle>{deliverySummary.latest?.title ?? 'Nenhuma entrega ainda'}</CardTitle>
+              <CardFoot>{`${deliverySummary.total} ${plural(deliverySummary.total, 'entrega', 'entregas')}${deliverySummary.paused ? ` · ${deliverySummary.paused} ${plural(deliverySummary.paused, 'pausada', 'pausadas')}` : ''}`}</CardFoot>
             </>)}
           </div>
         </section>
