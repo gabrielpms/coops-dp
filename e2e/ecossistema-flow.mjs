@@ -8,7 +8,7 @@ const ok = (nome, passou, extra = '') => { if (!passou) falhas++; console.log(`$
 const mk = async (viewport = { width: 1280, height: 900 }) => { const p = await (await b.newContext({ viewport })).newPage(); p.on('pageerror', (e) => errors.push('pageerror ' + e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/40[0-9]/.test(m.text())) errors.push('console ' + m.text()); }); return p; };
 const call = (p, method, url, body) => p.evaluate(async ([m, u, bd]) => { const r = await fetch(u, { method: m, headers: { 'content-type': 'application/json' }, body: bd ? JSON.stringify(bd) : undefined }); return { status: r.status, data: await r.json().catch(() => null) }; }, [method, url, body]);
 const stamp = Date.now(), senha = 'senha-forte-123', icEmail = `eco-ic${stamp}@x.com`;
-const card = '.coops-wz-card:not([inert])', sheet = 'section[role=dialog]', modal = 'div[role=dialog]', txt = async (l) => (await l.innerText()).replace(/\s+/g, ' ');
+const card = '.coops-wz-card:not([inert])', sheet = 'section[role=dialog]', modal = 'div[role=dialog]', txt = async (l) => { await l.waitFor(); return (await l.innerText()).replace(/\s+/g, ' '); };
 
 // ---- preparo
 const p = await mk(); const dialogs = []; let aceitar = true; p.on('dialog', (d) => { dialogs.push(d.message()); return aceitar ? d.accept() : d.dismiss(); });
@@ -67,7 +67,7 @@ for (const x of [{ kind: 'Validando', title: 'Pix agendado' }, { kind: 'Em abert
 await p.goto(`${eco}/${pid}`); const pile = p.locator('[data-pile=apostas]');
 ok('pilha: total e tipos', /04 CARTAS .* 2 validando · 1 perdemos/.test(await txt(pile)), await txt(pile));
 ok('total no produto', (await txt(p.locator('section[aria-labelledby=eco-title]'))).includes('11 cartas 08 decks'));
-await p.goto(eco); await p.locator('section[aria-labelledby=eco-title]').waitFor(); ok('totais na lista', (await txt(p.locator('section[aria-labelledby=eco-title]'))).includes('01 produto 11 cartas 03 apostas em jogo')); await p.screenshot({ path: S + '1-produtos.png' });
+await p.goto(eco); ok('totais na lista', (await txt(p.locator('section[aria-labelledby=eco-title]'))).includes('01 produto 11 cartas 03 apostas em jogo')); await p.screenshot({ path: S + '1-produtos.png' });
 
 // ---- filtro e passagem pelas cartas
 await p.goto(`${eco}/${pid}/apostas`); const filtros = p.locator('[aria-label="Filtrar cartas"] button');
