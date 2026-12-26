@@ -83,9 +83,10 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
   const decide = async (g: JourneyView, action: 'CONTINUAR' | 'ENCERRAR' | 'DESFAZER', measure?: string): Promise<string | null> => {
     if (deciding.current) return null;
     deciding.current = true; setBusyId(g.id);
+    const previous = note; // se esta decisão falhar, a anterior ainda pode ser desfeita
     if (action !== 'DESFAZER') setNote(null);
     const name = clip(g.title, 80);
-    const failed = (text: string) => { if (action !== 'DESFAZER') return text; say(text, { bad: true, undo: g }); return null; };
+    const failed = (text: string) => { if (action !== 'DESFAZER') { setNote(previous); return text; } say(text, { bad: true, undo: g }); return null; };
     try {
       const r = await fetch(`/api/people/${person.id}/journey/${g.id}/carry`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, ...(measure === undefined ? {} : { measure }) }) });
       const data = await r.json().catch(() => ({}));

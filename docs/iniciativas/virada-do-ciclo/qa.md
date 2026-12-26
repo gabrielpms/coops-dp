@@ -49,3 +49,38 @@ Sem mudança fora do escopo. O banco só ganha duas colunas opcionais, sem `@uni
 - Leitor de tela real: foi conferida a marcação e o foco, não a fala.
 - Navegadores além do Chromium.
 - Telas de Saúde, power ups, entregas e squads além do ponto em que os fluxos antigos param; a mudança não toca nelas.
+
+## Rodada 2 · 26/12/2026 · APROVADO
+
+Reteste dos dois problemas da rodada 1. Os dois estão resolvidos, e não apareceu regressão.
+
+Base: `npm run typecheck` e `npm run build` sem erros; `npm test` com 205 testes passando. `e2e/virada-ciclo.mjs` inteiro, com a data real, sem falhas e sem erros no console. Nenhuma expectativa antiga precisou mudar; entraram cinco verificações: a mensagem de erro que some e a virada com semestre e trimestre como origem.
+
+### Problema 1: troca da duração · resolvido
+
+Conferido na tela, com o relógio do servidor avançando e a duração trocada em Dados do projeto. Em cada caso, foram conferidos o nome no aviso, as cartas do sheet, a decisão (que passa pela rota) e o ciclo da cópia.
+
+| Caso | Resultado |
+|---|---|
+| 3 → 6 em dezembro, Q4 todo decidido, virada para o S1 2027 (era a falha) | Passou: "2 cartas ficaram do S2 2026", a cópia e a nova |
+| 3 → 6 com uma carta do Q4 sem decisão | Passou: as do Q4 e do S2 juntas, com o nome do Q4; decidida a do Q4, o nome passa a S2, e volta com o Desfazer |
+| 3 → 6 → 3, virada para o Q1 2027 | Passou, como no limite aceito: oferece a cópia do semestre e a carta sem decisão; a encerrada no semestre fica no histórico |
+| 6 → 3 em agosto, virada para o Q4 2026 | Passou: as cartas do Q3 aparecem, mesmo com o S2 ainda aberto; na virada para o Q1 2027, só as do Q4 |
+| 3 → 4 em dezembro, virada para o C1 2027 | Passou: "1 carta ficou do C3 2026" |
+| 3 → 4 em agosto, viradas para o C3 2026 e o C1 2027 | Passou: Q3 e C2 juntos; depois, só o C3 |
+
+Chamada direta à rota: carta já decidida 409; encerrar e desfazer cartas dos dois ciclos de origem 200; continuar 201. Decidido tudo, nada voltou ao recarregar.
+
+### Problema 2: mensagem de erro · resolvido
+
+Depois do erro numa carta, encerrar ou continuar outra limpa a mensagem e mantém o prazo digitado. Com erro em duas seguidas, só a última mostra mensagem. A nova tentativa grava o prazo digitado.
+
+### Problemas
+
+1. **Detalhe · `dev-frontend`.** O "Desfazer" some se a decisão seguinte falha. Passos: encerrar a carta A; tentar continuar a B com erro 500. Esperado: ainda poder desfazer a A, já que nada mais foi decidido. Obtido: o aviso com "Desfazer" some, e a A não tem outro caminho de volta na tela. Já era assim na rodada 1.
+
+### Não testado
+
+- O que já estava na lista da rodada 1.
+- Os critérios sem relação com as correções foram conferidos só pelo fluxo automático.
+- Com o relógio adiantado só no servidor, o console acusa diferença em "semana N de 14" entre servidor e navegador. É efeito da simulação: com a data real não aparece.
