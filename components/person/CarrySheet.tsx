@@ -38,7 +38,7 @@ export function CarrySheet({ personId, goals, cycleName, draft, onDraftChange, b
   }, [key]);
   const decide = async (g: JourneyView, action: 'CONTINUAR' | 'ENCERRAR') => {
     if (busyId) return;
-    setErrs((x) => ({ ...x, [g.id]: null }));
+    setErrs({});
     const error = await onDecide(g, action, action === 'CONTINUAR' && g.kind === 'OBJETIVO' && g.measure ? (form[g.id] ?? g.measure).trim() : undefined);
     if (error) setErrs((x) => ({ ...x, [g.id]: error }));
   };

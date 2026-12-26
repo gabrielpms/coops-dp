@@ -28,7 +28,8 @@ Quando o ciclo vira, os objetivos e focos em aberto vão para "Ciclos anteriores
 
 ## Regras
 
-- **Ciclo de origem:** entre os ciclos diferentes do atual em que a pessoa tem cartas, o de início mais recente (`cycleRange`; empate: maior id). Ciclos mais antigos não voltam, mesmo depois de tudo decidido.
+- **Ciclo de origem:** entre os ciclos diferentes do atual em que a pessoa tem cartas, o que **termina** por último (`cycleRange`). Se mais de um termina na mesma data (Q4 e S2, depois de trocar a duração), todos são origem. O fim de um ciclo que passa do início do atual conta como o início do atual, para a regra valer também quando a duração diminui. Ciclos mais antigos não voltam, mesmo depois de tudo decidido.
+- **Nome no aviso:** o ciclo das cartas pendentes; se vierem de mais de um, o de início mais recente.
 - **Pendente:** carta do ciclo de origem, não removida, sem decisão e, se for objetivo, não atingida (`goalReached`). Focos sempre contam, porque não têm conclusão.
 - Não é pendente a carta que é cópia de uma carta do ciclo atual (acontece quando a duração do ciclo muda e volta).
 - Quem decide: a própria pessoa ou um manager do projeto, como no resto da Jornada.
@@ -97,3 +98,6 @@ export function carryTitle(n: number, cycle: string): string;
 - 26/12 (PM): o prazo é revisto ao continuar, porque costuma citar uma data do ciclo que acabou e a carta não pode ser editada depois.
 - 26/12 (PM): a carta de aviso fica na grade, e não numa seção própria, pelo princípio 6 do PRD.
 - 26/12 (PM): a rota também recusa com 400 a carta que não está entre as pendências do ciclo e o "Desfazer" de carta que não está encerrada. O link do perfil usa `?virada=1` para abrir em "Ciclo atual".
+- 26/12 (PM, após o QA): a origem passa a ser escolhida pelo fim do ciclo, porque trocar de 3 para 6 meses escondia as cartas em aberto na virada seguinte.
+- 26/12 (PM, limite aceito): se a duração vai de 3 para 6 meses e volta para 3 no mesmo período, a virada seguinte oferece a cópia feita no semestre, com o progresso dela, e não oferece o que foi encerrado no semestre. É raro, nada se perde e tudo segue no histórico.
+- 26/12 (PM): efeito aceito da regra: logo após uma troca de duração, cartas sem decisão do ciclo que acabou na véspera aparecem junto com as do ciclo trocado.

@@ -22,9 +22,53 @@ describe('pendingCarry', () => {
     expect(ids([goal('velha', { cycle: '2026-Q3' }), goal('a', { outcome: 'ENCERRADA' }), goal('b')])).toEqual(['b']);
     expect(ids([goal('velha', { cycle: '2026-Q3' }), goal('a', { outcome: 'ENCERRADA' }), goal('b', { outcome: 'CONTINUADA' })])).toEqual([]);
   });
-  it('a origem é o ciclo que começou por último, mesmo com durações diferentes; no empate, o maior id', () => {
-    expect(pendingCarry([goal('s', { cycle: '2026-S2' }), goal('q', { cycle: '2026-Q4' })], '2027-Q1').cycle).toBe('2026-Q4');
-    expect(pendingCarry([goal('s', { cycle: '2026-S1' }), goal('q', { cycle: '2026-Q1' }), goal('c', { cycle: '2026-C1' })], '2026-Q2').cycle).toBe('2026-S1');
+  it('a origem é o ciclo que termina por último, mesmo com durações diferentes', () => {
+    const goals = [goal('q', { cycle: '2026-Q1' }), goal('s', { cycle: '2026-S1' }), goal('c', { cycle: '2026-C1' })];
+    expect(pendingCarry(goals, '2026-Q3')).toMatchObject({ cycle: '2026-S1', goals: [{ id: 's' }] });
+  });
+  it('de 3 para 6 meses: na virada para o S1, a cópia e a carta nova do S2 são pendentes, com o nome S2', () => {
+    const goals = [goal('velha', { cycle: '2026-Q3' }), goal('orig', { outcome: 'CONTINUADA' }), goal('fim', { outcome: 'ENCERRADA' }), goal('copia', { cycle: '2026-S2', continuedFromId: 'orig' }), goal('nova', { cycle: '2026-S2' })];
+    const r = pendingCarry(goals, '2027-S1');
+    expect(r.cycle).toBe('2026-S2');
+    expect(r.goals.map((g) => g.id)).toEqual(['copia', 'nova']);
+  });
+  it('pendências do Q4 e do S2 vêm juntas, com o nome do que começou por último, em qualquer ordem', () => {
+    const goals = [goal('s', { cycle: '2026-S2' }), goal('q'), goal('velha', { cycle: '2026-Q3' })];
+    for (const list of [goals, [...goals].reverse()]) {
+      expect(pendingCarry(list, '2027-S1').cycle).toBe('2026-Q4');
+      expect(ids(list, '2027-S1').sort()).toEqual(['q', 's']);
+    }
+    expect(pendingCarry([goal('s', { cycle: '2026-S2' }), goal('q', { progress: 5 })], '2027-S1')).toMatchObject({ cycle: '2026-S2', goals: [{ id: 's' }] });
+  });
+  it('de 3 para 6 e de volta para 3 meses: na virada para o Q1, oferece a cópia do semestre e não a encerrada', () => {
+    const goals = [goal('orig', { outcome: 'CONTINUADA' }), goal('fim', { outcome: 'ENCERRADA' }), goal('copia', { cycle: '2026-S2', continuedFromId: 'orig' })];
+    expect(ids(goals, '2026-Q4')).toEqual([]);
+    expect(pendingCarry(goals, '2027-Q1')).toMatchObject({ cycle: '2026-S2', goals: [{ id: 'copia' }] });
+    expect(ids([...goals, goal('nova')], '2027-Q1')).toEqual(['copia', 'nova']);
+  });
+  it('decididas todas as cartas do Q4 e do S2, os ciclos mais antigos não voltam', () => {
+    const goals = [goal('q3', { cycle: '2026-Q3' }), goal('s1', { cycle: '2026-S1' }), goal('q', { outcome: 'ENCERRADA' }), goal('s', { cycle: '2026-S2', outcome: 'CONTINUADA' })];
+    for (const current of ['2027-S1', '2027-Q1']) expect(ids(goals, current)).toEqual([]);
+  });
+  it('de 6 para 3 meses em agosto: na virada para o Q4, as cartas em aberto do Q3 aparecem, mesmo com o S2 terminando depois', () => {
+    const goals = [goal('velha', { cycle: '2026-S1' }), goal('orig', { cycle: '2026-S2', outcome: 'CONTINUADA' }), goal('copia', { cycle: '2026-Q3', continuedFromId: 'orig' }), goal('nova', { cycle: '2026-Q3' })];
+    // ainda em agosto, a do S1 segue pendente como já era no S2 (os dois ciclos começam em julho); na virada, sai
+    expect(ids(goals.slice(0, 2), '2026-S2')).toEqual(['velha']);
+    expect(ids(goals, '2026-Q3')).toEqual(['velha']);
+    expect(pendingCarry(goals, '2026-Q4')).toMatchObject({ cycle: '2026-Q3', goals: [{ id: 'copia' }, { id: 'nova' }] });
+    const open = [goal('s', { cycle: '2026-S2' }), ...goals];
+    for (const list of [open, [...open].reverse()]) {
+      expect(pendingCarry(list, '2026-Q4').cycle).toBe('2026-Q3');
+      expect(ids(list, '2026-Q4').sort()).toEqual(['copia', 'nova', 's']);
+    }
+  });
+  it('de 3 para 4 meses em agosto: na virada para o C3, as cartas em aberto do C2 aparecem, mesmo com o Q3 terminando depois', () => {
+    const goals = [goal('velha', { cycle: '2026-Q2' }), goal('orig', { cycle: '2026-Q3', outcome: 'CONTINUADA' }), goal('copia', { cycle: '2026-C2', continuedFromId: 'orig' }), goal('nova', { cycle: '2026-C2' })];
+    expect(pendingCarry(goals, '2026-C3')).toMatchObject({ cycle: '2026-C2', goals: [{ id: 'copia' }, { id: 'nova' }] });
+    expect(pendingCarry([...goals, goal('q', { cycle: '2026-Q3' })], '2026-C3')).toMatchObject({ cycle: '2026-Q3', goals: [{ id: 'copia' }, { id: 'nova' }, { id: 'q' }] });
+  });
+  it('ciclo atual com id inválido não limita o fim dos outros', () => {
+    expect(pendingCarry([goal('q', { cycle: '2026-Q3' }), goal('s', { cycle: '2026-S2' })], 'zzz')).toMatchObject({ cycle: '2026-S2', goals: [{ id: 's' }] });
   });
   it('ciclo com id inválido é ignorado', () => expect(pendingCarry([goal('x', { cycle: 'zzz' })], '2027-Q1')).toEqual({ cycle: null, goals: [] }));
   it('cópia de uma carta do ciclo atual não é pendente (a duração mudou e voltou)', () => {
