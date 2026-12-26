@@ -1,6 +1,6 @@
 # Ajustes da análise de iniciativas
 
-Status: desenvolvimento
+Status: pronto para merge
 Pedido em: 26/12/2026 · Branch: claude/project-thread-x9w1fb
 
 ## Pedido

@@ -82,7 +82,7 @@ function build(strict: boolean) {
       momento: z.coerce.number().int().min(1).max(5).describe('1-5'),
       motivoMomento: opt(600),
       // id fora do catálogo sai em silêncio (não é texto da análise); o orquestrador completa até 4
-      ferramentas: z.array(z.string()).max(12).default([]).transform((ids) => ids.filter((i) => TOOL_IDS.includes(i)).slice(0, 6)).describe('["id do catálogo", … de 4 a 6 itens]'),
+      ferramentas: list(z.string().describe('"id do catálogo"'), 6).transform((ids) => ids.filter((i) => TOOL_IDS.includes(i)).slice(0, 6)).describe('["id do catálogo", … de 4 a 6 itens]'),
     }),
   };
 }

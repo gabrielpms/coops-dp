@@ -159,7 +159,7 @@ try {
   ok('análise concluída no banco, com origem MCP', run?.status === 'DONE' && run.source === 'MCP');
   await p.click('button:text-is("Ver o parecer")'); await p.waitForURL('**/analise');
   ok('o parecer aparece na plataforma', (await p.locator('body').innerText()).includes(run.result.consolidar.resumo.slice(0, 40))); if (SHOTS) await p.screenshot({ path: `${SHOTS}/3-parecer.png`, fullPage: true });
-  await p.goto(`${BASE}/p/${pid}/iniciativas/${iid}/mesa`); ok('a mesa mostra o momento', await p.locator(`text=Momento ${run.result.consolidar.momento} ·`).isVisible());
+  await p.goto(`${BASE}/p/${pid}/iniciativas/${iid}/mesa`); ok('a mesa mostra o momento', await p.locator(`text=Momento ${run.result.consolidar.momento} ·`).waitFor({ timeout: 10000 }).then(() => true, () => false));
   await p.click('button:text-is("Analisar de novo com o meu Claude")'); ok('analisar de novo pede para recomeçar', await p.locator('text=com recomecar=true').isVisible());
 
   // ---------- iniciativa encerrada e revogação ----------

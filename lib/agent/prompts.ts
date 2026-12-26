@@ -1,7 +1,7 @@
 import { MOMENTS, TOOLS } from '@/lib/tools';
 import { shapeOf, type Frente, type Resultados } from './schemas';
 import { contextText, type RunInput } from './context';
-import type { SkillReference } from './references';
+import { MAX_SECTIONS, type SkillReference } from './references';
 
 /** Ajuste de ambiente: as skills foram escritas para o claude.ai; aqui rodam num container da API, sem Figma, navegador nem perguntas. */
 export const SYSTEM = [
@@ -25,7 +25,7 @@ export function referencesText(initiativeId: string, available: readonly SkillRe
   if (!available.length && !missing.length) return '';
   return [
     'REFERÊNCIAS DA SKILL',
-    available.length && `Leia o que a skill indica para esta análise, e não os arquivos inteiros, com a ferramenta obter_referencia (iniciativaId "${initiativeId}" e "arquivo"):\n${available.map((r) => `- ${r.name} (${r.content.length.toLocaleString('pt-BR')} caracteres)`).join('\n')}\nArquivo pequeno vem inteiro; do grande vem o índice, e você pede os capítulos que a skill cita pelo número, no argumento "capitulos" (ex.: [4, 9]), ou outras seções pelo número do índice, no argumento "secoes". Onde a skill manda usar grep ou sed em references/, use obter_referencia: não há busca por termo, escolha pelo título.`,
+    available.length && `Leia o que a skill indica para esta análise, e não os arquivos inteiros, com a ferramenta obter_referencia (iniciativaId "${initiativeId}" e "arquivo"):\n${available.map((r) => `- ${r.name} (${r.content.length.toLocaleString('pt-BR')} caracteres)`).join('\n')}\nArquivo pequeno vem inteiro; do grande vem o índice, e você pede os capítulos que a skill cita pelo número, no argumento "capitulos" (ex.: [4, 9]), ou outras seções pelo número do índice, no argumento "secoes". Cada chamada traz até ${MAX_SECTIONS.toLocaleString('pt-BR')} caracteres: veja no índice o tamanho de cada capítulo e divida os pedidos. Onde a skill manda usar grep ou sed em references/, use obter_referencia: não há busca por termo, escolha pelo título.`,
     missing.length && `A skill cita arquivos que não estão disponíveis na plataforma: ${missing.join(', ')}. Não os procure. Siga com o resumo do método que está no próprio texto da skill e não cite capítulo, artigo nem trecho que você não leu.`,
   ].filter(Boolean).join('\n\n');
 }
@@ -46,9 +46,9 @@ export function routerPrompt(i: RunInput): string {
 const FRONT_SKILL: Record<Frente, string> = { heuristica: 'screen-ia-usability-review', metricas: 'screen-metrics-tagging', estrategia: 'estrategia-jungle' };
 /** O que vai em cada campo que a skill chama por outro nome. */
 const FRONT_FIELDS: Record<Frente, string> = {
-  heuristica: 'CAMPOS: ordene "achados" do mais severo ao menos severo. A plataforma numera os achados nessa ordem, a partir de 1. "descricao" diz o elemento exato, o que acontece e o impacto. "funciona" traz os acertos a preservar. "perguntas" traz as perguntas para o time.',
+  heuristica: 'CAMPOS: ordene "achados" do mais severo ao menos severo. A plataforma numera os achados nessa ordem, a partir de 1. O mesmo problema em várias telas é um achado só: cite todas em "tela". "score" é o geral: com várias telas, a média simples do score de cada uma. "descricao" diz o elemento exato, o que acontece e o impacto. "funciona" traz os acertos a preservar. "perguntas" traz as perguntas para o time.',
   metricas: 'CAMPOS: em cada ponto, "evento" é o nome do evento, "porque" é por que mapear, "pergunta" é a pergunta que ele responde, "gatilho" é quando dispara, "atributos" são as propriedades do evento separadas por vírgula e "metrica" é a métrica que alimenta e como calcular. "lacunas" traz os estados e eventos sem tela.',
-  estrategia: 'CAMPOS: ordene "gaps" do mais severo ao menos severo. Em cada gap, "tela" é onde está (vazio se não houver), "descricao" diz o que falta e o impacto, "recomendacao" diz o que fazer e "fonte" é a lente do método com livro e capítulo, só do que você leu. "funciona" traz os acertos a preservar.',
+  estrategia: 'CAMPOS: ordene "gaps" do mais severo ao menos severo. O mesmo problema em vários pontos é um gap só. Em cada gap, "tela" é onde está (vazio se não houver), "descricao" diz o que falta e o impacto, "recomendacao" diz o que fazer e "fonte" é a lente do método com livro e capítulo, só do que você leu. "funciona" traz os acertos a preservar.',
 };
 
 /** Tudo o que a heurística e as métricas acharam. O número do achado é o mesmo que a tela do parecer mostra. */

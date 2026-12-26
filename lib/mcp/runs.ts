@@ -87,7 +87,7 @@ async function briefing(run: { id: string; initiativeId: string }, state: RunSta
   const skill = await stepSkill(cur.id, off);
   const references = skill ? referencesText(run.initiativeId, skill.references, missingReferences(skill.content, skill.references)) : '';
   const text = [
-    `ANÁLISE ${run.id} · iniciativa ${run.initiativeId}\nPASSO ATUAL: ${cur.id} — ${LABELS[cur.id]}\nPROGRESSO: ${pub.progress.done} de ${pub.progress.total} passos (o total cresce depois do roteamento)`,
+    `ANÁLISE ${run.id} · iniciativa ${run.initiativeId}\nPASSO ATUAL: ${cur.id} — ${LABELS[cur.id]}\nPROGRESSO: ${pub.progress.done} de ${pub.progress.total} passos${cur.id === 'rotear' ? ' (o total cresce depois do roteamento)' : ''}`,
     systemMcp(!!references),
     skill ? `SKILL "${skill.dir}" (siga este método):\n\n${omitSections(skill.content, OMISSIONS[cur.id]).text}` : '',
     references,

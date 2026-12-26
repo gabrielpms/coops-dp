@@ -33,6 +33,13 @@ describe('limites do resultado', () => {
     expect(r.achados).toHaveLength(15);
     expect(r.funciona).toHaveLength(6);
   });
+  it('ferramentas: 6 passam, 7 são recusadas no conector e cortadas pela chave', () => {
+    const c = (n: number) => ({ resumo: 'r', momento: 1, ferramentas: Array(n).fill('pesquisa') });
+    expect(STRICT_SCHEMA.consolidar.safeParse(c(6)).success).toBe(true);
+    expect(STRICT_SCHEMA.consolidar.safeParse(c(7)).error?.issues[0].message).toBe('tem 7 itens e o limite é 6');
+    expect(consolidadoSchema.parse(c(13)).ferramentas).toHaveLength(6);
+  });
+
   it('o formato de cada passo traz todos os campos do schema e o limite de cada texto', () => {
     const all = { rotear: routerSchema, heuristica: heuristicaSchema, metricas: metricasSchema, estrategia: estrategiaSchema, consolidar: consolidadoSchema };
     for (const [step, schema] of Object.entries(all)) {
