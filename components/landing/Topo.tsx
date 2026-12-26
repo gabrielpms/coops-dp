@@ -5,15 +5,16 @@ import type { AbreLista } from './pecas';
 export function Elos({ loggedIn }: { loggedIn: boolean }) {
   return (
     <>
-      <a className="elo" href="#pessoas">Pessoas</a>
-      <a className="elo" href="#iniciativas">Iniciativas</a>
-      <a className="elo" href="#ecossistema">Ecossistema</a>
-      <a className="elo" href={loggedIn ? '/hub' : '/entrar'}>{loggedIn ? 'Abrir meu painel' : 'Entrar'}</a>
+      <a href="#pessoas">Pessoas</a>
+      <a href="#iniciativas">Iniciativas</a>
+      <a href="#ecossistema">Ecossistema</a>
+      <a href={loggedIn ? '/hub' : '/entrar'}>{loggedIn ? 'Abrir meu painel' : 'Entrar'}</a>
     </>
   );
 }
+export const Marca = () => <a className="marca" href="#topo" aria-label="Coops, início">coops.</a>;
 
-export function Topo({ loggedIn, onLista }: { loggedIn: boolean; onLista: AbreLista }) {
+export function Topo({ loggedIn }: { loggedIn: boolean }) {
   const [aberto, setAberto] = useState(false);
   const nav = useRef<HTMLElement>(null);
   const botao = useRef<HTMLButtonElement>(null);
@@ -21,9 +22,9 @@ export function Topo({ loggedIn, onLista }: { loggedIn: boolean; onLista: AbreLi
 
   useEffect(() => {
     if (!aberto) return;
-    if (teclado.current) nav.current?.querySelector<HTMLElement>('.elo')?.focus();
+    if (teclado.current) nav.current?.querySelector('a')?.focus();
     const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') { setAberto(false); botao.current?.focus(); } };
-    const clique = (e: MouseEvent) => { const t = e.target as HTMLElement; if (!nav.current?.contains(t) || t.closest('.elo')) setAberto(false); };
+    const clique = (e: MouseEvent) => { const t = e.target as Element; if (!botao.current?.contains(t) && (!nav.current?.contains(t) || t.closest('a'))) setAberto(false); };
     document.addEventListener('keydown', tecla);
     document.addEventListener('click', clique);
     return () => { document.removeEventListener('keydown', tecla); document.removeEventListener('click', clique); };
@@ -31,16 +32,30 @@ export function Topo({ loggedIn, onLista }: { loggedIn: boolean; onLista: AbreLi
 
   return (
     <header className="topo">
-      <a className="marca" href="#topo" aria-label="Coops, início">coops.</a>
-      <nav aria-label="Principal" ref={nav} className={aberto ? 'aberto' : undefined}>
-        <div className="elos" id="elos"><Elos loggedIn={loggedIn} /></div>
-        <div className="acoes">
-          <button className="btn" type="button" onClick={(e) => { setAberto(false); onLista(e); }}>Quero entrar na lista</button>
-          <button ref={botao} className="abre-menu" type="button" aria-label="Menu" aria-expanded={aberto} aria-controls="elos" onClick={(e) => { teclado.current = e.detail === 0; setAberto((v) => !v); }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg>
-          </button>
-        </div>
-      </nav>
+      <Marca />
+      <nav className={`elos${aberto ? ' aberto' : ''}`} id="elos" aria-label="Principal" ref={nav}><Elos loggedIn={loggedIn} /></nav>
+      <button ref={botao} className="menu" type="button" aria-label="Menu" aria-expanded={aberto} aria-controls="elos" onClick={(e) => { teclado.current = e.detail === 0; setAberto((v) => !v); }}>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 9h16M4 15h16" /></svg>
+      </button>
     </header>
+  );
+}
+
+/** Barra fixa: entra quando a abertura sai da tela e some quando o botão do convite aparece. */
+export function Barra({ onLista }: { onLista: AbreLista }) {
+  const [abertura, setAbertura] = useState(true);
+  const [convite, setConvite] = useState(false);
+  useEffect(() => {
+    const obs = [
+      new IntersectionObserver((e) => setAbertura(e[e.length - 1].isIntersecting)),
+      new IntersectionObserver((e) => { const u = e[e.length - 1]; setConvite(u.isIntersecting || u.boundingClientRect.top < 0); }),
+    ];
+    ['#topo', '#convite .btn'].forEach((s, i) => { const el = document.querySelector(s); if (el) obs[i].observe(el); });
+    return () => obs.forEach((o) => o.disconnect());
+  }, []);
+  return (
+    <div className={`barra${!abertura && !convite ? ' dentro' : ''}`}>
+      <div className="largura"><Marca /><button className="btn claro" type="button" onClick={onLista}>Quero entrar na lista</button></div>
+    </div>
   );
 }
