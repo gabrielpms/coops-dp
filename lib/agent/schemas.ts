@@ -2,61 +2,106 @@ import { z } from 'zod';
 import { TOOLS } from '@/lib/tools';
 
 // Saída de cada passo do motor. Tudo é validado antes de ser guardado; o que falta vira texto "[CONFIRMAR …]", nunca número inventado.
-// Texto do modelo: se passar do limite, corta em vez de rejeitar o parecer inteiro.
-const txt = (n = 600) => z.string().trim().transform((s) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s));
-const score = z.coerce.number().min(0).max(100).transform((n) => Math.round(n));
-const sev = z.enum(['CRITICO', 'ALTO', 'MEDIO', 'BAIXO']).catch('MEDIO');
-const lvl = z.enum(['ALTO', 'MEDIO', 'BAIXO']).catch('MEDIO');
+// Cada campo é declarado uma vez só: daí saem a validação, o corte e o texto do formato que vai no prompt (a `description`), para os limites não divergirem.
 const FRENTES = ['heuristica', 'metricas', 'estrategia'] as const;
 export type Frente = (typeof FRENTES)[number];
+const TOOL_IDS: string[] = TOOLS.map((t) => t.id);
 
-export const routerSchema = z.object({
-  tipoMaterial: txt(120).default(''),
-  frentes: z.array(z.enum(FRENTES)).min(1).max(3),
-  coreAction: txt(300).default(''),
-  suposicoes: z.array(txt(300)).max(8).default([]),
-  justificativa: txt(500).default(''),
-});
+/**
+ * Os schemas dos passos, em duas versões com os mesmos campos e limites:
+ * - `strict` (conector): texto ou lista acima do limite é recusado, porque o Claude da pessoa reescreve na hora;
+ * - sem `strict` (chave da Anthropic): corta, porque pedir de novo custaria outra chamada.
+ */
+function build(strict: boolean) {
+  const txt = (max: number, { ex, optional }: { ex?: string; optional?: boolean } = {}) => {
+    const base = z.string().trim();
+    const limited: z.ZodType<string> = strict
+      ? base.superRefine((s, ctx) => { if (s.length > max) ctx.addIssue({ code: 'custom', message: `tem ${s.length} caracteres e o limite é ${max}` }); })
+      : base.transform((s) => (s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s));
+    return (optional ? limited.default('') : limited).describe(`"${ex ? `ex.: ${ex}` : '…'} (até ${max} caracteres)"`) as z.ZodType<string>;
+  };
+  const opt = (max: number, ex?: string) => txt(max, { ex, optional: true });
+  const list = <T extends z.ZodType>(item: T, max: number) => {
+    const base = z.array(item);
+    const limited = strict
+      ? base.superRefine((l, ctx) => { if (l.length > max) ctx.addIssue({ code: 'custom', message: `tem ${l.length} itens e o limite é ${max}` }); })
+      : base.transform((l) => l.slice(0, max));
+    return (limited as z.ZodType<z.output<T>[]>).default([]).describe(`[${item.description}, … até ${max} itens]`) as z.ZodType<z.output<T>[]>;
+  };
+  const obj = <S extends z.ZodRawShape>(shape: S) => z.object(shape).describe(`{${Object.entries(shape).map(([k, f]) => `"${k}":${(f as z.ZodType).description}`).join(',')}}`);
+  const orElse = <T extends z.ZodType>(field: T, value: z.output<T>) => (field as z.ZodType<z.output<T>>).default(value as never).describe(field.description!) as z.ZodType<z.output<T>>;
+  const oneOf = <const V extends readonly [string, ...string[]]>(values: V, fallback: V[number]) => z.enum(values).catch(fallback as never).describe(`"${values.join('|')}"`);
+
+  const score = z.coerce.number().min(0).max(100).transform((n) => Math.round(n)).describe('0-100');
+  const scoreOuNull = score.nullable().catch(null).describe('0-100 ou null');
+  const frente = z.enum(FRENTES).describe(`"${FRENTES.join('|')}"`);
+  const sev = oneOf(['CRITICO', 'ALTO', 'MEDIO', 'BAIXO'], 'MEDIO');
+  const lvl = oneOf(['ALTO', 'MEDIO', 'BAIXO'], 'MEDIO');
+  const tela = opt(80, 'Tela 2');
+
+  return {
+    rotear: obj({
+      tipoMaterial: opt(200),
+      frentes: z.array(frente).min(1).max(3).describe(`["${FRENTES.join('","')}"]`),
+      coreAction: opt(300),
+      suposicoes: list(txt(400), 8),
+      justificativa: opt(600),
+    }),
+    heuristica: obj({
+      score,
+      resumo: txt(1600),
+      achados: list(obj({ tela, titulo: txt(160), severidade: sev, principio: opt(160), descricao: txt(1000), recomendacao: opt(800) }), 15),
+      funciona: list(txt(400), 6),
+      perguntas: list(txt(400), 6),
+    }),
+    metricas: obj({
+      coreAction: txt(400),
+      confirmada: z.boolean().catch(false).describe('false'),
+      pontos: list(obj({ tela, camada: oneOf(['NEGOCIO', 'PRODUTO', 'EXPERIENCIA'], 'PRODUTO'), evento: txt(200), porque: opt(700), pergunta: opt(300), gatilho: opt(300), atributos: opt(400), metrica: opt(400) }), 25),
+      lacunas: list(txt(400), 12),
+    }),
+    estrategia: obj({
+      score,
+      problema: obj({ veredito: oneOf(['CLARO', 'PARCIAL', 'AUSENTE'], 'PARCIAL'), justificativa: txt(1400) }),
+      gaps: list(obj({ tela, titulo: txt(160), severidade: sev, descricao: txt(1000), recomendacao: opt(800), fonte: opt(200, 'UX Estratégico, cap. 4') }), 12),
+      cenarios: list(obj({ titulo: txt(200), plausibilidade: oneOf(['PROVAVEL', 'PLAUSIVEL', 'POSSIVEL', 'SURPRESA'], 'POSSIVEL'), sinalAlerta: opt(400), mitigacao: opt(500) }), 8),
+      horizontes: orElse(obj({ h1: opt(1000), h2: opt(1000), h3: opt(1000) }), { h1: '', h2: '', h3: '' }),
+      dicas: orElse(obj({ quick: list(txt(400), 8), estruturantes: list(txt(400), 8) }), { quick: [], estruturantes: [] }),
+      provocacoes: list(txt(300), 15),
+      funciona: list(txt(400), 6),
+    }),
+    consolidar: obj({
+      resumo: txt(1200),
+      scoreUsabilidade: scoreOuNull,
+      scoreEstrategico: scoreOuNull,
+      coreAction: opt(400),
+      maiorRisco: opt(600),
+      recomendacao: opt(700),
+      prioridades: list(obj({ item: txt(400), tipo: oneOf(['CORRECAO', 'DECISAO', 'LACUNA'], 'CORRECAO'), frentes: list(frente, 3), impacto: lvl, esforco: lvl, tela }), 10),
+      proximosPassos: list(obj({ acao: txt(400), dono: oneOf(['DESIGN', 'PRODUTO', 'DADOS', 'ENGENHARIA', 'NEGOCIO', 'ATENDIMENTO', 'COMPLIANCE'], 'PRODUTO') }), 6),
+      momento: z.coerce.number().int().min(1).max(5).describe('1-5'),
+      motivoMomento: opt(600),
+      // id fora do catálogo sai em silêncio (não é texto da análise); o orquestrador completa até 4
+      ferramentas: list(z.string().describe('"id do catálogo"'), 6).transform((ids) => ids.filter((i) => TOOL_IDS.includes(i)).slice(0, 6)).describe('["id do catálogo", … de 4 a 6 itens]'),
+    }),
+  };
+}
+
+const cut = build(false);
+export const routerSchema = cut.rotear;
+export const heuristicaSchema = cut.heuristica;
+export const metricasSchema = cut.metricas;
+export const estrategiaSchema = cut.estrategia;
+export const consolidadoSchema = cut.consolidar;
 export type Router = z.infer<typeof routerSchema>;
-
-export const heuristicaSchema = z.object({
-  score,
-  resumo: txt(800),
-  achados: z.array(z.object({ tela: txt(80).default(''), titulo: txt(160), severidade: sev, principio: txt(160).default(''), descricao: txt(700), recomendacao: txt(700).default('') })).max(15).default([]),
-});
-export const metricasSchema = z.object({
-  coreAction: txt(300),
-  confirmada: z.boolean().catch(false),
-  pontos: z.array(z.object({ tela: txt(80).default(''), camada: z.enum(['NEGOCIO', 'PRODUTO', 'EXPERIENCIA']).catch('PRODUTO'), evento: txt(200), porque: txt(500).default('') })).max(25).default([]),
-  lacunas: z.array(txt(300)).max(10).default([]),
-});
-export const estrategiaSchema = z.object({
-  score,
-  problema: z.object({ veredito: z.enum(['CLARO', 'PARCIAL', 'AUSENTE']).catch('PARCIAL'), justificativa: txt(600) }),
-  gaps: z.array(z.object({ titulo: txt(160), severidade: sev, descricao: txt(600) })).max(12).default([]),
-  cenarios: z.array(z.object({ titulo: txt(160), plausibilidade: z.enum(['PROVAVEL', 'PLAUSIVEL', 'POSSIVEL', 'SURPRESA']).catch('POSSIVEL'), sinalAlerta: txt(300).default(''), mitigacao: txt(400).default('') })).max(8).default([]),
-  horizontes: z.object({ h1: txt(500).default(''), h2: txt(500).default(''), h3: txt(500).default('') }).default({ h1: '', h2: '', h3: '' }),
-  dicas: z.object({ quick: z.array(txt(300)).max(8).default([]), estruturantes: z.array(txt(300)).max(8).default([]) }).default({ quick: [], estruturantes: [] }),
-  provocacoes: z.array(txt(300)).max(12).default([]),
-});
-const TOOL_IDS = TOOLS.map((t) => t.id);
-export const consolidadoSchema = z.object({
-  resumo: txt(900),
-  scoreUsabilidade: score.nullable().catch(null),
-  scoreEstrategico: score.nullable().catch(null),
-  coreAction: txt(300).default(''),
-  maiorRisco: txt(400).default(''),
-  recomendacao: txt(500).default(''),
-  prioridades: z.array(z.object({ item: txt(300), frentes: z.array(z.enum(FRENTES)).max(3).default([]), impacto: lvl, esforco: lvl, tela: txt(80).default('') })).max(10).default([]),
-  proximosPassos: z.array(z.object({ acao: txt(300), dono: z.enum(['DESIGN', 'PRODUTO', 'DADOS', 'ENGENHARIA']).catch('PRODUTO') })).max(6).default([]),
-  momento: z.coerce.number().int().min(1).max(5),
-  motivoMomento: txt(500).default(''),
-  ferramentas: z.array(z.string()).max(12).default([]).transform((ids) => ids.filter((i) => TOOL_IDS.includes(i)).slice(0, 6)),
-});
 export type Consolidado = z.infer<typeof consolidadoSchema>;
 
 export type Resultados = Partial<{ rotear: Router; heuristica: z.infer<typeof heuristicaSchema>; metricas: z.infer<typeof metricasSchema>; estrategia: z.infer<typeof estrategiaSchema>; consolidar: Consolidado }>;
 export const FRONT_SCHEMA = { heuristica: heuristicaSchema, metricas: metricasSchema, estrategia: estrategiaSchema } as const;
+/** Os mesmos formatos, para o conector: recusam o que passa do limite em vez de cortar. */
+export const STRICT_SCHEMA = build(true);
+/** O formato de cada passo, em texto, com o limite de cada campo. */
+export const shapeOf = (step: keyof typeof cut): string => cut[step].description!;
 
 /** Extrai o último bloco JSON da resposta (cerca ```json ou o último objeto {...}) e o devolve já interpretado. */
 export function extractJson(text: string): unknown {
