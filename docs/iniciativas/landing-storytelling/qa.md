@@ -62,3 +62,7 @@ Conhecidas e decididas, não reprovam:
 ### Complemento do PM · 26/12/2026
 
 O toque que faltava foi simulado em 390 px (Chromium): virar o papel, trocar para "Faço mentoria" e responder às duas perguntas da iniciativa. Os três funcionam. Continua sem teste em celular físico.
+
+### Depois de juntar a main · 26/12/2026
+
+Com o Ecossistema (PR 156) na `main`, a landing passou a usar os ícones dele. Typecheck, 251 testes, build e `landing-flow` passaram na versão juntada, e o bloco foi conferido em 1280 e 390 px (PM).

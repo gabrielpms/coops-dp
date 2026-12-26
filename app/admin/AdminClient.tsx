@@ -10,7 +10,7 @@ import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
-type AdminProject = { id: string; name: string; segment: string; tagline: string; counts: { squads: number; people: number; initiatives: number }; leaderships: number; categories: number };
+type AdminProject = { id: string; name: string; segment: string; tagline: string; counts: { squads: number; people: number; initiatives: number }; leaderships: number; positions: number; categories: number };
 const plural = (n: number, a: string, b: string) => (n === 1 ? a : b);
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -46,7 +46,7 @@ export function AdminClient({ user, projects, integration, projectDraft: pd0, us
           {view === 'admin' ? <>
             {projects.map((p) => (
               <AdminCard key={p.id} cardId={p.id} bg="var(--lilac-300)" icon={isFinSegment(p.segment) ? <IconBrief bg="var(--lilac-300)" /> : <IconHeart bg="var(--lilac-300)" />} big={pad(p.counts.squads)} bigLabel={p.counts.squads === 1 ? 'SQUAD' : 'SQUADS'} kicker={p.segment.toUpperCase()} title={p.name}
-                foot={`${p.leaderships} ${plural(p.leaderships, 'liderança', 'lideranças')} · ${p.categories} ${plural(p.categories, 'categoria', 'categorias')} de skill · Gerenciar o projeto →`} aria={`Gerenciar o projeto ${p.name}`}
+                foot={`${p.leaderships} ${plural(p.leaderships, 'liderança', 'lideranças')} · ${p.positions} ${plural(p.positions, 'posição', 'posições')} · ${p.categories} ${plural(p.categories, 'categoria', 'categorias')} de skill · Gerenciar o projeto →`} aria={`Gerenciar o projeto ${p.name}`}
                 onClick={() => go(`/admin/${p.id}`)} />
             ))}
             <AddCard title="Novo projeto" sub="Empresa, estratégia, skills e mercado em um só deck" onClick={() => setDeck('project')} />

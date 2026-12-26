@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
  * Carta em foco: abre a partir da posição da carta clicada (`coopsFocusIn`/`coopsFocusOut` com --fdx, --fdy, --fs)
  * e volta para ela ao fechar. Esc e clique fora fecham.
  */
-export function FocusCard({ origin, bg, ariaLabel, onClose, children, extraClass }: { origin: DOMRect | null; bg: string; ariaLabel: string; onClose: () => void; children: ReactNode; extraClass?: string }) {
+export function FocusCard({ origin, bg, ariaLabel, onClose, children, extraClass, width = 560 }: { origin: DOMRect | null; bg: string; ariaLabel: string; onClose: () => void; children: ReactNode; extraClass?: string; /** largura máxima, em px */ width?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [vars, setVars] = useState<CSSProperties>({});
   const [leaving, setLeaving] = useState(false);
@@ -38,7 +38,7 @@ export function FocusCard({ origin, bg, ariaLabel, onClose, children, extraClass
       <button type="button" aria-label="Fechar" onClick={close} className="coops-overlay" style={{ position: 'fixed', inset: 0, zIndex: 90, border: 0, padding: 0, background: 'color-mix(in srgb, var(--ink-900) 78%, transparent)', backdropFilter: 'blur(3px)', cursor: 'pointer' }} />
       <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'var(--sp-16)', pointerEvents: 'none' }}>
         <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={ariaLabel} className={`coops-focus${extraClass ? ` ${extraClass}` : ''}`}
-          style={{ ...vars, ['--fbg' as string]: bg, pointerEvents: 'auto', width: 'min(560px, 100%)', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', boxSizing: 'border-box', borderRadius: 'var(--r-26)', background: bg, color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-28)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)', boxShadow: '0 30px 80px rgba(0,0,0,0.6)', outline: 'none',
+          style={{ ...vars, ['--fbg' as string]: bg, pointerEvents: 'auto', width: `min(${width}px, 100%)`, maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', boxSizing: 'border-box', borderRadius: 'var(--r-26)', background: bg, color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-28)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)', boxShadow: '0 30px 80px rgba(0,0,0,0.6)', outline: 'none',
             animation: leaving ? 'coopsFocusOut 260ms cubic-bezier(.65,0,.25,1) both' : origin ? 'coopsFocusIn 420ms cubic-bezier(.22,1,.36,1) both' : 'coopsRise 320ms ease both' }}>
           {children}
         </div>

@@ -25,10 +25,10 @@ export function Pista({ children, style }: { children: ReactNode; style?: CSSPro
   return <span className="pista" style={style}><Dedo />{children}</span>;
 }
 
-export function Ico({ d, chapa, className = '' }: { d: string; chapa?: string; className?: string }) {
+export function Ico({ d, className = '' }: { d: string; className?: string }) {
   return (
     <svg className={`ico ${className}`} width="24" height="24" viewBox="0 0 64 64" aria-hidden="true">
-      <path d={d} />{chapa && <path className="chapa" d={chapa} fill="color-mix(in srgb,var(--ink-900) 16%,transparent)" />}
+      <path d={d} />
     </svg>
   );
 }

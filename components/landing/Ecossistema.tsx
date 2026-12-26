@@ -1,21 +1,31 @@
 'use client';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { ECOSYSTEM_ICONS } from '../ds/icons/EcosystemIcons';
-import { Ico, Pista, semMovimento, setas, vars } from './pecas';
+import { ECO_ICONS } from '../ds/icons/EcosystemIcons';
+import type { EcoDeckId } from '@/lib/ecosystem';
+import { Pista, semMovimento, setas, vars } from './pecas';
 
-type Deck = { icone: keyof typeof ECOSYSTEM_ICONS; nome: string; en?: boolean; um: string; cor: string; t: string; r: string; d: string; dados?: [string, string][]; nota?: [number, number]; valor?: [number, number] };
+type Deck = { icone: EcoDeckId; nome: string; en?: boolean; um: string; cor: string; t: string; r: string; d: string; dados?: [string, string][]; nota?: [number, number]; valor?: [number, number] };
 // Nomes, cores e campos do design aprovado do Ecossistema (telas 22, 22b e 22c). O produto e os números são exemplo.
 const DECKS: Deck[] = [
   { icone: 'visao', nome: 'Visão do produto', um: 'Visão', cor: 'lilac-300', t: 'A conta que a pessoa abre e entende sozinha', r: 'Em detalhe', d: 'Quem nunca teve conta consegue abrir, receber e pagar sem pedir ajuda.', dados: [['Tipo', 'Visão']] },
   { icone: 'desafios', nome: 'Desafios do momento', um: 'Desafio', cor: 'deck-jornada', t: 'Pessoas desistem no envio do documento', r: 'O que está acontecendo', d: 'A foto é pedida logo no começo. Quem não está com o documento por perto para ali e não volta.', dados: [['Tipo', 'Problema'], ['Impacto', 'Alto']] },
   { icone: 'apostas', nome: 'Apostas', um: 'Aposta', cor: 'deck-brain', t: 'Pedir a foto do documento no final', r: 'Hipótese', d: 'Se a foto for o último passo, então mais gente termina de abrir a conta.', dados: [['Status', 'Validando'], ['Confiança', 'Média']] },
   { icone: 'features', nome: 'Key features', en: true, um: 'Recurso', cor: 'deck-skills', t: 'Salvar e continuar depois', r: 'O que resolve', d: 'Quem precisa parar no meio do cadastro volta de onde estava, sem preencher tudo de novo.', dados: [['Status', 'Em uso'], ['Adoção', '38% usam']] },
-  { icone: 'dimensoes', nome: 'Dimensões estratégicas', um: 'Dimensão', cor: 'deck-saude', t: 'Simplicidade', r: 'Por que importa', d: 'Quem abre a primeira conta desiste quando não entende o próximo passo.', nota: [3, 5] },
+  { icone: 'dims', nome: 'Dimensões estratégicas', um: 'Dimensão', cor: 'deck-saude', t: 'Simplicidade', r: 'Por que importa', d: 'Quem abre a primeira conta desiste quando não entende o próximo passo.', nota: [3, 5] },
   { icone: 'indicadores', nome: 'Indicadores', um: 'Indicador', cor: 'deck-alavancas', t: 'Contas abertas até o fim', r: 'Como é calculado', d: 'De cada 100 pessoas que começam o cadastro, quantas terminam.', valor: [52, 70], dados: [['Frequência', 'Semanal']] },
   { icone: 'experimentos', nome: 'Experimentos', um: 'Experimento', cor: 'deck-agente', t: 'Foto no começo ou no final', r: 'Hipótese e resultado', d: 'Metade das pessoas vê a foto por último. O resultado sai em duas semanas.', dados: [['Status', 'Rodando'], ['Métrica', 'Contas abertas até o fim']] },
   { icone: 'insights', nome: 'Insights', um: 'Insight', cor: 'paper', t: 'Muita gente começa o cadastro sem o documento por perto', r: 'Evidência', d: 'Em 10 entrevistas, 7 pessoas estavam na rua ou no trabalho.', dados: [['Fonte', 'Pesquisa']] },
 ];
 const tinta = (c: string) => vars({ '--cor': `var(--${c})`, '--cor1': `color-mix(in srgb,var(--${c}) 82%,var(--ink-900))`, '--cor2': `color-mix(in srgb,var(--${c}) 62%,var(--ink-900))` });
+
+/** O ícone do deck na plataforma, parado: na landing quem se mexe é a pilha. */
+function IconeDeck({ deck }: { deck: EcoDeckId }) {
+  return (
+    <svg className="ico" viewBox="0 0 64 64" aria-hidden="true">
+      {ECO_ICONS[deck].map(([c, d]) => <path key={d} d={d} className={c === 'eco-radar' ? 'chapa' : undefined} />)}
+    </svg>
+  );
+}
 
 function Placar({ valor, nota }: Pick<Deck, 'valor' | 'nota'>) {
   if (valor) return (
@@ -77,7 +87,7 @@ export function Ecossistema() {
             <div className="decks" ref={mesa} role="tablist" aria-label="Decks da Conta digital">
               {DECKS.map((d, i) => (
                 <button key={d.icone} ref={(el) => { bts.current[i] = el; }} type="button" className="pilha" id={`deck-${d.icone}`} role="tab" aria-controls={`carta-${d.icone}`} aria-selected={i === sel} tabIndex={i === sel ? 0 : -1} style={tinta(d.cor)} onClick={() => abre(i)} onKeyDown={(e) => tecla(e, i)}>
-                  <i /><i /><span className="topo-deck" /><Ico {...ECOSYSTEM_ICONS[d.icone]} /><b lang={d.en ? 'en' : undefined}>{d.nome}</b>
+                  <i /><i /><span className="topo-deck" /><IconeDeck deck={d.icone} /><b lang={d.en ? 'en' : undefined}>{d.nome}</b>
                 </button>
               ))}
             </div>
@@ -86,7 +96,7 @@ export function Ecossistema() {
           <div className="em-foco" ref={foco} style={tinta(DECKS[sel].cor)}><i aria-hidden="true" /><i aria-hidden="true" />
             {DECKS.map((d, i) => (
               <div key={d.icone} className="carta" id={`carta-${d.icone}`} role="tabpanel" aria-labelledby={`deck-${d.icone}`} tabIndex={0} hidden={i !== sel} style={tinta(d.cor)}>
-                <div className="cab"><Ico {...ECOSYSTEM_ICONS[d.icone]} /><span className="k">{d.um}</span></div>
+                <div className="cab"><IconeDeck deck={d.icone} /><span className="k">{d.um}</span></div>
                 <p className="t">{d.t}</p>
                 <div className="conta"><span className="rot">{d.r}</span><p>{d.d}</p></div>
                 <Placar valor={d.valor} nota={d.nota} />

@@ -258,7 +258,8 @@
 .lp .pilha::before{content:"";box-sizing:border-box;position:absolute;inset:8px 6px 0 0;border:2px dashed var(--cor);border-radius:var(--r-18);opacity:0}
 .lp .pilha[aria-selected=true]::before{opacity:1}
 .lp .pilha[aria-selected=true] i,.lp .pilha[aria-selected=true] .topo-deck{opacity:0;transform:scale(.9)}
-.lp .pilha[aria-selected=true] .ico{stroke:var(--cor);transform:none}.lp .pilha[aria-selected=true] .ico .chapa{fill:none}
+.lp .eco .ico .chapa{fill:color-mix(in srgb,var(--ink-900) 16%,transparent)}
+.lp .pilha[aria-selected=true] .ico{stroke:var(--cor);transform:none}.lp .eco .pilha[aria-selected=true] .ico .chapa{fill:none}
 .lp .pilha[aria-selected=true] b{color:var(--cor)}
 .lp .lado-decks .pista{color:var(--lilac-200)}
 /* a carta passa sobre os outros decks ao abrir e não pode engolir o clique neles; ela não tem nada clicável */

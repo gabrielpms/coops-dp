@@ -80,7 +80,7 @@ A mesma história liga os blocos: o problema do bloco 5 ("Pessoas desistem no en
 ## Antes de ir ao ar
 
 - **IC conduzir iniciativas.** O Gabriel decidiu liberar em 26/12. Está em outra iniciativa (`iniciativas-para-ics`, PR 152), que também deixa o IC conectar o próprio Claude. O bloco 5 já fala assim, então a landing só entra depois dela.
-- **Ecossistema.** Está sendo implementado em outra iniciativa e ainda não está na `main`. A página só deve ser publicada quando ele estiver no ar, já que aparece como disponível.
+- **Ecossistema.** Entrou na `main` em 26/12 (PR 156). A landing usa os ícones dele.
 
 
 ## Contrato
