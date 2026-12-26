@@ -3,10 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 process.env.SESSION_SECRET = 'a'.repeat(40);
 
 // Banco em memória só com o que o MCP usa.
-const store = vi.hoisted(() => ({ runs: [] as any[], init: { id: 'i1', projectId: 'p1', product: 'Checkout', problem: 'Abandono', tableOpenedAt: new Date(), closedAt: null as Date | null, moment: null as number | null }, off: [] as string[] }));
+const store = vi.hoisted(() => ({ runs: [] as any[], init: { id: 'i1', projectId: 'p1', product: 'Checkout', problem: 'Abandono', tableOpenedAt: new Date(), closedAt: null as Date | null, moment: null as number | null }, off: [] as string[], members: ['u1', 'u2'] }));
+const sees = vi.hoisted(() => (where: any) => store.members.includes(where.project.OR[0].ownerId)); // where.project vem de accessibleWhere
 vi.mock('@/lib/db', () => ({
   db: {
-    initiative: { findFirst: vi.fn(async () => store.init), findMany: vi.fn(async () => []), update: vi.fn(async ({ data }: any) => { Object.assign(store.init, data); }) },
+    initiative: { findFirst: vi.fn(async ({ where }: any) => (sees(where) ? store.init : null)), findMany: vi.fn(async ({ where }: any) => (sees(where) ? [{ ...store.init, project: { name: 'Banco X' }, _count: { attachments: 1 } }] : [])), update: vi.fn(async ({ data }: any) => { Object.assign(store.init, data); }) },
+    attachment: { findFirst: vi.fn(async ({ where }: any) => (sees(where.initiative) ? { id: 'a1', key: 'k', name: 'dados.csv', mime: 'text/csv', size: 10 } : null)) },
     project: { findUnique: vi.fn(async () => ({ owner: { anthropicSkillsOff: store.off } })) },
     agentRun: {
       findFirst: vi.fn(async ({ where }: any) => store.runs.filter((r) => !where.status || where.status.in.includes(r.status)).at(-1) ?? null),
@@ -31,6 +33,7 @@ import { handleRpc, TOOLS } from '@/lib/mcp/server';
 import { bearerOf } from '@/lib/mcp/token';
 
 const manager: any = { id: 'u1', role: 'MANAGER' };
+const ic: any = { id: 'u2', role: 'IC' };
 const call = async (name: string, args: object, user = manager) => {
   const r: any = await handleRpc({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }, user);
   return { isError: !!r.result?.isError, text: r.result?.content?.[0]?.text as string, raw: r };
@@ -72,10 +75,24 @@ describe('protocolo MCP', () => {
 });
 
 describe('fluxo da análise pelo MCP', () => {
-  it('só o manager conduz a iniciativa', async () => {
-    const r = await call('obter_briefing', { iniciativaId: 'i1' }, { id: 'u2', role: 'IC' });
-    expect(r.isError).toBe(true);
-    expect(r.text).toMatch(/manager/);
+  it('o IC do projeto lista, abre a análise, envia resultado e lê anexo', async () => {
+    expect((await call('listar_iniciativas', {}, ic)).text).toMatch(/Checkout/);
+    expect((await call('obter_briefing', { iniciativaId: 'i1' }, ic)).text).toMatch(/PASSO ATUAL: rotear/);
+    expect(store.runs[0].createdById).toBe('u2');
+    expect((await call('enviar_resultado', { iniciativaId: 'i1', passo: 'rotear', resultado: route }, ic)).text).toMatch(/PASSO ATUAL: heuristica/);
+    expect((await call('obter_anexo', { anexoId: 'a1' }, ic)).text).toMatch(/dados\.csv/); // achou o arquivo; o tipo é que não dá para exibir
+  });
+  it('pessoa de fora do projeto não vê nem altera nada, em qualquer papel', async () => {
+    await call('obter_briefing', { iniciativaId: 'i1' });
+    for (const out of [{ id: 'x', role: 'IC' }, { id: 'x', role: 'MANAGER' }] as any[]) {
+      expect((await call('listar_iniciativas', {}, out)).text).toBe('Nenhuma iniciativa aberta nos seus projetos.');
+      for (const r of [await call('obter_briefing', { iniciativaId: 'i1', recomecar: true }, out), await call('enviar_resultado', { iniciativaId: 'i1', passo: 'rotear', resultado: route }, out), await call('obter_anexo', { anexoId: 'a1' }, out)]) {
+        expect(r.isError).toBe(true);
+        expect(r.text).toMatch(/não encontrad[oa]/);
+      }
+    }
+    expect(store.runs).toHaveLength(1);
+    expect(store.runs[0].state.steps[0].status).not.toBe('DONE');
   });
   it('exige a mesa aberta', async () => {
     store.init.tableOpenedAt = null as any;

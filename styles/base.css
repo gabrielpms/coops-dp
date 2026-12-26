@@ -7,6 +7,10 @@ body::after{content:"";position:fixed;inset:0;z-index:9999;background:var(--ink-
 body::before{content:"";position:fixed;inset:0;z-index:9998;background:var(--ink-900);pointer-events:none;opacity:0;transition:opacity .26s ease}
 html.coops-leaving body::before{opacity:1}
 @media (prefers-reduced-motion: reduce){body::after,body::before{animation:none!important;transition:none!important;opacity:0!important}}
+/* Mesa · a carta da iniciativa ocupa duas colunas só quando elas cabem (senão cria uma coluna extra e a tela rola para o lado) */
+.ms-ini{grid-column:span 2}
+@media (max-width:620px){.ms-ini{grid-column:auto}}
+
 /* Coops · scroll */
 *{scrollbar-width:thin;scrollbar-color:rgba(127,124,140,.55) transparent}
 *::-webkit-scrollbar{width:10px;height:10px}

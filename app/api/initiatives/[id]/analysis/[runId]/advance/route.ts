@@ -9,7 +9,7 @@ type Ctx = { params: Promise<{ id: string; runId: string }> };
 
 export async function POST(_: Request, { params }: Ctx) {
   const { id, runId } = await params;
-  const ctx = await initiativeAccess(id, true);
+  const ctx = await initiativeAccess(id);
   if (isResponse(ctx)) return ctx;
   const r = await advanceRun(runId, id);
   return 'error' in r ? fail(r.status, r.error) : json({ run: r.run });

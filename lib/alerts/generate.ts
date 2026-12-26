@@ -27,8 +27,8 @@ export async function projectAlerts(projectId: string, viewer: { id: string; rol
       body: `${ready.agent.reason} Ligue ao menos uma em Integrações. Até lá, você ainda pode montar a mesa e anexar material.`,
       action: { label: 'Ligar uma frente', key: 'open-integrations' }, resolver: 'manager', triggers: ['run-analysis'], createdAt: p.createdAt.getTime(),
     });
-  } else if (viewer.role === 'MANAGER' && !(await hasMcpConnection(viewer.id))) {
-    // a análise roda no Claude de cada pessoa: a conexão que falta é a de quem está vendo, e só managers analisam
+  } else if (!(await hasMcpConnection(viewer.id))) {
+    // a análise roda no Claude de cada pessoa: a conexão que falta é a de quem está vendo, IC ou manager
     out.push({
       id: 'integration:claude', pages: ['iniciativas'], severity: 'warn', category: 'Integrações', icon: 'plug', groupKey: 'claude-connection',
       title: 'Conecte o seu Claude para analisar iniciativas',
