@@ -1,6 +1,6 @@
 # Storytelling da landing page
 
-Status: design
+Status: desenvolvimento
 Pedido em: 26/12/2026 · Branch: claude/project-thread-hme266
 
 ## Pedido
@@ -28,7 +28,7 @@ A landing só promete o que existe, ou diz que está por vir.
 |---|---|---|---|
 | **Pessoas** | Quem gerencia um time e quem mentora | Perfil com decks de registros (check-in, feedback, promoção), skills com autoavaliação, brain gym (estudos), jornada (objetivos do ciclo), saúde, entregas e power ups; squads com desafios, frentes e indicadores | Mentoria é um uso possível dos mesmos decks. Não há um modo "mentor", e o projeto pede nome de empresa. "Mentoria" existe como tipo de power up |
 | **Iniciativas** | IC, quem faz design | Descrever a demanda, tirar dúvidas com o agente, mesa com cartas de contexto, momento da iniciativa (5) e deck de ferramentas; análise de telas e materiais pelo Claude da própria pessoa | Não prometer que o agente decide ou entrega sozinho, nem citar números de resultado |
-| **Ecossistema** | Quem precisa enxergar o produto inteiro | Design aprovado no canvas "Forja" (telas 22, 22b e 22c): aba do projeto onde se cadastram produtos, cada um com momento e até oito decks. Em implementação, fora da `main` | O Gabriel decidiu mostrar como disponível. Descrever só o que ele disse: um mapa do produto que centraliza as informações |
+| **Ecossistema** | Quem precisa enxergar o produto inteiro | Design aprovado no canvas "Forja" (telas 22, 22b e 22c): aba do projeto onde se cadastram produtos, cada um com momento e até oito decks. Em implementação, fora da `main` | O Gabriel decidiu mostrar como disponível. Descrever só o que o design aprovado traz |
 
 Necessidade comum já escrita no parecer do deck de visão (16/12/2026): times de design e produto decidem de forma reativa porque as informações sobre pessoas, jornadas, produtos e iniciativas estão espalhadas. É hipótese, sem pesquisa com usuários.
 
@@ -82,6 +82,10 @@ A mesma história liga os blocos: o problema do bloco 5 ("Pessoas desistem no en
 - **IC conduzir iniciativas.** O bloco 5 fala com quem faz design, como no pedido e no PRD (seção 7), mas hoje o código só deixa o manager criar e conduzir (`lib/initiatives.ts`, linha 13). Ou a permissão muda antes, ou o texto volta a "Quem lidera conduz, e o time acompanha."
 - **Ecossistema.** Está sendo implementado em outra iniciativa e ainda não está na `main`. A página só deve ser publicada quando ele estiver no ar, já que aparece como disponível.
 
+
+## Contrato
+
+Sem mudança no banco nem rota nova. `WISH_ROLES` (`lib/validation.ts`) ganha `'Mentor(a)'`; os valores atuais não mudam, porque há inscrições salvas com eles. `POST` e edição da wish list seguem iguais. Cada botão do convite abre a ficha com o papel certo marcado; o botão geral abre sem papel marcado e o envio pede a escolha.
 
 ## O que fica de fora
 
@@ -139,3 +143,4 @@ Protótipo: [prototipo.html](prototipo.html). Abre direto no navegador, com os s
 - 26/12: mentoria aparece como uso do pilar Pessoas, sem prometer formação de pares nem agenda, que não existem (PM).
 - 26/12: a linha do tempo anda sozinha com o mouse em cima e continua podendo ser arrastada (Gabriel).
 - 26/12: as cartas dos decks do Ecossistema ficaram largas, porque estavam estreitas demais (Gabriel).
+- 26/12: protótipo aprovado, desenvolvimento liberado (Gabriel).
