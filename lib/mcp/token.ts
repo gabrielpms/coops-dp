@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { db } from '@/lib/db';
+import { dbNotReady } from '@/lib/api/http';
 import { hashToken } from '@/lib/tokens';
 
 export const MCP_PREFIX = 'coops_mcp_';
@@ -25,3 +26,14 @@ export async function userForToken(raw: string | null | undefined) {
 
 /** O token vem em `Authorization: Bearer …`. */
 export const bearerOf = (req: Request) => /^Bearer\s+(\S+)$/i.exec(req.headers.get('authorization') ?? '')?.[1] ?? null;
+
+/** Conexões que ainda valem: tokens criados à mão e os do OAuth cujo refresh não venceu. */
+export const activeTokens = (userId: string) => ({ userId, revokedAt: null, OR: [{ refreshExpiresAt: null }, { refreshExpiresAt: { gt: new Date() } }] });
+
+/** A pessoa já conectou o Claude dela? Sem as tabelas do MCP no banco a resposta é não, para os outros avisos do projeto não caírem junto. */
+export async function hasMcpConnection(userId: string): Promise<boolean> {
+  try { return (await db.mcpToken.count({ where: activeTokens(userId) })) > 0; } catch (e) {
+    if (dbNotReady(e)) return false;
+    throw e;
+  }
+}

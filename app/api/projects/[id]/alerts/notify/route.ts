@@ -16,7 +16,7 @@ export async function POST(req: Request, { params }: Ctx) {
   if (!p) return fail(404, 'Projeto não encontrado');
   const b = await parse(req, z.object({ alertId: z.string().min(1).max(120) }));
   if (isResponse(b)) return b;
-  const a = (await projectAlerts(id)).find((x) => x.id === b.alertId);
+  const a = (await projectAlerts(id, u)).find((x) => x.id === b.alertId);
   if (!a) return fail(404, 'Esse aviso já foi resolvido');
   await sendMail(p.owner.email, `Aviso no projeto ${p.name}: ${a.title}`, `${u.name} pediu para você resolver:\n\n${a.title}\n${a.body}\n`);
   return json({ ok: true });

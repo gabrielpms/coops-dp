@@ -1,12 +1,13 @@
 import { db } from '@/lib/db';
 import { projectReadiness } from '@/lib/agent/readiness';
+import { hasMcpConnection } from '@/lib/mcp/token';
 import type { Alert } from './rules';
 
 const DAY = 24 * 60 * 60 * 1000;
 export const INVITE_STALE_DAYS = 3;
 
-/** Avisos ativos do projeto, gerados do estado real (o aviso some quando a causa some). */
-export async function projectAlerts(projectId: string, now = Date.now()): Promise<Alert[]> {
+/** Avisos ativos do projeto para quem está vendo, gerados do estado real (o aviso some quando a causa some). */
+export async function projectAlerts(projectId: string, viewer: { id: string; role: 'IC' | 'MANAGER' }, now = Date.now()): Promise<Alert[]> {
   const p = await db.project.findUnique({
     where: { id: projectId },
     select: {
@@ -18,13 +19,21 @@ export async function projectAlerts(projectId: string, now = Date.now()): Promis
   if (!p) return [];
   const out: Alert[] = [];
 
-  const ready = await projectReadiness(projectId, '');
+  const ready = await projectReadiness(projectId, viewer.id);
   if (!ready.agent.ok) {
     out.push({
-      id: 'integration:anthropic', pages: ['iniciativas'], severity: 'block', category: 'Integrações', icon: 'plug', groupKey: 'integration',
-      title: 'O agente não analisa iniciativas enquanto a Anthropic não estiver conectada',
-      body: `${ready.agent.reason ?? 'A conexão está incompleta.'} Até lá, você ainda pode montar a mesa e anexar material.`,
-      action: { label: 'Conectar Anthropic', key: 'open-integrations' }, resolver: 'manager', triggers: ['run-analysis'], createdAt: p.createdAt.getTime(),
+      id: 'integration:fronts', pages: ['iniciativas'], severity: 'block', category: 'Integrações', icon: 'plug', groupKey: 'analysis-fronts',
+      title: 'As iniciativas não podem ser analisadas agora',
+      body: `${ready.agent.reason} Ligue ao menos uma em Integrações. Até lá, você ainda pode montar a mesa e anexar material.`,
+      action: { label: 'Ligar uma frente', key: 'open-integrations' }, resolver: 'manager', triggers: ['run-analysis'], createdAt: p.createdAt.getTime(),
+    });
+  } else if (viewer.role === 'MANAGER' && !(await hasMcpConnection(viewer.id))) {
+    // a análise roda no Claude de cada pessoa: a conexão que falta é a de quem está vendo, e só managers analisam
+    out.push({
+      id: 'integration:claude', pages: ['iniciativas'], severity: 'warn', category: 'Integrações', icon: 'plug', groupKey: 'claude-connection',
+      title: 'Conecte o seu Claude para analisar iniciativas',
+      body: 'A análise roda no seu Claude, sem chave da Anthropic. Até conectar, você ainda pode montar a mesa e anexar material.',
+      action: { label: 'Conectar o meu Claude', key: 'open-integrations' }, resolver: 'self', triggers: ['run-analysis'], createdAt: p.createdAt.getTime(),
     });
   }
   if (!ready.figma.ok) {

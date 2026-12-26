@@ -26,6 +26,8 @@ export function AlertCenter({ page }: { page: AlertPage }) {
   const [toast, setToast] = useState<string | null>(null);
   const [live, setLive] = useState('');
   const [leaving, setLeaving] = useState(false);
+  const [portal, setPortal] = useState(false); // o portal só entra depois da hidratação: no servidor não há document
+  useEffect(() => setPortal(true), []);
   const pillRef = useRef<HTMLButtonElement>(null);
   const numRef = useRef<HTMLSpanElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -161,7 +163,6 @@ export function AlertCenter({ page }: { page: AlertPage }) {
   const cats = ['Todos', ...new Set(list.map((a) => a.category))];
   const active = cats.includes(filter) ? filter : 'Todos';
   const shown = list.filter((a) => active === 'Todos' || a.category === active);
-  const portal = typeof document !== 'undefined';
 
   return (
     <>

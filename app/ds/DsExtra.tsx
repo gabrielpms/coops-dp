@@ -43,7 +43,7 @@ export function CardsDemo() {
 /** Avisos (DS · Avisos): pill, cartas por gravidade, aviso em linha, toast e ícones. */
 export function AlertsDemo() {
   const cards: [string, string, string, string, string, keyof typeof ALERT_ICONS, string, boolean][] = [
-    ['block', 'BLOQUEIO', 'Integrações', 'O agente não analisa iniciativas enquanto a Anthropic não estiver conectada', 'Conecte a chave para voltar a rodar análises. Até lá, você ainda pode montar a mesa.', 'plug', 'Conectar Anthropic', false],
+    ['block', 'BLOQUEIO', 'Integrações', 'As iniciativas não podem ser analisadas agora', 'Todas as frentes de análise estão desligadas. Ligue ao menos uma em Integrações. Até lá, você ainda pode montar a mesa e anexar material.', 'plug', 'Ligar uma frente', false],
     ['warn', 'ATENÇÃO', 'Time', 'Mariana ainda não entrou no projeto', 'O convite está pendente há mais de 3 dias. Reenvie ou confira o e-mail.', 'people', 'Ver o time', true],
     ['info', 'INFO', 'Uso', 'As notas de skills ficam vazias até o projeto ter skills', 'Defina as skills na Administração para o time começar a se avaliar.', 'info', 'Definir skills', true],
   ];

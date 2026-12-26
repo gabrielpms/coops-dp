@@ -5,15 +5,17 @@ import { attachmentFor, listInitiatives, nextBriefing, submitStep } from './runs
 
 export const SERVER_INFO = { name: 'coops', title: 'Coops · iniciativas', version: '1.0.0' };
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const MAX_IMAGE = 5 * 1024 * 1024;
-const MAX_FILE = 10 * 1024 * 1024;
+// A Vercel recusa respostas acima de 4,5 MB, e o base64 aumenta o arquivo em um terço: 3 MB viram 4 MB.
+const MAX_FILE = 3 * 1024 * 1024;
+// O briefing leva a skill inteira (a de heurística passa de 65 mil caracteres). Sem este aviso, o Claude Code corta respostas acima de 50 mil e o método não chega ao modelo.
+const LONG_RESULT = { 'anthropic/maxResultSizeChars': 200_000 };
 
 const INSTRUCTIONS = [
   'Servidor do Coops para analisar iniciativas com o seu Claude. Fluxo: listar_iniciativas → obter_briefing (traz o método da skill, o contexto e o formato) → obter_anexo para ver cada tela → enviar_resultado com o JSON do passo.',
   'Repita obter_briefing/enviar_resultado até a plataforma informar que a análise foi concluída. O resultado aparece na mesa da iniciativa, na plataforma.',
 ].join(' ');
 
-type Tool = { name: string; title: string; description: string; inputSchema: object; args: z.ZodType<any>; run: (user: SessionUser, a: any) => Promise<Content[] | string> };
+type Tool = { name: string; title: string; description: string; inputSchema: object; _meta?: object; args: z.ZodType<any>; run: (user: SessionUser, a: any) => Promise<Content[] | string> };
 type Content = { type: 'text'; text: string } | { type: 'image'; data: string; mimeType: string } | { type: 'resource'; resource: { uri: string; mimeType: string; blob: string } };
 class ToolError extends Error {}
 
@@ -31,7 +33,7 @@ export const TOOLS: Tool[] = [
     },
   },
   {
-    name: 'obter_briefing', title: 'Obter briefing do passo atual',
+    name: 'obter_briefing', title: 'Obter briefing do passo atual', _meta: LONG_RESULT,
     description: 'Abre a análise da iniciativa (se ainda não há uma em andamento) e devolve o briefing do passo atual: o método da skill, o contexto preenchido na plataforma, os arquivos e o formato do resultado. Com recomecar=true descarta a análise em andamento e começa outra.',
     inputSchema: { type: 'object', properties: { iniciativaId: { type: 'string', description: 'Id da iniciativa (de listar_iniciativas)' }, recomecar: { type: 'boolean', description: 'Começar uma análise nova' } }, required: ['iniciativaId'], additionalProperties: false },
     args: idArg.extend({ recomecar: z.boolean().optional() }),
@@ -51,7 +53,7 @@ export const TOOLS: Tool[] = [
       if (!meta) throw new ToolError('Arquivo não encontrado.');
       const isImage = meta.mime.startsWith('image/');
       if (!isImage && meta.mime !== 'application/pdf') throw new ToolError(`O arquivo "${meta.name}" (${meta.mime}) não pode ser exibido aqui. Trate-o como material não lido e declare isso como suposição.`);
-      if (meta.size > (isImage ? MAX_IMAGE : MAX_FILE)) throw new ToolError(`O arquivo "${meta.name}" é grande demais para o MCP (${Math.round(meta.size / 1048576)} MB). Trate-o como não lido e declare isso como suposição.`);
+      if (meta.size > MAX_FILE) throw new ToolError(`O arquivo "${meta.name}" é grande demais para o MCP (${Math.round(meta.size / 1048576)} MB). Trate-o como não lido e declare isso como suposição.`);
       const f = await loadAttachment(meta.id).catch((e: Error) => { throw new ToolError(e.message); });
       const data = Buffer.from(f.bytes).toString('base64');
       return isImage
@@ -60,7 +62,7 @@ export const TOOLS: Tool[] = [
     },
   },
   {
-    name: 'enviar_resultado', title: 'Enviar o resultado de um passo',
+    name: 'enviar_resultado', title: 'Enviar o resultado de um passo', _meta: LONG_RESULT,
     description: 'Envia o resultado JSON do passo atual da análise. A plataforma valida o formato, guarda e devolve o briefing do passo seguinte (ou avisa que a análise terminou). Se o formato for recusado, corrija e envie de novo.',
     inputSchema: { type: 'object', properties: { iniciativaId: { type: 'string' }, passo: { type: 'string', enum: ['rotear', 'heuristica', 'metricas', 'estrategia', 'consolidar'] }, resultado: { type: 'object', description: 'O objeto JSON no formato pedido no briefing' } }, required: ['iniciativaId', 'passo', 'resultado'], additionalProperties: false },
     args: idArg.extend({ passo: z.string().min(1).max(30), resultado: z.unknown() }),
@@ -88,7 +90,7 @@ export async function handleRpc(msg: Rpc, user: SessionUser): Promise<object | n
       return ok(msg.id, { protocolVersion: VERSIONS.includes(asked) ? asked : VERSIONS[0], capabilities: { tools: { listChanged: false } }, serverInfo: SERVER_INFO, instructions: INSTRUCTIONS });
     }
     case 'ping': return ok(msg.id, {});
-    case 'tools/list': return ok(msg.id, { tools: TOOLS.map(({ name, title, description, inputSchema }) => ({ name, title, description, inputSchema })) });
+    case 'tools/list': return ok(msg.id, { tools: TOOLS.map(({ name, title, description, inputSchema, _meta }) => ({ name, title, description, inputSchema, ...(_meta ? { _meta } : {}) })) });
     case 'tools/call': {
       const tool = TOOLS.find((t) => t.name === msg.params?.name);
       if (!tool) return err(msg.id, -32602, `Ferramenta desconhecida: ${String(msg.params?.name).slice(0, 60)}`);

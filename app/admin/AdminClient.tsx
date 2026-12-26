@@ -53,7 +53,7 @@ export function AdminClient({ user, projects, integration, projectDraft: pd0, us
           </> : (<>
             <AdminCard bg="var(--deck-agente)" icon={<AvatarIcon bg={meAvatar.bg ?? 'var(--lilac-300)'}><Avatar {...meAvatar} crown={false} size={52} label="" /></AvatarIcon>} big={pad(isManager ? projects.length : 1)} bigLabel={isManager ? (projects.length === 1 ? 'PROJETO' : 'PROJETOS') : 'PERFIL'}
               kicker={user.role === 'MANAGER' ? 'MANAGER' : 'IC'} title={user.name} foot={`${user.title || 'Sem cargo'} · ${user.email}`} aria="Editar meus dados" onClick={() => setDeck('user')} />
-            {integration && <AdminCard bg="var(--deck-saude)" icon={<IconPlug bg="var(--deck-saude)" />} big={integration.ready ? 'ON' : 'OFF'} bigLabel="AGENTE" kicker="INTEGRAÇÕES" title="Chave da Anthropic e skills" foot={integration.ready ? 'Motor das iniciativas conectado' : integration.configured ? 'Chave cadastrada; falta enviar as skills' : 'Conecte a chave para o agente analisar as iniciativas'} aria="Abrir as integrações" onClick={() => go('/admin/integracoes')} />}
+            {integration && <AdminCard bg="var(--deck-saude)" icon={<IconPlug bg="var(--deck-saude)" />} big={integration.ready ? 'ON' : 'OFF'} bigLabel="AGENTE" kicker="INTEGRAÇÕES" title="Chave da Anthropic e skills" foot={integration.ready ? 'Motor das iniciativas conectado' : integration.configured ? 'Chave cadastrada; falta enviar as skills' : 'A análise roda no seu Claude; a chave da API é opcional'} aria="Abrir as integrações" onClick={() => go('/admin/integracoes')} />}
           </>)}
         </div>
       </div>

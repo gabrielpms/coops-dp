@@ -3,13 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 process.env.SESSION_SECRET = 'a'.repeat(40);
 
 // Banco em memória só com o que o MCP usa.
-const store = vi.hoisted(() => ({ runs: [] as any[], init: { id: 'i1', projectId: 'p1', product: 'Checkout', problem: 'Abandono', tableOpenedAt: new Date(), moment: null as number | null }, off: [] as string[] }));
+const store = vi.hoisted(() => ({ runs: [] as any[], init: { id: 'i1', projectId: 'p1', product: 'Checkout', problem: 'Abandono', tableOpenedAt: new Date(), closedAt: null as Date | null, moment: null as number | null }, off: [] as string[] }));
 vi.mock('@/lib/db', () => ({
   db: {
     initiative: { findFirst: vi.fn(async () => store.init), findMany: vi.fn(async () => []), update: vi.fn(async ({ data }: any) => { Object.assign(store.init, data); }) },
     project: { findUnique: vi.fn(async () => ({ owner: { anthropicSkillsOff: store.off } })) },
     agentRun: {
-      findFirst: vi.fn(async () => store.runs.filter((r) => ['QUEUED', 'RUNNING'].includes(r.status)).at(-1) ?? null),
+      findFirst: vi.fn(async ({ where }: any) => store.runs.filter((r) => !where.status || where.status.in.includes(r.status)).at(-1) ?? null),
       findUniqueOrThrow: vi.fn(async () => store.runs.at(-1)),
       create: vi.fn(async ({ data }: any) => { const r = { id: 'r1', createdAt: new Date(), updatedAt: new Date(), tokensIn: 0, tokensOut: 0, error: null, ...data }; store.runs.push(r); return r; }),
       updateMany: vi.fn(async ({ data }: any) => { Object.assign(store.runs.at(-1), data, { updatedAt: new Date() }); return { count: 1 }; }),
@@ -41,7 +41,7 @@ const estr = { score: 70, problema: { veredito: 'PARCIAL', justificativa: 'j' },
 const cons = { resumo: 'Resumo', scoreUsabilidade: 62, scoreEstrategico: 70, coreAction: 'Pagar', maiorRisco: 'r', recomendacao: 'x', prioridades: [], proximosPassos: [], momento: 2, motivoMomento: 'faltam dados', ferramentas: ['inventada'] };
 const route = { tipoMaterial: 'telas', frentes: ['heuristica', 'metricas', 'estrategia'], coreAction: 'Pagar', suposicoes: [], justificativa: 'j' };
 
-beforeEach(() => { store.runs.length = 0; store.off = []; store.init.moment = null; store.init.tableOpenedAt = new Date(); });
+beforeEach(() => { store.runs.length = 0; store.off = []; store.init.moment = null; store.init.tableOpenedAt = new Date(); store.init.closedAt = null; });
 
 describe('protocolo MCP', () => {
   it('initialize responde com a versão pedida e anuncia tools', async () => {
@@ -58,6 +58,8 @@ describe('protocolo MCP', () => {
     const r: any = await handleRpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, manager);
     expect(r.result.tools.map((t: any) => t.name)).toEqual(TOOLS.map((t) => t.name));
     expect(r.result.tools).toHaveLength(4);
+    // sem isto o Claude Code corta o briefing, que leva a skill inteira
+    for (const t of r.result.tools) expect(t._meta?.['anthropic/maxResultSizeChars'] ?? null).toBe(['obter_briefing', 'enviar_resultado'].includes(t.name) ? 200_000 : null);
   });
   it('método e ferramenta desconhecidos viram erro JSON-RPC', async () => {
     expect((await handleRpc({ jsonrpc: '2.0', id: 3, method: 'x/y' }, manager) as any).error.code).toBe(-32601);
@@ -137,6 +139,29 @@ describe('fluxo da análise pelo MCP', () => {
     const r = await call('obter_briefing', { iniciativaId: 'i1' });
     expect(r.isError).toBe(true);
     expect(r.text).toMatch(/desligadas/);
+  });
+  const finish = async () => {
+    for (const [passo, resultado] of [['rotear', route], ['heuristica', heur], ['metricas', metr], ['estrategia', estr], ['consolidar', cons]] as const) await call('enviar_resultado', { iniciativaId: 'i1', passo, resultado });
+  };
+  it('a análise descartada por um recomeço não volta depois que a nova termina', async () => {
+    await call('obter_briefing', { iniciativaId: 'i1' });
+    await call('obter_briefing', { iniciativaId: 'i1', recomecar: true });
+    expect(store.runs).toHaveLength(2);
+    await finish();
+    expect(store.runs.map((r) => r.status)).toEqual(['RUNNING', 'DONE']);
+    expect((await call('enviar_resultado', { iniciativaId: 'i1', passo: 'rotear', resultado: route })).isError).toBe(true);
+  });
+  it('concluída, só abre outra análise com recomecar', async () => {
+    await call('obter_briefing', { iniciativaId: 'i1' });
+    await finish();
+    expect((await call('obter_briefing', { iniciativaId: 'i1' })).text).toMatch(/já foi concluída/);
+    expect(store.runs).toHaveLength(1);
+    expect((await call('obter_briefing', { iniciativaId: 'i1', recomecar: true })).text).toMatch(/PASSO ATUAL: rotear/);
+  });
+  it('iniciativa encerrada não é analisada', async () => {
+    store.init.closedAt = new Date();
+    expect((await call('obter_briefing', { iniciativaId: 'i1' })).text).toMatch(/encerrada/);
+    expect(store.runs).toHaveLength(0);
   });
   it('sem análise em andamento, enviar_resultado orienta a chamar obter_briefing', async () => {
     const r = await call('enviar_resultado', { iniciativaId: 'i1', passo: 'rotear', resultado: route });
