@@ -659,8 +659,6 @@ section[role=dialog]{padding-left:16px!important;padding-right:16px!important}.s
 .coops-dkban-add:hover{transform:translateY(-2px)}
 .coops-dkban-add:active{transform:scale(.96)}
 .coops-dkban a:focus-visible,.coops-dkban button:focus-visible{outline:3px solid var(--ink-900);outline-offset:3px}
-.coops-dktab:hover{border-color:var(--paper)!important}
-.coops-dktab:focus-visible{outline:3px solid var(--lilac-300);outline-offset:3px}
 @media (prefers-reduced-motion: reduce){.coops-dkban-ring,.coops-dkban-ic,.coops-dkban-add{transition:none!important;transform:none!important}}
 /* ── Coops20-Entregas.dc.html ── */
 .coops-focus .coops-fx-body>:first-child{padding-bottom:20px;margin-bottom:2px;box-shadow:none;border-bottom:1.5px solid color-mix(in srgb, var(--ink-900) 20%, transparent)}

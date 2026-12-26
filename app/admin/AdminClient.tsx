@@ -1,4 +1,5 @@
 'use client';
+import { FilterPill } from '@/components/ds/FilterPill';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppHeader, DEFAULT_AVATAR } from '@/components/ds/AppHeader';
@@ -43,7 +44,7 @@ export function AdminClient({ user, projects, integration, claude, projectDraft:
           <div role="tablist" aria-label="Administração" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
             {([['projetos', `Projetos · ${projects.length}`], ['meus-dados', 'Meus dados']] as const).map(([id, text]) => {
               const on = tab === id;
-              return <button key={id} type="button" role="tab" aria-selected={on} onClick={() => setTab(id)} style={{ fontFamily: 'inherit', fontWeight: on ? 600 : 400, fontSize: 'var(--fs-14)', color: on ? 'var(--ink-900)' : 'var(--paper)', background: on ? 'var(--paper)' : 'transparent', border: on ? 0 : '1px solid var(--ink-400)', borderRadius: 'var(--r-pill)', minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{text}</button>;
+              return <FilterPill key={id} on={on} onClick={() => setTab(id)}>{text}</FilterPill>;
             })}
           </div>
         )}

@@ -1,4 +1,5 @@
 'use client';
+import { FilterPill } from '@/components/ds/FilterPill';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useProject } from '../ds/ProjectContext';
@@ -89,7 +90,7 @@ export function AlertCenter({ page }: { page: AlertPage }) {
     if (!openSheet) return;
     const body = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const t = setTimeout(() => sheetRef.current?.querySelector<HTMLElement>('.coops-afpill, button')?.focus(), 50);
+    const t = setTimeout(() => sheetRef.current?.querySelector<HTMLElement>('.coops-filter, button')?.focus(), 50);
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { setOpenSheet(false); return; }
       if (e.key !== 'Tab') return;
@@ -194,7 +195,7 @@ export function AlertCenter({ page }: { page: AlertPage }) {
               </div>
               <div className="coops-afpills" role="group" aria-label="Filtrar avisos">
                 {cats.map((c) => (
-                  <button key={c} type="button" className="coops-afpill" aria-pressed={active === c} onClick={() => setFilter(c)}>{c} · {c === 'Todos' ? list.length : list.filter((a) => a.category === c).length}</button>
+                  <FilterPill key={c} as="toggle" on={active === c} onClick={() => setFilter(c)}>{c} · {c === 'Todos' ? list.length : list.filter((a) => a.category === c).length}</FilterPill>
                 ))}
               </div>
               <div className="coops-alist">

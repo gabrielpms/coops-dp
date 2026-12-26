@@ -1,4 +1,5 @@
 'use client';
+import { FilterPill } from '@/components/ds/FilterPill';
 import { useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { BackLink } from '@/components/ds/BackLink';
@@ -24,7 +25,6 @@ export function IniciativasClient({ user, project, items, draft: d0 }: {
   const { gridRef, capture } = useDeckEntry(shown.map((x) => x.id));
   const count = (s: 'ABERTA' | 'ENCERRADA') => items.filter((i) => i.status === s).length;
   const card = { color: 'var(--ink-900)', borderRadius: 'var(--r-22)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', height: 260, boxSizing: 'border-box', boxShadow: '0 16px 36px rgba(0,0,0,0.45)', textDecoration: 'none' } as const;
-  const pill = (on: boolean) => ({ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', minHeight: 44, padding: '0 16px', borderRadius: 'var(--r-pill)', cursor: 'pointer', color: on ? 'var(--ink-900)' : 'var(--paper)', background: on ? 'var(--lilac-300)' : 'transparent', border: on ? '2px solid var(--ink-900)' : '1.5px solid var(--ink-400)' }) as const;
 
   return (
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
@@ -35,8 +35,8 @@ export function IniciativasClient({ user, project, items, draft: d0 }: {
           <span style={{ ...label(12, '0.1em'), color: 'var(--lilac-300)' }}>{project.name.toUpperCase()}</span>
           <h1 style={{ margin: 0, fontSize: 'clamp(36px, 6vw, 52px)', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1 }}>Iniciativas</h1>
           <div role="tablist" aria-label="Filtrar iniciativas" style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap', marginTop: 8 }}>
-            <button type="button" role="tab" aria-selected={tab === 'ABERTA'} onClick={() => setTab('ABERTA')} style={pill(tab === 'ABERTA')}>Em andamento · {count('ABERTA')}</button>
-            <button type="button" role="tab" aria-selected={tab === 'ENCERRADA'} onClick={() => setTab('ENCERRADA')} style={pill(tab === 'ENCERRADA')}>Encerradas · {count('ENCERRADA')}</button>
+            <FilterPill on={tab === 'ABERTA'} onClick={() => setTab('ABERTA')}>Em andamento · {count('ABERTA')}</FilterPill>
+            <FilterPill on={tab === 'ENCERRADA'} onClick={() => setTab('ENCERRADA')}>Encerradas · {count('ENCERRADA')}</FilterPill>
           </div>
         </section>
         {items.length === 0 && (
