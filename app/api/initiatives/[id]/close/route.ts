@@ -8,7 +8,7 @@ type Ctx = { params: Promise<{ id: string }> };
 /** "Finalizar e registrar no perfil". */
 export async function POST(req: Request, { params }: Ctx) {
   const { id } = await params;
-  const ctx = await initiativeAccess(id, true);
+  const ctx = await initiativeAccess(id);
   if (isResponse(ctx)) return ctx;
   const body = await parse(req, closeSchema);
   if (isResponse(body)) return body;
@@ -19,7 +19,7 @@ export async function POST(req: Request, { params }: Ctx) {
 /** "Reabrir". */
 export async function DELETE(_: Request, { params }: Ctx) {
   const { id } = await params;
-  const ctx = await initiativeAccess(id, true);
+  const ctx = await initiativeAccess(id);
   if (isResponse(ctx)) return ctx;
   await db.initiative.update({ where: { id }, data: { status: 'ABERTA', closeOutcome: null, closeNote: null, closedAt: null } });
   return json({ ok: true });

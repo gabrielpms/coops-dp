@@ -10,7 +10,6 @@ const authorizeSchema = z.object({
 export async function POST(req: Request) {
   const u = await requireUser();
   if (isResponse(u)) return u;
-  if (u.role !== 'MANAGER') return fail(403, 'Só managers conectam o Claude à plataforma.');
   const b = await parse(req, authorizeSchema);
   if (isResponse(b)) return b;
   const client = await clientById(b.client_id);

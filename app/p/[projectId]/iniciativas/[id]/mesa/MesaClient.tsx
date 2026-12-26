@@ -30,9 +30,8 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
   cards: Card[]; attachments: Att[]; resolved: { question: string; summary: string }[];
 }) {
   const { refresh, go } = useCoopsRouter();
-  const isManager = user.role === 'MANAGER';
   const closed = initiative.status === 'ENCERRADA';
-  const canEdit = isManager && !closed;
+  const canEdit = !closed;
   const [editing, setEditing] = useState<Kind | null>(null);
   const [text, setText] = useState('');
   const [links, setLinks] = useState<string[]>([]);
@@ -113,7 +112,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
           {closed && <span style={{ ...label(12, '0.08em'), color: 'var(--deck-skills)' }}>ENCERRADA · {OUTCOMES[initiative.closeOutcome as keyof typeof OUTCOMES]?.toUpperCase()}{initiative.closeNote ? ` · ${initiative.closeNote}` : ''}</span>}
           <div style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap', marginTop: 8 }}>
             {canEdit && <Button variant="primary" size="md" disabled={busy} onClick={identify} style={{ cursor: busy ? 'wait' : 'pointer' }}>{initiative.moment ? 'Analisar de novo com o meu Claude' : 'Analisar com o meu Claude'}</Button>}
-            {isManager && (closed ? <Button variant="ghost" size="md" disabled={busy} onClick={reopen}>Reabrir</Button> : <Button variant="ghost" size="md" onClick={() => { setNote(''); setError(null); setClosing(true); }}>Finalizar iniciativa</Button>)}
+            {closed ? <Button variant="ghost" size="md" disabled={busy} onClick={reopen}>Reabrir</Button> : <Button variant="ghost" size="md" onClick={() => { setNote(''); setError(null); setClosing(true); }}>Finalizar iniciativa</Button>}
           </div>
           {hasAnalysis && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/analise`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ver a análise do agente →</CoopsLink>}
           {initiative.moment && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/momento`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ver ferramentas do momento →</CoopsLink>}
@@ -122,7 +121,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
         </section>
 
         <section ref={gridRef} aria-label="Cartas da mesa" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>
-          <div className="coops-ichov" tabIndex={0} style={{ ...box, background: 'var(--lilac-300)', gridColumn: 'span 2', minHeight: 300, borderRadius: 'var(--r-32)', boxShadow: '12px 12px 0 var(--lilac-700)', margin: '0 12px 12px 0', padding: 'var(--sp-20)' }}>
+          <div className="coops-ichov ms-ini" tabIndex={0} style={{ ...box, background: 'var(--lilac-300)', minHeight: 300, borderRadius: 'var(--r-32)', boxShadow: '12px 12px 0 var(--lilac-700)', margin: '0 12px 12px 0', padding: 'var(--sp-20)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <svg width="60" height="60" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path className="ic-tw" d="M12 10v6M9 13h6" /><path className="ic-tw ic-tw2" d="M53 26v5M50.5 28.5h5" /><path className="ic-tw ic-tw3" d="M10 36h.01" /><path className="ic-tw ic-tw4" d="M55 8h.01" /><g className="ic-rocket"><path d="M32 6c10 8 14 20 10 34H22C18 26 22 14 32 6z" /><circle cx="32" cy="24" r="5" /><path d="M22 40l-8 10h12M42 40l8 10H38" /></g><path className="ic-fire" d="M26 42c0 7 3 11 6 19 3-8 6-12 6-19" /><path className="ic-fire ic-fire2" d="M29.5 42c0 4 1 7 2.5 11 1.5-4 2.5-7 2.5-11" /></svg>
               <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-44)', fontWeight: 600, lineHeight: 1 }}>{String(CONTEXT_KINDS.filter((k) => onTable(k)).length).padStart(2, '0')}</span><span style={label(11, '0')}>CONTEXTOS</span></span>

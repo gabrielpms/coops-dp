@@ -8,7 +8,7 @@ type Ctx = { params: Promise<{ id: string }> };
 /** "Jogar uma carta": cria o deck de resposta (uma vez só por ferramenta; jogar de novo reabre o mesmo, com as decisões). */
 export async function POST(req: Request, { params }: Ctx) {
   const { id } = await params;
-  const ctx = await initiativeAccess(id, true);
+  const ctx = await initiativeAccess(id);
   if (isResponse(ctx)) return ctx;
   const { toolId } = await req.json().catch(() => ({}));
   const tool = typeof toolId === 'string' ? toolById(toolId) : undefined;
