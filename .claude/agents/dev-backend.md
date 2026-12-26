@@ -18,7 +18,9 @@ Sua área: `prisma/`, `lib/`, `app/api/`, `app/oauth/` e `tests/`. Telas e compo
 
 ## Antes de devolver
 
-`npm run typecheck` e `npm test` passando. Exercite as rotas novas com o banco descartável (`source scripts/ambiente-teste.sh`), não com outro banco. Se outro agente já estiver usando a porta 3000, use outra. Não rode `npm run build`, que disputa a pasta `.next` com o servidor de desenvolvimento; o QA faz isso.
+`npm run typecheck` e `npm test` passando. Exercite as rotas novas na plataforma rodando com o banco descartável, nunca com outro banco.
+
+Outro agente pode estar rodando a plataforma ao mesmo tempo. Use uma porta e um banco só seus (`COOPS_PG_DIR=/tmp/coops-pg-back COOPS_PG_PORT=54331 source scripts/ambiente-teste.sh && npx next dev -p 3002`). Duas instâncias na mesma pasta disputam o `.next`: se já houver uma, rode a sua numa cópia temporária da pasta. Ao terminar, pare o que você subiu (`COOPS_PG_DIR=… scripts/ambiente-teste.sh parar`). Não rode `npm run build`; o QA faz isso.
 
 Não faça commit, não crie branch e não mexa em mudanças que não são suas.
 

@@ -18,7 +18,9 @@ Sua área: `app/` (menos `app/api` e `app/oauth`), `components/` e `styles/`. Ba
 
 ## Antes de devolver
 
-`npm run typecheck` e `npm test` passando. Percorra o fluxo no navegador (Playwright) em 1280 px e 390 px, com o banco descartável (`source scripts/ambiente-teste.sh`), e compare com o protótipo. Se outro agente já estiver usando a porta 3000, use outra. Se a API ainda não existir, diga o que não pôde testar. Não rode `npm run build`, que disputa a pasta `.next` com o servidor de desenvolvimento; o QA faz isso.
+`npm run typecheck` e `npm test` passando. Percorra o fluxo no navegador (Playwright) em 1280 px e 390 px, com o banco descartável, e compare com o protótipo. Se a API ainda não existir, diga o que não pôde testar.
+
+Outro agente pode estar rodando a plataforma ao mesmo tempo. Use uma porta e um banco só seus (`COOPS_PG_DIR=/tmp/coops-pg-front COOPS_PG_PORT=54332 source scripts/ambiente-teste.sh && npx next dev -p 3001`). Duas instâncias na mesma pasta disputam o `.next`: se já houver uma, rode a sua numa cópia temporária da pasta. Ao terminar, pare o que você subiu (`COOPS_PG_DIR=… scripts/ambiente-teste.sh parar`). Não rode `npm run build`; o QA faz isso.
 
 Não faça commit, não crie branch e não mexa em mudanças que não são suas.
 

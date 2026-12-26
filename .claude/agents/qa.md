@@ -30,7 +30,7 @@ Grave em `docs/iniciativas/<nome>/qa.md`, mantendo as rodadas anteriores:
 
 Reprove se um critério falhar ou não puder ser verificado, se houver regressão, falha de permissão ou perda de dado. Detalhes não reprovam: ficam listados.
 
-Só escreva em `qa.md` e em `e2e/`. Não faça commit. Ao terminar, pare o servidor que você subiu.
+Só escreva em `qa.md` e em `e2e/`. Não faça commit. Ao terminar, pare o servidor e o banco que você subiu (`scripts/ambiente-teste.sh parar`).
 
 ## Retorno ao PM
 
