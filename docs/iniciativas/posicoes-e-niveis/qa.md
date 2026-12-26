@@ -130,3 +130,20 @@ Nenhum bloqueia. Os dois são detalhes que já existiam em 031da49, fora do que 
 - Nas sheets compartilhadas, só a carta que abre primeiro, não as perguntas seguintes.
 - Os outros critérios de aceite além do que o `posicoes-flow.mjs` cobre: valem os resultados da rodada 1.
 - Safari, Firefox e aparelho físico: só Chromium.
+
+## Rodada 3 · 26/12/2026 · APROVADO
+
+Rodada curta, só da mudança em `scripts/build.mjs` (sem commit): as prévias da Vercel não alteram o banco; só o build de produção roda `prisma db push`. Rodei `node scripts/build.mjs` de verdade, com `VERCEL=1` e as quatro variáveis de banco apontando para bancos descartáveis só do QA, já apagados.
+
+| Critério | Resultado |
+|---|---|
+| `VERCEL_ENV=preview`, banco com uma tabela vazia fora do schema | Passou: a tabela continua lá, nenhuma tabela nova, zero conexões ao banco durante o build, aviso no log, Next compilado (saída 0) |
+| `VERCEL_ENV=production`, banco vazio | Passou: 42 tabelas criadas, inclusive `JobPosition` e `JobLevel`, Next compilado (saída 0) |
+| Controle: `prisma db push` direto no banco da prévia | Apagou a tabela vazia sem pedir confirmação. O teste da prévia, portanto, detectaria o problema |
+
+Nenhum problema novo. Dois efeitos a saber:
+
+- A prévia de um PR que muda o schema roda sem as tabelas novas até o merge, se usar o mesmo banco da produção. As telas que dependem delas podem dar erro na prévia.
+- Em produção, o `db push` continua podendo apagar tabela vazia que não esteja no schema. Já era assim antes.
+
+Não testado: a Vercel real (qual branch é a de produção e quais variáveis cada ambiente recebe), `VERCEL_ENV=development` e, como combinado, testes de unidade e e2e.
