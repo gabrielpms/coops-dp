@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/components/ds/Field';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
@@ -6,7 +7,7 @@ import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
 import { Avatar, type AvatarConfig } from '../avatar/Avatar';
 import { AvatarEditor, DEFAULT_AVATAR_CFG } from '../avatar/AvatarEditor';
-import { cardInput, chipStyle, label } from '../ds/tokens';
+import { chipStyle, label } from '../ds/tokens';
 import { EMAIL_RE, LEADER_TITLES } from '@/lib/validation';
 
 export type UserForm = { name: string; title: string; phone: string; avatar: AvatarConfig; email: string };
@@ -59,28 +60,28 @@ export function UserDeck({ user, draft, onDraftChange, onClose, onSaved }: { use
   const cards: DeckCard[] = [
     { id: 'quem', size: 'sm', bg: 'var(--deck-agente)', node: (<>
       <Title>Como você aparece no Coops?</Title><Help>Nome e cargo aparecem no hub e nas cartas de liderança.</Help>
-      <input type="text" aria-label="Seu nome" autoComplete="name" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErrs((x) => ({ ...x, name: false })); }} style={cardInput} />
+      <Input type="text" aria-label="Seu nome" autoComplete="name" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErrs((x) => ({ ...x, name: false })); }} />
       <Err show={errs.name}>Escreva seu nome para seguir.</Err>
       <label htmlFor="uw-cargo" style={label()}>CARGO · OPCIONAL</label>
-      <input id="uw-cargo" type="text" value={form.title} placeholder="Ex.: Head de Design" onChange={(e) => set({ title: e.target.value })} style={cardInput} />
+      <Input id="uw-cargo" type="text" value={form.title} placeholder="Ex.: Head de Design" onChange={(e) => set({ title: e.target.value })} />
       <div role="group" aria-label="Sugestões de cargo" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{LEADER_TITLES.map((t) => <button key={t} type="button" aria-pressed={form.title === t} className="tw-chip" onClick={() => set({ title: t })} style={chipStyle(form.title === t)}>{t}</button>)}</div>
     </>) },
     { id: 'avatar', size: 'lg', bg: 'var(--paper)', node: (<><Title>Monte o avatar</Title><Help>Ele aparece no topo da plataforma, no seu perfil e nos decks.</Help><AvatarEditor value={form.avatar} onChange={(avatar) => set({ avatar })} /></>) },
     { id: 'email', size: 'sm', bg: 'var(--deck-saude)', node: (<>
       <Title>Qual é o seu e-mail?</Title><Help>É por ele que você entra e recebe os avisos dos projetos.</Help>
-      <input type="email" aria-label="Seu e-mail" autoComplete="email" value={form.email} onChange={(e) => { set({ email: e.target.value }); setErrs((x) => ({ ...x, email: false })); }} style={cardInput} />
+      <Input type="email" aria-label="Seu e-mail" autoComplete="email" value={form.email} onChange={(e) => { set({ email: e.target.value }); setErrs((x) => ({ ...x, email: false })); }} />
       <Err show={errs.email}>Coloque um e-mail válido para seguir.</Err>
-      {emailChanged && <><label htmlFor="uw-senha" style={label()}>SENHA ATUAL · PARA TROCAR O E-MAIL</label><input id="uw-senha" type="password" autoComplete="current-password" value={pw.current} onChange={(e) => setP({ current: e.target.value })} style={cardInput} /></>}
+      {emailChanged && <><label htmlFor="uw-senha" style={label()}>SENHA ATUAL · PARA TROCAR O E-MAIL</label><Input id="uw-senha" type="password" autoComplete="current-password" value={pw.current} onChange={(e) => setP({ current: e.target.value })} /></>}
       <label htmlFor="uw-tel" style={label()}>TELEFONE · OPCIONAL</label>
-      <input id="uw-tel" type="tel" autoComplete="tel" value={form.phone} onChange={(e) => set({ phone: e.target.value })} style={cardInput} />
+      <Input id="uw-tel" type="tel" autoComplete="tel" value={form.phone} onChange={(e) => set({ phone: e.target.value })} />
     </>) },
     { id: 'senha', size: 'sm', bg: '#FFD9A0', node: (<>
       <Title>Quer trocar a senha?</Title><Help>Deixe em branco para manter a atual.</Help>
       <label htmlFor="uw-senha-nova" style={label()}>NOVA SENHA · MÍNIMO 8 CARACTERES</label>
-      <input id="uw-senha-nova" type="password" autoComplete="new-password" value={pw.next} onChange={(e) => { setP({ next: e.target.value }); setErrs((x) => ({ ...x, pwNext: false })); }} style={cardInput} />
+      <Input id="uw-senha-nova" type="password" autoComplete="new-password" value={pw.next} onChange={(e) => { setP({ next: e.target.value }); setErrs((x) => ({ ...x, pwNext: false })); }} />
       <Err show={errs.pwNext}>A nova senha precisa ter pelo menos 8 caracteres.</Err>
       <label htmlFor="uw-senha-conf" style={label()}>CONFIRME A NOVA SENHA</label>
-      <input id="uw-senha-conf" type="password" autoComplete="new-password" value={pw.confirm} onChange={(e) => { setP({ confirm: e.target.value }); setErrs((x) => ({ ...x, pwConfirm: false })); }} style={cardInput} />
+      <Input id="uw-senha-conf" type="password" autoComplete="new-password" value={pw.confirm} onChange={(e) => { setP({ confirm: e.target.value }); setErrs((x) => ({ ...x, pwConfirm: false })); }} />
       <Err show={errs.pwConfirm}>As senhas não são iguais.</Err>
     </>) },
     { id: 'resumo', size: 'sm', bg: 'var(--lilac-300)', summary: true, node: (<>

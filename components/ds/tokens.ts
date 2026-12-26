@@ -3,16 +3,6 @@ import type { CSSProperties } from 'react';
 export const mono: CSSProperties = { fontFamily: "'JetBrains Mono', monospace" };
 export const label = (size = 11, ls = '0.06em'): CSSProperties => ({ ...mono, fontSize: size, letterSpacing: ls });
 
-/** Campo sobre carta clara (deck de perguntas) */
-export const cardInput: CSSProperties = {
-  fontFamily: 'inherit', fontSize: 'var(--fs-16)', lineHeight: 1.5, color: 'var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 65%, transparent)',
-  border: '1.5px solid color-mix(in srgb, var(--ink-900) 30%, transparent)', borderRadius: 'var(--r-12)', padding: '12px 14px', boxSizing: 'border-box', width: '100%', minHeight: 52,
-};
-/** Campo sobre a mesa (formulários escuros) */
-export const deskInput = (focus = false): CSSProperties => ({
-  fontFamily: 'inherit', fontSize: 'var(--fs-16)', color: 'var(--paper)', background: 'var(--ink-800)', borderRadius: 'var(--r-10)', minHeight: 52, padding: '0 14px',
-  border: `1.5px solid ${focus ? 'var(--lilac-300)' : 'var(--ink-600)'}`, boxShadow: focus ? '0 0 0 4px color-mix(in srgb, var(--lilac-300) 18%, transparent)' : 'none', boxSizing: 'border-box', width: '100%',
-});
 export const chipStyle = (on: boolean): CSSProperties => ({
   fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-13)', textAlign: 'left', color: on ? 'var(--paper)' : 'var(--ink-900)', background: on ? 'var(--ink-900)' : 'transparent',
   border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 38, padding: '6px 12px', cursor: 'pointer',

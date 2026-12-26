@@ -1,4 +1,5 @@
 'use client';
+import { TextArea } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -6,7 +7,7 @@ import { BackLink } from '@/components/ds/BackLink';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { TOOL_ICON_PARTS } from '@/components/ds/icons/ToolIcons';
-import { cardInput, label, mono } from '@/components/ds/tokens';
+import { label, mono } from '@/components/ds/tokens';
 import { MOMENTS, type Tool } from '@/lib/tools';
 
 type RCard = { id: string; title: string; tag: string; description: string; impact: string; effort: string; metric: string; nextStep: string; decision: 'KEPT' | 'DISCARDED' | null; note: string };
@@ -231,7 +232,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays }: {
                         <div id="s11-fbody" role="tabpanel" style={{ borderTop: '1.5px solid var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 45%, transparent)', padding: '20px 26px 24px', minHeight: 140 }}>
                           {facet === 'how' ? <p style={{ margin: 0, fontSize: 'var(--fs-16)', lineHeight: 1.65 }}>{current.description} Se for para a mesa: <b>{current.nextStep}</b></p> : (
                             <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={{ ...mono, fontSize: 'var(--fs-10)' }}>SUAS NOTAS</span>
-                              <textarea key={current.id} aria-label="Nota sobre este caminho" maxLength={1000} readOnly={!canPlay} placeholder="Anote o que levar para o squad" defaultValue={current.note} onBlur={(e) => saveNote(current, e.target.value.trim())} style={{ ...cardInput, minHeight: 90, resize: 'vertical' }} /></label>
+                              <TextArea key={current.id} aria-label="Nota sobre este caminho" maxLength={1000} readOnly={!canPlay} placeholder="Anote o que levar para o squad" defaultValue={current.note} onBlur={(e) => saveNote(current, e.target.value.trim())} style={{ minHeight: 90 }} /></label>
                           )}
                         </div>
                       </article>

@@ -1,11 +1,12 @@
 'use client';
+import { Input, TextArea } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
-import { cardInput, label } from '../ds/tokens';
+import { label } from '../ds/tokens';
 import { EVENT_TYPE_LABEL } from '@/lib/validation';
 import { MONTHS_LONG } from '@/lib/format';
 
@@ -22,7 +23,7 @@ function ListEditor({ items, onChange, aria, ph }: { items: string[]; onChange: 
   const add = () => { const t = v.trim(); if (t) { onChange([...items, t]); setV(''); } };
   return (<>
     {items.map((it, i) => <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', borderRadius: 'var(--r-12)', border: '1.5px solid var(--ink-900)', background: 'var(--paper)', padding: '6px 6px 6px 12px' }}><span style={{ ...label(11), fontWeight: 700 }}>{i + 1}</span><span style={{ flex: 1, fontSize: 'var(--fs-14)' }}>{it}</span><button type="button" aria-label={`Remover ${it}`} onClick={() => onChange(items.filter((_, j) => j !== i))} style={{ width: 44, height: 44, border: 0, background: 'transparent', cursor: 'pointer' }}>✕</button></div>)}
-    <form onSubmit={(e) => { e.preventDefault(); add(); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}><input type="text" aria-label={aria} placeholder={ph} value={v} onChange={(e) => setV(e.target.value)} style={{ ...cardInput, flex: '1 1 auto' }} /><Button variant="dark" type="submit">+ Adicionar</Button></form>
+    <form onSubmit={(e) => { e.preventDefault(); add(); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}><Input type="text" aria-label={aria} placeholder={ph} value={v} onChange={(e) => setV(e.target.value)} style={{ flex: '1 1 auto' }} /><Button variant="dark" type="submit">+ Adicionar</Button></form>
   </>);
 }
 
@@ -61,12 +62,12 @@ export function EventDeck({ personId, personName, kind, draft, onDraftChange, on
   const first: DeckCard = { id: 'titulo', bg: 'var(--lilac-300)', node: (<>
     <Title>{kind === 'CHECKIN' ? T.check : kind === 'FEEDBACK' ? T.fb : T.other}</Title><Help>Vira o título da carta no deck.{kind === 'FEEDBACK' ? ' Pode ser uma frase marcante do feedback.' : ''}</Help>
     <span style={label(11)}>{longDate(date)} · registrado automaticamente</span>
-    <input type="text" aria-label="Título do registro" value={form.title} onChange={(e) => { set({ title: e.target.value }); setErr(false); }} style={cardInput} />
+    <Input type="text" aria-label="Título do registro" value={form.title} onChange={(e) => { set({ title: e.target.value }); setErr(false); }} />
     <Err show={err}>Dê um título ao registro para seguir.</Err>
   </>) };
-  const text = (id: string, bg: string, q: string, help: string, key: 'body' | 'msg', aria: string, optional = true): DeckCard => ({ id, bg, optional, node: (<><Title>{q}</Title><Help>{help}</Help><textarea aria-label={aria} value={form[key]} onChange={(e) => set({ [key]: e.target.value })} style={{ ...cardInput, minHeight: 170, resize: 'vertical' }} /></>) });
+  const text = (id: string, bg: string, q: string, help: string, key: 'body' | 'msg', aria: string, optional = true): DeckCard => ({ id, bg, optional, node: (<><Title>{q}</Title><Help>{help}</Help><TextArea aria-label={aria} value={form[key]} onChange={(e) => set({ [key]: e.target.value })} style={{ minHeight: 170 }} /></>) });
   const list = (id: string, bg: string, q: string, help: string, key: 'pedidos' | 'radar' | 'combinados' | 'proximo', aria: string): DeckCard => ({ id, bg, optional: true, node: (<><Title>{q}</Title><Help>{help}</Help><ListEditor items={form[key]} onChange={(v) => set({ [key]: v })} aria={aria} ph="Escreva e adicione" /></>) });
-  const dePara = (q: string, help: string, a: string, b: string): DeckCard => ({ id: 'depara', bg: 'var(--deck-skills)', optional: true, node: (<><Title>{q}</Title><Help>{help}</Help><label htmlFor="ev-de" style={label()}>DE</label><input id="ev-de" type="text" placeholder={a} value={form.de} onChange={(e) => set({ de: e.target.value })} style={cardInput} /><label htmlFor="ev-para" style={label()}>PARA</label><input id="ev-para" type="text" placeholder={b} value={form.para} onChange={(e) => set({ para: e.target.value })} style={cardInput} /></>) });
+  const dePara = (q: string, help: string, a: string, b: string): DeckCard => ({ id: 'depara', bg: 'var(--deck-skills)', optional: true, node: (<><Title>{q}</Title><Help>{help}</Help><label htmlFor="ev-de" style={label()}>DE</label><Input id="ev-de" type="text" placeholder={a} value={form.de} onChange={(e) => set({ de: e.target.value })} /><label htmlFor="ev-para" style={label()}>PARA</label><Input id="ev-para" type="text" placeholder={b} value={form.para} onChange={(e) => set({ para: e.target.value })} /></>) });
   const summary = (rows: [string, string][]): DeckCard => ({ id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<><Title>Confere {kind === 'CHECKIN' ? 'o check-in' : kind === 'FEEDBACK' ? 'o feedback' : 'o registro'}?</Title><Help>Ele entra no deck de Registros de {personName} como uma carta de {lbl.toLowerCase()}.</Help><div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>{rows.map(([k, v]) => <SummaryRow key={k} k={k} v={v} />)}</div></>) });
 
   let cards: DeckCard[] = [];
@@ -77,7 +78,7 @@ export function EventDeck({ personId, personName, kind, draft, onDraftChange, on
     list('prox', 'var(--deck-brain)', 'E para o próximo encontro?', 'O que cada um traz para o próximo check-in.', 'proximo', 'Item do próximo encontro'),
     summary([['TEMA', form.title || '—'], ['PEDIDOS', `${form.pedidos.length}`], ['RADAR', `${form.radar.length}`], ['COMBINADOS', `${form.combinados.length}`], ['PRÓXIMO ENCONTRO', `${form.proximo.length}`]])];
   if (kind === 'FEEDBACK') cards = [first, text('o-que', 'var(--paper)', 'O que foi dito?', 'Descreva o feedback com o contexto em que ele aconteceu.', 'body', 'O que foi dito', false),
-    { id: 'autor', bg: 'var(--deck-skills)', optional: true, node: (<><Title>Quem deu o feedback?</Title><Help>Nome do autor, ou do grupo que deu o feedback.</Help><input type="text" aria-label="Autor do feedback" value={form.autor} onChange={(e) => set({ autor: e.target.value })} style={cardInput} /></>) },
+    { id: 'autor', bg: 'var(--deck-skills)', optional: true, node: (<><Title>Quem deu o feedback?</Title><Help>Nome do autor, ou do grupo que deu o feedback.</Help><Input type="text" aria-label="Autor do feedback" value={form.autor} onChange={(e) => set({ autor: e.target.value })} /></>) },
     { id: 'anx', bg: 'var(--deck-brain)', optional: true, node: (<><Title>Quer anexar algo?</Title><Help>Links para prints, e-mails, a gravação ou um documento que dão contexto.</Help><ListEditor items={form.anexos} onChange={(v) => set({ anexos: v })} aria="Link do anexo" ph="https://" /></>) },
     summary([['FEEDBACK', form.title || '—'], ['AUTOR', form.autor || 'Sem autor'], ['ANEXOS', `${form.anexos.length}`]])];
   if (kind === 'PROMOCAO') cards = [first, text('o-que', 'var(--paper)', 'O que aconteceu?', 'O contexto em poucas linhas, para lembrar depois.', 'body', 'O que aconteceu'), dePara('De qual cargo para qual?', 'O cargo anterior e o novo.', 'Product Designer', 'Senior Product Designer'),
