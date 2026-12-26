@@ -76,6 +76,8 @@ A mesma história liga os blocos: a iniciativa do bloco 4 ("Pessoas desistem no 
 - **IC conduzir iniciativas.** O bloco 4 fala com quem faz design, como no pedido e no PRD (seção 7), mas hoje o código só deixa o manager criar e conduzir (`lib/initiatives.ts`, linha 13). Ou a permissão muda antes, ou o texto volta a "Quem lidera conduz, e o time acompanha."
 - **Ecossistema.** Não está no repositório. A página só deve ser publicada quando ele estiver no ar, já que aparece como disponível.
 
+- **Formato do Ecossistema.** O mapa do protótipo (estratégia, jornadas e iniciativas ligadas) é ilustração do designer. O Gabriel precisa confirmar que o recurso real funciona assim.
+
 ## O que fica de fora
 
 - Mudar a identidade visual: cores, cartas, avatares e o estilo de uma interação por bloco são o que o Gabriel gosta.
@@ -86,7 +88,32 @@ A mesma história liga os blocos: a iniciativa do bloco 4 ("Pessoas desistem no 
 
 ## Design
 
-(a preencher pelo designer)
+Protótipo: [prototipo.html](prototipo.html). Abre direto no navegador, com os seis blocos funcionando. Em textos, medidas e movimento, ele é a referência.
+
+**Reaproveitar**
+
+- Avatares: `components/avatar/Avatar.tsx`. São cinco pessoas fictícias: Lia, Davi e Theo fazem design, Nina gerencia, Bia faz mentoria. Elas se repetem entre os blocos, sem coroa.
+- Cartas, linhas tracejadas, mesa escura, estrela do agente e ícones: `components/landing/Landing.tsx` e `data.ts`.
+- Wish list: `WishlistSheet.tsx`, com o papel novo "Mentor(a)" em `WISH_ROLES` e em `ROLE_OPTIONS`. A ficha do protótipo é só ilustrativa: o formulário real continua inteiro.
+
+**Componentes novos**
+
+- **Pista:** ícone de toque e uma frase curta, sempre com a mesma cara. Ensina que dá para mexer. Serve a estados vazios e ao primeiro acesso.
+- **Seletor de dois usos** (bloco 3): dois `input radio` com a cara de pill. Setas e leitor de tela funcionam sem código extra.
+- **Papel que vira** (bloco 2) e **mapa** (bloco 5): só da landing. O mapa é ilustração, não o desenho do Ecossistema.
+
+**Comportamento que a imagem não mostra**
+
+1. *Abertura:* mouse por cima, toque, Enter ou setas escolhem a pessoa. Nina já vem escolhida, então os registros aparecem sem interagir. No celular, só a pessoa escolhida mostra cartas.
+2. *A dor:* com os três papéis virados, as cartas se juntam em um deck. O primeiro papel faz um aceno, uma vez, quando o bloco entra na tela.
+3. *Pessoas:* as cartas de um uso se recolhem atrás do Davi e as do outro saem.
+4. *Iniciativas:* são duas perguntas, uma por vez. A resposta voa até a vaga tracejada e, no fim, a estrela junta as respostas em uma frase. A frase é fixa por resposta, sem IA.
+5. *Ecossistema:* mouse por cima acende o caminho, e clique ou toque fixa. A estrela marca a iniciativa do bloco 4. No celular o mapa fica vertical, com três iniciativas em vez de cinco.
+6. *Convite:* a wish list abre com o papel marcado. Ao fechar, o foco volta ao botão.
+
+- **Celular (até 820 px):** ficam visíveis a marca, "Quero entrar na lista" e o botão de menu, que guarda os outros quatro itens.
+- **`prefers-reduced-motion`:** a troca é direta, sem animação.
+- **Frase acrescentada:** "Cada projeto desses é uma iniciativa." (do discovery) entrou no bloco 4 para o termo ser explicado antes do mapa.
 
 ## Decisões
 
@@ -94,4 +121,6 @@ A mesma história liga os blocos: a iniciativa do bloco 4 ("Pessoas desistem no 
 - 26/12: Ecossistema aparece como já disponível, sem selo (Gabriel).
 - 26/12: seguir o caminho C, porque põe a dor antes do recurso e funciona para quem só passa os olhos. É só texto e ordem, fácil de trocar (PM).
 - 26/12: título da abertura diferente do proposto no discovery. "Na mesma mesa" traz a metáfora da marca numa expressão que qualquer pessoa entende, e "tudo o que o time sabe" cobre os três pilares (PM).
+- 26/12: o botão geral "Quero entrar na lista" abre o formulário sem papel marcado, e o formulário usa as mesmas palavras do convite ("Gerencio um time", "Faço mentoria", "Faço design"). Entra no desenvolvimento, junto com as opções próprias de quem mentora (PM, sugestão do designer).
+- 26/12: protótipo conferido pelo PM em 1280 e 390 px. O desenvolvimento espera o Gabriel aprovar a história, porque texto e ordem são a escolha dele (PM).
 - 26/12: mentoria aparece como uso do pilar Pessoas, sem prometer formação de pares nem agenda, que não existem (PM).
