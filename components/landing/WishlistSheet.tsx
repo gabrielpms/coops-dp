@@ -44,7 +44,8 @@ export function WishlistSheet({ pedido, onClose }: { pedido: Pedido | null; onCl
   useAntesDePintar(() => {
     const el = ref.current!;
     if (!pedido) return;
-    if (!sent && pedido.papel && pedido.papel !== f.role) { set({ role: pedido.papel, focus: 0, pains: [] }); if (err === SEM_PAPEL) setErr(''); }
+    if (!sent && pedido.papel && pedido.papel !== f.role) { set({ role: pedido.papel, focus: 0, pains: [] }); }
+    setErr('');
     const ov = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
     if (!el.open) el.showModal();
     el.scrollTop = 0;
@@ -115,8 +116,8 @@ export function WishlistSheet({ pedido, onClose }: { pedido: Pedido | null; onCl
             <form noValidate aria-label="Lista de espera" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
               <section><h3>Sobre você</h3>
                 <div className="par">
-                  <div className="campo"><label htmlFor="wl-nome">Nome</label><input id="wl-nome" type="text" autoComplete="name" placeholder="Como te chamamos?" value={f.name} onChange={(e) => set({ name: e.target.value })} /></div>
-                  <div className="campo"><label htmlFor="wl-email">E-mail de trabalho</label><input id="wl-email" type="email" autoComplete="email" placeholder="voce@empresa.com" required aria-invalid={err === SEM_EMAIL} aria-describedby={err === SEM_EMAIL ? 'wl-erro' : undefined} value={f.email} onChange={(e) => set({ email: e.target.value })} /></div>
+                  <div className="campo"><label htmlFor="wl-nome">Nome</label><input id="wl-nome" type="text" autoComplete="name" placeholder="Como te chamamos?" maxLength={120} value={f.name} onChange={(e) => set({ name: e.target.value })} /></div>
+                  <div className="campo"><label htmlFor="wl-email">E-mail de trabalho</label><input id="wl-email" type="email" autoComplete="email" placeholder="voce@empresa.com" maxLength={200} required aria-invalid={err === SEM_EMAIL} aria-describedby={err === SEM_EMAIL ? 'wl-erro' : undefined} value={f.email} onChange={(e) => { set({ email: e.target.value }); setErr(''); }} /></div>
                 </div>
                 <div id="wl-papeis"><Escolhas id="wl-papel" titulo="Seu papel" itens={WISH_ROLES.map((r) => ROLE_OPTIONS[r].nome)} on={(i) => f.role === WISH_ROLES[i]} escolhe={(i) => { if (f.role === WISH_ROLES[i]) return; set({ role: WISH_ROLES[i], focus: 0, pains: [] }); if (err === SEM_PAPEL) setErr(''); }} /></div>
                 <div className="campo curto"><label htmlFor="wl-time">Tamanho do time de design</label><select id="wl-time" value={f.teamSize} onChange={(e) => set({ teamSize: e.target.value })}>{WISH_TEAM_SIZES.map((t) => <option key={t}>{t}</option>)}</select></div>

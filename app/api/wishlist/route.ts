@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   const existing = await db.wishlistEntry.findUnique({ where: { email: body.email } });
   // Mesmo e-mail: só atualiza quem apresentar o token anterior (ou se a entrada nunca teve um).
   const given = req.headers.get('x-wishlist-token') ?? '';
-  if (existing?.editToken && hash(given) !== existing.editToken) return fail(409, 'Esse e-mail já está na lista. Abra a wish list no navegador em que você se inscreveu para editar.');
+  if (existing?.editToken && hash(given) !== existing.editToken) return fail(409, 'Esse e-mail já está na lista. Abra a lista no navegador em que você se inscreveu para editar.');
   await db.wishlistEntry.upsert({ where: { email: body.email }, create: { email: body.email, ...data, editToken: hash(token) }, update: { ...data, editToken: hash(token) } });
   return json({ ok: true, token }, existing ? 200 : 201);
 }

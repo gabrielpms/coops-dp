@@ -88,7 +88,7 @@
 }
 @media (max-width:480px){
   .lp .apoio{font-size:var(--fs-16);margin-top:var(--sp-16);text-wrap:balance}.lp .apoio span{display:inline}
-  .lp .acoes{gap:var(--sp-8)}.lp .btn{flex:1;padding:0 8px}
+  .lp .acoes{gap:var(--sp-8)}.lp .acoes .btn{flex:1;padding:0 8px}
 }
 @media (max-width:379px){.lp .apoio{text-wrap:balance}.lp .apoio span{display:inline}.lp .acoes{flex-direction:column}.lp .btn{flex:none}}
 /* ==== página: blocos de largura inteira, sem moldura. três fundos, um por capítulo:
