@@ -13,6 +13,7 @@ import { AgentCardIcon, type AgentKind } from '@/components/ds/icons/AgentIcons'
 import { EmptyDeckCard } from '@/components/ds/EmptyDeckCard';
 import { TOOL_ICON_PARTS } from '@/components/ds/icons/ToolIcons';
 import { ICP } from '@/components/ds/icons/SquadDeckIcons';
+import { ECO_ICONS, EcoIcon, type EcoIconName } from '@/components/ds/icons/EcosystemIcons';
 import { AlertsDemo, CardsDemo, LoaderDemo, MotionDemo, WizardDemo } from './DsExtra';
 import { BannerIcon } from '@/components/ds/icons/AdminIcons';
 import { TIMING } from '@/lib/motion/deckMotion';
@@ -29,7 +30,7 @@ const row = { display: 'flex', flexWrap: 'wrap', gap: 16 } as const;
 // Variáveis e animações lidas direto do CSS do app: a página não envelhece quando um token ou @keyframes muda.
 const css = (f: string) => { try { return readFileSync(join(process.cwd(), 'styles', f), 'utf8'); } catch { return ''; } };
 const vars = (f: string) => [...css(f).matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)].map(([, k, v]) => [k, v.trim()] as [string, string]);
-const KEYFRAME_FILES = ['motion.css', 'prototype.css', 'profile.css', 'deck-motion.css', 'avisos.css'];
+const KEYFRAME_FILES = ['motion.css', 'prototype.css', 'profile.css', 'deck-motion.css', 'avisos.css', 'ecosystem.css'];
 const keyframes = KEYFRAME_FILES.map((f) => [f, [...new Set([...css(f).matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]))]] as [string, string[]]).filter(([, k]) => k.length);
 const isColor = (v: string) => /^(#|rgb|color-mix)/i.test(v) || /^var\(--(ink|lilac|paper|deck)/.test(v);
 
@@ -37,7 +38,7 @@ const isColor = (v: string) => /^(#|rgb|color-mix)/i.test(v) || /^var\(--(ink|li
 
 // Inventário do pacote: lido de components/ds (arquivos e exports). Ícone ou componente novo nessa pasta aparece aqui sozinho.
 const pkg = (sub: string) => { try { const dir = join(process.cwd(), 'components/ds', sub); return readdirSync(dir).filter((f) => /\.tsx?$/.test(f) && !/^tokens\.ts$/.test(f)).sort().map((f) => { const src = readFileSync(join(dir, f), 'utf8'); const names = [...new Set([...src.matchAll(/export\s+(?:default\s+)?(?:async\s+)?(?:function|const|class)\s+(\w+)/g)].map((m) => m[1]))]; return { file: f, names, lines: src.split('\n').length }; }); } catch { return []; } };
-const GROUPS = [["fundamentos","Fundamentos","Cores, tokens e tipografia: a base de tudo.",["Cores","Tokens","Tipografia","Pacote do design system"]],["componentes","Componentes","Controles, cartas, decks, avisos e estados da interface.",["Botões e controles","Seleção e campos","Mais informação","Cartas e pilha","Cartas do app","Banner do deck","Deck de perguntas","Calendário, carta em foco e agente","Avisos","Estados vazios","Carregamento"]],["icones","Ícones e avatares","Um ícone animado por deck, tipo e pergunta; o avatar da pessoa.",["Avatar","Ícones de banner","Administração · ícones de banner","Saúde · um ícone por pergunta","Brain gym · tipos de estudo","Deck de registros · tipos de carta","Entregas · carta de entrega","Jornada · objetivo e foco","Mesa do time · decks do squad","Agente · confere o entendimento","Deck de ferramentas · ícone por tipo"]],["movimento","Movimento","Como as cartas entram, voam e reagem.",["Movimento · carta nova","Catálogo de animações"]]] as const;
+const GROUPS = [["fundamentos","Fundamentos","Cores, tokens e tipografia: a base de tudo.",["Cores","Tokens","Tipografia","Pacote do design system"]],["componentes","Componentes","Controles, cartas, decks, avisos e estados da interface.",["Botões e controles","Seleção e campos","Mais informação","Cartas e pilha","Cartas do app","Banner do deck","Deck de perguntas","Calendário, carta em foco e agente","Avisos","Estados vazios","Carregamento"]],["icones","Ícones e avatares","Um ícone animado por deck, tipo e pergunta; o avatar da pessoa.",["Avatar","Ícones de banner","Administração · ícones de banner","Saúde · um ícone por pergunta","Brain gym · tipos de estudo","Deck de registros · tipos de carta","Entregas · carta de entrega","Jornada · objetivo e foco","Mesa do time · decks do squad","Ecossistema · decks e tipos de carta","Agente · confere o entendimento","Deck de ferramentas · ícone por tipo"]],["movimento","Movimento","Como as cartas entram, voam e reagem.",["Movimento · carta nova","Catálogo de animações"]]] as const;
 const DS_CSS = `
 html{scroll-behavior:smooth}
 .ds-shell{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1536px;margin:0 auto}
@@ -130,7 +131,7 @@ export function DsPage() {
         <button className="coops-x" aria-label="Fechar" style={{ width: 44, height: 44, borderRadius: 14, background: 'var(--paper)', border: '1.5px solid var(--ink-900)', color: 'var(--ink-900)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
       </div></Sec>
       <Sec t="Seleção e campos"><div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 560 }}>
-        <div style={row}>{['Um', 'Dois', 'Três'].map((t, i) => <button key={t} type="button" className="tw-chip" aria-pressed={i === 0} style={chipStyle(i === 0)}>{t}</button>)}</div>
+        <div style={{ ...row, background: 'var(--paper)', borderRadius: 14, padding: 16 }}>{['Um', 'Dois', 'Três'].map((t, i) => <button key={t} type="button" className="tw-chip" aria-pressed={i === 0} style={chipStyle(i === 0)}>{t}</button>)}</div>
         <div role="tablist" aria-label="Exemplo de abas" style={row}>{['Todas', 'Ativas', 'Encerradas'].map((t, i) => <button key={t} type="button" role="tab" aria-selected={i === 0} style={{ fontFamily: 'inherit', fontWeight: i === 0 ? 600 : 400, fontSize: 14, color: i === 0 ? 'var(--ink-900)' : 'var(--paper)', background: i === 0 ? 'var(--paper)' : 'transparent', border: i === 0 ? 0 : '1px solid var(--ink-400)', borderRadius: 999, minHeight: 44, padding: '0 16px' }}>{t}</button>)}</div>
         <input aria-label="Exemplo de campo" placeholder="Campo de texto" style={{ fontFamily: 'inherit', fontSize: 16, color: 'var(--paper)', background: 'var(--ink-800)', border: '1.5px solid var(--ink-600)', borderRadius: 12, padding: '12px 14px' }} />
         <textarea aria-label="Exemplo de área" rows={3} placeholder="Área de texto" style={{ fontFamily: 'inherit', fontSize: 16, color: 'var(--paper)', background: 'var(--ink-800)', border: '1.5px solid var(--ink-600)', borderRadius: 12, padding: '12px 14px' }} />
@@ -163,6 +164,7 @@ export function DsPage() {
       <Sec t="Entregas · carta de entrega"><div style={row}><Cell bg="var(--deck-agente)" name="entrega"><DeliveryCardIcon bg="var(--deck-agente)" /></Cell></div></Sec>
       <Sec t="Jornada · objetivo e foco"><div style={row}>{(['prog', 'goal', 'foco', 'past'] as const).map((k) => <Cell key={k} bg="var(--deck-jornada)" name={k}><JourneyCardIcon kind={k} /></Cell>)}</div></Sec>
       <Sec t="Mesa do time · decks do squad"><div style={row}>{Object.entries(ICP).map(([k, parts]) => <Cell key={k} bg="var(--lilac-300)" name={k}><svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ overflow: 'visible' }}>{parts.map(([c, d], i) => <path key={i} className={c || undefined} d={d} />)}</svg></Cell>)}</div></Sec>
+      <Sec t="Ecossistema · decks e tipos de carta" d="Cada deck e cada tipo de carta tem o seu gesto."><div style={row}>{(Object.keys(ECO_ICONS) as EcoIconName[]).map((k) => <Cell key={k} bg="var(--deck-saude)" name={k}><EcoIcon name={k} /></Cell>)}</div></Sec>
       <Sec t="Agente · confere o entendimento"><div style={row}>{agentKinds.map((k) => <Cell key={k} bg="var(--deck-agente)" name={k}><AgentCardIcon kind={k} /></Cell>)}</div></Sec>
       <Sec t="Deck de ferramentas · ícone por tipo"><div style={row}>{toolKinds.map((k) => <Cell key={k} bg="var(--deck-skills)" name={k}><svg width="52" height="52" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ overflow: 'visible' }}>{TOOL_ICON_PARTS[k].map(([c, , d], i) => <path key={i} className={c || undefined} d={d} />)}</svg></Cell>)}</div></Sec>
       <GroupHead id="movimento" title="Movimento" desc="Como as cartas entram, voam e reagem." />
