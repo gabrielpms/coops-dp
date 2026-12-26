@@ -1,7 +1,8 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
-import { darkBtn, label } from '../ds/tokens';
+import { label } from '../ds/tokens';
 import { CYCLE_MONTHS, CYCLE_NAME, currentCycleFor, cycleSpan, type CycleMonths } from '@/lib/cycles';
 import { cycleLabel } from '@/lib/format';
 
@@ -36,8 +37,8 @@ export function CycleDeck({ projectId, current, onClose, onSaved }: { projectId:
       </div>
       {err && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{err}</span>}
       <div style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap' }}>
-        <button type="button" disabled={busy || months === current} onClick={save} style={{ ...darkBtn, background: 'var(--lilac-300)', color: 'var(--ink-900)', minHeight: 48, padding: '0 22px', opacity: busy || months === current ? 0.5 : 1 }}>{busy ? 'Salvando…' : 'Salvar duração'}</button>
-        <button type="button" onClick={onClose} style={{ ...darkBtn, background: 'transparent', color: 'var(--paper)', border: '1.5px solid var(--ink-400)', minHeight: 48 }}>Cancelar</button>
+        <Button variant="accent" size="md" disabled={busy || months === current} onClick={save} style={{ opacity: busy || months === current ? 0.5 : 1, padding: '0 22px' }}>{busy ? 'Salvando…' : 'Salvar duração'}</Button>
+        <Button variant="ghost" size="md" onClick={onClose}>Cancelar</Button>
       </div>
     </BottomSheet>
   );

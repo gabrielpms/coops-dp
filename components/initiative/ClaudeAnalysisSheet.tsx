@@ -1,7 +1,8 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { useEffect, useRef, useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
-import { darkBtn, label } from '../ds/tokens';
+import { label } from '../ds/tokens';
 
 type Run = { id: string; source: string; status: 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED'; createdAt: string; error: string | null; steps: { id: string; label: string; status: 'PENDING' | 'DONE' | 'FAILED' }[]; progress: { done: number; total: number } };
 const box = { background: 'var(--ink-800)', border: '1px solid var(--ink-600)', borderRadius: 'var(--r-14)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' } as const;
@@ -46,15 +47,15 @@ export function ClaudeAnalysisSheet({ api, initiativeId, product, onClose, onCon
           <div style={{ ...box, borderColor: 'var(--deck-jornada)' }} role="status">
             <b style={{ fontSize: 'var(--fs-16)' }}>O seu Claude ainda não está conectado à plataforma.</b>
             <span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>Gere um token pessoal e conecte uma vez; depois é só pedir a análise.</span>
-            <button type="button" onClick={onConnect} style={{ ...darkBtn, alignSelf: 'flex-start', background: 'var(--lilac-300)', color: 'var(--ink-900)' }}>Conectar o meu Claude</button>
+            <Button variant="accent" onClick={onConnect} style={{ alignSelf: 'flex-start' }}>Conectar o meu Claude</Button>
           </div>
         )}
         <div style={box}>
           <span style={{ ...label(11, '0.08em'), color: 'var(--lilac-300)' }}>1 · NO SEU CLAUDE, PEÇA</span>
           <div style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: 'var(--fs-13)', background: 'var(--ink-900)', border: '1px solid var(--ink-600)', borderRadius: 'var(--r-10)', padding: '10px 12px', userSelect: 'all', wordBreak: 'break-word' }}>{prompt}</div>
           <div style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
-            <button type="button" onClick={copy} style={darkBtn}>{copied ? 'Copiado' : 'Copiar o pedido'}</button>
-            {tokens !== 0 && <button type="button" onClick={onConnect} style={{ ...darkBtn, background: 'transparent', border: '1.5px solid var(--ink-400)' }}>Gerenciar conexão</button>}
+            <Button variant="dark" onClick={copy}>{copied ? 'Copiado' : 'Copiar o pedido'}</Button>
+            {tokens !== 0 && <Button variant="ghost" onClick={onConnect}>Gerenciar conexão</Button>}
           </div>
         </div>
         <div style={box} aria-live="polite">
@@ -75,8 +76,8 @@ export function ClaudeAnalysisSheet({ api, initiativeId, product, onClose, onCon
           {!done && <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>Pode fechar e voltar depois: a análise continua de onde parou. Para recomeçar do zero, peça ao Claude com “recomeçar”.</span>}
         </div>
         <div style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
-          {done && <button type="button" onClick={onDone} style={{ ...darkBtn, background: 'var(--deck-agente)', color: 'var(--ink-900)' }}>Ver o parecer</button>}
-          <button type="button" onClick={onClose} style={{ ...darkBtn, background: 'transparent', border: '1.5px solid var(--ink-400)' }}>{done ? 'Fechar' : 'Fechar e continuar depois'}</button>
+          {done && <Button variant="accent" onClick={onDone} style={{ background: 'var(--deck-agente)' }}>Ver o parecer</Button>}
+          <Button variant="ghost" onClick={onClose}>{done ? 'Fechar' : 'Fechar e continuar depois'}</Button>
         </div>
       </div>
     </BottomSheet>

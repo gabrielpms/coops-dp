@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { retriggerAlerts } from '@/lib/alerts/client';
 import { ClaudeAnalysisSheet } from '@/components/initiative/ClaudeAnalysisSheet';
 import { McpDeck } from '@/components/admin/McpDeck';
@@ -9,7 +10,7 @@ import { BackLink } from '@/components/ds/BackLink';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { BottomSheet } from '@/components/ds/BottomSheet';
-import { cardInput, darkBtn, label } from '@/components/ds/tokens';
+import { cardInput, label } from '@/components/ds/tokens';
 import { CONTEXT_KINDS, CONTEXT_META } from '@/lib/validation';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
@@ -99,8 +100,6 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
   const reopen = async () => { if (await call(`${api}/close`, 'DELETE')) refresh(); };
 
   const box = { color: 'var(--ink-900)', borderRadius: 'var(--r-22)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', minHeight: 200, boxSizing: 'border-box', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' } as const;
-  const ghost = { ...darkBtn, background: 'transparent', color: 'var(--paper)', border: '1.5px solid var(--ink-400)', minHeight: 48 } as const;
-  const primary = { fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-15)', color: 'var(--ink-900)', background: 'var(--lilac-300)', border: '2px solid var(--ink-900)', borderRadius: 'var(--r-14)', minHeight: 48, padding: '0 20px', cursor: busy ? 'wait' : 'pointer' } as const;
 
   return (
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
@@ -112,8 +111,8 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
           <h1 style={{ margin: 0, fontSize: 'clamp(32px, 5vw, 48px)', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1.05 }}>Dê profundidade com cartas de contexto</h1>
           {closed && <span style={{ ...label(12, '0.08em'), color: 'var(--deck-skills)' }}>ENCERRADA · {OUTCOMES[initiative.closeOutcome as keyof typeof OUTCOMES]?.toUpperCase()}{initiative.closeNote ? ` · ${initiative.closeNote}` : ''}</span>}
           <div style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap', marginTop: 8 }}>
-            {canEdit && <button type="button" disabled={busy} onClick={identify} style={primary}>{initiative.moment ? 'Analisar de novo com o meu Claude' : 'Analisar com o meu Claude'}</button>}
-            {isManager && (closed ? <button type="button" disabled={busy} onClick={reopen} style={ghost}>Reabrir</button> : <button type="button" onClick={() => { setNote(''); setError(null); setClosing(true); }} style={ghost}>Finalizar iniciativa</button>)}
+            {canEdit && <Button variant="primary" size="md" disabled={busy} onClick={identify} style={{ cursor: busy ? 'wait' : 'pointer' }}>{initiative.moment ? 'Analisar de novo com o meu Claude' : 'Analisar com o meu Claude'}</Button>}
+            {isManager && (closed ? <Button variant="ghost" size="md" disabled={busy} onClick={reopen}>Reabrir</Button> : <Button variant="ghost" size="md" onClick={() => { setNote(''); setError(null); setClosing(true); }}>Finalizar iniciativa</Button>)}
           </div>
           {hasAnalysis && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/analise`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ver a análise do agente →</CoopsLink>}
           {initiative.moment && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/momento`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ver ferramentas do momento →</CoopsLink>}
@@ -141,7 +140,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
                 {c.text && <span style={{ fontSize: 'var(--fs-15)', lineHeight: 1.4, whiteSpace: 'pre-wrap' }}>{c.text}</span>}
                 {filesOf(k).map((f) => <a key={f.id} href={`/api/attachments/${f.id}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontSize: 'var(--fs-13)', wordBreak: 'break-all' }}>📎 {f.name} · {sizeLabel(f.size)}</a>)}
                 {c.links.map((l) => <a key={l} href={/^https?:\/\//i.test(l) ? l : `https://${l}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontSize: 'var(--fs-13)', wordBreak: 'break-all' }}>{l}</a>)}
-                {canEdit && <button type="button" onClick={() => open(k)} style={{ ...darkBtn, marginTop: 'auto', alignSelf: 'flex-start', minHeight: 44 }}>Editar</button>}
+                {canEdit && <Button variant="dark" size="sm" onClick={() => open(k)} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Editar</Button>}
               </div>
             ) : canEdit ? (
               <button key={k} type="button" onClick={() => open(k)} className="coops-card" aria-label={`Adicionar ${m.title}`} style={{ ...box, background: 'transparent', color: 'var(--paper)', border: '2px dashed var(--ink-400)', boxShadow: 'none', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left', justifyContent: 'center' }}>
@@ -159,7 +158,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
           <textarea aria-label="Texto da carta" maxLength={2000} placeholder="Escreva o que sabemos" value={text} onChange={(e) => setText(e.target.value)} style={{ ...cardInput, minHeight: 130, resize: 'vertical' }} />
           <form onSubmit={(e) => { e.preventDefault(); addLink(); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}>
             <input type="text" aria-label="Novo link" placeholder="+ Link (https://…)" value={link} onChange={(e) => setLink(e.target.value)} style={{ ...cardInput, flex: '1 1 auto' }} />
-            <button type="submit" style={darkBtn}>Adicionar</button>
+            <Button variant="dark" type="submit">Adicionar</Button>
           </form>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>
             {links.map((l) => <button key={l} type="button" aria-label={`Remover ${l}`} onClick={() => setLinks(links.filter((x) => x !== l))} style={{ fontFamily: 'inherit', fontSize: 'var(--fs-13)', color: 'var(--paper)', background: 'var(--ink-600)', border: 0, borderRadius: 'var(--r-pill)', minHeight: 36, padding: '0 12px', cursor: 'pointer' }}>{l} ✕</button>)}
@@ -172,23 +171,23 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
               </div>
             ))}
             <span style={{ fontSize: 'var(--fs-12)', color: 'var(--ink-300)', marginTop: 4 }}>TELAS DO MATERIAL · escolha como enviar</span>
-            <label style={{ ...ghost, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start', cursor: uploading ? 'wait' : 'pointer', boxSizing: 'border-box', fontWeight: 600, fontSize: 'var(--fs-14)', padding: '0 16px', borderRadius: 'var(--r-14)' }}>
+            <label className="coops-btn coops-btn--md coops-btn--ghost" style={{ display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start', cursor: uploading ? 'wait' : 'pointer', boxSizing: 'border-box', fontSize: 'var(--fs-14)', padding: '0 16px', borderRadius: 'var(--r-14)' }}>
               {uploading ? 'Enviando…' : '+ Subir PNG, PDF ou outro arquivo'}
               <input type="file" disabled={uploading || importing} style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void upload(f); }} />
             </label>
             <span style={{ fontSize: 'var(--fs-12)', color: 'var(--ink-300)' }}>Imagem, PDF, Office, texto ou vídeo, até 25 MB.</span>
             <form onSubmit={(e) => { e.preventDefault(); void importFigma(figmaUrl); }} style={{ display: 'flex', gap: 'var(--sp-8)', marginTop: 6 }}>
               <input type="text" aria-label="Link do Figma" placeholder="Ou cole um link do Figma (arquivo, página ou frame)" value={figmaUrl} onChange={(e) => setFigmaUrl(e.target.value)} disabled={importing} style={{ ...cardInput, flex: '1 1 auto' }} />
-              <button type="submit" disabled={importing || !figmaUrl.trim()} style={{ ...darkBtn, opacity: figmaUrl.trim() ? 1 : 0.5, cursor: importing ? 'wait' : 'pointer' }}>{importing ? 'Importando…' : 'Importar telas'}</button>
+              <Button variant="dark" type="submit" disabled={importing || !figmaUrl.trim()} style={{ cursor: importing ? 'wait' : 'pointer', opacity: figmaUrl.trim() ? 1 : 0.5 }}>{importing ? 'Importando…' : 'Importar telas'}</Button>
             </form>
-            {!figmaUrl.trim() && links.filter((l) => /figma\.com\//i.test(l)).slice(0, 2).map((l) => <button key={l} type="button" disabled={importing} onClick={() => void importFigma(l)} style={{ ...ghost, minHeight: 40, fontSize: 'var(--fs-13)', alignSelf: 'flex-start', overflowWrap: 'anywhere', textAlign: 'left' }}>Importar telas do link já adicionado · {l.replace(/^https?:\/\//, '').slice(0, 48)}</button>)}
+            {!figmaUrl.trim() && links.filter((l) => /figma\.com\//i.test(l)).slice(0, 2).map((l) => <Button variant="ghost" key={l} disabled={importing} onClick={() => void importFigma(l)} style={{ alignSelf: 'flex-start', overflowWrap: 'anywhere', textAlign: 'left', minHeight: 40, fontSize: 'var(--fs-13)' }}>Importar telas do link já adicionado · {l.replace(/^https?:\/\//, '').slice(0, 48)}</Button>)}
             {importing && <span style={{ fontSize: 'var(--fs-12)', color: 'var(--ink-300)' }}>Buscando os frames no Figma… pode levar até um minuto.</span>}
             {notice && <span role="status" style={{ fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--deck-agente)' }}>{notice}</span>}
           </div>
           {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
           <div style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap', justifyContent: 'space-between' }}>
-            {onTable(editing) ? <button type="button" disabled={busy} onClick={remove} style={ghost}>Tirar da mesa</button> : <span />}
-            <button type="button" disabled={busy} onClick={saveCard} style={primary}>{busy ? 'Salvando…' : 'Colocar na mesa'}</button>
+            {onTable(editing) ? <Button variant="ghost" size="md" disabled={busy} onClick={remove}>Tirar da mesa</Button> : <span />}
+            <Button variant="primary" size="md" disabled={busy} onClick={saveCard} style={{ cursor: busy ? 'wait' : 'pointer' }}>{busy ? 'Salvando…' : 'Colocar na mesa'}</Button>
           </div>
         </BottomSheet>
       )}
@@ -201,7 +200,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
           </div>
           <textarea aria-label="O que ficou de aprendizado" maxLength={1000} placeholder="O que ficou de aprendizado? (opcional)" value={note} onChange={(e) => setNote(e.target.value)} style={{ ...cardInput, minHeight: 100, resize: 'vertical' }} />
           {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
-          <button type="button" disabled={busy} onClick={finish} style={{ ...primary, alignSelf: 'flex-start' }}>{busy ? 'Salvando…' : 'Finalizar e registrar no perfil'}</button>
+          <Button variant="primary" size="md" disabled={busy} onClick={finish} style={{ cursor: busy ? 'wait' : 'pointer', alignSelf: 'flex-start' }}>{busy ? 'Salvando…' : 'Finalizar e registrar no perfil'}</Button>
         </BottomSheet>
       )}
       {claude === 'panel' && <ClaudeAnalysisSheet api={api} initiativeId={initiative.id} product={initiative.product} onClose={() => { setClaude('off'); refresh(); }} onConnect={() => setClaude('connect')} onDone={() => go(`/p/${projectId}/iniciativas/${initiative.id}/analise`)} />}

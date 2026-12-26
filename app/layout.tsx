@@ -4,6 +4,7 @@ import '@/styles/tokens.css';
 import '@/styles/motion.css';
 import '@/styles/deck-motion.css';
 import '@/styles/base.css';
+import '@/styles/button.css';
 import '@/styles/profile.css';
 import '@/styles/prototype.css';
 import '@/styles/avisos.css';

@@ -1,11 +1,12 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { BackLink } from '@/components/ds/BackLink';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { TOOL_ICON_PARTS } from '@/components/ds/icons/ToolIcons';
-import { cardInput, darkBtn, label, mono } from '@/components/ds/tokens';
+import { cardInput, label, mono } from '@/components/ds/tokens';
 import { MOMENTS, type Tool } from '@/lib/tools';
 
 type RCard = { id: string; title: string; tag: string; description: string; impact: string; effort: string; metric: string; nextStep: string; decision: 'KEPT' | 'DISCARDED' | null; note: string };
@@ -76,8 +77,6 @@ export function MomentoClient({ user, projectId, initiative, tools, plays }: {
   const kept = cards.filter((c) => c.decision === 'KEPT');
   const done = play && !pending.length && cards.length > 0;
   const card = { color: 'var(--ink-900)', borderRadius: 'var(--r-22)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', height: 240, boxSizing: 'border-box', boxShadow: '0 16px 36px rgba(0,0,0,0.45)', textAlign: 'left', fontFamily: 'inherit' } as const;
-  const ghost = { ...darkBtn, background: 'transparent', color: 'var(--paper)', border: '1.5px solid var(--ink-400)', minHeight: 48 } as const;
-  const primary = { fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-15)', color: 'var(--ink-900)', background: 'var(--lilac-300)', border: '2px solid var(--ink-900)', borderRadius: 'var(--r-14)', minHeight: 48, padding: '0 20px', cursor: 'pointer' } as const;
   const kv = (k: string, v: string) => <span key={k} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><span style={label(10)}>{k}</span><span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.35 }}>{v}</span></span>;
 
   const KIND: Record<string, string> = { 'DIAGNÓSTICO': 'search', 'PESSOAS': 'people', 'DADOS': 'chart', 'IDEIAS': 'bulb', 'JORNADA': 'path', 'FUTURO': 'future', 'EXPLORAÇÃO': 'branches', 'PROVOCAÇÃO': 'ebulb', 'MERCADO': 'coffee', 'RARA · TENDÊNCIA': 'crystal', 'ANÁLISE': 'search', 'TESTE': 'test', 'MÉTRICAS': 'gauge', 'NARRATIVA': 'bubble', 'DECISÃO': 'sign' };
@@ -146,7 +145,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays }: {
           <section aria-label="Última resposta do agente" style={{ borderRadius: 'var(--r-22)', border: '1.5px dashed var(--ink-400)', padding: '18px 20px', display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-12)', alignItems: 'center' }}>
             <span aria-hidden="true" style={{ flex: '0 0 44px', height: 56, borderRadius: 'var(--r-10)', background: lt?.bg ?? 'var(--lilac-300)', border: '2px solid var(--ink-900)', boxShadow: '4px 4px 0 var(--ink-600)' }} />
             <span style={{ flex: '1 1 260px', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><span style={{ fontWeight: 600 }}>Deck de resposta · {lt?.title}</span><span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>{lastPlay.cards.filter((c) => c.decision === 'KEPT').length} na mesa · {lastPlay.cards.filter((c) => c.decision === 'DISCARDED').length} descartadas · {lastPlay.cards.filter((c) => !c.decision).length} pendentes</span></span>
-            <button type="button" onClick={() => jogar(lastPlay.toolId)} style={ghost}>Reabrir deck</button>
+            <Button variant="ghost" size="md" onClick={() => jogar(lastPlay.toolId)}>Reabrir deck</Button>
           </section>); })()}
         {error && !play && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
         <p style={{ margin: 0, color: 'var(--ink-300)', fontSize: 'var(--fs-14)' }}>As respostas são fixas por enquanto; o agente de IA entra no M9.</p>
@@ -269,7 +268,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays }: {
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ ...mono, fontSize: 'var(--fs-10)', color: 'var(--ink-300)' }}>NA MESA</span><b style={{ fontSize: 'var(--fs-22)' }}>{kept.length}</b></div>
                 </div>
               )}
-              <button type="button" onClick={close} style={{ ...ghost, alignSelf: 'flex-start' }}>Fechar e continuar depois</button>
+              <Button variant="ghost" size="md" onClick={close} style={{ alignSelf: 'flex-start' }}>Fechar e continuar depois</Button>
             </section>
           </div>
         </>

@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
@@ -69,7 +70,7 @@ export function CategoryDeck({ projectId, editing, loose, draft, onDraftChange, 
     { id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere a categoria?</Title><Help>{editing ? 'As skills tiradas ficam sem categoria, mas continuam no projeto.' : 'As skills aparecem no deck de Skills de cada pessoa do projeto.'}</Help>
       <SummaryRow k={`CATEGORIA · ${form.skills.length} ${form.skills.length === 1 ? 'SKILL' : 'SKILLS'}`} v={`${form.name || 'Nome da categoria'}: ${form.skills.join(', ') || '—'}`} />
-      {editing && <button type="button" disabled={busy} onClick={() => { if (window.confirm(`Remover a categoria "${editing.name}"? As skills continuam no projeto, sem categoria.`)) void call('DELETE'); }} style={{ alignSelf: 'flex-start', fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--ink-900)', background: 'transparent', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>Remover esta categoria</button>}
+      {editing && <Button variant="outline" size="compact" disabled={busy} onClick={() => { if (window.confirm(`Remover a categoria "${editing.name}"? As skills continuam no projeto, sem categoria.`)) void call('DELETE'); }} style={{ alignSelf: 'flex-start' }}>Remover esta categoria</Button>}
     </>) },
   ];
   return (
