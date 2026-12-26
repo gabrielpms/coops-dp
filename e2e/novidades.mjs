@@ -1,5 +1,6 @@
 // Caixa de Novidades (docs/iniciativas/novidades/especificacao.md). O número no começo de cada checagem é o critério de aceite.
 // Uso, no shell que carregou scripts/ambiente-teste.sh:  node e2e/novidades.mjs [regras|telas|ic|corridas|celular]   (sem nome, roda tudo)
+import { createHmac } from 'node:crypto';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -13,7 +14,9 @@ const until = async (f, ms = 9000) => { const t = Date.now(); let v; do { v = aw
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const call = (cookie) => async (m, u, b, raw) => { const r = await fetch(BASE + u, { method: m, redirect: 'manual', headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}) }, body: raw ?? (b && JSON.stringify(b)) }); const t = await r.text(); let d; try { d = JSON.parse(t); } catch { d = t; } return { s: r.status, d, t }; };
-const signup = async (name, email) => { const r = await fetch(BASE + '/api/auth/signup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, email, password: 'senha-forte-123', role: 'MANAGER' }) }); if (r.status !== 201) throw new Error(await r.text()); const cookie = r.headers.get('set-cookie').split(';')[0]; return { name, email, cookie, api: call(cookie) }; };
+// o convite entra pelo link: o código é o mesmo de lib/invites.ts, com o segredo do banco descartável
+const codeOf = async (email) => { const i = await db.invite.findFirst({ where: { email, status: 'PENDING' } }); return i ? `${i.id}.${createHmac('sha256', process.env.SESSION_SECRET).update(`coops-invite:${i.id}`).digest('base64url')}` : undefined; };
+const signup = async (name, email) => { const r = await fetch(BASE + '/api/auth/signup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, email, password: 'senha-forte-123', role: 'MANAGER', invite: await codeOf(email) }) }); if (r.status !== 201) throw new Error(await r.text()); const cookie = r.headers.get('set-cookie').split(';')[0]; return { name, email, cookie, api: call(cookie) }; };
 
 /** Dona do projeto, duas managers (Caio lidera a Joana), duas designers e a dona de outro projeto. */
 async function scene(skills = 10) {

@@ -33,7 +33,7 @@ export function EntrarClient({ next }: { next?: string }) {
         <PasswordField id="ent-senha" label="Senha" autoComplete="current-password" value={v.password} onChange={(password) => setV({ ...v, password })} />
         {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
         <button type="submit" disabled={busy} style={{ minHeight: 52, color: 'var(--ink-900)', background: 'var(--lilac-300)', border: 0, fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-16)', borderRadius: 'var(--r-14)', cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-10)' }}>{busy && <Spinner />}{busy ? 'Entrando…' : 'Entrar'}</button>
-        <p style={{ margin: 0, fontSize: 'var(--fs-14)', color: 'var(--ink-300)', textAlign: 'center' }}>Ainda não tem conta? <CoopsLink href="/cadastro">Criar conta</CoopsLink></p>
+        <p style={{ margin: 0, fontSize: 'var(--fs-14)', color: 'var(--ink-300)', textAlign: 'center' }}>Ainda não tem conta? <CoopsLink href={next?.startsWith('/convite/') ? next : '/cadastro'}>Criar conta</CoopsLink></p>
       </form>
     </main>
   );
