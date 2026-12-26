@@ -32,7 +32,7 @@ export function QuestionDeck({ tag, cards, step, onGo, nextLabel, busy, busyLabe
   return (
     <>
       {/* Grade em pilha: todas as cartas ocupam a mesma célula, então a altura é a da carta mais alta (mín. 480) e nenhuma rola por dentro. */}
-      <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', margin: '16px 28px 0 0', ...(adaptive ? { height: h, gridTemplateRows: 'minmax(0, 1fr)', transition: 'height 420ms cubic-bezier(.65,0,.25,1)' } : { minHeight: 480 }) }}>
+      <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', margin: '36px 28px 0 0', ...(adaptive ? { height: h, gridTemplateRows: 'minmax(0, 1fr)', transition: 'height 420ms cubic-bezier(.65,0,.25,1)' } : { minHeight: 480 }) }}>
         {cards.map((c, i) => {
           const g = i - step;
           const t = g < 0 ? 'translate(-118%, 24px) rotate(-12deg)' : `translate(${g * 16}px, ${-g * 12}px) rotate(${g * 3}deg) scale(${1 - g * 0.03})`;
