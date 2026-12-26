@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Coops · Ecossistema</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0E0E12}
+a{color:#B7A6FF}a:hover{color:#D9CFFF}
+@keyframes coopsSheetIn{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes coopsFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes coopsRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.coops-sheet-body{animation:coopsRise 420ms cubic-bezier(.22,1,.36,1) 160ms both}
+@media (prefers-reduced-motion: reduce){[role=dialog],.coops-overlay,.coops-sheet-body{animation:none!important}}
+/* Coops · interações padrão (DS) */
+.coops-m{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease,border-color .25s ease}
+.coops-m:hover,.coops-m:focus-visible{transform:translateY(-8px) rotate(-1.5deg)!important;box-shadow:8px 8px 0 #4B36B0!important;border-color:#B7A6FF!important;outline:none}
+.coops-m:active{transform:translateY(-2px) scale(.97)!important;box-shadow:3px 3px 0 #4B36B0!important;transition-duration:80ms}
+.coops-av{display:block;line-height:0;transform-origin:50% 90%}
+.coops-m:focus .coops-av,.coops-m:active .coops-av{animation:coopsWave .5s cubic-bezier(.34,1.4,.64,1) 1}
+@keyframes coopsWave{30%{transform:translateY(-12px) rotate(-6deg)}60%{transform:translateY(-6px) rotate(5deg)}100%{transform:none}}
+.coops-pile .coops-front,.coops-card{transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease}
+.coops-pile .coops-b1,.coops-pile .coops-b2{transition:transform .45s cubic-bezier(.34,1.3,.64,1)}
+.coops-pile:hover .coops-front,.coops-pile .coops-front:focus-visible{transform:translateY(-16px) rotate(-2deg)!important;outline:none}
+.coops-pile:hover .coops-b1{transform:rotate(6deg) translateX(10px)!important}
+.coops-pile:hover .coops-b2{transform:rotate(11deg) translateX(20px)!important}
+.coops-card:hover,.coops-card:focus-visible{transform:translateY(-10px) rotate(-1.5deg)!important;outline:none}
+.coops-pile .coops-front:active,.coops-pile .coops-front:focus,.coops-card:active,.coops-card:focus{animation:coopsPull .55s cubic-bezier(.65,0,.25,1) 1}
+@keyframes coopsPull{0%{transform:translateY(-16px) rotate(-2deg)}50%{transform:translateY(-44px) scale(1.04) rotate(0)}100%{transform:translateY(-16px) rotate(-2deg)}}
+.coops-m.coops-go{animation:coopsPress .5s cubic-bezier(.2,.8,.2,1) 1}
+.coops-m.coops-go .coops-av{animation:coopsWave .5s cubic-bezier(.34,1.4,.64,1) 1}
+@keyframes coopsPress{0%{transform:translateY(-8px) rotate(-1.5deg)}25%{transform:translateY(-2px) scale(.97)}100%{transform:translateY(-8px) rotate(-1.5deg)}}
+.coops-front.coops-go,.coops-card.coops-go{animation:coopsPull .55s cubic-bezier(.65,0,.25,1) 1}
+@media (prefers-reduced-motion: reduce){.coops-m,.coops-av,.coops-front,.coops-b1,.coops-b2,.coops-card{transition:none!important;animation:none!important}}
+/* Coops · transição entre páginas */
+body::after{content:"";position:fixed;inset:0;z-index:9999;background:#0E0E12;pointer-events:none;animation:coopsCurtainIn .5s cubic-bezier(.22,1,.36,1) .05s both}
+@keyframes coopsCurtainIn{from{opacity:1}to{opacity:0}}
+body::before{content:"";position:fixed;inset:0;z-index:9998;background:#0E0E12;pointer-events:none;opacity:0;transition:opacity .26s ease}
+html.coops-leaving body::before{opacity:1}
+@media (prefers-reduced-motion: reduce){body::after,body::before{animation:none!important;transition:none!important;opacity:0!important}}
+/* Coops · scroll */
+*{scrollbar-width:thin;scrollbar-color:rgba(127,124,140,.55) transparent}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:rgba(127,124,140,.55);border-radius:999px;border:3px solid transparent;background-clip:padding-box}
+*::-webkit-scrollbar-thumb:hover{background:rgba(183,166,255,.8);background-clip:padding-box;border:3px solid transparent}
+*::-webkit-scrollbar-corner{background:transparent}
+.coops-wz-card{scrollbar-color:rgba(14,14,18,.35) transparent}
+.coops-wz-card::-webkit-scrollbar-thumb{background:rgba(14,14,18,.3);background-clip:padding-box}
+.coops-wz-card::-webkit-scrollbar-thumb:hover{background:rgba(14,14,18,.55);background-clip:padding-box}
+.coops-wz-card::-webkit-scrollbar-track{margin:18px 0}
+.coops-wz-card>*{flex-shrink:0}
+/* Frame 17 · hero animado no hover */
+.h17-ring{transition:transform .9s cubic-bezier(.22,1,.36,1)}
+.h17:hover .h17-ring{transform:scale(1.18) translate(14px,14px)}
+.h17:hover .h17-ring2{transform:scale(1.12) translate(-14px,-10px)}
+.h17-top{transition:transform .6s cubic-bezier(.34,1.3,.64,1)}
+.h17:hover .h17-top{transform:translateY(-4px)}
+.h17-card{transition:transform .55s cubic-bezier(.34,1.5,.64,1) var(--d)}
+.h17:hover .h17-card{transform:translate(var(--x),-16px) rotate(calc(var(--r) * 1.7))!important}
+.h17:hover .h17-av{animation:h17Bob 1.8s ease-in-out infinite}
+.h17:hover .h17-av2{animation-delay:.25s}
+.h17:hover .h17-av3{animation-delay:.5s}
+@keyframes h17Bob{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-12px) rotate(-4deg)}60%{transform:translateY(-4px) rotate(3deg)}}
+.h17 h1{transition:letter-spacing .5s ease}
+.h17:hover h1{letter-spacing:-0.03em}
+@media (prefers-reduced-motion: reduce){.h17 *{animation:none!important;transition:none!important}}
+/* Coops · micro-interações dos ícones (DS) · em loop enquanto o card está em foco */
+.coops-pile svg,.coops-card svg,.coops-icdemo svg{overflow:visible}
+.coops-pile svg *,.coops-card svg *,.coops-icdemo svg *{transform-box:fill-box}
+.ic-arm,.ic-w,.ic-ring{transform-box:view-box!important;transform-origin:32px 32px}
+.ic-heart{transform-origin:50% 60%}.ic-ecg{stroke-dasharray:60}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-heart{animation:icBeat 1s ease-in-out infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-ecg{animation:icDraw60 1s ease-in-out infinite}
+@keyframes icBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}30%{transform:scale(.98)}45%{transform:scale(1.08)}}
+@keyframes icDraw60{0%{stroke-dashoffset:60}60%,100%{stroke-dashoffset:0}}
+.ic-peg{transform-origin:50% 100%}.ic-day{fill:none;stroke-width:1.75;opacity:0;transform-origin:50% 50%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-peg{animation:icPeg 1.2s cubic-bezier(.34,1.6,.64,1) infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-peg2{animation-delay:.1s}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-day{animation:icDay 2.6s cubic-bezier(.34,1.6,.64,1) infinite both}
+@keyframes icDay{0%,3%{opacity:0;transform:scale(.2)}12%,70%{opacity:1;transform:scale(1)}80%,100%{opacity:0;transform:scale(.6)}}
+@keyframes icPeg{0%,60%,100%{transform:none}25%{transform:translateY(-4px)}}
+.ic-star{transform-origin:50% 55%}.ic-shard{opacity:0;transform-origin:50% 50%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-star{animation:icBurst 1.8s cubic-bezier(.34,1.4,.64,1) infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-shard{animation:icShard 1.8s cubic-bezier(.2,.8,.3,1) infinite}
+@keyframes icBurst{0%{transform:scale(1);opacity:1}18%{transform:scale(1.18) rotate(-8deg);opacity:1}26%{transform:scale(.2);opacity:0}72%{transform:scale(.2);opacity:0}88%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes icShard{0%,22%{opacity:0;transform:translate(0,0) scale(.4) rotate(0)}28%{opacity:1}62%{opacity:1;transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--rt))}74%,100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.6) rotate(var(--rt))}}
+.ic-leaf{transform-box:view-box!important;transform-origin:32px 32px;opacity:0}.ic-leafp{fill:rgba(255,255,255,.6)}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-leaf{animation:icLeaf 1.3s cubic-bezier(.45,0,.35,1) infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-leaf2{animation-delay:.45s}
+@keyframes icLeaf{0%{opacity:0;transform:scaleX(1) skewY(0)}6%{opacity:1}40%{transform:scaleX(.15) skewY(-10deg)}75%{opacity:1;transform:scaleX(-1) skewY(0)}85%,100%{opacity:0;transform:scaleX(-1)}}
+.ic-bgx{transform-box:view-box!important;transform-origin:32px 32px}.ic-bgx2,.ic-bgx3{opacity:0}.ic-knob{stroke-width:6}.ic-playt{transform-origin:50% 50%}.ic-wave{transform-origin:50% 50%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-bgx{animation:icRot 4.2s cubic-bezier(.34,1.3,.64,1) infinite both}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-bgx2{animation-delay:1.4s}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-bgx3{animation-delay:2.8s}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-knob{animation:icKnob 1.4s linear 1.4s infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-playt{animation:icPlay .7s ease-in-out infinite alternate}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-wave{animation:icWav .7s ease-in-out infinite alternate}
+@keyframes icRot{0%{opacity:0;transform:translateY(10px) rotate(-10deg) scale(.7)}6%,30%{opacity:1;transform:none}36%,100%{opacity:0;transform:translateY(-10px) rotate(10deg) scale(.7)}}
+@keyframes icKnob{from{transform:translateX(0)}to{transform:translateX(30px)}}
+@keyframes icPlay{to{transform:scale(1.15)}}
+@keyframes icWav{from{opacity:.3;transform:scale(.92)}to{opacity:1;transform:scale(1.04)}}
+.ic-path{stroke-dasharray:70}.ic-jflag,.ic-flag{transform-origin:0% 50%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-path{animation:icDraw70 1.2s cubic-bezier(.65,0,.25,1) both}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-jflag{animation:icWave .5s ease-in-out .6s infinite}
+@keyframes icDraw70{0%{stroke-dashoffset:70}50%,100%{stroke-dashoffset:0}}
+@keyframes icWave{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(-12deg) scaleX(.85)}}
+.ic-fire{opacity:0;transform-origin:50% 0%}.ic-tw{opacity:0}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-rocket{animation:icRocket .9s ease-in-out infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-fire{animation:icFire .32s ease-in-out infinite alternate}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-fire2{animation-duration:.24s}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-tw{animation:icTw 1.1s linear infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-tw2{animation-delay:.3s}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-tw3{animation-delay:.55s}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-tw4{animation-delay:.8s}
+@keyframes icFire{from{opacity:.85;transform:translateY(-6px) scaleY(.8) scaleX(1.1)}to{opacity:1;transform:translateY(-6px) scaleY(1.2) scaleX(.9)}}
+@keyframes icTw{0%{opacity:0;transform:translateY(-10px)}20%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(22px)}}
+@keyframes icRocket{0%,100%{transform:translate(0,-6px)}25%{transform:translate(1px,-8px)}50%{transform:translate(0,-10px)}75%{transform:translate(-1px,-8px)}}
+.ic-mount{transition:transform .4s cubic-bezier(.34,1.4,.64,1)}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-flag{animation:icWave .45s ease-in-out infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-mount{transform:translateY(-2px)}
+.ic-fb{transform-origin:0% 50%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-fb{animation:icFb 1.4s cubic-bezier(.34,1.5,.64,1) infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-fb2{animation-delay:.1s}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-fb3{animation-delay:.2s}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-fb1{--s:.8}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-fb2{--s:1.3}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-fb3{--s:2}
+@keyframes icFb{0%,100%{transform:scaleX(1)}40%,60%{transform:scaleX(var(--s))}}
+.ic-sweep{transform-box:view-box!important;transform-origin:32px 32px}.ic-blip{stroke-width:5;opacity:0}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-sweep{animation:icSweep 1.8s linear infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-blip{animation:icBlip 1.8s ease-out infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-ring{animation:icPing 1.8s ease-out infinite}
+@keyframes icSweep{to{transform:rotate(360deg)}}
+@keyframes icBlip{0%,2%{opacity:0}6%{opacity:1}45%,100%{opacity:0}}
+@keyframes icPing{0%,4%,100%{transform:scale(1)}12%{transform:scale(1.05)}}
+.ic-ib{transform-origin:50% 100%}.ic-ib1{--a:1.8;--b:.6}.ic-ib2{--a:.55;--b:1.4}.ic-ib3{--a:1.6;--b:.5}.ic-ib4{--a:.55;--b:1.15}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-ib{animation:icBars 1.6s ease-in-out infinite}
+@keyframes icBars{0%,100%{transform:scaleY(1)}30%{transform:scaleY(var(--a))}65%{transform:scaleY(var(--b))}}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-arm{animation:icSee 1.6s cubic-bezier(.45,0,.55,1) infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-w{animation:icSeeW 1.6s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes icSee{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(14deg)}}
+@keyframes icSeeW{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(14deg) translateY(4px)}}
+@media (prefers-reduced-motion: reduce){.coops-pile svg *,.coops-card svg *,.coops-icdemo svg *{animation:none!important;transition:none!important}}
+/* Coops · menu da conta (DS) */
+.hb-av{transition:transform .2s ease,box-shadow .2s ease}.hb-av:hover{transform:scale(1.06)}.hb-av:focus-visible{outline:3px solid #B7A6FF;outline-offset:3px}
+.hb-item{transition:background .18s ease}.hb-item:hover,.hb-item:focus-visible{background:#212129;outline:none}
+@keyframes hbPop{from{opacity:0;transform:scale(.9) translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.hb-av,.hb-item{transition:none}}
+
+/* Coops · deck recebeu carta nova (volta para a lista) */
+.coops-nbadge{position:absolute;top:6px;left:16px;z-index:6;display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.08em;color:#0E0E12;background:#8FE3C8;border:2px solid #0E0E12;border-radius:999px;padding:4px 10px;pointer-events:none}
+.coops-nbadge i{width:7px;height:7px;border-radius:50%;background:#0E0E12;animation:coopsNPulse 1.6s ease-in-out infinite}
+@keyframes coopsNPulse{50%{transform:scale(1.6);opacity:.4}}
+.coops-peek{position:absolute;left:18px;right:44px;top:2px;height:76px;box-sizing:border-box;border-radius:16px 16px 0 0;border:2px solid #0E0E12;border-bottom:0;color:#0E0E12;padding:10px 14px;font-size:13px;font-weight:600;line-height:1.25;transition:transform .45s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.coops-peek span{display:block;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.08em;margin-bottom:2px}
+.coops-pile:hover .coops-peek,.coops-pile:focus-within .coops-peek{transform:translateY(-26px) rotate(-3deg)}
+.coops-pile.coops-ringed .coops-front{box-shadow:0 0 0 3px #0E0E12,0 0 0 7px #8FE3C8,0 16px 36px rgba(0,0,0,.45)!important}
+@media (prefers-reduced-motion:reduce){.coops-nbadge i,.coops-peek{animation:none!important;transition:none!important}}
+
+/* ===== Coops · Ecossistema ===== */
+#dk-grid .coops-card{position:relative}
+.coops-new{box-shadow:0 0 0 3px #0E0E12,0 0 0 7px #8FE3C8,0 16px 36px rgba(0,0,0,.45)!important}
+.coops-newtag{position:absolute;top:-12px;left:18px;z-index:2;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.08em;color:#0E0E12;background:#8FE3C8;border:2px solid #0E0E12;border-radius:999px;padding:3px 9px;transition:opacity .5s ease,transform .5s ease;pointer-events:none}
+.coops-dkly{position:absolute;inset:0;border-radius:24px;border:2px solid #0E0E12;transition:opacity .4s ease}
+.coops-dkban-ring,.coops-mban-ring{transition:transform .8s cubic-bezier(.22,1,.36,1)}
+.coops-dkban:hover .coops-dkban-ring,.coops-mban:hover .coops-mban-ring{transform:scale(1.12) translate(-14px,-10px)}
+.coops-dkban-ic,.coops-mban-ic{transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.coops-dkban:hover .coops-dkban-ic,.coops-mban:hover .coops-mban-ic{transform:rotate(-4deg) scale(1.04)}
+.coops-dkban-back:hover{color:#0E0E12!important;text-decoration:underline!important}
+.coops-dkban-add{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+.coops-dkban-add:hover{transform:translateY(-2px)}.coops-dkban-add:active{transform:scale(.96)}
+.coops-dkban a:focus-visible,.coops-dkban button:focus-visible,.coops-mban button:focus-visible{outline:3px solid #0E0E12;outline-offset:3px}
+.coops-x{transition:background-color .2s ease,color .2s ease,transform .18s cubic-bezier(.34,1.56,.64,1)}
+.coops-x svg{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.coops-x:hover,.coops-x:focus-visible{background:#F5F2EC!important;color:#0E0E12!important}
+.coops-x:hover svg{transform:rotate(90deg)}
+.coops-x:focus-visible{outline:3px solid #B7A6FF;outline-offset:2px}
+.tw-chip{transition:transform .16s ease,background .2s ease}.tw-chip:hover{transform:translateY(-2px)}.tw-chip:active{transform:scale(.96)}
+.tw-chip:focus-visible,.eco-link:focus-visible{outline:3px solid #0E0E12;outline-offset:2px}
+.tw-add{transition:border-color .2s ease,transform .3s cubic-bezier(.34,1.56,.64,1)}.tw-add:hover{border-color:#B7A6FF!important;transform:translateY(-6px)}.tw-add:focus-visible{outline:3px solid #B7A6FF;outline-offset:3px}
+.eco-back{transition:transform .2s ease}.eco-back:hover{transform:translateX(-4px);color:#F5F2EC!important}.eco-back:focus-visible{outline:3px solid #B7A6FF;outline-offset:3px}
+@keyframes ecoBorn{0%{opacity:0;transform:translateY(-140px) rotate(-10deg) scale(.92)}55%{opacity:1;transform:translateY(10px) rotate(1.5deg)}70%{transform:translateY(2px) scale(1.04,.94)}85%{transform:scale(.98,1.03)}100%{transform:none}}
+.eco-born{animation:ecoBorn .9s cubic-bezier(.34,1.2,.64,1) both}
+.eco-born .coops-front{box-shadow:0 0 0 3px #0E0E12,0 0 0 7px #8FE3C8,0 16px 36px rgba(0,0,0,.45)!important}
+.coops-nbadge{position:absolute;top:6px;left:16px;z-index:6;display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.08em;color:#0E0E12;background:#8FE3C8;border:2px solid #0E0E12;border-radius:999px;padding:4px 10px;pointer-events:none}
+.coops-nbadge i{width:7px;height:7px;border-radius:50%;background:#0E0E12;animation:coopsNPulse 1.6s ease-in-out infinite}
+@keyframes coopsNPulse{50%{transform:scale(1.6);opacity:.4}}
+.coops-peek{position:absolute;left:18px;right:44px;top:2px;height:76px;box-sizing:border-box;border-radius:16px 16px 0 0;border:2px solid #0E0E12;border-bottom:0;color:#0E0E12;padding:10px 14px;font-size:13px;font-weight:600;line-height:1.25;transition:transform .45s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.coops-peek span{display:block;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.08em;margin-bottom:2px}
+.coops-pile:hover .coops-peek,.coops-pile:focus-within .coops-peek{transform:translateY(-26px) rotate(-3deg)}
+.coops-pile.coops-ringed .coops-front{box-shadow:0 0 0 3px #0E0E12,0 0 0 7px #8FE3C8,0 16px 36px rgba(0,0,0,.45)!important}
+.eco-dot{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.coops-pile:hover .eco-dot{transform:translateY(-3px)}
+.coops-pile:hover .eco-dot:nth-child(2n){transform:translateY(2px)}
+.eco-empty .coops-front{background:transparent!important;border-style:dashed!important;border-color:#4A4858!important;color:#F5F2EC!important;box-shadow:none!important}
+.eco-empty .coops-b1,.eco-empty .coops-b2{opacity:0}
+.eco-empty:hover .coops-front{border-color:var(--dc)!important}
+.eco-meter{display:inline-block;width:18px;height:18px;border-radius:50%;box-sizing:border-box;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.coops-card:hover .eco-meter{transform:scale(1.12)}
+/* ícones do ecossistema · grid 64 · 2px · animam no hover/foco */
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-mban:hover,.coops-icdemo:hover) .eco-o1{animation:ecoOrb 3.2s linear infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-mban:hover,.coops-icdemo:hover) .eco-o2{animation:ecoOrb 2s linear infinite reverse}
+.eco-o1,.eco-o2,.eco-star,.eco-key,.eco-die,.eco-radar{transform-box:view-box!important;transform-origin:32px 32px}
+@keyframes ecoOrb{to{transform:rotate(360deg)}}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-star{animation:ecoStar 1.6s cubic-bezier(.34,1.4,.64,1) infinite}
+@keyframes ecoStar{0%,100%{transform:none}35%{transform:rotate(45deg) scale(1.12)}60%{transform:rotate(45deg) scale(.96)}}
+.eco-tw{opacity:.0}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-tw{animation:ecoTw 1.2s ease-in-out infinite}
+.eco-tw2{animation-delay:.4s!important}
+@keyframes ecoTw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+.eco-flag{transform-box:fill-box!important;transform-origin:0 50%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-flag{animation:ecoFlag .45s ease-in-out infinite alternate}
+@keyframes ecoFlag{to{transform:skewY(-12deg) scaleX(.82)}}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-die{animation:ecoRoll 1.6s cubic-bezier(.34,1.4,.64,1) infinite}
+@keyframes ecoRoll{0%{transform:none}30%{transform:translateY(-10px) rotate(90deg)}45%{transform:translateY(0) rotate(90deg) scale(1.06,.94)}55%,100%{transform:rotate(90deg)}}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-key{animation:ecoKey 1.8s cubic-bezier(.34,1.4,.64,1) infinite}
+@keyframes ecoKey{0%,100%{transform:none}35%,60%{transform:rotate(-28deg)}}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-radar{animation:ecoRadar 1.8s ease-in-out infinite}
+@keyframes ecoRadar{0%,100%{transform:scale(1)}50%{transform:scale(1.14) rotate(6deg)}}
+.eco-bar{transform-box:fill-box!important;transform-origin:50% 100%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-bar{animation:ecoBar 1.6s cubic-bezier(.34,1.4,.64,1) infinite}
+.eco-bar2{animation-delay:.12s!important}.eco-bar3{animation-delay:.24s!important}.eco-bar4{animation-delay:.36s!important}
+@keyframes ecoBar{0%{transform:scaleY(.3)}45%,100%{transform:scaleY(1)}}
+.eco-trend{stroke-dasharray:48;stroke-dashoffset:0}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-trend{animation:ecoDraw 1.6s ease infinite}
+@keyframes ecoDraw{0%,20%{stroke-dashoffset:48}70%,100%{stroke-dashoffset:0}}
+.eco-bub{stroke-width:5;opacity:0}
+.eco-dart{transform-box:view-box!important;transform-origin:32px 32px}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-dart{animation:ecoDart 1.6s cubic-bezier(.34,1.4,.64,1) infinite}
+@keyframes ecoDart{0%{transform:translate(14px,-14px);opacity:0}25%{opacity:1}45%{transform:none}52%{transform:translate(-1px,1px)}60%,100%{transform:none}}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-bub{animation:ecoBub 1.4s ease-in infinite}
+.eco-bub2{animation-delay:.45s!important}.eco-bub3{animation-delay:.9s!important}
+@keyframes ecoBub{0%{opacity:0;transform:translateY(4px)}25%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+.eco-ray{opacity:.0}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-ray{animation:ecoRay 1s ease-in-out infinite alternate}
+@keyframes ecoRay{from{opacity:.1}to{opacity:1}}
+.eco-glow{transition:fill .3s ease}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-glow{fill:#F5F2EC}
+@keyframes coopsFocusIn{from{transform:translate(var(--fdx),var(--fdy)) scale(var(--fs));opacity:.35}to{transform:none;opacity:1}}
+@keyframes coopsFocusOut{from{transform:none;opacity:1}to{transform:translate(var(--fdx),var(--fdy)) scale(var(--fs));opacity:0}}
+.coops-focus{transform-origin:50% 0}
+.coops-focus .coops-fx-body{animation:coopsFadeIn 260ms 200ms ease both}
+.coops-focus button:not(.coops-x):focus-visible,.coops-focus a:focus-visible{outline:3px solid #0E0E12;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.coops-focus,.coops-focus .coops-fx-body{animation:none!important}.coops-x,.coops-x svg{transition:none!important;transform:none!important}}
+.coops-focus .coops-fx-body{scrollbar-width:thin;scrollbar-color:rgba(14,14,18,.38) transparent}
+.coops-focus .coops-fx-body::-webkit-scrollbar{width:8px}
+.coops-focus .coops-fx-body::-webkit-scrollbar-track{background:transparent;margin:56px 0 64px}
+.coops-focus .coops-fx-body::-webkit-scrollbar-thumb{background:rgba(14,14,18,.32);border-radius:999px}
+.coops-focus .coops-fx-body::-webkit-scrollbar-thumb:hover{background:rgba(14,14,18,.55)}
+.coops-focus .coops-fx-body>:first-child{position:sticky;top:var(--fx-st,0px);z-index:5;background:var(--fbg);padding-bottom:12px;margin-bottom:-12px;box-shadow:0 12px 12px -12px rgba(14,14,18,.28)}
+.coops-focus .coops-fx-foot{position:sticky;bottom:var(--fx-sb,0px);z-index:5;background:var(--fbg);padding-bottom:2px;box-shadow:0 -12px 12px -12px rgba(14,14,18,.28)}
+
+.eco-kic{transform-box:view-box!important;transform-origin:32px 32px}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-kic{animation:ecoKic 1.4s cubic-bezier(.34,1.4,.64,1) infinite}
+@keyframes ecoKic{0%,100%{transform:none}30%{transform:translateY(-4px) rotate(-8deg) scale(1.08)}55%{transform:translateY(0) rotate(4deg)}}
+.eco-prog{animation:ecoProg .9s cubic-bezier(.22,1,.36,1) .35s both;transform-origin:0 50%}
+@keyframes ecoProg{from{transform:scaleX(0)}to{transform:none}}
+
+/* ícones por tipo · cada um com a sua animação */
+.eco-blink,.eco-alert,.eco-zap,.eco-wrench,.eco-pop,.eco-cup,.eco-awn,.eco-door,.eco-gapl,.eco-gapr,.eco-slice,.eco-mic{transform-box:fill-box!important}
+.eco-blink{transform-origin:50% 50%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-blink{animation:ecoBlink 2.4s ease-in-out infinite}
+@keyframes ecoBlink{0%,40%,52%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
+.eco-look{transform-box:fill-box!important}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-look{animation:ecoBlink 2.4s ease-in-out infinite,ecoLook 2.4s ease-in-out infinite}
+@keyframes ecoLook{0%,30%{translate:0 0}60%,90%{translate:5px 0}}
+.eco-gem{transition:fill .3s ease}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-gem{animation:ecoGem 1.8s ease-in-out infinite}
+@keyframes ecoGem{0%,100%{fill:rgba(245,242,236,0)}45%{fill:rgba(245,242,236,.95)}}
+.eco-glint{opacity:0;transform-box:fill-box!important;transform-origin:50% 50%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-glint{animation:ecoGlint 1.8s ease-in-out infinite}
+.eco-glint2{animation-delay:.6s!important}
+@keyframes ecoGlint{0%,20%{opacity:0;transform:scale(.2) rotate(0)}45%{opacity:1;transform:scale(1.2) rotate(45deg)}70%,100%{opacity:0;transform:scale(.3) rotate(90deg)}}
+.eco-zap{transform-origin:50% 50%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-zap{animation:ecoZap 1.1s steps(1) infinite}
+@keyframes ecoZap{0%{transform:none;fill:none}10%{transform:translate(-2px,1px);fill:#0E0E12}20%{transform:translate(2px,-1px);fill:none}30%{transform:none;fill:#0E0E12}40%,100%{transform:none;fill:none}}
+.eco-alert{transform-origin:50% 100%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-alert{animation:ecoAlert .9s ease-in-out infinite}
+@keyframes ecoAlert{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+.eco-excl{transform-box:fill-box!important;transform-origin:50% 0}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-excl{animation:ecoExcl .9s ease-in-out infinite}
+@keyframes ecoExcl{0%,100%{transform:none}50%{transform:scaleY(1.2)}}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-gapl{animation:ecoGapL 1.6s cubic-bezier(.34,1.4,.64,1) infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-gapr{animation:ecoGapR 1.6s cubic-bezier(.34,1.4,.64,1) infinite}
+@keyframes ecoGapL{0%,100%{transform:none}50%{transform:translateX(-4px) rotate(-4deg)}}
+@keyframes ecoGapR{0%,100%{transform:none}50%{transform:translateX(4px) rotate(4deg)}}
+.eco-pop{transform-origin:50% 50%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-pop{animation:ecoPop 1.6s cubic-bezier(.34,1.6,.64,1) infinite}
+@keyframes ecoPop{0%,100%{transform:scale(1)}20%{transform:scale(.88)}40%{transform:scale(1.06)}}
+.eco-tick{stroke-dasharray:32;stroke-dashoffset:0}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-tick{animation:ecoTick 1.6s cubic-bezier(.65,0,.25,1) infinite}
+@keyframes ecoTick{0%,20%{stroke-dashoffset:32}55%,100%{stroke-dashoffset:0}}
+.eco-wrench{transform-origin:85% 15%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-wrench{animation:ecoWrench 1.2s ease-in-out infinite}
+@keyframes ecoWrench{0%,100%{transform:rotate(0)}30%{transform:rotate(-24deg)}55%{transform:rotate(6deg)}}
+.eco-type{stroke-width:5;transform-box:fill-box!important}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-type{animation:ecoType 1s ease-in-out infinite}
+.eco-type2{animation-delay:.15s!important}.eco-type3{animation-delay:.3s!important}
+@keyframes ecoType{0%,60%,100%{transform:none}30%{transform:translateY(-4px)}}
+.eco-slice{transform-origin:0 100%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-slice{animation:ecoSlice 1.6s cubic-bezier(.34,1.5,.64,1) infinite}
+@keyframes ecoSlice{0%,100%{transform:none}40%,70%{transform:translate(4px,-4px)}}
+.eco-cup{transform-origin:50% 50%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-cup{animation:ecoCup 1.2s ease-in-out infinite}
+.eco-cup2{animation-delay:.3s!important}
+@keyframes ecoCup{0%,100%{transform:scale(1)}40%{transform:scale(1.15,1.08)}}
+.eco-mic{stroke-dasharray:20;stroke-dashoffset:0}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-mic{animation:ecoMic 1.2s ease infinite}
+@keyframes ecoMic{0%,20%{stroke-dashoffset:20}60%,100%{stroke-dashoffset:0}}
+.eco-awn{transform-origin:50% 0}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-awn{animation:ecoAwn 1.4s ease-in-out infinite}
+@keyframes ecoAwn{0%,100%{transform:none}35%{transform:skewX(-6deg) scaleY(1.06)}70%{transform:skewX(4deg)}}
+.eco-door{transform-origin:0 50%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-door{animation:ecoDoor 1.4s ease-in-out infinite}
+@keyframes ecoDoor{0%,100%{transform:none}50%{transform:scaleX(.45)}}
+.eco-spk{opacity:0;transform-box:fill-box!important;transform-origin:50% 50%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-spk{animation:ecoSpk 1.2s ease-in-out infinite}
+.eco-spk2{animation-delay:.4s!important}
+@keyframes ecoSpk{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+@media (max-width:640px){#eco-title,#pr-title,#dk-title{font-size:38px!important}}
+@media (prefers-reduced-motion: reduce){.eco-born,.eco-dot,.eco-meter,.tw-add,.eco-back,[class*="eco-"] *{animation:none!important;transition:none!important}.eco-tw,.eco-ray,.eco-bub{opacity:0!important}}
+</style>
+</helmet>
+<div data-fx-root="1" style="position: relative; font-family: 'Schibsted Grotesk', system-ui, sans-serif; color: #F5F2EC; background: #0E0E12; min-height: 1300px; box-sizing: border-box; padding: 24px 32px 56px; overflow: hidden">
+<div style="max-width: 1216px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap">
+<a href="Coops03-Hub.dc.html" style="color: #F5F2EC; text-decoration: none; font-size: 26px; font-weight: 800; letter-spacing: -0.03em">coops<span style="color: #B7A6FF">.</span></a>
+<span style="font-size: 14px; color: #A3A1AD; border: 1px solid #2C2C36; border-radius: 999px; padding: 8px 12px">Nimbo Pay</span>
+<nav aria-label="Produtos" style="display: flex; gap: 4px; background: #17171D; border: 1px solid #2C2C36; border-radius: 14px; padding: 4px">
+<a href="Coops05-Time.dc.html" style="color: #A3A1AD; text-decoration: none; font-size: 14px; border-radius: 10px; padding: 10px 16px">Time</a>
+<a href="Coops08-Iniciativa.dc.html" style="color: #A3A1AD; text-decoration: none; font-size: 14px; border-radius: 10px; padding: 10px 16px">Iniciativas</a>
+<a href="Coops22-Ecossistema.dc.html" aria-current="page" style="color: #0E0E12; background: #B7A6FF; text-decoration: none; font-weight: 600; font-size: 14px; border-radius: 10px; padding: 10px 16px">Ecossistema</a>
+</nav>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #0E0E12; background: #B7A6FF; border-radius: 999px; padding: 6px 10px">MANAGER</span>
+<div style="position: relative"><button type="button" class="hb-av" onClick="{{acctToggle}}" aria-haspopup="true" aria-expanded="{{acctExp}}" aria-label="Abrir o menu da sua conta" style="display: block; padding: 0; border: 0; background: transparent; border-radius: 50%; cursor: pointer; line-height: 0; box-shadow: {{acctRing}}"><dc-import name="CoopsAvatar" skin="#E0B08A" hair-style="longo" shirt-style="blazer" bg="#F3D36B" size="{{ 44 }}" label="Seu avatar" hint-size="44px,44px"></dc-import></button><sc-if value="{{acctOpen}}" hint-placeholder-val="{{ false }}"><div role="menu" aria-label="Sua conta" style="animation: hbPop 260ms cubic-bezier(.34,1.4,.64,1) both; transform-origin: top right; position: absolute; right: 0; top: 56px; z-index: 30; width: 280px; box-sizing: border-box; border-radius: 22px; background: #17171D; border: 1.5px solid #2C2C36; box-shadow: 0 24px 50px rgba(0,0,0,0.55); padding: 10px; display: flex; flex-direction: column; gap: 4px; text-align: left"><div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 12px; border-bottom: 1px solid #2C2C36; margin-bottom: 4px"><span style="font-size: 16px; font-weight: 700; color: #F5F2EC">Marina Lopes</span><span style="font-size: 13px; color: #A3A1AD">marina@nimbo.com</span></div><a role="menuitem" class="hb-item" href="Coops21-Admin.dc.html" style="display: flex; align-items: center; gap: 12px; color: #F5F2EC; text-decoration: none; border-radius: 14px; padding: 10px 12px; min-height: 48px; box-sizing: border-box"><span style="flex: none; width: 36px; height: 36px; border-radius: 10px; background: #B7A6FF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E0E12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg></span><span style="display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">Administração</span><span style="font-size: 12px; color: #A3A1AD">Projetos, lideranças, skills e seus dados</span></span></a><button type="button" role="menuitem" class="hb-item" onClick="{{acctToggle}}" style="display: flex; align-items: center; gap: 12px; font-family: inherit; color: #A3A1AD; background: transparent; border: 0; text-align: left; border-radius: 14px; padding: 10px 12px; min-height: 48px; cursor: pointer"><span style="flex: none; width: 36px; height: 36px; border-radius: 10px; border: 1.5px solid #3A3846; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"></path></svg></span><span style="font-size: 15px; font-weight: 600">Sair</span></button></div></sc-if></div>
+</div>
+</header>
+
+<sc-if value="{{vList}}" hint-placeholder-val="{{ true }}">
+<section class="coops-mban" aria-labelledby="eco-title" style="position: relative; border-radius: 28px; border: 2px solid #0E0E12; background: #A9D8F5; color: #0E0E12; padding: 26px 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px 28px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,0.45); animation: {{enterBan}}">
+<span aria-hidden="true" class="coops-mban-ring" style="position: absolute; right: -70px; bottom: -110px; width: 320px; height: 320px; border-radius: 50%; border: 2px solid rgba(14,14,18,0.18); box-shadow: 0 0 0 44px rgba(14,14,18,0.04); pointer-events: none"></span>
+<div aria-hidden="true" class="coops-mban-ic" style="position: relative; flex: none; width: 116px; height: 116px; box-sizing: border-box; border-radius: 24px; border: 2px solid #0E0E12; background: rgba(245,242,236,0.55); display: flex; align-items: center; justify-content: center"><svg width="84" height="84" viewBox="0 0 64 64" fill="none" stroke="#0E0E12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="overflow: visible"><sc-for list="{{icEco}}" as="pt" hint-placeholder-count="3"><path class="{{pt.c}}" d="{{pt.d}}" fill="{{pt.f}}"></path></sc-for></svg></div>
+<div style="position: relative; flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em">NIMBO PAY · CICLO Q4 · SEMANA 6 DE 12</span>
+<h1 id="eco-title" style="margin: 0; font-size: 52px; font-weight: 800; letter-spacing: -0.035em; line-height: 1">Ecossistema</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.45; max-width: 640px">Os produtos do projeto e o que move cada um: visão, desafios, apostas, recursos, indicadores e o que o time aprendeu no ciclo.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px"><sc-for list="{{ecoStats}}" as="st" hint-placeholder-count="3"><span style="display: inline-flex; align-items: baseline; gap: 6px; border: 1.5px solid #0E0E12; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; background: rgba(245,242,236,0.55)"><span style="font-family: 'JetBrains Mono', monospace">{{st.n}}</span>{{st.t}}</span></sc-for></div>
+</div>
+<div style="position: relative; flex: none"><button type="button" class="coops-dkban-add" onClick="{{newProd}}" style="font-family: inherit; font-weight: 600; font-size: 15px; color: #F5F2EC; background: #0E0E12; border: 2px solid #0E0E12; border-radius: 14px; min-height: 48px; padding: 0 20px; cursor: pointer">+ Produto</button></div>
+</section>
+
+<section aria-labelledby="eco-prods" style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px"><h2 id="eco-prods" style="margin: 0; font-size: 24px; font-weight: 700">Produtos</h2><span style="font-size: 14px; color: #A3A1AD">Cada produto é uma pilha de decks. Escolha um para abrir.</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px">
+<sc-for list="{{prods}}" as="p" hint-placeholder-count="3">
+<div class="coops-pile {{p.cls}}" style="position: relative; height: 380px; animation: {{p.anim}}">
+<div class="coops-b2" aria-hidden="true" style="position: absolute; left: 22px; top: 0; right: 0; height: 340px; border-radius: 22px; background: {{p.b2}}; border: 2px solid #0E0E12; transform: rotate(5deg)"></div>
+<div class="coops-b1" aria-hidden="true" style="position: absolute; left: 12px; top: 10px; right: 10px; height: 340px; border-radius: 22px; background: {{p.b1}}; border: 2px solid #0E0E12; transform: rotate(2.5deg)"></div>
+<button type="button" class="coops-front" onClick="{{p.open}}" aria-label="{{p.aria}}" style="position: absolute; left: 0; top: 24px; right: 22px; height: 340px; box-sizing: border-box; border-radius: 22px; background: {{p.bg}}; color: #0E0E12; border: 2px solid #0E0E12; padding: 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 16px 36px rgba(0,0,0,0.45); font-family: inherit; text-align: left; cursor: pointer">
+<span style="width: 100%; display: flex; justify-content: space-between; align-items: flex-start"><span aria-hidden="true" style="width: 56px; height: 56px; box-sizing: border-box; border-radius: 16px; border: 2px solid #0E0E12; background: rgba(245,242,236,0.6); display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; letter-spacing: -0.04em">{{p.ini}}</span><span style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-size: 44px; font-weight: 600; line-height: 1; letter-spacing: -0.03em">{{p.count}}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; margin-top: 6px">{{p.countLabel}}</span></span></span>
+<span aria-hidden="true" style="display: grid; grid-template-columns: repeat(8, 16px); gap: 6px; margin-top: 8px"><sc-for list="{{p.dots}}" as="dt" hint-placeholder-count="8"><span class="eco-dot" style="width: 16px; height: 16px; box-sizing: border-box; border-radius: 5px; background: {{dt.bg}}; border: 1.5px {{dt.bs}} #0E0E12"></span></sc-for></span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; margin-top: auto">{{p.kicker}}</span>
+<span style="font-size: 21px; font-weight: 600; line-height: 1.2">{{p.nome}}</span>
+<span style="width: 100%; box-sizing: border-box; font-size: 13px; line-height: 1.4; border-top: 1.5px solid #0E0E12; padding-top: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{p.frase}}</span>
+</button>
+<sc-if value="{{p.isBorn}}" hint-placeholder-val="{{ false }}"><span class="coops-nbadge"><i></i>NOVO PRODUTO</span></sc-if>
+</div>
+</sc-for>
+<button type="button" onClick="{{newProd}}" class="tw-add" style="font-family: inherit; height: 364px; margin-top: 16px; box-sizing: border-box; border-radius: 22px; background: transparent; border: 1.5px dashed #4A4858; color: #F5F2EC; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; cursor: pointer; padding: 20px"><span style="width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid #4A4858; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span><span style="font-size: 17px; font-weight: 600">Novo produto</span><span style="font-size: 13px; color: #A3A1AD; text-align: center; max-width: 220px">Cadastre o produto e escolha os decks que ele vai ter</span></button>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{vProd}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="eco-back" onClick="{{toList}}" style="align-self: flex-start; font-family: inherit; font-size: 14px; color: #A3A1AD; background: none; border: 0; padding: 0; cursor: pointer">← Ecossistema</button>
+<section class="coops-mban" aria-labelledby="pr-title" style="position: relative; border-radius: 28px; border: 2px solid #0E0E12; background: {{pr.bg}}; color: #0E0E12; padding: 26px 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px 28px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,0.45); animation: {{enterBan}}">
+<span aria-hidden="true" class="coops-mban-ring" style="position: absolute; right: -70px; bottom: -110px; width: 320px; height: 320px; border-radius: 50%; border: 2px solid rgba(14,14,18,0.18); box-shadow: 0 0 0 44px rgba(14,14,18,0.04); pointer-events: none"></span>
+<div aria-hidden="true" class="coops-mban-ic" style="position: relative; flex: none; width: 116px; height: 116px; box-sizing: border-box; border-radius: 24px; border: 2px solid #0E0E12; background: rgba(245,242,236,0.6); display: flex; align-items: center; justify-content: center; font-size: 60px; font-weight: 800; letter-spacing: -0.05em">{{pr.ini}}</div>
+<div style="position: relative; flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em">{{pr.kicker}}</span>
+<h1 id="pr-title" style="margin: 0; font-size: 52px; font-weight: 800; letter-spacing: -0.035em; line-height: 1">{{pr.nome}}</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.45; max-width: 640px">{{pr.frase}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px"><sc-for list="{{pr.stats}}" as="st" hint-placeholder-count="3"><span style="display: inline-flex; align-items: baseline; gap: 6px; border: 1.5px solid #0E0E12; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; background: rgba(245,242,236,0.55)"><span style="font-family: 'JetBrains Mono', monospace">{{st.n}}</span>{{st.t}}</span></sc-for></div>
+</div>
+<div style="position: relative; flex: none"><button type="button" class="coops-dkban-add" onClick="{{pr.edit}}" style="font-family: inherit; font-weight: 600; font-size: 15px; color: #F5F2EC; background: #0E0E12; border: 2px solid #0E0E12; border-radius: 14px; min-height: 48px; padding: 0 20px; cursor: pointer">Editar produto</button></div>
+</section>
+<section aria-labelledby="pr-decks" style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px"><h2 id="pr-decks" style="margin: 0; font-size: 24px; font-weight: 700">Decks do produto</h2><span style="font-size: 14px; color: #A3A1AD">Escolha um deck para ver e criar cartas</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px">
+<sc-for list="{{pr.decks}}" as="d" hint-placeholder-count="8">
+<div class="coops-pile {{d.cls}}" style="position: relative; height: 380px; --dc: {{d.bg}}; animation: {{d.anim}}">
+<sc-if value="{{d.hasNew}}" hint-placeholder-val="{{ false }}"><span class="coops-peek" style="background: {{d.bg}}"><span>{{d.peekK}}</span>{{d.peekT}}</span></sc-if>
+<div class="coops-b2" aria-hidden="true" style="position: absolute; left: 22px; top: 0; right: 0; height: 340px; border-radius: 22px; background: {{d.b2}}; border: 2px solid #0E0E12; transform: rotate(5deg)"></div>
+<div class="coops-b1" aria-hidden="true" style="position: absolute; left: 12px; top: 10px; right: 10px; height: 340px; border-radius: 22px; background: {{d.b1}}; border: 2px solid #0E0E12; transform: rotate(2.5deg)"></div>
+<button type="button" class="coops-front" onClick="{{d.open}}" aria-label="{{d.aria}}" style="position: absolute; left: 0; top: 24px; right: 22px; height: 340px; box-sizing: border-box; border-radius: 22px; background: {{d.bg}}; color: #0E0E12; border: 2px solid #0E0E12; padding: 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 16px 36px rgba(0,0,0,0.45); font-family: inherit; text-align: left; cursor: pointer">
+<span style="width: 100%; display: flex; justify-content: space-between; align-items: flex-start"><span style="display: inline-flex; width: 56px; height: 56px; align-items: center; justify-content: center; border-radius: 16px; background: {{d.icBg}}"><svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="{{d.ink}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="overflow: visible"><sc-for list="{{d.parts}}" as="pt" hint-placeholder-count="3"><path class="{{pt.c}}" d="{{pt.d}}" fill="{{pt.f}}"></path></sc-for></svg></span><span style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-size: 44px; font-weight: 600; line-height: 1; letter-spacing: -0.03em">{{d.count}}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; margin-top: 6px">{{d.countLabel}}</span></span></span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; margin-top: auto">{{d.upper}}</span>
+<span style="font-size: 19px; font-weight: 600; line-height: 1.25">{{d.sub}}</span>
+<span style="width: 100%; box-sizing: border-box; font-size: 13px; border-top: 1.5px {{d.lineStyle}} currentColor; padding-top: 10px">{{d.foot}}</span>
+</button>
+<sc-if value="{{d.hasNew}}" hint-placeholder-val="{{ false }}"><span class="coops-nbadge"><i></i>{{d.newLabel}}</span></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{pr.hasOff}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{pr.turnOn}}" class="tw-add" style="font-family: inherit; height: 340px; margin-top: 24px; box-sizing: border-box; border-radius: 22px; background: transparent; border: 1.5px dashed #4A4858; color: #F5F2EC; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; cursor: pointer; padding: 20px"><span style="width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid #4A4858; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span><span style="font-size: 17px; font-weight: 600">Ligar deck</span><span style="font-size: 13px; color: #A3A1AD; text-align: center; max-width: 220px">{{pr.offText}}</span></button></sc-if>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{vDeck}}" hint-placeholder-val="{{ false }}">
+<section class="coops-icdemo coops-dkban" aria-labelledby="dk-title" style="position: relative; border-radius: 28px; border: 2px solid #0E0E12; background: {{cd.bg}}; color: #0E0E12; padding: 26px 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px 28px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,0.45); animation: {{enterBan}}">
+<span aria-hidden="true" class="coops-dkban-ring" style="position: absolute; right: -70px; bottom: -110px; width: 320px; height: 320px; border-radius: 50%; border: 2px solid rgba(14,14,18,0.18); box-shadow: 0 0 0 44px rgba(14,14,18,0.04); pointer-events: none"></span>
+<div aria-hidden="true" style="position: relative; flex: none; width: 116px; height: 116px"><span id="dk-l2" class="coops-dkly" style="background: {{cd.bg}}; filter: brightness(.62); opacity: {{cd.pile2}}; transform: rotate(6deg) translate(7px,-7px)"></span><span id="dk-l1" class="coops-dkly" style="background: {{cd.bg}}; filter: brightness(.8); opacity: {{cd.pile1}}; transform: rotate(3deg) translate(3px,-3px)"></span><div class="coops-dkban-ic" style="position: absolute; inset: 0; box-sizing: border-box; border-radius: 24px; border: 2px {{cd.icBorder}} #0E0E12; background: linear-gradient(rgba(245,242,236,0.55),rgba(245,242,236,0.55)), {{cd.bg}}; display: flex; align-items: center; justify-content: center"><svg width="84" height="84" viewBox="0 0 64 64" fill="none" stroke="#0E0E12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="overflow: visible"><sc-for list="{{cd.parts}}" as="pt" hint-placeholder-count="3"><path class="{{pt.c}}" d="{{pt.d}}" fill="{{pt.f}}"></path></sc-for></svg></div></div>
+<div style="position: relative; flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<button type="button" class="coops-dkban-back" onClick="{{toProd}}" style="align-self: flex-start; font-family: inherit; font-size: 14px; color: rgba(14,14,18,0.72); background: none; border: 0; padding: 0; cursor: pointer">← {{cd.prodNome}}</button>
+<h1 id="dk-title" style="margin: 0; font-size: 52px; font-weight: 800; letter-spacing: -0.035em; line-height: 1">{{cd.title}}</h1>
+<p id="dk-sub" style="margin: 0 0 8px; font-size: 17px; line-height: 1.4; max-width: 640px">{{cd.sub}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{cd.stats}}" as="st" hint-placeholder-count="2"><span class="coops-dkstat" style="display: inline-flex; align-items: baseline; gap: 6px; border: 1.5px solid #0E0E12; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; background: rgba(245,242,236,0.55)"><span style="font-family: 'JetBrains Mono', monospace">{{st.n}}</span>{{st.t}}</span></sc-for></div>
+</div>
+<div style="position: relative; flex: none"><button type="button" class="coops-dkban-add" onClick="{{cd.addNew}}" style="font-family: inherit; font-weight: 600; font-size: 15px; color: #F5F2EC; background: #0E0E12; border: 2px solid #0E0E12; border-radius: 14px; min-height: 48px; padding: 0 20px; cursor: pointer">+ {{cd.add}}</button></div>
+</section>
+<sc-if value="{{cd.hasFilters}}" hint-placeholder-val="{{ true }}"><div role="group" aria-label="Filtrar cartas" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{cd.filters}}" as="f" hint-placeholder-count="3"><button type="button" aria-pressed="{{f.on}}" onClick="{{f.pick}}" style="font-family: inherit; font-weight: {{f.fw}}; font-size: 14px; color: {{f.fg}}; background: {{f.bg}}; border: 1px solid {{f.bd}}; border-radius: 999px; min-height: 44px; padding: 0 16px; cursor: pointer">{{f.label}}</button></sc-for></div></sc-if>
+<div id="dk-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px">
+<sc-for list="{{cd.cards}}" as="c" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; animation: {{c.anim}}"><button class="coops-card" type="button" onClick="{{c.open}}" aria-label="{{c.aria}}" style="height: 340px; font-family: inherit; text-align: left; box-sizing: border-box; border-radius: 22px; background: {{c.bg}}; color: #0E0E12; border: 2px solid #0E0E12; padding: 20px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; box-shadow: 0 16px 36px rgba(0,0,0,0.45); "><span style="width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px"><svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="#0E0E12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="overflow: visible"><sc-for list="{{c.icon}}" as="pt" hint-placeholder-count="3"><path class="{{pt.c}}" d="{{pt.d}}" fill="{{pt.f}}"></path></sc-for></svg><sc-if value="{{c.hasBig}}" hint-placeholder-val="{{ false }}"><span style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-size: 44px; font-weight: 600; line-height: 1; letter-spacing: -0.03em">{{c.big}}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; margin-top: 6px">{{c.bigLabel}}</span></span></sc-if><sc-if value="{{c.hasTag}}" hint-placeholder-val="{{ false }}"><span style="flex: none; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.06em; font-weight: 700; border: 1.5px dashed #0E0E12; border-radius: 999px; padding: 3px 8px">{{c.tag}}</span></sc-if></span><span style="margin-top: auto; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; line-height: 1.4">{{c.kicker}}</span><span style="font-size: 21px; font-weight: 600; line-height: 1.2">{{c.title}}</span><span style="font-size: 14px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden">{{c.text}}</span><sc-if value="{{c.hasMeter}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 6px" aria-hidden="true"><sc-for list="{{c.meter}}" as="m" hint-placeholder-count="5"><span class="eco-meter" style="background: {{m.bg}}; border: 2px {{m.bs}} #0E0E12"></span></sc-for></span></sc-if><span style="width: 100%; box-sizing: border-box; font-size: 13px; line-height: 1.4; border-top: 1.5px solid #0E0E12; padding-top: 10px">{{c.foot}}</span></button></div>
+</sc-for>
+<sc-if value="{{cd.isEmpty}}" hint-placeholder-val="{{ false }}">
+<div style="grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 28px; padding: 8px 0 24px">
+<div aria-hidden="true" style="flex: 0 0 260px; height: 320px; box-sizing: border-box; border-radius: 22px; border: 2px dashed {{cd.bg}}; display: flex; align-items: center; justify-content: center; opacity: 0.8"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="{{cd.bg}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="overflow: visible"><sc-for list="{{cd.parts}}" as="pt" hint-placeholder-count="3"><path class="{{pt.c}}" d="{{pt.d}}" fill="{{pt.f}}"></path></sc-for></svg></div>
+<div style="flex: 1 1 320px; max-width: 460px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: {{cd.bg}}">DECK VAZIO</span>
+<h2 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em">{{cd.emptyTitle}}</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: #A3A1AD">{{cd.emptyText}}</p>
+<button type="button" onClick="{{cd.addNew}}" style="align-self: flex-start; margin-top: 6px; font-family: inherit; font-weight: 600; font-size: 15px; color: #0E0E12; background: {{cd.bg}}; border: 2px solid #0E0E12; border-radius: 14px; min-height: 48px; padding: 0 18px; cursor: pointer">{{cd.emptyCta}}</button>
+</div></div>
+</sc-if>
+<sc-if value="{{cd.hasAddTile}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{cd.addNew}}" class="tw-add" style="font-family: inherit; min-height: 320px; box-sizing: border-box; border-radius: 22px; background: transparent; border: 1.5px dashed #4A4858; color: #F5F2EC; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; cursor: pointer; padding: 20px"><span style="width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid #4A4858; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span><span style="font-size: 17px; font-weight: 600">{{cd.add}}</span><span style="font-size: 13px; color: #A3A1AD; text-align: center; max-width: 220px">{{cd.addSub}}</span></button></sc-if>
+</div>
+</sc-if>
+
+</div>
+<sc-if value="{{pwOpen}}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-label="Fechar" onClick="{{pw.close}}" class="coops-overlay" style="animation: coopsFadeIn 320ms ease both; position: absolute; inset: 0; z-index: 9; border: 0; padding: 0; background: rgba(14,14,18,0.72); backdrop-filter: blur(3px); cursor: pointer"></button>
+<section role="dialog" aria-modal="true" aria-label="{{pw.titulo}}" style="animation: coopsSheetIn 560ms cubic-bezier(.22,1,.36,1) both; position: absolute; left: 0; right: 0; bottom: 0; top: auto; max-height: calc(100% - 120px); z-index: 10; background: #0E0E12; border-radius: 32px 32px 0 0; border-top: 3px solid #B7A6FF; box-shadow: 0 -30px 80px rgba(0,0,0,0.6); overflow-y: auto; overflow-x: hidden; padding: 12px 24px 32px; box-sizing: border-box">
+<div aria-hidden="true" style="width: 56px; height: 5px; border-radius: 3px; background: #4A4858; margin: 0 auto 14px"></div>
+<div class="coops-sheet-body" style="max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px"><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #B7A6FF">{{pw.tag}}</span><h2 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.025em">{{pw.titulo}}</h2><span style="font-size: 13px; color: #A3A1AD">Uma pergunta por carta.</span></div><button type="button" class="coops-x" aria-label="Fechar" onClick="{{pw.close}}" style="flex: 0 0 44px; height: 44px; border-radius: 14px; background: #212129; border: 1.5px solid #3A3846; color: #F5F2EC; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<div style="position: relative; height: 470px; margin: 12px 28px 0 0">
+<div class="coops-wz-card" aria-hidden="{{pw.c0.hidden}}" style="position: absolute; inset: 0; box-sizing: border-box; border-radius: 26px; background: {{pw.bg}}; color: #0E0E12; border: 2px solid #0E0E12; padding: 26px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; transform: {{pw.c0.t}}; opacity: {{pw.c0.op}}; z-index: {{pw.c0.z}}; pointer-events: {{pw.c0.pe}}; box-shadow: 0 18px 40px rgba(0,0,0,0.45); transition: transform 520ms cubic-bezier(.65,0,.25,1), opacity 400ms ease">
+<span style="display: flex; justify-content: space-between; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em"><span>{{pw.kk0}}</span><span>{{pw.tag}}</span></span>
+<span style="font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15">Como o produto se chama?</span><span style="font-size: 14px; line-height: 1.45">O nome que o time usa no dia a dia.</span><label for="pw-n" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Nome do produto</label><input id="pw-n" type="text" placeholder="Ex.: Nimbo Conta" style="font-family: inherit; font-size: 17px; line-height: 1.5; color: #0E0E12; background: rgba(245,242,236,0.65); border: 1.5px solid rgba(14,14,18,0.3); border-radius: 12px; padding: 12px 14px; box-sizing: border-box; width: 100%; min-height: 52px"><sc-if value="{{pw.err0}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; font-weight: 600">Escreva o nome do produto para seguir.</span></sc-if><label for="pw-f" style="font-size: 15px; font-weight: 700">Em uma frase, o que ele faz?</label><textarea id="pw-f" rows="3" placeholder="Ex.: A conta digital para quem abre a primeira conta" style="font-family: inherit; font-size: 17px; line-height: 1.5; color: #0E0E12; background: rgba(245,242,236,0.65); border: 1.5px solid rgba(14,14,18,0.3); border-radius: 12px; padding: 12px 14px; box-sizing: border-box; width: 100%; min-height: 110px; resize: vertical"></textarea>
+</div>
+<div class="coops-wz-card" aria-hidden="{{pw.c1.hidden}}" style="position: absolute; inset: 0; box-sizing: border-box; border-radius: 26px; background: {{pw.bg}}; color: #0E0E12; border: 2px solid #0E0E12; padding: 26px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; transform: {{pw.c1.t}}; opacity: {{pw.c1.op}}; z-index: {{pw.c1.z}}; pointer-events: {{pw.c1.pe}}; box-shadow: 0 18px 40px rgba(0,0,0,0.45); transition: transform 520ms cubic-bezier(.65,0,.25,1), opacity 400ms ease">
+<span style="display: flex; justify-content: space-between; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em"><span>{{pw.kk1}}</span><span>{{pw.tag}}</span></span>
+<span style="font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15">Em que momento ele está?</span><span style="font-size: 14px; line-height: 1.45">O momento muda o que o time precisa acompanhar.</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em">MOMENTO</span><div role="radiogroup" aria-label="MOMENTO" style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{pw.stages}}" as="o" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" class="tw-chip" style="font-family: inherit; font-weight: 600; font-size: 13px; text-align: left; color: {{o.fg}}; background: {{o.bg}}; border: 1.5px solid #0E0E12; border-radius: 12px; min-height: 40px; padding: 6px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px">{{o.label}}</button></sc-for></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em">COR DA PILHA</span><div role="radiogroup" aria-label="COR DA PILHA" style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{pw.colors}}" as="o" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" class="tw-chip" style="font-family: inherit; font-weight: 600; font-size: 13px; text-align: left; color: {{o.fg}}; background: {{o.bg}}; border: 1.5px solid #0E0E12; border-radius: 12px; min-height: 40px; padding: 6px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px">{{o.label}}</button></sc-for></div>
+</div>
+<div class="coops-wz-card" aria-hidden="{{pw.c2.hidden}}" style="position: absolute; inset: 0; box-sizing: border-box; border-radius: 26px; background: {{pw.bg}}; color: #0E0E12; border: 2px solid #0E0E12; padding: 26px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; transform: {{pw.c2.t}}; opacity: {{pw.c2.op}}; z-index: {{pw.c2.z}}; pointer-events: {{pw.c2.pe}}; box-shadow: 0 18px 40px rgba(0,0,0,0.45); transition: transform 520ms cubic-bezier(.65,0,.25,1), opacity 400ms ease">
+<span style="display: flex; justify-content: space-between; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em"><span>{{pw.kk2}}</span><span>{{pw.tag}}</span></span>
+<span style="font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15">Quais decks ele vai ter?</span><span style="font-size: 14px; line-height: 1.45">Todos começam ligados. Dá para ligar ou desligar depois.</span><div role="group" aria-label="Decks do produto" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px"><sc-for list="{{pw.deckOpts}}" as="o" hint-placeholder-count="8"><button type="button" aria-pressed="{{o.on}}" onClick="{{o.pick}}" class="tw-chip" style="font-family: inherit; text-align: left; color: {{o.fg}}; background: {{o.bgc}}; border: 1.5px solid #0E0E12; border-radius: 14px; min-height: 52px; padding: 8px 10px; cursor: pointer; display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="flex: none; width: 22px; height: 22px; box-sizing: border-box; border-radius: 7px; border: 1.5px solid {{o.fg}}; background: {{o.sw}}; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0E0E12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity: {{o.chk}}"><path d="M5 12l5 5L20 7"></path></svg></span><span style="font-weight: 600; font-size: 14px; line-height: 1.2">{{o.label}}</span></button></sc-for></div><sc-if value="{{pw.err2}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; font-weight: 600">Ligue pelo menos um deck para seguir.</span></sc-if>
+</div>
+<div class="coops-wz-card" aria-hidden="{{pw.c3.hidden}}" style="position: absolute; inset: 0; box-sizing: border-box; border-radius: 26px; background: {{pw.bg}}; color: #0E0E12; border: 2px solid #0E0E12; padding: 26px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; transform: {{pw.c3.t}}; opacity: {{pw.c3.op}}; z-index: {{pw.c3.z}}; pointer-events: {{pw.c3.pe}}; box-shadow: 0 18px 40px rgba(0,0,0,0.45); transition: transform 520ms cubic-bezier(.65,0,.25,1), opacity 400ms ease">
+<span style="display: flex; justify-content: space-between; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em"><span>{{pw.kk3}}</span><span>{{pw.tag}}</span></span>
+<span style="font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15">Confere o produto?</span><span style="font-size: 14px; line-height: 1.45">{{pw.sumHelp}}</span><div style="border-radius: 18px; background: #F5F2EC; border: 2px solid #0E0E12; padding: 16px; display: flex; flex-direction: column; gap: 10px"><span style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 48px; height: 48px; box-sizing: border-box; border-radius: 14px; border: 2px solid #0E0E12; background: {{pw.bg}}; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800">{{pw.ini}}</span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px">PRODUTO · {{pw.stageU}}</span><span style="font-size: 22px; font-weight: 800; line-height: 1.15">{{pw.nomePrev}}</span></span></span><span style="font-size: 14px; line-height: 1.45">{{pw.frasePrev}}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; border-top: 1.5px solid #0E0E12; padding-top: 10px">{{pw.nDecks}}</span><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{pw.sumDecks}}" as="s" hint-placeholder-count="6"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; border: 1.5px solid #0E0E12; border-radius: 999px; padding: 5px 10px; background: {{s.bg}}">{{s.label}}</span></sc-for></div></div><sc-if value="{{pw.canRemove}}" hint-placeholder-val="{{ false }}"><button type="button" class="eco-link" onClick="{{pw.remove}}" style="align-self: flex-start; font-family: inherit; font-weight: 600; font-size: 14px; color: #0E0E12; background: transparent; border: 0; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Remover este produto</button></sc-if>
+</div>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px"><button type="button" onClick="{{pw.prev}}" style="font-family: inherit; font-weight: 600; font-size: 15px; color: #F5F2EC; background: transparent; border: 1.5px solid #4A4858; border-radius: 14px; min-height: 48px; padding: 0 18px; cursor: pointer; opacity: {{pw.prevOp}}">Voltar</button><div style="display: flex; gap: 6px"><sc-for list="{{pw.dots}}" as="d" hint-placeholder-count="4"><button type="button" aria-label="Ir para a pergunta {{d.n}}" onClick="{{d.go}}" style="width: 22px; height: 6px; padding: 0; border: 0; border-radius: 3px; background: {{d.bg}}; cursor: pointer"></button></sc-for></div><button type="button" onClick="{{pw.next}}" style="font-family: inherit; font-weight: 600; font-size: 15px; color: #0E0E12; background: #B7A6FF; border: 2px solid #0E0E12; border-radius: 14px; min-height: 48px; padding: 0 20px; cursor: pointer">{{pw.nextLabel}}</button></div>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{cwOpen}}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-label="Fechar" onClick="{{cw.close}}" class="coops-overlay" style="animation: coopsFadeIn 320ms ease both; position: absolute; inset: 0; z-index: 9; border: 0; padding: 0; background: rgba(14,14,18,0.72); backdrop-filter: blur(3px); cursor: pointer"></button>
+<section role="dialog" aria-modal="true" aria-label="{{cw.titulo}}" style="animation: coopsSheetIn 560ms cubic-bezier(.22,1,.36,1) both; position: absolute; left: 0; right: 0; bottom: 0; top: auto; max-height: calc(100% - 120px); z-index: 10; background: #0E0E12; border-radius: 32px 32px 0 0; border-top: 3px solid #B7A6FF; box-shadow: 0 -30px 80px rgba(0,0,0,0.6); overflow-y: auto; overflow-x: hidden; padding: 12px 24px 32px; box-sizing: border-box">
+<div aria-hidden="true" style="width: 56px; height: 5px; border-radius: 3px; background: #4A4858; margin: 0 auto 14px"></div>
+<div class="coops-sheet-body" style="max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px"><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #B7A6FF">{{cw.tag}}</span><h2 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.025em">{{cw.titulo}}</h2><span style="font-size: 13px; color: #A3A1AD">Uma pergunta por carta.</span></div><button type="button" class="coops-x" aria-label="Fechar" onClick="{{cw.close}}" style="flex: 0 0 44px; height: 44px; border-radius: 14px; background: #212129; border: 1.5px solid #3A3846; color: #F5F2EC; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<div style="position: relative; height: 470px; margin: 12px 28px 0 0">
+<div class="coops-wz-card" aria-hidden="{{cw.c0.hidden}}" style="position: absolute; inset: 0; box-sizing: border-box; border-radius: 26px; background: {{cw.bg}}; color: #0E0E12; border: 2px solid #0E0E12; padding: 26px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; transform: {{cw.c0.t}}; opacity: {{cw.c0.op}}; z-index: {{cw.c0.z}}; pointer-events: {{cw.c0.pe}}; box-shadow: 0 18px 40px rgba(0,0,0,0.45); transition: transform 520ms cubic-bezier(.65,0,.25,1), opacity 400ms ease">
+<span style="display: flex; justify-content: space-between; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em"><span>{{cw.kk0}}</span><span>{{cw.tag}}</span></span>
+<span style="font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15">{{cw.q1}}</span><span style="font-size: 14px; line-height: 1.45">{{cw.h1}}</span><sc-if value="{{cw.hasKinds}}" hint-placeholder-val="{{ true }}"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em">{{cw.kL}}</span><div role="radiogroup" aria-label="cw.kL" style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{cw.kinds}}" as="o" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" class="tw-chip" style="font-family: inherit; font-weight: 600; font-size: 13px; text-align: left; color: {{o.fg}}; background: {{o.bg}}; border: 1.5px solid #0E0E12; border-radius: 12px; min-height: 40px; padding: 6px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px">{{o.label}}</button></sc-for></div></sc-if><label for="cw-t" style="font-size: 15px; font-weight: 700">{{cw.tL}}</label><input id="cw-t" type="text" placeholder="{{cw.tPh}}" style="font-family: inherit; font-size: 17px; line-height: 1.5; color: #0E0E12; background: rgba(245,242,236,0.65); border: 1.5px solid rgba(14,14,18,0.3); border-radius: 12px; padding: 12px 14px; box-sizing: border-box; width: 100%; min-height: 52px"><sc-if value="{{cw.err0}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; font-weight: 600">{{cw.err0Text}}</span></sc-if><sc-if value="{{cw.hasSugg}}" hint-placeholder-val="{{ false }}"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em">SUGESTÕES</span><div role="radiogroup" aria-label="SUGESTÕES" style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{cw.sugg}}" as="o" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" class="tw-chip" style="font-family: inherit; font-weight: 600; font-size: 13px; text-align: left; color: {{o.fg}}; background: {{o.bg}}; border: 1.5px solid #0E0E12; border-radius: 12px; min-height: 40px; padding: 6px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px">{{o.label}}</button></sc-for></div></sc-if>
+</div>
+<div class="coops-wz-card" aria-hidden="{{cw.c1.hidden}}" style="position: absolute; inset: 0; box-sizing: border-box; border-radius: 26px; background: {{cw.bg}}; color: #0E0E12; border: 2px solid #0E0E12; padding: 26px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; transform: {{cw.c1.t}}; opacity: {{cw.c1.op}}; z-index: {{cw.c1.z}}; pointer-events: {{cw.c1.pe}}; box-shadow: 0 18px 40px rgba(0,0,0,0.45); transition: transform 520ms cubic-bezier(.65,0,.25,1), opacity 400ms ease">
+<span style="display: flex; justify-content: space-between; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em"><span>{{cw.kk1}}</span><span>{{cw.tag}}</span></span>
+<span style="font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15">{{cw.q2}}</span><span style="font-size: 14px; line-height: 1.45">{{cw.h2}}</span><label for="cw-d" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{cw.q2}}</label><textarea id="cw-d" rows="4" placeholder="{{cw.dPh}}" style="font-family: inherit; font-size: 17px; line-height: 1.5; color: #0E0E12; background: rgba(245,242,236,0.65); border: 1.5px solid rgba(14,14,18,0.3); border-radius: 12px; padding: 12px 14px; box-sizing: border-box; width: 100%; min-height: 120px; resize: vertical"></textarea><sc-if value="{{cw.hasX}}" hint-placeholder-val="{{ false }}"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em">{{cw.xL}}</span><div role="radiogroup" aria-label="cw.xL" style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{cw.xs}}" as="o" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" class="tw-chip" style="font-family: inherit; font-weight: 600; font-size: 13px; text-align: left; color: {{o.fg}}; background: {{o.bg}}; border: 1.5px solid #0E0E12; border-radius: 12px; min-height: 40px; padding: 6px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px">{{o.label}}</button></sc-for></div></sc-if><sc-if value="{{cw.hasShorts}}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px"><div style="display: flex; flex-direction: column; gap: 6px"><label for="cw-s1" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em">{{cw.s1L}}</label><input id="cw-s1" type="text" placeholder="{{cw.s1Ph}}" style="font-family: inherit; font-size: 17px; line-height: 1.5; color: #0E0E12; background: rgba(245,242,236,0.65); border: 1.5px solid rgba(14,14,18,0.3); border-radius: 12px; padding: 12px 14px; box-sizing: border-box; width: 100%; min-height: 48px"></div><sc-if value="{{cw.hasS2}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px"><label for="cw-s2" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em">{{cw.s2L}}</label><input id="cw-s2" type="text" placeholder="{{cw.s2Ph}}" style="font-family: inherit; font-size: 17px; line-height: 1.5; color: #0E0E12; background: rgba(245,242,236,0.65); border: 1.5px solid rgba(14,14,18,0.3); border-radius: 12px; padding: 12px 14px; box-sizing: border-box; width: 100%; min-height: 48px"></div></sc-if></div></sc-if><sc-if value="{{cw.hasMeter}}" hint-placeholder-val="{{ false }}"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em">HOJE · DE 1 A 5</span><div role="radiogroup" aria-label="HOJE · DE 1 A 5" style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{cw.as}}" as="o" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" class="tw-chip" style="font-family: inherit; font-weight: 600; font-size: 13px; text-align: left; color: {{o.fg}}; background: {{o.bg}}; border: 1.5px solid #0E0E12; border-radius: 12px; min-height: 40px; padding: 6px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px">{{o.label}}</button></sc-for></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em">ALVO NO CICLO</span><div role="radiogroup" aria-label="ALVO NO CICLO" style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{cw.bs}}" as="o" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" class="tw-chip" style="font-family: inherit; font-weight: 600; font-size: 13px; text-align: left; color: {{o.fg}}; background: {{o.bg}}; border: 1.5px solid #0E0E12; border-radius: 12px; min-height: 40px; padding: 6px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px">{{o.label}}</button></sc-for></div></sc-if>
+</div>
+<div class="coops-wz-card" aria-hidden="{{cw.c2.hidden}}" style="position: absolute; inset: 0; box-sizing: border-box; border-radius: 26px; background: {{cw.bg}}; color: #0E0E12; border: 2px solid #0E0E12; padding: 26px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; transform: {{cw.c2.t}}; opacity: {{cw.c2.op}}; z-index: {{cw.c2.z}}; pointer-events: {{cw.c2.pe}}; box-shadow: 0 18px 40px rgba(0,0,0,0.45); transition: transform 520ms cubic-bezier(.65,0,.25,1), opacity 400ms ease">
+<span style="display: flex; justify-content: space-between; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em"><span>{{cw.kk2}}</span><span>{{cw.tag}}</span></span>
+<span style="font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15">Confere a carta?</span><span style="font-size: 14px; line-height: 1.45">{{cw.sumHelp}}</span><div style="display: flex; flex-direction: column; border-radius: 22px; background: #F5F2EC; border: 2px solid #0E0E12; padding: 18px; gap: 10px"><span style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; line-height: 1.4">{{cw.pv.kicker}}</span><sc-if value="{{cw.pv.hasTag}}" hint-placeholder-val="{{ false }}"><span style="flex: none; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; border: 1.5px solid #0E0E12; border-radius: 999px; padding: 3px 8px">{{cw.pv.tag}}</span></sc-if></span><sc-if value="{{cw.pv.hasBig}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 40px; font-weight: 600; line-height: 1">{{cw.pv.big}}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px">{{cw.pv.bigLabel}}</span></span></sc-if><span style="font-size: 21px; font-weight: 700; line-height: 1.2">{{cw.pv.title}}</span><span style="font-size: 14px; line-height: 1.45; white-space: pre-line">{{cw.pv.text}}</span><sc-if value="{{cw.pv.hasMeter}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 6px" aria-hidden="true"><sc-for list="{{cw.pv.meter}}" as="m" hint-placeholder-count="5"><span class="eco-meter" style="background: {{m.bg}}; border: 2px {{m.bs}} #0E0E12"></span></sc-for></span></sc-if><span style="font-size: 13px; border-top: 1.5px solid #0E0E12; padding-top: 10px">{{cw.pv.foot}}</span></div><sc-if value="{{cw.canRemove}}" hint-placeholder-val="{{ false }}"><button type="button" class="eco-link" onClick="{{cw.remove}}" style="align-self: flex-start; font-family: inherit; font-weight: 600; font-size: 14px; color: #0E0E12; background: transparent; border: 0; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Remover esta carta</button></sc-if>
+</div>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px"><button type="button" onClick="{{cw.prev}}" style="font-family: inherit; font-weight: 600; font-size: 15px; color: #F5F2EC; background: transparent; border: 1.5px solid #4A4858; border-radius: 14px; min-height: 48px; padding: 0 18px; cursor: pointer; opacity: {{cw.prevOp}}">Voltar</button><div style="display: flex; gap: 6px"><sc-for list="{{cw.dots}}" as="d" hint-placeholder-count="3"><button type="button" aria-label="Ir para a pergunta {{d.n}}" onClick="{{d.go}}" style="width: 22px; height: 6px; padding: 0; border: 0; border-radius: 3px; background: {{d.bg}}; cursor: pointer"></button></sc-for></div><button type="button" onClick="{{cw.next}}" style="font-family: inherit; font-weight: 600; font-size: 15px; color: #0E0E12; background: #B7A6FF; border: 2px solid #0E0E12; border-radius: 14px; min-height: 48px; padding: 0 20px; cursor: pointer">{{cw.nextLabel}}</button></div>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{fxOpen}}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-label="Fechar" onClick="{{fx.close}}" class="coops-overlay" style="animation: coopsFadeIn 320ms ease both; position: absolute; inset: 0; z-index: 9; border: 0; padding: 0; background: rgba(14,14,18,0.72); backdrop-filter: blur(3px); cursor: pointer"></button>
+<section id="coops-focus" class="coops-focus coops-icdemo" role="dialog" aria-modal="true" aria-labelledby="fx-title" style="position: absolute; z-index: 10; left: {{fxS.left}}px; top: {{fxS.top}}px; width: {{fxS.w}}px; max-height: {{fxS.maxH}}px; opacity: {{fxS.op}}; animation: {{fxS.anim}}; --fdx: {{fxS.dx}}px; --fdy: {{fxS.dy}}px; --fs: {{fxS.s}}; --fbg: {{fx.bg}}; background: {{fx.bg}}; color: #0E0E12; border: 2px solid #0E0E12; border-radius: 26px; box-shadow: 0 30px 70px rgba(0,0,0,0.6); overflow: hidden; display: flex; flex-direction: column; padding: 22px 26px 26px; box-sizing: border-box">
+<div class="coops-sheet-body coops-fx-body" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; margin-right: -20px; padding-right: 20px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px"><div style="display: flex; gap: 18px; align-items: flex-start; min-width: 0"><span aria-hidden="true" style="flex: none; display: flex; line-height: 0"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0E0E12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="overflow: visible"><sc-for list="{{fx.icon}}" as="pt" hint-placeholder-count="3"><path class="{{pt.c}}" d="{{pt.d}}" fill="{{pt.f}}"></path></sc-for></svg></span><div style="display: flex; flex-direction: column; gap: 10px; min-width: 0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: rgba(14,14,18,0.68)">{{fx.crumb}}</span><h2 id="fx-title" style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.1">{{fx.title}}</h2><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{fx.pills}}" as="pl" hint-placeholder-count="2"><span style="display: inline-flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; border-radius: 999px; padding: 6px 12px; background: {{pl.bg}}; color: {{pl.fg}}; border: 1.5px solid #0E0E12"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: currentColor"></span>{{pl.label}}</span></sc-for></div></div></div><button type="button" class="coops-x" aria-label="Fechar" onClick="{{fx.close}}" style="flex: 0 0 44px; height: 44px; border-radius: 14px; background: transparent; border: 1.5px solid #0E0E12; color: #0E0E12; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 8px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px">{{fx.dLabel}}</span><p style="margin: 0; font-size: 17px; line-height: 1.6; white-space: pre-line">{{fx.text}}</p></div><div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 14px"><sc-if value="{{fx.hasBig}}" hint-placeholder-val="{{ false }}"><div style="border-radius: 18px; background: #F5F2EC; border: 2px solid #0E0E12; padding: 16px; display: flex; flex-direction: column; gap: 10px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px">VALOR DE HOJE</span><span style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px"><span style="font-size: 48px; font-weight: 600; letter-spacing: -0.03em; line-height: 1">{{fx.big}}</span><span style="font-size: 14px; font-weight: 600">{{fx.metaLabel}}</span></span><sc-if value="{{fx.hasProg}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="display: block; height: 14px; border-radius: 999px; border: 1.5px solid #0E0E12; overflow: hidden; background: rgba(14,14,18,0.06)"><span class="eco-prog" style="display: block; height: 100%; width: {{fx.prog}}%; background: #0E0E12; border-radius: 999px"></span></span><span style="font-size: 13px">{{fx.progLabel}}</span></sc-if></div></sc-if><sc-if value="{{fx.hasMeter}}" hint-placeholder-val="{{ false }}"><div style="border-radius: 18px; background: #F5F2EC; border: 2px solid #0E0E12; padding: 16px; display: flex; flex-direction: column; gap: 12px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px">HOJE E ALVO · DE 1 A 5</span><span style="display: flex; gap: 8px" aria-hidden="true"><sc-for list="{{fx.meter}}" as="m" hint-placeholder-count="5"><span style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span class="eco-meter" style="width: 30px; height: 30px; background: {{m.bg}}; border: 2px {{m.bs}} #0E0E12"></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px">{{m.n}}</span></span></sc-for></span><span style="font-size: 14px">{{fx.meterLabel}}</span></div></sc-if><div style="border-radius: 18px; background: rgba(245,242,236,0.55); border: 1.5px solid #0E0E12; padding: 6px 16px; display: flex; flex-direction: column"><sc-for list="{{fx.rows}}" as="rw" hint-placeholder-count="3"><span style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-top: {{rw.bt}}"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px">{{rw.k}}</span><span style="font-size: 15px; font-weight: 600; text-align: right">{{rw.v}}</span></span></sc-for></div></div></div>
+<div class="coops-fx-foot" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding-top: 6px"><button type="button" onClick="{{fx.prev}}" aria-label="Carta anterior" style="font-family: inherit; font-weight: 600; font-size: 14px; color: #0E0E12; background: transparent; border: 1.5px solid #0E0E12; border-radius: 12px; min-height: 48px; padding: 0 14px; cursor: pointer; opacity: {{fx.prevOp}}">← Anterior</button><span style="flex: 1 1 auto; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 11px">{{fx.pos}}</span><button type="button" onClick="{{fx.next}}" aria-label="Próxima carta" style="font-family: inherit; font-weight: 600; font-size: 14px; color: #0E0E12; background: transparent; border: 1.5px solid #0E0E12; border-radius: 12px; min-height: 48px; padding: 0 14px; cursor: pointer; opacity: {{fx.nextOp}}">Próxima →</button><button type="button" onClick="{{fx.edit}}" style="font-family: inherit; font-weight: 600; font-size: 14px; color: #F5F2EC; background: #0E0E12; border: 2px solid #0E0E12; border-radius: 12px; min-height: 48px; padding: 0 18px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>Editar carta</button></div>
+</div>
+</section>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1300}}'>
+var COOPS_DEAL = (function () {
+  var W = typeof window !== 'undefined' ? window : null;
+  var SQ = 'eco';
+  var rm = function () { return !!(W && W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches); };
+  var ss = {
+    get: function (k, d) { try { var v = W.sessionStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return (W && W['__ss_' + k]) || d; } },
+    set: function (k, v) { try { W.sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { if (W) W['__ss_' + k] = v; } }
+  };
+  var P = null;
+  function prep() {
+    if (!W) return;
+    var wz = document.querySelector('.coops-wz-card[aria-hidden="false"]'), g = document.getElementById('dk-grid');
+    var cs = g ? g.querySelectorAll('.coops-card') : [];
+    P = { from: wz ? wz.getBoundingClientRect() : null, bg: wz ? getComputedStyle(wz).backgroundColor : '#F5F2EC', old: [].map.call(cs, function (c) { return c.getBoundingClientRect(); }), empty: !cs.length };
+  }
+  function ticks(r) {
+    [-160, -125, -55, -20].forEach(function (a) {
+      var t = document.createElement('i');
+      t.style.cssText = 'position:fixed;z-index:9001;pointer-events:none;width:16px;height:2px;border-radius:2px;background:#F5F2EC;transform-origin:0 50%;left:' + (r.left + r.width / 2) + 'px;top:' + (r.top + r.height - 4) + 'px';
+      document.body.appendChild(t);
+      t.animate([{ transform: 'rotate(' + a + 'deg) translateX(' + r.width * .42 + 'px) scaleX(0)', opacity: 1 }, { transform: 'rotate(' + a + 'deg) translateX(' + r.width * .56 + 'px) scaleX(1)', opacity: 1, offset: .5 }, { transform: 'rotate(' + a + 'deg) translateX(' + r.width * .68 + 'px) scaleX(.2)', opacity: 0 }], { duration: 520, easing: 'ease-out', fill: 'forwards' });
+      setTimeout(function () { t.remove(); }, 600);
+    });
+  }
+  function mark(el, ms) {
+    if (!el || el.querySelector('.coops-newtag')) return;
+    el.classList.add('coops-new');
+    var t = document.createElement('span'); t.className = 'coops-newtag'; t.textContent = 'NOVA'; el.appendChild(t);
+    setTimeout(function () { el.classList.remove('coops-new'); t.style.opacity = '0'; t.style.transform = 'translateY(-6px)'; setTimeout(function () { t.remove(); }, 500); }, ms || 4000);
+  }
+  function squash(el) { el.animate([{ transform: 'none' }, { transform: 'scale(1.04,.94) translateY(6px)', offset: .35 }, { transform: 'scale(.98,1.03)', offset: .7 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); }
+  function bumpStats() {
+    var s = document.querySelectorAll('.coops-dkstat');
+    [].forEach.call(s, function (e, i) { e.animate([{ transform: 'none' }, { transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 420, delay: i * 60, easing: 'cubic-bezier(.34,1.56,.64,1)' }); });
+  }
+  function birth() {
+    var ic = document.querySelector('.coops-dkban-ic');
+    if (ic) ic.animate([{ transform: 'none' }, { transform: 'scale(1.1) rotate(-4deg)' }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    var l = document.getElementById('dk-l1');
+    if (l) l.animate([{ transform: 'none', opacity: 0 }, { transform: 'rotate(3deg) translate(3px,-3px)', opacity: 1 }], { duration: 520, delay: 120, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' });
+    var sub = document.getElementById('dk-sub');
+    if (sub) sub.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 420 });
+  }
+  function run() {
+    var p = P; P = null;
+    var g = document.getElementById('dk-grid'); if (!p || !g) return;
+    var cards = g.querySelectorAll('.coops-card'), t = cards[0]; if (!t) return;
+    if (rm() || !p.from) { t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); mark(t); return; }
+    t.style.visibility = 'hidden';
+    for (var i = 1; i < cards.length; i++) {
+      var o = p.old[i - 1]; if (!o) continue;
+      var n = cards[i].getBoundingClientRect();
+      cards[i].animate([{ transform: 'translate(' + (o.left - n.left) + 'px,' + (o.top - n.top) + 'px)' }, { transform: 'none' }], { duration: 520, delay: (i - 1) * 60, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+    }
+    var to = t.getBoundingClientRect(), fr = p.from;
+    var f = document.createElement('div');
+    f.style.cssText = 'position:fixed;z-index:9000;pointer-events:none;overflow:hidden;border-radius:26px;border:2px solid #0E0E12;box-shadow:0 30px 60px rgba(0,0,0,.6);left:' + fr.left + 'px;top:' + fr.top + 'px;width:' + fr.width + 'px;height:' + fr.height + 'px;background:' + p.bg;
+    var c = t.cloneNode(true);
+    c.style.cssText += ';visibility:visible;position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;box-shadow:none;transform:none;opacity:0';
+    f.style.fontFamily = getComputedStyle(t).fontFamily; f.style.color = '#0E0E12'; f.appendChild(c); document.body.appendChild(f);
+    c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 160, fill: 'forwards' });
+    var lift = p.empty ? -180 : -160, mx = fr.left + (to.left - fr.left) * .45, my = fr.top + (to.top - fr.top) * .45 + lift;
+    var a = f.animate([
+      { left: fr.left + 'px', top: fr.top + 'px', width: fr.width + 'px', height: fr.height + 'px', transform: 'rotate(0)' },
+      { left: mx + 'px', top: my + 'px', width: (fr.width + to.width) / 2 + 'px', height: (fr.height + to.height) / 2 + 'px', transform: 'rotate(-9deg)', offset: .45, easing: 'cubic-bezier(.3,0,.5,1)' },
+      { left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px', transform: 'rotate(0)', borderRadius: '22px' }
+    ], { duration: p.empty ? 780 : 760, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
+    a.onfinish = function () { t.style.visibility = ''; f.remove(); ticks(to); squash(t); mark(t); bumpStats(); if (p.empty) birth(); };
+  }
+  function later() { setTimeout(function () { (W.requestAnimationFrame || setTimeout)(run); }, 60); }
+  function added(deck, key, item, title) {
+    var A = ss.get('coopsAdds:' + SQ, {}); (A[key] = A[key] || []).unshift(item); ss.set('coopsAdds:' + SQ, A);
+    var N = ss.get('coopsNew:' + SQ, {}); var e = N[deck] || { n: 0 }; e.n++; e.t = title; N[deck] = e; ss.set('coopsNew:' + SQ, N);
+  }
+  function merge(state) {
+    var A = ss.get('coopsAdds:' + SQ, {});
+    ['ch', 'fr', 'est', 'ind', 'alv'].forEach(function (k) { if (A[k] && A[k].length && state[k]) state[k] = A[k].concat(state[k]); });
+  }
+  function seen(deck) {
+    var N = ss.get('coopsNew:' + SQ, {}), e = N[deck]; if (!e) return;
+    delete N[deck]; ss.set('coopsNew:' + SQ, N);
+    var cs = document.querySelectorAll('#dk-grid .coops-card');
+    for (var i = 0; i < e.n && i < cs.length; i++) mark(cs[i], 4000);
+  }
+  if (W && !W.__coopsBackHook) {
+    W.__coopsBackHook = true;
+    W.addEventListener('click', function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest('a[href="Coops17-Squad.dc.html"]') : null; if (!a) return;
+      var b = document.querySelector('.coops-dkban'); if (!b) return;
+      var r = b.getBoundingClientRect();
+      ss.set('coopsBack', { sq: SQ, deck: W.__coopsDeckId, r: { left: r.left, top: r.top, width: r.width, height: r.height }, bg: getComputedStyle(b).backgroundColor, at: Date.now() });
+    }, true);
+  }
+  return { prep: prep, later: later, added: added, merge: merge, seen: seen, ss: ss, mark: mark, ticks: ticks, rm: rm, sq: SQ };
+})();
+
+var ECO = (function () {
+  var ICONS = {"k-eye": [["eco-blink", "M6 32s10-16 26-16 26 16 26 16-10 16-26 16S6 32 6 32z"], ["eco-blink eco-look", "M25 32a7 7 0 1 0 14 0a7 7 0 1 0-14 0z"]], "k-route": [["ic-ring", "M32 6a26 26 0 1 0 0 52a26 26 0 1 0 0-52zM32 18a14 14 0 1 0 0 28a14 14 0 1 0 0-28z"], ["ic-sweep", "M32 32 49 15"], ["ic-blip", "M43 22h.01"], ["", "M32 32h.01"]], "k-gem": [["eco-gem", "M18 12h28l10 14-24 30L8 26z"], ["", "M8 26h48M26 12l6 44 6-44"], ["eco-glint", "M50 4v8M46 8h8"], ["eco-glint eco-glint2", "M10 46v6M7 49h6"]], "k-bolt": [["eco-zap", "M36 6 14 36h16l-4 22 24-32H34z"]], "k-warn": [["eco-alert", "M32 8 58 54H6z"], ["eco-excl", "M32 24v14M32 46h.01"]], "k-gap": [["eco-gapl", "M4 34h20M10 34v20M20 34v20M24 34l5-7"], ["eco-gapr", "M40 34h20M44 34v20M54 34v20M40 34l-5-7"]], "k-check": [["eco-pop", "M8 32a24 24 0 1 0 48 0a24 24 0 1 0-48 0z"], ["eco-tick", "M21 33l8 8 14-17"]], "k-tool": [["eco-wrench", "M40 8a12 12 0 0 0-11 16L10 43a5 5 0 0 0 7 7l19-19a12 12 0 0 0 16-11l-7 7-6-2-2-6z"]], "k-cal": [["", "M10 14h44v40H10zM10 26h44"], ["ic-peg", "M22 8v10"], ["ic-peg", "M42 8v10"], ["ic-day", "M25 40l6 6 9-11"]], "k-talk": [["", "M10 12h44v30H28l-12 10V42h-6z"], ["eco-type", "M22 27h.01"], ["eco-type eco-type2", "M32 27h.01"], ["eco-type eco-type3", "M42 27h.01"]], "k-pie": [["", "M30 10a22 22 0 1 0 24 24H30z"], ["eco-slice", "M36 4a22 22 0 0 1 22 22H36z"]], "k-head": [["", "M12 38v-6a20 20 0 0 1 40 0v6"], ["eco-cup", "M8 36h8v14H8z"], ["eco-cup eco-cup2", "M48 36h8v14h-8z"], ["eco-mic", "M52 50c0 6-8 8-16 8"]], "k-store": [["eco-awn", "M8 26l6-14h36l6 14z"], ["", "M12 26v28h40V26"], ["eco-door", "M26 54V40h12v14"]], "eco": [["eco-o0", "M26 32a6 6 0 1 0 12 0a6 6 0 1 0-12 0z"], ["", "M18 32a14 14 0 1 0 28 0a14 14 0 1 0-28 0z"], ["", "M8 32a24 24 0 1 0 48 0a24 24 0 1 0-48 0z"], ["eco-o1", "M43 18.5a3.5 3.5 0 1 0 .01 0z"], ["eco-o2", "M8 28.5a3.5 3.5 0 1 0 .01 0z"]], "visao": [["eco-star", "M32 8l5 17 17 7-17 7-5 17-5-17-17-7 17-7z"], ["eco-spk", "M52 6v8M48 10h8"], ["eco-spk eco-spk2", "M12 46v6M9 49h6"]], "desafios": [["ic-mount", "M8 50 26 16l10 18 6-8 14 24z"], ["", "M26 16v-8"], ["ic-flag", "M26 8l8 3-8 3"]], "apostas": [["", "M10 32a22 22 0 1 0 44 0a22 22 0 1 0-44 0z"], ["", "M20 32a12 12 0 1 0 24 0a12 12 0 1 0-24 0z"], ["eco-o0", "M29 32a3 3 0 1 0 6 0a3 3 0 1 0-6 0z"], ["eco-dart", "M32 32 56 8M50 6l6 2 2 6M46 10l4 4"]], "features": [["eco-key", "M8 42a10 10 0 1 0 20 0a10 10 0 1 0-20 0zM25 35 52 8M44 16l7 7M37 23l6 6"]], "dims": [["", "M32 6 55 19v26L32 58 9 45V19z"], ["", "M32 6v52M9 19l46 26M55 19 9 45"], ["eco-radar", "M32 16 47 26 42 44 23 46 17 25z"]], "indicadores": [["", "M8 56h48"], ["ic-ib ic-ib1", "M14 48V36"], ["ic-ib ic-ib2", "M26 48V28"], ["ic-ib ic-ib3", "M38 48V32"], ["ic-ib ic-ib4", "M50 48V20"], ["eco-trend", "M12 26l14-10 12 6 16-14"]], "experimentos": [["", "M24 6h16M28 6v16L13 50a4 4 0 0 0 4 6h30a4 4 0 0 0 4-6L36 22V6"], ["", "M18 42h28"], ["eco-bub", "M27 50h.01"], ["eco-bub eco-bub2", "M36 48h.01"], ["eco-bub eco-bub3", "M31 44h.01"]], "insights": [["eco-glow", "M32 12a14 14 0 0 0-8 25c2 2 3 4 3 7h10c0-3 1-5 3-7a14 14 0 0 0-8-25z"], ["", "M27 50h10M29 56h6"], ["eco-ray", "M32 2v4M14 10l3 3M50 10l-3 3M6 26h4M54 26h4"]]};
+  var FILL = { 'eco-o0': '#0E0E12', 'eco-o1': '#F5F2EC', 'eco-o2': '#F5F2EC', 'eco-radar': 'rgba(14,14,18,0.16)', 'eco-die': 'rgba(245,242,236,0.6)' };
+  var parts = function (k) { return (ICONS[k] || []).map(function (p) { var f = 'none'; Object.keys(FILL).forEach(function (c) { if ((' ' + p[0] + ' ').indexOf(' ' + c + ' ') >= 0 && p[0].indexOf('eco-pip') < 0) f = FILL[c]; }); return { c: p[0], d: p[1], f: f }; }); };
+  var PC = { lilas: ['#B7A6FF', '#8B74F2', '#4B36B0', 'Lilás'], menta: ['#8FE3C8', '#5FC4A4', '#3E9E80', 'Menta'], rosa: ['#F5A9D6', '#D987B8', '#B0668F', 'Rosa'], amarelo: ['#F3D36B', '#D9B84B', '#B8962F', 'Amarelo'], azul: ['#A9D8F5', '#7FB8DD', '#4F8DB3', 'Azul'], laranja: ['#FF8A5B', '#E06A3C', '#B84F26', 'Laranja'], verde: ['#C9F0B8', '#9FD68A', '#74B35E', 'Verde'] };
+  var STAGES = ['Descoberta', 'Construção', 'Crescimento', 'Maturidade'];
+  var DK = [
+    { id: 'visao', title: 'Visão do produto', sub: 'Visão, estratégia, proposta de valor e diferencial do produto.', nounU: 'VISÃO', add: 'Carta de visão', addSub: 'Registre a visão, a estratégia, a proposta de valor ou o diferencial', bg: '#B7A6FF', b1: '#8B74F2', b2: '#4B36B0',
+      q1: 'O que você quer registrar?', h1: 'Escolha o tipo e escreva em uma frase.', kL: 'TIPO', kinds: ['Visão', 'Estratégia', 'Proposta de valor', 'Diferencial'], tL: 'Em uma frase', tPh: 'Ex.: A primeira conta que a pessoa entende sozinha',
+      q2: 'Explique em poucas linhas', h2: 'O que o time precisa lembrar na hora de decidir.', dPh: 'Ex.: Em 2027, quem abre a primeira conta escolhe a Nimbo porque entende tudo sem precisar perguntar.',
+      emptyTitle: 'Ainda não tem visão registrada', emptyText: 'Comece pela visão: aonde o produto quer chegar. Depois registre a estratégia, a proposta de valor e o diferencial.', emptyCta: 'Escrever a visão' },
+    { id: 'desafios', title: 'Desafios do momento', sub: 'Os principais problemas e gaps que estamos enfrentando no ciclo.', nounU: 'DESAFIO', add: 'Desafio', addSub: 'Registre um problema ou um gap do ciclo', bg: '#FF8A5B', b1: '#E06A3C', b2: '#B84F26',
+      q1: 'Qual é o desafio?', h1: 'Diga se é um problema que já acontece ou um gap que falta cobrir.', kL: 'TIPO', kinds: ['Problema', 'Gap'], tL: 'O desafio em uma frase', tPh: 'Ex.: Metade abandona o cadastro na selfie',
+      q2: 'O que está acontecendo?', h2: 'Quem sente, desde quando e o que já se sabe.', dPh: 'Ex.: A validação de identidade falha com pouca luz e a pessoa não sabe o que fazer.', xL: 'IMPACTO', xs: ['Alto', 'Médio', 'Baixo'], xFmt: 'IMPACTO ',
+      emptyTitle: 'Nenhum desafio no ciclo', emptyText: 'Registre o que trava o produto agora. O time usa este deck para decidir onde focar.', emptyCta: 'Registrar o primeiro desafio' },
+    { id: 'apostas', title: 'Apostas', sub: 'As nossas principais apostas no ciclo.', nounU: 'APOSTA', add: 'Aposta', addSub: 'Escreva a hipótese e o quanto o time confia nela', bg: '#F5A9D6', b1: '#D987B8', b2: '#B0668F',
+      q1: 'Qual é a aposta?', h1: 'O que o time está apostando neste ciclo e em que pé ela está.', kL: 'STATUS', kinds: ['Em aberto', 'Validando', 'Ganhamos', 'Perdemos'], tL: 'A aposta em uma frase', tPh: 'Ex.: Tutorial em 3 cartas no primeiro acesso',
+      q2: 'Qual é a hipótese?', h2: 'Use o formato: se fizermos isso, então aquilo acontece.', dPh: 'Se ..., então ...', xL: 'CONFIANÇA', xs: ['Alta', 'Média', 'Baixa'], xFmt: 'CONFIANÇA ',
+      emptyTitle: 'Nenhuma aposta no ciclo', emptyText: 'Uma aposta é uma hipótese que o time escolheu perseguir. Escreva no formato "se..., então...".', emptyCta: 'Fazer a primeira aposta' },
+    { id: 'features', title: 'Key features', sub: 'Os recursos principais do produto.', nounU: 'RECURSO', add: 'Recurso', addSub: 'Registre um recurso principal e como ele está', bg: '#F3D36B', b1: '#D9B84B', b2: '#B8962F',
+      q1: 'Qual é o recurso?', h1: 'Um recurso que a pessoa reconhece e usa.', kL: 'STATUS', kinds: ['Em uso', 'Em construção', 'Planejado'], tL: 'Nome do recurso', tPh: 'Ex.: Cartão virtual',
+      q2: 'O que ele resolve?', h2: 'O problema da pessoa que o recurso resolve e como ele está indo.', dPh: 'Ex.: Comprar online na hora, sem esperar o cartão físico.', s1L: 'ADOÇÃO OU PRAZO', s1Ph: 'Ex.: 64% usam',
+      emptyTitle: 'Nenhum recurso cadastrado', emptyText: 'Liste os recursos que fazem a pessoa escolher o produto. Eles ajudam o time a não perder o foco.', emptyCta: 'Cadastrar o primeiro recurso' },
+    { id: 'dims', title: 'Dimensões estratégicas', sub: 'Os eixos em que o produto precisa ser forte e onde ele está hoje.', nounU: 'DIMENSÃO', add: 'Dimensão', addSub: 'Defina um eixo e compare hoje com o alvo do ciclo', bg: '#A9D8F5', b1: '#7FB8DD', b2: '#4F8DB3',
+      q1: 'Qual é a dimensão?', h1: 'Um eixo em que o produto precisa ganhar para vencer.', sugg: ['Confiança', 'Simplicidade', 'Velocidade', 'Preço', 'Conveniência', 'Personalização'], tL: 'Nome da dimensão', tPh: 'Ex.: Confiança',
+      q2: 'Onde ela está hoje?', h2: 'Por que ela importa e a nota de hoje e do alvo, de 1 a 5.', dPh: 'Ex.: A pessoa sente que o dinheiro dela está seguro.', meter: true,
+      emptyTitle: 'Nenhuma dimensão definida', emptyText: 'Escolha de 3 a 5 eixos em que o produto precisa ser forte e dê a nota de hoje e do alvo.', emptyCta: 'Definir a primeira dimensão' },
+    { id: 'indicadores', title: 'Indicadores', sub: 'Como acompanhamos o produto.', nounU: 'INDICADOR', add: 'Indicador', addSub: 'Registre o indicador, o valor de hoje e a meta', bg: '#C9F0B8', b1: '#9FD68A', b2: '#74B35E',
+      q1: 'Qual indicador?', h1: 'O nome e a frequência com que o time olha para ele.', kL: 'FREQUÊNCIA', kinds: ['Diário', 'Semanal', 'Mensal'], tL: 'Nome do indicador', tPh: 'Ex.: Ativação em 7 dias',
+      q2: 'Como ele está?', h2: 'Como é calculado, o valor de hoje e a meta do ciclo.', dPh: 'Ex.: Pessoas que fazem 3 transações nos primeiros 7 dias.', s1L: 'VALOR DE HOJE', s1Ph: 'Ex.: 42%', s2L: 'META DO CICLO', s2Ph: 'Ex.: 55%',
+      emptyTitle: 'Nenhum indicador ainda', emptyText: 'Registre os números que mostram se o produto vai bem. Valor de hoje e meta do ciclo, lado a lado.', emptyCta: 'Cadastrar o primeiro indicador' },
+    { id: 'experimentos', title: 'Experimentos', sub: 'O que estamos testando no ciclo.', nounU: 'EXPERIMENTO', add: 'Experimento', addSub: 'Registre o teste, a métrica e o resultado', bg: '#8FE3C8', b1: '#5FC4A4', b2: '#3E9E80',
+      q1: 'O que vocês estão testando?', h1: 'O teste em uma frase e em que pé ele está.', kL: 'STATUS', kinds: ['Planejado', 'Rodando', 'Concluído'], tL: 'Nome do experimento', tPh: 'Ex.: Selfie com guia de luz',
+      q2: 'Hipótese e resultado', h2: 'O que vocês esperam, como vão medir e, se acabou, o que deu.', dPh: 'Ex.: Um guia de enquadramento reduz as falhas da selfie.', s1L: 'MÉTRICA', s1Ph: 'Ex.: Conclusão do cadastro',
+      emptyTitle: 'Nada sendo testado', emptyText: 'Cada aposta merece um experimento. Registre o teste, a métrica e o resultado quando sair.', emptyCta: 'Registrar o primeiro experimento' },
+    { id: 'insights', title: 'Insights', sub: 'Os principais insights e aprendizados do ciclo.', nounU: 'INSIGHT', add: 'Insight', addSub: 'Registre o que o time aprendeu e de onde veio', bg: '#F5F2EC', b1: '#D9D4C8', b2: '#B5AF9F',
+      q1: 'O que o time aprendeu?', h1: 'O aprendizado em uma frase e de onde ele veio.', kL: 'FONTE', kinds: ['Pesquisa', 'Dados', 'Experimento', 'Suporte', 'Mercado'], tL: 'O aprendizado', tPh: 'Ex.: Quem usa o cartão virtual na 1ª semana fica 2x mais',
+      q2: 'O que mostrou isso?', h2: 'A evidência: quantas pessoas, qual dado, qual teste.', dPh: 'Ex.: Coorte de setembro, 4.200 contas abertas.',
+      emptyTitle: 'Nenhum insight no ciclo', emptyText: 'Guarde aqui o que o time aprendeu com pesquisa, dados e experimentos. É a memória do produto.', emptyCta: 'Registrar o primeiro insight' }
+  ];
+  var C = function (k, t, d, o) { return Object.assign({ k: k || '', t: t, d: d || '', x: '', s1: '', s2: '', a: 0, b: 0 }, o || {}); };
+  var ALL = DK.map(function (d) { return d.id; });
+  var SEED = function () { return [
+    { id: 'conta', nome: 'Nimbo Conta', frase: 'A conta digital para quem abre a primeira conta.', stage: 'Crescimento', color: 'lilas', decks: ALL.slice(), cards: {
+      visao: [C('Visão', 'A primeira conta que a pessoa entende sozinha', 'Em 2027, quem abre a primeira conta no Brasil escolhe a Nimbo porque entende tudo sem precisar perguntar.'),
+        C('Estratégia', 'Ganhar no primeiro mês', 'Concentrar o ciclo em ativação: quem faz 3 transações no primeiro mês fica.'),
+        C('Proposta de valor', 'Abrir, receber e pagar no primeiro dia', 'Conta aberta em 5 minutos, Pix no primeiro acesso e cartão virtual na hora.'),
+        C('Diferencial', 'Linguagem sem jargão', 'Todo texto do app é testado com quem nunca teve conta em banco.')],
+      desafios: [C('Problema', 'Metade abandona o cadastro na selfie', 'A validação de identidade falha com pouca luz e a pessoa não sabe o que fazer.', { x: 'Alto' }),
+        C('Gap', 'Não sabemos por que a pessoa some na 2ª semana', 'Falta pesquisa com quem abriu a conta e parou de usar.', { x: 'Médio' })],
+      apostas: [C('Validando', 'Tutorial em 3 cartas no primeiro acesso', 'Se mostrarmos o que fazer no primeiro dia, então a ativação em 7 dias sobe 10 p.p.', { x: 'Alta' }),
+        C('Em aberto', 'Cashback no primeiro Pix', 'Se dermos R$ 5 no primeiro Pix enviado, então mais gente faz a primeira transação.', { x: 'Média' }),
+        C('Perdemos', 'Convite de amigos no cadastro', 'Se pedirmos indicação no cadastro, então o custo de aquisição cai. Não caiu: as pessoas pularam a tela.', { x: 'Baixa' })],
+      features: [C('Em uso', 'Pix por QR code', 'Pagar e receber apontando a câmera.', { s1: '78% usam' }), C('Em uso', 'Cartão virtual', 'Comprar online na hora, sem esperar o cartão físico.', { s1: '64% usam' }), C('Em construção', 'Caixinhas', 'Separar dinheiro por objetivo.', { s1: 'Lança em janeiro' })],
+      dims: [C('', 'Confiança', 'A pessoa sente que o dinheiro dela está seguro.', { a: 3, b: 5 }), C('', 'Simplicidade', 'Dá para fazer tudo sem pedir ajuda.', { a: 4, b: 5 }), C('', 'Velocidade', 'Cada tarefa leva menos de 1 minuto.', { a: 2, b: 4 })],
+      indicadores: [C('Semanal', 'Ativação em 7 dias', 'Pessoas que fazem 3 transações nos primeiros 7 dias.', { s1: '42%', s2: '55%' }), C('Mensal', 'Retenção em 30 dias', 'Contas com pelo menos 1 transação no 30º dia.', { s1: '61%', s2: '70%' }), C('Mensal', 'NPS do app', 'Pesquisa no app depois da 5ª transação.', { s1: '48', s2: '60' })],
+      experimentos: [C('Rodando', 'Selfie com guia de luz', 'Hipótese: um guia de enquadramento reduz as falhas da selfie. Resultado sai na semana 8.', { s1: 'Conclusão do cadastro' }), C('Concluído', 'Botão de Pix na home', 'Resultado: +12% no primeiro Pix em 7 dias. Virou padrão.', { s1: 'Primeiro Pix' })],
+      insights: [C('Pesquisa', '"Conta digital" assusta quem nunca teve banco', 'Nas entrevistas, 7 de 10 pessoas preferiram "conta no celular".'), C('Dados', 'Quem usa o cartão virtual na 1ª semana fica 2x mais', 'Coorte de setembro, 4.200 contas abertas.')]
+    } },
+    { id: 'pix', nome: 'Pix & Cartão', frase: 'Pagar e receber sem pensar no meio de pagamento.', stage: 'Construção', color: 'laranja', decks: ['visao', 'desafios', 'apostas', 'features', 'indicadores', 'experimentos', 'insights'], cards: {
+      visao: [C('Visão', 'Pagar como quem manda mensagem', 'Qualquer pagamento em até 3 toques, com o mesmo gesto.')],
+      desafios: [C('Problema', 'Limite do Pix noturno confunde', 'A pessoa tenta pagar à noite, é bloqueada e não entende o motivo.', { x: 'Alto' })],
+      apostas: [C('Validando', 'Pix agendado na conversa', 'Se der para agendar o Pix na tela de confirmação, então os boletos atrasados caem.', { x: 'Média' })],
+      indicadores: [C('Semanal', 'Pix por conta ativa', 'Média de Pix enviados por conta ativa na semana.', { s1: '3,4', s2: '5' })]
+    } },
+    { id: 'invest', nome: 'Nimbo Invest', frase: 'O primeiro investimento em 3 toques.', stage: 'Descoberta', color: 'menta', decks: ALL.slice(), cards: {} }
+  ]; };
+  var KIC = { visao: { 'Visão': 'k-eye', 'Estratégia': 'k-route', 'Proposta de valor': 'k-gem', 'Diferencial': 'k-bolt' }, desafios: { 'Problema': 'k-warn', 'Gap': 'k-gap' }, features: { 'Em uso': 'k-check', 'Em construção': 'k-tool', 'Planejado': 'k-cal' }, insights: { 'Pesquisa': 'k-talk', 'Dados': 'k-pie', 'Experimento': 'experimentos', 'Suporte': 'k-head', 'Mercado': 'k-store' } };
+  var DLABEL = { visao: 'EM DETALHE', desafios: 'O QUE ESTÁ ACONTECENDO', apostas: 'HIPÓTESE', features: 'O QUE RESOLVE', dims: 'POR QUE IMPORTA', indicadores: 'COMO É CALCULADO', experimentos: 'HIPÓTESE E RESULTADO', insights: 'EVIDÊNCIA' };
+  return { KIC: KIC, DLABEL: DLABEL, ICONS: ICONS, parts: parts, PC: PC, STAGES: STAGES, DK: DK, SEED: SEED };
+})();
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: 'list', pid: null, did: null, prods: ECO.SEED(), pw: null, cw: null, fx: null, born: null, newIn: {}, ring: null, enterAt: Date.now(), filt: 'Todas', acct: false }; }
+  renderVals() {
+    var self = this, S = this.state, now = Date.now();
+    if (typeof window !== 'undefined' && !window.__coopsNav) { window.__coopsNav = true; window.addEventListener('click', function (ev) { var a = ev.target && ev.target.closest ? ev.target.closest('a.coops-m, a.coops-front, a.coops-card') : null; if (!a) return; var h = a.getAttribute('href') || ''; if (!h || h.charAt(0) === '#') return; if (a.getAttribute('data-coops-go') === '1') { a.removeAttribute('data-coops-go'); return; } ev.preventDefault(); ev.stopImmediatePropagation(); a.classList.remove('coops-go'); void a.offsetWidth; a.classList.add('coops-go'); var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; setTimeout(function () { document.documentElement.classList.add('coops-leaving'); }, reduce ? 0 : 330); setTimeout(function () { a.classList.remove('coops-go'); a.setAttribute('data-coops-go', '1'); a.click(); setTimeout(function () { document.documentElement.classList.remove('coops-leaving'); }, 1200); }, reduce ? 0 : 600); }, true); }
+    var DK = ECO.DK, PC = ECO.PC;
+    var dkOf = function (id) { return DK.filter(function (d) { return d.id === id; })[0]; };
+    var prodOf = function (id) { return S.prods.filter(function (p) { return p.id === id; })[0]; };
+    var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+    var plural = function (n, a, b) { return n === 1 ? a : b; };
+    var chip = function (on) { return { on: on ? 'true' : 'false', bg: on ? '#0E0E12' : 'transparent', fg: on ? '#F5F2EC' : '#0E0E12' }; };
+    var dval = function (id) { var el = typeof document !== 'undefined' && document.getElementById(id); return el ? el.value.trim() : null; };
+    var sync = function (W, pairs) { var tok = String(W.tok); setTimeout(function () { pairs.forEach(function (q) { var el = document.getElementById(q[1]); if (el && el.getAttribute('data-tok') !== tok) { el.value = W[q[0]] || ''; el.setAttribute('data-tok', tok); } }); }, 0); };
+    var grab = function (pairs) { var o = {}; pairs.forEach(function (q) { var v = dval(q[1]); if (v !== null) o[q[0]] = v; }); return o; };
+    var entering = now - S.enterAt < 900;
+    var rise = function (i) { return entering ? 'coopsRise 460ms cubic-bezier(.22,1,.36,1) ' + (300 + i * 70) + 'ms both' : 'none'; };
+    var cardsOf = function (p, did) { return (p.cards && p.cards[did]) || []; };
+    var totalOf = function (p) { return p.decks.reduce(function (s, id) { return s + cardsOf(p, id).length; }, 0); };
+    var setP = function (fn) { var prods = S.prods.map(function (p) { return Object.assign({}, p, { cards: Object.assign({}, p.cards), decks: p.decks.slice() }); }); fn(prods); return prods; };
+    var go = function (o) { self.setState(Object.assign({ pw: null, cw: null, fx: null, enterAt: Date.now() }, o)); };
+
+    var fxCap = function (ev) { try { var card = ev && ev.currentTarget, root = card && card.closest('[data-fx-root]'); if (!card || !root) return null; var rr = card.getBoundingClientRect(), R = root.getBoundingClientRect(), sc = (R.width / root.offsetWidth) || 1; return { cx: (rr.left + rr.width / 2 - R.left) / sc, cy: (rr.top - R.top) / sc, cw: rr.width / sc, rw: root.offsetWidth, rh: root.offsetHeight, ch: rr.height / sc }; } catch (e) { return null; } };
+    var fxView = function (W) {
+      var F = S.fx;
+      var w = Math.min(W, F.rw - 32), maxH = Math.min(900, F.rh - 48), h = Math.min(F.h || 560, maxH);
+      var top = Math.max(24, Math.min(F.cy + F.ch / 2 - h / 2, F.rh - h - 24));
+      if (!F.ready) setTimeout(function () { var el = document.getElementById('coops-focus'); var cur = self.state.fx; if (el && cur && !cur.ready) self.setState({ fx: Object.assign({}, cur, { h: el.offsetHeight, ready: true }) }); }, 0);
+      return { w: w, left: (F.rw - w) / 2, top: top, maxH: maxH, dx: F.cx - F.rw / 2, dy: F.cy - top, s: (F.cw / w).toFixed(3), op: F.ready ? 1 : 0,
+        anim: F.closing ? 'coopsFocusOut 300ms cubic-bezier(.4,0,1,1) both' : (F.ready ? (F.plain ? 'coopsFadeIn 320ms ease both' : 'coopsFocusIn 560ms cubic-bezier(.22,1,.36,1) both') : 'none') };
+    };
+    // ---------- card view ----------
+    var meterOf = function (a, b) { var m = []; for (var i = 1; i <= 5; i++) m.push(i <= a ? { bg: '#0E0E12', bs: 'solid' } : i <= b ? { bg: 'transparent', bs: 'dashed' } : { bg: 'rgba(245,242,236,0.55)', bs: 'solid' }); return m; };
+    var footOf = function (dk, c) {
+      if (dk.id === 'dims') return 'Hoje ' + (c.a || 0) + ' de 5 · alvo ' + (c.b || 0) + ' de 5';
+      if (dk.id === 'experimentos') return c.s1 ? 'Métrica: ' + c.s1 : 'Sem métrica definida';
+      if (dk.id === 'features') return c.s1 || 'Sem dado de adoção';
+      if (dk.id === 'indicadores') return (c.k ? c.k + ' · ' : '') + (c.s2 ? 'meta ' + c.s2 : 'sem meta');
+      if (dk.id === 'desafios') return c.k === 'Gap' ? 'Gap · falta cobrir' : 'Problema · já acontece';
+      return 'Ciclo Q4';
+    };
+    var cview = function (dk, c) {
+      var tag = dk.xFmt && c.x ? dk.xFmt + c.x.toUpperCase() : (dk.id === 'features' && c.s1 ? c.s1.toUpperCase() : '');
+      var big = dk.id === 'indicadores' && c.s1;
+      var ik = (ECO.KIC[dk.id] || {})[c.k] || dk.id;
+      return { icon: ECO.parts(ik), kicker: dk.nounU + (c.k && dk.id !== 'indicadores' ? ' · ' + c.k.toUpperCase() : ''), hasTag: !!tag, tag: tag, hasBig: !!big, big: big ? c.s1 : '', bigLabel: c.s2 ? 'META ' + c.s2 : 'HOJE', title: c.t || 'Sem título', text: c.d || '',
+        hasMeter: !!dk.meter, meter: dk.meter ? meterOf(c.a || 0, c.b || 0) : [], foot: footOf(dk, c), bg: dk.bg };
+    };
+
+    // ---------- wizards: stepper ----------
+    var stepper = function (key, W, n, validate, finish, pairs, finishLabel) {
+      var LAST = n - 1;
+      var move = function (k) { var g = Object.assign({}, self.state[key], grab(pairs)); var e = validate(g, k); var o = {}; o[key] = Object.assign(g, { err0: false, err2: false }, e ? e.flags : {}, { step: e ? e.at : k }); self.setState(o); };
+      var v = { prevOp: W.step === 0 ? 0.4 : 1, nextLabel: W.step === LAST ? finishLabel : 'Próxima',
+        dots: [], prev: function () { if (W.step > 0) move(W.step - 1); },
+        next: function () { if (W.step < LAST) return move(W.step + 1); var g = Object.assign({}, self.state[key], grab(pairs)); var e = validate(g, 99); if (e) { var o = {}; o[key] = Object.assign(g, e.flags, { step: e.at }); return self.setState(o); } finish(g); },
+        close: function () { var o = {}; o[key] = null; self.setState(o); } };
+      for (var i = 0; i < n; i++) {
+        (function (k) { v.dots.push({ n: k + 1, bg: k <= W.step ? '#B7A6FF' : '#2C2C36', go: function () { move(k); } }); })(i);
+        var gg = i - W.step;
+        v['kk' + i] = i === LAST ? 'RESUMO' : 'PERGUNTA ' + (i + 1) + ' DE ' + LAST;
+        v['c' + i] = gg < 0 ? { t: 'translate(-118%, 24px) rotate(-12deg)', op: 0, z: 20, pe: 'none', hidden: 'true' }
+          : { t: 'translate(' + (gg * 16) + 'px, ' + (-gg * 12) + 'px) rotate(' + (gg * 3) + 'deg) scale(' + (1 - gg * 0.03) + ')', op: gg > 2 ? 0 : 1, z: 10 - gg, pe: gg === 0 ? 'auto' : 'none', hidden: gg === 0 ? 'false' : 'true' };
+      }
+      return v;
+    };
+    var emptyW = function (n, extra) { var e = Object.assign({ tag: '', titulo: '', bg: '#B7A6FF', prevOp: 1, nextLabel: '', dots: [], prev: function () {}, next: function () {}, close: function () {}, err0: false, err2: false, canRemove: false, remove: function () {} }, extra); for (var i = 0; i < n; i++) { e['c' + i] = { t: '', op: 0, z: 0, pe: 'none', hidden: 'true' }; e['kk' + i] = ''; } return e; };
+
+    // ---------- produto (wizard) ----------
+    var PWP = [['nome', 'pw-n'], ['frase', 'pw-f']];
+    var PW = S.pw, pwV = null;
+    if (PW) {
+      sync(PW, PWP);
+      var setPW = function (x) { self.setState({ pw: Object.assign({}, self.state.pw, grab(PWP), x) }); };
+      pwV = stepper('pw', PW, 4, function (g, k) {
+        if (k > 0 && !g.nome) return { at: 0, flags: { err0: true } };
+        if (k > 2 && !g.decks.length) return { at: 2, flags: { err2: true } };
+        return null;
+      }, function (f) {
+        var born = null, id = f.editId || ('p' + Date.now());
+        var prods = setP(function (L) {
+          if (f.editId) L.forEach(function (p) { if (p.id === f.editId) Object.assign(p, { nome: f.nome, frase: f.frase, stage: f.stage, color: f.color, decks: DK.map(function (d) { return d.id; }).filter(function (d) { return f.decks.indexOf(d) >= 0; }) }); });
+          else L.unshift({ id: id, nome: f.nome, frase: f.frase, stage: f.stage, color: f.color, decks: DK.map(function (d) { return d.id; }).filter(function (d) { return f.decks.indexOf(d) >= 0; }), cards: {} });
+        });
+        if (!f.editId) { born = { id: id, at: Date.now() }; setTimeout(function () { self.setState({}); }, 1000); setTimeout(function () { self.setState({}); }, 4100); }
+        self.setState({ prods: prods, pw: null, born: born || self.state.born });
+      }, PWP, PW.editId ? 'Salvar produto' : 'Criar produto');
+      var pc = PC[PW.color] || PC.lilas;
+      pwV = Object.assign(pwV, { tag: PW.editId ? 'PRODUTO · EDITAR' : 'PRODUTO · NOVO', titulo: PW.editId ? PW.nome || 'Produto' : 'Novo produto', bg: pc[0], err0: !!PW.err0, err2: !!PW.err2,
+        stages: ECO.STAGES.map(function (s) { return Object.assign({ label: s, pick: function () { setPW({ stage: s }); } }, chip(PW.stage === s)); }),
+        colors: Object.keys(PC).map(function (k) { return Object.assign({ label: PC[k][3], pick: function () { setPW({ color: k }); } }, chip(PW.color === k)); }),
+        deckOpts: DK.map(function (d) { var on = PW.decks.indexOf(d.id) >= 0; return { label: d.title, on: on ? 'true' : 'false', bgc: on ? '#F5F2EC' : 'transparent', fg: '#0E0E12', sw: on ? d.bg : 'transparent', chk: on ? 1 : 0,
+          pick: function () { var a = self.state.pw.decks.slice(), i = a.indexOf(d.id); if (i >= 0) a.splice(i, 1); else a.push(d.id); setPW({ decks: a, err2: false }); } }; }),
+        ini: (PW.nome || '?').charAt(0).toUpperCase(), nomePrev: PW.nome || 'Nome do produto', frasePrev: PW.frase || 'Sem frase ainda.', stageU: (PW.stage || '').toUpperCase(),
+        nDecks: PW.decks.length + plural(PW.decks.length, ' DECK', ' DECKS'),
+        sumDecks: DK.filter(function (d) { return PW.decks.indexOf(d.id) >= 0; }).map(function (d) { return { label: d.title, bg: d.bg }; }),
+        sumHelp: PW.editId ? 'Decks desligados saem da mesa do produto, mas as cartas ficam guardadas.' : 'O produto entra no ecossistema com os decks vazios, prontos para a primeira carta.',
+        canRemove: !!PW.editId, remove: function () { var prods = self.state.prods.filter(function (p) { return p.id !== PW.editId; }); go({ prods: prods, view: 'list', pid: null }); } });
+    }
+    var openPW = function (p, step) { self.setState({ cw: null, pw: p ? { tok: Date.now(), step: step || 0, editId: p.id, nome: p.nome, frase: p.frase, stage: p.stage, color: p.color, decks: p.decks.slice() } : { tok: Date.now(), step: 0, editId: '', nome: '', frase: '', stage: 'Descoberta', color: 'azul', decks: DK.map(function (d) { return d.id; }) } }); };
+
+    // ---------- carta (wizard) ----------
+    var CWP = [['t', 'cw-t'], ['d', 'cw-d'], ['s1', 'cw-s1'], ['s2', 'cw-s2']];
+    var CW = S.cw, cwV = null;
+    if (CW) {
+      sync(CW, CWP);
+      var cdk = dkOf(CW.did), setCW = function (x) { self.setState({ cw: Object.assign({}, self.state.cw, grab(CWP), x) }); };
+      var isNew = CW.idx < 0;
+      cwV = stepper('cw', CW, 3, function (g, k) { if (k > 0 && !g.t) return { at: 0, flags: { err0: true } }; return null; }, function (f) {
+        var card = { k: f.k, x: f.x, a: f.a, b: f.b, t: f.t, d: f.d || '', s1: f.s1 || '', s2: f.s2 || '' };
+        var key = S.pid + ':' + f.did;
+        var prods = setP(function (L) { L.forEach(function (p) { if (p.id !== S.pid) return; var a = (p.cards[f.did] || []).slice(); if (isNew) a.unshift(card); else a[f.idx] = card; p.cards[f.did] = a; }); });
+        if (isNew) {
+          var ni = Object.assign({}, self.state.newIn), e = ni[key] || { n: 0 }; ni[key] = { n: e.n + 1, t: card.t };
+          if (typeof COOPS_DEAL !== 'undefined') COOPS_DEAL.prep();
+          self.setState({ prods: prods, cw: null, newIn: ni, filt: 'Todas' });
+          if (typeof COOPS_DEAL !== 'undefined') COOPS_DEAL.later();
+        } else {
+          self.setState({ prods: prods, cw: null, filt: 'Todas' });
+          setTimeout(function () { var el = document.querySelectorAll('#dk-grid .coops-card')[f.idx]; if (el && typeof COOPS_DEAL !== 'undefined') COOPS_DEAL.mark(el, 2500); }, 80);
+        }
+      }, CWP, isNew ? 'Colocar no deck' : 'Salvar carta');
+      var pvCard = Object.assign({}, CW, grab(CWP));
+      var opts = function (list, field) { return (list || []).map(function (s) { return Object.assign({ label: s, pick: function () { var o = {}; o[field] = s; setCW(o); } }, chip(CW[field] === s)); }); };
+      var nums = function (field) { return [1, 2, 3, 4, 5].map(function (n) { return Object.assign({ label: String(n), pick: function () { var o = {}; o[field] = n; setCW(o); } }, chip(CW[field] === n)); }); };
+      cwV = Object.assign(cwV, { tag: cdk.nounU + (isNew ? ' · NOVA' : ' · EDITAR'), titulo: isNew ? 'Nova carta · ' + cdk.title : 'Editar carta', bg: cdk.bg, err0: !!CW.err0, err0Text: 'Escreva ' + (cdk.tL || 'o título').toLowerCase() + ' para seguir.',
+        q1: cdk.q1, h1: cdk.h1, hasKinds: !!cdk.kinds, kL: cdk.kL || '', kinds: opts(cdk.kinds, 'k'), tL: cdk.tL, tPh: cdk.tPh,
+        hasSugg: !!cdk.sugg, sugg: (cdk.sugg || []).map(function (s) { return Object.assign({ label: s, pick: function () { var el = document.getElementById('cw-t'); if (el) el.value = s; setCW({ t: s, err0: false }); } }, chip(CW.t === s)); }),
+        q2: cdk.q2, h2: cdk.h2, dPh: cdk.dPh, hasX: !!cdk.xs, xL: cdk.xL || '', xs: opts(cdk.xs, 'x'),
+        hasShorts: !!cdk.s1L, s1L: cdk.s1L || '', s1Ph: cdk.s1Ph || '', hasS2: !!cdk.s2L, s2L: cdk.s2L || '', s2Ph: cdk.s2Ph || '',
+        hasMeter: !!cdk.meter, as: nums('a'), bs: nums('b'),
+        pv: cview(cdk, pvCard),
+        sumHelp: isNew ? 'A carta entra na frente do deck ' + cdk.title + '.' : 'As mudanças aparecem para todo o time do projeto.',
+        canRemove: !isNew, remove: function () { var prods = setP(function (L) { L.forEach(function (p) { if (p.id !== S.pid) return; var a = (p.cards[CW.did] || []).slice(); a.splice(CW.idx, 1); p.cards[CW.did] = a; }); }); self.setState({ prods: prods, cw: null }); } });
+    }
+    var openCW = function (did, idx) { var dk = dkOf(did), p = prodOf(S.pid), c = idx >= 0 ? cardsOf(p, did)[idx] : null;
+      self.setState({ pw: null, fx: null, cw: c ? Object.assign({ tok: Date.now(), step: 0, did: did, idx: idx }, c) : { tok: Date.now(), step: 0, did: did, idx: -1, k: dk.kinds ? dk.kinds[0] : '', x: dk.xs ? dk.xs[1] : '', a: dk.meter ? 3 : 0, b: dk.meter ? 4 : 0, t: '', d: '', s1: '', s2: '' } }); };
+
+    // ---------- views ----------
+    var out = { vList: S.view === 'list', vProd: S.view === 'prod', vDeck: S.view === 'deck', enterBan: entering ? 'coopsRise 460ms cubic-bezier(.22,1,.36,1) 200ms both' : 'none',
+      icEco: ECO.parts('eco'), newProd: function () { openPW(null); },
+      toList: function () { go({ view: 'list', pid: null, did: null }); },
+      toProd: function () { var key = S.pid + ':' + S.did; var r = self.state.newIn[key] ? { key: key, at: Date.now() } : null; if (r) setTimeout(function () { self.setState({}); }, 2100); go({ view: 'prod', did: null, ring: r }); },
+      prods: [], ecoStats: [], pr: { decks: [], stats: [] }, cd: { parts: [], stats: [], cards: [], filters: [] } };
+    var tot = 0;
+    out.prods = S.prods.map(function (p, i) { var pc = PC[p.color] || PC.lilas, n = totalOf(p); tot += n;
+      var isBorn = !!(S.born && S.born.id === p.id && now - S.born.at < 4000), fresh = isBorn && now - S.born.at < 1000;
+      return { nome: p.nome, frase: p.frase, ini: p.nome.charAt(0).toUpperCase(), bg: pc[0], b1: pc[1], b2: pc[2], count: pad(n), countLabel: plural(n, 'CARTA', 'CARTAS'), kicker: 'PRODUTO · ' + p.stage.toUpperCase(),
+        dots: p.decks.map(function (id) { var d = dkOf(id), has = cardsOf(p, id).length > 0; return { bg: has ? d.bg : 'transparent', bs: has ? 'solid' : 'dashed' }; }),
+        cls: isBorn ? 'coops-ringed' : '', isBorn: isBorn, anim: fresh ? 'ecoBorn .9s cubic-bezier(.34,1.2,.64,1) both' : rise(i),
+        aria: 'Abrir o produto ' + p.nome + ', ' + n + plural(n, ' carta', ' cartas'), open: function () { go({ view: 'prod', pid: p.id }); } }; });
+    var nAp = S.prods.reduce(function (s, p) { return s + (p.decks.indexOf('apostas') >= 0 ? cardsOf(p, 'apostas').filter(function (c) { return c.k === 'Em aberto' || c.k === 'Validando'; }).length : 0); }, 0);
+    out.ecoStats = [{ n: pad(S.prods.length), t: plural(S.prods.length, 'produto', 'produtos') }, { n: pad(tot), t: plural(tot, 'carta', 'cartas') }, { n: pad(nAp), t: plural(nAp, 'aposta em jogo', 'apostas em jogo') }];
+
+    var P = S.pid ? prodOf(S.pid) : null;
+    if (P) {
+      var ppc = PC[P.color] || PC.lilas, pn = totalOf(P), off = DK.filter(function (d) { return P.decks.indexOf(d.id) < 0; });
+      out.pr = { nome: P.nome, frase: P.frase, ini: P.nome.charAt(0).toUpperCase(), bg: ppc[0], kicker: 'PRODUTO · ' + P.stage.toUpperCase() + ' · CICLO Q4',
+        stats: [{ n: pad(pn), t: plural(pn, 'carta', 'cartas') }, { n: pad(P.decks.length), t: plural(P.decks.length, 'deck', 'decks') }],
+        edit: function () { openPW(P, 0); }, hasOff: off.length > 0, offText: 'Desligados: ' + off.map(function (d) { return d.title; }).join(', '), turnOn: function () { openPW(P, 2); },
+        decks: P.decks.map(function (id, i) { var d = dkOf(id), L = cardsOf(P, id), n = L.length, key = P.id + ':' + id, ni = S.newIn[key];
+          var ringed = S.ring && S.ring.key === key && now - S.ring.at < 2000;
+          var foot = !n ? 'Deck vazio · comece pela primeira carta' : (function () {
+            if (id === 'dims') { var avg = L.reduce(function (s, c) { return s + (c.a || 0); }, 0) / n; return 'Média hoje ' + avg.toFixed(1).replace('.', ',') + ' de 5'; }
+            if (id === 'indicadores') return L[0].t + ': ' + (L[0].s1 || '—') + (L[0].s2 ? ' · meta ' + L[0].s2 : '');
+            var cnt = {}; L.forEach(function (c) { if (c.k) cnt[c.k] = (cnt[c.k] || 0) + 1; }); var ks = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).slice(0, 2);
+            return ks.length ? ks.map(function (k) { return cnt[k] + ' ' + k.toLowerCase(); }).join(' · ') : n + plural(n, ' carta', ' cartas'); })();
+          return { bg: d.bg, b1: d.b1, b2: d.b2, parts: ECO.parts(id), ink: n ? '#0E0E12' : d.bg, icBg: 'transparent', count: pad(n), countLabel: n ? plural(n, 'CARTA', 'CARTAS') : 'VAZIO', upper: d.title.toUpperCase(), sub: d.sub, foot: foot, lineStyle: n ? 'solid' : 'dashed',
+            cls: (n ? '' : 'eco-empty ') + (ringed ? 'coops-ringed' : ''), anim: rise(i), hasNew: !!ni, newLabel: ni ? ni.n + (ni.n > 1 ? ' NOVAS' : ' NOVA') : '', peekK: ni && ni.n > 1 ? 'MAIS RECENTE' : 'CARTA NOVA', peekT: ni ? ni.t : '',
+            aria: 'Abrir o deck ' + d.title + ', ' + (n ? n + plural(n, ' carta', ' cartas') : 'vazio'),
+            open: function () { var x = Object.assign({}, self.state.newIn); delete x[key]; go({ view: 'deck', did: id, newIn: x, filt: 'Todas' }); } }; }) };
+    }
+    if (P && S.did) {
+      var dk = dkOf(S.did), all = cardsOf(P, S.did), N = all.length;
+      var kinds = dk.kinds ? dk.kinds.filter(function (k) { return all.some(function (c) { return c.k === k; }); }) : [];
+      var filt = kinds.indexOf(S.filt) >= 0 ? S.filt : 'Todas';
+      var shown = all.map(function (c, i) { return { c: c, i: i }; }).filter(function (o) { return filt === 'Todas' || o.c.k === filt; });
+      out.cd = Object.assign({}, { title: dk.title, sub: dk.sub, bg: dk.bg, parts: ECO.parts(dk.id), prodNome: P.nome, add: dk.add, addSub: dk.addSub,
+        pile1: N >= 1 ? 1 : 0, pile2: N >= 3 ? 1 : 0, icBorder: N ? 'solid' : 'dashed',
+        stats: [{ n: pad(N), t: plural(N, 'carta', 'cartas') }, { n: 'Q4', t: 'ciclo atual' }],
+        addNew: function () { openCW(dk.id, -1); }, isEmpty: !N, hasAddTile: N > 0, emptyTitle: dk.emptyTitle, emptyText: dk.emptyText, emptyCta: dk.emptyCta,
+        hasFilters: kinds.length > 1,
+        filters: ['Todas'].concat(kinds).map(function (k) { var on = filt === k, n = k === 'Todas' ? N : all.filter(function (c) { return c.k === k; }).length; return { label: k + ' · ' + n, on: on ? 'true' : 'false', fw: on ? 600 : 400, fg: on ? '#0E0E12' : '#F5F2EC', bg: on ? '#F5F2EC' : 'transparent', bd: on ? '#F5F2EC' : '#4A4858', pick: function () { self.setState({ filt: k }); } }; }),
+        cards: shown.map(function (o, j) { return Object.assign(cview(dk, o.c), { anim: rise(j), aria: 'Ver ' + dk.nounU.toLowerCase() + ': ' + (o.c.t || ''), open: function (ev) { self.setState({ fx: Object.assign(fxCap(ev) || { cx: 640, cy: 400, cw: 280, ch: 320, rw: 1280, rh: 1300, plain: true }, { idx: o.i, ready: false, h: 0 }) }); } }); }) });
+      // ---------- carta em foco (modal) ----------
+      var FXR = S.fx;
+      if (FXR && all[FXR.idx]) {
+        var fc = all[FXR.idx], v = cview(dk, fc), order = shown.map(function (o) { return o.i; }), pos = order.indexOf(FXR.idx);
+        var hop = function (d) { return function () { var k = pos + d; if (k < 0 || k >= order.length) return; self.setState({ fx: Object.assign({}, self.state.fx, { idx: order[k], plain: true, ready: false, h: 0, closing: false }) }); }; };
+        var num = function (x) { var n = parseFloat(String(x || '').replace('%', '').replace(/\./g, '').replace(',', '.')); return isFinite(n) ? n : null; };
+        var nv = num(fc.s1), nm = num(fc.s2), prog = nv !== null && nm ? Math.max(0, Math.min(100, Math.round(nv / nm * 100))) : null;
+        var rows = [];
+        if (dk.kL && fc.k) rows.push({ k: dk.kL, v: fc.k });
+        if (dk.xL && fc.x) rows.push({ k: dk.xL, v: fc.x });
+        if (dk.id === 'features' && fc.s1) rows.push({ k: 'ADOÇÃO OU PRAZO', v: fc.s1 });
+        if (dk.id === 'experimentos') rows.push({ k: 'MÉTRICA', v: fc.s1 || 'Sem métrica definida' });
+        rows.push({ k: 'PRODUTO', v: P.nome }, { k: 'CICLO', v: 'Q4 · semana 6 de 12' });
+        rows = rows.map(function (rw, i) { return Object.assign(rw, { bt: i ? '1.5px solid rgba(14,14,18,0.25)' : '0' }); });
+        out.fxOpen = true;
+        out.fx = { bg: dk.bg, icon: v.icon, title: fc.t || 'Sem título', crumb: dk.title.toUpperCase() + ' › ' + dk.nounU + ' ' + (FXR.idx + 1) + ' DE ' + N,
+          pills: [fc.k ? { label: fc.k.toUpperCase(), bg: '#0E0E12', fg: '#F5F2EC' } : null, v.hasTag ? { label: v.tag, bg: 'rgba(245,242,236,0.6)', fg: '#0E0E12' } : null].filter(Boolean),
+          dLabel: ECO.DLABEL[dk.id] || 'EM DETALHE', text: fc.d || 'Sem descrição ainda.',
+          hasBig: dk.id === 'indicadores' && !!fc.s1, big: fc.s1 || '', metaLabel: fc.s2 ? 'meta ' + fc.s2 : 'sem meta', hasProg: prog !== null, prog: prog || 0, progLabel: prog !== null ? prog + '% da meta do ciclo' : '',
+          hasMeter: !!dk.meter, meter: meterOf(fc.a || 0, fc.b || 0).map(function (m, i) { return Object.assign(m, { n: i + 1 }); }), meterLabel: 'Hoje ' + (fc.a || 0) + ' · alvo ' + (fc.b || 0) + (fc.b > fc.a ? ' · faltam ' + (fc.b - fc.a) + (fc.b - fc.a > 1 ? ' pontos' : ' ponto') : ''),
+          rows: rows, pos: (pos + 1) + ' DE ' + order.length, prevOp: pos > 0 ? 1 : 0.35, nextOp: pos < order.length - 1 ? 1 : 0.35, prev: hop(-1), next: hop(1),
+          edit: function () { openCW(dk.id, FXR.idx); },
+          close: function () { var st = self.state.fx; if (!st || st.closing) return; if (st.plain || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return self.setState({ fx: null }); self.setState({ fx: Object.assign({}, st, { ready: true, closing: true }) }); setTimeout(function () { self.setState({ fx: null }); }, 300); } };
+        out.fxS = fxView(760);
+      }
+    }
+    if (!out.fxOpen) { out.fxOpen = false; out.fx = { bg: '', icon: [], title: '', crumb: '', pills: [], dLabel: '', text: '', hasBig: false, big: '', metaLabel: '', hasProg: false, prog: 0, progLabel: '', hasMeter: false, meter: [], meterLabel: '', rows: [], pos: '', prevOp: 1, nextOp: 1, prev: function () {}, next: function () {}, edit: function () {}, close: function () {} }; out.fxS = { left: 0, top: 0, w: 0, maxH: 0, op: 0, anim: 'none', dx: 0, dy: 0, s: 1 }; }
+    out.pwOpen = !!pwV; out.pw = pwV || emptyW(4, { stages: [], colors: [], deckOpts: [], ini: '', nomePrev: '', frasePrev: '', stageU: '', nDecks: '', sumDecks: [], sumHelp: '' });
+    out.cwOpen = !!cwV; out.cw = cwV || emptyW(3, { err0Text: '', q1: '', h1: '', hasKinds: false, kL: '', kinds: [], tL: '', tPh: '', hasSugg: false, sugg: [], q2: '', h2: '', dPh: '', hasX: false, xL: '', xs: [], hasShorts: false, s1L: '', s1Ph: '', hasS2: false, s2L: '', s2Ph: '', hasMeter: false, as: [], bs: [], pv: { kicker: '', hasTag: false, tag: '', hasBig: false, big: '', bigLabel: '', title: '', text: '', hasMeter: false, meter: [], foot: '' }, sumHelp: '' });
+    var m = !!S.acct; out.acctOpen = m; out.acctExp = m ? 'true' : 'false'; out.acctRing = m ? '0 0 0 2px #0E0E12, 0 0 0 4px #B7A6FF' : 'none'; out.acctToggle = function () { self.setState({ acct: !self.state.acct }); };
+    return out;
+  }
+}
+
+</script>
+</body>
+</html>
