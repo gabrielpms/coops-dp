@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { FocusCard, FocusClose } from '@/components/ds/FocusCard';
 import { EcoIcon, ecoCardIcon } from '@/components/ds/icons/EcosystemIcons';
@@ -9,7 +10,7 @@ import { Meter } from './parts';
 
 const box = { borderRadius: 'var(--r-18)', background: 'var(--paper)', border: '2px solid var(--ink-900)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' } as const;
 const Hop = ({ off, onClick, aria, children }: { off: boolean; onClick: () => void; aria: string; children: ReactNode }) => (
-  <button type="button" aria-label={aria} aria-disabled={off} onClick={off ? undefined : onClick} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--ink-900)', background: 'transparent', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 48, padding: '0 14px', cursor: off ? 'default' : 'pointer', opacity: off ? 0.35 : 1 }}>{children}</button>
+  <Button variant="outline" size="md" aria-label={aria} aria-disabled={off} onClick={off ? undefined : onClick} style={{ cursor: off ? 'default' : 'pointer', opacity: off ? 0.35 : 1 }}>{children}</Button>
 );
 
 /** Carta em foco: detalhe, ficha e passagem pelas cartas do filtro. As setas do teclado também passam. */
@@ -70,7 +71,7 @@ export function EcoFocus({ card, all, order, origin, productName, cycle, onHop, 
         <Hop off={pos <= 0} onClick={() => hop(-1)} aria="Carta anterior">← Anterior</Hop>
         <span role="status" style={{ flex: '1 1 auto', textAlign: 'center', ...label(11, '0') }}>{pos + 1} DE {order.length}</span>
         <Hop off={pos >= order.length - 1} onClick={() => hop(1)} aria="Próxima carta">Próxima →</Hop>
-        {onEdit && <button type="button" onClick={onEdit} className="eco-fx-edit" style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--paper)', background: 'var(--ink-900)', border: '2px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 48, padding: '0 18px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-8)' }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>Editar carta</button>}
+        {onEdit && <Button size="md" onClick={onEdit} className="eco-fx-edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>Editar carta</Button>}
       </div>
     </FocusCard>
   );

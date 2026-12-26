@@ -55,7 +55,7 @@ export function QuestionDeck({ tag, cards, step, onGo, nextLabel, busy, busyLabe
       {busy && <span role="status" aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{busyLabel}</span>}
       {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-12)', marginTop: 8 }}>
-        <button type="button" onClick={() => step > 0 && onGo(step - 1)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-15)', color: 'var(--paper)', background: 'transparent', border: '1.5px solid var(--ink-400)', borderRadius: 'var(--r-14)', minHeight: 48, padding: '0 18px', cursor: 'pointer', opacity: step === 0 ? 0.4 : 1 }}>Voltar</button>
+        <Button variant="ghost" size="md" onClick={() => step > 0 && onGo(step - 1)} style={{ opacity: step === 0 ? 0.4 : 1 }}>Voltar</Button>
         <div style={{ display: 'flex', gap: 'var(--sp-4)' }}>
           {cards.map((c, k) => (
             <button key={c.id} type="button" aria-label={`Ir para a pergunta ${k + 1}`} onClick={() => onGo(k)} style={{ width: 28, height: 44, padding: 0, border: 0, background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

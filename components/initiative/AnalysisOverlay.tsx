@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { useEffect, useState, type CSSProperties } from 'react';
 
 const mono = { fontFamily: "'JetBrains Mono', monospace" } as const;
@@ -40,8 +41,8 @@ export function AnalysisOverlay({ contextCount, resolvedCount, ready, onDone, on
               <span className="an-sr" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{done ? '(concluído)' : act ? '(em andamento)' : '(na fila)'}</span>
             </li>); })}
         </ol>
-        {live?.error && <div role="alert" style={{ width: '100%', maxWidth: 520, borderRadius: 'var(--r-14)', border: '1.5px solid var(--deck-jornada)', padding: '12px 16px', color: '#FFC2A6', fontSize: 'var(--fs-14)', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}><span>{live.error}</span><button type="button" onClick={live.onRetry} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--ink-900)', background: 'var(--deck-agente)', border: 0, borderRadius: 'var(--r-12)', minHeight: 44, padding: '0 18px', cursor: 'pointer', alignSelf: 'flex-start' }}>Tentar de novo</button></div>}
-        <button type="button" onClick={onCancel} className="an-cancel" style={{ fontFamily: 'inherit', fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--ink-300)', background: 'transparent', border: '1.5px solid var(--ink-500)', borderRadius: 'var(--r-12)', minHeight: 44, padding: '0 18px', cursor: 'pointer' }}>Cancelar</button>
+        {live?.error && <div role="alert" style={{ width: '100%', maxWidth: 520, borderRadius: 'var(--r-14)', border: '1.5px solid var(--deck-jornada)', padding: '12px 16px', color: '#FFC2A6', fontSize: 'var(--fs-14)', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}><span>{live.error}</span><Button variant="accent" color="var(--deck-agente)" size="sm" onClick={live.onRetry} style={{ alignSelf: 'flex-start' }}>Tentar de novo</Button></div>}
+        <Button variant="ghost" size="sm" onClick={onCancel} className="an-cancel">Cancelar</Button>
       </div>
     </div>
   );

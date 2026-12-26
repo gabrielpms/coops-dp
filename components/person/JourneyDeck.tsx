@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { Input, TextArea } from '@/components/ds/Field';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
@@ -85,7 +86,7 @@ export function JourneyDeck({ personId, personName, kind, skills, skillLevels = 
       <div style={{ display: 'flex', gap: 'var(--sp-8)' }}>
         <Input type="text" aria-label="Nova atividade" value={newAct} placeholder="Ex.: Conduzir 5 entrevistas com usuários" onChange={(e) => { setNewAct(e.target.value); setErrs({}); }}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addAct(); } }} style={{ flex: 1 }} />
-        <button type="button" onClick={addAct} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--paper)', background: 'var(--ink-900)', border: 0, borderRadius: 'var(--r-12)', minHeight: 48, padding: '0 16px', cursor: 'pointer' }}>Adicionar</button>
+        <Button size="md" onClick={addAct}>Adicionar</Button>
       </div>
       <Err show={errs.acts}>Adicione ao menos uma atividade para seguir.</Err>
       <ol aria-label="Atividades do objetivo" style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>

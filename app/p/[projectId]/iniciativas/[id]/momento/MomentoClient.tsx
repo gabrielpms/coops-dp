@@ -1,6 +1,6 @@
 'use client';
 import { TextArea } from '@/components/ds/Field';
-import { Button } from '@/components/ds/Button';
+import { Button, ButtonLink } from '@/components/ds/Button';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { BackLink } from '@/components/ds/BackLink';
@@ -252,8 +252,8 @@ export function MomentoClient({ user, projectId, initiative, tools, plays }: {
                         {kept.map((c) => <div key={c.id} style={{ width: 210, minHeight: 250, boxSizing: 'border-box', borderRadius: 'var(--r-18)', border: '2px solid var(--ink-900)', background: playTool?.bg ?? 'var(--paper)', color: 'var(--ink-900)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', textAlign: 'left', boxShadow: '0 14px 30px rgba(0,0,0,0.45)' }}><span><span style={{ ...mono, fontSize: 'var(--fs-10)', fontWeight: 700, background: TAGBG[c.tag] ?? 'var(--paper)', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-10)', padding: '2px 7px' }}>{c.tag}</span></span><b style={{ marginTop: 'auto', fontSize: 'var(--fs-18)', lineHeight: 1.15 }}>{c.title}</b><span style={{ ...mono, fontSize: 'var(--fs-10)', marginTop: 6 }}>PRÓXIMO PASSO</span><span style={{ fontSize: 'var(--fs-13)', fontWeight: 600, lineHeight: 1.35 }}>{c.nextStep}</span>{c.note && <span style={{ fontSize: 'var(--fs-12)', lineHeight: 1.35 }}>“{c.note}”</span>}</div>)}
                       </div>
                       <span style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 'var(--sp-10)' }}>
-                        {canPlay && <button type="button" onClick={again} className="s11-btn" style={{ fontFamily: 'inherit', fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--paper)', background: 'transparent', border: '1.5px solid var(--ink-400)', borderRadius: 'var(--r-12)', minHeight: 46, padding: '0 18px', cursor: 'pointer' }}>Revisar de novo</button>}
-                        <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/mesa`} className="s11-btn" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 46, color: 'var(--ink-900)', background: 'var(--paper)', textDecoration: 'none', fontWeight: 600, fontSize: 'var(--fs-14)', borderRadius: 'var(--r-12)', padding: '0 18px' }}>Ver na mesa da iniciativa →</CoopsLink>
+                        {canPlay && <Button variant="ghost" size="md" onClick={again} className="s11-btn">Revisar de novo</Button>}
+                        <ButtonLink variant="accent" color="var(--paper)" size="md" href={`/p/${projectId}/iniciativas/${initiative.id}/mesa`} className="s11-btn">Ver na mesa da iniciativa →</ButtonLink>
                       </span>
                     </div>
                   )}

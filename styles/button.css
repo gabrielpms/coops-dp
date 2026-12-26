@@ -1,12 +1,12 @@
-/* Botão compartilhado (components/ds/Button.tsx). Mudou aqui, muda na página /ds e em todas as telas que usam <Button>. */
-.coops-btn{flex:none;font-family:inherit;font-weight:600;font-size:var(--fs-15);min-height:52px;padding:0 18px;border:0;border-radius:var(--r-12);cursor:pointer}
+/* Botão compartilhado (components/ds/Button.tsx). Mudou aqui, muda na página /ds e em todas as telas que usam <Button> ou <ButtonLink>. */
+.coops-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-8);box-sizing:border-box;text-align:center;text-decoration:none;font-family:inherit;font-weight:600;font-size:var(--fs-15);min-height:52px;padding:0 18px;border:0;border-radius:var(--r-12);cursor:pointer}
 /* tamanhos: lg é o padrão */
 .coops-btn--md{min-height:48px}
 .coops-btn--sm{min-height:44px}
 .coops-btn--compact{flex:0 1 auto;min-height:44px;padding:0 16px;font-size:var(--fs-14)}
 /* variantes */
 .coops-btn--dark{color:var(--paper);background:var(--ink-900)}
-.coops-btn--accent{color:var(--ink-900);background:var(--lilac-300)}
+.coops-btn--accent{color:var(--ink-900);background:var(--btn,var(--lilac-300))}
 .coops-btn--outline{color:var(--ink-900);background:transparent;border:1.5px solid var(--ink-900)}
 .coops-btn--ghost{color:var(--paper);background:transparent;border:1.5px solid var(--ink-400)}
-.coops-btn--primary{flex:0 1 auto;color:var(--ink-900);background:var(--lilac-300);border:2px solid var(--ink-900);border-radius:var(--r-14);padding:0 20px}
+.coops-btn--primary{flex:0 1 auto;color:var(--ink-900);background:var(--lilac-300);border:2px solid var(--ink-900);padding:0 20px}

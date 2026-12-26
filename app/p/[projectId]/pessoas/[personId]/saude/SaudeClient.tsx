@@ -1,4 +1,5 @@
 'use client';
+import { Button, ButtonLink } from '@/components/ds/Button';
 import { TextArea } from '@/components/ds/Field';
 import { useEffect, useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -139,10 +140,10 @@ export function SaudeClient({ user, person, projectId, isOwn, history, draft, cy
                   <TextArea tone="desk" id="sd-nota" rows={4} value={note} onChange={(e) => { dirty.current = true; setNote(e.target.value); setSent(false); }} placeholder="Como foram as últimas semanas" />
                 </div>
                 {err && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{err}</span>}
-                <button type="button" disabled={busy} onClick={send} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-10)', minHeight: 52, color: 'var(--ink-900)', background: sent ? 'var(--paper)' : 'var(--lilac-300)', border: 0, fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-16)', borderRadius: 'var(--r-14)', cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1 }}>{busy && <Spinner />}{busy ? 'Enviando…' : sent ? 'Check-in enviado ✓' : 'Enviar check-in de saúde'}</button>
+                <Button variant="accent" color={sent ? 'var(--paper)' : undefined} disabled={busy} onClick={send} style={{ cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1 }}>{busy && <Spinner />}{busy ? 'Enviando…' : sent ? 'Check-in enviado ✓' : 'Enviar check-in de saúde'}</Button>
               </> : <>
                 {last?.note && <div style={{ borderRadius: 'var(--r-18)', background: 'var(--ink-800)', border: '1px solid var(--ink-600)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={{ fontFamily: mono, fontSize: 'var(--fs-11)', color: 'var(--ink-300)' }}>COMENTÁRIO DE {fn.toUpperCase()}</span><span style={{ fontSize: 'var(--fs-15)', lineHeight: 1.5 }}>“{last.note}”</span></div>}
-                <a href={`/p/${projectId}/pessoas/${person.id}/eventos`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 52, color: 'var(--ink-900)', background: 'var(--lilac-300)', textDecoration: 'none', fontWeight: 600, fontSize: 'var(--fs-16)', borderRadius: 'var(--r-14)' }}>Levar para o próximo 1:1</a>
+                <ButtonLink variant="accent" href={`/p/${projectId}/pessoas/${person.id}/eventos`}>Levar para o próximo 1:1</ButtonLink>
               </>}
             </aside>
           </div>

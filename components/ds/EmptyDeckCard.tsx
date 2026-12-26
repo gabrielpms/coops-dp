@@ -1,4 +1,4 @@
-import { CoopsLink } from '@/components/nav/useCoopsRouter';
+import { ButtonLink } from '@/components/ds/Button';
 import { mono } from '@/components/ds/tokens';
 
 export type EmptyDeckKind = 'eventos' | 'skills' | 'gym' | 'jornada';
@@ -32,7 +32,7 @@ export function EmptyDeckCard({ kind, asManager, skillCount, href, carry }: { ki
       <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.45, color: 'var(--ink-300)' }}>{d.hint}</span>
       {locked
         ? <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-6)', minHeight: 44, fontSize: 'var(--fs-14)', color: 'var(--ink-300)', border: '1.5px dashed var(--ink-400)', borderRadius: 'var(--r-12)' }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>Vem do seu manager</span>
-        : <CoopsLink href={href} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--ink-900)', background: d.color, border: 0, borderRadius: 'var(--r-12)', minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>{d.cta}</CoopsLink>}
+        : <ButtonLink variant="accent" color={d.color} size="compact" href={href}>{d.cta}</ButtonLink>}
     </article>
   );
 }
