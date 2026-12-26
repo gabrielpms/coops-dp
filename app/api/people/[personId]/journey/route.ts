@@ -3,6 +3,7 @@ import { isResponse, json, parse } from '@/lib/api/http';
 import { journeySchema } from '@/lib/validation';
 import { projectCycle } from '@/lib/projectCycle';
 import { personAccess } from '@/lib/person';
+import { notifyJourney } from '@/lib/notifications/events';
 
 type Ctx = { params: Promise<{ personId: string }> };
 
@@ -24,5 +25,6 @@ export async function POST(req: Request, { params }: Ctx) {
     }
   }
   await db.draft.deleteMany({ where: { userId: ctx.user.id, scope: `journey:${b.kind}`, entityId: personId } });
+  await notifyJourney(ctx.user, ctx.person, g);
   return json({ goal: { id: g.id } }, 201);
 }

@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { CoopsLink, useCoopsRouter } from '../nav/useCoopsRouter';
 import { useProject } from './ProjectContext';
 import { label } from './tokens';
+import { NewsCenter } from '../notifications/NewsCenter';
 
 export const DEFAULT_AVATAR: AvatarConfig = { skin: '#E0B08A', hairStyle: 'longo', shirtStyle: 'blazer', bg: 'var(--deck-skills)' };
 
@@ -47,6 +48,7 @@ export function AppHeader({ name, email, role, avatar }: { name: string; email: 
       </div>
       <div className="coops-hd-me" style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-12)' }}>
         <span className="coops-hd-role" style={{ ...label(12, '0'), color: 'var(--ink-900)', background: 'var(--lilac-300)', borderRadius: 'var(--r-pill)', padding: '6px 10px' }}>{role}</span>
+        <NewsCenter who={email} role={role} />
         <div ref={box} style={{ position: 'relative' }}>
           <button type="button" className="hb-av" onClick={() => setOpen((o) => !o)} aria-haspopup="true" aria-expanded={open} aria-label="Abrir o menu da sua conta"
             style={{ display: 'block', padding: 0, border: 0, background: 'transparent', borderRadius: '50%', cursor: 'pointer', lineHeight: 0, boxShadow: open ? '0 0 0 2px var(--ink-900), 0 0 0 4px var(--lilac-300)' : 'none' }}>

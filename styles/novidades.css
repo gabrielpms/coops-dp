@@ -1,0 +1,55 @@
+/* Caixa de Novidades: botão com contador, folha e cartas. Veio do bloco "NOVO" de docs/iniciativas/novidades/prototipo.html. */
+/* botão com contador */
+.coops-nvb{position:relative;flex:none;width:44px;height:44px;box-sizing:border-box;padding:0;display:grid;place-items:center;border-radius:var(--r-14);border:1.5px solid var(--ink-600);background:var(--ink-800);color:var(--paper);cursor:pointer;transition:border-color .2s ease,background .2s ease}
+.coops-nvb:hover{border-color:var(--lilac-300);background:var(--ink-700)}
+.coops-nvb:focus-visible{outline:3px solid var(--lilac-300);outline-offset:3px}
+.coops-nvb svg{overflow:visible}.coops-nvb svg *{transform-box:view-box}
+.nv-bell{transform-origin:32px 10px}.nv-clap{transform-origin:32px 10px}
+.coops-nvb:is(:hover,:focus-visible) .nv-bell{animation:nvRing 1.2s ease-in-out infinite}
+.coops-nvb:is(:hover,:focus-visible) .nv-clap{animation:nvRing 1.2s ease-in-out .08s infinite}
+@keyframes nvRing{0%,60%,100%{transform:rotate(0)}12%{transform:rotate(12deg)}28%{transform:rotate(-10deg)}44%{transform:rotate(5deg)}}
+.coops-nvb__n{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;box-sizing:border-box;padding:0 4px;display:grid;place-items:center;overflow:hidden;border-radius:var(--r-pill);border:2px solid var(--ink-900);background:var(--lilac-300);color:var(--ink-900);font:700 var(--fs-11)/1 var(--font-mono)}
+/* folha */
+.coops-nvtop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-12)}
+.coops-nvtop p{margin:0;font-size:var(--fs-14);color:var(--ink-300)}
+.coops-nvtop b{color:var(--paper);font-weight:600}
+.coops-nvlist{list-style:none;margin:0;padding:var(--sp-10) 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--sp-16)}
+.coops-nvlist>li{display:flex}
+/* carta: paper = nova; mesa escura = lida. A cor do deck fica só na placa do ícone. */
+.coops-nvc{--deck:var(--lilac-300);flex:1;min-width:0;min-height:212px;box-sizing:border-box;padding:var(--sp-16);display:flex;flex-direction:column;gap:var(--sp-8);border-radius:var(--r-22);border:2px solid var(--ink-900);background:var(--paper);color:var(--ink-900);text-decoration:none;box-shadow:0 12px 26px rgba(0,0,0,.4)}
+.coops-nvc:hover{color:var(--ink-900)}
+.coops-nvc:focus-visible{outline:3px solid var(--lilac-300)!important;outline-offset:3px}
+.coops-nvc__hd{display:flex;align-items:center;gap:var(--sp-12);min-width:0}
+.coops-nvc__ic{flex:none;width:48px;height:48px;box-sizing:border-box;padding:var(--sp-6);display:grid;place-items:center;border-radius:var(--r-14);border:2px solid var(--ink-900);background:var(--deck)}
+.coops-nvc__ic svg{width:100%;height:100%;overflow:visible}
+.coops-nvc__k{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--sp-4);font:700 var(--fs-11)/1.2 var(--font-mono);letter-spacing:.06em}
+.coops-nvc__k time{font-weight:500;letter-spacing:0;color:var(--ink-400)}
+.coops-nvc__new{flex:none;align-self:flex-start;font:700 var(--fs-10)/1 var(--font-mono);letter-spacing:.08em;color:var(--paper);background:var(--ink-900);border-radius:var(--r-pill);padding:var(--sp-6) var(--sp-8)}
+.coops-nvc__t{margin-top:var(--sp-4);font-size:var(--fs-18);font-weight:700;line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.coops-nvc__d{font-size:var(--fs-14);line-height:1.4;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.coops-nvc__ft{margin-top:auto;padding-top:var(--sp-10);border-top:1.5px solid var(--ink-900);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-8);font-size:var(--fs-13);font-weight:600}
+.coops-nvc__ft>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.coops-nvc__ft svg{flex:none;transition:transform .2s ease}
+.coops-nvc:hover .coops-nvc__ft svg{transform:translateX(4px)}
+.coops-nvc[data-read="true"]{background:var(--ink-800);border-color:var(--ink-600);color:var(--paper);box-shadow:none}
+.coops-nvc[data-read="true"] .coops-nvc__ic{background:color-mix(in srgb,var(--deck) 62%,var(--ink-800))}
+.coops-nvc[data-read="true"] .coops-nvc__t{font-weight:600}
+.coops-nvc[data-read="true"] :is(.coops-nvc__d,time){color:var(--ink-300)}
+.coops-nvc[data-read="true"] .coops-nvc__ft{border-color:var(--ink-600);color:var(--ink-300)}
+/* no protótipo, o botão do erro tem 44 px; o InlineNotice do app usa 36 */
+.coops-nvmsg .coops-abtn{min-height:44px}
+/* vazio */
+.coops-nvempty{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-28);padding:var(--sp-28) 0}
+.coops-nvempty__c{flex:none;width:120px;height:160px;box-sizing:border-box;border-radius:var(--r-18);border:2px dashed var(--lilac-300);display:grid;place-items:center;color:var(--lilac-300)}
+.coops-nvempty__x{flex:1 1 240px;display:flex;flex-direction:column;gap:var(--sp-10)}
+.coops-nvempty__x b{font-size:var(--fs-22);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.coops-nvempty__x span{font-size:var(--fs-15);line-height:1.5;color:var(--ink-300)}
+.coops-nvend{margin:0;text-align:center;font-size:var(--fs-14);color:var(--ink-300)}
+@media (max-width:640px){.coops-nvlist{grid-template-columns:minmax(0,1fr);gap:var(--sp-12)}.coops-nvc{min-height:0}}
+/* linha "Aberta por" na carta da iniciativa */
+.in-prob{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.in-by{font-size:var(--fs-12);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+  .coops-nvb,.coops-nvb *,.coops-nvc,.coops-nvc *{animation:none!important;transition:none!important}
+  .coops-card.coops-nvc:is(:hover,:focus-visible),.coops-nvc:hover .coops-nvc__ft svg{transform:none!important}
+}

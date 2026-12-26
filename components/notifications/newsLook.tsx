@@ -1,0 +1,19 @@
+import type { ReactNode } from 'react';
+import type { NotificationType } from '@/lib/notifications/types';
+import { DiFlag, DiPeople, DiRocket, DiStar } from '../ds/icons/PersonDeckIcons';
+import { EventTypeIcon } from '../ds/icons/EventTypeIcon';
+import { HelpBuoy } from '../ds/icons/NewsIcons';
+import { TOOL_ICON_PARTS } from '../ds/icons/ToolIcons';
+
+const Bubble = () => <svg className="di" width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{TOOL_ICON_PARTS.bubble.map(([c, , d]) => <path key={d} className={c || undefined} d={d} />)}</svg>;
+
+/** Aparência de cada tipo de novidade. */
+export const NEWS_LOOK: Record<NotificationType, { kicker: string; color: string; icon: ReactNode }> = {
+  EVENTO: { kicker: 'EVENTOS', color: 'var(--lilac-300)', icon: <DiPeople /> },
+  COMENTARIO: { kicker: 'COMENTÁRIO', color: 'var(--lilac-300)', icon: <Bubble /> },
+  NOTA_SKILL: { kicker: 'SKILLS', color: 'var(--deck-skills)', icon: <DiStar /> },
+  JORNADA: { kicker: 'JORNADA', color: 'var(--deck-jornada)', icon: <DiFlag /> },
+  INICIATIVA: { kicker: 'INICIATIVA', color: 'var(--lilac-300)', icon: <DiRocket /> },
+  ENTREGA: { kicker: 'ENTREGAS', color: 'var(--deck-agente)', icon: <EventTypeIcon type="ENTREGA" /> },
+  PEDIDO: { kicker: 'PEDIDO', color: 'var(--lilac-100)', icon: <HelpBuoy /> },
+};

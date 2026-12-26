@@ -9,6 +9,7 @@ import '@/styles/field.css';
 import '@/styles/profile.css';
 import '@/styles/prototype.css';
 import '@/styles/avisos.css';
+import '@/styles/novidades.css';
 import '@/styles/ecosystem.css';
 import { CurtainGuard } from '@/components/nav/useCoopsRouter';
 

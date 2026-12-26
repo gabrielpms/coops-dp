@@ -1,12 +1,17 @@
 'use client';
 import { TextArea } from '@/components/ds/Field';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AdminCard, AddCard } from '@/components/admin/AdminBanner';
 import { IconBrief, IconUsers } from '@/components/ds/icons/AdminIcons';
 import { ProjectCard } from '@/components/ds/ProjectCard';
 import { PersonCard } from '@/components/team/PersonCard';
 import { SquadTableCard } from '@/components/team/SquadTableCard';
 import { InlineNotice } from '@/components/ds/InlineNotice';
+import { NewsButton } from '@/components/ds/NewsButton';
+import { NewsCard } from '@/components/ds/NewsCard';
+import { BottomSheet } from '@/components/ds/BottomSheet';
+import { Button } from '@/components/ds/Button';
+import { NEWS_LOOK } from '@/components/notifications/newsLook';
 import { ALERT_ICONS } from '@/components/ds/icons/AlertIcons';
 import { QuestionDeck, type DeckCard } from '@/components/wizard/QuestionDeck';
 import { Err, Help, Title } from '@/components/wizard/parts';
@@ -72,6 +77,39 @@ export function AlertsDemo() {
         </div>))}</div>
       <InlineNotice action={{ label: 'Tentar de novo', onClick: noop }}>Não deu para salvar a mudança.</InlineNotice>
       <div className="coops-atoast is-on" role="status" style={{ position: 'static', transform: 'none', alignSelf: 'flex-start' }}>Tudo certo</div>
+    </div>
+  );
+}
+
+/** Novidades: botão com contador, folha larga e uma carta de cada tipo, com dados de exemplo. */
+export function NewsDemo() {
+  const [n, setN] = useState(3);
+  const [open, setOpen] = useState(false);
+  const from = useRef<HTMLButtonElement>(null);
+  const cards: [keyof typeof NEWS_LOOK, string, string, boolean][] = [
+    ['ENTREGA', 'Joana Reis registrou uma entrega', 'Novo fluxo de recuperação de senha', false],
+    ['COMENTARIO', '3 comentários novos em um check-in', 'O mais recente é de Joana Reis · Prioridades do trimestre', false],
+    ['INICIATIVA', 'Téo Martins abriu uma iniciativa', 'Onboarding do cartão adicional', false],
+    ['PEDIDO', 'Dani Rocha pediu a sua ajuda com um aviso', 'Não dá para importar telas por link do Figma', false],
+    ['EVENTO', 'Marina Alves registrou algo em Eventos', 'Abra Eventos para ver o que é.', true],
+    ['NOTA_SKILL', 'Suas skills têm notas novas', 'A mais recente é de Marina Alves · Pesquisa com usuários', true],
+    ['JORNADA', 'Marina Alves criou um objetivo na sua jornada', 'Conduzir uma descoberta do começo ao fim', true],
+  ];
+  const list = (
+    <ul className="coops-nvlist" role="list" aria-label="Exemplos de cartas de novidade">{cards.map(([type, title, detail, read], i) => (
+      <li key={type}><NewsCard {...NEWS_LOOK[type]} href="#novidades" at={new Date(Date.now() - (i * 9 + 0.2) * 3_600_000).toISOString()} title={title} detail={detail} footer="Nimbo Pay" read={read} index={i} onClick={(e) => e.preventDefault()} /></li>))}</ul>
+  );
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div style={{ ...row, alignItems: 'center' }}>
+        <NewsButton unread={0} open={false} onClick={noop} />
+        <NewsButton unread={n} open={open} onClick={() => setOpen(true)} buttonRef={from} />
+        <NewsButton unread={14} open={false} onClick={noop} />
+        <Button variant="ghost" size="compact" onClick={() => setN((x) => x + 1)}>Chega uma novidade</Button>
+        <span style={{ color: 'var(--ink-300)', fontSize: 14 }}>O selo some no zero e vira 9+ acima de 9. O do meio abre a folha de 980 px.</span>
+      </div>
+      {list}
+      {open && <BottomSheet tag="EXEMPLO" title="Novidades" sub="BottomSheet com width, portal e returnFocus." onClose={() => setOpen(false)} width={980} portal returnFocus={from}>{list}</BottomSheet>}
     </div>
   );
 }
