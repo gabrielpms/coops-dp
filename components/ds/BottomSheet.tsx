@@ -19,7 +19,17 @@ export function BottomSheet({ tag, title, onClose, children, sub = 'Uma pergunta
     document.body.style.overflow = 'hidden';
     ref.current?.focus();
     document.dispatchEvent(new CustomEvent(SHEET_EVENT, { detail: 'bottom-sheet' })); // uma sheet por vez: fecha a de avisos
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') closeRef.current(); };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { closeRef.current(); return; }
+      if (e.key !== 'Tab' || !ref.current) return;
+      // o foco fica dentro da sheet: do último elemento volta ao primeiro (as cartas escondidas são inert e não contam)
+      const items = [...ref.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter((el) => !el.closest('[inert]') && el.tabIndex >= 0 && el.getClientRects().length > 0);
+      if (!items.length) return;
+      const at = document.activeElement;
+      const outside = !at || at === ref.current || !ref.current.contains(at);
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey ? outside || at === first : at === last || (outside && at !== ref.current)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+    };
     window.addEventListener('keydown', esc);
     return () => { openSheets--; document.body.style.overflow = body; window.removeEventListener('keydown', esc); prev?.focus?.(); };
   }, []);
@@ -28,6 +38,8 @@ export function BottomSheet({ tag, title, onClose, children, sub = 'Uma pergunta
       <button type="button" aria-label="Fechar" onClick={onClose} className="coops-overlay"
         style={{ position: 'fixed', inset: 0, zIndex: 90, border: 0, padding: 0, background: 'color-mix(in srgb, var(--ink-900) 72%, transparent)', backdropFilter: 'blur(3px)', cursor: 'pointer' }} />
       <section ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="coops-sheet"
+        /* as cartas de trás, giradas, passam da borda: sem isto, focar um botão empurra a sheet para o lado em tela estreita */
+        onScroll={(e) => { if (e.currentTarget.scrollLeft) e.currentTarget.scrollLeft = 0; }}
         style={{ animation: 'coopsSheetIn 560ms cubic-bezier(.22,1,.36,1) both', position: 'fixed', left: 0, right: 0, bottom: 0, maxHeight: 'calc(100% - 64px)', zIndex: 100, background: 'var(--ink-900)',
           borderRadius: '32px 32px 0 0', borderTop: '3px solid var(--lilac-300)', boxShadow: '0 -30px 80px rgba(0,0,0,0.6)', overflowY: 'auto', overflowX: 'hidden', padding: '12px 32px 40px', boxSizing: 'border-box', outline: 'none' }}>
         <div aria-hidden="true" style={{ width: 56, height: 5, borderRadius: 'var(--r-3)', background: 'var(--ink-400)', margin: '0 auto 14px' }} />
