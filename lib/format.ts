@@ -14,6 +14,16 @@ export function tenureLong(iso: string | null | undefined, now = new Date()): st
   const parts = [y ? `${y} ${plural(y, 'ano', 'anos')}` : '', r ? `${r} ${plural(r, 'mês', 'meses')}` : ''].filter(Boolean);
   return `${parts.join(' e ')} de casa`;
 }
+/** Tempo de uma novidade: "agora", "há 5 min", "há 3 h", "ontem", "há 3 dias", "12 dez". */
+export function ago(iso: string, now = new Date()): string {
+  const d = new Date(iso), min = Math.floor((now.getTime() - d.getTime()) / 60_000);
+  if (min < 1) return 'agora';
+  if (min < 60) return `há ${min} min`;
+  if (min < 1440) return `há ${Math.floor(min / 60)} h`;
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((day(now) - day(d)) / 86_400_000);
+  return days <= 1 ? 'ontem' : days < 7 ? `há ${days} dias` : `${d.getDate()} ${MONTHS[d.getMonth()].toLowerCase()}`;
+}
 export const cycleLabel = (c: string) => { const [y, q] = c.split('-'); return `${q} ${y}`; };
 export const STATUS_LABEL = { ENTREGUE: 'ENTREGUE', EM_ANDAMENTO: 'EM ANDAMENTO', PAUSADA: 'PAUSADA' } as const;
 export const STATUS_LONG = { ENTREGUE: 'Entregue', EM_ANDAMENTO: 'Em andamento', PAUSADA: 'Pausada' } as const;

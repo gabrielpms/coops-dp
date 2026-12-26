@@ -27,8 +27,7 @@ O que o time toca quando o Gabriel não traz nada, em ordem. As ideias que ainda
 | 10 | **Filtros e chips compartilhados** | A mesma barra está copiada em 11 arquivos, com três visuais. Passa a mudar em um lugar só. | Médio | PR 153 | Revisão de consistência do design |
 | 11 | **Banner compartilhado, com Iniciativas no padrão** | Três cópias viram uma, e Iniciativas volta ao banner do protótipo. | Médio | Filtros e chips; PR 152 | Revisão de consistência do design; `docs/referencia/Coops08-Iniciativa.dc.html` |
 | 12 | **Toque e leitura no celular** | Botões com no mínimo 44 px e textos com no mínimo 11 px, como pede o PRD. | Pequeno | Filtros e chips | Revisão de consistência do design |
-| 13 | **Mostrar quem abriu a iniciativa** | A carta diz quem abriu, e o manager é avisado em Novidades. | Médio | PR 152 e Novidades | A tabela `Initiative` não guarda o autor |
-| 14 | **Dizer se o indicador melhora subindo ou caindo** | Indicadores que devem cair, como churn, passam a mostrar progresso. | Pequeno | Ecossistema | QA do Ecossistema |
+| 13 | **Dizer se o indicador melhora subindo ou caindo** | Indicadores que devem cair, como churn, passam a mostrar progresso. | Pequeno | Ecossistema | QA do Ecossistema |
 
 ## Esperam uma decisão do Gabriel
 
@@ -43,4 +42,4 @@ O que o time toca quando o Gabriel não traz nada, em ordem. As ideias que ainda
 
 ## Feitas
 
-Nenhuma por enquanto.
+- **Mostrar quem abriu a iniciativa**, junto com a [caixa de Novidades](iniciativas/novidades/especificacao.md).

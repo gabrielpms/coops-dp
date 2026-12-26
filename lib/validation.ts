@@ -302,6 +302,12 @@ export const anthropicSettingsSchema = z.object({
   model: z.enum(['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2']).optional(),
 });
 
+// ---------- Novidades ----------
+export const notificationReadSchema = z.union([
+  z.strictObject({ ids: z.array(z.string().min(1).max(120)).min(1).max(50) }),
+  z.strictObject({ all: z.literal(true) }),
+], { error: 'Escolha as novidades que quer marcar como lidas.' });
+
 // ---------- Ecossistema ----------
 const eco = (max: number, field: string) => z.string().trim().max(max, `${field} pode ter no máximo ${max} caracteres.`);
 export const ecoProductSchema = z.object({

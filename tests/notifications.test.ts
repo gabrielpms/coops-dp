@@ -1,0 +1,168 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+process.env.SESSION_SECRET = 'a'.repeat(40);
+const s = vi.hoisted(() => ({
+  me: { id: 'gestor', name: 'Ana Gestora', role: 'MANAGER' } as any,
+  rows: [] as any[], broken: false, lead: null as string | null, active: true, seq: 0,
+}));
+const matches = (r: any, w: any) => r.userId === w.userId && (w.groupKey === undefined || r.groupKey === w.groupKey) && (w.id === undefined || (w.id.in ? w.id.in.includes(r.id) : r.id === w.id))
+  && (w.type === undefined || r.type === w.type) && (w.readAt === undefined || r.readAt === w.readAt);
+vi.mock('@/lib/session', () => ({ currentUser: vi.fn(async () => s.me) }));
+vi.mock('@/lib/alerts/generate', () => ({ projectAlerts: vi.fn(async () => [{ id: 'a1', title: 'Conecte o Figma', action: { key: 'open-integrations' } }]) }));
+vi.mock('@/lib/db', () => {
+  const notification = {
+    findFirst: vi.fn(async ({ where }: any) => s.rows.find((r) => matches(r, where)) ?? null),
+    findMany: vi.fn(async ({ where }: any) => s.rows.filter((r) => matches(r, where))),
+    count: vi.fn(async ({ where }: any) => s.rows.filter((r) => matches(r, where)).length),
+    create: vi.fn(async ({ data }: any) => { s.rows.push({ id: `n${++s.seq}`, count: 1, readAt: null, project: { id: data.projectId, name: 'Nimbo' }, ...data }); }),
+    updateMany: vi.fn(async ({ where, data }: any) => { const hit = s.rows.filter((r) => matches(r, { userId: r.userId, ...where })); hit.forEach((r) => Object.assign(r, data)); return { count: hit.length }; }),
+  };
+  const db: any = {
+    notification,
+    $executeRaw: vi.fn(async () => 1),
+    $transaction: vi.fn(async (f: any) => { if (s.broken) throw new Error('banco fora'); return f(db); }),
+    project: { findFirst: vi.fn(async () => ({ id: 'p1', ownerId: 'dono' })) },
+    user: { findFirst: vi.fn(async () => (s.active ? { id: 'x' } : null)) },
+    person: { findFirst: vi.fn(async () => ({ id: 'pe1', projectId: 'p1', userId: 'designer', name: 'Bia', reportsTo: s.lead ? [{ leadership: { person: { userId: s.lead } } }] : [] })) },
+    personEvent: { create: vi.fn(async ({ data }: any) => ({ id: 'ev1', ...data })) },
+    delivery: { findMany: vi.fn(async () => []) },
+    draft: { deleteMany: vi.fn(async () => ({})) },
+  };
+  return { db };
+});
+
+import { POST as NOTIFY } from '@/app/api/projects/[id]/alerts/notify/route';
+import { GET } from '@/app/api/notifications/route';
+import { POST as READ } from '@/app/api/notifications/read/route';
+import { POST as EVENT } from '@/app/api/people/[personId]/events/route';
+import { notifyComment, notifyEvent, notifyJourney, notifyRating } from '@/lib/notifications/events';
+import { notify, saveNotification } from '@/lib/notifications/notify';
+import { present } from '@/lib/notifications/present';
+import { managerUserOf } from '@/lib/notifications/recipients';
+
+const ana = { id: 'gestor', name: 'Ana Gestora' }, bia = { id: 'designer', name: 'Bia' };
+const person = { id: 'pe1', projectId: 'p1', userId: 'designer' };
+const card = { type: 'EVENTO', projectId: 'p1', actorName: 'Ana', personId: 'pe1', targetId: 't1', title: 'Conversa de março', meta: {}, count: 1 };
+const post = (body: unknown) => new Request('http://x', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) });
+beforeEach(() => { Object.assign(s, { me: { ...ana, role: 'MANAGER' }, rows: [], broken: false, lead: null, active: true, seq: 0 }); });
+
+describe('novidades · textos e destino', () => {
+  it.each([
+    ['EVENTO', '/p/p1/pessoas/pe1/eventos'], ['COMENTARIO', '/p/p1/pessoas/pe1/eventos'], ['NOTA_SKILL', '/p/p1/pessoas/pe1/skills'],
+    ['JORNADA', '/p/p1/pessoas/pe1/jornada'], ['INICIATIVA', '/p/p1/iniciativas/t1'], ['ENTREGA', '/p/p1/pessoas/pe1/entregas'],
+  ])('%s abre %s e diz quem fez', (type, href) => {
+    const r = present({ ...card, type });
+    expect(r.href).toBe(href);
+    expect(r.title).toMatch(/^Ana /);
+  });
+  it.each([['open-integrations', '/admin/integracoes'], ['open-team', '/p/p1/time'], ['open-admin', '/admin/p1']])('PEDIDO com ação %s abre %s', (action, href) => {
+    expect(present({ ...card, type: 'PEDIDO', meta: { action } }).href).toBe(href);
+  });
+  it.each([
+    ['EVENTO', { eventType: 'MUDANCA_TIME' }, 1, 'Ana registrou uma mudança de time', 'Conversa de março'],
+    ['COMENTARIO', { eventType: 'CHECKIN' }, 1, 'Ana comentou em um check-in', 'Conversa de março'],
+    ['COMENTARIO', { eventType: 'FEEDBACK' }, 3, '3 comentários novos em um feedback', 'O mais recente é de Ana · Conversa de março'],
+    ['COMENTARIO', { reserved: true }, 2, '2 comentários novos em Eventos', 'O mais recente é de Ana'],
+    ['NOTA_SKILL', {}, 1, 'Ana deu nota em uma skill sua', 'Conversa de março'],
+    ['NOTA_SKILL', {}, 10, 'Suas skills têm notas novas', 'A mais recente é de Ana · Conversa de março'],
+    ['JORNADA', { kind: 'FOCO' }, 1, 'Ana criou um foco na sua jornada', 'Conversa de março'],
+    ['JORNADA', { kind: 'FOCO' }, 2, '2 cartas novas na sua jornada', 'A mais recente é de Ana · Conversa de março'],
+    ['PEDIDO', {}, 2, '2 pedidos de ajuda com o mesmo aviso', 'O mais recente é de Ana · Conversa de março'],
+  ])('texto de %s %j × %i', (type, meta, count, title, detail) => {
+    expect(present({ ...card, type, meta, count })).toMatchObject({ title, detail });
+  });
+  it('corta o título longo em 90 caracteres', () => {
+    const { detail } = present({ ...card, type: 'ENTREGA', title: 'a'.repeat(160) });
+    expect(detail).toHaveLength(90);
+    expect(detail).toMatch(/…$/);
+  });
+  it('promoção e mérito não mostram tipo nem título, nem nos comentários', () => {
+    expect(present({ ...card, meta: { reserved: true, eventType: 'PROMOCAO' } })).toMatchObject({ title: 'Ana registrou algo em Eventos', detail: 'Abra Eventos para ver o que é.' });
+    for (const count of [1, 3]) expect(JSON.stringify(present({ ...card, type: 'COMENTARIO', meta: { reserved: true }, count }))).not.toMatch(/março|promo|mérito/i);
+  });
+});
+
+describe('novidades · quem recebe', () => {
+  it('a liderança da pessoa; sem ela, o dono; nunca a própria pessoa', async () => {
+    s.lead = 'lider';
+    expect(await managerUserOf('p1', { personId: 'pe1' })).toBe('lider');
+    s.lead = null;
+    expect(await managerUserOf('p1', { userId: 'designer' })).toBe('dono');
+    s.lead = 'designer';
+    expect(await managerUserOf('p1', { userId: 'designer' })).toBe('dono');
+  });
+  it('comentário do manager vai para a pessoa', async () => {
+    await notifyComment(ana, person, { id: 'e1', type: 'CHECKIN', title: 'x', createdById: 'outro' });
+    expect(s.rows.map((r) => r.userId)).toEqual(['designer']);
+  });
+  it('comentário da pessoa vai para quem registrou; se foi ela ou alguém sem acesso, para o manager dela', async () => {
+    s.lead = 'lider';
+    await notifyComment(bia, person, { id: 'e1', type: 'CHECKIN', title: 'x', createdById: 'gestor' });
+    await notifyComment(bia, person, { id: 'e2', type: 'FEEDBACK', title: 'x', createdById: 'designer' });
+    s.active = false;
+    await notifyComment(bia, person, { id: 'e3', type: 'CHECKIN', title: 'x', createdById: 'gestor' });
+    expect(s.rows.map((r) => r.userId)).toEqual(['gestor', 'lider', 'lider']);
+  });
+  it('ninguém recebe o que fez, e pessoa sem conta não recebe', async () => {
+    await notifyJourney(bia, person, { id: 'g', title: 'x', kind: 'FOCO' });
+    await notifyJourney(ana, { ...person, userId: null }, { id: 'g', title: 'x', kind: 'FOCO' });
+    expect(s.rows).toEqual([]);
+  });
+});
+
+describe('novidades · gravação', () => {
+  it('promoção e mérito nem chegam ao banco com tipo ou título', async () => {
+    await notifyEvent(ana, person, { id: 'e1', type: 'PROMOCAO', title: 'Agora sênior' });
+    await notifyComment(ana, person, { id: 'e1', type: 'MERITO', title: 'Agora sênior' });
+    expect(s.rows).toHaveLength(2);
+    expect(JSON.stringify(s.rows)).not.toMatch(/sênior|PROMOCAO|MERITO/);
+  });
+  it('junta o que não foi lido, sem somar a mesma skill duas vezes; depois de lida, abre outra', async () => {
+    for (const id of ['a', 'b', 'b']) await notifyRating(ana, person, { id, name: id });
+    expect(s.rows).toHaveLength(1);
+    expect(s.rows[0].count).toBe(2);
+    s.rows[0].readAt = new Date();
+    await notifyRating(ana, person, { id: 'c', name: 'c' });
+    expect(s.rows.map((r) => r.count)).toEqual([2, 1]);
+  });
+  it('"Avisar o manager": cliques repetidos da mesma pessoa contam uma vez; de outra pessoa, somam', async () => {
+    const ask = () => NOTIFY(post({ alertId: 'a1' }), { params: Promise.resolve({ id: 'p1' }) });
+    for (const me of [ana, ana, ana, bia]) { s.me = { ...me, role: 'IC' }; expect((await ask()).status).toBe(200); }
+    expect(s.rows).toHaveLength(1);
+    expect(s.rows[0]).toMatchObject({ type: 'PEDIDO', userId: 'dono', count: 2, actorName: 'Bia' });
+  });
+  it('se a novidade falhar, o registro do evento é salvo do mesmo jeito', async () => {
+    s.broken = true;
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const r = await EVENT(post({ type: 'CHECKIN', title: 'Conversa' }), { params: Promise.resolve({ personId: 'pe1' }) });
+    expect(r.status).toBe(201);
+    expect(log).toHaveBeenCalled();
+    await expect(notify(async () => { throw new Error('ao descobrir quem recebe'); })).resolves.toBeUndefined();
+    await expect(saveNotification({ type: 'PEDIDO', projectId: 'p1', actor: ana, userId: 'dono', groupKey: 'g' })).rejects.toThrow();
+    log.mockRestore();
+  });
+});
+
+describe('novidades · rotas', () => {
+  it('sem sessão, 401', async () => {
+    s.me = null;
+    expect((await GET(new Request('http://x/api/notifications'))).status).toBe(401);
+    expect((await READ(post({ all: true }))).status).toBe(401);
+  });
+  it.each([{}, { ids: [] }, { ids: Array(51).fill('a') }, { ids: [1] }, { all: false }, { ids: ['a'], all: true }, 'nada'])('corpo inválido, 400: %j', async (b) => {
+    const r = await READ(post(b));
+    expect(r.status).toBe(400);
+    expect((await r.json()).error).not.toMatch(/invalid/i);
+  });
+  it('lista só as próprias, sem expor meta, e ignora ids de outra pessoa ao marcar', async () => {
+    await notifyJourney(bia, { ...person, userId: 'gestor' }, { id: 'g', title: 'Minha', kind: 'FOCO' });
+    await notifyJourney(bia, { ...person, userId: 'outro' }, { id: 'g', title: 'De outra', kind: 'FOCO' });
+    const list = await (await GET(new Request('http://x/api/notifications'))).json();
+    expect(list.unread).toBe(1);
+    expect(Object.keys(list.items[0]).sort()).toEqual(['at', 'detail', 'href', 'id', 'project', 'read', 'title', 'type']);
+    expect(await (await GET(new Request('http://x/api/notifications?count=1'))).json()).toEqual({ unread: 1 });
+    expect(await (await READ(post({ ids: [s.rows[1].id] }))).json()).toEqual({ ok: true, unread: 1 });
+    expect(s.rows[1].readAt).toBeNull();
+    expect(await (await READ(post({ ids: [s.rows[0].id] }))).json()).toEqual({ ok: true, unread: 0 });
+  });
+});

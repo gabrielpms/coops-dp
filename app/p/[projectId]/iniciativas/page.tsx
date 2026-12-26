@@ -20,10 +20,13 @@ export default async function IniciativasPage({ params }: { params: Promise<{ pr
     db.initiative.findMany({ where: { projectId }, orderBy: { createdAt: 'desc' } }),
     readDraft<InitiativeDraft['form']>(u.id, 'initiative', projectId),
   ]);
+  // quem abriu cada uma; as antigas não têm autor
+  const authorIds = [...new Set(items.map((i) => i.createdById).filter((x): x is string => !!x))];
+  const authors = new Map(authorIds.length ? (await db.user.findMany({ where: { id: { in: authorIds } }, select: { id: true, name: true } })).map((a) => [a.id, a.name]) : []);
   return (
     <IniciativasClient
       user={{ name: u.name, email: u.email, role: u.role, avatar: u.avatar as any }} project={project}
-      items={items.map((i) => ({ id: i.id, product: i.product, problem: i.problem ?? '', status: i.status, moment: i.moment, createdAt: i.createdAt.toISOString() }))}
+      items={items.map((i) => ({ id: i.id, product: i.product, problem: i.problem ?? '', status: i.status, moment: i.moment, createdAt: i.createdAt.toISOString(), createdBy: (i.createdById && authors.get(i.createdById)) || null }))}
       draft={draft as InitiativeDraft | null} readiness={readiness}
     />
   );

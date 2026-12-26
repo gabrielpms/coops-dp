@@ -33,12 +33,14 @@ export function AlertCenter({ page }: { page: AlertPage }) {
   const sheetRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef(new Map<string, HTMLElement>());
   const lastCount = useRef<number | null>(null);
+  const dismissing = useRef(false);
   const settled = useRef(false); // a primeira carga não conta como "aviso novo"
   const lastFocus = useRef<HTMLElement | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const projectId = project?.id;
   const viewerRole = project?.viewerRole ?? 'member';
-  const api = `/api/projects/${projectId}/alerts?page=${page}`;
+  const base = `/api/projects/${projectId}/alerts`;
+  const api = `${base}?page=${page}`; // só o GET leva a página
 
   const list = useMemo(() => visibleAlerts(raw, { dismissed, groupTitle }), [raw, dismissed]);
   const summary = pillSummary(list);
@@ -127,7 +129,7 @@ export function AlertCenter({ page }: { page: AlertPage }) {
     const act = actionFor(a, viewerRole);
     if (act.key.startsWith('notify-manager:')) {
       const ids = a.children ?? [a.id];
-      const res = await fetch(`${api}/notify`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ alertId: ids[0] }) }).catch(() => null);
+      const res = await fetch(`${base}/notify`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ alertId: ids[0] }) }).catch(() => null);
       say(res?.ok ? 'O manager foi avisado' : 'Não deu para avisar agora. Tente de novo.');
       return;
     }
@@ -136,13 +138,18 @@ export function AlertCenter({ page }: { page: AlertPage }) {
     if (to[act.key]) { setOpenSheet(false); go(to[act.key]); }
   };
 
-  const onDismiss = (a: Alert) => {
+  const onDismiss = async (a: Alert) => {
+    if (dismissing.current) return;
+    dismissing.current = true;
     const ids = a.children ?? [a.id];
+    // a carta só sai depois de salvar: a tela não diz que dispensou o que o servidor não gravou
+    const res = await fetch(`${base}/dismiss`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ alertIds: ids }) }).catch(() => null);
+    dismissing.current = false;
+    if (!res?.ok) { say('Não deu para dispensar agora. Tente de novo.'); return; }
     flyOut(a.id, () => {
       const now = Date.now();
       setDismissed((d) => ({ ...d, ...Object.fromEntries(ids.map((i) => [i, now])) }));
       say('Aviso dispensado. Volta se você tentar essa ação.');
-      fetch(`${api}/dismiss`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ alertIds: ids }) }).catch(() => {});
     });
   };
 
@@ -152,11 +159,11 @@ export function AlertCenter({ page }: { page: AlertPage }) {
       const ids = retriggerIds(raw, dismissed, String((e as CustomEvent).detail));
       if (!ids.length) return;
       setDismissed((d) => { const n = { ...d }; ids.forEach((i) => delete n[i]); return n; });
-      fetch(`${api}/dismiss`, { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ alertIds: ids }) }).catch(() => {});
+      fetch(`${base}/dismiss`, { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ alertIds: ids }) }).catch(() => {});
     };
     window.addEventListener(RETRIGGER_EVENT, h);
     return () => window.removeEventListener(RETRIGGER_EVENT, h);
-  }, [raw, dismissed, api]);
+  }, [raw, dismissed, base]);
 
   if (!projectId) return null;
   const blocks = list.filter((a) => a.severity === 'block').length;
