@@ -38,7 +38,7 @@ export function readReference(references: readonly SkillReference[], file: strin
   const all = splitSections(ref.content);
   if (!sections.length) {
     return { ok: true, text: [
-      `ÍNDICE de ${ref.name} (${chars(ref.content.length)}, grande demais para vir inteiro). Chame obter_referencia de novo com "secoes" e os números que quer ler, até ${chars(MAX_SECTIONS)} somados por vez.`,
+      `ÍNDICE de ${ref.name} (${chars(ref.content.length)}, grande demais para vir inteiro). Chame obter_referencia de novo com "secoes" e os números que quer ler, até ${chars(MAX_SECTIONS)} somados por vez. O número da seção é o do começo da linha, não o do capítulo.`,
       ...all.map((s) => `${s.n} · ${s.title} (${chars(s.text.length)})`),
     ].join('\n') };
   }

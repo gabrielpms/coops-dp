@@ -33,7 +33,8 @@ async function request<T>(key: string, path: string, init: RequestInit & { beta?
     const body = await r.json().catch(() => ({}));
     if (!r.ok) return { ok: false, status: r.status, message: explain(r.status, body) };
     return { ok: true, data: body as T };
-  } catch {
+  } catch (e) {
+    if ((e as Error)?.name === 'TimeoutError') return { ok: false, status: 504, message: 'O tempo de resposta da Anthropic esgotou. Tente de novo.' };
     return { ok: false, status: 0, message: 'Sem conexão com a Anthropic. Tente de novo.' };
   }
 }

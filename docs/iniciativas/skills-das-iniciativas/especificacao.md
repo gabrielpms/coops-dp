@@ -1,6 +1,6 @@
 # Skills atualizadas das iniciativas
 
-Status: teste
+Status: pronto para merge
 Pedido em: 26/12/2026 · Branch: claude/project-thread-x9w1fb
 
 ## Pedido
@@ -65,3 +65,4 @@ O PR 152 remove a exigência de manager em `lib/mcp/runs.ts` e muda uma frase em
 - 26/12/2026: referências lidas por demanda, não coladas no briefing. As da estratégia somam cerca de 975 mil caracteres (PM).
 - 26/12/2026: os livros completos entram no repositório público (Gabriel, avisado de que qualquer pessoa pode baixar e de que não dá para desfazer).
 - 26/12/2026: o e-mail pessoal do Gabriel sai da cópia pública de um artigo (PM).
+- 26/12/2026: depois do QA, o índice passou a dizer que o número da seção não é o do capítulo, e o prazo esgotado ganhou mensagem própria (PM).

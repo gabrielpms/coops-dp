@@ -13,6 +13,7 @@ Ideias do PM para a Coops, à espera da decisão do Gabriel. O que ele aceita vi
 | 5 | **Fixar um projeto no hub** | Quem tem vários projetos | A pessoa procura o mesmo projeto entre os outros todo dia. | Pequeno | Demanda inventada para o ensaio do time em 26/12/2026; já foi construída e testada, mas não está no repositório |
 | 6 | **Ligar cada pessoa a uma posição e a um nível** | Manager e IC | As posições ficam cadastradas, mas ninguém vê em que nível está nem o que falta para o próximo. | Médio | `docs/iniciativas/posicoes-e-niveis/especificacao.md`: ficou fora desta entrega |
 | 7 | **Dizer se o indicador melhora subindo ou caindo** | Manager | No Ecossistema, um indicador que deve cair (churn, tempo) não mostra progresso, porque a plataforma não sabe a direção. | Pequeno | QA do Ecossistema, 26/12/2026 |
+| 8 | **Tela que às vezes não atualiza depois de salvar** | Todos | Em "Confere se entendi?", a resposta é salva, mas a tela pode continuar mostrando o estado anterior. A causa não foi investigada. | Pequeno a médio | QA das skills das iniciativas, 26/12/2026: 2 de 8 tentativas no build de produção da `main` |
 
 O PM começaria pela 3: é pequena e deixa todas as próximas entregas mais seguras.
 
