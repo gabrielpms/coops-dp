@@ -1,11 +1,12 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { EcoIcon } from '@/components/ds/icons/EcosystemIcons';
 import { label } from '@/components/ds/tokens';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { ECO_META, ECO_PILE, betsInPlay, initial, stat, type EcoCycle } from '@/components/ecosystem/meta';
-import { AddTile, EcoBanner, EcoEmpty, EcoPile, SectionHead, clamp, columnStyle, gridStyle, pageStyle } from '@/components/ecosystem/parts';
+import { AddTile, EcoEmpty, EcoPile, SectionHead, clamp, columnStyle, gridStyle, pageStyle } from '@/components/ecosystem/parts';
 import { ProductDeck, type ProductDraft } from '@/components/ecosystem/ProductDeck';
 import type { EcoCardView, EcoProductView } from '@/lib/ecosystem';
 import { pad2, plural } from '@/lib/format';
@@ -28,8 +29,8 @@ export function EcossistemaClient({ user, isManager, project, cycle, products, d
     <div style={pageStyle}>
       <div style={columnStyle}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
-        <EcoBanner bg="var(--deck-saude)" kicker={`${project.name.toUpperCase()} · CICLO ${cycle.short} · SEMANA ${cycle.week} DE ${cycle.total}`} title="Ecossistema" text="Os produtos do projeto e o que move cada um: visão, desafios, apostas, recursos, indicadores e o que o time aprendeu no ciclo."
-          stats={[stat(products.length, 'produto', 'produtos'), stat(all.length, 'carta', 'cartas'), stat(betsInPlay(all), 'aposta em jogo', 'apostas em jogo')]} icon={<EcoIcon name="eco" size={84} />} action={isManager ? { label: '+ Produto', onClick: add } : null} />
+        <OpenDeckBanner bg="var(--deck-saude)" kicker={`${project.name.toUpperCase()} · CICLO ${cycle.short} · SEMANA ${cycle.week} DE ${cycle.total}`} title="Ecossistema" desc="Os produtos do projeto e o que move cada um: visão, desafios, apostas, recursos, indicadores e o que o time aprendeu no ciclo."
+          stats={[stat(products.length, 'produto', 'produtos'), stat(all.length, 'carta', 'cartas'), stat(betsInPlay(all), 'aposta em jogo', 'apostas em jogo')]} icon={<EcoIcon name="eco" size={84} />} cta={isManager ? { label: '+ Produto', onClick: add } : null} locked="Só o manager edita" />
         <span role="status" aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{arrived ? `Produto ${products.find((p) => p.id === born)?.name} criado` : ''}</span>
         <section aria-labelledby="eco-prods" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-20)' }}>
           <SectionHead id="eco-prods" title="Produtos" hint={products.length ? 'Cada produto é uma pilha de decks. Escolha um para abrir.' : 'Cada produto é uma pilha de decks.'} />

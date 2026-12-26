@@ -12,96 +12,96 @@
 .eco-meter{display:inline-block;width:18px;height:18px;border-radius:50%;box-sizing:border-box;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
 .coops-card:hover .eco-meter{transform:scale(1.12)}
 /* ícones do ecossistema · grid 64 · 2px · animam no hover/foco */
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-mban:hover,.coops-icdemo:hover) .eco-o1{animation:ecoOrb 3.2s linear infinite}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-mban:hover,.coops-icdemo:hover) .eco-o2{animation:ecoOrb 2s linear infinite reverse}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-mban:hover,.coops-icdemo:hover) .eco-o1{animation:ecoOrb 3.2s linear infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-mban:hover,.coops-icdemo:hover) .eco-o2{animation:ecoOrb 2s linear infinite reverse}
 .eco-o1,.eco-o2,.eco-star,.eco-key,.eco-radar{transform-box:view-box!important;transform-origin:32px 32px}
 @keyframes ecoOrb{to{transform:rotate(360deg)}}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-star{animation:ecoStar 1.6s cubic-bezier(.34,1.4,.64,1) infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-star{animation:ecoStar 1.6s cubic-bezier(.34,1.4,.64,1) infinite}
 @keyframes ecoStar{0%,100%{transform:none}35%{transform:rotate(45deg) scale(1.12)}60%{transform:rotate(45deg) scale(.96)}}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-key{animation:ecoKey 1.8s cubic-bezier(.34,1.4,.64,1) infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-key{animation:ecoKey 1.8s cubic-bezier(.34,1.4,.64,1) infinite}
 @keyframes ecoKey{0%,100%{transform:none}35%,60%{transform:rotate(-28deg)}}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-radar{animation:ecoRadar 1.8s ease-in-out infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-radar{animation:ecoRadar 1.8s ease-in-out infinite}
 @keyframes ecoRadar{0%,100%{transform:scale(1)}50%{transform:scale(1.14) rotate(6deg)}}
 .eco-bar{transform-box:fill-box!important;transform-origin:50% 100%}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-bar{animation:ecoBar 1.6s cubic-bezier(.34,1.4,.64,1) infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-bar{animation:ecoBar 1.6s cubic-bezier(.34,1.4,.64,1) infinite}
 .eco-bar2{animation-delay:.12s!important}.eco-bar3{animation-delay:.24s!important}.eco-bar4{animation-delay:.36s!important}
 @keyframes ecoBar{0%{transform:scaleY(.3)}45%,100%{transform:scaleY(1)}}
 .eco-trend{stroke-dasharray:48;stroke-dashoffset:0}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-trend{animation:ecoDraw 1.6s ease infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-trend{animation:ecoDraw 1.6s ease infinite}
 @keyframes ecoDraw{0%,20%{stroke-dashoffset:48}70%,100%{stroke-dashoffset:0}}
 .eco-bub{stroke-width:5;opacity:0}
 .eco-dart{transform-box:view-box!important;transform-origin:32px 32px}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-dart{animation:ecoDart 1.6s cubic-bezier(.34,1.4,.64,1) infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-dart{animation:ecoDart 1.6s cubic-bezier(.34,1.4,.64,1) infinite}
 @keyframes ecoDart{0%{transform:translate(14px,-14px);opacity:0}25%{opacity:1}45%{transform:none}52%{transform:translate(-1px,1px)}60%,100%{transform:none}}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-bub{animation:ecoBub 1.4s ease-in infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-bub{animation:ecoBub 1.4s ease-in infinite}
 .eco-bub2{animation-delay:.45s!important}.eco-bub3{animation-delay:.9s!important}
 @keyframes ecoBub{0%{opacity:0;transform:translateY(4px)}25%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
 .eco-ray{opacity:.0}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-ray{animation:ecoRay 1s ease-in-out infinite alternate}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-ray{animation:ecoRay 1s ease-in-out infinite alternate}
 @keyframes ecoRay{from{opacity:.1}to{opacity:1}}
 .eco-glow{transition:fill .3s ease}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-glow{fill:var(--paper)}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-glow{fill:var(--paper)}
 .eco-prog{animation:ecoProg .9s cubic-bezier(.22,1,.36,1) .35s both;transform-origin:0 50%}
 @keyframes ecoProg{from{transform:scaleX(0)}to{transform:none}}
 /* ícones por tipo · cada um com a sua animação */
 .eco-blink,.eco-alert,.eco-zap,.eco-wrench,.eco-pop,.eco-cup,.eco-awn,.eco-door,.eco-gapl,.eco-gapr,.eco-slice,.eco-mic{transform-box:fill-box!important}
 .eco-blink{transform-origin:50% 50%}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-blink{animation:ecoBlink 2.4s ease-in-out infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-blink{animation:ecoBlink 2.4s ease-in-out infinite}
 @keyframes ecoBlink{0%,40%,52%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
 .eco-look{transform-box:fill-box!important}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-look{animation:ecoBlink 2.4s ease-in-out infinite,ecoLook 2.4s ease-in-out infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-look{animation:ecoBlink 2.4s ease-in-out infinite,ecoLook 2.4s ease-in-out infinite}
 @keyframes ecoLook{0%,30%{translate:0 0}60%,90%{translate:5px 0}}
 .eco-gem{transition:fill .3s ease}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-gem{animation:ecoGem 1.8s ease-in-out infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-gem{animation:ecoGem 1.8s ease-in-out infinite}
 @keyframes ecoGem{0%,100%{fill:color-mix(in srgb, var(--paper) 0%, transparent)}45%{fill:color-mix(in srgb, var(--paper) 95%, transparent)}}
 .eco-glint{opacity:0;transform-box:fill-box!important;transform-origin:50% 50%}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-glint{animation:ecoGlint 1.8s ease-in-out infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-glint{animation:ecoGlint 1.8s ease-in-out infinite}
 .eco-glint2{animation-delay:.6s!important}
 @keyframes ecoGlint{0%,20%{opacity:0;transform:scale(.2) rotate(0)}45%{opacity:1;transform:scale(1.2) rotate(45deg)}70%,100%{opacity:0;transform:scale(.3) rotate(90deg)}}
 .eco-zap{transform-origin:50% 50%}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-zap{animation:ecoZap 1.1s steps(1) infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-zap{animation:ecoZap 1.1s steps(1) infinite}
 @keyframes ecoZap{0%{transform:none;fill:none}10%{transform:translate(-2px,1px);fill:var(--ink-900)}20%{transform:translate(2px,-1px);fill:none}30%{transform:none;fill:var(--ink-900)}40%,100%{transform:none;fill:none}}
 .eco-alert{transform-origin:50% 100%}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-alert{animation:ecoAlert .9s ease-in-out infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-alert{animation:ecoAlert .9s ease-in-out infinite}
 @keyframes ecoAlert{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
 .eco-excl{transform-box:fill-box!important;transform-origin:50% 0}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-excl{animation:ecoExcl .9s ease-in-out infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-excl{animation:ecoExcl .9s ease-in-out infinite}
 @keyframes ecoExcl{0%,100%{transform:none}50%{transform:scaleY(1.2)}}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-gapl{animation:ecoGapL 1.6s cubic-bezier(.34,1.4,.64,1) infinite}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-gapr{animation:ecoGapR 1.6s cubic-bezier(.34,1.4,.64,1) infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-gapl{animation:ecoGapL 1.6s cubic-bezier(.34,1.4,.64,1) infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-gapr{animation:ecoGapR 1.6s cubic-bezier(.34,1.4,.64,1) infinite}
 @keyframes ecoGapL{0%,100%{transform:none}50%{transform:translateX(-4px) rotate(-4deg)}}
 @keyframes ecoGapR{0%,100%{transform:none}50%{transform:translateX(4px) rotate(4deg)}}
 .eco-pop{transform-origin:50% 50%}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-pop{animation:ecoPop 1.6s cubic-bezier(.34,1.6,.64,1) infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-pop{animation:ecoPop 1.6s cubic-bezier(.34,1.6,.64,1) infinite}
 @keyframes ecoPop{0%,100%{transform:scale(1)}20%{transform:scale(.88)}40%{transform:scale(1.06)}}
 .eco-tick{stroke-dasharray:32;stroke-dashoffset:0}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-tick{animation:ecoTick 1.6s cubic-bezier(.65,0,.25,1) infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-tick{animation:ecoTick 1.6s cubic-bezier(.65,0,.25,1) infinite}
 @keyframes ecoTick{0%,20%{stroke-dashoffset:32}55%,100%{stroke-dashoffset:0}}
 .eco-wrench{transform-origin:85% 15%}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-wrench{animation:ecoWrench 1.2s ease-in-out infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-wrench{animation:ecoWrench 1.2s ease-in-out infinite}
 @keyframes ecoWrench{0%,100%{transform:rotate(0)}30%{transform:rotate(-24deg)}55%{transform:rotate(6deg)}}
 .eco-type{stroke-width:5;transform-box:fill-box!important}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-type{animation:ecoType 1s ease-in-out infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-type{animation:ecoType 1s ease-in-out infinite}
 .eco-type2{animation-delay:.15s!important}.eco-type3{animation-delay:.3s!important}
 @keyframes ecoType{0%,60%,100%{transform:none}30%{transform:translateY(-4px)}}
 .eco-slice{transform-origin:0 100%}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-slice{animation:ecoSlice 1.6s cubic-bezier(.34,1.5,.64,1) infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-slice{animation:ecoSlice 1.6s cubic-bezier(.34,1.5,.64,1) infinite}
 @keyframes ecoSlice{0%,100%{transform:none}40%,70%{transform:translate(4px,-4px)}}
 .eco-cup{transform-origin:50% 50%}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-cup{animation:ecoCup 1.2s ease-in-out infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-cup{animation:ecoCup 1.2s ease-in-out infinite}
 .eco-cup2{animation-delay:.3s!important}
 @keyframes ecoCup{0%,100%{transform:scale(1)}40%{transform:scale(1.15,1.08)}}
 .eco-mic{stroke-dasharray:20;stroke-dashoffset:0}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-mic{animation:ecoMic 1.2s ease infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-mic{animation:ecoMic 1.2s ease infinite}
 @keyframes ecoMic{0%,20%{stroke-dashoffset:20}60%,100%{stroke-dashoffset:0}}
 .eco-awn{transform-origin:50% 0}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-awn{animation:ecoAwn 1.4s ease-in-out infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-awn{animation:ecoAwn 1.4s ease-in-out infinite}
 @keyframes ecoAwn{0%,100%{transform:none}35%{transform:skewX(-6deg) scaleY(1.06)}70%{transform:skewX(4deg)}}
 .eco-door{transform-origin:0 50%}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-door{animation:ecoDoor 1.4s ease-in-out infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-door{animation:ecoDoor 1.4s ease-in-out infinite}
 @keyframes ecoDoor{0%,100%{transform:none}50%{transform:scaleX(.45)}}
 .eco-spk{opacity:0;transform-box:fill-box!important;transform-origin:50% 50%}
-:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-dkban:hover,.coops-icdemo:hover) .eco-spk{animation:ecoSpk 1.2s ease-in-out infinite}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .eco-spk{animation:ecoSpk 1.2s ease-in-out infinite}
 .eco-spk2{animation-delay:.4s!important}
 @keyframes ecoSpk{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion: reduce){

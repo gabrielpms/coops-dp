@@ -37,5 +37,5 @@ export function DsDemos() {
 
 /** Banner de deck da página /ds: fica aqui (client) porque o `cta` leva uma função, que um Server Component não pode passar. */
 export function BannerDemo({ avatar }: { avatar: Partial<AvatarConfig> }) {
-  return <OpenDeckBanner bg="var(--deck-skills)" icon={<BannerStar />} back={{ href: '/ds', label: 'Meu perfil' }} title="Título do deck" desc="Descrição curta do que mora nesse deck." chip="Só você e seu manager veem" avatar={avatar as AvatarConfig} avatarBg="#D9B84B" cta={{ label: '+ Carta', onClick: () => {} }} />;
+  return <OpenDeckBanner bg="var(--deck-skills)" icon={<BannerStar />} back={{ href: '/ds', label: 'Meu perfil' }} title="Título do deck" desc="Descrição curta do que mora nesse deck." chip="Só você e seu manager veem" avatar={avatar as AvatarConfig} tileBg="#D9B84B" cta={{ label: '+ Carta', onClick: () => {} }} />;
 }

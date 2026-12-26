@@ -4,8 +4,7 @@ import { Button } from '@/components/ds/Button';
 import { InlineNotice } from '@/components/ds/InlineNotice';
 import { useEffect, useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
-import { BackLink } from '@/components/ds/BackLink';
-import { CoopsLink } from '@/components/nav/useCoopsRouter';
+import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { ICP } from '@/components/ds/icons/SquadDeckIcons';
 import { FocusCard } from '@/components/ds/FocusCard';
 import { Avatar, type AvatarConfig } from '@/components/avatar/Avatar';
@@ -51,7 +50,7 @@ export function SquadDeckClient({ user, projectId, squad, deck, isManager, cards
   const [holdEmpty, setHoldEmpty] = useState(false);
   const empty = cards.length === 0 || holdEmpty;
   const layers = empty ? 0 : cards.length >= 3 ? 2 : 1; // pilha atrás do ícone: 1 camada com 1+ cartas, 2 com 3+
-  const banner = () => ({ icon: bannerRef.current?.querySelector('.coops-dkban-ic'), layer1: bannerRef.current?.querySelector('[data-layer="1"]'), subtitle: bannerRef.current?.querySelector('[data-subtitle]'), stats: bannerRef.current?.querySelectorAll('[data-stat]') });
+  const banner = () => ({ icon: bannerRef.current?.querySelector('.coops-mban-ic'), layer1: bannerRef.current?.querySelector('[data-layer="1"]'), subtitle: bannerRef.current?.querySelector('[data-subtitle]'), stats: bannerRef.current?.querySelectorAll('[data-stat]') });
   const [live, setLive] = useState('');
   const done = () => { if (!edit?.card) { if (cards.length === 0) { setHoldEmpty(true); window.setTimeout(() => setHoldEmpty(false), 4000); } capture(banner, () => setHoldEmpty(false)); setLive(`${fem ? 'Nova' : 'Novo'} ${meta.one} criad${fem ? 'a' : 'o'} em ${meta.title}`); } setEdit(null); refresh(); };
   const seenOnce = useRef(false);
@@ -89,36 +88,17 @@ export function SquadDeckClient({ user, projectId, squad, deck, isManager, cards
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
-        <BackLink href={`/p/${projectId}/squads/${squad.id}`} label={squad.name} onNavigate={rememberBack} />
-        <section ref={bannerRef} className="coops-icdemo coops-dkban" aria-labelledby="dk-title" style={{ position: 'relative', borderRadius: 'var(--r-26)', border: '2px solid var(--ink-900)', background: meta.color, color: 'var(--ink-900)', padding: '26px 30px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '24px 28px', overflow: 'hidden', boxShadow: '0 18px 40px rgba(0,0,0,0.45)' }}>
-          <span aria-hidden="true" className="coops-dkban-ring" style={{ position: 'absolute', right: -70, bottom: -110, width: 320, height: 320, borderRadius: '50%', border: '2px solid color-mix(in srgb, var(--ink-900) 18%, transparent)', boxShadow: '0 0 0 44px color-mix(in srgb, var(--ink-900) 4%, transparent)', pointerEvents: 'none' }} />
-          <div aria-hidden="true" style={{ position: 'relative', flex: 'none', width: 116, height: 116 }}>
-          {layers >= 2 && <span className="coops-dkly" data-layer="2" style={{ background: 'color-mix(in srgb, var(--paper) 25%, transparent)', transform: 'rotate(-4deg) translate(-4px,-5px)' }} />}
-          {layers >= 1 && <span className="coops-dkly" data-layer="1" style={{ background: 'color-mix(in srgb, var(--paper) 40%, transparent)', transform: 'rotate(3deg) translate(3px,-3px)' }} />}
-          <div className="coops-dkban-ic" style={{ position: 'relative', width: '100%', height: '100%', boxSizing: 'border-box', borderRadius: 'var(--r-22)', border: empty ? '2px dashed var(--ink-900)' : '2px solid var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 55%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <svg width="84" height="84" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ overflow: 'visible' }}>{(ICP[meta.slug] ?? []).map(([c, d], i) => <path key={i} className={c || undefined} d={d} />)}</svg>
-          </div>
-          </div>
-          <div style={{ position: 'relative', flex: '1 1 380px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
-            <h1 id="dk-title" style={{ margin: 0, fontSize: 'clamp(34px, 6vw, 52px)', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1 }}>{meta.title}</h1>
-            {!empty && <p data-subtitle style={{ margin: '0 0 8px', fontSize: 'var(--fs-16)', lineHeight: 1.4 }}>{meta.desc}</p>}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
-              {[[open.length, open.length === 1 ? 'ativa' : 'ativas'], [closed.length, closed.length === 1 ? 'encerrada' : 'encerradas']].map(([n, t]) => <span key={String(t)} data-stat style={{ display: 'inline-flex', alignItems: 'baseline', gap: 'var(--sp-6)', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '6px 12px', fontSize: 'var(--fs-13)', fontWeight: 600, background: 'color-mix(in srgb, var(--paper) 55%, transparent)' }}><span style={{ fontFamily: "'JetBrains Mono', monospace" }}>{n}</span>{t}</span>)}
-            </div>
-          </div>
-          <div style={{ position: 'relative', flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 'var(--sp-12)' }}>
-            <CoopsLink href={`/p/${projectId}/squads/${squad.id}`} onClick={rememberBack} aria-label={`Voltar para a mesa do ${squad.name}`} className="coops-mban-me" style={{ flex: 'none', width: 112, height: 84, boxSizing: 'border-box', borderRadius: 'var(--r-18)', background: 'var(--lilac-300)', border: '2px solid var(--ink-900)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', textDecoration: 'none' }}>
-              <div aria-hidden="true" style={{ position: 'relative', width: 80, height: 78, flex: 'none' }}>
-                <span style={{ position: 'absolute', left: 10, top: 17, width: 60, height: 60, boxSizing: 'border-box', borderRadius: '50%', background: 'var(--lilac-500)', border: '1.5px solid var(--ink-900)' }} />
-                <span style={{ position: 'absolute', left: 10, top: 14, width: 60, height: 60, boxSizing: 'border-box', borderRadius: '50%', background: 'var(--paper)', border: '1.5px solid var(--ink-900)' }} />
-                {people.slice(0, 3).map((p, i) => { const pos = [{ left: 2, top: 16, size: 20 }, { left: 28, top: 0, size: 23 }, { left: 58, top: 16, size: 20 }][people.length >= 3 ? i : i === 0 ? 1 : 2]; return <div key={p.id} style={{ position: 'absolute', left: pos.left, top: pos.top, zIndex: 2, lineHeight: 0, borderRadius: '50%', border: '1.5px solid var(--ink-900)', boxShadow: '0 2px 0 var(--lilac-700)' }}><Avatar {...DEFAULT_AVATAR_CFG} {...(p.avatar ?? {})} size={pos.size} label="" /></div>; })}
-              </div>
-            </CoopsLink>
-            {isManager
-              ? <button type="button" className="coops-dkban-add" onClick={() => setEdit({ card: null })} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-15)', color: 'var(--paper)', background: 'var(--ink-900)', border: '2px solid var(--ink-900)', borderRadius: 'var(--r-14)', minHeight: 48, padding: '0 20px', cursor: 'pointer' }}>{meta.addLabel}</button>
-              : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)', minHeight: 48, padding: '0 14px', borderRadius: 'var(--r-12)', border: '1.5px solid var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 55%, transparent)', fontSize: 'var(--fs-13)' }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>Só o manager cadastra {meta.one}s</span>}
-          </div>
-        </section>
+        <OpenDeckBanner bannerRef={bannerRef} bg={meta.color} title={meta.title} desc={empty ? undefined : meta.desc} layers={layers} empty={empty}
+          icon={<svg width="84" height="84" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{(ICP[meta.slug] ?? []).map(([c, d], i) => <path key={i} className={c || undefined} d={d} />)}</svg>}
+          stats={[[String(open.length), open.length === 1 ? 'ativa' : 'ativas'], [String(closed.length), closed.length === 1 ? 'encerrada' : 'encerradas']]}
+          back={{ href: `/p/${projectId}/squads/${squad.id}`, label: squad.name }} onBack={rememberBack}
+          tileBg="var(--lilac-300)" tileHref={`/p/${projectId}/squads/${squad.id}`} onTile={rememberBack} tileLabel={`Voltar para a mesa do ${squad.name}`} tile={
+            <div aria-hidden="true" style={{ position: 'relative', width: 80, height: 78, flex: 'none' }}>
+            <span style={{ position: 'absolute', left: 10, top: 17, width: 60, height: 60, boxSizing: 'border-box', borderRadius: '50%', background: 'var(--lilac-500)', border: '1.5px solid var(--ink-900)' }} />
+            <span style={{ position: 'absolute', left: 10, top: 14, width: 60, height: 60, boxSizing: 'border-box', borderRadius: '50%', background: 'var(--paper)', border: '1.5px solid var(--ink-900)' }} />
+            {people.slice(0, 3).map((p, i) => { const pos = [{ left: 2, top: 16, size: 20 }, { left: 28, top: 0, size: 23 }, { left: 58, top: 16, size: 20 }][people.length >= 3 ? i : i === 0 ? 1 : 2]; return <div key={p.id} style={{ position: 'absolute', left: pos.left, top: pos.top, zIndex: 2, lineHeight: 0, borderRadius: '50%', border: '1.5px solid var(--ink-900)', boxShadow: '0 2px 0 var(--lilac-700)' }}><Avatar {...DEFAULT_AVATAR_CFG} {...(p.avatar ?? {})} size={pos.size} label="" /></div>; })}
+          </div>}
+          cta={isManager ? { label: meta.addLabel, onClick: () => setEdit({ card: null }) } : null} locked={`Só o manager cadastra ${meta.one}s`} />
         <div role="tablist" aria-label="Decks do squad" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
           {([...(Object.keys(DECK_META) as (keyof typeof DECK_META)[]).map((k) => ({ k: k as string, slug: DECK_META[k].slug, label: DECK_META[k].title, color: DECK_META[k].color, n: deckCounts[k] ?? 0 })), { k: 'SAUDE', slug: 'saude', label: 'Saúde do time', color: 'var(--deck-saude)', n: null as number | null }]).map((t) => { const on = t.slug === meta.slug; return (
             <FilterPill key={t.k} href={`/p/${projectId}/squads/${squad.id}/${t.slug}`} on={on}><span aria-hidden="true" style={{ width: 14, height: 14, boxSizing: 'border-box', borderRadius: 'var(--r-4)', border: '1.5px solid var(--ink-900)', background: t.color }} />{t.label}{t.n !== null && <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 'var(--fs-12)', color: on ? 'var(--ink-900)' : 'var(--ink-300)' }}>{t.n}</span>}</FilterPill>); })}

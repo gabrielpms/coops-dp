@@ -66,8 +66,8 @@ for (const [id, add, f, face, rotulo] of DECKS) {
 for (const x of [{ kind: 'Validando', title: 'Pix agendado' }, { kind: 'Em aberto', title: 'Cashback' }, { kind: 'Perdemos', title: 'Convite de amigos' }]) await call(p, 'POST', `/api/products/${pid}/cards`, { deck: 'apostas', level: 'Média', ...x });
 await p.goto(`${eco}/${pid}`); const pile = p.locator('[data-pile=apostas]');
 ok('pilha: total e tipos', /04 CARTAS .* 2 validando · 1 perdemos/.test(await txt(pile)), await txt(pile));
-ok('total no produto', (await txt(p.locator('section[aria-labelledby=eco-title]'))).includes('11 cartas 08 decks'));
-await p.goto(eco); ok('totais na lista', (await txt(p.locator('section[aria-labelledby=eco-title]'))).includes('01 produto 11 cartas 03 apostas em jogo')); await p.screenshot({ path: S + '1-produtos.png' });
+ok('total no produto', (await txt(p.locator('section.coops-mban'))).includes('11 cartas 08 decks'));
+await p.goto(eco); ok('totais na lista', (await txt(p.locator('section.coops-mban'))).includes('01 produto 11 cartas 03 apostas em jogo')); await p.screenshot({ path: S + '1-produtos.png' });
 
 // ---- filtro e passagem pelas cartas
 await p.goto(`${eco}/${pid}/apostas`); const filtros = p.locator('[aria-label="Filtrar cartas"] button');
@@ -88,7 +88,7 @@ aceitar = true; await remover(); await p.waitForSelector('[data-card-id][aria-la
 
 // ---- desligar e religar um deck
 await p.goto(`${eco}/${pid}`); await p.click('button:text-is("Editar produto")'); await next(2); await p.click(`${card} button:has-text("Apostas")`); await next(); await p.click('button:text-is("Salvar produto")'); await p.waitForSelector('[data-pile=apostas]', { state: 'detached' });
-ok('deck desligado sai e avisa', await p.locator('text=Desligados: Apostas').isVisible() && (await txt(p.locator('section[aria-labelledby=eco-title]'))).includes('07 cartas 07 decks'));
+ok('deck desligado sai e avisa', await p.locator('text=Desligados: Apostas').isVisible() && (await txt(p.locator('section.coops-mban'))).includes('07 cartas 07 decks'));
 ok('API recusa carta em deck desligado', (await call(p, 'POST', `/api/products/${pid}/cards`, { deck: 'apostas', kind: 'Validando', level: 'Alta', title: 'x' })).status === 400);
 await p.click('button:has-text("Ligar deck")'); await p.click(`${card} button:has-text("Apostas")`); await next(); await p.click('button:text-is("Salvar produto")'); await p.waitForSelector('[data-pile=apostas]'); ok('religar traz as cartas', (await txt(p.locator('[data-pile=apostas]'))).includes('03 CARTAS'));
 

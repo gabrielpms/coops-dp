@@ -1,12 +1,12 @@
 'use client';
 import { useLayoutEffect, useRef, useState } from 'react';
+import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { AppHeader } from '@/components/ds/AppHeader';
-import { BackLink } from '@/components/ds/BackLink';
 import { EcoIcon } from '@/components/ds/icons/EcosystemIcons';
 import { label } from '@/components/ds/tokens';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { ECO_META, ECO_PILE, deckFoot, initial, stat, type EcoCycle } from '@/components/ecosystem/meta';
-import { AddTile, EcoBanner, EcoPile, SectionHead, columnStyle, gridStyle, pageStyle } from '@/components/ecosystem/parts';
+import { AddTile, EcoPile, SectionHead, columnStyle, gridStyle, pageStyle } from '@/components/ecosystem/parts';
 import { ProductDeck } from '@/components/ecosystem/ProductDeck';
 import { ECO_DECKS, isEcoDeck, type EcoCardView, type EcoProductView } from '@/lib/ecosystem';
 import { consumeReturn, playDeckReturn } from '@/lib/motion/deckMotion';
@@ -43,9 +43,8 @@ export function ProdutoClient({ user, isManager, projectId, product, cycle, unse
     <div style={pageStyle}>
       <div style={columnStyle}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
-        <BackLink href={base} label="Ecossistema" />
-        <EcoBanner bg={ECO_PILE[product.color].bg} kicker={`PRODUTO · ${product.stage.toUpperCase()} · CICLO ${cycle.short}`} title={product.name} text={product.tagline} icon={initial(product.name)}
-          stats={[stat(product.cards.length, 'carta', 'cartas'), stat(product.decks.length, 'deck', 'decks')]} action={isManager ? { label: 'Editar produto', onClick: () => setEditAt(0) } : null} />
+        <OpenDeckBanner back={{ href: base, label: 'Ecossistema' }} bg={ECO_PILE[product.color].bg} kicker={`PRODUTO · ${product.stage.toUpperCase()} · CICLO ${cycle.short}`} title={product.name} desc={product.tagline} icon={initial(product.name)}
+          stats={[stat(product.cards.length, 'carta', 'cartas'), stat(product.decks.length, 'deck', 'decks')]} cta={isManager ? { label: 'Editar produto', onClick: () => setEditAt(0) } : null} locked="Só o manager edita" />
         <section aria-labelledby="eco-decks" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-20)' }}>
           <SectionHead id="eco-decks" title="Decks do produto" hint={isManager ? 'Escolha um deck para ver e criar cartas' : 'Escolha um deck para ver as cartas'} />
           <div ref={pilesRef} style={gridStyle}>
