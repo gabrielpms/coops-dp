@@ -21,7 +21,6 @@ import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 import { SKINS } from '@/components/avatar/Avatar';
 
 const row = { display: 'flex', flexWrap: 'wrap', gap: 16 } as const;
-const btn = { fontFamily: 'inherit', fontWeight: 600, fontSize: 15, minHeight: 48, padding: '0 20px', borderRadius: 14, border: 0, cursor: 'pointer' } as const;
 const noop = () => {};
 
 /** Cartas reais do app (Administração, Hub e Time), com dados de exemplo. */
@@ -73,7 +72,7 @@ export function AlertsDemo() {
       </div>
       <div style={row}>{(Object.keys(ALERT_ICONS) as (keyof typeof ALERT_ICONS)[]).map((k) => (
         <div key={k} className="coops-card" tabIndex={0} style={{ width: 110, boxSizing: 'border-box', borderRadius: 18, background: 'var(--deck-skills)', border: '2px solid var(--ink-900)', color: 'var(--ink-900)', padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <svg viewBox="0 0 64 64" width="44" height="44" fill="none" stroke="var(--ink-900)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ALERT_ICONS[k] }} /><span style={{ ...mono, fontSize: 10 }}>{k}</span>
+          <svg viewBox="0 0 64 64" width="44" height="44" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ALERT_ICONS[k] }} /><span style={{ ...mono, fontSize: 10 }}>{k}</span>
         </div>))}</div>
       <InlineNotice action={{ label: 'Tentar de novo', onClick: noop }}>Não deu para salvar a mudança.</InlineNotice>
       <div className="coops-atoast is-on" role="status" style={{ position: 'static', transform: 'none', alignSelf: 'flex-start' }}>Tudo certo</div>
@@ -125,13 +124,13 @@ export function MotionDemo() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div style={{ ...row, alignItems: 'center' }}><button type="button" style={{ ...btn, background: 'var(--lilac-300)' }} onClick={() => setN((x) => x + 1)}>Repetir a entrada</button><span style={{ color: 'var(--ink-300)', fontSize: 14 }}>coopsRise · 460 ms · escada de 70 ms · começa depois da cortina (300 ms)</span></div>
+        <div style={{ ...row, alignItems: 'center' }}><Button variant="accent" size="md" onClick={() => setN((x) => x + 1)}>Repetir a entrada</Button><span style={{ color: 'var(--ink-300)', fontSize: 14 }}>coopsRise · 460 ms · escada de 70 ms · começa depois da cortina (300 ms)</span></div>
         <div key={n} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 16 }}>{[1, 2, 3, 4, 5].map((i) => <div key={i} className="coops-enter" style={{ height: 90, borderRadius: 18, background: 'var(--ink-800)', border: '1.5px solid var(--ink-600)', display: 'flex', alignItems: 'flex-end', padding: 12, ...mono, fontSize: 11 } as never}>#{i}</div>)}</div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ ...row, alignItems: 'center' }}>
-          <button type="button" style={{ ...btn, background: 'var(--deck-agente)' }} onClick={() => { capture(); setItems((a) => [...a, Math.max(0, ...a) + 1]); }}>Criar carta</button>
-          <button type="button" style={{ ...btn, background: 'transparent', color: 'var(--paper)', border: '1.5px solid var(--ink-400)' }} onClick={() => setItems([1, 2, 3])}>Reiniciar</button>
+          <Button variant="accent" size="md" onClick={() => { capture(); setItems((a) => [...a, Math.max(0, ...a) + 1]); }}>Criar carta</Button>
+          <Button variant="ghost" size="md" onClick={() => setItems([1, 2, 3])}>Reiniciar</Button>
           <span style={{ color: 'var(--ink-300)', fontSize: 14 }}>Voo da carta de resumo até o grid, FLIP das outras, amassado, traços, anel e selo NOVA.</span>
         </div>
         <div data-deck-summary className="coops-card" style={{ width: 220, height: 120, boxSizing: 'border-box', borderRadius: 26, background: 'var(--lilac-300)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 16, ...mono, fontSize: 11 } as never}>RESUMO · CONFERE A CARTA?</div>

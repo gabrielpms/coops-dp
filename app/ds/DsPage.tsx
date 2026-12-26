@@ -18,7 +18,9 @@ import { ICP } from '@/components/ds/icons/SquadDeckIcons';
 import { ECO_ICONS, EcoIcon, type EcoIconName } from '@/components/ds/icons/EcosystemIcons';
 import { AlertsDemo, CardsDemo, LoaderDemo, MotionDemo, NewsDemo, WizardDemo } from './DsExtra';
 import { HelpBuoy, NewsBell } from '@/components/ds/icons/NewsIcons';
-import { BannerIcon } from '@/components/ds/icons/AdminIcons';
+import { BannerIcon, IconBars, IconBino, IconBrief, IconBuild, IconCycle, IconDeck, IconHeart, IconPlug, IconRank, IconUsers } from '@/components/ds/icons/AdminIcons';
+import { PiBrain, PiEntregas, PiEventos, PiJornada, PiSaude, PiSkills } from '@/components/ds/icons/ProfileIcons';
+import { AvatarEditorDemo, BannersDemo, CloseDemo, EcoEmptyDemo, FormPiecesDemo, HeaderDemo, PileDemo, SheetDemo } from './DsPieces';
 import { TIMING } from '@/lib/motion/deckMotion';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -41,7 +43,7 @@ const isColor = (v: string) => /^(#|rgb|color-mix)/i.test(v) || /^var\(--(ink|li
 
 // Inventário do pacote: lido de components/ds (arquivos e exports). Ícone ou componente novo nessa pasta aparece aqui sozinho.
 const pkg = (sub: string) => { try { const dir = join(process.cwd(), 'components/ds', sub); return readdirSync(dir).filter((f) => /\.tsx?$/.test(f) && !/^tokens\.ts$/.test(f)).sort().map((f) => { const src = readFileSync(join(dir, f), 'utf8'); const names = [...new Set([...src.matchAll(/export\s+(?:default\s+)?(?:async\s+)?(?:function|const|class)\s+(\w+)/g)].map((m) => m[1]))]; return { file: f, names, lines: src.split('\n').length }; }); } catch { return []; } };
-const GROUPS = [["fundamentos","Fundamentos","Cores, tokens e tipografia: a base de tudo.",["Cores","Tokens","Tipografia","Pacote do design system"]],["componentes","Componentes","Controles, cartas, decks, avisos e estados da interface.",["Botões e controles","Seleção e campos","Mais informação","Cartas e pilha","Cartas do app","Banner do deck","Deck de perguntas","Calendário, carta em foco e agente","Avisos","Novidades","Estados vazios","Barra do objetivo","Carregamento"]],["icones","Ícones e avatares","Um ícone animado por deck, tipo e pergunta; o avatar da pessoa.",["Avatar","Ícones de banner","Administração · ícones de banner","Saúde · um ícone por pergunta","Brain gym · tipos de estudo","Deck de registros · tipos de carta","Entregas · carta de entrega","Jornada · objetivo e foco","Mesa do time · decks do squad","Ecossistema · decks e tipos de carta","Agente · confere o entendimento","Deck de ferramentas · ícone por tipo","Novidades · ícones"]],["movimento","Movimento","Como as cartas entram, voam e reagem.",["Movimento · carta nova","Catálogo de animações"]]] as const;
+const GROUPS = [["fundamentos","Fundamentos","Cores, tokens e tipografia: a base de tudo.",["Cores","Tokens","Tipografia","Pacote do design system"]],["componentes","Componentes","Controles, cartas, decks, avisos e estados da interface.",["Botões e controles","Seleção e campos","Mais informação","Peças dos decks","Cabeçalho","Painel que sobe da base","Cartas e pilha","Cartas do app","Banner do deck","Deck de perguntas","Calendário e carta em foco","Avisos","Novidades","Estados vazios","Barra do objetivo","Carregamento"]],["icones","Ícones e avatares","Um ícone animado por deck, tipo e pergunta; o avatar da pessoa.",["Avatar","Editor de avatar","Ícones de banner","Administração · ícones de banner","Administração · ícones de carta","Perfil · ícones dos decks","Saúde · um ícone por pergunta","Brain gym · tipos de estudo","Deck de registros · tipos de carta","Entregas · carta de entrega","Jornada · objetivo e foco","Mesa do time · decks do squad","Ecossistema · decks e tipos de carta","Agente · confere o entendimento","Deck de ferramentas · ícone por tipo","Novidades · ícones"]],["movimento","Movimento","Como as cartas entram, voam e reagem.",["Movimento · carta nova","Catálogo de animações"]]] as const;
 const DS_CSS = `
 html{scroll-behavior:smooth}
 .ds-shell{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1536px;margin:0 auto}
@@ -57,7 +59,7 @@ html{scroll-behavior:smooth}
 .ds-nav .ds-top{font-size:13px;color:var(--ink-300)}
 .ds-side{display:flex;flex-direction:column;gap:14px}
 .ds-chips{display:none}
-.ds-main{padding:48px 32px 96px;display:flex;flex-direction:column;gap:48px;min-width:0}
+.ds-main{padding:48px 32px 96px;display:flex;flex-direction:column;gap:48px;min-width:0;overflow-x:clip}
 .ds-group{display:flex;flex-direction:column;gap:6px;padding-top:24px;border-top:2px solid var(--ink-600);scroll-margin-top:16px}
 .ds-kicker{font:700 12px/1 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--lilac-300)}
 .ds-sec{scroll-margin-top:24px}
@@ -124,14 +126,12 @@ export function DsPage() {
           </div>); })}
       </div></Sec>
       <Sec t="Tipografia" d="Schibsted Grotesk para texto; JetBrains Mono para rótulos e números pequenos."><div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <span style={{ fontSize: 52, fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1 }}>Título 52 · 800</span><span style={{ fontSize: 34, fontWeight: 800, letterSpacing: '-0.025em' }}>Título de carta 34</span><span style={{ fontSize: 21, fontWeight: 700 }}>Título 21 · 700</span><span style={{ fontSize: 16 }}>Texto 16, para leitura confortável em cartas e formulários.</span><span style={{ fontSize: 13 }}>Apoio 13</span><span style={{ ...mono, fontSize: 11, letterSpacing: '0.08em' }}>RÓTULO MONO 11 · LETRA ESPAÇADA</span></div></Sec>
+        <span style={{ fontSize: 52, fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1 }}>Título 52 · 800</span><span style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.025em' }}>Título de painel 28 · 800</span><span style={{ fontSize: 20, fontWeight: 600 }}>Título de carta 20 · 600</span><span style={{ fontSize: 16 }}>Texto 16, para leitura confortável em cartas e formulários.</span><span style={{ fontSize: 13 }}>Apoio 13</span><span style={{ ...mono, fontSize: 11, letterSpacing: '0.08em' }}>RÓTULO MONO 11 · LETRA ESPAÇADA</span></div></Sec>
       <GroupHead id="componentes" title="Componentes" desc="Controles, cartas, decks, avisos e estados da interface." />
       <Sec t="Botões e controles" d="O componente Button de components/ds, o mesmo das telas. A aparência mora em styles/button.css: mudou lá, muda aqui e na plataforma."><div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         {(Object.keys(BUTTON_VARIANTS) as ButtonVariant[]).map((v) => <div key={v} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><span style={label(11, '0')}>{v} · {BUTTON_VARIANTS[v]}</span>
           <div style={{ ...row, alignItems: 'center', ...(v === 'dark' || v === 'outline' ? { background: 'var(--paper)', borderRadius: 14, padding: 16 } : {}) }}>{(v === 'primary' ? ['md'] as const : BUTTON_SIZES).map((z) => <Button key={z} variant={v} size={z}>{v} {z}</Button>)}</div></div>)}
-      </div><div style={{ ...row, alignItems: 'center' }}>
-        <button className="coops-mban-btn" style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 14, color: 'var(--paper)', background: 'var(--ink-900)', border: '2px solid var(--paper)', borderRadius: 12, minHeight: 48, padding: '0 18px' }}>+ Ação do banner</button>
-        <button className="coops-x" aria-label="Fechar" style={{ width: 44, height: 44, borderRadius: 14, background: 'var(--paper)', border: '1.5px solid var(--ink-900)', color: 'var(--ink-900)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+        <CloseDemo />
       </div></Sec>
       <Sec t="Seleção e campos" d="Input e TextArea de components/ds/Field, os mesmos das telas. A aparência mora em styles/field.css."><div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 560 }}>
         <div style={{ ...row, background: 'var(--paper)', borderRadius: 14, padding: 16 }}>{['Um', 'Dois', 'Três'].map((t, i) => <button key={t} type="button" className="tw-chip" aria-pressed={i === 0} style={chipStyle(i === 0)}>{t}</button>)}</div>
@@ -144,29 +144,31 @@ export function DsPage() {
           </div></div>)}
       </div></Sec>
       <Sec t="Mais informação" d="Ícone ao lado do título de uma área; o balão abre ao clicar, focar ou passar o mouse. Fecha com Esc."><div style={{ ...row, alignItems: 'center' }}><h3 style={{ margin: 0, fontSize: 24, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>Título da área<InfoTip label="Mais informação sobre a área">Texto de apoio curto que explica a área sem ocupar espaço na tela.</InfoTip></h3></div></Sec>
-      <Sec t="Cartas e pilha" d="Carta, pilha de cartas e carta encerrada."><div style={{ ...row, alignItems: 'flex-start' }}>
-        <div className="coops-card" tabIndex={0} style={{ width: 260, height: 300, boxSizing: 'border-box', borderRadius: 22, background: 'var(--deck-skills)', border: '2px solid var(--ink-900)', color: 'var(--ink-900)', padding: 20, display: 'flex', flexDirection: 'column', gap: 10, boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}><span style={{ ...mono, fontSize: 11 }}>CARTA</span><span style={{ marginTop: 'auto', fontSize: 22, fontWeight: 700 }}>Carta comum</span><span style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 10, fontSize: 13 }}>Levanta e inclina no hover</span></div>
-        <div className="coops-pile" style={{ position: 'relative', width: 280, height: 340 }}><div className="coops-b2" style={{ position: 'absolute', left: 22, top: 0, right: 0, height: 300, borderRadius: 22, background: 'var(--lilac-700)', border: '2px solid var(--ink-900)', transform: 'rotate(5deg)' }} /><div className="coops-b1" style={{ position: 'absolute', left: 12, top: 10, right: 10, height: 300, borderRadius: 22, background: 'var(--lilac-500)', border: '2px solid var(--ink-900)', transform: 'rotate(2.5deg)' }} /><div className="coops-front" tabIndex={0} style={{ position: 'absolute', left: 0, top: 24, right: 22, height: 300, boxSizing: 'border-box', borderRadius: 22, background: 'var(--lilac-300)', border: '2px solid var(--ink-900)', color: 'var(--ink-900)', padding: 20, display: 'flex', flexDirection: 'column', gap: 10 }}><span style={{ ...mono, fontSize: 11 }}>PILHA</span><span style={{ marginTop: 'auto', fontSize: 22, fontWeight: 700 }}>Deck empilhado</span></div></div>
-        <div style={{ width: 260, height: 300, boxSizing: 'border-box', borderRadius: 22, background: 'var(--ink-300)', border: '2px solid var(--ink-900)', color: 'var(--ink-900)', padding: 20, display: 'flex', flexDirection: 'column', gap: 10 }}><span style={{ ...mono, fontSize: 11 }}>ENCERRADA</span><span style={{ marginTop: 'auto', fontSize: 22, fontWeight: 700 }}>Carta encerrada</span></div>
-      </div></Sec>
+      <Sec t="Peças dos decks" d="Campos, escolhas e linhas de resumo que entram nas cartas dos decks de perguntas."><FormPiecesDemo /></Sec>
+      <Sec t="Cabeçalho" d="AppHeader, igual em todas as telas logadas. Aqui é só vitrine: não navega."><HeaderDemo /></Sec>
+      <Sec t="Painel que sobe da base" d="BottomSheet: um por vez, com o foco preso dentro dele."><SheetDemo /></Sec>
+      <Sec t="Cartas e pilha" d="Carta, pilha, carta encerrada e cartas de criar, com os componentes das telas."><PileDemo /></Sec>
       <Sec t="Cartas do app" d="Cartas reais da Administração, do Hub e do Time, com dados de exemplo."><CardsDemo /></Sec>
-      <Sec t="Banner do deck" d="Ícone animado no hover ou foco do banner; o avatar leva de volta ao perfil."><BannerDemo avatar={{ hairStyle: 'coque', skin: SKINS[4] }} /></Sec>
+      <Sec t="Banner do deck" d="Ícone animado no hover ou foco do banner; o avatar leva de volta ao perfil."><BannerDemo avatar={{ hairStyle: 'coque', skin: SKINS[4] }} /><BannersDemo /></Sec>
       <Sec t="Deck de perguntas" d="Uma carta por vez; as próximas aparecem atrás e as respondidas saem pela esquerda."><WizardDemo /></Sec>
-      <Sec t="Calendário, carta em foco e agente" d="Demos interativas dos componentes reais."><DsDemos /></Sec>
+      <Sec t="Calendário e carta em foco" d="Demos interativas dos componentes reais."><DsDemos /></Sec>
       <Sec t="Avisos" d="Pill agrupado por gravidade, cartas de aviso (bloqueio, atenção, info), ícones, aviso em linha e toast."><AlertsDemo /></Sec>
       <Sec t="Novidades" d="Botão de ícone com contador e carta-link de histórico: clara quando é nova, escura depois de lida. A cor do deck fica só na placa."><NewsDemo /></Sec>
-      <Sec t="Estados vazios" d="Contorno tracejado na cor do deck, com a primeira ação."><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>{(['eventos', 'skills', 'gym', 'jornada'] as const).map((k) => <EmptyDeckCard key={k} kind={k} asManager skillCount={5} href="/ds" />)}<EmptyDeckCard kind="jornada" asManager={false} skillCount={5} href="/ds" carry="2 cartas ficaram do Q4 2026" /></div></Sec>
+      <Sec t="Estados vazios" d="Contorno tracejado na cor do deck, com a primeira ação."><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>{(['eventos', 'skills', 'gym', 'jornada'] as const).map((k) => <EmptyDeckCard key={k} kind={k} asManager skillCount={5} href="/ds" />)}<EmptyDeckCard kind="jornada" asManager={false} skillCount={5} href="/ds" carry="2 cartas ficaram do Q4 2026" /></div><EcoEmptyDemo /></Sec>
       <Sec t="Barra do objetivo" d="Um segmento por atividade: cheio é alcançada, metade é parcial, vazio é não alcançada."><div style={{ background: 'var(--deck-jornada)', borderRadius: 'var(--r-14)', padding: 16, maxWidth: 320 }}><SegBar goal={{ progress: 0, activities: [{ title: '1', signal: '', status: 'ATINGIDA' }, { title: '2', signal: '', status: 'PARCIAL' }, { title: '3', signal: '', status: 'NAO' }] }} /></div></Sec>
       <Sec t="Carregamento"><LoaderDemo /></Sec>
       <GroupHead id="icones" title="Ícones e avatares" desc="Um ícone animado por deck, tipo e pergunta; o avatar da pessoa." />
       <Sec t="Avatar"><div style={row}>
         {HAIRS.map((h, i) => <Avatar key={h} hairStyle={h} skin={SKINS[i % SKINS.length]} bg={BGS[i % BGS.length]} shirtStyle={SHIRTS[i % SHIRTS.length]} crown={i % 4 === 0} glasses={i % 3 === 0} size={96} label={h} />)}
       </div></Sec>
+      <Sec t="Editor de avatar" d="AvatarEditor, a carta de avatar do cadastro e dos seus dados."><AvatarEditorDemo /></Sec>
       <Sec t="Ícones de banner" d="Um por deck: Skills, Brain gym, Jornada, Entregas, Registros e Saúde."><div style={row}>
         {[['skills', 'var(--deck-skills)', <BannerStar key="a" size={56} />], ['brain gym', 'var(--deck-brain)', <BannerBrain key="b" size={56} />], ['jornada', 'var(--deck-jornada)', <BannerJourney key="c" size={56} />], ['entregas', 'var(--deck-agente)', <BannerDelivery key="d" size={56} />], ['eventos', 'var(--lilac-300)', <BannerEvents key="e" size={56} />]].map(([n, bg, ic]) => <Cell key={String(n)} bg={String(bg)} name={String(n)}>{ic}</Cell>)}
         <Cell bg="var(--deck-saude)" name="saúde"><BannerHeart /></Cell>
       </div></Sec>
       <Sec t="Administração · ícones de banner"><div style={row}>{(['admin', 'me', 'lid', 'hab', 'dados', 'usr', 'int', 'pos'] as const).map((k) => <Cell key={k} bg="var(--lilac-300)" name={k}><BannerIcon kind={k} bg="var(--lilac-300)" /></Cell>)}</div></Sec>
+      <Sec t="Administração · ícones de carta"><div style={row}>{([['projeto', IconBrief], ['deck', IconDeck], ['time', IconUsers], ['liderança', IconRank], ['ciclo', IconCycle], ['mercado', IconBino], ['saúde', IconHeart], ['integração', IconPlug], ['empresa', IconBuild], ['dados', IconBars]] as const).map(([n, I]) => <Cell key={n} bg="var(--lilac-300)" name={n}><I bg="var(--lilac-300)" /></Cell>)}</div></Sec>
+      <Sec t="Perfil · ícones dos decks"><div style={row}>{([['saúde', PiSaude], ['eventos', PiEventos], ['skills', PiSkills], ['brain gym', PiBrain], ['jornada', PiJornada], ['entregas', PiEntregas]] as const).map(([n, I]) => <Cell key={n} bg="var(--deck-saude)" name={n}><I /></Cell>)}</div></Sec>
       <Sec t="Saúde · um ícone por pergunta"><div style={row}>{(['saude', 'design', 'produto', 'negocio'] as const).map((k) => <Cell key={k} bg="var(--deck-saude)" name={k}><DimIcon id={k} ink="var(--ink-900)" bg="var(--deck-saude)" /></Cell>)}</div></Sec>
       <Sec t="Brain gym · tipos de estudo"><div style={row}>{study.map((t) => <Cell key={t} bg="var(--deck-brain)" name={t.toLowerCase()}><StudyTypeIcon type={t} /></Cell>)}</div></Sec>
       <Sec t="Deck de registros · tipos de carta"><div style={row}>{events.map((t) => <Cell key={t} bg="var(--lilac-300)" name={t.toLowerCase()}><EventTypeIcon type={t} /></Cell>)}</div></Sec>
