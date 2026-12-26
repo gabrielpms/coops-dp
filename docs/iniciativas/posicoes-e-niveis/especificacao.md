@@ -1,7 +1,7 @@
 # Posições e níveis
 
 Status: pronto para o merge
-Pedido em: 26/12/2026 · Branch: claude/project-thread-dil664 · PR: —
+Pedido em: 26/12/2026 · Branch: claude/project-thread-dil664 · PR: https://github.com/gabrielpms/coops-dp/pull/150
 
 ## Pedido
 
