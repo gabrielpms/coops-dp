@@ -1,118 +1,109 @@
 'use client';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { BIA, DAVI, ICONES, LIA, NINA, THEO } from './data';
-import { Boneco, Ico, Pista, semMovimento, setas, telaEstreita, vars, type AbreLista } from './pecas';
+import { useEffect, useRef, useState } from 'react';
+import { useCena, type Reacao, type Vivo } from '../avatar/AvatarVivo';
+import { MEIO, TIME } from './data';
+import { Cara, emLinha, semMovimento, setas, vars, type AbreLista, type Diz } from './pecas';
 import { Topo } from './Topo';
 
-const TIPO = {
-  Conversa: ['var(--paper)', ICONES.conversa], Feedback: ['var(--paper)', ICONES.conversa], Habilidade: ['var(--deck-skills)', ICONES.habilidade],
-  Estudo: ['var(--deck-brain)', ICONES.estudo], Objetivo: ['var(--deck-jornada)', ICONES.objetivo], Projeto: ['var(--deck-agente)', ICONES.projeto],
-} as const;
-type Registro = [keyof typeof TIPO, string];
-const GENTE: { nome: string; faz: string; quem: typeof LIA; giro: number; registros: Registro[] }[] = [
-  { nome: 'Lia', faz: 'faz design', quem: LIA, giro: -7, registros: [['Conversa', 'Quer liderar um projeto'], ['Estudo', 'Livro: 6 de 10 capítulos'], ['Objetivo', 'Escrever o guia de mensagens']] },
-  { nome: 'Davi', faz: 'faz design', quem: DAVI, giro: 5, registros: [['Habilidade', 'Facilitação: de 3 para 4'], ['Feedback', 'Seu fluxo ficou bem mais claro'], ['Objetivo', 'Conduzir 3 testes com usuários']] },
-  { nome: 'Nina', faz: 'gerencia o time', quem: NINA, giro: -4, registros: [['Projeto', 'Pessoas desistem no envio do documento'], ['Conversa', 'Check-in com Davi na quinta'], ['Objetivo', 'Todo projeto com um teste']] },
-  { nome: 'Theo', faz: 'faz design', quem: THEO, giro: 6, registros: [['Estudo', 'Curso de pesquisa: 4 de 6 aulas'], ['Habilidade', 'Pesquisa: de 2 para 3'], ['Feedback', 'Trouxe dados para a conversa']] },
-  { nome: 'Bia', faz: 'faz mentoria', quem: BIA, giro: -5, registros: [['Objetivo', 'Preparar a Lia para liderar'], ['Conversa', 'Mentoria com Lia na terça'], ['Estudo', 'Indicou um livro de escrita']] },
+type Registros = [tipo: Reacao, texto: string][];
+/** De cada pessoa: giro da carta escolhida (graus), onde a carta fica na tela estreita (0% à esquerda, 100% à direita) e os registros. */
+const FILA: { giro: number; p: number; r: Registros }[] = [
+  { giro: -2, p: 0, r: [['Conversa', 'Quer liderar\num projeto'], ['Estudo', '6 de 10 capítulos\ndo livro'], ['Objetivo', 'Escrever o guia\nde mensagens']] },
+  { giro: 1.5, p: 12, r: [['Habilidade', 'Facilitação:\nde 3 para 4'], ['Feedback', 'Seu fluxo ficou\nbem mais claro'], ['Objetivo', 'Conduzir 3 testes\ncom usuários']] },
+  { giro: -1, p: 50, r: [['Conversa', 'Check-in com Davi\nna quinta'], ['Projeto', 'Refazer o envio\ndo documento'], ['Objetivo', 'Todo projeto\ncom um teste']] },
+  { giro: 2, p: 88, r: [['Estudo', 'Curso de pesquisa:\n4 de 6 aulas'], ['Habilidade', 'Pesquisa:\nde 2 para 3'], ['Feedback', 'Trouxe dados\npara a conversa']] },
+  { giro: -1.5, p: 100, r: [['Objetivo', 'Preparar a Lia\npara liderar'], ['Conversa', 'Mentoria com Lia\nna terça'], ['Estudo', 'Indicou um livro\nde escrita']] },
 ];
-type Medida = { W: number; H: number; m: boolean };
+const RITMO = 1200;
 
-/** Posição de cada pessoa, das cartas e das linhas, a partir da largura disponível. */
-function desenho({ W, H, m }: Medida, sel: number) {
-  const k = Math.min(1, Math.max(0.72, W / 1216));
-  const o = m ? (W < 350 ? 46 : 54) : 150 * k, S = m ? Math.min(142, W - 4 * o) : 224 * k;
-  const cw = m ? Math.min(170, (W - 12) / 3) : 170, ch = m ? 118 : 128, topo = m ? 32 : 34;
-  let x = (W - S - 4 * o) / 2;
-  const cx = GENTE.map((_, i) => { if (!m) return W * (0.1 + 0.2 * i); const w = i === sel ? S : o, c = x + w / 2; x += w; return c; });
-  const passo = m ? cw + 6 : 182, meio = m ? W / 2 : Math.min(W - passo - cw / 2 - 8, Math.max(passo + cw / 2 + 8, cx[sel]));
-  const fios: string[] = [];
-  const pessoas = GENTE.map((g, i) => {
-    const on = i === sel, s = on ? S : o, yb = H - s;
-    const cartas = g.registros.map((_, j) => {
-      const tam = { width: cw, height: ch };
-      if (on) {
-        const lado = [0, -1, 1][j], fx = meio + lado * passo, fy = topo + (lado ? (m ? 6 : 20) : 0);
-        fios.push(`M${cx[i] + lado * S * 0.2} ${yb + (lado ? S * 0.1 : 6)}Q${cx[i] + lado * S * 0.3 + (fx - cx[i]) * 0.12} ${fy + ch + 34} ${fx} ${fy + ch - 4}`);
-        return { ...tam, transform: `translate(${fx - cw / 2}px,${fy}px) rotate(${lado * (m ? 2 : 5)}deg)`, opacity: 1, zIndex: 5 };
-      }
-      const e = 0.78, my = H - o - 34 - ch * e;
-      if (!j && !m) fios.push(`M${cx[i]} ${H - o - 34}V${H - o + 4}`);
-      return { ...tam, transform: `translate(${cx[i] - cw / 2}px,${my - (ch * (1 - e)) / 2}px) rotate(${g.giro}deg) scale(${j ? 0.5 : e})`, opacity: j || m ? 0 : 1, zIndex: 4 - j };
-    });
-    return { estilo: { width: S, height: S, transform: `translateX(${cx[i] - S / 2}px) scale(${s / S})` }, cartas };
-  });
-  return { pessoas, fios, centro: cx[sel] };
-}
+/** `sel` = pessoa escolhida (-1 = ninguém); `k` = registro da vez; `escrito` = o que a carta mostra (muda no meio da troca); `ola` = ainda sorrindo. */
+const REPOUSO = { sel: -1, k: 0, escrito: 0, trocando: false, ola: false };
 
-export function Abertura({ loggedIn, onLista }: { loggedIn: boolean; onLista: AbreLista }) {
-  const [sel, setSel] = useState(2);
-  const [medida, setMedida] = useState<Medida | null>(null); // só existe no navegador: o HTML do servidor usa as posições do CSS
-  const [diz, setDiz] = useState('');
-  const roda = useRef<HTMLDivElement>(null);
-  const fios = useRef<SVGSVGElement>(null);
-  const cracha = useRef<HTMLSpanElement>(null);
-  const bts = useRef<(HTMLButtonElement | null)[]>([]);
-  const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
+export function Abertura({ loggedIn, onLista, diz }: { loggedIn: boolean; onLista: AbreLista; diz: Diz }) {
+  const [st, setSt] = useState({ ...REPOUSO, usou: false });
+  const [parada, setParada] = useState(MEIO); // quem recebe o Tab
+  const vivo = useRef(st); // o que os relógios leem
+  const secao = useRef<HTMLElement>(null);
+  const time = useRef<HTMLDivElement>(null);
+  const botoes = useRef<(HTMLButtonElement | null)[]>([]);
+  const rostos = useRef<(Vivo | null)[]>([]);
+  const t = useRef<Record<'anda' | 'meio' | 'ola' | 'entra' | 'sai', ReturnType<typeof setTimeout> | undefined>>({ anda: undefined, meio: undefined, ola: undefined, entra: undefined, sai: undefined });
+  const ponteiro = useRef('mouse');
+  const cena = useCena(secao, time);
 
-  useLayoutEffect(() => {
-    const el = roda.current!;
-    const mede = () => setMedida((a) => { const n = { W: el.clientWidth, H: el.clientHeight, m: telaEstreita() }; return a && a.W === n.W && a.H === n.H && a.m === n.m ? a : n; });
-    mede();
-    const ob = new ResizeObserver(mede); ob.observe(el);
-    return () => ob.disconnect();
+  const muda = (p: Partial<typeof st>) => { vivo.current = { ...vivo.current, ...p }; setSt(vivo.current); };
+
+  const troca = () => { // o texto sai, o registro muda, o texto entra; a carta não muda de tamanho
+    const { sel, k: antes } = vivo.current, k = (antes + 1) % FILA[sel].r.length;
+    clearTimeout(t.current.meio); clearTimeout(t.current.ola);
+    if (semMovimento()) return muda({ k, escrito: k, ola: false });
+    muda({ k, trocando: true, ola: false });
+    rostos.current[sel]?.impulso(-10, 0);
+    t.current.meio = setTimeout(() => muda({ escrito: k, trocando: false }), 180);
+  };
+  /** Infinity com o mouse em cima; 1 no toque, para nada andar sozinho por mais de cinco segundos. */
+  const anda = (voltas: number) => {
+    clearInterval(t.current.anda);
+    if (!voltas || semMovimento()) return;
+    let faltam = voltas * FILA[vivo.current.sel].r.length;
+    t.current.anda = setInterval(() => { if (document.hidden) return; troca(); if (--faltam <= 0) clearInterval(t.current.anda); }, RITMO);
+  };
+  const mostra = (i: number, voltas = 0) => {
+    if (i === vivo.current.sel) return;
+    clearInterval(t.current.anda); clearTimeout(t.current.meio); clearTimeout(t.current.ola);
+    if (i < 0) return muda(REPOUSO);
+    const mexe = !semMovimento();
+    muda({ ...REPOUSO, sel: i, ola: mexe, usou: true });
+    anda(voltas);
+    if (mexe) { rostos.current[i]?.impulso(-26, i < MEIO ? 30 : -30); t.current.ola = setTimeout(() => muda({ ola: false }), 620); } // primeiro sorri, depois reage ao registro
+  };
+  const repouso = useRef(() => {});
+  repouso.current = () => mostra(-1);
+
+  useEffect(() => {
+    const relogios = t.current;
+    const fora = (e: PointerEvent) => { if (!(e.target as Element).closest?.('.pessoa')) repouso.current(); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') repouso.current(); };
+    document.addEventListener('pointerdown', fora); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', fora); document.removeEventListener('keydown', esc); Object.values(relogios).forEach(clearTimeout); };
   }, []);
-  useEffect(() => () => clearTimeout(espera.current), []);
 
-  const d = medida && desenho(medida, sel);
-  const centro = d?.centro ?? 0, W = medida?.W ?? 0;
-  // o crachá acompanha a pessoa sem sair da área; a largura dele muda com o texto e quando a fonte carrega
-  useLayoutEffect(() => {
-    const el = cracha.current; if (!el) return;
-    const coloca = () => { const w = el.offsetWidth; el.style.transform = `translateX(${Math.min(W - w, Math.max(0, centro - w / 2))}px)`; };
-    coloca();
-    const ob = new ResizeObserver(coloca); ob.observe(el);
-    return () => ob.disconnect();
-  }, [centro, W, sel]);
-  useLayoutEffect(() => {
-    if (!medida || semMovimento()) return;
-    const a = fios.current?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.45 }, { opacity: 1 }], 420);
-    return () => a?.cancel();
-  }, [medida, sel]);
-
-  const escolhe = (i: number) => { setSel(i); setDiz(`Registros de ${GENTE[i].nome}: ${GENTE[i].registros.map((r) => r.join(', ')).join('. ')}.`); };
-
+  const maior = st.sel < 0 ? MEIO : st.sel;
   return (
-    <section className="abertura claro" id="topo">
+    <section className="abertura" id="topo" ref={secao}>
       <div className="largura">
-        <Topo loggedIn={loggedIn} onLista={onLista} />
-        <div className="promessa">
-          <h1>Tudo o que seu time de design sabe, na mesma mesa.</h1>
-          <div className="lado">
-            <p className="corpo">A Coops junta as conversas, os objetivos e o contexto de cada projeto. Para quem gerencia, mentora ou faz design. Estamos abrindo aos poucos.</p>
-            <div className="linha-btn"><button className="btn" type="button" onClick={(e) => onLista(e)}>Quero entrar na lista</button><a className="btn vazado" href="#dor">Ver como funciona</a></div>
-          </div>
+        <Topo loggedIn={loggedIn} />
+        <div className="promessa" id="conteudo" tabIndex={-1}>
+          <h1>Tudo o que seu <br className="estreito" />time sabe <br className="largo" />fica <br className="estreito" />na mesma mesa.</h1>
+          <p className="apoio"><span>Conversas, objetivos, estratégia e iniciativas em um lugar só, </span><span>para quem gerencia, mentora ou faz o produto acontecer.</span></p>
+          <div className="acoes"><button className="btn" type="button" onClick={onLista}>Quero entrar na lista</button><a className="btn sec" href="#dor">Ver como funciona</a></div>
         </div>
-        <div className="roda" ref={roda} role="group" aria-label="Pessoas do time e seus registros">
-          <Pista>Escolha uma pessoa</Pista>
-          <svg className="fios" ref={fios} aria-hidden="true">{d?.fios.map((p, i) => <path key={i} d={p} />)}</svg>
-          {GENTE.map((g, i) => (
-            <button key={g.nome} ref={(el) => { bts.current[i] = el; }} className="pessoa" type="button" aria-pressed={i === sel} aria-label={`${g.nome}, ${g.faz}`}
-              style={vars({ '--i': i, '--lado': Math.sign(i - 2), ...d?.pessoas[i].estilo })}
-              onClick={() => escolhe(i)}
-              onPointerEnter={(e) => { if (e.pointerType === 'mouse' && i !== sel) espera.current = setTimeout(() => escolhe(i), 90); }}
-              onPointerLeave={() => clearTimeout(espera.current)}
-              onKeyDown={(e) => { const n = setas(e, i, GENTE.length); if (n === undefined) return; e.preventDefault(); bts.current[n]?.focus({ preventScroll: true }); escolhe(n); }}>
-              <Boneco quem={g.quem} />
-            </button>
-          ))}
-          {d && GENTE.map((g, i) => g.registros.map(([tipo, texto], j) => (
-            <div key={g.nome + j} className="registro carta" aria-hidden="true" style={{ background: TIPO[tipo][0], ...d.pessoas[i].cartas[j] }}>
-              <span className="cab"><span className="k">{tipo}</span><Ico d={TIPO[tipo][1]} /></span><span className="t">{texto}</span>
-            </div>
-          )))}
-          {d && <span className="cracha" ref={cracha} aria-hidden="true">{GENTE[sel].nome} {GENTE[sel].faz}</span>}
-          <p className="so-leitor" aria-live="polite">{diz}</p>
+        <div ref={time} className={`time${st.sel >= 0 ? ' ativo' : ''}${st.usou ? ' usou' : ''}`} role="group" aria-label="Pessoas do time e seus registros"
+          onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget) && !e.currentTarget.matches(':hover')) mostra(-1); }}>
+          {TIME.map((g, i) => {
+            const on = st.sel === i, [tipo, txt] = FILA[i].r[on ? st.escrito : 0];
+            return (
+              <button key={g.nome} ref={(el) => { botoes.current[i] = el; }} type="button" tabIndex={i === parada ? 0 : -1} aria-label={`${g.nome}, ${g.faz}`} aria-describedby={`registros-${i}`}
+                className={`pessoa${i === MEIO ? ' meio' : ''}${i === maior ? ' maior' : ''}${on ? ' on' : ''}${on && st.trocando ? ' trocando' : ''}`}
+                style={vars({ '--giro': `${FILA[i].giro}deg`, '--p': `${FILA[i].p}%`, '--cor': g.cor })}
+                onPointerDown={(e) => { ponteiro.current = e.pointerType; }}
+                onPointerEnter={(e) => { if (e.pointerType !== 'mouse') return; clearTimeout(t.current.sai); t.current.entra = setTimeout(() => mostra(i, Infinity), 60); }}
+                onPointerLeave={(e) => { if (e.pointerType !== 'mouse') return; clearTimeout(t.current.entra); t.current.sai = setTimeout(() => mostra(-1), 80); }}
+                onClick={(e) => {
+                  clearTimeout(t.current.entra);
+                  const tecla = e.detail === 0, mouse = !tecla && ponteiro.current === 'mouse';
+                  if (vivo.current.sel !== i) return mostra(i, tecla ? 0 : mouse ? Infinity : 1);
+                  troca(); anda(mouse ? Infinity : 0);
+                  if (tecla) diz(emLinha(FILA[i].r[vivo.current.k].join(': ')));
+                }}
+                onFocus={(e) => { setParada(i); if (e.currentTarget.matches(':focus-visible')) mostra(i); }}
+                onKeyDown={(e) => { const n = setas(e, i, TIME.length); if (n === undefined) return; e.preventDefault(); botoes.current[n]?.focus({ preventScroll: true }); mostra(n); }}>
+                <span className="carta" aria-hidden="true"><span className="cab"><span className="nome">{g.nome}</span><span className="tipo">{tipo}</span>{i === MEIO && <span className="dica">Toque para ver mais</span>}</span><span className="txt">{txt}</span></span>
+                <Cara ref={(v) => { rostos.current[i] = v; }} p={g} className="rosto" cena={cena} reacao={on ? (st.ola ? 'Oi' : FILA[i].r[st.k][0]) : null} foco={st.sel >= 0 && !on ? () => rostos.current[st.sel]?.el : null} />
+              </button>
+            );
+          })}
+          {FILA.map((f, i) => <span key={i} id={`registros-${i}`} hidden>{f.r.map((r) => emLinha(r.join(': '))).join('. ')}.</span>)}
         </div>
       </div>
     </section>

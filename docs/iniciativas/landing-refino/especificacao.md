@@ -1,6 +1,6 @@
 # Refino visual da landing
 
-Status: design
+Status: desenvolvimento
 Pedido em: 26/12/2026
 Pull request: 
 
@@ -128,3 +128,5 @@ Protótipo da página inteira: [prototipo.html](prototipo.html). A hero está ap
 - 26/12: sobre a hero refinada, o Gabriel disse que "a forma como o texto ta organizado (...) parece mal diagramado" e que achou "os avatares meio sem vida". O arranjo do texto passa a poder mudar; as cinco pessoas e a carta única continuam.
 - 26/12: hero aprovada ("ficou ótimo, adorei a animação dos avatares"). Texto de apoio pedido por ele: "Conversas, objetivos, estratégia e iniciativas em um lugar só, para quem gerencia, mentora ou faz o produto acontecer." Ele escreveu "mentora ou e faz"; ficou "ou".
 - 26/12: ele pediu uma atividade para estudar a mesma animação nos avatares da plataforma. Está em `docs/ATIVIDADES.md`, fora do escopo daqui.
+- 26/12: protótipo da página inteira aprovado pelo Gabriel ("aprovado"). Começa o desenvolvimento; o merge espera o ok dele.
+- 26/12: o Gabriel deu o ok para o merge da landing ("ok no merge da lnading page"), com a página igual ao protótipo aprovado e depois do QA.
