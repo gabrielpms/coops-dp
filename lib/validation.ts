@@ -278,3 +278,9 @@ export const anthropicSettingsSchema = z.object({
   apiKey: z.string().trim().regex(/^sk-ant-[A-Za-z0-9_-]{20,300}$/, 'Essa não parece uma chave da Anthropic (ela começa com sk-ant-)').optional(),
   model: z.enum(['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2']).optional(),
 });
+
+// ---------- Novidades ----------
+export const notificationReadSchema = z.union([
+  z.strictObject({ ids: z.array(z.string().min(1).max(120)).min(1).max(50) }),
+  z.strictObject({ all: z.literal(true) }),
+], { error: 'Escolha as novidades que quer marcar como lidas.' });
