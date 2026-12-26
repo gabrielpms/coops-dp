@@ -1,4 +1,5 @@
 'use client';
+import { AddCard, CardFoot, CardKicker, CardTitle, CardTop, DeckPile } from '@/components/ds/Card';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { TextArea } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
@@ -73,20 +74,14 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
         </div>
         <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-28)' }}>
           {base.map((e) => (
-            <div key={e.id} data-card-id={e.id} className="coops-pile" style={{ position: 'relative', height: 380 }}>
-            <button type="button" data-card-face className={`coops-front${e.type === 'PROMOCAO' ? ' ev-promo' : ''}`} aria-label={`Abrir o registro ${e.title}`} onClick={(ev) => { lastEl.current = ev.currentTarget; setCom(''); setComErr(''); setComOpen(false); setFocus({ id: e.id, rect: ev.currentTarget.getBoundingClientRect() }); }}
-              style={{ position: 'absolute', left: 0, top: 24, right: 22, fontFamily: 'inherit', textAlign: 'left', height: 340, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: e.archived ? 'var(--ink-300)' : COLOR[e.type], color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', cursor: 'pointer', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}>
-              <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', width: '100%' }}><EventTypeIcon type={e.type} /><span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-44)', fontWeight: 600, lineHeight: 1 }}>{e.date.slice(8, 10)}</span><span style={label(11, '0')}>{MONTHS[Number(e.date.slice(5, 7)) - 1]}</span></span></span>
-              <span style={{ marginTop: 'auto', ...label(11, '0.08em') }}>REGISTROS · {EVENT_TYPE_LABEL[e.type].toUpperCase()}{e.archived ? ' · ARQUIVADO' : ''}</span>
-              <span style={{ fontSize: 'var(--fs-20)', fontWeight: 600, lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{e.title}</span>
-              <span style={{ width: '100%', boxSizing: 'border-box', fontSize: 'var(--fs-13)', borderTop: '1.5px solid var(--ink-900)', paddingTop: 10 }}>{e.type === 'FEEDBACK' ? (e.data.autor || 'Sem autor') : e.type === 'ENTREGA' ? 'Registrada em Entregas' : `${commentsOf(e).length} comentário(s)`}</span>
-            </button>
-            </div>
+            <DeckPile key={e.id} cardId={e.id} bg={e.archived ? 'var(--ink-300)' : COLOR[e.type]} frontClass={e.type === 'PROMOCAO' ? 'ev-promo' : ''} aria={`Abrir o registro ${e.title}`} onClick={(ev) => { lastEl.current = ev.currentTarget; setCom(''); setComErr(''); setComOpen(false); setFocus({ id: e.id, rect: ev.currentTarget.getBoundingClientRect() }); }}>
+              <CardTop icon={<EventTypeIcon type={e.type} />} big={e.date.slice(8, 10)} bigLabel={MONTHS[Number(e.date.slice(5, 7)) - 1]} />
+              <CardKicker>REGISTROS · {EVENT_TYPE_LABEL[e.type].toUpperCase()}{e.archived ? ' · ARQUIVADO' : ''}</CardKicker>
+              <CardTitle>{e.title}</CardTitle>
+              <CardFoot>{e.type === 'FEEDBACK' ? (e.data.autor || 'Sem autor') : e.type === 'ENTREGA' ? 'Registrada em Entregas' : `${commentsOf(e).length} comentário(s)`}</CardFoot>
+            </DeckPile>
           ))}
-          {canNew && filter !== 'arquivados' && <button type="button" onClick={open} className="tw-add" style={{ fontFamily: 'inherit', height: 340, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: 'transparent', border: '1.5px dashed var(--ink-400)', color: 'var(--paper)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-12)', cursor: 'pointer', padding: 'var(--sp-20)' }}>
-            <span style={{ width: 52, height: 52, borderRadius: '50%', border: '1.5px solid var(--ink-400)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></span>
-            <span style={{ fontSize: 'var(--fs-16)', fontWeight: 600 }}>{events.length ? 'Novo registro' : 'Fazer o primeiro registro'}</span><span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)', textAlign: 'center' }}>{isManager ? 'Check-in, feedback, promoção, mérito ou mudança' : 'Registre um feedback que recebeu'}</span>
-          </button>}
+          {canNew && filter !== 'arquivados' && <AddCard inPile title={events.length ? 'Novo registro' : 'Fazer o primeiro registro'} sub={isManager ? 'Check-in, feedback, promoção, mérito ou mudança' : 'Registre um feedback que recebeu'} onClick={open} />}
         </div>
         {base.length === 0 && !canNew && <p style={{ margin: 0, color: 'var(--ink-300)' }}>Nenhum registro ainda.</p>}
       </div>

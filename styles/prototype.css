@@ -32,12 +32,6 @@
 :is(.coops-mban:hover,.coops-mban:focus-within,.coops-card:hover,.coops-card:focus-visible) .ic-tw3{animation-delay:.55s}
 :is(.coops-mban:hover,.coops-mban:focus-within,.coops-card:hover,.coops-card:focus-visible) .ic-tw4{animation-delay:.8s}
 @media (prefers-reduced-motion:reduce){.ic-rocket,.ic-fire,.ic-tw{animation:none!important}}
-.in-new{transition:border-color .2s ease,transform .3s cubic-bezier(.34,1.56,.64,1)}
-.in-new:hover{border-color:var(--lilac-300)!important;transform:translateY(-6px)}
-.in-new:focus-visible{outline:3px solid var(--lilac-300);outline-offset:3px}
-.in-plus{transition:transform .45s cubic-bezier(.34,1.56,.64,1),background .2s ease}
-.in-new:hover .in-plus{transform:rotate(90deg);background:var(--lilac-300)!important;color:var(--ink-900)!important;border-color:var(--lilac-300)!important}
-@media (prefers-reduced-motion:reduce){.in-new,.in-plus{transition:none}}
 /* ── Coops09-Agente.dc.html ── */
 .ag-st{transform-box:view-box;transform-origin:32px 28px}
 :is(.coops-mban:hover,.coops-mban:focus-within,.coops-card:hover,.coops-card:focus-visible) .ag-st{animation:agSpin 2.4s cubic-bezier(.45,0,.2,1) infinite}

@@ -1,4 +1,5 @@
 'use client';
+import { AddCard, Card, CardTop } from '@/components/ds/Card';
 import { Button } from '@/components/ds/Button';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { TextArea } from '@/components/ds/Field';
@@ -89,24 +90,18 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
           {shown.map((it) => {
             const pct = Math.round((it.progress / it.total) * 100), st = state(it);
             return (
-              <article key={it.id} data-card-id={it.id} className="coops-card" style={{ borderRadius: 'var(--r-22)', background: st === 'concluido' ? 'var(--ink-300)' : 'var(--deck-brain)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)', minHeight: 340, boxSizing: 'border-box' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--sp-8)' }}>
-                  <span className="bgi-wrap" style={{ flex: 'none', width: 56, height: 56, lineHeight: 0 }}><span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>{STUDY_META[it.type].label}</span><StudyTypeIcon type={it.type} /></span>
-                  <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-38)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{pct}%</span><span style={{ ...mono, fontSize: 'var(--fs-10)' }}>{STATE_LABEL[st]}</span></span>
-                </div>
+              <Card key={it.id} as="article" size="grow" data-card-id={it.id} bg={st === 'concluido' ? 'var(--ink-300)' : 'var(--deck-brain)'}>
+                <CardTop big={`${pct}%`} bigLabel={STATE_LABEL[st]} icon={<span className="bgi-wrap" style={{ flex: 'none', width: 56, height: 56, lineHeight: 0 }}><span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>{STUDY_META[it.type].label}</span><StudyTypeIcon type={it.type} /></span>} />
                 <button type="button" onClick={(e) => { setNotes(it.notes); setSheet({ k: 'detail', id: it.id, rect: (e.currentTarget.closest('.coops-card') ?? e.currentTarget).getBoundingClientRect() }); }} aria-label={`Abrir ${it.title}`} style={{ fontFamily: 'inherit', textAlign: 'left', background: 'transparent', border: 0, color: 'var(--ink-900)', padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)', cursor: 'pointer', marginTop: 'auto' }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-6)', fontSize: 'var(--fs-20)', fontWeight: 700, lineHeight: 1.15 }}>{it.title}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></span>
                   <span style={{ fontSize: 'var(--fs-13)', lineHeight: 1.45, opacity: 0.85 }}>{STUDY_META[it.type].label}{it.skillName ? ` · ${it.skillName}` : ''}</span>
                   {it.fromPowerUp && <span style={{ alignSelf: 'flex-start', ...mono, fontSize: 'var(--fs-10)', letterSpacing: '0.06em', border: '1.5px dashed var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '2px 8px' }}>VEM DE UM POWER UP</span>}
                 </button>
                 <Controls it={it} onCard />
-              </article>
+              </Card>
             );
           })}
-          {isOwn && <button type="button" onClick={() => setSheet({ k: 'pick' })} className="tw-add" style={{ fontFamily: 'inherit', height: 340, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: 'transparent', border: '1.5px dashed var(--ink-400)', color: 'var(--paper)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-12)', cursor: 'pointer', padding: 'var(--sp-20)' }}>
-            <span style={{ width: 52, height: 52, borderRadius: '50%', border: '1.5px solid var(--ink-400)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></span>
-            <span style={{ fontSize: 'var(--fs-16)', fontWeight: 600 }}>{items.length ? 'Novo conteúdo' : 'Adicionar o primeiro conteúdo'}</span><span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)', textAlign: 'center' }}>Livro, curso, vídeo, artigo, podcast ou link</span>
-          </button>}
+          {isOwn && <AddCard title={items.length ? 'Novo conteúdo' : 'Adicionar o primeiro conteúdo'} sub="Livro, curso, vídeo, artigo, podcast ou link" onClick={() => setSheet({ k: 'pick' })} />}
         </div>
         {!isOwn && items.length === 0 && <p style={{ margin: 0, color: 'var(--ink-300)' }}>{fn} ainda não adicionou conteúdos ao Brain gym.</p>}
         {items.length > 0 && <p style={{ margin: 0, color: 'var(--ink-300)', fontSize: 'var(--fs-14)' }}>{items.length} {plural(items.length, 'conteúdo', 'conteúdos')} no deck.</p>}

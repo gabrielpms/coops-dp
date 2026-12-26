@@ -1,4 +1,5 @@
 'use client';
+import { Card } from '@/components/ds/Card';
 import { ButtonLink } from '@/components/ds/Button';
 import { useState, type ReactNode } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -47,7 +48,6 @@ export function PrimeiroAcessoClient({ user, project: initial, createDraft: init
   const first = user.name.split(' ')[0];
   const close = () => setDeck(null);
 
-  const cardLink = { flex: '0 1 290px', height: 330, boxSizing: 'border-box', textDecoration: 'none', borderRadius: 'var(--r-22)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' } as const;
   const big = (n: number, l: string) => <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-44)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{n}</span><span style={label(11, '0')}>{l}</span></span>;
   const ico = (d: ReactNode, cls = 'fa-ic') => <svg className={cls} width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ overflow: 'visible' }}><g className="fa-a">{d}</g></svg>;
 
@@ -103,7 +103,7 @@ export function PrimeiroAcessoClient({ user, project: initial, createDraft: init
                   </div>
                 </article>
               </div>
-              <CoopsLink href={`/p/${project.id}/time`} className="coops-card fa-next" style={{ ...cardLink, background: 'var(--deck-saude)' }}>
+              <Card href={`/p/${project.id}/time`} className="coops-card fa-next" bg="var(--deck-saude)" style={{ flex: '0 1 290px', height: 330 }}>
                 <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   {ico(<><circle cx="22" cy="20" r="7" /><circle cx="44" cy="22" r="6" /><path d="M8 50c1-10 7-15 14-15s13 5 14 15M34 50c1-8 5-12 10-12s9 4 10 12" /></>)}
                   {big(project.pendingInvites, project.pendingInvites === 1 ? 'CONVITE' : 'CONVITES')}
@@ -111,8 +111,8 @@ export function PrimeiroAcessoClient({ user, project: initial, createDraft: init
                 <span style={{ marginTop: 'auto', ...label(11, '0.08em') }}>GESTÃO DE TIME</span>
                 <span style={{ fontSize: 'var(--fs-22)', fontWeight: 700, lineHeight: 1.15 }}>Montar squads e chamar o time</span>
                 <span style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 10, fontSize: 'var(--fs-13)' }}>{project.pendingInvites ? 'Convites para enviar' : 'Squads e pessoas'}</span>
-              </CoopsLink>
-              <CoopsLink href={`/p/${project.id}/iniciativas`} className="coops-card fa-next" style={{ ...cardLink, background: 'var(--deck-agente)' }}>
+              </Card>
+              <Card href={`/p/${project.id}/iniciativas`} className="coops-card fa-next" bg="var(--deck-agente)" style={{ flex: '0 1 290px', height: 330 }}>
                 <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   {ico(<path className="fa-flag" d="M18 56V10M18 12h30l-6 10 6 10H18" />)}
                   {big(0, 'INICIATIVAS')}
@@ -120,7 +120,7 @@ export function PrimeiroAcessoClient({ user, project: initial, createDraft: init
                 <span style={{ marginTop: 'auto', ...label(11, '0.08em') }}>INICIATIVAS COM AGENTE</span>
                 <span style={{ fontSize: 'var(--fs-22)', fontWeight: 700, lineHeight: 1.15 }}>Abrir a primeira iniciativa</span>
                 <span style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 10, fontSize: 'var(--fs-13)' }}>Descreva a demanda; o agente joga junto</span>
-              </CoopsLink>
+              </Card>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-12)', alignItems: 'center' }}>
               <ButtonLink variant="ghost" size="md" href="/hub" className="hb-new">

@@ -1,4 +1,5 @@
 'use client';
+import { EmptyBox } from '@/components/ds/EmptyState';
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { BackLink } from '@/components/ds/BackLink';
@@ -43,7 +44,7 @@ export function AnaliseClient({ user, projectId, initiative, results, when, mode
   const open = (key: Key) => (ev: MouseEvent<HTMLElement>) => { lastEl.current = ev.currentTarget; setFocus({ key, rect: ev.currentTarget.getBoundingClientRect() }); };
   const close = () => { setFocus(null); lastEl.current?.focus?.(); };
   const back = `/p/${projectId}/iniciativas/${initiative.id}/mesa`;
-  const empty = (txt: string) => <div style={{ height: 340, boxSizing: 'border-box', borderRadius: 'var(--r-22)', border: '1.5px dashed var(--ink-400)', color: 'var(--ink-300)', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 'var(--sp-20)', fontSize: 'var(--fs-14)' }}>{txt}</div>;
+  const empty = (txt: string) => <EmptyBox card>{txt}</EmptyBox>;
   const date = new Date(when).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
 
   const body: Record<Key, { bg: string; title: string; kicker: string; node: ReactNode }> = {

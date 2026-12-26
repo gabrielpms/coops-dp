@@ -1,4 +1,5 @@
 'use client';
+import { Card } from '@/components/ds/Card';
 import { TextArea } from '@/components/ds/Field';
 import { Button, ButtonLink } from '@/components/ds/Button';
 import { useEffect, useState, type CSSProperties } from 'react';
@@ -77,7 +78,6 @@ export function MomentoClient({ user, projectId, initiative, tools, plays }: {
   const tool = (id: string) => tools.find((t) => t.id === id);
   const kept = cards.filter((c) => c.decision === 'KEPT');
   const done = play && !pending.length && cards.length > 0;
-  const card = { color: 'var(--ink-900)', borderRadius: 'var(--r-22)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', height: 240, boxSizing: 'border-box', boxShadow: '0 16px 36px rgba(0,0,0,0.45)', textAlign: 'left', fontFamily: 'inherit' } as const;
   const kv = (k: string, v: string) => <span key={k} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><span style={label(10)}>{k}</span><span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.35 }}>{v}</span></span>;
 
   const KIND: Record<string, string> = { 'DIAGNÓSTICO': 'search', 'PESSOAS': 'people', 'DADOS': 'chart', 'IDEIAS': 'bulb', 'JORNADA': 'path', 'FUTURO': 'future', 'EXPLORAÇÃO': 'branches', 'PROVOCAÇÃO': 'ebulb', 'MERCADO': 'coffee', 'RARA · TENDÊNCIA': 'crystal', 'ANÁLISE': 'search', 'TESTE': 'test', 'MÉTRICAS': 'gauge', 'NARRATIVA': 'bubble', 'DECISÃO': 'sign' };
@@ -100,11 +100,11 @@ export function MomentoClient({ user, projectId, initiative, tools, plays }: {
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
         <BackLink href={`/p/${projectId}/iniciativas/${initiative.id}/mesa`} label="Mesa da iniciativa" alerts="iniciativas" />
         <section style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-20)', alignItems: 'stretch' }}>
-          <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/mesa`} className="coops-card" style={{ flex: '0 0 240px', minHeight: 220, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: 'var(--lilac-300)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', textDecoration: 'none', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}>
+          <Card href={`/p/${projectId}/iniciativas/${initiative.id}/mesa`} size="free" bg="var(--lilac-300)" style={{ flex: '0 0 240px' }}>
             <span style={{ display: 'flex', justifyContent: 'space-between', ...label(11, '0.08em') }}><span>INICIATIVA</span><span>MESA</span></span>
             <span style={{ marginTop: 'auto', fontSize: 'var(--fs-20)', fontWeight: 800, lineHeight: 1.15 }}>{initiative.product}</span>
             <span style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 8, fontSize: 'var(--fs-13)' }}>← Mesa da iniciativa</span>
-          </CoopsLink>
+          </Card>
           <div style={{ flex: '1 1 420px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)', borderRadius: 'var(--r-32)', background: 'var(--ink-800)', border: '1px solid var(--ink-600)', padding: 'clamp(20px, 4vw, 32px)' }}>
             <div style={{ display: 'flex', gap: 'var(--sp-16)', alignItems: 'flex-start' }}>
               <span className="coops-ichov" aria-hidden="true" style={{ flex: '0 0 72px', height: 72, borderRadius: 'var(--r-18)', border: '2px solid var(--deck-agente)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -129,7 +129,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays }: {
               const p = plays.find((x) => x.toolId === t.id); const total = p?.cards.length ?? 3; const rev = p?.cards.filter((c) => c.decision).length ?? 0;
               const disabled = busy || (!p && !canPlay);
               return (
-                <button key={t.id} type="button" disabled={disabled} onClick={() => jogar(t.id)} className="coops-card" aria-pressed={!!p} aria-label={`${p ? 'Abrir' : 'Jogar'} ${t.title}`} style={{ fontFamily: 'inherit', textAlign: 'left', flex: '0 0 210px', height: 290, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: t.bg, color: 'var(--ink-900)', border: '2px solid var(--ink-900)', outline: p ? '3px solid var(--paper)' : '0 solid transparent', outlineOffset: 4, padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', transform: p ? 'translateY(-24px)' : rot[i % 4], boxShadow: '0 14px 30px rgba(0,0,0,0.45)', cursor: disabled ? 'default' : 'pointer' }}>
+                <Card key={t.id} disabled={disabled} onClick={() => jogar(t.id)} aria-pressed={!!p} aria-label={`${p ? 'Abrir' : 'Jogar'} ${t.title}`} bg={t.bg} style={{ flex: '0 0 210px', height: 290, padding: 'var(--sp-16)', outline: p ? '3px solid var(--paper)' : '0 solid transparent', outlineOffset: 4, transform: p ? 'translateY(-24px)' : rot[i % 4], ...(disabled ? { cursor: 'default' } : {}) }}>
                   <span style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <svg width="52" height="52" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ overflow: 'visible' }}>{parts(t).map(([c, st, d], k) => <path key={k} className={c || undefined} style={st ? Object.fromEntries(st.split(';').filter(Boolean).map((x) => { const [a, b] = x.split(':'); return [a.trim().startsWith('--') ? a.trim() : a.trim().replace(/-(\w)/g, (_, ch) => ch.toUpperCase()), b.trim()]; })) as CSSProperties : undefined} d={d} />)}</svg>
                     <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-38)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{String(total).padStart(2, '0')}</span><span style={{ ...mono, fontSize: 'var(--fs-10)' }}>CARTAS</span></span>
@@ -137,7 +137,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays }: {
                   <span style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: 'var(--sp-6)', flexWrap: 'wrap', ...mono, fontSize: 'var(--fs-11)', letterSpacing: '0.06em' }}>{t.type.toUpperCase()}{p && <span style={{ fontWeight: 700, color: 'var(--paper)', background: 'var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '2px 8px' }}>JOGADA</span>}</span>
                   <span style={{ fontSize: 'var(--fs-18)', fontWeight: 700, lineHeight: 1.15 }}>{t.title}</span>
                   <span style={{ fontSize: 'var(--fs-12)', lineHeight: 1.4 }}>{p ? `${rev} de ${total} revisadas` : t.desc}</span>
-                </button>
+                </Card>
               );
             })}
           </div>

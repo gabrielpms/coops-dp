@@ -1,4 +1,5 @@
 'use client';
+import { AddCard, CardFoot, CardKicker, CardTitle, CardTop, DeckPile } from '@/components/ds/Card';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -6,7 +7,7 @@ import { EcoIcon } from '@/components/ds/icons/EcosystemIcons';
 import { label } from '@/components/ds/tokens';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { ECO_META, ECO_PILE, deckFoot, initial, stat, type EcoCycle } from '@/components/ecosystem/meta';
-import { AddTile, EcoPile, SectionHead, columnStyle, gridStyle, pageStyle } from '@/components/ecosystem/parts';
+import { SectionHead, columnStyle, gridStyle, pageStyle } from '@/components/ecosystem/parts';
 import { ProductDeck } from '@/components/ecosystem/ProductDeck';
 import { ECO_DECKS, isEcoDeck, type EcoCardView, type EcoProductView } from '@/lib/ecosystem';
 import { consumeReturn, playDeckReturn } from '@/lib/motion/deckMotion';
@@ -49,12 +50,13 @@ export function ProdutoClient({ user, isManager, projectId, product, cycle, unse
           <SectionHead id="eco-decks" title="Decks do produto" hint={isManager ? 'Escolha um deck para ver e criar cartas' : 'Escolha um deck para ver as cartas'} />
           <div ref={pilesRef} style={gridStyle}>
             {product.decks.map((id) => { const m = ECO_META[id], cards = byDeck(id), n = cards.length, nw = unseen[id]?.ids.length ?? 0; return (
-              <EcoPile key={id} id={id} href={`${base}/${product.id}/${id}`} aria={`Abrir o deck ${m.title}, ${n ? `${n} ${plural(n, 'carta', 'cartas')}` : 'vazio'}${nw ? ` · ${nw} ${plural(nw, 'carta nova', 'cartas novas')}` : ''}`} colors={m} className={n ? '' : 'eco-empty'}
-                count={pad2(n)} countLabel={n ? plural(n, 'CARTA', 'CARTAS') : 'VAZIO'} foot={!n && !isManager ? 'Deck vazio' : deckFoot(id, cards)} footDashed={!n} corner={<EcoIcon name={id} stroke={n ? undefined : m.bg} />}>
-                <span style={{ ...label(11, '0.08em'), marginTop: 'auto' }}>{m.title.toUpperCase()}</span>
-                <span style={{ fontSize: 'var(--fs-18)', fontWeight: 600, lineHeight: 1.25 }}>{m.sub}</span>
-              </EcoPile>); })}
-            {isManager && off.length > 0 && <AddTile title="Ligar deck" sub={`Desligados: ${off.map((d) => ECO_META[d].title).join(', ')}`} onClick={() => setEditAt(2)} marginTop={24} />}
+              <DeckPile key={id} id={id} href={`${base}/${product.id}/${id}`} aria={`Abrir o deck ${m.title}, ${n ? `${n} ${plural(n, 'carta', 'cartas')}` : 'vazio'}${nw ? ` · ${nw} ${plural(nw, 'carta nova', 'cartas novas')}` : ''}`} bg={m.bg} b1={m.b1} b2={m.b2} className={n ? '' : 'eco-empty'}>
+                <CardTop big={pad2(n)} bigLabel={n ? plural(n, 'CARTA', 'CARTAS') : 'VAZIO'} icon={<EcoIcon name={id} stroke={n ? undefined : m.bg} />} />
+                <CardKicker>{m.title.toUpperCase()}</CardKicker>
+                <CardTitle>{m.sub}</CardTitle>
+                <CardFoot dashed={!n}>{!n && !isManager ? 'Deck vazio' : deckFoot(id, cards)}</CardFoot>
+              </DeckPile>); })}
+            {isManager && off.length > 0 && <AddCard inPile title="Ligar deck" sub={`Desligados: ${off.map((d) => ECO_META[d].title).join(', ')}`} onClick={() => setEditAt(2)} />}
           </div>
         </section>
       </div>

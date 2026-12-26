@@ -1,3 +1,4 @@
+import { EmptyBox } from '@/components/ds/EmptyState';
 import { FilterPill } from '@/components/ds/FilterPill';
 import type { ReactNode } from 'react';
 import { AppHeader } from './AppHeader';
@@ -40,7 +41,7 @@ export function CycleHistory({ user, title, desc, back, cycles, current, selecte
               <h3 style={{ margin: 0, fontSize: 'var(--fs-22)', fontWeight: 700 }}>{s.title}</h3><span style={{ ...label(11), color: 'var(--ink-300)' }}>{s.items.length} {s.items.length === 1 ? 'REGISTRO' : 'REGISTROS'}</span>
               {s.href && <CoopsLink href={s.href} style={{ fontSize: 'var(--fs-14)', marginLeft: 'auto', color: 'var(--lilac-300)' }}>Abrir o deck →</CoopsLink>}
             </div>
-            {s.items.length === 0 ? <div style={{ borderRadius: 'var(--r-18)', border: '1.5px dashed var(--ink-400)', padding: '16px 18px', color: 'var(--ink-300)', fontSize: 'var(--fs-15)' }}>{s.empty}</div> : (
+            {s.items.length === 0 ? <EmptyBox line>{s.empty}</EmptyBox> : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 'var(--sp-16)' }}>
                 {s.items.map((i, k) => (
                   <article key={k} className="coops-card" style={{ boxSizing: 'border-box', minHeight: 170, borderRadius: 'var(--r-18)', background: s.bg, color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>

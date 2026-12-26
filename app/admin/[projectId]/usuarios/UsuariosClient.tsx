@@ -1,4 +1,5 @@
 'use client';
+import { EmptyBox } from '@/components/ds/EmptyState';
 import { useState } from 'react';
 import { AppHeader, DEFAULT_AVATAR } from '@/components/ds/AppHeader';
 import { AdminBanner, AdminCard } from '@/components/admin/AdminBanner';
@@ -27,11 +28,7 @@ export function UsuariosClient({ user, project, users, squads }: { user: { name:
               big={m.role === 'MANAGER' ? 'MGR' : 'IC'} bigLabel={status(m)} kicker="USUÁRIO" title={m.name} foot={`${squads.find((q) => q.id === m.squadId)?.name ?? 'Sem squad'} · ${m.email || 'Sem e-mail'}`} aria={`Abrir o usuário ${m.name}`} onClick={() => setOpen(m)} />
           ))}
           {users.length === 0 && (
-            <div style={{ height: 340, boxSizing: 'border-box', borderRadius: 'var(--r-22)', border: '1.5px dashed var(--ink-400)', color: 'var(--paper)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-12)', padding: 'var(--sp-20)' }}>
-              <span aria-hidden="true" style={{ width: 52, height: 52, borderRadius: '50%', border: '1.5px solid var(--ink-400)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" /></svg></span>
-              <span style={{ fontSize: 'var(--fs-16)', fontWeight: 600 }}>Nenhum outro usuário</span>
-              <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)', textAlign: 'center' }}>Quem você cadastrar no Time ou na Liderança aparece aqui para editar, bloquear ou excluir</span>
-            </div>
+            <EmptyBox card title="Nenhum outro usuário" icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" /></svg>}><p>Quem você cadastrar no Time ou na Liderança aparece aqui para editar, bloquear ou excluir</p></EmptyBox>
           )}
         </div>
       </div>
