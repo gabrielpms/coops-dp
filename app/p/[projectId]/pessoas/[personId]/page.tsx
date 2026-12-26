@@ -3,6 +3,7 @@ import { loadPersonPage } from '@/lib/person';
 import { readDraft } from '@/lib/drafts';
 import { projectCycle } from '@/lib/projectCycle';
 import { ProfileClient } from './ProfileClient';
+import { carryTitle, pendingCarry } from '@/lib/journeyCarry';
 import { cycleProgress, parseActivities } from '@/lib/journeyProgress';
 
 /** Objetivos do ciclo com as atividades já lidas, para calcular o progresso. */
@@ -14,7 +15,7 @@ export default async function PessoaPage({ params }: { params: Promise<{ project
   const { projectId, personId } = await params;
   const { user, person, isOwn, isManager } = await loadPersonPage(projectId, personId);
   const { cycle } = await projectCycle(projectId);
-  const [squadOptions, project, powerUps, deliveries, study, ratings, draft, goalsAll, healthRows, eventsByType, lastEvent, focos, champFrentes] = await Promise.all([
+  const [squadOptions, project, powerUps, deliveries, study, ratings, draft, goalsAll, healthRows, eventsByType, lastEvent, focos, champFrentes, allGoals] = await Promise.all([
     isManager && !isOwn ? db.squad.findMany({ where: { projectId, deletedAt: null }, orderBy: { createdAt: 'asc' }, select: { id: true, name: true, color: true } }) : Promise.resolve([] as { id: string; name: string; color: string }[]),
     db.project.findUniqueOrThrow({ where: { id: projectId }, include: { skills: { orderBy: { position: 'asc' } } } }),
     db.powerUp.findMany({ where: { personId, deletedAt: null }, orderBy: { createdAt: 'desc' } }),
@@ -28,7 +29,9 @@ export default async function PessoaPage({ params }: { params: Promise<{ project
     db.personEvent.findFirst({ where: { personId, archivedAt: null }, orderBy: { date: 'desc' }, select: { title: true, type: true, date: true } }),
     db.journeyGoal.findMany({ where: { personId, deletedAt: null, cycle, kind: 'FOCO' }, select: { title: true } }),
     db.squadCard.findMany({ where: { deck: 'FRENTE', championPersonId: personId, deletedAt: null, status: 'ABERTA', squad: { projectId, deletedAt: null } }, orderBy: { createdAt: 'asc' }, select: { id: true, title: true, level: true, squad: { select: { id: true, name: true } } } }),
+    db.journeyGoal.findMany({ where: { personId, deletedAt: null }, select: { id: true, kind: true, cycle: true, progress: true, activities: true, outcome: true, continuedFromId: true } }),
   ]);
+  const carry = isOwn || isManager ? pendingCarry(allGoals.map((g) => ({ ...g, activities: parseActivities(g.activities) })), cycle) : null;
   const eventCount = eventsByType.reduce((a, g) => a + g._count._all, 0);
   const nEv = (t: string) => eventsByType.find((g) => g.type === t)?._count._all ?? 0;
   const avgH = (h: { saude: number; design: number; produto: number; negocio: number }) => (h.saude + h.design + h.produto + h.negocio) / 4;
@@ -49,7 +52,7 @@ export default async function PessoaPage({ params }: { params: Promise<{ project
       skillsSummary={{ cycle, total: skills.length, top: rated.slice(0, 3), avg: rated.length ? rated.reduce((a, s) => a + s.self, 0) / rated.length : 0, rated: rated.length }}
       studySummary={{ total: study.length, active: study.filter((s) => s.progress < s.total).length, latest: study[0] ? { title: study[0].title, type: study[0].type, pct: Math.round((study[0].progress / study[0].total) * 100) } : null }}
       deliverySummary={{ total: deliveries.length, delivered: deliveries.filter((d) => d.status === 'ENTREGUE').length, paused: deliveries.filter((d) => d.status === 'PAUSADA').length, latest: deliveries[0] ? { title: deliveries[0].title } : null }}
-      journeySummary={{ done: cycleProgress(objectivesOf(goalsAll)).reached, focos: focos.map((x) => x.title),  total: goalsAll.length, goals: objectivesOf(goalsAll).length, avg: cycleProgress(objectivesOf(goalsAll)).percent, first: goalsAll[0]?.title ?? null }}
+      journeySummary={{ done: cycleProgress(objectivesOf(goalsAll)).reached, focos: focos.map((x) => x.title),  total: goalsAll.length, goals: objectivesOf(goalsAll).length, avg: cycleProgress(objectivesOf(goalsAll)).percent, first: goalsAll[0]?.title ?? null, carry: carry?.cycle && carry.goals.length ? carryTitle(carry.goals.length, carry.cycle) : null }}
       healthSummary={healthLast ? { avg: avgH(healthLast), cycle: healthLast.cycle, current: healthLast.cycle === cycle, low: lowDim ? DIM_LOW[lowDim] : null, delta: healthPrev ? avgH(healthLast) - avgH(healthPrev) : null, prevCycle: healthPrev?.cycle ?? null } : null}
       eventSummary={{ total: eventCount + deliveries.filter((d) => d.status === 'ENTREGUE').length, last: lastEvent ? { title: lastEvent.title, type: lastEvent.type, date: lastEvent.date.toISOString().slice(0, 10) } : null, checkins: nEv('CHECKIN'), feedbacks: nEv('FEEDBACK') }}
       draft={draft}

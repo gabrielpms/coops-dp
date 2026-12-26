@@ -216,6 +216,12 @@ export const journeyPatchSchema = z.object({
   progress: z.number().int().min(0).max(5).optional(),
   activity: z.object({ index: z.number().int().min(0).max(19), status: z.enum(['NAO', 'PARCIAL', 'ATINGIDA']) }).optional(),
 }).refine((v) => v.progress !== undefined || v.activity !== undefined, { message: 'Nada para salvar.' });
+// virada do ciclo: `measure` ausente mantém o prazo da carta original; vazio limpa
+export const journeyCarrySchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('CONTINUAR'), measure: text(2000).optional() }),
+  z.object({ action: z.literal('ENCERRAR') }),
+  z.object({ action: z.literal('DESFAZER') }),
+], { error: 'Escolha se a carta continua ou se encerra.' });
 const score = z.number().int().min(1, 'Responda as quatro perguntas').max(5);
 export const healthSchema = z.object({ saude: score, design: score, produto: score, negocio: score, note: text(1000).optional().default('') });
 export const HEALTH_DIMS = [
