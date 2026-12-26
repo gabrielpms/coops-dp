@@ -45,7 +45,7 @@ export function McpDeck({ onClose }: { onClose: () => void }) {
   const cmd = fresh ? `claude mcp add --transport http coops ${url} --header "Authorization: Bearer ${fresh}"` : '';
 
   return (
-    <BottomSheet tag="INTEGRAÇÕES · CLAUDE DO USUÁRIO" title="Conectar o seu Claude" sub="A análise roda no seu Claude, com as skills da plataforma. O resultado volta para a mesa da iniciativa." onClose={onClose}>
+    <BottomSheet tag="CONEXÃO · SEU CLAUDE" title="Conectar o seu Claude" sub="A análise roda no seu Claude, com as skills da plataforma. O resultado volta para a mesa da iniciativa." onClose={onClose}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
         <div style={box}>
           <span style={{ ...label(11, '0.08em'), color: 'var(--lilac-300)' }}>OPÇÃO A · CONECTOR DO CLAUDE (SEM TOKEN)</span>

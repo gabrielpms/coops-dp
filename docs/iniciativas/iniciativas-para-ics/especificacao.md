@@ -1,6 +1,6 @@
 # Iniciativas para ICs
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 26/12/2026 · Branch: claude/project-thread-n29ny0 · PR: (a abrir)
 
 ## Pedido
@@ -64,7 +64,9 @@ Sem mudança no banco e sem rota nova. Entradas, saídas e demais erros ficam ig
 ## Decisões
 
 - 26/12/2026: liberar o IC para criar e conduzir (Gabriel).
-- 26/12/2026: o IC conduz qualquer iniciativa do projeto, não só as que abriu. O PRD escreve "os próprios" nas linhas em que limita, e não nesta. Perguntado ao Gabriel; seguimos por aqui enquanto ele não responde, porque dá para restringir depois (PM).
+- 26/12/2026: o IC conduz qualquer iniciativa do projeto, não só as que abriu. O PRD escreve "os próprios" nas linhas em que limita, e não nesta. Confirmado no cartão "Todas as do projeto" (Gabriel).
 - 26/12/2026: o IC conecta o próprio Claude, porque sem isso não usa o agente, que o PRD lhe dá (PM).
 - 26/12/2026: sem aprovação do manager, porque o PRD não prevê uma (PM).
 - 26/12/2026: autor da iniciativa fora desta entrega, para não depender de mudança no banco (PM).
+- 26/12/2026: a mesa rolava para o lado em 390 px antes desta entrega; corrigido junto, porque o IC passa a trabalhar nela (PM).
+- 26/12/2026: a trava de iniciativa encerrada continua só na tela, como antes; travar também no servidor virou sugestão (PM).

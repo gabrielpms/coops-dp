@@ -18,7 +18,7 @@ export default async function IniciativasPage({ params }: { params: Promise<{ pr
   const [readiness, items, draft] = await Promise.all([
     projectReadiness(projectId, u.id),
     db.initiative.findMany({ where: { projectId }, orderBy: { createdAt: 'desc' } }),
-    u.role === 'MANAGER' ? readDraft<InitiativeDraft['form']>(u.id, 'initiative', projectId) : null,
+    readDraft<InitiativeDraft['form']>(u.id, 'initiative', projectId),
   ]);
   return (
     <IniciativasClient

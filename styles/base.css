@@ -26,3 +26,6 @@ html{scroll-behavior:smooth}
 @media (max-width:900px){.lp-hero{zoom:.5}.lp-crowd{zoom:.6}.lp-mesa{height:360px!important}}
 @media (max-width:520px){.lp-hero{zoom:.38}.lp-crowd{zoom:.45}}
 @media (max-width:900px){.lp-pill{display:none}}
+/* Mesa · a carta da iniciativa ocupa duas colunas só quando elas cabem (senão cria uma coluna extra e a tela rola para o lado) */
+.ms-ini{grid-column:span 2}
+@media (max-width:620px){.ms-ini{grid-column:auto}}

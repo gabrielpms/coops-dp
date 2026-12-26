@@ -17,7 +17,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays }: {
   initiative: { id: string; product: string; moment: number; reason: string; closed: boolean }; tools: Tool[]; plays: Play[];
 }) {
   const { refresh } = useCoopsRouter();
-  const canPlay = user.role === 'MANAGER' && !initiative.closed;
+  const canPlay = !initiative.closed;
   const [openPlay, setOpenPlay] = useState<string | null>(null);
   const [local, setLocal] = useState<Record<string, Partial<RCard>>>({}); // decisões/notas otimistas
   const [review, setReview] = useState(false); // fim do deck: mostra o resumo

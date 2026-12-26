@@ -8,7 +8,7 @@ type Ctx = { params: Promise<{ id: string }> };
 /** "Identificar o momento" (análise fixa por enquanto; salva o resultado para não recalcular). */
 export async function POST(_: Request, { params }: Ctx) {
   const { id } = await params;
-  const ctx = await initiativeAccess(id, true);
+  const ctx = await initiativeAccess(id);
   if (isResponse(ctx)) return ctx;
   if (!ctx.initiative.tableOpenedAt) return fail(409, 'Abra a mesa antes de identificar o momento.');
   const [cards, doubts] = await Promise.all([db.contextCard.count({ where: { initiativeId: id } }), db.agentDoubt.count({ where: { initiativeId: id, resolved: true } })]);
