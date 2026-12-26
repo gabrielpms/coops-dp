@@ -14,7 +14,7 @@ export async function GET(req: Request, { params }: Ctx) {
   const p = await db.project.findFirst({ where: { id, ...accessibleWhere(u.id) }, select: { id: true } });
   if (!p) return fail(404, 'Projeto não encontrado');
   const page = new URL(req.url).searchParams.get('page');
-  const [all, dismissed] = await Promise.all([projectAlerts(id), dismissedFor(u.id, id)]);
+  const [all, dismissed] = await Promise.all([projectAlerts(id, u), dismissedFor(u.id, id)]);
   // contextual: sem `page` não devolve nada, para nenhuma tela mostrar aviso que não é dela
   const alerts = page ? all.filter((x) => x.pages.includes(page as AlertPage)) : [];
   return json({ alerts, dismissed });

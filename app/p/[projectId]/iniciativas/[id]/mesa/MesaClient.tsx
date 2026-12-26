@@ -204,7 +204,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
           <button type="button" disabled={busy} onClick={finish} style={{ ...primary, alignSelf: 'flex-start' }}>{busy ? 'Salvando…' : 'Finalizar e registrar no perfil'}</button>
         </BottomSheet>
       )}
-      {claude === 'panel' && <ClaudeAnalysisSheet api={api} initiativeId={initiative.id} product={initiative.product} onClose={() => { setClaude('off'); refresh(); }} onConnect={() => setClaude('connect')} onDone={() => go(`/p/${projectId}/iniciativas/${initiative.id}/analise`)} />}
+      {claude === 'panel' && <ClaudeAnalysisSheet api={api} initiativeId={initiative.id} product={initiative.product} analyzed={hasAnalysis} onClose={() => { setClaude('off'); refresh(); }} onConnect={() => setClaude('connect')} onDone={() => go(`/p/${projectId}/iniciativas/${initiative.id}/analise`)} />}
       {claude === 'connect' && <McpDeck onClose={() => setClaude('panel')} />}
     </div>
   );

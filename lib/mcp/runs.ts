@@ -16,8 +16,9 @@ const bad = (message: string): Fail => ({ ok: false, message });
 /** O Claude do usuário só enxerga iniciativas de projetos a que ele tem acesso, e só o manager conduz a análise (a mesma regra da tela). */
 async function access(user: SessionUser, id: string): Promise<{ ok: true; initiative: { id: string; projectId: string; product: string; tableOpenedAt: Date | null } } | Fail> {
   if (user.role !== 'MANAGER') return bad('Só o manager conduz a iniciativa.');
-  const initiative = await db.initiative.findFirst({ where: { id, project: accessibleWhere(user.id) }, select: { id: true, projectId: true, product: true, tableOpenedAt: true } });
-  return initiative ? { ok: true, initiative } : bad('Iniciativa não encontrada.');
+  const initiative = await db.initiative.findFirst({ where: { id, project: accessibleWhere(user.id) }, select: { id: true, projectId: true, product: true, tableOpenedAt: true, closedAt: true } });
+  if (!initiative) return bad('Iniciativa não encontrada.');
+  return initiative.closedAt ? bad('Esta iniciativa está encerrada. Reabra na mesa, na plataforma, para analisar.') : { ok: true, initiative };
 }
 
 /** As configurações do dono do projeto valem também no MCP: as frentes e o orquestrador que ele desligou não entram na análise. */
@@ -40,6 +41,10 @@ export async function listInitiatives(user: SessionUser) {
     ultimaAnalise: runs[n] ? { status: runs[n]!.status, origem: runs[n]!.source, em: runs[n]!.createdAt.toISOString() } : null,
   }));
 }
+
+/** A análise do MCP que vale é sempre a mais recente: as anteriores que ficaram pela metade foram descartadas por um recomeço. */
+const currentRun = (initiativeId: string) => db.agentRun.findFirst({ where: { initiativeId, source: 'MCP' }, orderBy: { createdAt: 'desc' } });
+const isOpen = (run: { status: string } | null) => !!run && ['QUEUED', 'RUNNING'].includes(run.status);
 
 type Next =
   | { done: false; stepId: StepId; run: PublicRun; text: string }
@@ -88,15 +93,15 @@ async function briefing(run: { id: string; initiativeId: string }, state: RunSta
   return { done: false, stepId: cur.id, run: pub, text };
 }
 
-/** Briefing do passo atual. Abre a análise (origem MCP) se ainda não há uma em andamento; recomeça se a última falhou. */
+/** Briefing do passo atual. Abre a análise (origem MCP) se ainda não há uma ou se a última falhou; depois de concluída, só um pedido explícito (restart) abre outra. */
 export async function nextBriefing(user: SessionUser, initiativeId: string, restart = false): Promise<{ ok: true; next: Next } | Fail> {
   const a = await access(user, initiativeId);
   if (!a.ok) return a;
   if (!a.initiative.tableOpenedAt) return bad('Abra a mesa da iniciativa na plataforma antes de analisar.');
   const off = await ownerOff(a.initiative.projectId);
   if (FRONT_KEYS.every((k) => off.includes(k))) return bad('Todas as frentes de análise estão desligadas em Administração › Integrações.');
-  const open = restart ? null : await db.agentRun.findFirst({ where: { initiativeId, source: 'MCP', status: { in: ['QUEUED', 'RUNNING'] } }, orderBy: { createdAt: 'desc' } });
-  let run = open;
+  const last = restart ? null : await currentRun(initiativeId);
+  let run = last && (isOpen(last) || last.status === 'DONE') ? last : null;
   if (!run) {
     const input = await loadRunInput(initiativeId);
     if (!input) return bad('Iniciativa não encontrada.');
@@ -112,8 +117,8 @@ export async function nextBriefing(user: SessionUser, initiativeId: string, rest
 export async function submitStep(user: SessionUser, initiativeId: string, stepId: string, raw: unknown): Promise<{ ok: true; next: Next } | Fail> {
   const a = await access(user, initiativeId);
   if (!a.ok) return a;
-  const run = await db.agentRun.findFirst({ where: { initiativeId, source: 'MCP', status: { in: ['QUEUED', 'RUNNING'] } }, orderBy: { createdAt: 'desc' } });
-  if (!run) return bad('Não há análise em andamento para esta iniciativa. Chame obter_briefing para começar.');
+  const run = await currentRun(initiativeId);
+  if (!run || !isOpen(run)) return bad('Não há análise em andamento para esta iniciativa. Chame obter_briefing para começar.');
   const state = structuredClone(run.state as unknown as RunState);
   const input = run.input as unknown as RunInput;
   const off = await ownerOff(a.initiative.projectId);

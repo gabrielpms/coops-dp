@@ -22,7 +22,7 @@ export async function POST(req: Request, { params }: Ctx) {
   if (isResponse(g)) return g;
   const b = await parse(req, body);
   if (isResponse(b)) return b;
-  const active = await projectAlerts(g.id);
+  const active = await projectAlerts(g.id, g.u);
   const ok = b.alertIds.filter((aid) => { const a = active.find((x) => x.id === aid); return a && SEVERITY[a.severity].dismissible; });
   if (!ok.length) return fail(400, 'Esse aviso não pode ser dispensado');
   const now = new Date();

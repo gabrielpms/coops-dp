@@ -10,7 +10,7 @@ export type AlertPage = 'iniciativas' | 'time' | 'skills';
 export type ViewerRole = 'manager' | 'member';
 
 export type Alert = {
-  id: string;                          // estável, ex.: "integration:anthropic"
+  id: string;                          // estável, ex.: "integration:claude"
   severity: Severity;
   pages: AlertPage[];                  // onde aparece: só nessas páginas
   category: string;                    // "Conta" | "Integrações" | "Uso" | "Time"

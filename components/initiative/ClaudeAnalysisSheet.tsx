@@ -8,13 +8,13 @@ const box = { background: 'var(--ink-800)', border: '1px solid var(--ink-600)', 
 const POLL_MS = 3000;
 
 /** A análise roda no Claude da pessoa (MCP): aqui ela copia o pedido e acompanha os passos que o Claude vai enviando. */
-export function ClaudeAnalysisSheet({ api, initiativeId, product, onClose, onConnect, onDone }: { api: string; initiativeId: string; product: string; onClose: () => void; onConnect: () => void; onDone: () => void }) {
+export function ClaudeAnalysisSheet({ api, initiativeId, product, analyzed, onClose, onConnect, onDone }: { api: string; initiativeId: string; product: string; /** já existe um parecer: o pedido precisa mandar recomeçar */ analyzed: boolean; onClose: () => void; onConnect: () => void; onDone: () => void }) {
   const opened = useRef(Date.now());
   const [tokens, setTokens] = useState<number | null>(null);
   const [run, setRun] = useState<Run | null>(null);
   const [copied, setCopied] = useState(false);
   const [lost, setLost] = useState(false);
-  const prompt = `Analise a iniciativa "${product}" (id ${initiativeId}) da plataforma Coops, usando o MCP "coops": comece chamando obter_briefing.`;
+  const prompt = `Analise a iniciativa "${product}" (id ${initiativeId}) da plataforma Coops, usando o MCP "coops": comece chamando obter_briefing${analyzed && !run ? ' com recomecar=true' : ''}.`;
 
   useEffect(() => { fetch('/api/me/integrations/mcp').then((r) => r.json()).then((d) => setTokens(Array.isArray(d.tokens) ? d.tokens.length : 0)).catch(() => setTokens(null)); }, []);
   useEffect(() => {

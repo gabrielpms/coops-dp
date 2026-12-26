@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { db } from '@/lib/db';
 import { DB_NOT_READY_MSG, dbNotReady, fail, isResponse, json, parse, requireUser } from '@/lib/api/http';
-import { createMcpToken } from '@/lib/mcp/token';
+import { activeTokens, createMcpToken } from '@/lib/mcp/token';
 
 // Tokens pessoais do MCP (só o próprio manager). O valor aparece uma única vez, na criação; depois só os 4 últimos caracteres.
 async function me() {
@@ -12,7 +12,7 @@ async function me() {
 }
 
 const urlOf = (req: Request) => `${new URL(req.url).origin}/api/mcp`;
-const list = (userId: string) => db.mcpToken.findMany({ where: { userId, revokedAt: null, OR: [{ refreshExpiresAt: null }, { refreshExpiresAt: { gt: new Date() } }] }, orderBy: { createdAt: 'desc' }, select: { id: true, name: true, last4: true, lastUsedAt: true, createdAt: true } });
+const list = (userId: string) => db.mcpToken.findMany({ where: activeTokens(userId), orderBy: { createdAt: 'desc' }, select: { id: true, name: true, last4: true, lastUsedAt: true, createdAt: true } });
 
 async function guard(run: () => Promise<Response>): Promise<Response> {
   try { return await run(); } catch (e) {
