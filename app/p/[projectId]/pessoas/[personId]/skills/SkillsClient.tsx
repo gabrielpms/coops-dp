@@ -1,6 +1,6 @@
 'use client';
 import { InlineNotice } from '@/components/ds/InlineNotice';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { FocusCard, FocusClose } from '@/components/ds/FocusCard';
@@ -21,6 +21,7 @@ export function SkillsClient({ user, person, projectId, cycle, isOwn, canGrade, 
   categories: { id: string; name: string }[]; skills: SK[];
 }) {
   const [skills, setSkills] = useState(initial);
+  useEffect(() => { setSkills(initial); }, [initial]); // dados novos do servidor, por exemplo ao abrir uma novidade desta mesma tela
   const [cat, setCat] = useState<string>('todas');
   const [warn, setWarn] = useState<{ msg: string; retry: () => void } | null>(null);
   const [open, setOpen] = useState<{ id: string; rect: DOMRect | null } | null>(null);

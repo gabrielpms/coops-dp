@@ -10,7 +10,7 @@ import type { Readiness } from '@/lib/agent/readiness';
 import { plural } from '@/lib/format';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
-export type InitiativeItem = { id: string; product: string; problem: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; createdAt: string };
+export type InitiativeItem = { id: string; product: string; problem: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; createdAt: string; createdBy: string | null };
 const MOMENTS = ['', 'Entendimento do desafio', 'Soft prepare', 'Explore the solutions', 'Risk mitigation', 'Articulando decisões'];
 
 export function IniciativasClient({ user, project, items, draft: d0 }: {
@@ -64,7 +64,10 @@ export function IniciativasClient({ user, project, items, draft: d0 }: {
             <CoopsLink key={i.id} data-card-id={i.id} href={`/p/${project.id}/iniciativas/${i.id}`} className="coops-card coops-enter" style={{ ...card, background: i.status === 'ENCERRADA' ? '#CFCDD6' : 'var(--lilac-300)' }}>
               <span style={label(11, '0.08em')}>{i.moment ? `MOMENTO ${i.moment} · ${MOMENTS[i.moment].toUpperCase()}` : 'MOMENTO · A IDENTIFICAR'}</span>
               <span style={{ marginTop: 'auto', fontSize: 'var(--fs-22)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{i.product}</span>
-              <span style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 10, fontSize: 'var(--fs-13)', lineHeight: 1.4 }}>{i.problem || 'Problema ainda não informado.'}</span>
+              <span style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 10, fontSize: 'var(--fs-13)', lineHeight: 1.4, display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
+                <span className="in-prob">{i.problem || 'Problema ainda não informado.'}</span>
+                {i.createdBy && <span className="in-by" title={`Aberta por ${i.createdBy}`}>Aberta por {i.createdBy}</span>}
+              </span>
             </CoopsLink>
           ))}
           {shown.length === 0 && items.length > 0 && !(isManager && tab === 'ABERTA') && <p style={{ margin: 0, color: 'var(--ink-300)', fontSize: 'var(--fs-16)' }}>Nenhuma iniciativa {tab === 'ABERTA' ? 'em andamento' : 'encerrada'} ainda.</p>}

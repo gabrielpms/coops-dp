@@ -1,13 +1,31 @@
 'use client';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
 import { label } from '@/components/ds/tokens';
 import { SHEET_EVENT } from '@/lib/alerts/client';
 
 /** Um sheet por vez: o componente é montado por quem o controla; este contador garante o aviso em dev. */
 let openSheets = 0;
 
-export function BottomSheet({ tag, title, onClose, children, sub = 'Uma pergunta por carta.' }: { tag: string; title: string; onClose: () => void; children: ReactNode; sub?: string }) {
-  const ref = useRef<HTMLElement>(null);
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
+type Props = {
+  tag: string; title: string; onClose: () => void; children: ReactNode; sub?: string;
+  /** Largura do conteúdo, em px. */
+  width?: number;
+  /** Tab circula só dentro da folha. */
+  trapFocus?: boolean;
+  /** Renderiza no `body`, para a folha não depender de quem a abriu. Só para folhas abertas por uma ação, nunca na primeira renderização. */
+  portal?: boolean;
+  /** Dá acesso à folha, por exemplo para devolver o foco a ela quando um botão some. */
+  sheetRef?: RefObject<HTMLElement | null>;
+  /** Quem recebe o foco ao fechar. Sem isso, volta para o que estava em foco ao abrir. */
+  returnFocus?: RefObject<HTMLElement | null>;
+};
+
+export function BottomSheet({ tag, title, onClose, children, sub = 'Uma pergunta por carta.', width = 680, trapFocus = false, portal = false, sheetRef, returnFocus }: Props) {
+  const own = useRef<HTMLElement>(null);
+  const ref = sheetRef ?? own;
   // onClose costuma ser uma função nova a cada render do pai (ex.: rascunho salvo); guardá-la em ref evita reexecutar o efeito e roubar o foco do campo.
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -21,17 +39,30 @@ export function BottomSheet({ tag, title, onClose, children, sub = 'Uma pergunta
     document.dispatchEvent(new CustomEvent(SHEET_EVENT, { detail: 'bottom-sheet' })); // uma sheet por vez: fecha a de avisos
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') closeRef.current(); };
     window.addEventListener('keydown', esc);
-    return () => { openSheets--; document.body.style.overflow = body; window.removeEventListener('keydown', esc); prev?.focus?.(); };
+    return () => { openSheets--; document.body.style.overflow = body; window.removeEventListener('keydown', esc); (returnFocus?.current ?? prev)?.focus?.(); };
   }, []);
-  return (
+  useEffect(() => {
+    if (!trapFocus) return;
+    const tab = (e: KeyboardEvent) => {
+      const box = ref.current;
+      if (e.key !== 'Tab' || !box) return;
+      const f = [...box.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((x) => x.getClientRects().length);
+      if (!f.length) { e.preventDefault(); return; }
+      const a = document.activeElement, out = !box.contains(a);
+      if (e.shiftKey ? out || a === box || a === f[0] : out || a === f[f.length - 1]) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+    };
+    window.addEventListener('keydown', tab);
+    return () => window.removeEventListener('keydown', tab);
+  }, [trapFocus, ref]);
+  const sheet = (
     <>
-      <button type="button" aria-label="Fechar" onClick={onClose} className="coops-overlay"
+      <button type="button" aria-label="Fechar" tabIndex={trapFocus ? -1 : undefined} onClick={onClose} className="coops-overlay"
         style={{ position: 'fixed', inset: 0, zIndex: 90, border: 0, padding: 0, background: 'color-mix(in srgb, var(--ink-900) 72%, transparent)', backdropFilter: 'blur(3px)', cursor: 'pointer' }} />
       <section ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="coops-sheet"
         style={{ animation: 'coopsSheetIn 560ms cubic-bezier(.22,1,.36,1) both', position: 'fixed', left: 0, right: 0, bottom: 0, maxHeight: 'calc(100% - 64px)', zIndex: 100, background: 'var(--ink-900)',
           borderRadius: '32px 32px 0 0', borderTop: '3px solid var(--lilac-300)', boxShadow: '0 -30px 80px rgba(0,0,0,0.6)', overflowY: 'auto', overflowX: 'hidden', padding: '12px 32px 40px', boxSizing: 'border-box', outline: 'none' }}>
         <div aria-hidden="true" style={{ width: 56, height: 5, borderRadius: 'var(--r-3)', background: 'var(--ink-400)', margin: '0 auto 14px' }} />
-        <div style={{ maxWidth: 680, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
+        <div style={{ maxWidth: width, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--sp-12)' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
               <span style={{ ...label(12, '0'), color: 'var(--lilac-300)' }}>{tag}</span>
@@ -48,4 +79,5 @@ export function BottomSheet({ tag, title, onClose, children, sub = 'Uma pergunta
       </section>
     </>
   );
+  return portal ? createPortal(sheet, document.body) : sheet;
 }

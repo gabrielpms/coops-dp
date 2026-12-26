@@ -1,6 +1,6 @@
 # Caixa de Novidades
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 26/12/2026 · Branch: claude/project-thread-6rc9ma · PR: a abrir
 
 ## Pedido

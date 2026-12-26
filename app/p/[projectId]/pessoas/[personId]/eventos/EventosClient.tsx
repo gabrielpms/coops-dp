@@ -36,6 +36,7 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
   const [com, setCom] = useState(''); const [comBusy, setComBusy] = useState(false); const [comErr, setComErr] = useState('');
   const [comOpen, setComOpen] = useState(false);
   const [local, setLocal] = useState<Record<string, EventView['comments']>>({});
+  useEffect(() => { setLocal({}); }, [events]); // os dados do servidor já trazem os comentários publicados aqui
   const lastEl = useRef<HTMLElement | null>(null);
   const fn = firstName(person.name);
   useEffect(() => { try { const v = localStorage.getItem(LS); if (v) setFilter(v); } catch {} }, []);
