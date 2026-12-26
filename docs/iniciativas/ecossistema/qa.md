@@ -136,3 +136,33 @@ Faltam nele tabelas e colunas antigas (perfil, squads, eventos, conta), também 
 
 - Build com `VERCEL_ENV=production` e o envio das tabelas ao banco de produção.
 - Os demais roteiros de `e2e/`, Safari, Firefox, celular físico e leitor de tela.
+
+## Rodada 4 · 26/12/2026 · **APROVADO**
+
+Conferência curta da junção com o PR 151, que refez o cabeçalho no celular e mudou a margem do `QuestionDeck`. As três abas convivem com o cabeçalho novo e nada quebrou. Restam dois detalhes.
+
+| O que | Resultado | Como foi verificado |
+|---|---|---|
+| Cabeçalho, manager e IC | Passou | Time, perfil, iniciativas, ecossistema e deck do ecossistema em 320, 359, 360, 390, 480, 481, 640, 641, 768, 1024 e 1280 px, medidos no navegador: três abas inteiras, sem rolagem horizontal, sem texto das abas cortado, sem sobreposição, aba ativa certa. Imagens olhadas em 320, 390, 640, 768 e 1280 px |
+| Toque de 44 px no celular | Passou | Todas as abas têm 44 px de altura até 640 px. Acima disso, 40 px, como na `main` |
+| 320 px | Passou | Ecossistema vai para uma segunda linha dentro da barra, inteira. O mesmo vale para o manager até 359 px |
+| Nome longo de projeto | Passou | Até 640 px termina em reticências, como o PR 151 definiu; em 1280 px aparece inteiro |
+| Decks de criar produto e carta, 390 e 1280 px | Passou | Todos os passos até o resumo. As cartas de trás não encostam mais no título; sem rolagem horizontal |
+| `e2e/ecossistema-flow.mjs` | Passou | Tudo passou, sem erros no console |
+| `npm run build` sem `VERCEL` | Passou | Dev parado; não rodou `prisma db push` |
+
+`npm run typecheck` e `npm test` não foram repetidos: rodam com o PM.
+
+### Problemas
+
+**P9 · Detalhe · desta iniciativa · A terceira aba acrescenta uma linha ao cabeçalho em tablet · `dev-frontend`**
+1. Abra o Ecossistema a 768 px como manager.
+2. Esperado: papel e avatar à direita, como em 1280 px. Obtido: caem sozinhos numa terceira linha, à esquerda, e o cabeçalho tem 175 px. Com duas abas seriam duas linhas e 110 px. No IC passa de uma para duas linhas. Nada fica cortado. Causa: a versão compacta do PR 151 só vale até 640 px.
+
+**P10 · Detalhe · só no código · Duas regras para a mesma barra de abas · `dev-frontend`**
+`.coops-nav` (`styles/base.css`) e `.coops-hd--proj .coops-hd-nav` (`styles/profile.css`) valem juntas no celular. A segunda é mais específica e vence, então `width`, `flex`, `text-align` e `padding` da primeira não têm efeito. Dela só contam a fonte de 13 px até 480 px e a quebra de linha até 359 px, que são necessárias. O resultado na tela está certo; juntar tudo em `profile.css` evita confusão.
+
+### Não testado
+
+- Os demais roteiros de `e2e/` e os outros decks que usam o `QuestionDeck`.
+- Build com `VERCEL_ENV=production`, Safari, Firefox, celular físico e leitor de tela.

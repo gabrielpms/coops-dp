@@ -25,8 +25,8 @@ export function AppHeader({ name, email, role, avatar }: { name: string; email: 
   const logout = async () => { await fetch('/api/auth/logout', { method: 'POST' }); go('/', { replace: true }); };
 
   return (
-    <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-16)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-20)', flexWrap: 'wrap' }}>
+    <header className={project ? 'coops-hd coops-hd--proj' : 'coops-hd'} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-16)' }}>
+      <div className="coops-hd-l" style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-20)', flexWrap: 'wrap' }}>
         <CoopsLink href="/hub" aria-label="Ir para o hub de projetos" style={{ color: 'var(--paper)', textDecoration: 'none', fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.03em' }}>coops<span style={{ color: 'var(--lilac-300)' }}>.</span></CoopsLink>
         {project && (() => {
           const base = `/p/${project.id}`;
@@ -35,18 +35,18 @@ export function AppHeader({ name, email, role, avatar }: { name: string; email: 
             ? [{ key: 'time', label: 'Gestão de time', href: `${base}/time`, on: /^\/p\/[^/]+\/(time|squads|pessoas)(\/|$)/.test(path) }, { key: 'ini', label: 'Iniciativas', href: `${base}/iniciativas`, on: /^\/p\/[^/]+\/iniciativas(\/|$)/.test(path) }, eco]
             : [...(project.mePersonId ? [{ key: 'me', label: 'Meu perfil', href: `${base}/pessoas/${project.mePersonId}`, on: /^\/p\/[^/]+\/pessoas(\/|$)/.test(path) }] : []), { key: 'ini', label: 'Iniciativas', href: `${base}/iniciativas`, on: /^\/p\/[^/]+\/iniciativas(\/|$)/.test(path) }, eco];
           return (<>
-            <span style={{ display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', gap: '2px 10px', fontSize: 'var(--fs-14)', color: 'var(--ink-300)', border: '1px solid var(--ink-600)', borderRadius: 'var(--r-18)', padding: '6px 14px' }}>
+            <span className="coops-hd-proj" style={{ display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', gap: '2px 10px', fontSize: 'var(--fs-14)', color: 'var(--ink-300)', border: '1px solid var(--ink-600)', borderRadius: 'var(--r-18)', padding: '6px 14px' }}>
               <span style={{ display: 'inline-flex', flexDirection: 'column' }}><span style={{ ...label(10, '0.08em'), color: 'var(--ink-300)' }}>PROJETO</span><span style={{ color: 'var(--paper)', fontWeight: 600 }}>{project.name}</span></span>
               {project.manager && <><span aria-hidden="true" style={{ width: 1, alignSelf: 'stretch', background: 'var(--ink-600)' }} /><span style={{ display: 'inline-flex', flexDirection: 'column' }}><span style={{ ...label(10, '0.08em'), color: 'var(--ink-300)' }}>MANAGER</span><span style={{ color: 'var(--paper)', fontWeight: 600 }}>{project.manager.isMe ? `${project.manager.name} (você)` : project.manager.name}</span></span></>}
             </span>
-            <nav aria-label="Áreas do projeto" className="coops-nav" style={{ display: 'flex', gap: 'var(--sp-4)', background: 'var(--ink-800)', border: '1px solid var(--ink-600)', borderRadius: 'var(--r-14)', padding: 'var(--sp-4)' }}>
+            <nav aria-label="Áreas do projeto" className="coops-nav coops-hd-nav" style={{ display: 'flex', gap: 'var(--sp-4)', background: 'var(--ink-800)', border: '1px solid var(--ink-600)', borderRadius: 'var(--r-14)', padding: 'var(--sp-4)' }}>
               {items.map((i) => <CoopsLink key={i.key} href={i.href} aria-current={i.on ? 'page' : undefined} style={{ color: i.on ? 'var(--ink-900)' : 'var(--ink-300)', background: i.on ? 'var(--lilac-300)' : 'transparent', textDecoration: 'none', fontWeight: i.on ? 600 : 400, fontSize: 'var(--fs-14)', borderRadius: 'var(--r-10)', padding: '10px 16px', minHeight: 20 }}>{i.label}</CoopsLink>)}
             </nav>
           </>);
         })()}
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-12)' }}>
-        <span style={{ ...label(12, '0'), color: 'var(--ink-900)', background: 'var(--lilac-300)', borderRadius: 'var(--r-pill)', padding: '6px 10px' }}>{role}</span>
+      <div className="coops-hd-me" style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-12)' }}>
+        <span className="coops-hd-role" style={{ ...label(12, '0'), color: 'var(--ink-900)', background: 'var(--lilac-300)', borderRadius: 'var(--r-pill)', padding: '6px 10px' }}>{role}</span>
         <div ref={box} style={{ position: 'relative' }}>
           <button type="button" className="hb-av" onClick={() => setOpen((o) => !o)} aria-haspopup="true" aria-expanded={open} aria-label="Abrir o menu da sua conta"
             style={{ display: 'block', padding: 0, border: 0, background: 'transparent', borderRadius: '50%', cursor: 'pointer', lineHeight: 0, boxShadow: open ? '0 0 0 2px var(--ink-900), 0 0 0 4px var(--lilac-300)' : 'none' }}>
