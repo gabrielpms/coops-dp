@@ -62,6 +62,7 @@ const call = async (name: string, args: object, who = user) => {
   return { isError: !!r.result?.isError, text: r.result?.content?.[0]?.text as string };
 };
 const ler = (arquivo: string, secoes?: unknown, who = user) => call('obter_referencia', { arquivo, ...(secoes !== undefined ? { secoes } : {}) }, who);
+const cap = (arquivo: string, capitulos: unknown, secoes?: unknown) => call('obter_referencia', { arquivo, capitulos, ...(secoes !== undefined ? { secoes } : {}) });
 
 describe('readSkill com referências', () => {
   it('traz só os .md, em ordem alfabética, e lista vazia sem a pasta', async () => {
@@ -135,6 +136,27 @@ describe('obter_referencia', () => {
     expect(await ler('livro.md', [1, 9])).toMatchObject({ isError: true, text: expect.stringMatching(/inexistente.*: 9\..*0 a 3/) });
     for (const s of [[1.5], [-1], ['1'], 'tudo']) expect((await ler('livro.md', s)).isError).toBe(true);
   });
+  it('lê pelo número do capítulo, na ordem pedida, com zero à esquerda ou não', async () => {
+    const LIVRO = `## Sumário\nlista\n## Abertura\n${'x'.repeat(41_000)}\n## Capítulo 04 — quatro\nD\n## Capítulo 9: nove\nI\n## Capítulo 12 — doze\nM`;
+    put(`${HEUR}/references/livro.md`, LIVRO);
+    expect((await ler('livro.md')).text).toMatch(/"capitulos"/);
+    expect(await cap('livro.md', [9, 4, 9])).toEqual({ isError: false, text: '## Capítulo 9: nove\nI\n\n## Capítulo 04 — quatro\nD' });
+    expect((await ler('livro.md', [4])).text).toContain('nove'); // a seção 4 é outra coisa
+  });
+  it('recusa capítulo inexistente, capitulos com secoes, arquivo sem capítulos, excesso e número inválido', async () => {
+    expect(await cap('livro.md', [2, 7])).toMatchObject({ isError: true, text: expect.stringMatching(/Capítulo inexistente.*: 7\..*1, 2, 3/) });
+    expect(await cap('livro.md', [1], [1])).toMatchObject({ isError: true, text: expect.stringMatching(/não os dois/) });
+    expect(await cap('resumo.md', [1])).toMatchObject({ isError: true, text: expect.stringMatching(/não tem capítulos/) });
+    expect(await cap('livro.md', [1, 2, 3])).toMatchObject({ isError: true, text: expect.stringMatching(/menos capítulos/) });
+    for (const c of [[0], [1.5], ['1'], 'todos']) expect((await cap('livro.md', c)).isError).toBe(true);
+  });
+  it('nos livros do repositório, todo capítulo que a estratégia pede abre pelo número', async () => {
+    vi.mocked(process.cwd).mockReturnValue(real);
+    at('estrategia');
+    for (const [f, last] of [['livro-ux-estrategico.md', 13], ['livro-estrategia-jungle.md', 14], ['artigos-medium.md', 51]] as const) {
+      for (let n = 1; n <= last; n++) expect((await cap(f, [n])).text).toMatch(new RegExp(`^## Capítulo 0?${n}\\b`));
+    }
+  });
   it('recusa nome fora da lista, inclusive com ../, e lista os válidos', async () => {
     for (const f of ['../SKILL.md', 'references/../../estrategia-jungle/SKILL.md', '/etc/passwd', 'SKILL.md', 'rascunho.txt', 'outro.md']) {
       expect(await ler(f)).toMatchObject({ isError: true, text: expect.stringMatching(/livro\.md, resumo\.md/) });
@@ -174,6 +196,8 @@ describe('briefing', () => {
     expect(t).toMatch(/REFERÊNCIAS DA SKILL\n/);
     expect(t).toMatch(/- livro\.md \(/);
     expect(t).toMatch(/- resumo\.md \(/);
+    expect(t).toMatch(/não os arquivos inteiros/);
+    expect(t).toMatch(/"capitulos"/);
     expect(t).toMatch(/grep ou sed em references\/, use obter_referencia/);
     expect(t).not.toMatch(/não estão disponíveis/);
   });

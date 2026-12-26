@@ -138,6 +138,40 @@ describe('fluxo da análise pelo MCP', () => {
     expect(r.text).toMatch(/validação/);
     expect(store.runs[0].state.steps.filter((s: any) => s.status === 'DONE')).toHaveLength(0);
   });
+  it('texto acima do limite é recusado com o campo, o tamanho e o limite; o passo não avança e a correção passa', async () => {
+    await call('obter_briefing', { iniciativaId: 'i1' });
+    await call('enviar_resultado', { iniciativaId: 'i1', passo: 'rotear', resultado: route });
+    const achado = { titulo: 't', descricao: 'd' };
+    let r = await call('enviar_resultado', { iniciativaId: 'i1', passo: 'heuristica', resultado: { ...heur, resumo: 'a'.repeat(1700), achados: [achado, { ...achado, titulo: 'b'.repeat(161) }] } });
+    expect(r.isError).toBe(true);
+    expect(r.text).toContain('- resumo: tem 1700 caracteres e o limite é 1600');
+    expect(r.text).toContain('- achados.1.titulo: tem 161 caracteres e o limite é 160');
+    expect(store.runs[0].state.results.heuristica).toBeUndefined();
+    expect(store.runs[0].state.steps.find((s: any) => s.id === 'heuristica').status).not.toBe('DONE');
+    r = await call('enviar_resultado', { iniciativaId: 'i1', passo: 'heuristica', resultado: { ...heur, resumo: 'a'.repeat(1600) } });
+    expect(r.text).toMatch(/PASSO ATUAL: metricas/);
+    expect(store.runs[0].state.results.heuristica.resumo).toBe('a'.repeat(1600));
+  });
+  it('a recusa com muitos campos lista os primeiros 40 e diz quantos faltam', async () => {
+    await call('obter_briefing', { iniciativaId: 'i1' });
+    await call('enviar_resultado', { iniciativaId: 'i1', passo: 'rotear', resultado: route });
+    const r = await call('enviar_resultado', { iniciativaId: 'i1', passo: 'heuristica', resultado: { ...heur, achados: Array(50).fill({ titulo: 'b'.repeat(161), descricao: 'd' }) } });
+    expect(r.text.match(/^- achados/gm)).toHaveLength(40);
+    expect(r.text).toMatch(/mais 11 campo/);
+  });
+  it('sem motivo do momento, guarda o resumo inteiro', async () => {
+    await call('obter_briefing', { iniciativaId: 'i1' });
+    for (const [passo, resultado] of [['rotear', { ...route, frentes: ['estrategia'] }], ['estrategia', estr], ['consolidar', { ...cons, resumo: 'c'.repeat(900), motivoMomento: '' }]] as const) await call('enviar_resultado', { iniciativaId: 'i1', passo, resultado });
+    expect((store.init as any).momentReason).toBe('c'.repeat(900));
+  });
+  it('o roteamento lista as telas com id, e o briefing da heurística fica abaixo de 30 mil caracteres, sem a página modelo', async () => {
+    let r = await call('obter_briefing', { iniciativaId: 'i1' });
+    expect(r.text).toMatch(/Tela 1 · id a1 · fluxo\.png/);
+    r = await call('enviar_resultado', { iniciativaId: 'i1', passo: 'rotear', resultado: route });
+    expect(r.text.length).toBeLessThan(30_000);
+    expect(r.text).not.toMatch(/<!DOCTYPE|template\.html/);
+    expect(r.text).toMatch(/# 5\. Score de qualidade/);
+  });
   it('aceita o resultado como texto JSON', async () => {
     await call('obter_briefing', { iniciativaId: 'i1' });
     const r = await call('enviar_resultado', { iniciativaId: 'i1', passo: 'rotear', resultado: JSON.stringify(route) });
