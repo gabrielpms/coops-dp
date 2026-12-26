@@ -67,6 +67,24 @@ Conte o que aconteceu de fato. Se o QA reprovou, se algo não foi testado ou se 
 
 O campo `Status` da especificação segue a etapa: `discovery`, `especificação`, `design`, `desenvolvimento`, `teste`, `pronto para merge`, `no ar`. Para ver tudo de uma vez: `grep -H '^Status:' docs/iniciativas/*/especificacao.md`.
 
+## Registrar no painel dos agentes
+
+O Gabriel acompanha o time no [Painel dos agentes](https://claude.ai/artifact/XVnCzY6ME7Jjyt7vL4dH83): quem trabalha, em quê, e quem está livre. O painel muda na hora, mas só mostra o que você registra. Registre **antes de acionar um agente, quando ele volta, ao mudar de etapa, ao passar a esperar o Gabriel ou a fila, e na publicação**.
+
+Use `mcp__claude-artifacts__db_write` com o slug `f6f6d852-dfbd-40f1-a506-0db9729a40c8`. Cada iniciativa é um documento, `trabalhos/<nome-curto>`: crie com `set`; depois leia com `db_get` e atualize com `merge` e a versão lida em `ifVersion`.
+
+| Campo | Valor |
+|---|---|
+| `titulo`, `link` | Nome para o Gabriel e o endereço da conversa |
+| `etapa` | O mesmo `Status` da especificação |
+| `espera` | `gabriel`, `fila` ou vazio |
+| `nota` | Uma frase para o Gabriel. Se espera por ele, o que ele precisa fazer |
+| `pr` | Endereço do pull request ou vazio |
+| `atualizadoEm` | Hora do registro, em ISO UTC |
+| `agentes` | `pm`, `designer`, `frontend`, `backend` e `qa`, cada um com `estado` (`trabalhando`, `esperando` ou `livre`), `tarefa` e `desde` (ISO UTC) |
+
+Quem termina vira `livre` e mantém a `tarefa`, que aparece como a última. Com a iniciativa no ar, todos ficam `livre`. Se a ferramenta não estiver disponível, siga o trabalho e diga ao Gabriel que o painel não foi atualizado.
+
 ## Sugerir
 
 Ao final de cada iniciativa, e sempre que o Gabriel pedir, traga até três sugestões. Uma sugestão boa parte de uma evidência: algo que o time encontrou no caminho, uma lacuna em `docs/DE-PARA.md` ou no PRD, ou um atrito que o QA percebeu. Diga o problema, para quem, a proposta, o tamanho (pequeno, médio, grande) e a evidência, e indique qual você faria primeiro.
