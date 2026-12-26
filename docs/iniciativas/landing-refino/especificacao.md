@@ -50,7 +50,9 @@ A página conta a história certa, mas mostra coisas demais ao mesmo tempo. O Ga
 
 ## Design
 
-Protótipo da hero: [prototipo.html](prototipo.html).
+Protótipo da página inteira: [prototipo.html](prototipo.html). A hero está aprovada; os outros seis blocos seguem as regras dela.
+
+### Hero
 
 **Composição:** um bloco de texto só, centralizado sobre a Nina, no mesmo eixo da fila. Foram montadas três, em 1280 e 1440 px. À esquerda, o buraco da direita continuou. Em largura total, os botões ficaram longe do título. Centralizada, o texto e as pessoas viram uma figura só.
 
@@ -86,6 +88,37 @@ Protótipo da hero: [prototipo.html](prototipo.html).
 - Movimento reduzido: só a expressão da pessoa escolhida muda, sem transição. Ninguém segue o mouse nem pisca, e os registros passam por clique, toque ou Enter.
 - Até 980 px: cinco rostos lado a lado e só a carta da pessoa maior, que é a Nina em repouso. "Toque para ver mais" ocupa o lugar do tipo e some no primeiro uso.
 - Janela baixa (até 820 px): título de 72 px e espaços menores, para os rostos aparecerem.
+
+### Regras da página
+
+- **Fundos:** `--lilac-300` abre e fecha, `--ink-900` é o problema e o produto (blocos 2, 5 e 6), `--paper` é a pessoa (3 e 4). Blocos de largura inteira, sem moldura.
+- **Ritmo:** 128 px entre um conteúdo e outro, também entre blocos da mesma cor (80 px até 980 px). Grade de 1216 px.
+- **Texto:** título até 68 px, frase de destaque em 28, apoio em 18, miúdo em 15. Apoios com linhas equilibradas (`text-wrap: balance`); os de duas frases quebram entre elas. A fonte mono não aparece.
+- **Carta:** `--lilac-200` ou papel, sem borda nem sombra. Cor só na pessoa, no item escolhido e nos pontos da linha do tempo.
+- **Barra no topo:** 60 px, com a marca e "Quero entrar na lista". Entra quando a hero sai e some quando o botão do convite aparece. As âncoras dos blocos 4 e 6 descontam a barra.
+- **Vida:** só as cenas à vista animam. O olhar segue o mouse dentro do próprio bloco.
+
+### Blocos
+
+| Bloco | Composição | Interação | O que saiu |
+|---|---|---|---|
+| 2 Dor | Texto centralizado, três papéis soltos, a frase e um botão | Clicar vira um papel; o botão vira todos. Com os três virados, as cartas se juntam no deck do Davi. "Espalhar de novo" desfaz | A mesa roxa, o anel e as sombras |
+| 3 Pessoas | Davi inteiro, na altura das três cartas ao lado. À direita, título, apoio e dois botões com rosto | Gerente ou mentoria trocam as cartas uma a uma. Davi olha para quem foi escolhido e reage à carta com o mouse em cima | O palco com borda, a cor por tipo de carta e as cartas sobre o rosto |
+| 4 Acompanhamento | Título em uma linha, trilha de largura inteira, quatro cartas | Anda sozinha com o mouse em cima (1,2 s por mês), para ao sair, e o Davi é arrastado. Setas, Home e End no teclado. A carta do mês ganha cor | Os quatro selos do alto, que repetiam as cartas |
+| 5 Iniciativas | Texto à esquerda, carta do pedido à direita com o Theo no alto, dentro dela: o cabelo preto precisa do fundo claro | Uma pergunta por vez. A resposta voa para a linha dela, e o rodapé conta o que falta até "Agora dá para desenhar." | Contornos tracejados e a nota do Claude em destaque, que virou texto miúdo |
+| 6 Ecossistema | Oito decks neutros à esquerda, uma carta larga à direita | O deck escolhido ganha cor e a carta voa dele. Setas, Home e End trocam. Em cliques seguidos, o voo anterior acaba na hora | A cor nos decks fechados e as bordas |
+| 7 Convite | Em eco com a hero: título, apoio, três papéis e botão no centro, o time junto embaixo, sem cartas | Escolher um papel aumenta a pessoa que faz isso e já preenche a lista | As três portas coloridas |
+
+**Lista de espera:** mesmos campos, regras e textos de `WishlistSheet.tsx`, no visual da página.
+
+**Detalhes que a imagem não mostra:**
+- Bloco 3: na pessoa escolhida, um anel de papel separa o círculo do botão da mesma cor. Até 1180 px, as cartas ficam embaixo do Davi e cobrem só o ombro.
+- Bloco 4: antes de acontecer, a carta mostra "Mais adiante no ano". O ano recomeça em março depois de dezembro, com confete na promoção. Tocar em um mês também leva o Davi até ele.
+- Bloco 5: a carta tem a mesma altura nas três etapas. Pergunta respondida ocupa uma linha só (duas na tela estreita).
+- Movimento reduzido: a linha do tempo não anda sozinha, e cartas e decks trocam sem animação.
+- Leitor de tela: a linha do tempo diz o mês e o que mudou; os decks são abas; trocas pedidas pela pessoa são anunciadas.
+
+**Usar o que existe:** `Dor.tsx`, `Pessoas.tsx`, `Acompanhamento.tsx`, `Iniciativas.tsx`, `Ecossistema.tsx`, `Convite.tsx` e `WishlistSheet.tsx`, em `components/landing/`. O avatar com expressão da hero serve a todos. Nenhum token novo.
 
 ## Decisões
 
