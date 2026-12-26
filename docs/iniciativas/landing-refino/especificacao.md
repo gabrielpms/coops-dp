@@ -45,32 +45,46 @@ A fechar com a hero aprovada.
 
 ## Design
 
-Protótipo da hero: [prototipo.html](prototipo.html). Mesma estrutura da página no ar, com uma carta por pessoa.
+Protótipo da hero: [prototipo.html](prototipo.html).
 
-**O que saiu:** linhas, ícones, bordas, sombras, crachá, pista com ícone, amarelo fixo da Nina, fonte mono e o botão repetido no topo. Em repouso, em 1280 px, a cena de hoje tem 10 bordas, 7 fundos, 8 tamanhos de texto, 6 giros, 7 sombras e 102 palavras. A nova tem 0, 3, 4, 0, 0 e 68.
+**Composição:** um bloco de texto só, centralizado sobre a Nina, no mesmo eixo da fila. Foram montadas três, em 1280 e 1440 px. À esquerda, o buraco da direita continuou. Em largura total, os botões ficaram longe do título. Centralizada, o texto e as pessoas viram uma figura só.
 
-**Grade:** cinco colunas, com vão de 20 a 44 px. O título ocupa três; o apoio e a ação começam na mesma linha vertical da quarta carta; a primeira e a última carta encostam nas margens. Os rostos entram 18 px no bloco escuro (13% do rosto menor na tela estreita), de propósito, e não rente a ele.
+**Texto:** o título mudou de "Tudo o que seu time de design sabe, na mesma mesa." para "Tudo o que seu time sabe / fica na mesma mesa.", para quebrar em duas linhas parecidas (três na tela estreita). "Design" continua no apoio, que não mudou e quebra na vírgula. "Ver como funciona" ganhou fundo `--lilac-200` e a altura do botão principal. Espaços: 20 px do título ao apoio, 28 até os botões, 56 até as pessoas.
 
-**Decisões, comparadas com e sem:**
-- Linhas: fora. A carta logo acima do rosto e o nome dentro dela já fazem a ligação.
-- Giro: fora em repouso, porque desalinhava o texto e a margem. A carta escolhida inclina até 2 graus ao subir.
-- Ícone: fora. A cor e o nome do tipo bastam, e só aparecem na carta escolhida.
+**Carta:** nome em negrito e tipo ao lado, na mesma linha; o registro 6 px abaixo, sempre em duas linhas com quebra escrita à mão. O tipo aparece também em repouso, para o registro fazer sentido sozinho.
 
-**Usar o que existe:** `Boneco`, `setas` e `semMovimento` (`components/landing/pecas.tsx`), `Topo` (`components/landing/Topo.tsx`, sem o botão enquanto o da hero estiver visível), as pessoas de `components/landing/data.ts` e a tela em `components/landing/Abertura.tsx`. Nenhum componente nem token novo.
+**Cor:** é da pessoa, no círculo sempre e na carta quando ela é a escolhida. Lia `--deck-jornada`, Davi `--deck-saude`, Nina `--deck-skills`, Theo `--deck-agente`, Bia `--deck-brain`. Trocar a cor a cada registro separava a carta do rosto. As cartas das outras recuam para `--lilac-200`; os rostos ficam com a cor inteira.
 
-**Cores dos registros:** Conversa e Feedback `--deck-saude`, Habilidade `--deck-skills`, Estudo `--deck-brain`, Objetivo `--deck-jornada`, Projeto `--deck-agente`. Conversa e Feedback eram papel; mudaram para a carta escolhida nunca parecer em repouso.
+**Avatares:** mesmo traço e mesmas pessoas de `components/landing/data.ts`, em quatro camadas: cabelo de trás, corpo, cabeça e feições. O desenho é ampliado 1,24 a partir da base, e o cabelo passa do círculo em cima. Três ajustes no traço: brilho nos olhos, sobrancelha em arco (a reta deixava todos tristes) e uma fresta de dentes no Davi, porque a boca fechada some na pele escura com barba. Os brincos passaram de amarelo a papel.
+
+| | Em repouso | | Registro | Reação |
+|---|---|---|---|---|
+| Lia | curiosa | | Conversa | fala, boca aberta |
+| Davi | riso aberto | | Habilidade | comemora, olhos fechados de riso |
+| Nina | segura | | Objetivo | pensa, olha para cima |
+| Theo | intrigado, sobrancelha erguida | | Feedback | ouve, cabeça inclinada |
+| Bia | acolhedora | | Estudo | olha para baixo, como quem lê |
+| | | | Projeto | foco, sobrancelha baixa |
+
+**Usar o que existe:** `setas` e `semMovimento` (`components/landing/pecas.tsx`), `Topo` (`components/landing/Topo.tsx`, sem o botão enquanto o da hero estiver visível) e a tela em `components/landing/Abertura.tsx`. Nenhum token novo.
+
+**Componente novo:** um avatar com expressão, no lugar do `Boneco` nesta tela. `avatarSvg.ts` devolve o desenho inteiro como texto e não permite mover a cabeça. Vale separar as camadas ali, sem mudar a saída atual, para o avatar do produto poder reagir em outras telas.
 
 **Comportamento:**
-- Mouse: a carta sobe 14 px e o rosto 8 px, com mola de 320 ms; os outros vão a 50%. O registro troca a cada 1,2 s: o texto sai em 180 ms, muda e volta. A carta não muda de tamanho. Uma folga de 80 ms na saída evita piscar entre vizinhos.
-- Clique com o mouse: passa ao próximo registro e reinicia a contagem.
-- Toque: escolhe e dá uma volta nos registros, depois para (nada anda sozinho por mais de 5 s). Tocar de novo passa ao próximo e encerra a troca automática. Tocar fora volta ao repouso.
-- Teclado: o grupo é uma parada do Tab; setas, Home e End escolhem; Enter ou espaço passa o registro; Esc volta. Com teclado, nada troca sozinho.
-- Leitor de tela: cada pessoa é um botão com nome e papel, descrito por todos os registros. A troca automática não é anunciada; só a pedida pelo teclado.
-- Movimento reduzido: sem transição nem troca automática; clique, toque e Enter passam o registro.
-- Até 900 px: cinco rostos lado a lado, levemente sobrepostos, e só a carta da pessoa maior, que é a Nina em repouso. A carta acompanha a escolhida. "Toque para ver mais" ocupa o lugar do tipo e some no primeiro uso.
+- Olhar: os olhos, e um pouco a cabeça, seguem o mouse dentro da hero. Com alguém escolhido, os outros olham para essa pessoa. Ao sair, cada um volta ao seu jeito.
+- Escolha: a carta sobe 12 px e o rosto 6 px. A pessoa sorri por 0,6 s e depois reage ao registro da vez.
+- Movimento: molas com força 120 e freio 15 (olhos mais rápidos). A conta só roda enquanto algo se mexe. Piscadas a cada 4 a 11 s, cada pessoa no seu tempo, só com a cena à vista.
+- Mouse: o registro troca a cada 1,2 s; clicar passa ao próximo. Uma folga de 80 ms na saída evita piscar entre vizinhos. Ao sair, tudo volta ao começo.
+- Toque: escolhe e dá uma volta nos registros, depois para. Tocar de novo passa ao próximo; tocar fora volta ao repouso.
+- Teclado: o grupo é uma parada do Tab; setas, Home e End escolhem; Enter ou espaço passa o registro; Esc volta. Nada troca sozinho.
+- Leitor de tela: cada pessoa é um botão com nome e papel, descrito por todos os registros. Só a troca pedida pelo teclado é anunciada.
+- Movimento reduzido: só a expressão da pessoa escolhida muda, sem transição. Ninguém segue o mouse nem pisca, e os registros passam por clique, toque ou Enter.
+- Até 980 px: cinco rostos lado a lado e só a carta da pessoa maior, que é a Nina em repouso. "Toque para ver mais" ocupa o lugar do tipo e some no primeiro uso.
+- Janela baixa (até 820 px): título de 72 px e espaços menores, para os rostos aparecerem.
 
 ## Decisões
 
 - 26/12: discovery antes do protótipo, porque o incômodo chegou sem solução definida (PM).
 - 26/12: o discovery ([discovery.md](discovery.md)) concluiu que o problema é ênfase demais, não conteúdo demais, e propôs seis regras visuais. Há três direções navegáveis para a hero ([hero-opcoes.html](hero-opcoes.html)); o PM recomenda a C, "A mesa". Espera a escolha do Gabriel, e os outros blocos vêm depois dela (PM).
 - 26/12: nenhuma das três direções vale como estava. O Gabriel quer "a estrutura da hero (...) a mesma, só que (...) menos poluído" e, "ao invés de 3 cards abrirem, manter como tava na versão original". A versão original é a hero anterior ao PR 149: uma carta por pessoa, que troca de conteúdo.
+- 26/12: sobre a hero refinada, o Gabriel disse que "a forma como o texto ta organizado (...) parece mal diagramado" e que achou "os avatares meio sem vida". O arranjo do texto passa a poder mudar; as cinco pessoas e a carta única continuam.
