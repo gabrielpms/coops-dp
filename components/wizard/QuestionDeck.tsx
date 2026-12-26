@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { label } from '../ds/tokens';
 import { Spinner } from '../ds/ScreenLoader';
@@ -62,7 +63,7 @@ export function QuestionDeck({ tag, cards, step, onGo, nextLabel, busy, busyLabe
             </button>
           ))}
         </div>
-        <button type="button" disabled={busy} onClick={() => onGo(step + 1)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-15)', color: 'var(--ink-900)', background: 'var(--lilac-300)', border: '2px solid var(--ink-900)', borderRadius: 'var(--r-14)', minHeight: 48, padding: '0 20px', cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-10)' }}>{busy && <Spinner />}{busy ? busyLabel : nextLabel}</button>
+        <Button variant="primary" size="md" disabled={busy} onClick={() => onGo(step + 1)} style={{ cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-10)' }}>{busy && <Spinner />}{busy ? busyLabel : nextLabel}</Button>
       </div>
     </>
   );

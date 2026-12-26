@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { useEffect, useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
@@ -127,8 +128,8 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
   {comErr && <span role="alert" style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>{comErr}</span>}
               </div>}
               <div className="coops-fx-foot" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)', paddingTop: 14, paddingBottom: 16 }}>
-                {comOpen && <button type="button" disabled={comBusy} onClick={() => publish(cur)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--paper)', background: 'var(--ink-900)', border: 0, borderRadius: 'var(--r-12)', minHeight: 44, padding: '0 16px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)' }}>{comBusy && <Spinner />}Publicar</button>}
-                {(isManager || cur.mine) && (cur.archived ? <button type="button" onClick={() => archive(cur, false)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--ink-900)', background: 'transparent', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>Desarquivar</button> : <button type="button" onClick={() => archive(cur, true)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--ink-900)', background: 'transparent', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>Arquivar</button>)}
+                {comOpen && <Button variant="dark" size="compact" disabled={comBusy} onClick={() => publish(cur)} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)' }}>{comBusy && <Spinner />}Publicar</Button>}
+                {(isManager || cur.mine) && (cur.archived ? <Button variant="outline" size="compact" onClick={() => archive(cur, false)}>Desarquivar</Button> : <Button variant="outline" size="compact" onClick={() => archive(cur, true)}>Arquivar</Button>)}
               </div>
             </div>
           )}

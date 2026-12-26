@@ -1,5 +1,6 @@
 import { Avatar, BGS, HAIRS, SHIRTS, SKINS } from '@/components/avatar/Avatar';
 import { label, mono, chipStyle } from '@/components/ds/tokens';
+import { BUTTON_SIZES, BUTTON_VARIANTS, Button, type ButtonVariant } from '@/components/ds/Button';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { BannerDemo, DsDemos } from './DsDemos';
 import { InfoTip } from '@/components/ds/InfoTip';
@@ -121,10 +122,10 @@ export function DsPage() {
       <Sec t="Tipografia" d="Schibsted Grotesk para texto; JetBrains Mono para rótulos e números pequenos."><div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={{ fontSize: 52, fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1 }}>Título 52 · 800</span><span style={{ fontSize: 34, fontWeight: 800, letterSpacing: '-0.025em' }}>Título de carta 34</span><span style={{ fontSize: 21, fontWeight: 700 }}>Título 21 · 700</span><span style={{ fontSize: 16 }}>Texto 16, para leitura confortável em cartas e formulários.</span><span style={{ fontSize: 13 }}>Apoio 13</span><span style={{ ...mono, fontSize: 11, letterSpacing: '0.08em' }}>RÓTULO MONO 11 · LETRA ESPAÇADA</span></div></Sec>
       <GroupHead id="componentes" title="Componentes" desc="Controles, cartas, decks, avisos e estados da interface." />
-      <Sec t="Botões e controles"><div style={{ ...row, alignItems: 'center' }}>
-        <button style={{ minHeight: 48, padding: '0 20px', borderRadius: 14, border: 0, background: 'var(--lilac-300)', fontWeight: 600, fontSize: 15 }}>Primário</button>
-        <button style={{ minHeight: 48, padding: '0 20px', borderRadius: 14, border: 0, background: 'var(--paper)', fontWeight: 600, fontSize: 15 }}>Neutro</button>
-        <button style={{ minHeight: 48, padding: '0 20px', borderRadius: 14, border: '1.5px solid var(--ink-400)', background: 'transparent', color: 'var(--paper)', fontWeight: 600, fontSize: 15 }}>Fantasma</button>
+      <Sec t="Botões e controles" d="O componente Button de components/ds, o mesmo das telas. A aparência mora em styles/button.css: mudou lá, muda aqui e na plataforma."><div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        {(Object.keys(BUTTON_VARIANTS) as ButtonVariant[]).map((v) => <div key={v} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><span style={label(11, '0')}>{v} · {BUTTON_VARIANTS[v]}</span>
+          <div style={{ ...row, alignItems: 'center', ...(v === 'dark' || v === 'outline' ? { background: 'var(--paper)', borderRadius: 14, padding: 16 } : {}) }}>{(v === 'primary' ? ['md'] as const : BUTTON_SIZES).map((z) => <Button key={z} variant={v} size={z}>{v} {z}</Button>)}</div></div>)}
+      </div><div style={{ ...row, alignItems: 'center' }}>
         <button className="coops-mban-btn" style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 14, color: 'var(--paper)', background: 'var(--ink-900)', border: '2px solid var(--paper)', borderRadius: 12, minHeight: 48, padding: '0 18px' }}>+ Ação do banner</button>
         <button className="coops-x" aria-label="Fechar" style={{ width: 44, height: 44, borderRadius: 14, background: 'var(--paper)', border: '1.5px solid var(--ink-900)', color: 'var(--ink-900)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
       </div></Sec>

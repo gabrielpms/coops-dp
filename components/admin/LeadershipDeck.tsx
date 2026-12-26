@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { AccessFields, MIN_PASSWORD } from '../team/AccessFields';
@@ -124,7 +125,7 @@ export function LeadershipDeck({ projectId, editing, squads, people, draft, onDr
           <SummaryRow k="REPORTAM" v={form.memberIds.length ? `${form.memberIds.length} ${form.memberIds.length === 1 ? 'pessoa' : 'pessoas'}` : 'Ninguém ainda'} />
         </div>
       </div>
-      {editing && <button type="button" disabled={busy} onClick={() => { if (window.confirm(`Remover a liderança de ${editing.name}? A carta da pessoa continua no time.`)) void call('DELETE'); }} style={{ alignSelf: 'flex-start', fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--ink-900)', background: 'transparent', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>Remover esta liderança</button>}
+      {editing && <Button variant="outline" size="compact" disabled={busy} onClick={() => { if (window.confirm(`Remover a liderança de ${editing.name}? A carta da pessoa continua no time.`)) void call('DELETE'); }} style={{ alignSelf: 'flex-start' }}>Remover esta liderança</Button>}
     </>) },
   ];
   return (

@@ -1,8 +1,9 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from './QuestionDeck';
-import { cardInput, chipStyle, darkBtn, label, removableChip, segmentIcon } from '../ds/tokens';
+import { cardInput, chipStyle, label, removableChip, segmentIcon } from '../ds/tokens';
 import { DEFAULT_SKILLS, EMAIL_RE, INDICATOR_SUGGESTIONS, SEGMENTS } from '@/lib/validation';
 
 export type ProjectForm = {
@@ -109,7 +110,7 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
   const addRow = (k: 'ind' | 'con' | 'link' | 'skill', field: 'indicators' | 'competitors' | 'links' | 'skills', ph: string, aria: string) => (
     <form onSubmit={(e) => { e.preventDefault(); addTo(field, k); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}>
       <input type="text" aria-label={aria} placeholder={ph} value={typed[k]} onChange={(e) => setTyped((t) => ({ ...t, [k]: e.target.value }))} style={{ ...cardInput, flex: '1 1 auto' }} />
-      <button type="submit" style={darkBtn}>Adicionar</button>
+      <Button variant="dark" type="submit">Adicionar</Button>
     </form>
   );
   const Mono = ({ children, htmlFor }: { children: ReactNode; htmlFor?: string }) => <label htmlFor={htmlFor} style={label()}>{children}</label>;
@@ -183,7 +184,7 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
               {(['IC', 'MANAGER'] as const).map((p) => <button key={p} type="button" role="radio" aria-checked={pos === p} className="tw-chip" onClick={() => setPos(p)} style={chipStyle(pos === p)}>{POS_LABEL[p]}</button>)}
             </div>
           </div>
-          <button type="button" onClick={addInvite} style={{ ...darkBtn, minHeight: 48 }}>Convidar</button>
+          <Button variant="dark" size="md" onClick={addInvite}>Convidar</Button>
         </div>
       </div>
       <Err show={errs.invite}>Coloque nome e um e-mail válido para convidar.</Err>

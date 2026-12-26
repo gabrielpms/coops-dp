@@ -1,9 +1,10 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
-import { cardInput, darkBtn } from '../ds/tokens';
+import { cardInput } from '../ds/tokens';
 import { GUIDES, GuideSteps } from './IntegrationGuide';
 
 const TAG = 'INTEGRAÇÕES · FIGMA';
@@ -42,7 +43,7 @@ export function FigmaTokenDeck({ configured, last4, onClose, onSaved }: { config
       <GuideSteps guide="figma" />
       <input type="password" aria-label="Token pessoal do Figma" autoComplete="off" spellCheck={false} placeholder="figd_…" value={token} onChange={(e) => { setToken(e.target.value); setErrToken(null); }} style={cardInput} />
       <Err show={!!errToken}>{errToken}</Err>
-      {configured && <button type="button" disabled={busy} onClick={() => void call('DELETE')} style={{ ...darkBtn, alignSelf: 'flex-start' }}>Desconectar o Figma</button>}
+      {configured && <Button variant="dark" disabled={busy} onClick={() => void call('DELETE')} style={{ alignSelf: 'flex-start' }}>Desconectar o Figma</Button>}
     </>) },
     { id: 'resumo', size: 'sm', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere?</Title><Help>Ao salvar, o Coops testa o token no Figma antes de guardá-lo.</Help>

@@ -1,3 +1,4 @@
+import { Button } from '@/components/ds/Button';
 import type { ReactNode } from 'react';
 
 /** Peças de texto comuns às cartas dos decks de perguntas. */
@@ -10,14 +11,14 @@ export const SummaryRow = ({ k, v }: { k: string; v: ReactNode }) => (
   </div>
 );
 
-import { cardInput, darkBtn, removableChip } from '../ds/tokens';
+import { cardInput, removableChip } from '../ds/tokens';
 
 /** Campo + botão "Adicionar" (Enter também adiciona). Definido fora do deck para não perder o foco a cada tecla. */
 export function AddRow({ value, onChange, onAdd, placeholder, aria }: { value: string; onChange: (v: string) => void; onAdd: () => void; placeholder: string; aria: string }) {
   return (
     <form onSubmit={(e) => { e.preventDefault(); onAdd(); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}>
       <input type="text" aria-label={aria} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} style={{ ...cardInput, flex: '1 1 auto' }} />
-      <button type="submit" style={darkBtn}>Adicionar</button>
+      <Button variant="dark" type="submit">Adicionar</Button>
     </form>
   );
 }

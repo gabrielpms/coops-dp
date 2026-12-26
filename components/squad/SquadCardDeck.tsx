@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
@@ -6,7 +7,7 @@ import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
 import { Avatar } from '../avatar/Avatar';
 import { DEFAULT_AVATAR_CFG } from '../avatar/AvatarEditor';
-import { cardInput, chipStyle, darkBtn, label } from '../ds/tokens';
+import { cardInput, chipStyle, label } from '../ds/tokens';
 import { EVIDENCE_TYPES } from '@/lib/validation';
 import { DECK_META, type Action, type Evidence, type SquadCardView, type SquadDeckId, type SquadPerson } from './types';
 
@@ -34,7 +35,7 @@ function EvidenceEditor({ items, onChange }: { items: Evidence[]; onChange: (v: 
   const add = () => { const t = texto.trim(); if (!t) return; onChange([...items, { tipo, texto: t }]); setTexto(''); };
   return (<>
     <div role="group" aria-label="Tipo de evidência" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{EVIDENCE_TYPES.map((t) => <button key={t} type="button" aria-pressed={tipo === t} className="tw-chip" onClick={() => setTipo(t)} style={chipStyle(tipo === t)}>{t}</button>)}</div>
-    <form onSubmit={(e) => { e.preventDefault(); add(); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}><input type="text" aria-label="Evidência" value={texto} onChange={(e) => setTexto(e.target.value)} style={{ ...cardInput, flex: '1 1 auto' }} /><button type="submit" style={darkBtn}>+ Adicionar</button></form>
+    <form onSubmit={(e) => { e.preventDefault(); add(); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}><input type="text" aria-label="Evidência" value={texto} onChange={(e) => setTexto(e.target.value)} style={{ ...cardInput, flex: '1 1 auto' }} /><Button variant="dark" type="submit">+ Adicionar</Button></form>
     {items.map((e, i) => <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', borderRadius: 'var(--r-12)', border: '1.5px solid var(--ink-900)', background: 'var(--paper)', padding: '6px 6px 6px 12px' }}><span style={{ ...label(10), border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '2px 8px' }}>{e.tipo.toUpperCase()}</span><span style={{ flex: 1, fontSize: 'var(--fs-14)' }}>{e.texto}</span><button type="button" aria-label={`Remover evidência ${e.texto}`} onClick={() => onChange(items.filter((_, j) => j !== i))} style={{ width: 44, height: 44, border: 0, background: 'transparent', cursor: 'pointer' }}>✕</button></div>)}
   </>);
 }
@@ -45,7 +46,7 @@ function ActionEditor({ items, onChange, people }: { items: Action[]; onChange: 
     {items.map((a, i) => <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', borderRadius: 'var(--r-12)', border: '1.5px solid var(--ink-900)', background: 'var(--paper)', padding: '6px 6px 6px 12px' }}><span style={{ ...label(11), fontWeight: 700 }}>{i + 1}</span><span style={{ flex: 1, fontSize: 'var(--fs-14)' }}>{a.texto}<br /><span style={{ fontSize: 'var(--fs-12)' }}>{[a.dono, a.prazo].filter(Boolean).join(' · ') || 'Sem dono'}</span></span><button type="button" aria-label={`Remover ação ${a.texto}`} onClick={() => onChange(items.filter((_, j) => j !== i))} style={{ width: 44, height: 44, border: 0, background: 'transparent', cursor: 'pointer' }}>✕</button></div>)}
     <input type="text" aria-label="Nova ação" placeholder="Ação" value={texto} onChange={(e) => setTexto(e.target.value)} style={cardInput} />
     <div role="group" aria-label="Dono da ação" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{people.map((p) => { const n = p.name.split(' ')[0]; return <button key={p.id} type="button" aria-pressed={dono === n} className="tw-chip" onClick={() => setDono(dono === n ? '' : n)} style={chipStyle(dono === n)}>{n}</button>; })}</div>
-    <form onSubmit={(e) => { e.preventDefault(); add(); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}><input type="text" aria-label="Prazo" placeholder="Prazo (ex.: nov)" value={prazo} onChange={(e) => setPrazo(e.target.value)} style={{ ...cardInput, flex: '1 1 auto' }} /><button type="submit" style={darkBtn}>+ Ação</button></form>
+    <form onSubmit={(e) => { e.preventDefault(); add(); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}><input type="text" aria-label="Prazo" placeholder="Prazo (ex.: nov)" value={prazo} onChange={(e) => setPrazo(e.target.value)} style={{ ...cardInput, flex: '1 1 auto' }} /><Button variant="dark" type="submit">+ Ação</Button></form>
   </>);
 }
 

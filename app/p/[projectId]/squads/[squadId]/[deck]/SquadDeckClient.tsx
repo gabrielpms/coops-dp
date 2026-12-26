@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { InlineNotice } from '@/components/ds/InlineNotice';
 import { useEffect, useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -178,4 +179,4 @@ export function SquadDeckClient({ user, projectId, squad, deck, isManager, cards
 const afterPaintHighlight = (grid: Element | null, ids: string[]) => setTimeout(() => highlightUnseen(grid, ids), 450);
 const ALV: Record<string, string> = { COMECANDO: 'Começando', EM_TESTE: 'Em teste', EM_USO: 'Em uso', CONCLUIDA: 'Concluída' };
 const Block = ({ k, v }: { k: string; v: string }) => v ? <div style={{ borderRadius: 'var(--r-14)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: 'var(--sp-12)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={label(10)}>{k}</span><span style={{ fontSize: 'var(--fs-15)', lineHeight: 1.45 }}>{v}</span></div> : null;
-const Btn = ({ onClick, children }: { onClick: () => void; children: React.ReactNode }) => <button type="button" onClick={onClick} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--ink-900)', background: 'transparent', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{children}</button>;
+const Btn = ({ onClick, children }: { onClick: () => void; children: React.ReactNode }) => <Button variant="outline" size="compact" onClick={onClick}>{children}</Button>;

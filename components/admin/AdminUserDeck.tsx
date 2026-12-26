@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
@@ -7,7 +8,7 @@ import { Err, Help, SummaryRow, Title } from '../wizard/parts';
 import { Avatar, type AvatarConfig } from '../avatar/Avatar';
 import { AvatarEditor, DEFAULT_AVATAR_CFG } from '../avatar/AvatarEditor';
 import { AccessFields, MIN_PASSWORD } from '../team/AccessFields';
-import { cardInput, chipStyle, darkBtn, label } from '../ds/tokens';
+import { cardInput, chipStyle, label } from '../ds/tokens';
 import { EMAIL_RE, LEADER_TITLES } from '@/lib/validation';
 import { SquadChoice, type SquadOpt } from '../team/SquadChoice';
 
@@ -76,15 +77,15 @@ export function AdminUserDeck({ projectId, user, squads, onClose, onSaved }: { p
         <span style={label(11, '0.08em')}>{pending ? 'SEM ACESSO · CRIE A SENHA NO PASSO 4' : user.blocked ? 'ACESSO BLOQUEADO' : 'ACESSO LIBERADO'}</span>
         {!confirmDel ? (
           <span style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
-            {!pending && <button type="button" disabled={busy} onClick={toggleBlock} style={{ ...darkBtn, minHeight: 44 }}>{user.blocked ? 'Desbloquear acesso' : 'Bloquear acesso'}</button>}
-            <button type="button" onClick={() => setConfirmDel(true)} style={{ ...darkBtn, background: 'transparent', color: 'var(--ink-900)', border: '1.5px solid var(--ink-900)', minHeight: 44 }}>Excluir usuário</button>
+            {!pending && <Button variant="dark" size="sm" disabled={busy} onClick={toggleBlock}>{user.blocked ? 'Desbloquear acesso' : 'Bloquear acesso'}</Button>}
+            <Button variant="outline" size="sm" onClick={() => setConfirmDel(true)}>Excluir usuário</Button>
           </span>
         ) : (
           <div role="alert" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', fontSize: 'var(--fs-14)' }}>
             <span>{pending ? `Isso tira ${first} do projeto.` : `Isso tira ${first} do projeto e apaga a conta se ela não estiver em outro projeto.`} Não dá para desfazer.</span>
             <span style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
-              <button type="button" disabled={busy} onClick={remove} style={{ ...darkBtn, minHeight: 44 }}>{busy ? 'Excluindo…' : 'Sim, excluir'}</button>
-              <button type="button" onClick={() => setConfirmDel(false)} style={{ ...darkBtn, background: 'transparent', color: 'var(--ink-900)', border: '1.5px solid var(--ink-900)', minHeight: 44 }}>Voltar</button>
+              <Button variant="dark" size="sm" disabled={busy} onClick={remove}>{busy ? 'Excluindo…' : 'Sim, excluir'}</Button>
+              <Button variant="outline" size="sm" onClick={() => setConfirmDel(false)}>Voltar</Button>
             </span>
           </div>
         )}
