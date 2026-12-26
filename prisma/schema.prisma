@@ -515,6 +515,8 @@ model JourneyGoal {
   levelTo     Int? // foco: meta do ciclo (1-5)
   practice    String? // foco: como vai praticar
   progress    Int         @default(0) // 0-5 (5 = sinal atingido)
+  outcome     String? // decisão na virada do ciclo: CONTINUADA | ENCERRADA; nulo = sem decisão
+  continuedFromId String? // cópia: id da carta original. Sem @unique nem relação, senão o `prisma db push` do deploy recusaria
   createdById String?
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt

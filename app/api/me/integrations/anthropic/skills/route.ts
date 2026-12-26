@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   for (const s of ENGINE_SKILLS.filter((x) => !wanted.length || wanted.includes(x.key))) {
     const file = await readSkill(s.dir).catch(() => null);
     if (!file) return fail(500, `O arquivo da skill "${s.title}" não está no servidor.`);
-    const r = await uploadSkill(key, { displayTitle: s.display, dir: s.dir, content: file.content }, stored[s.key]?.skillId);
+    const r = await uploadSkill(key, { displayTitle: s.display, dir: s.dir, content: file.content, references: file.references }, stored[s.key]?.skillId);
     if (!r.ok) {
       // grava o que já subiu e explica qual falhou
       await db.user.update({ where: { id: u.id }, data: { anthropicSkills: stored as object } });

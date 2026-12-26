@@ -49,7 +49,8 @@ export function hostOf(url: string): string {
 }
 
 // ---------- Wish list (M1) ----------
-export const WISH_ROLES = ['Designer IC', 'Lead / Manager', 'Head / Diretor(a)', 'Produto / Outro'] as const;
+export const WISH_ROLES = ['Designer IC', 'Lead / Manager', 'Mentor(a)', 'Head / Diretor(a)', 'Produto / Outro'] as const; // gravados como texto no banco: não renomear
+export type WishRole = (typeof WISH_ROLES)[number];
 export const WISH_TEAM_SIZES = ['Só eu', '2 a 5', '6 a 15', '16 a 40', 'Mais de 40'] as const;
 export const WISH_CHANNELS = ['E-mail', 'WhatsApp', 'LinkedIn'] as const;
 export const wishlistSchema = z.object({
@@ -215,6 +216,12 @@ export const journeyPatchSchema = z.object({
   progress: z.number().int().min(0).max(5).optional(),
   activity: z.object({ index: z.number().int().min(0).max(19), status: z.enum(['NAO', 'PARCIAL', 'ATINGIDA']) }).optional(),
 }).refine((v) => v.progress !== undefined || v.activity !== undefined, { message: 'Nada para salvar.' });
+// virada do ciclo: `measure` ausente mantém o prazo da carta original; vazio limpa
+export const journeyCarrySchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('CONTINUAR'), measure: text(2000).optional() }),
+  z.object({ action: z.literal('ENCERRAR') }),
+  z.object({ action: z.literal('DESFAZER') }),
+], { error: 'Escolha se a carta continua ou se encerra.' });
 const score = z.number().int().min(1, 'Responda as quatro perguntas').max(5);
 export const healthSchema = z.object({ saude: score, design: score, produto: score, negocio: score, note: text(1000).optional().default('') });
 export const HEALTH_DIMS = [

@@ -11,7 +11,7 @@ export type JourneyKind = 'OBJETIVO' | 'FOCO';
 export type JourneyActivity = { title: string; signal: string; status?: 'NAO' | 'PARCIAL' | 'ATINGIDA' };
 export type JourneyForm = { title: string; why: string; signal: string; measure: string; levelFrom: number; levelTo: number; practice: string; activities: JourneyActivity[] };
 export type JourneyDraft = Draft<JourneyForm>;
-export type JourneyView = { id: string; kind: JourneyKind; cycle: string; title: string; why: string; signal: string; activities: JourneyActivity[]; measure: string; levelFrom: number; levelTo: number; practice: string; progress: number };
+export type JourneyView = { id: string; kind: JourneyKind; cycle: string; title: string; why: string; signal: string; activities: JourneyActivity[]; measure: string; levelFrom: number; levelTo: number; practice: string; progress: number; outcome: string | null; continuedFromId: string | null };
 const empty: JourneyForm = { title: '', why: '', signal: '', measure: '', levelFrom: 0, levelTo: 0, practice: '', activities: [] };
 
 export function JourneyDeck({ personId, personName, kind, skills, skillLevels = {}, selfAssess = false, cycleName, draft, onDraftChange, onChangeType, onClose, onSaved }: {

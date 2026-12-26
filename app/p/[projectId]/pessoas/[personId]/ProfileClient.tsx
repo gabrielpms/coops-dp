@@ -30,7 +30,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
   skillsSummary: { cycle: string; total: number; top: { name: string; self: number }[]; avg: number; rated: number };
   studySummary: { total: number; active: number; latest: { title: string; type: string; pct: number } | null };
   deliverySummary: { total: number; delivered: number; paused: number; latest: { title: string } | null };
-  journeySummary: { done: number; focos: string[]; total: number; goals: number; avg: number; first: string | null }; healthSummary: { avg: number; cycle: string; current: boolean; low: string | null; delta: number | null; prevCycle: string | null } | null;
+  journeySummary: { done: number; focos: string[]; total: number; goals: number; avg: number; first: string | null; /** "2 cartas ficaram do Q4 2026", quando há o que decidir */ carry: string | null }; healthSummary: { avg: number; cycle: string; current: boolean; low: string | null; delta: number | null; prevCycle: string | null } | null;
   eventSummary: { total: number; last: { title: string; type: string; date: string } | null; checkins: number; feedbacks: number };
   draft: PowerUpDraft | null;
 }) {
@@ -182,7 +182,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
               {studySummary.latest && <div aria-hidden="true" style={{ display: 'grid', gridTemplateColumns: 'repeat(10, minmax(0, 1fr))', gap: 'var(--sp-4)' }}>{Array.from({ length: 10 }, (_, i) => <span key={i} style={{ height: 14, borderRadius: 'var(--r-4)', border: '1.5px solid var(--ink-900)', ...(i < Math.round(studySummary.latest!.pct / 10) ? { background: 'var(--ink-900)' } : {}) }} />)}</div>}
               {rule(studySummary.latest ? `${studySummary.latest.pct}% · ${studySummary.total} ${plural(studySummary.total, 'conteúdo', 'conteúdos')}` : 'Livros, cursos e vídeos ligados às suas skills')}
             </>)}
-            {journeySummary.total === 0 ? <EmptyDeckCard kind="jornada" asManager={asManager} skillCount={nSkills} href={`${base}/jornada`} /> : pile(`${base}/jornada`, 'Abrir o deck de Jornada', 'var(--deck-jornada)', {}, <PiJornada />, journeySummary.goals ? `${journeySummary.avg}%` : String(journeySummary.total), journeySummary.goals ? 'DO CICLO' : plural(journeySummary.total, 'CARTA', 'CARTAS'), <>
+            {journeySummary.total === 0 ? <EmptyDeckCard kind="jornada" asManager={asManager} skillCount={nSkills} href={`${base}/jornada${journeySummary.carry ? '?virada=1' : ''}`} carry={journeySummary.carry} /> : pile(`${base}/jornada`, 'Abrir o deck de Jornada', 'var(--deck-jornada)', {}, <PiJornada />, journeySummary.goals ? `${journeySummary.avg}%` : String(journeySummary.total), journeySummary.goals ? 'DO CICLO' : plural(journeySummary.total, 'CARTA', 'CARTAS'), <>
               {kicker('JORNADA · OBJETIVOS')}{title(journeySummary.first ? clip(journeySummary.first) : 'Jornada do ciclo vazia')}
               {journeySummary.goals > 0 && <span style={{ fontSize: 'var(--fs-13)', lineHeight: 1.45 }}>{journeySummary.goals} {plural(journeySummary.goals, 'objetivo', 'objetivos')} no ciclo · {journeySummary.done} de {journeySummary.goals} {plural(journeySummary.done, 'atingido', 'atingidos')}</span>}
               {rule(journeySummary.focos.length ? `${journeySummary.focos.length} ${plural(journeySummary.focos.length, 'foco', 'focos')} · ${journeySummary.focos.join(' e ')}` : `${journeySummary.total} ${plural(journeySummary.total, 'carta', 'cartas')} no ciclo`)}

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { loadAttachment } from '@/lib/agent/runs';
 import type { SessionUser } from '@/lib/session';
-import { attachmentFor, listInitiatives, nextBriefing, submitStep } from './runs';
+import { attachmentFor, listInitiatives, nextBriefing, referenceFor, submitStep } from './runs';
 
 export const SERVER_INFO = { name: 'coops', title: 'Coops · iniciativas', version: '1.0.0' };
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
@@ -41,6 +41,17 @@ export const TOOLS: Tool[] = [
       const r = await nextBriefing(user, a.iniciativaId, a.recomecar);
       if (!r.ok) throw new ToolError(r.message);
       return r.next.done ? 'A análise desta iniciativa já foi concluída. Veja o parecer na plataforma, na mesa da iniciativa. Use recomecar=true para analisar de novo.' : r.next.text;
+    },
+  },
+  {
+    name: 'obter_referencia', title: 'Ler uma referência da skill', _meta: LONG_RESULT,
+    description: 'Lê um arquivo de references/ da skill do passo atual, pelo nome listado no briefing. Arquivo pequeno vem inteiro; do grande vem o índice das seções, e o texto delas vem ao chamar de novo com "secoes".',
+    inputSchema: { type: 'object', properties: { iniciativaId: { type: 'string', description: 'Id da iniciativa em análise' }, arquivo: { type: 'string', description: 'Nome do arquivo, como listado no briefing' }, secoes: { type: 'array', items: { type: 'integer', minimum: 0 }, description: 'Números das seções a ler, como no índice (opcional)' } }, required: ['iniciativaId', 'arquivo'], additionalProperties: false },
+    args: idArg.extend({ arquivo: z.string().min(1).max(200), secoes: z.array(z.number().int().min(0)).max(200).optional() }),
+    run: async (user, a) => {
+      const r = await referenceFor(user, a.iniciativaId, a.arquivo, a.secoes);
+      if (!r.ok) throw new ToolError(r.message);
+      return r.text;
     },
   },
   {

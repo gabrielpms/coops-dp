@@ -1,4 +1,5 @@
 import { DEFAULT_MODEL } from './catalog';
+import type { SkillReference } from './references';
 
 const BASE = 'https://api.anthropic.com';
 const VERSION = '2023-06-01';
@@ -21,18 +22,19 @@ function explain(status: number, body: any): string {
   return 'Não deu para falar com a Anthropic. Tente de novo.';
 }
 
-async function request<T>(key: string, path: string, init: RequestInit & { beta?: string[] } = {}): Promise<ApiResult<T>> {
-  const { beta, headers, ...rest } = init;
+async function request<T>(key: string, path: string, init: RequestInit & { beta?: string[]; timeoutMs?: number } = {}): Promise<ApiResult<T>> {
+  const { beta, headers, timeoutMs = 120_000, ...rest } = init;
   try {
     const r = await fetch(`${BASE}${path}`, {
       ...rest,
       headers: { 'x-api-key': key, 'anthropic-version': VERSION, ...(beta?.length ? { 'anthropic-beta': beta.join(',') } : {}), ...(headers as Record<string, string> | undefined) },
-      signal: AbortSignal.timeout(120_000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     const body = await r.json().catch(() => ({}));
     if (!r.ok) return { ok: false, status: r.status, message: explain(r.status, body) };
     return { ok: true, data: body as T };
-  } catch {
+  } catch (e) {
+    if ((e as Error)?.name === 'TimeoutError') return { ok: false, status: 504, message: 'O tempo de resposta da Anthropic esgotou. Tente de novo.' };
     return { ok: false, status: 0, message: 'Sem conexão com a Anthropic. Tente de novo.' };
   }
 }
@@ -45,10 +47,11 @@ type SkillRow = { id: string; display_title: string | null; latest_version?: str
 export const listCustomSkills = (key: string) => request<{ data: SkillRow[] }>(key, '/v1/skills?source=custom&limit=100', { beta: [BETA_SKILLS] });
 
 /** Envia uma skill: cria se não existe no workspace; se existe, publica uma nova versão. */
-export async function uploadSkill(key: string, s: { displayTitle: string; dir: string; content: string }, existingId?: string): Promise<ApiResult<{ skillId: string }>> {
+export async function uploadSkill(key: string, s: { displayTitle: string; dir: string; content: string; references?: readonly SkillReference[] }, existingId?: string): Promise<ApiResult<{ skillId: string }>> {
   const form = () => {
     const f = new FormData();
     f.append('files[]', new Blob([s.content], { type: 'text/markdown' }), `${s.dir}/SKILL.md`); // a pasta de topo precisa ter o nome da skill
+    for (const r of s.references ?? []) f.append('files[]', new Blob([r.content], { type: 'text/markdown' }), `${s.dir}/references/${r.name}`);
     return f;
   };
   let id = existingId;
@@ -73,7 +76,7 @@ export type MessageResult = { id: string; stop_reason: string | null; content: B
 
 /** Uma chamada à Messages API, opcionalmente com skills no container de execução de código. */
 export type Msg = { role: 'user' | 'assistant'; content: unknown };
-export function message(key: string, body: { model?: string; system?: string; maxTokens?: number; prompt?: unknown; messages?: Msg[]; skills?: SkillRef[]; containerId?: string | null }) {
+export function message(key: string, body: { model?: string; system?: string; maxTokens?: number; prompt?: unknown; messages?: Msg[]; skills?: SkillRef[]; containerId?: string | null; timeoutMs?: number }) {
   const payload: Record<string, unknown> = {
     model: body.model || DEFAULT_MODEL,
     max_tokens: body.maxTokens ?? 4096,
@@ -84,7 +87,7 @@ export function message(key: string, body: { model?: string; system?: string; ma
     payload.container = { ...(body.containerId ? { id: body.containerId } : {}), skills: body.skills.map((k) => ({ type: 'custom', skill_id: k.skillId, version: 'latest' })) };
     payload.tools = [{ type: 'code_execution_20250825', name: 'code_execution' }];
   }
-  return request<MessageResult>(key, '/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), beta: body.skills?.length ? [BETA_CODE, BETA_SKILLS, BETA_FILES] : [] });
+  return request<MessageResult>(key, '/v1/messages', { method: 'POST', timeoutMs: body.timeoutMs, headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), beta: body.skills?.length ? [BETA_CODE, BETA_SKILLS, BETA_FILES] : [] });
 }
 
 /** Chamada mínima de ponta a ponta: chave, modelo e skills carregadas no container. */
@@ -114,7 +117,7 @@ export async function converse(key: string, body: { model?: string; system?: str
   let tokensIn = 0, tokensOut = 0, text = '';
   for (let i = 0; i < 8; i++) {
     if (Date.now() > body.deadline) return { ok: false, status: 504, message: 'O tempo desta etapa esgotou. Tente de novo.' };
-    const r = await message(key, { model: body.model, system: body.system, maxTokens: body.maxTokens ?? 16000, messages, skills: body.skills, containerId });
+    const r = await message(key, { model: body.model, system: body.system, maxTokens: body.maxTokens ?? 16000, messages, skills: body.skills, containerId, timeoutMs: Math.max(1_000, body.deadline - Date.now()) }); // ler as referências passa dos 2 min padrão; quem limita é o prazo da etapa
     if (!r.ok) return r;
     tokensIn += r.data.usage?.input_tokens ?? 0;
     tokensOut += r.data.usage?.output_tokens ?? 0;

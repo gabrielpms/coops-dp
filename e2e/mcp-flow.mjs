@@ -1,4 +1,4 @@
-// Análise pelo MCP de ponta a ponta: conta → mesa → anexo → token → passos → parecer → revogação, e a conexão por OAuth.
+// Análise pelo MCP de ponta a ponta: conta → mesa → anexo → token → passos (com as referências das skills) → parecer → revogação, e a conexão por OAuth.
 // Precisa do app no ar com um banco de TESTE e com S3_ENDPOINT=http://127.0.0.1:3199 (S3_BUCKET, S3_ACCESS_KEY_ID e S3_SECRET_ACCESS_KEY com qualquer valor):
 // este script sobe um armazenamento falso nessa porta.
 import { createHash, randomBytes } from 'node:crypto';
@@ -39,6 +39,10 @@ const RESULTS = {
   estrategia: { score: 64, problema: { veredito: 'PARCIAL', justificativa: 'Falta a causa.' }, gaps: [], cenarios: [], horizontes: { h1: 'Dividir', h2: 'Testar', h3: 'Repensar' }, dicas: { quick: ['Salvar rascunho'], estruturantes: [] }, provocacoes: ['E se não houvesse cadastro?'] },
   consolidar: { resumo: 'O cadastro pede demais de uma vez.', scoreUsabilidade: 58, scoreEstrategico: 64, coreAction: 'Concluir o cadastro', maiorRisco: 'Medir tarde', recomendacao: 'Dividir em etapas', prioridades: [{ item: 'Dividir o formulário', frentes: ['heuristica'], impacto: 'ALTO', esforco: 'MEDIO', tela: 'Tela 1' }], proximosPassos: [{ acao: 'Taguear o funil', dono: 'DADOS' }], momento: 2, motivoMomento: 'Falta evidência da causa', ferramentas: [] },
 };
+
+// Leitura base que a seção 2.1 da estrategia-jungle pede em toda análise, por número de capítulo
+const LEITURA_BASE = { 'livro-ux-estrategico.md': [3, 4, 5, 6, 8, 9], 'livro-estrategia-jungle.md': [3, 6, 7, 9, 11, 12, 13, 14] };
+const secoesDoIndice = (texto) => [...texto.matchAll(/^(\d+) · (.+) \(([\d.]+) caracteres\)$/gm)].map((m) => ({ n: Number(m[1]), titulo: m[2], tamanho: Number(m[3].replaceAll('.', '')) }));
 
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: SHOTS ? 2 : 1 });
@@ -98,8 +102,35 @@ try {
   r = await tool(token, 'enviar_resultado', { iniciativaId: iid, passo: 'rotear', resultado: RESULTS.rotear });
   r = await tool(token, 'obter_briefing', { iniciativaId: iid, recomecar: true });
   ok('recomeçar volta ao roteamento', /PASSO ATUAL: rotear/.test(r.text));
+  const ler = (arquivo, secoes) => tool(token, 'obter_referencia', { iniciativaId: iid, arquivo, ...(secoes ? { secoes } : {}) });
   for (const passo of ['rotear', 'heuristica', 'metricas', 'estrategia', 'consolidar']) {
     ok(`briefing do passo ${passo}`, r.text.includes(`PASSO ATUAL: ${passo}`));
+    const lista = [...(r.text.split('REFERÊNCIAS DA SKILL\n')[1] ?? '').matchAll(/^- (\S+\.md) \(/gm)].map((m) => m[1]);
+    if (passo === 'heuristica') {
+      ok('heurística: o briefing lista as 2 referências e diz como ler', lista.length === 2 && r.text.includes('obter_referencia'));
+      for (const f of lista) { const x = await ler(f); ok(`heurística: ${f} vem inteiro`, !x.isError && x.text.startsWith('#') && x.text.length > 10_000); }
+      for (const f of ['../SKILL.md', 'references/../../estrategia-jungle/SKILL.md', '/etc/passwd', 'livro-ux-estrategico.md']) { const x = await ler(f); ok(`heurística: ${f} é recusado e a resposta lista os válidos`, x.isError && lista.every((v) => x.text.includes(v))); }
+    } else if (passo === 'estrategia') {
+      ok('estratégia: o briefing lista as 4 referências', lista.length === 4);
+      ok('estratégia: o guia vem inteiro, com os itens 1 a 22', await ler('guia-estrategia-product-designers.md').then((x) => !x.isError && Array.from({ length: 22 }, (_, i) => `\n### ${i + 1}. `).every((t) => x.text.includes(t))));
+      for (const [f, capitulos] of Object.entries(LEITURA_BASE)) {
+        const indice = await ler(f); const secoes = secoesDoIndice(indice.text);
+        ok(`estratégia: ${f} devolve o índice`, !indice.isError && indice.text.startsWith('ÍNDICE') && indice.text.length < 10_000);
+        for (const c of capitulos) {
+          const s = secoes.find((x) => x.titulo.startsWith(`Capítulo ${c}:`)); const x = s && await ler(f, [s.n]);
+          ok(`estratégia: ${f}, capítulo ${c} lido inteiro pelo índice`, !!x && !x.isError && x.text.startsWith(`## Capítulo ${c}:`) && x.text.length === s.tamanho);
+        }
+        const tudo = await ler(f, secoes.map((x) => x.n)); ok(`estratégia: ${f} inteiro de uma vez é recusado`, tudo.isError && /menos seções/.test(tudo.text));
+      }
+      const artigos = secoesDoIndice((await ler('artigos-medium.md')).text).filter((x) => /^Capítulo \d\d — /.test(x.titulo));
+      ok('estratégia: o índice dos artigos tem os 51', artigos.length === 51);
+      const dois = await ler('artigos-medium.md', [artigos[8].n, artigos[3].n]);
+      ok('estratégia: duas seções vêm na ordem pedida', dois.text.startsWith('## Capítulo 09') && dois.text.indexOf('\n## Capítulo 04') > 0);
+      ok('estratégia: seção inexistente é recusada', await ler('artigos-medium.md', [999]).then((x) => x.isError && /inexistente/.test(x.text)));
+      ok('estratégia: referência da heurística é recusada', (await ler('teixeira-boas-praticas-ux.md')).isError);
+    } else {
+      ok(`${passo}: o briefing não fala de referências e a leitura é recusada`, !/REFERÊNCIAS DA SKILL|obter_referencia/.test(r.text) && (await ler('teixeira-boas-praticas-ux.md')).isError);
+    }
     if (passo === 'heuristica') {
       const file = await tool(token, 'obter_anexo', { anexoId: r.text.match(/Tela 1 · id (\S+)/)?.[1] });
       ok('obter_anexo devolve a tela enviada', file.content[1]?.type === 'image' && Buffer.from(file.content[1].data, 'base64').equals(png));
@@ -108,6 +139,7 @@ try {
     r = await tool(token, 'enviar_resultado', { iniciativaId: iid, passo, resultado: RESULTS[passo] });
   }
   ok('a plataforma avisa que terminou', /Análise concluída/.test(r.text));
+  ok('depois do fim não dá para ler referências', await ler('livro-ux-estrategico.md').then((x) => x.isError && /Não há análise em andamento/.test(x.text)));
   ok('depois do fim não sobra análise antiga aberta', (await tool(token, 'enviar_resultado', { iniciativaId: iid, passo: 'heuristica', resultado: RESULTS.heuristica })).isError);
   ok('pedir o briefing depois do fim não abre outra análise', /já foi concluída/.test((await tool(token, 'obter_briefing', { iniciativaId: iid })).text));
 

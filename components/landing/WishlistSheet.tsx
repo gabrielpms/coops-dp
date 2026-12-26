@@ -1,13 +1,15 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { ROLE_OPTIONS } from './data';
-import { WISH_CHANNELS, WISH_ROLES, WISH_TEAM_SIZES, EMAIL_RE } from '@/lib/validation';
+import { WISH_CHANNELS, WISH_ROLES, WISH_TEAM_SIZES, EMAIL_RE, type WishRole } from '@/lib/validation';
 import { label } from '../ds/tokens';
 import { Spinner } from '../ds/ScreenLoader';
 
 const LS = 'coops.wishlist';
-type Form = { name: string; email: string; role: number; teamSize: string; focus: number; pains: number[]; channels: number[]; beta: boolean; consent: boolean };
-export type WishSeed = { role?: number; focus?: number } | null;
+type Form = { name: string; email: string; role: WishRole | null; teamSize: string; focus: number; pains: number[]; channels: number[]; beta: boolean; consent: boolean };
+/** Papel já marcado ao abrir; null = a pessoa escolhe. */
+export type WishSeed = { role: WishRole } | null;
+const SEM_PAPEL = 'Escolha o seu papel para entrar na lista.';
 
 const field: React.CSSProperties = { fontFamily: 'inherit', fontSize: 'var(--fs-15)', color: 'var(--paper)', background: 'var(--ink-900)', border: '1.5px solid var(--ink-600)', borderRadius: 'var(--r-10)', minHeight: 48, padding: '0 14px', boxSizing: 'border-box', width: '100%' };
 
@@ -25,7 +27,7 @@ function Section({ n, title, sub, last, children }: { n: string; title: string; 
 const toggle = (arr: number[], i: number) => (arr.includes(i) ? arr.filter((x) => x !== i) : [...arr, i]);
 
 export function WishlistSheet({ seed, onClose }: { seed: WishSeed; onClose: () => void }) {
-  const [f, setF] = useState<Form>({ name: '', email: '', role: seed?.role ?? 1, teamSize: WISH_TEAM_SIZES[0], focus: seed?.focus ?? 2, pains: [], channels: [0], beta: true, consent: false });
+  const [f, setF] = useState<Form>({ name: '', email: '', role: seed?.role ?? null, teamSize: WISH_TEAM_SIZES[0], focus: 0, pains: [], channels: [0], beta: true, consent: false });
   const [sent, setSent] = useState(false);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -51,16 +53,17 @@ export function WishlistSheet({ seed, onClose }: { seed: WishSeed; onClose: () =
     if (!saved.email || !saved.token) return;
     fetch(`/api/wishlist?email=${encodeURIComponent(saved.email)}`, { headers: { 'x-wishlist-token': saved.token } }).then((r) => (r.ok ? r.json() : null)).then((d) => {
       const e = d?.entry; if (!e) return;
-      const role = Math.max(0, WISH_ROLES.indexOf(e.role));
-      const o = ROLE_OPTIONS[role];
+      const role = WISH_ROLES.find((x) => x === e.role) ?? null; // papel que não existe mais: a pessoa escolhe de novo ao editar
+      const o = role ? ROLE_OPTIONS[role] : { focus: [] as string[], pains: [] as string[] };
       setF({ name: e.name, email: e.email, role, teamSize: e.teamSize, focus: Math.max(0, o.focus.indexOf(e.focus)), pains: e.pains.map((p: string) => o.pains.indexOf(p)).filter((i: number) => i >= 0), channels: e.channels.map((c: string) => WISH_CHANNELS.indexOf(c as never)).filter((i: number) => i >= 0), beta: e.beta, consent: true });
       setSent(true);
     }).catch(() => {});
   }, []);
 
-  const o = ROLE_OPTIONS[f.role];
+  const o = f.role && ROLE_OPTIONS[f.role];
   const submit = async () => {
     if (!EMAIL_RE.test(f.email.trim())) { setErr('Precisamos de um e-mail válido.'); document.getElementById('wl-email')?.focus(); return; }
+    if (!f.role || !o) { setErr(SEM_PAPEL); document.querySelector<HTMLElement>('#wl-papeis button')?.focus(); return; }
     if (!f.consent) { setErr('Marque o aceite de comunicações para entrar na lista.'); return; }
     setBusy(true); setErr('');
     let saved: { email?: string; token?: string } = {};
@@ -68,7 +71,7 @@ export function WishlistSheet({ seed, onClose }: { seed: WishSeed; onClose: () =
     try {
       const r = await fetch('/api/wishlist', {
         method: 'POST', headers: { 'content-type': 'application/json', ...(saved.email === f.email.trim().toLowerCase() && saved.token ? { 'x-wishlist-token': saved.token } : {}) },
-        body: JSON.stringify({ name: f.name.trim(), email: f.email.trim(), role: WISH_ROLES[f.role], teamSize: f.teamSize, focus: o.focus[f.focus] ?? '', pains: f.pains.map((i) => o.pains[i]), channels: f.channels.map((i) => WISH_CHANNELS[i]), beta: f.beta, consent: true }),
+        body: JSON.stringify({ name: f.name.trim(), email: f.email.trim(), role: f.role, teamSize: f.teamSize, focus: o.focus[f.focus] ?? '', pains: f.pains.map((i) => o.pains[i]), channels: f.channels.map((i) => WISH_CHANNELS[i]), beta: f.beta, consent: true }),
       });
       const d = await r.json();
       if (!r.ok) { setErr(d.error ?? 'Não deu para salvar. Tente de novo.'); return; }
@@ -117,12 +120,14 @@ export function WishlistSheet({ seed, onClose }: { seed: WishSeed; onClose: () =
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}><label htmlFor="wl-nome" style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>Nome</label><input id="wl-nome" type="text" autoComplete="name" placeholder="Como te chamamos?" value={f.name} onChange={(e) => set({ name: e.target.value })} style={field} /></div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}><label htmlFor="wl-email" style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>E-mail de trabalho</label><input id="wl-email" type="email" autoComplete="email" placeholder="voce@empresa.com" required aria-required="true" value={f.email} onChange={(e) => set({ email: e.target.value })} style={{ ...field, borderColor: err.startsWith('Precisamos') ? 'var(--deck-jornada)' : 'var(--ink-600)' }} /></div>
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}><span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>Seu papel</span><div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{WISH_ROLES.map((l, i) => <Chip key={l} on={f.role === i} onClick={() => f.role !== i && set({ role: i, focus: 0, pains: [] })}>{l}</Chip>)}</div></div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}><span id="wl-papel" style={{ fontSize: 'var(--fs-13)', color: err === SEM_PAPEL ? 'var(--deck-jornada)' : 'var(--ink-300)' }}>Seu papel</span><div id="wl-papeis" role="group" aria-labelledby="wl-papel" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{WISH_ROLES.map((r) => <Chip key={r} on={f.role === r} onClick={() => { if (f.role === r) return; set({ role: r, focus: 0, pains: [] }); if (err === SEM_PAPEL) setErr(''); }}>{ROLE_OPTIONS[r].nome}</Chip>)}</div></div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', maxWidth: 280 }}><label htmlFor="wl-time" style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>Tamanho do time de design</label><select id="wl-time" value={f.teamSize} onChange={(e) => set({ teamSize: e.target.value })} style={{ ...field, padding: '0 12px' }}>{WISH_TEAM_SIZES.map((t) => <option key={t}>{t}</option>)}</select></div>
                 </Section>
-                <Section n="02" title="Seu interesse" sub={`Opções pensadas para ${o.short}. Mudam conforme o papel.`}>
+                <Section n="02" title="Seu interesse" sub={o ? `Opções pensadas para ${o.short}. Mudam conforme o papel.` : 'As opções mudam conforme o papel.'}>
+                  {!o ? <p style={{ margin: 0, fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>Escolha o seu papel para ver as opções.</p> : <>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}><span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>O que mais te interessou?</span><div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{o.focus.map((l, i) => <Chip key={l} on={f.focus === i} onClick={() => set({ focus: i })}>{l}</Chip>)}</div></div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}><span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>O que mais pesa hoje? <span style={{ color: '#6E6C78' }}>Quantos quiser</span></span><div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{o.pains.map((l, i) => <Chip key={l} on={f.pains.includes(i)} onClick={() => set({ pains: toggle(f.pains, i) })}>{l}</Chip>)}</div></div>
+                  </>}
                 </Section>
                 <Section n="03" title="Novidades" sub="Só o andamento do lançamento, sem spam." last>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}><span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>Onde prefere receber o andamento?</span><div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{WISH_CHANNELS.map((l, i) => <Chip key={l} on={f.channels.includes(i)} onClick={() => set({ channels: toggle(f.channels, i) })}>{l}</Chip>)}</div></div>
@@ -148,7 +153,7 @@ export function WishlistSheet({ seed, onClose }: { seed: WishSeed; onClose: () =
                 <h3 style={{ margin: 0, fontSize: 'clamp(30px, 5vw, 40px)', fontWeight: 700, letterSpacing: '-0.025em', lineHeight: 1.05 }}>Cadeira reservada{f.name.trim() ? `, ${f.name.trim().split(' ')[0]}` : ''}.</h3>
                 <p style={{ margin: 0, fontSize: 'var(--fs-16)', lineHeight: 1.55, color: '#D6D3DD' }}>Vamos mandar o andamento por {chText}. Quando a sua onda abrir, você recebe o convite primeiro.</p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
-                  <span style={pill}>{WISH_ROLES[f.role].toUpperCase()}</span><span style={pill}>{(o.focus[f.focus] ?? o.focus[0]).toUpperCase()}</span>
+                  {f.role && o && <><span style={pill}>{ROLE_OPTIONS[f.role].nome.toUpperCase()}</span><span style={pill}>{(o.focus[f.focus] ?? o.focus[0]).toUpperCase()}</span></>}
                   {f.beta && <span style={{ ...pill, background: 'var(--lilac-300)', color: 'var(--ink-900)', border: 0 }}>BETA TESTER</span>}
                 </div>
                 <div style={{ width: '100%', boxSizing: 'border-box', borderRadius: 'var(--r-14)', background: 'var(--ink-700)', border: '1px solid var(--ink-600)', padding: 'var(--sp-16)', display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-12)', alignItems: 'center', justifyContent: 'space-between' }}>
