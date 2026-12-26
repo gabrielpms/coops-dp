@@ -41,7 +41,7 @@ export function Iniciativas() {
           <h2 id="t-ini">O que falta saber antes de desenhar?</h2>
           <p className="corpo">Um pedido chega em uma frase. A Coops pergunta o que falta e reúne respostas, referências e telas. Quem faz design chega ao desenho sabendo o que resolver.</p>
           <p className="corpo" style={{ fontWeight: 700 }}>Cada projeto desses é uma iniciativa.</p>
-          <p className="nota">Quem lidera pode conectar o próprio Claude para analisar o material e receber um parecer.</p>
+          <p className="nota">Cada pessoa do time pode conectar o próprio Claude para analisar o material e receber um parecer.</p>
         </div>
         <div className="tampo conversa">
           <span className="etiqueta">Exemplo</span>

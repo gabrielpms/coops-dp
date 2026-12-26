@@ -79,7 +79,7 @@ A mesma história liga os blocos: o problema do bloco 5 ("Pessoas desistem no en
 
 ## Antes de ir ao ar
 
-- **IC conduzir iniciativas.** O bloco 5 fala com quem faz design, como no pedido e no PRD (seção 7), mas hoje o código só deixa o manager criar e conduzir (`lib/initiatives.ts`, linha 13). Ou a permissão muda antes, ou o texto volta a "Quem lidera conduz, e o time acompanha."
+- **IC conduzir iniciativas.** O Gabriel decidiu liberar em 26/12. Está em outra iniciativa (`iniciativas-para-ics`), que também deixa o IC conectar o próprio Claude. O bloco 5 já fala assim, então a landing só entra depois dela.
 - **Ecossistema.** Está sendo implementado em outra iniciativa e ainda não está na `main`. A página só deve ser publicada quando ele estiver no ar, já que aparece como disponível.
 
 
@@ -145,3 +145,4 @@ Protótipo: [prototipo.html](prototipo.html). Abre direto no navegador, com os s
 - 26/12: as cartas dos decks do Ecossistema ficaram largas, porque estavam estreitas demais (Gabriel).
 - 26/12: protótipo aprovado, desenvolvimento liberado (Gabriel).
 - 26/12: quem já está na lista e clica em outro papel no convite continua vendo a inscrição que fez, e muda o papel em editar. É o comportamento de hoje (PM).
+- 26/12: o bloco 5 diz que cada pessoa do time pode conectar o próprio Claude, e não só quem lidera. A página não diz se o IC conduz todas as iniciativas ou só as dele, porque isso ainda está em decisão (PM).
