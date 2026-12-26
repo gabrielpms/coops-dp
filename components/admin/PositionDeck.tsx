@@ -187,7 +187,7 @@ export function PositionDeck({ projectId, editing, positions, draft, onDraftChan
       <div role="tablist" aria-label="Nível" onKeyDown={arrowKeys} style={wrap}>
         {levels.map((l, i) => { const on = i === cur, ink = on ? 'var(--paper)' : 'var(--ink-900)'; return (
           <button key={nameKey(l.name)} type="button" role="tab" id={`pw-tab-${i}`} aria-selected={on} aria-controls="pw-painel" className="pw-seg" onClick={() => setCurKey(nameKey(l.name))}
-            style={{ ...chipStyle(on), fontSize: 'var(--fs-14)', borderRadius: 'var(--r-pill)', minHeight: 40, padding: '0 14px', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)' }}>
+            style={{ ...chipStyle(on), fontSize: 'var(--fs-14)', borderRadius: 'var(--r-pill)', minHeight: 40, padding: '0 14px', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)', overflowWrap: 'anywhere' }}>
             {l.name}<span style={srOnly}>{l.responsibilities.trim() ? ', com descrição' : ', sem descrição'}</span>
             <span aria-hidden="true" style={{ flex: 'none', boxSizing: 'border-box', width: 10, height: 10, borderRadius: '50%', border: `1.5px solid ${ink}`, background: l.responsibilities.trim() ? (on ? BG : ink) : 'transparent' }} />
           </button>
@@ -196,10 +196,10 @@ export function PositionDeck({ projectId, editing, positions, draft, onDraftChan
       <div role="tabpanel" id="pw-painel" aria-labelledby={`pw-tab-${cur}`} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
         {prev && (
           <div style={{ borderRadius: 'var(--r-14)', border: '1.5px dashed var(--ink-900)', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}>
-            <span style={label(10.5)}>NÍVEL ANTERIOR · {prev.name.toUpperCase()}</span><PreLine>{prev.responsibilities.trim() || 'Ainda sem descrição.'}</PreLine>
+            <span style={{ ...label(10.5), overflowWrap: 'anywhere' }}>NÍVEL ANTERIOR · {prev.name.toUpperCase()}</span><PreLine>{prev.responsibilities.trim() || 'Ainda sem descrição.'}</PreLine>
           </div>
         )}
-        <label htmlFor="pw-lv" style={{ fontSize: 'var(--fs-15)', fontWeight: 700 }}>Responsabilidades de {level?.name ?? 'o nível'}</label>
+        <label htmlFor="pw-lv" style={{ fontSize: 'var(--fs-15)', fontWeight: 700, overflowWrap: 'anywhere' }}>Responsabilidades de {level?.name ?? 'o nível'}</label>
         <textarea ref={levelRef} id="pw-lv" rows={5} maxLength={POSITION_MAX.text} placeholder="Ex.: Conduz uma frente sozinho, do problema ao handoff." value={level?.responsibilities ?? ''} onChange={(e) => setLevelText(e.target.value)} style={area(150)} />
         <SuggestButton onClick={suggestLevel} />
       </div>

@@ -1,6 +1,6 @@
 # Posições e níveis
 
-Status: desenvolvimento
+Status: pronto para o merge
 Pedido em: 26/12/2026 · Branch: claude/project-thread-dil664 · PR: —
 
 ## Pedido

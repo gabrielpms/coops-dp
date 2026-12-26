@@ -49,8 +49,8 @@ export function AdminCard({ bg, icon, big, bigLabel, tag, kicker, title, foot, o
         {tag && <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 'var(--fs-10)', letterSpacing: '0.06em', border: '1.5px dashed var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '2px 8px' }}>{tag}</span>}
         <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 'var(--fs-11)', letterSpacing: '0.08em' }}>{kicker}</span>
       </span>
-      <span style={{ fontSize: 'var(--fs-20)', fontWeight: 600, lineHeight: 1.2 }}>{title}</span>
-      <span style={{ width: '100%', boxSizing: 'border-box', fontSize: 'var(--fs-13)', lineHeight: 1.4, borderTop: '1.5px solid var(--ink-900)', paddingTop: 10, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{foot}</span>
+      <span style={{ fontSize: 'var(--fs-20)', fontWeight: 600, lineHeight: 1.2, overflowWrap: 'anywhere' }}>{title}</span>
+      <span style={{ width: '100%', boxSizing: 'border-box', fontSize: 'var(--fs-13)', lineHeight: 1.4, borderTop: '1.5px solid var(--ink-900)', paddingTop: 10, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', overflowWrap: 'anywhere' }}>{foot}</span>
     </button>
   );
 }

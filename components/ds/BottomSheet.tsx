@@ -47,7 +47,7 @@ export function BottomSheet({ tag, title, onClose, children, sub = 'Uma pergunta
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--sp-12)' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
               <span style={{ ...label(12, '0'), color: 'var(--lilac-300)' }}>{tag}</span>
-              <h2 style={{ margin: 0, fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.025em' }}>{title}</h2>
+              <h2 style={{ margin: 0, fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.025em', overflowWrap: 'anywhere' }}>{title}</h2>
               <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>{sub}</span>
             </div>
             <button type="button" aria-label="Fechar" onClick={onClose} className="coops-x"
