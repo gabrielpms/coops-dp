@@ -685,3 +685,7 @@ section[role=dialog]{padding-left:16px!important;padding-right:16px!important}.s
 
 /* Jornada: os ícones do protótipo usam a caixa de transformação padrão (view-box); só o confete (.jr-cf) usa fill-box. A regra global `.coops-card svg *` os entortava. */
 svg.jr-ic *:not(.jr-cf){transform-box:view-box}
+.coops-card.jr-carry:is(:hover,:focus-within,:focus-visible,:active){transform:none!important;animation:none!important}
+.jr-carry{outline:0}.jr-carry:focus-visible{outline:3px solid var(--lilac-300);outline-offset:3px}
+.jr-carry :focus-visible{outline-color:var(--ink-900)}
+.jr-carry [aria-disabled="true"]{opacity:.55;cursor:default}

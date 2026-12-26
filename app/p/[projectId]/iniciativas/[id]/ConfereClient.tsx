@@ -1,4 +1,5 @@
 'use client';
+import { TextArea } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -7,7 +8,7 @@ import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { AgentCardIcon, BannerAgent, type AgentKind } from '@/components/ds/icons/AgentIcons';
-import { cardInput, label } from '@/components/ds/tokens';
+import { label } from '@/components/ds/tokens';
 import { plural } from '@/lib/format';
 
 type Msg = { id: string; role: 'USER' | 'AGENT'; text: string };
@@ -104,7 +105,7 @@ export function ConfereClient({ user, projectId, initiative, doubts }: {
             </div>
           ) : null}
           <form onSubmit={(e) => { e.preventDefault(); void send(); }} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
-            <textarea id="conf-reply" aria-label="Sua resposta" maxLength={2000} placeholder="Explique com suas palavras" value={text} onChange={(e) => setText(e.target.value)} style={{ ...cardInput, minHeight: 100, resize: 'vertical' }} />
+            <TextArea id="conf-reply" aria-label="Sua resposta" maxLength={2000} placeholder="Explique com suas palavras" value={text} onChange={(e) => setText(e.target.value)} style={{ minHeight: 100 }} />
             <Button variant="dark" size="md" type="submit" className="ag-send" disabled={busy || !text.trim()} style={{ alignSelf: 'flex-start', opacity: text.trim() ? 1 : 0.5 }}>{busy ? 'Enviando…' : 'Enviar'}</Button>
           </form>
           {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}

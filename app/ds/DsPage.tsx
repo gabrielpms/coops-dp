@@ -1,3 +1,4 @@
+import { FIELD_TONES, Input, TextArea, type FieldTone } from '@/components/ds/Field';
 import { Avatar, BGS, HAIRS, SHIRTS, SKINS } from '@/components/avatar/Avatar';
 import { label, mono, chipStyle } from '@/components/ds/tokens';
 import { BUTTON_SIZES, BUTTON_VARIANTS, Button, type ButtonVariant } from '@/components/ds/Button';
@@ -10,6 +11,7 @@ import { StudyTypeIcon } from '@/components/ds/icons/StudyTypeIcon';
 import { EventTypeIcon } from '@/components/ds/icons/EventTypeIcon';
 import { JourneyCardIcon } from '@/components/ds/icons/JourneyCardIcon';
 import { AgentCardIcon, type AgentKind } from '@/components/ds/icons/AgentIcons';
+import { SegBar } from '@/components/ds/SegBar';
 import { EmptyDeckCard } from '@/components/ds/EmptyDeckCard';
 import { TOOL_ICON_PARTS } from '@/components/ds/icons/ToolIcons';
 import { ICP } from '@/components/ds/icons/SquadDeckIcons';
@@ -38,7 +40,7 @@ const isColor = (v: string) => /^(#|rgb|color-mix)/i.test(v) || /^var\(--(ink|li
 
 // Inventário do pacote: lido de components/ds (arquivos e exports). Ícone ou componente novo nessa pasta aparece aqui sozinho.
 const pkg = (sub: string) => { try { const dir = join(process.cwd(), 'components/ds', sub); return readdirSync(dir).filter((f) => /\.tsx?$/.test(f) && !/^tokens\.ts$/.test(f)).sort().map((f) => { const src = readFileSync(join(dir, f), 'utf8'); const names = [...new Set([...src.matchAll(/export\s+(?:default\s+)?(?:async\s+)?(?:function|const|class)\s+(\w+)/g)].map((m) => m[1]))]; return { file: f, names, lines: src.split('\n').length }; }); } catch { return []; } };
-const GROUPS = [["fundamentos","Fundamentos","Cores, tokens e tipografia: a base de tudo.",["Cores","Tokens","Tipografia","Pacote do design system"]],["componentes","Componentes","Controles, cartas, decks, avisos e estados da interface.",["Botões e controles","Seleção e campos","Mais informação","Cartas e pilha","Cartas do app","Banner do deck","Deck de perguntas","Calendário, carta em foco e agente","Avisos","Estados vazios","Carregamento"]],["icones","Ícones e avatares","Um ícone animado por deck, tipo e pergunta; o avatar da pessoa.",["Avatar","Ícones de banner","Administração · ícones de banner","Saúde · um ícone por pergunta","Brain gym · tipos de estudo","Deck de registros · tipos de carta","Entregas · carta de entrega","Jornada · objetivo e foco","Mesa do time · decks do squad","Ecossistema · decks e tipos de carta","Agente · confere o entendimento","Deck de ferramentas · ícone por tipo"]],["movimento","Movimento","Como as cartas entram, voam e reagem.",["Movimento · carta nova","Catálogo de animações"]]] as const;
+const GROUPS = [["fundamentos","Fundamentos","Cores, tokens e tipografia: a base de tudo.",["Cores","Tokens","Tipografia","Pacote do design system"]],["componentes","Componentes","Controles, cartas, decks, avisos e estados da interface.",["Botões e controles","Seleção e campos","Mais informação","Cartas e pilha","Cartas do app","Banner do deck","Deck de perguntas","Calendário, carta em foco e agente","Avisos","Estados vazios","Barra do objetivo","Carregamento"]],["icones","Ícones e avatares","Um ícone animado por deck, tipo e pergunta; o avatar da pessoa.",["Avatar","Ícones de banner","Administração · ícones de banner","Saúde · um ícone por pergunta","Brain gym · tipos de estudo","Deck de registros · tipos de carta","Entregas · carta de entrega","Jornada · objetivo e foco","Mesa do time · decks do squad","Ecossistema · decks e tipos de carta","Agente · confere o entendimento","Deck de ferramentas · ícone por tipo"]],["movimento","Movimento","Como as cartas entram, voam e reagem.",["Movimento · carta nova","Catálogo de animações"]]] as const;
 const DS_CSS = `
 html{scroll-behavior:smooth}
 .ds-shell{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1536px;margin:0 auto}
@@ -130,11 +132,15 @@ export function DsPage() {
         <button className="coops-mban-btn" style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 14, color: 'var(--paper)', background: 'var(--ink-900)', border: '2px solid var(--paper)', borderRadius: 12, minHeight: 48, padding: '0 18px' }}>+ Ação do banner</button>
         <button className="coops-x" aria-label="Fechar" style={{ width: 44, height: 44, borderRadius: 14, background: 'var(--paper)', border: '1.5px solid var(--ink-900)', color: 'var(--ink-900)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
       </div></Sec>
-      <Sec t="Seleção e campos"><div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 560 }}>
+      <Sec t="Seleção e campos" d="Input e TextArea de components/ds/Field, os mesmos das telas. A aparência mora em styles/field.css."><div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 560 }}>
         <div style={{ ...row, background: 'var(--paper)', borderRadius: 14, padding: 16 }}>{['Um', 'Dois', 'Três'].map((t, i) => <button key={t} type="button" className="tw-chip" aria-pressed={i === 0} style={chipStyle(i === 0)}>{t}</button>)}</div>
         <div role="tablist" aria-label="Exemplo de abas" style={row}>{['Todas', 'Ativas', 'Encerradas'].map((t, i) => <button key={t} type="button" role="tab" aria-selected={i === 0} style={{ fontFamily: 'inherit', fontWeight: i === 0 ? 600 : 400, fontSize: 14, color: i === 0 ? 'var(--ink-900)' : 'var(--paper)', background: i === 0 ? 'var(--paper)' : 'transparent', border: i === 0 ? 0 : '1px solid var(--ink-400)', borderRadius: 999, minHeight: 44, padding: '0 16px' }}>{t}</button>)}</div>
-        <input aria-label="Exemplo de campo" placeholder="Campo de texto" style={{ fontFamily: 'inherit', fontSize: 16, color: 'var(--paper)', background: 'var(--ink-800)', border: '1.5px solid var(--ink-600)', borderRadius: 12, padding: '12px 14px' }} />
-        <textarea aria-label="Exemplo de área" rows={3} placeholder="Área de texto" style={{ fontFamily: 'inherit', fontSize: 16, color: 'var(--paper)', background: 'var(--ink-800)', border: '1.5px solid var(--ink-600)', borderRadius: 12, padding: '12px 14px' }} />
+        {(Object.keys(FIELD_TONES) as FieldTone[]).map((t) => <div key={t} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><span style={label(11, '0')}>{t} · {FIELD_TONES[t]}</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, ...(t === 'card' ? { background: 'var(--deck-skills)', borderRadius: 14, padding: 16 } : {}) }}>
+            <Input tone={t} aria-label={`Exemplo de campo ${t}`} placeholder="Campo de texto" />
+            <TextArea tone={t} aria-label={`Exemplo de área ${t}`} rows={3} placeholder="Área de texto" />
+            {t === 'card' && <TextArea compact aria-label="Exemplo de área compacta" rows={2} placeholder="Área compacta" />}
+          </div></div>)}
       </div></Sec>
       <Sec t="Mais informação" d="Ícone ao lado do título de uma área; o balão abre ao clicar, focar ou passar o mouse. Fecha com Esc."><div style={{ ...row, alignItems: 'center' }}><h3 style={{ margin: 0, fontSize: 24, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>Título da área<InfoTip label="Mais informação sobre a área">Texto de apoio curto que explica a área sem ocupar espaço na tela.</InfoTip></h3></div></Sec>
       <Sec t="Cartas e pilha" d="Carta, pilha de cartas e carta encerrada."><div style={{ ...row, alignItems: 'flex-start' }}>
@@ -147,7 +153,8 @@ export function DsPage() {
       <Sec t="Deck de perguntas" d="Uma carta por vez; as próximas aparecem atrás e as respondidas saem pela esquerda."><WizardDemo /></Sec>
       <Sec t="Calendário, carta em foco e agente" d="Demos interativas dos componentes reais."><DsDemos /></Sec>
       <Sec t="Avisos" d="Pill agrupado por gravidade, cartas de aviso (bloqueio, atenção, info), ícones, aviso em linha e toast."><AlertsDemo /></Sec>
-      <Sec t="Estados vazios" d="Contorno tracejado na cor do deck, com a primeira ação."><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>{(['eventos', 'skills', 'gym', 'jornada'] as const).map((k) => <EmptyDeckCard key={k} kind={k} asManager skillCount={5} href="/ds" />)}</div></Sec>
+      <Sec t="Estados vazios" d="Contorno tracejado na cor do deck, com a primeira ação."><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>{(['eventos', 'skills', 'gym', 'jornada'] as const).map((k) => <EmptyDeckCard key={k} kind={k} asManager skillCount={5} href="/ds" />)}<EmptyDeckCard kind="jornada" asManager={false} skillCount={5} href="/ds" carry="2 cartas ficaram do Q4 2026" /></div></Sec>
+      <Sec t="Barra do objetivo" d="Um segmento por atividade: cheio é alcançada, metade é parcial, vazio é não alcançada."><div style={{ background: 'var(--deck-jornada)', borderRadius: 'var(--r-14)', padding: 16, maxWidth: 320 }}><SegBar goal={{ progress: 0, activities: [{ title: '1', signal: '', status: 'ATINGIDA' }, { title: '2', signal: '', status: 'PARCIAL' }, { title: '3', signal: '', status: 'NAO' }] }} /></div></Sec>
       <Sec t="Carregamento"><LoaderDemo /></Sec>
       <GroupHead id="icones" title="Ícones e avatares" desc="Um ícone animado por deck, tipo e pergunta; o avatar da pessoa." />
       <Sec t="Avatar"><div style={row}>
