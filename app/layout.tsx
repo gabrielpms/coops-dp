@@ -17,7 +17,8 @@ import '@/styles/ecosystem.css';
 import { CurtainGuard } from '@/components/nav/useCoopsRouter';
 
 export const metadata: Metadata = { title: 'Coops · your design companion', description: 'Gestão de time e iniciativas com agente, em cartas.' };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0E0E12' };
+// colorScheme: a Coops tem um tema só. Declarar os dois diz ao navegador que o site já cuida do modo escuro; quem fixa as cores é styles/base.css.
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0E0E12', colorScheme: 'light dark' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
