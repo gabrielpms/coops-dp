@@ -1,6 +1,6 @@
 # Storytelling da landing page
 
-Status: teste
+Status: pronto para merge
 Pedido em: 26/12/2026 · Branch: claude/project-thread-hme266
 
 ## Pedido
@@ -144,3 +144,4 @@ Protótipo: [prototipo.html](prototipo.html). Abre direto no navegador, com os s
 - 26/12: a linha do tempo anda sozinha com o mouse em cima e continua podendo ser arrastada (Gabriel).
 - 26/12: as cartas dos decks do Ecossistema ficaram largas, porque estavam estreitas demais (Gabriel).
 - 26/12: protótipo aprovado, desenvolvimento liberado (Gabriel).
+- 26/12: quem já está na lista e clica em outro papel no convite continua vendo a inscrição que fez, e muda o papel em editar. É o comportamento de hoje (PM).
