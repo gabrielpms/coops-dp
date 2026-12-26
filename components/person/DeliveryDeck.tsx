@@ -1,11 +1,12 @@
 'use client';
+import { Input, TextArea } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
-import { cardInput, chipStyle, label } from '../ds/tokens';
+import { chipStyle, label } from '../ds/tokens';
 import { hostOf } from '@/lib/validation';
 import { MONTHS_LONG, STATUS_LONG } from '@/lib/format';
 
@@ -57,10 +58,10 @@ export function DeliveryDeck({ personId, editing, initiatives, draft, onDraftCha
       <Title>Qual foi a entrega?</Title><Help>O título vira o nome da carta no deck. A descrição conta o que foi para o ar.</Help>
       <span style={label(11)}>{longDate(form.date)} · {editing ? 'data da entrega' : 'registrada automaticamente'}</span>
       <label htmlFor="dw-titulo" style={label()}>TÍTULO</label>
-      <input id="dw-titulo" type="text" value={form.title} placeholder="Ex.: Captura guiada na câmera" onChange={(e) => { set({ title: e.target.value }); setErrTitle(false); }} style={cardInput} />
+      <Input id="dw-titulo" type="text" value={form.title} placeholder="Ex.: Captura guiada na câmera" onChange={(e) => { set({ title: e.target.value }); setErrTitle(false); }} />
       <Err show={errTitle}>Dê um título à entrega para seguir.</Err>
       <label htmlFor="dw-desc" style={label()}>DESCRIÇÃO · OPCIONAL</label>
-      <textarea id="dw-desc" value={form.description} onChange={(e) => set({ description: e.target.value })} style={{ ...cardInput, minHeight: 100, resize: 'vertical' }} />
+      <TextArea id="dw-desc" value={form.description} onChange={(e) => set({ description: e.target.value })} style={{ minHeight: 100 }} />
     </>) },
     { id: 'ini', bg: 'var(--lilac-300)', node: (<>
       <Title>Ela faz parte de alguma iniciativa?</Title><Help>Se fizer, a entrega fica ligada à mesa da iniciativa.</Help>
@@ -75,12 +76,12 @@ export function DeliveryDeck({ personId, editing, initiatives, draft, onDraftCha
     </>) },
     { id: 'papel', bg: 'var(--deck-skills)', optional: true, node: (<>
       <Title>Qual foi o seu papel?</Title><Help>O que você puxou de ponta a ponta.</Help>
-      <textarea aria-label="Seu papel" value={form.role} onChange={(e) => set({ role: e.target.value })} style={{ ...cardInput, minHeight: 130, resize: 'vertical' }} />
+      <TextArea aria-label="Seu papel" value={form.role} onChange={(e) => set({ role: e.target.value })} style={{ minHeight: 130 }} />
     </>) },
     { id: 'links', bg: 'var(--deck-brain)', optional: true, node: (<>
       <Title>Quer anexar links?</Title><Help>Opcional. Figma, documento, PR, dashboard: o que ajuda a contar essa entrega.</Help>
       <form onSubmit={(e) => { e.preventDefault(); addLink(); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}>
-        <input type="text" aria-label="Link" placeholder="https://" value={typedLink} onChange={(e) => { setTypedLink(e.target.value); setLinkErr(false); }} style={{ ...cardInput, flex: '1 1 auto' }} /><Button variant="dark" type="submit">Adicionar</Button>
+        <Input type="text" aria-label="Link" placeholder="https://" value={typedLink} onChange={(e) => { setTypedLink(e.target.value); setLinkErr(false); }} style={{ flex: '1 1 auto' }} /><Button variant="dark" type="submit">Adicionar</Button>
       </form>
       <Err show={linkErr}>Esse link não parece válido. Confere e tenta de novo.</Err>
       {form.links.length === 0 && <span style={{ fontSize: 'var(--fs-14)' }}>Nenhum link anexado ainda.</span>}

@@ -8,7 +8,7 @@ const ok = (nome, passou, extra = '') => { if (!passou) falhas++; console.log(`$
 const mk = async (viewport = { width: 1280, height: 900 }) => { const p = await (await b.newContext({ viewport })).newPage(); p.on('pageerror', (e) => errors.push('pageerror ' + e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/40[0-9]/.test(m.text())) errors.push('console ' + m.text()); }); return p; };
 const call = (p, method, url, body) => p.evaluate(async ([m, u, bd]) => { const r = await fetch(u, { method: m, headers: { 'content-type': 'application/json' }, body: bd ? JSON.stringify(bd) : undefined }); return { status: r.status, data: await r.json().catch(() => null) }; }, [method, url, body]);
 const stamp = Date.now(), senha = 'senha-forte-123', icEmail = `eco-ic${stamp}@x.com`;
-const card = '.coops-wz-card:not([inert])', sheet = 'section[role=dialog]', modal = 'div[role=dialog]', txt = async (l) => (await l.innerText()).replace(/\s+/g, ' ');
+const card = '.coops-wz-card:not([inert])', sheet = 'section[role=dialog]', modal = 'div[role=dialog]', txt = async (l) => { await l.waitFor(); return (await l.innerText()).replace(/\s+/g, ' '); };
 
 // ---- preparo
 const p = await mk(); const dialogs = []; let aceitar = true; p.on('dialog', (d) => { dialogs.push(d.message()); return aceitar ? d.accept() : d.dismiss(); });
@@ -81,7 +81,7 @@ await p.locator('[data-card-id]').first().click(); await p.click(`${modal} [aria
 // ---- editar e remover carta
 await p.locator('[data-card-id][aria-label$="Pix agendado"]').click(); await p.click('button:text-is("Editar carta")'); await p.waitForSelector(sheet);
 ok('editar: só a sheet, na 1ª pergunta e preenchida', await p.locator('[role=dialog]').count() === 1 && await p.inputValue('#eco-titulo') === 'Pix agendado' && await p.locator(`${card}:has-text("PERGUNTA 1 DE 2")`).count() === 1);
-await p.fill('#eco-titulo', 'Pix agendado na conversa'); await next(2); await p.click('button:text-is("Salvar carta")'); await p.waitForSelector('[data-card-id][aria-label$="Pix agendado na conversa"]'); await p.reload(); ok('edição mantida', await p.locator('[data-card-id][aria-label$="Pix agendado na conversa"]').isVisible());
+await p.fill('#eco-titulo', 'Pix agendado na conversa'); await next(2); await p.click('button:text-is("Salvar carta")'); await p.waitForSelector('[data-card-id][aria-label$="Pix agendado na conversa"]'); await p.reload(); ok('edição mantida', await p.locator('[data-card-id][aria-label$="Pix agendado na conversa"]').waitFor().then(() => true, () => false));
 const remover = async () => { await p.locator('[data-card-id][aria-label$="Cashback"]').click(); await p.click('button:text-is("Editar carta")'); await next(2); await p.click('button:text-is("Remover esta carta")'); };
 aceitar = false; await remover(); await p.waitForTimeout(300); ok('remover pede confirmação e dá para desistir', dialogs.at(-1) === 'Remover a carta "Cashback"?' && await p.locator(sheet).count() === 1); await p.keyboard.press('Escape');
 aceitar = true; await remover(); await p.waitForSelector('[data-card-id][aria-label$="Cashback"]', { state: 'detached' }); await p.reload(); await p.waitForSelector('[data-card-id]'); ok('carta removida', await p.locator('[data-card-id]').count() === 3);

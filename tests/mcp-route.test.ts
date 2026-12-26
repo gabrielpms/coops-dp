@@ -15,6 +15,8 @@ describe('/api/mcp', () => {
       const r = await POST(req({ jsonrpc: '2.0', id: 1, method: 'ping' }, t));
       expect(r.status).toBe(401);
       expect(r.headers.get('www-authenticate')).toMatch(/Bearer/);
+      // o texto serve para o IC e para o manager
+      expect((await r.json()).error.message).toMatch(/Meus dados › Seu Claude.*Administração › Integrações/);
     }
   });
   it('com token válido responde o JSON-RPC', async () => {

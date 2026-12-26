@@ -1,3 +1,4 @@
+import { FIELD_TONES, Input, TextArea, type FieldTone } from '@/components/ds/Field';
 import { Avatar, BGS, HAIRS, SHIRTS, SKINS } from '@/components/avatar/Avatar';
 import { label, mono, chipStyle } from '@/components/ds/tokens';
 import { BUTTON_SIZES, BUTTON_VARIANTS, Button, type ButtonVariant } from '@/components/ds/Button';
@@ -131,11 +132,15 @@ export function DsPage() {
         <button className="coops-mban-btn" style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 14, color: 'var(--paper)', background: 'var(--ink-900)', border: '2px solid var(--paper)', borderRadius: 12, minHeight: 48, padding: '0 18px' }}>+ Ação do banner</button>
         <button className="coops-x" aria-label="Fechar" style={{ width: 44, height: 44, borderRadius: 14, background: 'var(--paper)', border: '1.5px solid var(--ink-900)', color: 'var(--ink-900)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
       </div></Sec>
-      <Sec t="Seleção e campos"><div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 560 }}>
+      <Sec t="Seleção e campos" d="Input e TextArea de components/ds/Field, os mesmos das telas. A aparência mora em styles/field.css."><div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 560 }}>
         <div style={{ ...row, background: 'var(--paper)', borderRadius: 14, padding: 16 }}>{['Um', 'Dois', 'Três'].map((t, i) => <button key={t} type="button" className="tw-chip" aria-pressed={i === 0} style={chipStyle(i === 0)}>{t}</button>)}</div>
         <div role="tablist" aria-label="Exemplo de abas" style={row}>{['Todas', 'Ativas', 'Encerradas'].map((t, i) => <button key={t} type="button" role="tab" aria-selected={i === 0} style={{ fontFamily: 'inherit', fontWeight: i === 0 ? 600 : 400, fontSize: 14, color: i === 0 ? 'var(--ink-900)' : 'var(--paper)', background: i === 0 ? 'var(--paper)' : 'transparent', border: i === 0 ? 0 : '1px solid var(--ink-400)', borderRadius: 999, minHeight: 44, padding: '0 16px' }}>{t}</button>)}</div>
-        <input aria-label="Exemplo de campo" placeholder="Campo de texto" style={{ fontFamily: 'inherit', fontSize: 16, color: 'var(--paper)', background: 'var(--ink-800)', border: '1.5px solid var(--ink-600)', borderRadius: 12, padding: '12px 14px' }} />
-        <textarea aria-label="Exemplo de área" rows={3} placeholder="Área de texto" style={{ fontFamily: 'inherit', fontSize: 16, color: 'var(--paper)', background: 'var(--ink-800)', border: '1.5px solid var(--ink-600)', borderRadius: 12, padding: '12px 14px' }} />
+        {(Object.keys(FIELD_TONES) as FieldTone[]).map((t) => <div key={t} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><span style={label(11, '0')}>{t} · {FIELD_TONES[t]}</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, ...(t === 'card' ? { background: 'var(--deck-skills)', borderRadius: 14, padding: 16 } : {}) }}>
+            <Input tone={t} aria-label={`Exemplo de campo ${t}`} placeholder="Campo de texto" />
+            <TextArea tone={t} aria-label={`Exemplo de área ${t}`} rows={3} placeholder="Área de texto" />
+            {t === 'card' && <TextArea compact aria-label="Exemplo de área compacta" rows={2} placeholder="Área compacta" />}
+          </div></div>)}
       </div></Sec>
       <Sec t="Mais informação" d="Ícone ao lado do título de uma área; o balão abre ao clicar, focar ou passar o mouse. Fecha com Esc."><div style={{ ...row, alignItems: 'center' }}><h3 style={{ margin: 0, fontSize: 24, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>Título da área<InfoTip label="Mais informação sobre a área">Texto de apoio curto que explica a área sem ocupar espaço na tela.</InfoTip></h3></div></Sec>
       <Sec t="Cartas e pilha" d="Carta, pilha de cartas e carta encerrada."><div style={{ ...row, alignItems: 'flex-start' }}>

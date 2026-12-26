@@ -1,10 +1,11 @@
 'use client';
+import { Input } from '@/components/ds/Field';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { Err, Help, Title } from '../wizard/parts';
-import { cardInput, chipStyle, label } from '../ds/tokens';
+import { chipStyle, label } from '../ds/tokens';
 
 export type PowerUpForm = { type: '' | 'MENTORIA' | 'CURSO' | 'PROJETO'; name: string; skill: string; frequency: string; progress: number };
 export type PowerUpDraft = Draft<PowerUpForm>;
@@ -63,12 +64,12 @@ export function PowerUpDeck({ personId, personName, skills, draft, onDraftChange
     </>) },
     { id: 'nome', bg: 'var(--paper)', node: (<>
       <Title>{t ? Q[t][0] : 'Qual é o nome?'}</Title><Help>{t ? Q[t][1] : 'Escolha o tipo antes.'}</Help>
-      <input type="text" aria-label="Nome do power up" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErrs({}); }} style={cardInput} />
+      <Input type="text" aria-label="Nome do power up" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErrs({}); }} />
       <Err show={errs.name}>Preencha para seguir.</Err>
     </>) },
     { id: 'skill', bg: 'var(--deck-skills)', optional: true, node: (<>
       <Title>Que skill ele acelera?</Title><Help>Ajuda o manager a ligar o power up ao PDI.</Help>
-      <input type="text" aria-label="Skill acelerada" placeholder="Ex.: Pesquisa" value={form.skill} onChange={(e) => set({ skill: e.target.value })} style={cardInput} />
+      <Input type="text" aria-label="Skill acelerada" placeholder="Ex.: Pesquisa" value={form.skill} onChange={(e) => set({ skill: e.target.value })} />
       {skills.length > 0 && <div role="group" aria-label="Skills do projeto" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{skills.map((s) => <button key={s} type="button" aria-pressed={form.skill === s} className="tw-chip" onClick={() => set({ skill: s })} style={chipStyle(form.skill === s)}>{s}</button>)}</div>}
     </>) },
     { id: 'ritmo', bg: 'var(--deck-brain)', optional: true, node: t === 'MENTORIA' ? (<>

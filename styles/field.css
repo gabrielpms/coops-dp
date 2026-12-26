@@ -1,0 +1,10 @@
+/* Campo compartilhado (Input e TextArea de components/ds/Field.tsx). Mudou aqui, muda na página /ds e em todas as telas que usam os dois. */
+.coops-field{font-family:inherit;font-size:var(--fs-16);min-height:52px;width:100%;box-sizing:border-box}
+textarea.coops-field{line-height:1.5;padding:12px 14px;border-radius:var(--r-12);resize:vertical}
+/* sobre carta clara (decks de perguntas, cartas em foco) */
+.coops-field--card{line-height:1.5;color:var(--ink-900);background:color-mix(in srgb, var(--paper) 65%, transparent);border:1.5px solid color-mix(in srgb, var(--ink-900) 30%, transparent);border-radius:var(--r-12);padding:12px 14px}
+/* sobre a mesa (formulários escuros) */
+.coops-field--desk{color:var(--paper);background:var(--ink-800);border:1.5px solid var(--ink-600);border-radius:var(--r-10);padding:0 14px}
+.coops-field--desk:focus{border-color:var(--lilac-300);box-shadow:0 0 0 4px color-mix(in srgb, var(--lilac-300) 18%, transparent)}
+/* resposta curta dentro de uma carta já aberta */
+textarea.coops-field--compact{font-size:var(--fs-15);line-height:normal;background:var(--paper);border-radius:var(--r-10);padding:10px 12px}

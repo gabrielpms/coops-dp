@@ -7,7 +7,7 @@ import { CORS, originOf } from '@/lib/oauth/core';
 export const maxDuration = 60;
 export const dynamic = 'force-dynamic';
 
-const unauthorized = (req: Request) => NextResponse.json({ jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Token inválido ou revogado. Gere um novo em Administração › Integrações.' } }, { status: 401, headers: { ...CORS, 'WWW-Authenticate': `Bearer realm="coops", resource_metadata="${originOf(req)}/.well-known/oauth-protected-resource/api/mcp"` } }); // resource_metadata: é por onde o Claude descobre o OAuth
+const unauthorized = (req: Request) => NextResponse.json({ jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Token inválido ou revogado. Gere um novo na plataforma: em Meus dados › Seu Claude ou, se você é manager, em Administração › Integrações.' } }, { status: 401, headers: { ...CORS, 'WWW-Authenticate': `Bearer realm="coops", resource_metadata="${originOf(req)}/.well-known/oauth-protected-resource/api/mcp"` } }); // resource_metadata: é por onde o Claude descobre o OAuth
 
 export const OPTIONS = () => new NextResponse(null, { status: 204, headers: CORS });
 

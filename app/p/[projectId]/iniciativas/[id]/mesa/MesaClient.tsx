@@ -1,4 +1,5 @@
 'use client';
+import { Input, TextArea } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
 import { retriggerAlerts } from '@/lib/alerts/client';
 import { ClaudeAnalysisSheet } from '@/components/initiative/ClaudeAnalysisSheet';
@@ -10,7 +11,7 @@ import { BackLink } from '@/components/ds/BackLink';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { BottomSheet } from '@/components/ds/BottomSheet';
-import { cardInput, label } from '@/components/ds/tokens';
+import { label } from '@/components/ds/tokens';
 import { CONTEXT_KINDS, CONTEXT_META } from '@/lib/validation';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
@@ -29,9 +30,8 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
   cards: Card[]; attachments: Att[]; resolved: { question: string; summary: string }[];
 }) {
   const { refresh, go } = useCoopsRouter();
-  const isManager = user.role === 'MANAGER';
   const closed = initiative.status === 'ENCERRADA';
-  const canEdit = isManager && !closed;
+  const canEdit = !closed;
   const [editing, setEditing] = useState<Kind | null>(null);
   const [text, setText] = useState('');
   const [links, setLinks] = useState<string[]>([]);
@@ -112,7 +112,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
           {closed && <span style={{ ...label(12, '0.08em'), color: 'var(--deck-skills)' }}>ENCERRADA · {OUTCOMES[initiative.closeOutcome as keyof typeof OUTCOMES]?.toUpperCase()}{initiative.closeNote ? ` · ${initiative.closeNote}` : ''}</span>}
           <div style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap', marginTop: 8 }}>
             {canEdit && <Button variant="primary" size="md" disabled={busy} onClick={identify} style={{ cursor: busy ? 'wait' : 'pointer' }}>{initiative.moment ? 'Analisar de novo com o meu Claude' : 'Analisar com o meu Claude'}</Button>}
-            {isManager && (closed ? <Button variant="ghost" size="md" disabled={busy} onClick={reopen}>Reabrir</Button> : <Button variant="ghost" size="md" onClick={() => { setNote(''); setError(null); setClosing(true); }}>Finalizar iniciativa</Button>)}
+            {closed ? <Button variant="ghost" size="md" disabled={busy} onClick={reopen}>Reabrir</Button> : <Button variant="ghost" size="md" onClick={() => { setNote(''); setError(null); setClosing(true); }}>Finalizar iniciativa</Button>}
           </div>
           {hasAnalysis && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/analise`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ver a análise do agente →</CoopsLink>}
           {initiative.moment && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/momento`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ver ferramentas do momento →</CoopsLink>}
@@ -121,7 +121,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
         </section>
 
         <section ref={gridRef} aria-label="Cartas da mesa" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>
-          <div className="coops-ichov" tabIndex={0} style={{ ...box, background: 'var(--lilac-300)', gridColumn: 'span 2', minHeight: 300, borderRadius: 'var(--r-32)', boxShadow: '12px 12px 0 var(--lilac-700)', margin: '0 12px 12px 0', padding: 'var(--sp-20)' }}>
+          <div className="coops-ichov ms-ini" tabIndex={0} style={{ ...box, background: 'var(--lilac-300)', minHeight: 300, borderRadius: 'var(--r-32)', boxShadow: '12px 12px 0 var(--lilac-700)', margin: '0 12px 12px 0', padding: 'var(--sp-20)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <svg width="60" height="60" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path className="ic-tw" d="M12 10v6M9 13h6" /><path className="ic-tw ic-tw2" d="M53 26v5M50.5 28.5h5" /><path className="ic-tw ic-tw3" d="M10 36h.01" /><path className="ic-tw ic-tw4" d="M55 8h.01" /><g className="ic-rocket"><path d="M32 6c10 8 14 20 10 34H22C18 26 22 14 32 6z" /><circle cx="32" cy="24" r="5" /><path d="M22 40l-8 10h12M42 40l8 10H38" /></g><path className="ic-fire" d="M26 42c0 7 3 11 6 19 3-8 6-12 6-19" /><path className="ic-fire ic-fire2" d="M29.5 42c0 4 1 7 2.5 11 1.5-4 2.5-7 2.5-11" /></svg>
               <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-44)', fontWeight: 600, lineHeight: 1 }}>{String(CONTEXT_KINDS.filter((k) => onTable(k)).length).padStart(2, '0')}</span><span style={label(11, '0')}>CONTEXTOS</span></span>
@@ -154,9 +154,9 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
       {editing && (
         <BottomSheet tag="MESA · CONTEXTO" title={CONTEXT_META[editing].title} onClose={() => setEditing(null)}>
           <p style={{ margin: 0, fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>{CONTEXT_META[editing].hint}</p>
-          <textarea aria-label="Texto da carta" maxLength={2000} placeholder="Escreva o que sabemos" value={text} onChange={(e) => setText(e.target.value)} style={{ ...cardInput, minHeight: 130, resize: 'vertical' }} />
+          <TextArea aria-label="Texto da carta" maxLength={2000} placeholder="Escreva o que sabemos" value={text} onChange={(e) => setText(e.target.value)} style={{ minHeight: 130 }} />
           <form onSubmit={(e) => { e.preventDefault(); addLink(); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}>
-            <input type="text" aria-label="Novo link" placeholder="+ Link (https://…)" value={link} onChange={(e) => setLink(e.target.value)} style={{ ...cardInput, flex: '1 1 auto' }} />
+            <Input type="text" aria-label="Novo link" placeholder="+ Link (https://…)" value={link} onChange={(e) => setLink(e.target.value)} style={{ flex: '1 1 auto' }} />
             <Button variant="dark" type="submit">Adicionar</Button>
           </form>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>
@@ -176,7 +176,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
             </label>
             <span style={{ fontSize: 'var(--fs-12)', color: 'var(--ink-300)' }}>Imagem, PDF, Office, texto ou vídeo, até 25 MB.</span>
             <form onSubmit={(e) => { e.preventDefault(); void importFigma(figmaUrl); }} style={{ display: 'flex', gap: 'var(--sp-8)', marginTop: 6 }}>
-              <input type="text" aria-label="Link do Figma" placeholder="Ou cole um link do Figma (arquivo, página ou frame)" value={figmaUrl} onChange={(e) => setFigmaUrl(e.target.value)} disabled={importing} style={{ ...cardInput, flex: '1 1 auto' }} />
+              <Input type="text" aria-label="Link do Figma" placeholder="Ou cole um link do Figma (arquivo, página ou frame)" value={figmaUrl} onChange={(e) => setFigmaUrl(e.target.value)} disabled={importing} style={{ flex: '1 1 auto' }} />
               <Button variant="dark" type="submit" disabled={importing || !figmaUrl.trim()} style={{ cursor: importing ? 'wait' : 'pointer', opacity: figmaUrl.trim() ? 1 : 0.5 }}>{importing ? 'Importando…' : 'Importar telas'}</Button>
             </form>
             {!figmaUrl.trim() && links.filter((l) => /figma\.com\//i.test(l)).slice(0, 2).map((l) => <Button variant="ghost" key={l} disabled={importing} onClick={() => void importFigma(l)} style={{ alignSelf: 'flex-start', overflowWrap: 'anywhere', textAlign: 'left', minHeight: 40, fontSize: 'var(--fs-13)' }}>Importar telas do link já adicionado · {l.replace(/^https?:\/\//, '').slice(0, 48)}</Button>)}
@@ -197,7 +197,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
           <div role="radiogroup" aria-label="Resultado" style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
             {(Object.keys(OUTCOMES) as (keyof typeof OUTCOMES)[]).map((o) => <button key={o} type="button" role="radio" aria-checked={outcome === o} onClick={() => setOutcome(o)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', minHeight: 44, padding: '0 16px', borderRadius: 'var(--r-pill)', cursor: 'pointer', color: outcome === o ? 'var(--ink-900)' : 'var(--paper)', background: outcome === o ? 'var(--lilac-300)' : 'transparent', border: outcome === o ? '2px solid var(--ink-900)' : '1.5px solid var(--ink-400)' }}>{OUTCOMES[o]}</button>)}
           </div>
-          <textarea aria-label="O que ficou de aprendizado" maxLength={1000} placeholder="O que ficou de aprendizado? (opcional)" value={note} onChange={(e) => setNote(e.target.value)} style={{ ...cardInput, minHeight: 100, resize: 'vertical' }} />
+          <TextArea aria-label="O que ficou de aprendizado" maxLength={1000} placeholder="O que ficou de aprendizado? (opcional)" value={note} onChange={(e) => setNote(e.target.value)} style={{ minHeight: 100 }} />
           {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
           <Button variant="primary" size="md" disabled={busy} onClick={finish} style={{ cursor: busy ? 'wait' : 'pointer', alignSelf: 'flex-start' }}>{busy ? 'Salvando…' : 'Finalizar e registrar no perfil'}</Button>
         </BottomSheet>

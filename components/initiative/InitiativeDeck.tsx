@@ -1,8 +1,9 @@
 'use client';
+import { Input, TextArea } from '@/components/ds/Field';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
-import { cardInput, label } from '../ds/tokens';
+import { label } from '../ds/tokens';
 
 export type InitiativeForm = { product: string; problem: string; need: string };
 export type InitiativeDraft = { form: InitiativeForm; step: number };
@@ -57,20 +58,19 @@ export function InitiativeDeck({ projectId, draft, onDraftChange, onClose, onSav
 
   const Title = ({ children }: { children: string }) => <span style={{ fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.15 }}>{children}</span>;
   const Help = ({ children }: { children: string }) => <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.45 }}>{children}</span>;
-  const area = { ...cardInput, minHeight: 130, resize: 'vertical' } as const;
   const cards: DeckCard[] = [
     { id: 'produto', bg: 'var(--lilac-300)', node: (<>
       <Title>Qual é o produto?</Title><Help>A frente do produto onde a iniciativa acontece. É o nome que aparece na carta.</Help>
-      <input type="text" aria-label="Produto da iniciativa" maxLength={160} placeholder="Ex.: Abertura de conta" value={form.product} onChange={(e) => { set({ product: e.target.value }); setErr(false); }} style={cardInput} />
+      <Input type="text" aria-label="Produto da iniciativa" maxLength={160} placeholder="Ex.: Abertura de conta" value={form.product} onChange={(e) => { set({ product: e.target.value }); setErr(false); }} />
       {err && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600 }}>Escreva o produto para seguir.</span>}
     </>) },
     { id: 'problema', bg: 'var(--deck-skills)', optional: true, node: (<>
       <Title>Qual é o problema?</Title><Help>O que está acontecendo hoje. Se ainda não está claro, pode pular: o agente pergunta depois.</Help>
-      <textarea aria-label="Problema" maxLength={1000} placeholder="Ex.: 4 em cada 10 pessoas abandonam o cadastro na etapa de documentos." value={form.problem} onChange={(e) => set({ problem: e.target.value })} style={area} />
+      <TextArea aria-label="Problema" maxLength={1000} placeholder="Ex.: 4 em cada 10 pessoas abandonam o cadastro na etapa de documentos." value={form.problem} onChange={(e) => set({ problem: e.target.value })} style={{ minHeight: 130 }} />
     </>) },
     { id: 'necessidade', bg: 'var(--deck-saude)', optional: true, node: (<>
       <Title>O que o negócio precisa?</Title><Help>A necessidade por trás da iniciativa. Se ficar em branco, o agente deduz e pede a sua confirmação.</Help>
-      <textarea aria-label="Necessidade" maxLength={1000} placeholder="Ex.: Aumentar a conclusão do cadastro sem piorar a segurança." value={form.need} onChange={(e) => set({ need: e.target.value })} style={area} />
+      <TextArea aria-label="Necessidade" maxLength={1000} placeholder="Ex.: Aumentar a conclusão do cadastro sem piorar a segurança." value={form.need} onChange={(e) => set({ need: e.target.value })} style={{ minHeight: 130 }} />
     </>) },
     { id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere a iniciativa?</Title><Help>Em seguida o agente confere se entendeu.</Help>

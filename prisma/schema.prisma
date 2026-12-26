@@ -302,7 +302,7 @@ model Initiative {
   status        InitiativeStatus @default(ABERTA)
   moment        Int?
   deducedNeed   String? // necessidade deduzida pelo agente (PRECISA CONFIRMAR)
-  tableOpenedAt DateTime? // quando o manager abriu a mesa (todas as dúvidas resolvidas)
+  tableOpenedAt DateTime? // quando a mesa foi aberta (todas as dúvidas resolvidas)
   deliveries    Delivery[]
   doubts        AgentDoubt[]
   contextCards  ContextCard[]

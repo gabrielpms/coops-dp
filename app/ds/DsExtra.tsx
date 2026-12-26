@@ -1,4 +1,5 @@
 'use client';
+import { TextArea } from '@/components/ds/Field';
 import { useState } from 'react';
 import { AdminCard, AddCard } from '@/components/admin/AdminBanner';
 import { IconBrief, IconUsers } from '@/components/ds/icons/AdminIcons';
@@ -10,7 +11,7 @@ import { ALERT_ICONS } from '@/components/ds/icons/AlertIcons';
 import { QuestionDeck, type DeckCard } from '@/components/wizard/QuestionDeck';
 import { Err, Help, Title } from '@/components/wizard/parts';
 import { ScreenLoader, Spinner } from '@/components/ds/ScreenLoader';
-import { cardInput, label, mono } from '@/components/ds/tokens';
+import { label, mono } from '@/components/ds/tokens';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 import { SKINS } from '@/components/avatar/Avatar';
 
@@ -107,8 +108,8 @@ export function WizardDemo() {
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
   const cards: DeckCard[] = [
-    { id: 'a', bg: 'var(--deck-jornada)', node: (<><Title>Qual é o objetivo?</Title><Help>Vira o título da carta.</Help><textarea aria-label="Objetivo" value={name} onChange={(e) => setName(e.target.value)} style={{ ...cardInput, minHeight: 110, resize: 'vertical' }} /><Err show={step === 0 && name.length > 0 && name.length < 3}>Escreva um pouco mais.</Err></>) },
-    { id: 'b', bg: 'var(--paper)', optional: true, node: (<><Title>Por que agora?</Title><Help>Opcional. O contexto ajuda a lembrar o combinado.</Help><textarea aria-label="Por quê" style={{ ...cardInput, minHeight: 110, resize: 'vertical' }} /></>) },
+    { id: 'a', bg: 'var(--deck-jornada)', node: (<><Title>Qual é o objetivo?</Title><Help>Vira o título da carta.</Help><TextArea aria-label="Objetivo" value={name} onChange={(e) => setName(e.target.value)} style={{ minHeight: 110 }} /><Err show={step === 0 && name.length > 0 && name.length < 3}>Escreva um pouco mais.</Err></>) },
+    { id: 'b', bg: 'var(--paper)', optional: true, node: (<><Title>Por que agora?</Title><Help>Opcional. O contexto ajuda a lembrar o combinado.</Help><TextArea aria-label="Por quê" style={{ minHeight: 110 }} /></>) },
     { id: 'r', bg: 'var(--lilac-300)', summary: true, node: (<><Title>Confere a carta?</Title><Help>Ela entra na jornada do ciclo.</Help><span style={{ fontSize: 15 }}>{name || '—'}</span></>) },
   ];
   return <div style={{ maxWidth: 560 }}><QuestionDeck tag="DS · DECK DE PERGUNTAS" cards={cards} step={step} onGo={(k) => setStep(Math.max(0, Math.min(2, k)))} nextLabel={step === 2 ? 'Criar carta' : 'Próxima'} /></div>;

@@ -1,9 +1,10 @@
 'use client';
+import { Input, TextArea } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from './QuestionDeck';
-import { cardInput, chipStyle, label, removableChip, segmentIcon } from '../ds/tokens';
+import { chipStyle, label, removableChip, segmentIcon } from '../ds/tokens';
 import { DEFAULT_SKILLS, EMAIL_RE, INDICATOR_SUGGESTIONS, SEGMENTS } from '@/lib/validation';
 
 export type ProjectForm = {
@@ -109,7 +110,7 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
   );
   const addRow = (k: 'ind' | 'con' | 'link' | 'skill', field: 'indicators' | 'competitors' | 'links' | 'skills', ph: string, aria: string) => (
     <form onSubmit={(e) => { e.preventDefault(); addTo(field, k); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}>
-      <input type="text" aria-label={aria} placeholder={ph} value={typed[k]} onChange={(e) => setTyped((t) => ({ ...t, [k]: e.target.value }))} style={{ ...cardInput, flex: '1 1 auto' }} />
+      <Input type="text" aria-label={aria} placeholder={ph} value={typed[k]} onChange={(e) => setTyped((t) => ({ ...t, [k]: e.target.value }))} style={{ flex: '1 1 auto' }} />
       <Button variant="dark" type="submit">Adicionar</Button>
     </form>
   );
@@ -128,20 +129,20 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
   const cards: DeckCard[] = [
     { id: 'empresa', bg: 'var(--lilac-300)', node: (<>
       <Title>Qual é a empresa?</Title><Help>O nome e o segmento aparecem na carta do projeto no hub.</Help>
-      <input id="pw-nome" type="text" aria-label="Nome da empresa" placeholder="Ex.: Nimbo Pay" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErrs((x) => ({ ...x, name: false })); }} style={cardInput} />
+      <Input id="pw-nome" type="text" aria-label="Nome da empresa" placeholder="Ex.: Nimbo Pay" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErrs((x) => ({ ...x, name: false })); }} />
       <Err show={errs.name}>Escreva o nome da empresa para seguir.</Err>
       <Mono htmlFor="pw-segmento">SEGMENTO · ESCOLHA UM OU ESCREVA O SEU</Mono>
-      <input id="pw-segmento" type="text" maxLength={60} placeholder="Ex.: Seguros, Games, Setor público…" value={form.segment} onChange={(e) => { set({ segment: e.target.value }); setErrs((x) => ({ ...x, segment: false })); }} style={cardInput} />
+      <Input id="pw-segmento" type="text" maxLength={60} placeholder="Ex.: Seguros, Games, Setor público…" value={form.segment} onChange={(e) => { set({ segment: e.target.value }); setErrs((x) => ({ ...x, segment: false })); }} />
       <div role="group" aria-label="Atalhos de segmento" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>
         {SEGMENTS.map((s) => { const on = form.segment.trim().toLowerCase() === s.toLowerCase(); return <button key={s} type="button" aria-pressed={on} className="tw-chip" onClick={() => { set({ segment: s }); setErrs((x) => ({ ...x, segment: false })); }} style={chipStyle(on)}>{s}</button>; })}
       </div>
       <Err show={errs.segment}>Escolha ou escreva o segmento para seguir.</Err>
       <Mono htmlFor="pw-desc">EM UMA FRASE · OPCIONAL</Mono>
-      <input id="pw-desc" type="text" placeholder="Ex.: Conta digital para quem abre a primeira conta" value={form.tagline} onChange={(e) => set({ tagline: e.target.value })} style={cardInput} />
+      <Input id="pw-desc" type="text" placeholder="Ex.: Conta digital para quem abre a primeira conta" value={form.tagline} onChange={(e) => set({ tagline: e.target.value })} />
     </>) },
     { id: 'estrategia', bg: 'var(--paper)', optional: true, node: (<>
       <Title>Para onde a empresa está indo?</Title><Help>E como o design contribui. O agente usa isso para dar contexto às iniciativas.</Help>
-      <textarea aria-label="Estratégia da empresa" placeholder="Ex.: Ser a primeira conta de quem nunca teve banco, com abertura simples e educação financeira no próprio app." value={form.strategy} onChange={(e) => set({ strategy: e.target.value })} style={{ ...cardInput, minHeight: 150, resize: 'vertical' }} />
+      <TextArea aria-label="Estratégia da empresa" placeholder="Ex.: Ser a primeira conta de quem nunca teve banco, com abertura simples e educação financeira no próprio app." value={form.strategy} onChange={(e) => set({ strategy: e.target.value })} style={{ minHeight: 150 }} />
     </>) },
     { id: 'indicadores', bg: 'var(--deck-skills)', optional: true, node: (<>
       <Title>Quais são os indicadores-chave?</Title><Help>Os números que mostram se o produto vai bem. Orientam iniciativas e entregas.</Help>
@@ -174,8 +175,8 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
       <Title>Quem entra na plataforma?</Title><Help>Cada pessoa recebe um convite por e-mail. Dá para convidar mais gente depois.</Help>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', borderRadius: 'var(--r-14)', border: '1.5px solid var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 55%, transparent)', padding: 'var(--sp-12)' }}>
         <div style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
-          <input type="text" aria-label="Nome da pessoa" placeholder="Nome" value={typed.pn} onChange={(e) => setTyped((t) => ({ ...t, pn: e.target.value }))} style={{ ...cardInput, flex: '1 1 160px', width: 'auto' }} />
-          <input type="email" aria-label="E-mail da pessoa" placeholder="nome@empresa.com" value={typed.pe} onChange={(e) => setTyped((t) => ({ ...t, pe: e.target.value }))} style={{ ...cardInput, flex: '1 1 200px', width: 'auto' }} />
+          <Input type="text" aria-label="Nome da pessoa" placeholder="Nome" value={typed.pn} onChange={(e) => setTyped((t) => ({ ...t, pn: e.target.value }))} style={{ flex: '1 1 160px', width: 'auto' }} />
+          <Input type="email" aria-label="E-mail da pessoa" placeholder="nome@empresa.com" value={typed.pe} onChange={(e) => setTyped((t) => ({ ...t, pe: e.target.value }))} style={{ flex: '1 1 200px', width: 'auto' }} />
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)' }}>
