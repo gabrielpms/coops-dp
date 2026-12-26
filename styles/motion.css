@@ -273,7 +273,8 @@
 @media (prefers-reduced-motion:reduce){.coops-tg{transition:none}}
 
 /* Botão "Voltar" padrão (components/nav/BackLink): pílula visível, sempre acima do banner, à esquerda */
-.coops-back{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:0 18px 0 14px;border-radius:999px;border:1.5px solid var(--ink-400);background:var(--ink-800);color:var(--paper);font-size:15px;text-decoration:none;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.coops-back{align-self:flex-start;max-width:100%;display:inline-flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:8px 18px 8px 14px;border-radius:999px;border:1.5px solid var(--ink-400);background:var(--ink-800);color:var(--paper);font-size:15px;text-decoration:none;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.coops-back span{min-width:0;overflow-wrap:anywhere}
 .coops-back b{font-weight:600}
 .coops-back svg{flex:none;transition:transform .2s ease}
 .coops-back:hover{background:#22222B;border-color:var(--lilac-300)}

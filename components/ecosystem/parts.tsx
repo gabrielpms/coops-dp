@@ -120,6 +120,6 @@ export async function ecoFetch<T = unknown>(url: string, method: 'POST' | 'PATCH
   try {
     const r = await fetch(url, { method, ...(body ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}) });
     const data = await r.json().catch(() => ({}));
-    return r.ok ? { data } : { error: data.error ?? 'Não deu para salvar. Tente de novo.' };
+    return r.ok ? { data } : { error: data.error ?? `Não deu para ${method === 'DELETE' ? 'remover' : 'salvar'}. Tente de novo.` };
   } catch { return { error: 'Sem conexão. Tente de novo.' }; }
 }

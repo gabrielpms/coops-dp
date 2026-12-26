@@ -1,6 +1,6 @@
 # Ecossistema
 
-Status: desenvolvimento
+Status: pronto para o merge
 Pedido em: 26/12/2026 (design de 10/12/2026) · PR: —
 
 ## Pedido
@@ -87,3 +87,4 @@ Banco (só acrescenta; repetir em `prisma/schema.sql`):
 - 26/12 (PM): o manager edita e o IC vê, igual aos decks do squad. O design não mostra a visão do IC. Reverter é simples, se o Gabriel quiser que o IC também escreva.
 - 26/12 (PM, revisão do design): "Ciclo Q4" e "semana 6 de 12" eram textos fixos e passam a vir do ciclo do projeto; na carta aparece o ciclo em que ela nasceu.
 - 26/12 (PM, revisão do design): remover produto ou carta pede confirmação, o que o protótipo não fazia.
+- 26/12 (PM, QA P1): nos Indicadores, a barra e a porcentagem só aparecem quando valor e meta são números claros na mesma unidade e o valor não passa da meta (não sabemos se maior é melhor); valor igual à meta é 100%. "4.8" é decimal e "1.200" é milhar.

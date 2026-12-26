@@ -118,6 +118,11 @@ export function cardFace(c: CardLike, now: EcoCycle) {
   };
 }
 
+/** Plural dos tipos no resumo da pilha. O que não está aqui não muda ("2 validando", "2 em uso", "2 suporte"). */
+const KIND_MANY: Record<string, string> = {
+  'Visão': 'visões', 'Estratégia': 'estratégias', 'Proposta de valor': 'propostas de valor', 'Diferencial': 'diferenciais', 'Problema': 'problemas', 'Gap': 'gaps',
+  'Planejado': 'planejados', 'Concluído': 'concluídos', 'Pesquisa': 'pesquisas', 'Experimento': 'experimentos',
+};
 /** Resumo do deck no rodapé da pilha. */
 export function deckFoot(deck: EcoDeckId, cards: EcoCardView[]): string {
   const n = cards.length;
@@ -126,16 +131,28 @@ export function deckFoot(deck: EcoDeckId, cards: EcoCardView[]): string {
   if (deck === 'indicadores') { const c = cards[0]; return `${c.title}: ${c.value || '—'}${c.target ? ` · meta ${c.target}` : ''}`; }
   const first = (kind: string) => cards.findIndex((c) => c.kind === kind);
   const top = kindCounts(deck, cards).sort((a, b) => b.n - a.n || first(a.kind) - first(b.kind)).slice(0, 2);
-  return top.length ? top.map((k) => `${k.n} ${k.kind.toLowerCase()}`).join(' · ') : `${n} ${plural(n, 'carta', 'cartas')}`;
+  return top.length ? top.map((k) => `${k.n} ${plural(k.n, k.kind.toLowerCase(), KIND_MANY[k.kind] ?? k.kind.toLowerCase())}`).join(' · ') : `${n} ${plural(n, 'carta', 'cartas')}`;
 }
 /** Só os tipos que têm carta, na ordem do deck. */
 export const kindCounts = (deck: EcoDeckId, cards: EcoCardView[]) => (ECO_RULES[deck].kinds ?? []).map((kind) => ({ kind, n: cards.filter((c) => c.kind === kind).length })).filter((k) => k.n > 0);
 
-/** Quanto da meta já foi alcançado, quando valor e meta são números ("42%" de "55%"). */
+/** Lê "42%", "4.8", "R$ 1.200,50" ou "3 dias". Ponto seguido de 3 algarismos é milhar; nos outros casos, decimal. */
+const NUMBER = /^([\p{L}\s$€£%/]*)(?:([1-9]\d{0,2}(?:\.\d{3})+)(,\d+)?|(\d+(?:[.,]\d+)?))([\p{L}\s$€£%/]*)$/u;
+function readNumber(text: string): { n: number; unit: string } | null {
+  const m = NUMBER.exec(text.trim());
+  if (!m) return null;
+  const [, before, thousands, cents = '', plain, after] = m;
+  const raw = thousands ? thousands.replace(/\./g, '') + cents : plain;
+  return { n: Number(raw.replace(',', '.')), unit: `${before.trim()}|${after.trim()}`.toLowerCase() };
+}
+/**
+ * Quanto da meta já foi alcançado ("42%" de "55%"), ou null quando não dá para afirmar: texto que não é um número
+ * claro, unidades diferentes ou valor acima da meta (não sabemos se maior é melhor). 100% só quando a meta foi atingida.
+ */
 export function goalProgress(value: string, target: string): number | null {
-  const num = (x: string) => { const n = parseFloat(x.replace('%', '').replace(/\./g, '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
-  const v = num(value), t = num(target);
-  return v !== null && t ? Math.max(0, Math.min(100, Math.round((v / t) * 100))) : null;
+  const v = readNumber(value), t = readNumber(target);
+  if (!v || !t || v.unit !== t.unit || t.n <= 0 || v.n > t.n) return null;
+  return v.n === t.n ? 100 : Math.min(99, Math.round((v.n / t.n) * 100));
 }
 export const betsInPlay = (cards: EcoCardView[]) => cards.filter((c) => c.deck === 'apostas' && (c.kind === 'Em aberto' || c.kind === 'Validando')).length;
 export const stat = (n: number, one: string, many: string): [string, string] => [pad2(n), plural(n, one, many)];
