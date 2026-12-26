@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useCallback, useEffect, type ComponentProps, type MouseEvent } from 'react';
+import { useCallback, useEffect, useReducer, useTransition, type ComponentProps, type MouseEvent } from 'react';
 
 /** Fica no layout raiz: tira a cortina quando a rota muda de fato, em vez de por tempo fixo (que revelava a página antiga em esperas longas). */
 export function CurtainGuard() {
@@ -16,14 +16,24 @@ export function CurtainGuard() {
 /** Cortina entre páginas: escurece (html.coops-leaving, 260 ms) enquanto a navegação já começa em paralelo, então a espera do servidor e a animação não se somam. */
 export function useCoopsRouter() {
   const router = useRouter();
+  // Quando o servidor responde rápido, o React às vezes recebe a página nova e não a mostra até a próxima renderização: a tela fica com o dado antigo.
+  // Enquanto a troca estiver pendente, uma renderização leve a cada 200 ms faz o React retomá-la.
+  const [pending, start] = useTransition();
+  const [, nudge] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    if (!pending) return;
+    const t = window.setInterval(nudge, 200);
+    return () => window.clearInterval(t);
+  }, [pending]);
   const go = useCallback((href: string, opts?: { replace?: boolean }) => {
     const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.documentElement.classList.add('coops-leaving');
-    (opts?.replace ? router.replace : router.push)(href);
+    start(() => (opts?.replace ? router.replace : router.push)(href));
     // A cortina só sai quando a nova página aparece (CurtainGuard); este tempo é só uma rede de segurança.
     window.setTimeout(() => document.documentElement.classList.remove('coops-leaving'), reduce ? 0 : 12000);
   }, [router]);
-  return { go, refresh: router.refresh };
+  const refresh = useCallback(() => start(() => router.refresh()), [router]);
+  return { go, refresh };
 }
 
 export function CoopsLink({ href, onClick, children, ...rest }: ComponentProps<typeof Link>) {
