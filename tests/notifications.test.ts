@@ -8,6 +8,7 @@ const s = vi.hoisted(() => ({
 const matches = (r: any, w: any) => r.userId === w.userId && (w.groupKey === undefined || r.groupKey === w.groupKey) && (w.id === undefined || (w.id.in ? w.id.in.includes(r.id) : r.id === w.id))
   && (w.type === undefined || r.type === w.type) && (w.readAt === undefined || r.readAt === w.readAt);
 vi.mock('@/lib/session', () => ({ currentUser: vi.fn(async () => s.me) }));
+vi.mock('@/lib/alerts/generate', () => ({ projectAlerts: vi.fn(async () => [{ id: 'a1', title: 'Conecte o Figma', action: { key: 'open-integrations' } }]) }));
 vi.mock('@/lib/db', () => {
   const notification = {
     findFirst: vi.fn(async ({ where }: any) => s.rows.find((r) => matches(r, where)) ?? null),
@@ -30,6 +31,7 @@ vi.mock('@/lib/db', () => {
   return { db };
 });
 
+import { POST as NOTIFY } from '@/app/api/projects/[id]/alerts/notify/route';
 import { GET } from '@/app/api/notifications/route';
 import { POST as READ } from '@/app/api/notifications/read/route';
 import { POST as EVENT } from '@/app/api/people/[personId]/events/route';
@@ -122,6 +124,12 @@ describe('novidades · gravação', () => {
     s.rows[0].readAt = new Date();
     await notifyRating(ana, person, { id: 'c', name: 'c' });
     expect(s.rows.map((r) => r.count)).toEqual([2, 1]);
+  });
+  it('"Avisar o manager": cliques repetidos da mesma pessoa contam uma vez; de outra pessoa, somam', async () => {
+    const ask = () => NOTIFY(post({ alertId: 'a1' }), { params: Promise.resolve({ id: 'p1' }) });
+    for (const me of [ana, ana, ana, bia]) { s.me = { ...me, role: 'IC' }; expect((await ask()).status).toBe(200); }
+    expect(s.rows).toHaveLength(1);
+    expect(s.rows[0]).toMatchObject({ type: 'PEDIDO', userId: 'dono', count: 2, actorName: 'Bia' });
   });
   it('se a novidade falhar, o registro do evento é salvo do mesmo jeito', async () => {
     s.broken = true;

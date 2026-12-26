@@ -108,7 +108,7 @@ export function NewsDemo() {
         <span style={{ color: 'var(--ink-300)', fontSize: 14 }}>O selo some no zero e vira 9+ acima de 9. O do meio abre a folha de 980 px.</span>
       </div>
       {list}
-      {open && <BottomSheet tag="EXEMPLO" title="Novidades" sub="BottomSheet com width, trapFocus, portal e returnFocus." onClose={() => setOpen(false)} width={980} trapFocus portal returnFocus={from}>{list}</BottomSheet>}
+      {open && <BottomSheet tag="EXEMPLO" title="Novidades" sub="BottomSheet com width, portal e returnFocus." onClose={() => setOpen(false)} width={980} portal returnFocus={from}>{list}</BottomSheet>}
     </div>
   );
 }

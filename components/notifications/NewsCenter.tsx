@@ -67,7 +67,7 @@ export function NewsCenter({ who, role }: { who: string; role: 'IC' | 'MANAGER' 
     <>
       <NewsButton buttonRef={button} unread={inbox ? unread : null} open={open} onClick={openSheet} />
       {open && (
-        <BottomSheet tag="TODOS OS SEUS PROJETOS" title="Novidades" sub="O que outras pessoas fizeram e pede a sua atenção." onClose={() => setOpen(false)} width={980} trapFocus portal sheetRef={sheet} returnFocus={button}>
+        <BottomSheet tag="TODOS OS SEUS PROJETOS" title="Novidades" sub="O que outras pessoas fizeram e pede a sua atenção." onClose={() => setOpen(false)} width={980} portal sheetRef={sheet} returnFocus={button}>
           <span className="coops-asr" aria-live="polite">{live}</span>
           {error === 'load' && <div className="coops-nvmsg"><InlineNotice action={{ label: 'Tentar de novo', onClick: retry }}>Não deu para carregar as novidades.</InlineNotice></div>}
           {!items && !error && <ScreenLoader fill={false} />}

@@ -19,7 +19,7 @@ export async function POST(req: Request, { params }: Ctx) {
   const a = (await projectAlerts(id, u)).find((x) => x.id === b.alertId);
   if (!a) return fail(404, 'Esse aviso já foi resolvido');
   try {
-    await saveNotification({ type: 'PEDIDO', projectId: id, actor: { id: u.id, name: u.name }, userId: p.ownerId, targetId: a.id, title: a.title, meta: { action: a.action.key }, groupKey: `pedido:${id}:${a.id}` });
+    await saveNotification({ type: 'PEDIDO', projectId: id, actor: { id: u.id, name: u.name }, userId: p.ownerId, targetId: a.id, title: a.title, meta: { action: a.action.key }, item: u.id, groupKey: `pedido:${id}:${a.id}` });
   } catch (e) {
     // aqui avisar é a própria ação: a pessoa precisa saber que não deu
     console.error('[novidades] "Avisar o manager" falhou:', e);

@@ -1,6 +1,6 @@
 'use client';
 import { InlineNotice } from '@/components/ds/InlineNotice';
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { FocusCard, FocusClose } from '@/components/ds/FocusCard';
@@ -10,6 +10,7 @@ import { CoopsLink } from '@/components/nav/useCoopsRouter';
 import { mono } from '@/components/ds/tokens';
 import { firstName } from '@/lib/format';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
+import { settleMarks, withMarks, type GradeKind, type Mark } from './gradeMarks';
 
 type SK = { id: string; name: string; categoryId: string | null; self: number; manager: number; gym: number };
 const RUBRIC = ['Ainda não pratica', 'Pratica com apoio', 'Pratica sozinho(a)', 'Referência no squad', 'Referência na empresa e ensina'];
@@ -20,22 +21,32 @@ export function SkillsClient({ user, person, projectId, cycle, isOwn, canGrade, 
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null }; projectId: string; cycle: string; isOwn: boolean; canGrade: boolean;
   categories: { id: string; name: string }[]; skills: SK[];
 }) {
-  const [skills, setSkills] = useState(initial);
-  useEffect(() => { setSkills(initial); }, [initial]); // dados novos do servidor, por exemplo ao abrir uma novidade desta mesma tela
+  const [server, setServer] = useState(initial);
+  const [marks, setMarks] = useState<Mark[]>([]);
+  const seq = useRef(0), latest = useRef(new Map<string, number>());
+  // dados novos do servidor, por exemplo ao abrir uma novidade desta mesma tela: entram sem apagar notas que eles ainda não trazem
+  if (server !== initial) { setServer(initial); setMarks(settleMarks(marks, server, initial)); }
+  const skills = withMarks(initial, marks);
   const [cat, setCat] = useState<string>('todas');
   const [warn, setWarn] = useState<{ msg: string; retry: () => void } | null>(null);
   const [open, setOpen] = useState<{ id: string; rect: DOMRect | null } | null>(null);
   const fn = firstName(person.name);
   const catName = (id: string | null) => categories.find((c) => c.id === id)?.name ?? '';
 
-  // Atualização otimista (PRD 6.2): a nota muda na hora; se o servidor falhar, volta e oferece "Tentar de novo".
-  const grade = async (s: SK, kind: 'self' | 'manager', n: number) => {
-    const prev = skills;
-    setSkills((all) => all.map((x) => (x.id === s.id ? { ...x, [kind]: n } : x))); setWarn(null);
+  // Atualização otimista (PRD 6.2): a nota muda na hora; se o servidor falhar, só ela volta, e a tela oferece "Tentar de novo".
+  const grade = async (s: SK, kind: GradeKind, n: number) => {
+    const id = ++seq.current, key = `${s.id}:${kind}`;
+    latest.current.set(key, id);
+    setMarks((all) => [...all, { n: id, skillId: s.id, kind, value: n, saved: false }]); setWarn(null);
     try {
       const r = await fetch(`/api/people/${person.id}/ratings`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ skillId: s.id, [kind === 'self' ? 'selfScore' : 'managerScore']: n === 0 ? null : n }) });
       if (!r.ok) throw new Error();
-    } catch { setSkills(prev); setWarn({ msg: 'Não deu para salvar a nota.', retry: () => grade(s, kind, n) }); }
+      setMarks((all) => all.map((m) => (m.n === id ? { ...m, saved: true } : m)));
+    } catch {
+      setMarks((all) => all.filter((m) => m.n !== id));
+      // se a pessoa já deu outra nota na mesma skill, tentar esta de novo apagaria a mais nova
+      if (latest.current.get(key) === id) setWarn({ msg: 'Não deu para salvar a nota.', retry: () => grade(s, kind, n) });
+    }
   };
   // Skills já avaliadas vêm primeiro (pelo que está salvo ao abrir a tela, para a carta não pular enquanto a pessoa dá a nota); a ordem original se mantém dentro de cada grupo.
   const [wasRated] = useState(() => new Set(initial.filter((x) => x.self > 0 || x.manager > 0).map((x) => x.id)));

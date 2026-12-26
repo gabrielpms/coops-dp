@@ -46,12 +46,10 @@
 .coops-nvempty__x span{font-size:var(--fs-15);line-height:1.5;color:var(--ink-300)}
 .coops-nvend{margin:0;text-align:center;font-size:var(--fs-14);color:var(--ink-300)}
 @media (max-width:640px){.coops-nvlist{grid-template-columns:minmax(0,1fr);gap:var(--sp-12)}.coops-nvc{min-height:0}}
-/* o texto da confirmação cabe em uma linha no celular */
-.coops-atoast{width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box}
 /* linha "Aberta por" na carta da iniciativa */
 .in-prob{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .in-by{font-size:var(--fs-12);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){
-  .coops-nvb,.coops-nvb *,.coops-nvc,.coops-nvc *,.coops-card,.coops-card *,.coops-overlay,.coops-sheet,.coops-loader,.ld-card,.hb-av{animation:none!important;transition:none!important}
-  .coops-card:hover,.coops-card:focus-visible,.coops-nvc:hover .coops-nvc__ft svg{transform:none!important}
+  .coops-nvb,.coops-nvb *,.coops-nvc,.coops-nvc *{animation:none!important;transition:none!important}
+  .coops-card.coops-nvc:is(:hover,:focus-visible),.coops-nvc:hover .coops-nvc__ft svg{transform:none!important}
 }

@@ -7,14 +7,10 @@ import { SHEET_EVENT } from '@/lib/alerts/client';
 /** Um sheet por vez: o componente é montado por quem o controla; este contador garante o aviso em dev. */
 let openSheets = 0;
 
-const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
-
 type Props = {
   tag: string; title: string; onClose: () => void; children: ReactNode; sub?: string;
   /** Largura do conteúdo, em px. */
   width?: number;
-  /** Tab circula só dentro da folha. */
-  trapFocus?: boolean;
   /** Renderiza no `body`, para a folha não depender de quem a abriu. Só para folhas abertas por uma ação, nunca na primeira renderização. */
   portal?: boolean;
   /** Dá acesso à folha, por exemplo para devolver o foco a ela quando um botão some. */
@@ -23,7 +19,7 @@ type Props = {
   returnFocus?: RefObject<HTMLElement | null>;
 };
 
-export function BottomSheet({ tag, title, onClose, children, sub = 'Uma pergunta por carta.', width = 680, trapFocus = false, portal = false, sheetRef, returnFocus }: Props) {
+export function BottomSheet({ tag, title, onClose, children, sub = 'Uma pergunta por carta.', width = 680, portal = false, sheetRef, returnFocus }: Props) {
   const own = useRef<HTMLElement>(null);
   const ref = sheetRef ?? own;
   // onClose costuma ser uma função nova a cada render do pai (ex.: rascunho salvo); guardá-la em ref evita reexecutar o efeito e roubar o foco do campo.
@@ -51,22 +47,9 @@ export function BottomSheet({ tag, title, onClose, children, sub = 'Uma pergunta
     window.addEventListener('keydown', esc);
     return () => { openSheets--; document.body.style.overflow = body; window.removeEventListener('keydown', esc); (returnFocus?.current ?? prev)?.focus?.(); };
   }, []);
-  useEffect(() => {
-    if (!trapFocus) return;
-    const tab = (e: KeyboardEvent) => {
-      const box = ref.current;
-      if (e.key !== 'Tab' || !box) return;
-      const f = [...box.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((x) => x.getClientRects().length);
-      if (!f.length) { e.preventDefault(); return; }
-      const a = document.activeElement, out = !box.contains(a);
-      if (e.shiftKey ? out || a === box || a === f[0] : out || a === f[f.length - 1]) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
-    };
-    window.addEventListener('keydown', tab);
-    return () => window.removeEventListener('keydown', tab);
-  }, [trapFocus, ref]);
   const sheet = (
     <>
-      <button type="button" aria-label="Fechar" tabIndex={trapFocus ? -1 : undefined} onClick={onClose} className="coops-overlay"
+      <button type="button" aria-label="Fechar" onClick={onClose} className="coops-overlay"
         style={{ position: 'fixed', inset: 0, zIndex: 90, border: 0, padding: 0, background: 'color-mix(in srgb, var(--ink-900) 72%, transparent)', backdropFilter: 'blur(3px)', cursor: 'pointer' }} />
       <section ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="coops-sheet"
         /* as cartas de trás, giradas, passam da borda: sem isto, focar um botão empurra a sheet para o lado em tela estreita */
