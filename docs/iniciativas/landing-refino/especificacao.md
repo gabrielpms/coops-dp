@@ -1,6 +1,6 @@
 # Refino visual da landing
 
-Status: desenvolvimento
+Status: no ar
 Pedido em: 26/12/2026
 Pull request: 
 

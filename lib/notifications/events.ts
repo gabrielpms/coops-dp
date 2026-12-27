@@ -39,7 +39,7 @@ export const notifyInitiative = (actor: Actor, projectId: string, i: { id: strin
   type: 'INICIATIVA', projectId, actor: { id: actor.id, name: actor.name }, userId: await managerUserOf(projectId, { userId: actor.id }), targetId: i.id, title: i.product, groupKey: `iniciativa:${i.id}`,
 }));
 
-/** Mudou quem vê a saúde da pessoa. `viewer` nulo: só ela. As respostas nunca entram na novidade. */
-export const notifyHealthAccess = (actor: Actor, person: Person, viewer: string | null) => notify(() => ({
-  ...base(person, actor), type: 'SAUDE', userId: person.userId, title: viewer, groupKey: `saude:${person.id}`,
+/** Mudou quem vê a saúde da pessoa. `viewer` nulo: só ela. Uma carta por quem passou a ver, para nenhuma mudança sumir. As respostas nunca entram na novidade. */
+export const notifyHealthAccess = (actor: Actor, person: Person, viewer: { id: string; name: string } | null) => notify(() => ({
+  ...base(person, actor), type: 'SAUDE', userId: person.userId, title: viewer?.name ?? null, groupKey: `saude:${person.id}:${viewer?.id ?? 'ninguem'}`,
 }));

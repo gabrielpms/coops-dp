@@ -16,6 +16,6 @@ export async function watchHealthAccess(projectId: string): Promise<(actor: { id
       const old = before.get(id);
       return old && old.userId === now.userId && old.viewer?.id !== now.viewer?.id;
     });
-    await Promise.all(changed.map(([id, now]) => notifyHealthAccess(actor, { id, projectId, userId: now.userId }, now.viewer?.name ?? null)));
+    await Promise.all(changed.map(([id, now]) => notifyHealthAccess(actor, { id, projectId, userId: now.userId }, now.viewer)));
   };
 }

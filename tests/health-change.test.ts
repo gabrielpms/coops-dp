@@ -15,7 +15,7 @@ beforeEach(() => { Object.assign(s, { people: [], saved: [], broken: 0, reads: 0
 describe('aviso de quem vê a saúde', () => {
   it('avisa só quem teve mudança', async () => {
     expect(await change([person('Ana'), person('Beto')], [person('Ana', [lead('Bia')]), person('Beto')])).toEqual([['u-Ana', 'Bia']]);
-    expect(s.saved[0]).toMatchObject({ type: 'SAUDE', projectId: 'p1', personId: 'p-Ana', groupKey: 'saude:p-Ana' });
+    expect(s.saved[0]).toMatchObject({ type: 'SAUDE', projectId: 'p1', personId: 'p-Ana', groupKey: 'saude:p-Ana:u-Bia' });
   });
   it('liderança sem conta: só a pessoa vê; trocar uma sem conta por outra não muda nada', async () => {
     expect(await change([person('Ana')], [person('Ana', [lead('Bia', null)])])).toEqual([['u-Ana', null]]);
@@ -35,9 +35,9 @@ describe('aviso de quem vê a saúde', () => {
     expect(log).toHaveBeenCalled();
     log.mockRestore();
   });
-  it('a carta diz quem vê agora, mesmo juntando mudanças', () => {
+  it('a carta diz quem passou a ver', () => {
     const card = { type: 'SAUDE', projectId: 'p1', actorName: 'Dona', personId: 'pe1', targetId: null, meta: {} };
-    for (const count of [1, 3]) expect(present({ ...card, title: 'Bia', count })).toEqual({ title: 'Agora Bia vê as suas respostas de saúde', detail: 'Inclui as que você já deu. Mudança feita por Dona.', href: '/p/p1/pessoas/pe1/saude' });
-    expect(present({ ...card, title: null, count: 1 })).toMatchObject({ title: 'Agora só você vê as suas respostas de saúde', detail: 'Mudança feita por Dona.' });
+    for (const count of [1, 3]) expect(present({ ...card, title: 'Bia', count })).toEqual({ title: 'Bia passou a ver as suas respostas de saúde', detail: 'Inclui as que você já deu. Mudança feita por Dona.', href: '/p/p1/pessoas/pe1/saude' });
+    expect(present({ ...card, title: null, count: 1 })).toMatchObject({ title: 'As suas respostas de saúde ficaram só com você', detail: 'Mudança feita por Dona.' });
   });
 });

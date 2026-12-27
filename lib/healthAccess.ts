@@ -22,21 +22,22 @@ const select = {
   squads: { where: { squad: { deletedAt: null } }, orderBy: { squad: { createdAt: 'asc' } }, select: { squad: { select: { leaderships: lead } } } },
   project: { select: { owner: { select: { id: true, name: true } } } },
 } as const satisfies Prisma.PersonSelect;
-const leaderOf = (p: Prisma.PersonGetPayload<{ select: typeof select }>) => pickLeader(p, p.reportsTo, p.squads.flatMap((s) => s.squad.leaderships), p.project.owner);
+/** A liderança ainda sem conta não vê, então não sobra ninguém além da pessoa. */
+const viewerOf = (p: Prisma.PersonGetPayload<{ select: typeof select }>) => {
+  const l = pickLeader(p, p.reportsTo, p.squads.flatMap((s) => s.squad.leaderships), p.project.owner);
+  return l?.userId ? { id: l.userId, name: l.name } : null;
+};
 
 /** Quem, além da própria pessoa, vê as respostas de saúde dela (decisão do Gabriel, 26/12/2026). */
 export async function healthAccess(personId: string, viewerId: string): Promise<{ canSee: boolean; leader: string | null }> {
   const p = await db.person.findUniqueOrThrow({ where: { id: personId }, select });
-  const leader = leaderOf(p);
-  return { canSee: p.userId === viewerId || (!!leader && leader.userId === viewerId), leader: leader?.name ?? null };
+  const viewer = viewerOf(p);
+  return { canSee: p.userId === viewerId || viewer?.id === viewerId, leader: viewer?.name ?? null };
 }
 
-/** Quem vê as respostas de cada pessoa com conta no projeto. `viewer` nulo: ninguém além dela (a liderança ainda sem conta não vê). */
+/** Quem vê as respostas de cada pessoa com conta no projeto. `viewer` nulo: ninguém além dela. */
 export type HealthViewers = Map<string, { userId: string; viewer: { id: string; name: string } | null }>;
 export async function healthViewers(projectId: string): Promise<HealthViewers> {
   const people = await db.person.findMany({ where: { projectId, deletedAt: null, userId: { not: null } }, select });
-  return new Map(people.map((p) => {
-    const l = leaderOf(p);
-    return [p.id, { userId: p.userId!, viewer: l?.userId ? { id: l.userId, name: l.name } : null }];
-  }));
+  return new Map(people.map((p) => [p.id, { userId: p.userId!, viewer: viewerOf(p) }]));
 }

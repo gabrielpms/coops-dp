@@ -17,8 +17,8 @@ Uma novidade para a pessoa sempre que muda quem vê as respostas dela, por qualq
 
 | Situação | Título | Detalhe |
 |---|---|---|
-| Outra pessoa passa a ver | Agora `<nome>` vê as suas respostas de saúde | Inclui as que você já deu. Mudança feita por `<ator>`. |
-| A liderança ainda não tem conta | Agora só você vê as suas respostas de saúde | Mudança feita por `<ator>`. |
+| Outra pessoa passa a ver | `<nome>` passou a ver as suas respostas de saúde | Inclui as que você já deu. Mudança feita por `<ator>`. |
+| A liderança ainda não tem conta | As suas respostas de saúde ficaram só com você | Mudança feita por `<ator>`. |
 
 A carta abre a tela de saúde da pessoa. Usa o rótulo SAÚDE, a cor `--deck-saude` e o ícone de coração.
 
@@ -29,11 +29,11 @@ A carta abre a tela de saúde da pessoa. Usa o rótulo SAÚDE, a cor `--deck-sau
 
 ## Critérios de aceite
 
-1. Quando muda quem vê a saúde, só as pessoas afetadas recebem a novidade, com o nome de quem vê agora e de quem fez a mudança.
+1. Quando muda quem vê a saúde, só as pessoas afetadas recebem a novidade, com o nome de quem passou a ver e de quem fez a mudança.
 2. Vale para todos os caminhos de "O que entra".
 3. Editar nome, cargo ou avatar, ou qualquer mudança em que quem vê continua a mesma pessoa, não avisa.
 4. Quem fez a mudança não recebe. Quem entrou no projeto na mesma ação também não.
-5. Várias mudanças não lidas viram uma carta só, com a situação atual.
+5. Cada pessoa que passou a ver tem a sua carta, mesmo que deixe de ver antes de a novidade ser lida. Repetir a mesma mudança atualiza a carta, sem criar outra.
 6. A novidade nunca traz respostas nem notas de saúde.
 7. Se a novidade falhar, a mudança é salva do mesmo jeito.
 8. A carta funciona em 1280 px e 390 px, e o toque abre a tela de saúde da pessoa.
@@ -46,5 +46,6 @@ A carta abre a tela de saúde da pessoa. Usa o rótulo SAÚDE, a cor `--deck-sau
 
 ## Decisões
 
+- 27/12/2026: depois da rodada 1 do QA, cada mudança tem a sua carta, e a tela passa a dizer "Só você vê" quando a liderança não tem conta (PM).
 - 27/12/2026: o nome é o da carta da pessoa no projeto, como já aparece no perfil (PM).
 - 27/12/2026: sem protótipo próprio, porque usa a carta de Novidades que já existe (PM).
