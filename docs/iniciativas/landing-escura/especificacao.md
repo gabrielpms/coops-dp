@@ -1,7 +1,7 @@
 # Versão escura da landing
 
-Status: design
-Pedido em: 26/12/2026 · Branch: `claude/project-thread-q71ddr` · PR:
+Status: desenvolvimento
+Pedido em: 26/12/2026 · Branch: `claude/project-thread-q71ddr` · PR: #172
 
 ## Pedido
 
@@ -102,3 +102,4 @@ No bloco 3, a pessoa escolhida mantém o anel de papel da clara, que separa o c�
 - 26/12: `public/teste-escuro.html` e `public/landing-escura.html` são temporárias, só para o teste no celular do Gabriel. Sair antes do merge.
 - 26/12: o teste mostra a mesma pessoa em SVG, imagem e canvas. Se só o canvas escapar do filtro, os avatares da landing passam a ser pintados nele (PM).
 - 27/12: o Gabriel viu o protótipo e pediu círculos redondos ("So os circulos dos avatares que nao tao redondo"). O contorno que acompanhava a cabeça saiu, e o cabelo passou a caber no círculo.
+- 27/12: começar o desenvolvimento na branch com o visual do protótipo, porque o Gabriel só apontou os círculos (PM). O merge continua dependendo do ok dele. A forma de pintar os avatares (SVG ou canvas) espera o teste no aparelho e fica isolada em `components/avatar/`.
