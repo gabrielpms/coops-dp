@@ -1,9 +1,8 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { Prisma } from '@prisma/client';
 import { db } from './db';
-import { lockUser } from './accounts';
-import { hashPassword } from './password';
-import { openSecret } from './secret';
+import { changePassword, lockUser } from './accounts';
+import { verifyPassword } from './password';
 
 /**
  * Convite por link: o código prova que a pessoa recebeu o link de quem convidou.
@@ -56,16 +55,16 @@ export async function acceptInvite(userId: string, invite: Invite, newPassword?:
   try {
     return await db.$transaction(async (tx) => {
       await lockUser(tx, userId);
-      const u = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { id: true, name: true, email: true, role: true, accessPassword: true } });
+      const u = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { id: true, name: true, email: true, role: true, passwordProvisional: true, passwordHash: true } });
       if (u.email !== invite.email) return { ok: false as const, status: 403, message: `Este convite é para ${invite.email}. Entre com a conta desse e-mail.` };
       if (await tx.person.count({ where: { projectId: invite.projectId, userId, deletedAt: null } })) return { ok: false as const, status: 409, message: 'Você já está neste projeto.' };
       const busy = (await tx.person.count({ where: { userId, deletedAt: null, project: { deletedAt: null } } })) + (await tx.project.count({ where: { ownerId: userId, deletedAt: null } }));
       if (busy && u.role !== invite.position) return { ok: false as const, status: 409, message: ROLE_MISMATCH };
-      if (u.accessPassword && (!newPassword || newPassword === openSecret(u.accessPassword))) return { ok: false as const, status: 409, message: NEEDS_PASSWORD };
+      if (u.passwordProvisional && (!newPassword || verifyPassword(newPassword, u.passwordHash))) return { ok: false as const, status: 409, message: NEEDS_PASSWORD };
       await joinProject(tx, u, invite);
       // quem conhecia a senha antiga também perde as conexões do Claude feitas com ela
-      if (u.accessPassword) await tx.mcpToken.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } });
-      const user = await tx.user.update({ where: { id: userId }, data: { role: invite.position, onboardingStep: 3, ...(u.accessPassword ? { passwordHash: hashPassword(newPassword!), accessPassword: null } : {}) }, select: { id: true, passwordHash: true } });
+      if (u.passwordProvisional) await changePassword(tx, userId, newPassword!);
+      const user = await tx.user.update({ where: { id: userId }, data: { role: invite.position, onboardingStep: 3, managedLogin: false }, select: { id: true, passwordHash: true } });
       return { ok: true as const, user };
     });
   } catch (e) {

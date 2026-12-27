@@ -1,12 +1,15 @@
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
-import { currentUser, type SessionUser } from '../session';
+import { sessionUser, type SessionUser } from '../session';
 
 export const json = (data: unknown, status = 200) => NextResponse.json(data, { status });
 export const fail = (status: number, message: string, extra?: object) => json({ error: message, ...extra }, status);
 
-export async function requireUser(): Promise<SessionUser | NextResponse> {
-  return (await currentUser()) ?? fail(401, 'Entre para continuar');
+/** Com a senha provisória, a API só atende as rotas que pedem `provisional`: criar a senha e aceitar convite. */
+export async function requireUser({ provisional = false } = {}): Promise<SessionUser | NextResponse> {
+  const u = await sessionUser();
+  if (!u) return fail(401, 'Entre para continuar');
+  return u.passwordProvisional && !provisional ? fail(403, 'Crie a sua senha para continuar.') : u;
 }
 export const isResponse = (v: unknown): v is NextResponse => v instanceof NextResponse;
 

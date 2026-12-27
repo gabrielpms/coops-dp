@@ -7,7 +7,7 @@ const s = vi.hoisted(() => ({
 }));
 const matches = (r: any, w: any) => r.userId === w.userId && (w.groupKey === undefined || r.groupKey === w.groupKey) && (w.id === undefined || (w.id.in ? w.id.in.includes(r.id) : r.id === w.id))
   && (w.type === undefined || r.type === w.type) && (w.readAt === undefined || r.readAt === w.readAt);
-vi.mock('@/lib/session', () => ({ currentUser: vi.fn(async () => s.me) }));
+vi.mock('@/lib/session', () => ({ sessionUser: vi.fn(async () => s.me) }));
 vi.mock('@/lib/alerts/generate', () => ({ projectAlerts: vi.fn(async () => [{ id: 'a1', title: 'Conecte o Figma', action: { key: 'open-integrations' } }]) }));
 vi.mock('@/lib/db', () => {
   const notification = {

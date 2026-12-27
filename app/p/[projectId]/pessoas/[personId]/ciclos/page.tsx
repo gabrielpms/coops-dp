@@ -1,5 +1,6 @@
 import { db } from '@/lib/db';
 import { loadPersonPage } from '@/lib/person';
+import { healthAccess } from '@/lib/healthAccess';
 import { projectCycle } from '@/lib/projectCycle';
 import { cycleRange, cyclesSince } from '@/lib/cycles';
 import { CycleHistory, type HistSection } from '@/components/ds/CycleHistory';
@@ -18,13 +19,14 @@ export default async function PessoaCiclos({ params, searchParams }: { params: P
   const { projectId, personId } = await params;
   const { c } = await searchParams;
   const { user, person, isOwn } = await loadPersonPage(projectId, personId);
+  const { canSee, leader } = await healthAccess(personId, user.id);
   const { months, cycle: current } = await projectCycle(projectId);
   const project = await db.project.findUniqueOrThrow({ where: { id: projectId }, select: { createdAt: true } });
 
   // Ciclos da duração atual desde a criação do projeto + qualquer ciclo com registros (inclusive de outra duração).
   const [rCycles, hCycles, gCycles] = await Promise.all([
     db.skillRating.findMany({ where: { personId }, distinct: ['cycle'], select: { cycle: true } }),
-    db.healthCheckin.findMany({ where: { personId }, distinct: ['cycle'], select: { cycle: true } }),
+    canSee ? db.healthCheckin.findMany({ where: { personId }, distinct: ['cycle'], select: { cycle: true } }) : [],
     db.journeyGoal.findMany({ where: { personId, deletedAt: null }, distinct: ['cycle'], select: { cycle: true } }),
   ]);
   const all = [...new Set([...cyclesSince(project.createdAt, months), ...rCycles.map((x) => x.cycle), ...hCycles.map((x) => x.cycle), ...gCycles.map((x) => x.cycle)])].filter((id) => cycleRange(id)).sort((a, b) => cycleRange(b)!.start.getTime() - cycleRange(a)!.start.getTime() || (a < b ? 1 : -1));
@@ -36,7 +38,7 @@ export default async function PessoaCiclos({ params, searchParams }: { params: P
   const [ratings, skills, health, goals, events, deliveries, study] = await Promise.all([
     db.skillRating.findMany({ where: { personId, cycle: selected } }),
     db.skill.findMany({ where: { projectId }, orderBy: { position: 'asc' } }),
-    db.healthCheckin.findFirst({ where: { personId, cycle: selected }, orderBy: { createdAt: 'desc' } }),
+    canSee ? db.healthCheckin.findFirst({ where: { personId, cycle: selected }, orderBy: { createdAt: 'desc' } }) : null,
     db.journeyGoal.findMany({ where: { personId, cycle: selected, deletedAt: null }, orderBy: { createdAt: 'asc' } }),
     db.personEvent.findMany({ where: { personId, archivedAt: null, date: inRange }, orderBy: { date: 'desc' } }),
     db.delivery.findMany({ where: { personId, deletedAt: null, date: inRange }, orderBy: { date: 'desc' } }),
@@ -46,7 +48,7 @@ export default async function PessoaCiclos({ params, searchParams }: { params: P
   const fn = firstName(person.name);
   const rated = skills.map((s) => ({ s, r: ratings.find((x) => x.skillId === s.id) })).filter((x) => x.r && (x.r.selfScore || x.r.managerScore));
   const sections: HistSection[] = [
-    { id: 'saude', title: 'Saúde', kicker: 'SAÚDE · CHECK-IN', bg: 'var(--deck-saude)', href: `${base}/saude`, empty: 'Nenhum check-in de saúde neste ciclo.',
+    { id: 'saude', title: 'Saúde', kicker: 'SAÚDE · CHECK-IN', bg: 'var(--deck-saude)', href: `${base}/saude`, empty: canSee ? 'Nenhum check-in de saúde neste ciclo.' : `As respostas são reservadas: só ${leader ? `${fn} e ${leader} veem` : `${fn} vê`}.`,
       items: health ? [{ title: 'Check-in do ciclo', big: dec((health.saude + health.design + health.produto + health.negocio) / 4), bigLabel: 'MÉDIA / 5', meta: HEALTH_DIMS.map((d) => `${d.title}: ${health[d.id as 'saude' | 'design' | 'produto' | 'negocio']}`).join(' · '), foot: health.note ? `“${health.note}”` : undefined }] : [] },
     { id: 'skills', title: 'Skills', kicker: 'SKILL', bg: 'var(--deck-skills)', href: `${base}/skills`, empty: 'Nenhuma skill avaliada neste ciclo.',
       items: rated.map(({ s, r }) => ({ title: s.name, big: r!.selfScore ? String(r!.selfScore) : '—', bigLabel: isOwn ? 'SUA NOTA' : `NOTA DE ${fn.toUpperCase()}`, foot: `Manager: ${r!.managerScore ?? '—'}` })) },

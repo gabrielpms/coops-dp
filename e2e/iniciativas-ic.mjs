@@ -53,7 +53,7 @@ async function person(name, viewport = { width: 1280, height: 900 }) {
   return { ctx, p, api };
 }
 const signup = async (u, name, email) => { await u.p.goto(`${BASE}/cadastro`); await u.p.waitForLoadState('networkidle'); await u.p.fill('#cad-nome', name); await u.p.fill('#cad-email', email); await u.p.fill('#cad-senha', PASS); await u.p.click('button[type=submit]'); await u.p.waitForURL('**/primeiro-acesso'); };
-const login = async (u, email) => { await u.p.goto(`${BASE}/entrar`); await u.p.waitForLoadState('networkidle'); await u.p.fill('#ent-email', email); await u.p.fill('#ent-senha', PASS); await u.p.click('button[type=submit]'); await u.p.waitForURL('**/hub'); };
+const login = async (u, email) => { await u.p.goto(`${BASE}/entrar`); await u.p.waitForLoadState('networkidle'); await u.p.fill('#ent-email', email); await u.p.fill('#ent-senha', PASS); await u.p.click('button[type=submit]'); await u.p.waitForURL('**/nova-senha*'); await u.p.fill('#ns-senha', PASS + '-minha'); await u.p.click('button[type=submit]'); await u.p.waitForURL('**/hub'); };
 const shot = (p, name) => (SHOTS ? p.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }) : null);
 const sheetGone = (p) => p.waitForSelector('.coops-sheet', { state: 'detached' });
 const next = async (p) => { await p.click('.coops-sheet button:text-is("Próxima")'); await p.waitForTimeout(600); };

@@ -2,9 +2,7 @@ import { db } from '@/lib/db';
 import { fail, isResponse, json, parse } from '@/lib/api/http';
 import { adminUserPatchSchema } from '@/lib/validation';
 import { requireManagerOfProject } from '@/lib/team';
-import { deniedAccountChange, lockUser, usedElsewhere } from '@/lib/accounts';
-import { hashPassword } from '@/lib/password';
-import { sealSecret } from '@/lib/secret';
+import { deniedAccountChange, dropConnections, lockUser, provisionalLogin, usedElsewhere } from '@/lib/accounts';
 import { placeInSquad, squadInProject } from '@/lib/squadMembership';
 
 type Ctx = { params: Promise<{ id: string; userId: string }> };
@@ -33,16 +31,17 @@ export async function PATCH(req: Request, { params }: Ctx) {
   const denied = await db.$transaction(async (tx) => {
     // com a conta travada, ninguém entra em outro projeto entre a conferência e a mudança
     await lockUser(tx, userId);
-    const now = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { email: true, role: true, blockedAt: true, accessPassword: true } });
+    const now = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { email: true, role: true, blockedAt: true, managedLogin: true } });
     const elsewhere = await usedElsewhere(tx, id, userId);
     const no = deniedAccountChange(now, elsewhere, body);
     if (no) return no;
     // conta usada em outro projeto: aqui só muda a carta da pessoa
     if (!elsewhere) {
+      if (body.password) await dropConnections(tx, userId);
       await tx.user.update({ where: { id: userId }, data: {
         ...(body.name !== undefined ? { name: body.name } : {}), ...(body.title !== undefined ? { title: body.title || null } : {}), ...(body.phone !== undefined ? { phone: body.phone || null } : {}),
         ...(body.email ? { email: body.email } : {}), ...(body.role ? { role: body.role } : {}), ...(body.avatar ? { avatar: body.avatar } : {}),
-        ...(body.password ? { passwordHash: hashPassword(body.password), accessPassword: sealSecret(body.password) } : {}), ...(body.blocked !== undefined ? { blockedAt: body.blocked ? new Date() : null } : {}),
+        ...(body.password ? provisionalLogin(body.password) : {}), ...(body.blocked !== undefined ? { blockedAt: body.blocked ? new Date() : null } : {}),
       } });
     }
     // a carta da pessoa neste projeto acompanha
@@ -68,11 +67,11 @@ export async function DELETE(_req: Request, { params }: Ctx) {
     await tx.person.update({ where: { id: t.person.id }, data: { deletedAt: new Date() } });
     // o convite antigo sai junto: se a pessoa for convidada de novo, ganha um link novo
     if (t.person.email) await tx.invite.deleteMany({ where: { projectId: id, email: t.person.email } });
-    const { accessPassword } = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { accessPassword: true } });
-    if (!elsewhere && accessPassword) { await tx.user.delete({ where: { id: userId } }); return true; }
-    // a conta segue sem este projeto: a senha criada aqui não pode passar para a liderança de outro
+    const { managedLogin } = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { managedLogin: true } });
+    if (!elsewhere && managedLogin) { await tx.user.delete({ where: { id: userId } }); return true; }
+    // a conta segue sem este projeto: a liderança de outro não herda o poder de redefinir a senha
     // e, sem outro projeto, ninguém mais poderia desbloquear a conta
-    await tx.user.update({ where: { id: userId }, data: { accessPassword: null, ...(elsewhere ? {} : { blockedAt: null }) } });
+    await tx.user.update({ where: { id: userId }, data: { managedLogin: false, ...(elsewhere ? {} : { blockedAt: null }) } });
     return false;
   });
   return json({ ok: true, accountDeleted });

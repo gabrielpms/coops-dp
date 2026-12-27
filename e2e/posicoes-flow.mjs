@@ -84,7 +84,7 @@ const res = (await api(p, 'POST', `/api/projects/${pr}/positions`, { ...base, na
 await p.goto(BASE + '/admin'); ok('card do projeto conta as posições', (await texto(p.locator('button[aria-label="Gerenciar o projeto Nimbo Pay"]'))).includes('2 posições'));
 // ---- Permissões
 const q = await mk(); await q.goto(BASE + '/entrar'); const sem = await api(q, 'POST', `/api/projects/${pr}/positions`, base); ok('sem sessão: 401', sem.status === 401);
-await api(q, 'POST', '/api/auth/login', { email: icEmail, password: 'senha-forte-123' });
+await api(q, 'POST', '/api/auth/login', { email: icEmail, password: 'senha-forte-123' }); await api(q, 'POST', '/api/me/password', { newPassword: 'so-do-caio-123' });
 const ic = []; for (const [m, u] of [['POST', ''], ['PATCH', '/' + res], ['DELETE', '/' + res]]) ic.push((await api(q, m, `/api/projects/${pr}/positions${u}`, m === 'DELETE' ? undefined : { ...base, name: 'X' })).status);
 ok('IC do projeto: 403', ic.join() === '403,403,403', ic.join()); await q.goto(url); await q.waitForLoadState('networkidle'); ok('IC não abre a administração do projeto', new URL(q.url()).pathname === '/admin' && !(await q.content()).includes('Posições e níveis'));
 const f = await mk(); await cadastra(f, 'Fora do Projeto', `pfora${stamp}@x.com`, 'MANAGER'); const fora = await api(f, 'DELETE', `/api/projects/${pr}/positions/${res}`); ok('manager de outro projeto: 404', fora.status === 404);

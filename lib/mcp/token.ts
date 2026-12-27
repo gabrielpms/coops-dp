@@ -15,11 +15,11 @@ export async function createMcpToken(userId: string, name: string): Promise<{ id
   return { id: row.id, token };
 }
 
-/** Quem é o dono do token (conta bloqueada ou token revogado não valem). Atualiza o último uso no máximo uma vez por minuto. */
+/** Quem é o dono do token (conta bloqueada, com senha provisória ou token revogado não valem). Atualiza o último uso no máximo uma vez por minuto. */
 export async function userForToken(raw: string | null | undefined) {
   if (!raw || !raw.startsWith(MCP_PREFIX) || raw.length > 200) return null;
   const t = await db.mcpToken.findUnique({ where: { tokenHash: hashToken(raw) }, include: { user: true } });
-  if (!t || t.revokedAt || t.user.blockedAt || (t.expiresAt && t.expiresAt < new Date())) return null;
+  if (!t || t.revokedAt || t.user.blockedAt || t.user.passwordProvisional || (t.expiresAt && t.expiresAt < new Date())) return null;
   if (!t.lastUsedAt || Date.now() - t.lastUsedAt.getTime() > 60_000) await db.mcpToken.update({ where: { id: t.id }, data: { lastUsedAt: new Date() } }).catch(() => null);
   return t.user;
 }

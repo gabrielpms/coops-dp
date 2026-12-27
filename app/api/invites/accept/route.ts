@@ -6,7 +6,7 @@ import { acceptInvite, INVITE_GONE, pendingInvite } from '@/lib/invites';
 
 /** Quem já tem conta entra no projeto pelo link do convite. */
 export async function POST(req: Request) {
-  const u = await requireUser();
+  const u = await requireUser({ provisional: true });
   if (isResponse(u)) return u;
   const b = await parse(req, z.object({ code: z.string().min(1).max(200), newPassword: newPasswordSchema.optional() }));
   if (isResponse(b)) return b;

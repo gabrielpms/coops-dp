@@ -13,7 +13,7 @@ import { chipStyle, label } from '../ds/tokens';
 import { EMAIL_RE, LEADER_TITLES } from '@/lib/validation';
 import { SquadChoice, type SquadOpt } from '../team/SquadChoice';
 
-export type ManagedUser = { id: string; name: string; email: string; title: string; phone: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null; blocked: boolean; /** squad atual (um só por pessoa) */ squadId: string | null; /** pessoa do projeto que ainda não tem conta: o id é o da pessoa */ pending?: boolean; /** senha criada pela liderança (vazia se foi a própria pessoa quem criou a dela) */ password?: string; /** a conta também é usada em outro projeto: aqui só muda a carta da pessoa */ shared?: boolean; /** a própria pessoa criou a conta: e-mail e senha são dela */ ownLogin?: boolean; /** caminho do link de convite, enquanto ele está pendente */ inviteLink?: string };
+export type ManagedUser = { id: string; name: string; email: string; title: string; phone: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null; blocked: boolean; /** squad atual (um só por pessoa) */ squadId: string | null; /** pessoa do projeto que ainda não tem conta: o id é o da pessoa */ pending?: boolean; /** ainda usa a senha provisória, criada pela liderança */ provisional?: boolean; /** a conta também é usada em outro projeto: aqui só muda a carta da pessoa */ shared?: boolean; /** a própria pessoa criou a conta: e-mail e senha são dela */ ownLogin?: boolean; /** caminho do link de convite, enquanto ele está pendente */ inviteLink?: string };
 type Form = { name: string; title: string; avatar: AvatarConfig; email: string; phone: string; role: 'IC' | 'MANAGER'; squadId: string | null };
 const LAST = 4;
 const TAG = 'USUÁRIO · EDITAR';
@@ -25,7 +25,7 @@ export function AdminUserDeck({ projectId, user, squads, onClose, onSaved }: { p
   const start: Form = { name: user.name, title: user.title, avatar: { ...DEFAULT_AVATAR_CFG, ...(user.avatar ?? {}) }, email: user.email, phone: user.phone, role: user.role, squadId: user.squadId };
   const d = useDeckDraft<Form>({ scope: 'auser', entityId: user.id, empty: start, last: LAST, persist: false });
   const { form, set } = d;
-  const [password, setPassword] = useState(user.password ?? ''); // fica só no estado: nunca vai para rascunho
+  const [password, setPassword] = useState(''); // fica só no estado: nunca vai para rascunho
   const [errs, setErrs] = useState<{ name?: boolean; email?: boolean; password?: boolean }>({});
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -45,7 +45,7 @@ export function AdminUserDeck({ projectId, user, squads, onClose, onSaved }: { p
     } catch { setServerError('Sem conexão. Tente de novo.'); return false; } finally { setBusy(false); }
   };
   const submit = async () => {
-    const body = { name: form.name.trim(), title: form.title.trim(), email: form.email.trim(), role: form.role, avatar: form.avatar, ...(form.squadId !== user.squadId ? { squadId: form.squadId } : {}), ...(pending ? {} : { phone: form.phone.trim() }), ...(password && password !== (user.password ?? '') ? { password } : {}) };
+    const body = { name: form.name.trim(), title: form.title.trim(), email: form.email.trim(), role: form.role, avatar: form.avatar, ...(form.squadId !== user.squadId ? { squadId: form.squadId } : {}), ...(pending ? {} : { phone: form.phone.trim() }), ...(password ? { password } : {}) };
     if (await call(pending ? 'POST' : 'PATCH', body)) { d.done(); onSaved(); }
   };
   const validate = (to: number) => {
@@ -107,7 +107,7 @@ export function AdminUserDeck({ projectId, user, squads, onClose, onSaved }: { p
       <SquadChoice squads={squads} value={form.squadId} onChange={(id) => set({ squadId: id })} />
     </>) },
     { id: 'acesso', size: 'sm', bg: 'var(--deck-saude)', node: (<>
-      <Title>Qual o acesso de {first}?</Title><Help>{pending ? 'Crie a senha para liberar o login e passe o e-mail e a senha para a pessoa.' : shared ? 'A conta também é usada em outro projeto. Só a própria pessoa muda o e-mail e a senha.' : lockedLogin ? 'A própria pessoa criou a conta. Só ela muda o e-mail e a senha.' : 'A pessoa entra com este e-mail e esta senha. A senha fica registrada aqui; mude para redefinir.'}</Help>
+      <Title>Qual o acesso de {first}?</Title><Help>{pending ? 'Crie uma senha provisória para liberar o login e passe os dois para a pessoa.' : shared ? 'A conta também é usada em outro projeto. Só a própria pessoa muda o e-mail e a senha.' : lockedLogin ? 'A própria pessoa criou a conta. Só ela muda o e-mail e a senha.' : `${user.provisional ? `${first} ainda não trocou a senha provisória.` : `${first} já criou a própria senha.`} Se ela for esquecida, crie outra provisória. Deixe em branco para manter a atual.`}</Help>
       <Input type="email" aria-label="E-mail" autoComplete="off" readOnly={lockedLogin} value={form.email} onChange={(e) => { set({ email: e.target.value }); setErrs((x) => ({ ...x, email: false })); }} />
       <Err show={errs.email}>Coloque um e-mail válido para seguir.</Err>
       {!lockedLogin && <AccessFields id="au-senha" email={form.email.trim()} password={password} onPassword={(v) => { setPassword(v); setErrs((x) => ({ ...x, password: false })); }} error={errs.password} />}
@@ -120,7 +120,7 @@ export function AdminUserDeck({ projectId, user, squads, onClose, onSaved }: { p
         <span style={{ lineHeight: 0, borderRadius: '50%', border: '2px solid var(--ink-900)' }} aria-hidden="true"><Avatar {...form.avatar} crown={form.role === 'MANAGER'} size={120} label="" /></span>
         <div style={{ flex: '1 1 220px', display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
           <SummaryRow k="NOME" v={form.name || '—'} /><SummaryRow k="CARGO" v={form.title || 'Sem cargo'} /><SummaryRow k="E-MAIL" v={form.email || '—'} />
-          <SummaryRow k="SQUAD" v={squads.find((q) => q.id === form.squadId)?.name ?? 'Sem squad'} /><SummaryRow k="PAPEL" v={form.role === 'MANAGER' ? 'Manager' : 'IC'} /><SummaryRow k="SENHA" v={!password ? (pending ? '—' : 'Definida pela própria pessoa') : password !== (user.password ?? '') ? 'Será definida ao salvar' : 'Continua a atual'} />
+          <SummaryRow k="SQUAD" v={squads.find((q) => q.id === form.squadId)?.name ?? 'Sem squad'} /><SummaryRow k="PAPEL" v={form.role === 'MANAGER' ? 'Manager' : 'IC'} /><SummaryRow k="SENHA" v={password ? 'Provisória, vale ao salvar' : pending ? '—' : user.provisional ? 'Provisória, ainda não trocada' : 'Criada pela própria pessoa'} />
         </div>
       </div>
     </>) },

@@ -93,7 +93,7 @@ ok('API recusa carta em deck desligado', (await call(p, 'POST', `/api/products/$
 await p.click('button:has-text("Ligar deck")'); await p.click(`${card} button:has-text("Apostas")`); await next(); await p.click('button:text-is("Salvar produto")'); await p.waitForSelector('[data-pile=apostas]'); ok('religar traz as cartas', (await txt(p.locator('[data-pile=apostas]'))).includes('03 CARTAS'));
 
 // ---- IC: vê tudo, não edita; "N novas"
-const q = await mk(); await q.goto(BASE + '/entrar'); await q.fill('#ent-email', icEmail); await q.fill('#ent-senha', senha); await q.click('button[type=submit]'); await q.waitForURL('**/hub');
+const q = await mk(); await q.goto(BASE + '/entrar'); await q.fill('#ent-email', icEmail); await q.fill('#ent-senha', senha); await q.click('button[type=submit]'); await q.waitForURL('**/nova-senha*'); await q.fill('#ns-senha', senha + '-so-minha'); await q.click('button[type=submit]'); await q.waitForURL('**/hub');
 await q.goto(eco); await q.waitForSelector('a[aria-label^="Abrir o produto"]'); const acoes = 'button:text-matches("^\\\\+ |Editar|Novo produto|Ligar deck|Remover")'; let semAcao = await q.locator(acoes).count() === 0;
 await q.goto(`${eco}/${pid}`); await q.waitForSelector('[data-pile]'); semAcao &&= await q.locator(acoes).count() === 0;
 for (const [id] of DECKS) { await q.goto(`${eco}/${pid}/${id}`); const vista = q.waitForResponse((r) => r.url().endsWith(`/${id}/seen`)).catch(() => null); await q.locator('[data-card-id]').first().click(); await q.waitForSelector(modal); semAcao &&= await q.locator(acoes).count() === 0 && await q.locator('text=Só o manager edita').isVisible(); await vista; }

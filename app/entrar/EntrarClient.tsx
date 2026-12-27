@@ -18,7 +18,8 @@ export function EntrarClient({ next }: { next?: string }) {
       const r = await fetch('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(v) });
       const d = await r.json();
       if (!r.ok) { setError(d.error ?? 'Não foi possível entrar.'); setBusy(false); return; }
-      if (next && next.startsWith('/oauth/')) window.location.assign(next); else go(next ?? d.next);
+      if (d.provisional) go(`${d.next}${next ? `?next=${encodeURIComponent(next)}` : ''}`);
+      else if (next && next.startsWith('/oauth/')) window.location.assign(next); else go(next ?? d.next);
     } catch { setError('Sem conexão. Tente de novo.'); setBusy(false); }
   };
   return (

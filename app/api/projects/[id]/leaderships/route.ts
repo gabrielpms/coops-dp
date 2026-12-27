@@ -3,8 +3,7 @@ import { fail, isResponse, json, parse } from '@/lib/api/http';
 import { leadershipSchema } from '@/lib/validation';
 import { requireManagerOfProject } from '@/lib/team';
 import { setLeadershipLinks } from '@/lib/leadership';
-import { hashPassword } from '@/lib/password';
-import { sealSecret } from '@/lib/secret';
+import { provisionalLogin } from '@/lib/accounts';
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -45,14 +44,14 @@ export async function POST(req: Request, { params }: Ctx) {
   if (isResponse(body)) return body;
   if (body.self) return createSelfLeadership(id, ctx, body);
   if (!body.email) return fail(400, 'Coloque um e-mail válido para o acesso da pessoa');
-  if (!body.password) return fail(400, 'Crie uma senha de acesso com pelo menos 8 caracteres');
+  if (!body.password) return fail(400, 'Crie uma senha provisória com pelo menos 8 caracteres');
   const email = body.email, password = body.password;
   if (await db.person.findFirst({ where: { projectId: id, email, deletedAt: null } })) return fail(409, 'Já existe uma pessoa com esse e-mail neste projeto.');
   if (await db.user.findUnique({ where: { email } })) return fail(409, 'Esse e-mail já tem uma conta no Coops. Use outro e-mail ou peça para a pessoa entrar com a conta dela.');
   try {
     const lead = await db.$transaction(async (tx) => {
       const avatar = { ...(body.avatar ?? {}), crown: true };
-      const u = await tx.user.create({ data: { name: body.name, email, passwordHash: hashPassword(password), accessPassword: sealSecret(password), role: 'MANAGER', onboardingStep: 3, title: body.title || null, avatar } });
+      const u = await tx.user.create({ data: { name: body.name, email, ...provisionalLogin(password), role: 'MANAGER', onboardingStep: 3, title: body.title || null, avatar } });
       const person = await tx.person.create({ data: { projectId: id, userId: u.id, name: body.name, title: body.title || null, email, avatar } });
       await tx.invite.updateMany({ where: { projectId: id, email, status: 'PENDING' }, data: { status: 'ACCEPTED' } });
       const l = await tx.leadership.create({ data: { projectId: id, personId: person.id } });
