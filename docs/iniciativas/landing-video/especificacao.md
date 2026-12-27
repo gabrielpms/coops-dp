@@ -1,6 +1,6 @@
 # Chamada para o vídeo na landing
 
-Status: design
+Status: desenvolvimento
 Pedido em: 26/12/2026
 Pull request:
 
@@ -69,3 +69,4 @@ A faixa ficou entre as pessoas e as iniciativas porque ali fecha o assunto do v�
 
 - 27/12: a versão escura da landing entrou na `main` (PR 172). O tocador e a chamada nascem com as duas versões: tema em `<html data-tema>`, cores em `styles/landing.css`; superfície nova também em `styles/landing-filtro.css`, com texto escuro sobre cor acesa em elemento próprio; conferir com `e2e/landing-filtro.mjs`. Falta testar no Samsung se o filtro altera o vídeo e a capa.
 - Para ir ao ar faltam: a escolha do lugar pelo Gabriel e a correção de sigilo da saúde na `main`.
+- 27/12: o Gabriel escolheu "Em uma faixa própria". O recomendado era o botão da hero; vale a escolha dele.
