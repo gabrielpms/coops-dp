@@ -33,7 +33,7 @@ Os Avisos continuam separados: dizem o que está travado numa tela. As Novidades
 ## O que fica de fora
 
 - E-mail, push e Slack: segunda etapa.
-- Respostas de saúde: só depois de resolver o sigilo por liderança.
+- Respostas de saúde. Desde 27/12/2026, a pessoa é avisada quando muda quem as vê: [Aviso de quem vê a saúde](../aviso-saude/especificacao.md).
 - Quem precisa de atenção e prazos do ciclo: pertencem a Time e à Jornada.
 - Preferências por tipo de aviso, tempo real e novidades sobre o que aconteceu antes da entrega.
 - Power up, edição e remoção de cartas, e feedback que a própria pessoa registra.
@@ -79,6 +79,7 @@ Valem para `title` e `detail`. `<ator>` é o nome completo de quem agiu por últ
 | `INICIATIVA` | `<ator>` abriu uma iniciativa | `<título>` | não agrupa | |
 | `ENTREGA` | `<ator>` registrou uma entrega | `<título>` | não agrupa | |
 | `PEDIDO` | `<ator>` pediu a sua ajuda com um aviso | título do aviso | N pedidos de ajuda com o mesmo aviso | O mais recente é de `<ator>` · título do aviso |
+| `SAUDE` | textos em [Aviso de quem vê a saúde](../aviso-saude/especificacao.md) | | igual ao não agrupado | |
 
 - "O mais recente" e "a mais recente" concordam com comentário, pedido, nota e carta, nunca com a pessoa.
 - O agrupado cita só quem agiu por último, então continua certo quando mais de uma pessoa participa.
@@ -95,6 +96,7 @@ Valem para `title` e `detail`. `<ator>` é o nome completo de quem agiu por últ
 | `INICIATIVA` | INICIATIVA | `--lilac-300` | `DiRocket` |
 | `ENTREGA` | ENTREGAS | `--deck-agente` | `EventTypeIcon`, tipo `ENTREGA` |
 | `PEDIDO` | PEDIDO | `--lilac-100` | novo (boia) |
+| `SAUDE` | SAÚDE | `--deck-saude` | `DiHeart` |
 
 A carta nova é `--paper`, com o selo "NOVA"; a lida é `--ink-800`, sem selo. A cor do deck fica só na placa do ícone, porque nos Avisos a carta inteira colorida indica gravidade.
 

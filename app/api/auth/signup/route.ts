@@ -2,6 +2,7 @@ import { db } from '@/lib/db';
 import { createSession } from '@/lib/session';
 import { fail, json, parse, isResponse } from '@/lib/api/http';
 import { INVITE_GONE, joinProject, pendingInvite } from '@/lib/invites';
+import { watchHealthAccess } from '@/lib/notifications/healthChange';
 import { hashPassword } from '@/lib/password';
 import { clientIp, throttled } from '@/lib/throttle';
 import { signupSchema } from '@/lib/validation';
@@ -17,6 +18,7 @@ export async function POST(req: Request) {
   if (invite && invite.email !== body.email) return fail(400, `Este convite é para ${invite.email}. Use esse e-mail.`);
   const exists = await db.user.findUnique({ where: { email: body.email } });
   if (exists) return fail(409, 'Já existe uma conta com esse e-mail. Use "Entrar".');
+  const tellHealth = invite && (await watchHealthAccess(invite.projectId)); // quem entra pode ser a liderança de alguém
   try {
     const user = await db.$transaction(async (tx) => {
       const u = await tx.user.create({
@@ -25,6 +27,7 @@ export async function POST(req: Request) {
       if (invite) await joinProject(tx, u, invite);
       return u;
     });
+    await tellHealth?.(user);
     await createSession(user);
     return json({ ok: true, next: invite ? '/hub' : '/primeiro-acesso' }, 201);
   } catch (e) {

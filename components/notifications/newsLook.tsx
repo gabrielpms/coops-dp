@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { NotificationType } from '@/lib/notifications/types';
-import { DiFlag, DiPeople, DiRocket, DiStar } from '../ds/icons/PersonDeckIcons';
+import { DiFlag, DiHeart, DiPeople, DiRocket, DiStar } from '../ds/icons/PersonDeckIcons';
 import { EventTypeIcon } from '../ds/icons/EventTypeIcon';
 import { HelpBuoy } from '../ds/icons/NewsIcons';
 import { TOOL_ICON_PARTS } from '../ds/icons/ToolIcons';
@@ -16,4 +16,5 @@ export const NEWS_LOOK: Record<NotificationType, { kicker: string; color: string
   INICIATIVA: { kicker: 'INICIATIVA', color: 'var(--lilac-300)', icon: <DiRocket /> },
   ENTREGA: { kicker: 'ENTREGAS', color: 'var(--deck-agente)', icon: <EventTypeIcon type="ENTREGA" /> },
   PEDIDO: { kicker: 'PEDIDO', color: 'var(--lilac-100)', icon: <HelpBuoy /> },
+  SAUDE: { kicker: 'SAÚDE', color: 'var(--deck-saude)', icon: <DiHeart /> },
 };
