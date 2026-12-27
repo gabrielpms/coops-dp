@@ -2,8 +2,8 @@
 // O SVG continua na página, escondido por quem usa, e segue sendo animado por vida.ts; aqui ele é copiado forma por forma, com Path2D. Desenhar o SVG como imagem no canvas não serve: sai recolorido.
 
 // O canvas passa do círculo para caber o cabelo durante um salto: 10% de cada lado, 20% em cima. Medidas no viewBox do avatar (0 a 100).
-// Densidade entre 2 e 3: nítido em tela comum, sem pesar no celular.
-const LADO = 120, FORA_X = 10, FORA_Y = 20, DENSIDADE = 3;
+// Densidade 2 em qualquer tela: nítido o bastante, e com 3 a animação perde quadros em celular lento.
+const LADO = 120, FORA_X = 10, FORA_Y = 20, DENSIDADE = 2;
 export type Tela = { /** redesenha se `rosto` (o texto que resume a expressão) mudou */ pinta: (rosto: string) => void; solta: () => void };
 
 const formas = new WeakMap<Element, { d: string; p: Path2D }>();
@@ -56,7 +56,7 @@ export function criaTela(caixa: HTMLElement): Tela {
     desenha(svg, g, escala, 'black', 'none');
   };
   const mede = () => {
-    const lado = Math.round(caixa.offsetWidth * (LADO / 100) * Math.min(DENSIDADE, Math.max(2, devicePixelRatio || 1)));
+    const lado = Math.round(caixa.offsetWidth * (LADO / 100) * DENSIDADE);
     if (lado && lado !== c.width) { c.width = c.height = lado; redesenha(); }
   };
   // enquanto o círculo cresce ou encolhe, o desenho pronto só estica; ele é refeito quando para

@@ -49,3 +49,52 @@ Nenhum bloqueia. Todos são detalhes.
 - Leitor de tela real.
 
 `public/teste-escuro.html` e `public/landing-escura.html` são temporárias e precisam sair antes do merge.
+
+## Rodada 2 · 27/12/2026 · REPROVADO
+
+Reteste do modo que resiste ao filtro do Samsung Internet (`f6e865f`), no build de produção, com a detecção simulada como em `e2e/landing-filtro.mjs`. Um problema bloqueia: com o filtro ligado, a lista de espera abre fora do lugar. O resto da aparência está certo.
+
+Typecheck, 456 testes, build e os três e2e da landing foram rodados pelo PM e não repetidos.
+
+### Critérios de aceite
+
+| # | Critério | Resultado | Como foi verificado |
+|---|---|---|---|
+| 1 | Clara igual à que está no ar | Passou | Contra `bd5553d` rodando em outra pasta: 27 estados em 390 (toque), 768 e 1024 px, pixel a pixel, com posição, estilos e árvore de acessibilidade, mais a lista inteira em 390 px. Nenhuma diferença causada pela mudança. A escura sem filtro também não mudou, em 320, 390 e 1280 px. |
+| 2 | Blocos, textos e interações mantidos | **Falhou com o filtro** | Problema 1. O resto passou: pessoas, papéis, usos, Davi, ficha, os oito decks e papel do convite, com o filtro contra a escura normal, em 320, 360, 390, 768, 1024 e 1280 px. |
+| 3 | Pele, cabelo e cor das pessoas | Passou | Mesmos estados, comparados e olhados. |
+| 4 | Significado das cores | Passou | Mesmos estados. |
+| 5 | Contraste | Passou, por comparação | Não repeti a medição da rodada 1. Com o filtro, as cores saem iguais às da escura já medida, inclusive com mouse em cima, foco, erro e envio. |
+| 6 | Nada de fundo claro grande | Passou | Imagens. |
+| 7 | Três cartas do Davi agrupadas | Passou | Botão, desfazer e refazer nas seis larguras, com o filtro. |
+| 8 | 320 a 1440 px, mouse, toque, teclado e movimento reduzido | **Falhou com o filtro** | Problema 1, com toque, mouse e nos dois modos de movimento. Sem rolagem lateral. O foco percorre a mesma ordem e aparece igual: 26 paradas em 1280 px e 23 em 390 px. |
+
+### Problemas
+
+1. **Bloqueia: a lista abre fora do lugar e a página volta ao topo** (`dev-frontend`).
+   - Passos: filtro ligado, 390 x 844, movimento normal. Role até o convite e toque em "Quero entrar na lista". Também acontece pelo botão da barra, em 360 px e em 1280 px (medido com movimento reduzido).
+   - Esperado: a lista sobe do pé da tela e, ao fechar, a página está onde estava (5755 px, como sem o filtro).
+   - Obtido: a página corre até quase o topo por cerca de 1,3 s, com a lista fora de vista. Ela para 136 px acima do lugar: título e botão de fechar ficam fora da tela, o texto passa por cima da página e sobra uma faixa vazia embaixo. Ao fechar, a pessoa está no topo (136 px). Com movimento reduzido, a lista fica no lugar, mas a página também vai ao topo.
+   - Causa: em `styles/landing-filtro.css`, a regra `:where(...)` dá `position:relative` a `.lista`. Ela vence o `position:fixed` que o navegador dá ao `dialog`, e a lista vira `absolute`.
+   - Forçar `position:fixed` só no navegador de teste resolveu a rolagem. Tirar `.lista` dessa regra deve bastar.
+   - O e2e não pega porque captura só o `dialog` e não olha a rolagem. Falta conferir, depois de rolar até o convite, que abrir e fechar a lista mantém `scrollY` e que ela fica no pé da tela.
+2. **Importante: as pessoas em canvas perdem fluidez em processador lento** (`dev-frontend`).
+   - Passos: 390 px, densidade 3, processador 4x mais lento, tocar nas cinco pessoas.
+   - Obtido: 17 a 23 quadros por segundo com o filtro, contra 47 a 52 sem ele. No convite, quadros de 50 ms contra 17. Com densidade 2, 32 contra 54. Arrastar o Davi, cerca de 40 contra 57. Rolagem, papéis e página parada ficam entre 56 e 59.
+   - Sem lentidão forçada, os dois modos dão 60. O canvas pesa mais que os filtros: escondê-lo leva de 17 a 40.
+   - O teste desenha sem placa de vídeo, então vale a comparação, não o número absoluto. Sugestão: limitar a densidade do canvas a 2.
+3. **Detalhe: traço um pouco mais macio** (`dev-frontend`). Com o filtro, os rostos pequenos do bloco 3 e o texto da carta inclinada escolhida, em 1280 px, perdem um pouco de nitidez. Só se nota ampliando.
+4. **Detalhe, já existia:** "Copiar convite" diz "Link copiado" mesmo quando o navegador nega a cópia, e deixa um erro no console (`dev-frontend`).
+
+### O que mais passou com o filtro
+
+- Lista em 360 x 500, 844 x 390 e 1280 x 600: oito alturas de rolagem, erros de e-mail, aceite e conexão, nome longo, foco, envio, "Cadeira reservada", editar e fechar com Esc. Clique duplo envia uma vez só. A folha e o conteúdo dela saem iguais à escura; o defeito é a posição na página.
+- Arrastar o Davi com o dedo em 360 e 390 px: mesmos meses com e sem o filtro.
+- Camadas: menu, barra, anéis, deck, cartas viradas, confete e topo fixo da lista.
+- Capturas durante o movimento: escolha de pessoa e virada dos papéis sem falha de cor ou de camada.
+
+### Não testado
+
+- Aparelho real com Samsung Internet: cores, fluidez e detecção só se confirmam nele.
+- Lista com o teclado virtual aberto, Safari, Firefox e leitor de tela.
+- Ligar ou desligar o filtro com a lista aberta.

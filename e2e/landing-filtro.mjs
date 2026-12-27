@@ -122,6 +122,20 @@ try {
   confere('sem resposta da detecção, a página aparece assim mesmo', normal(await estado(lento), 'claro'), JSON.stringify(await estado(lento)));
   await lento.context().close();
 
+  // ---------- a lista de espera abre presa à tela e devolve a página onde estava, pelos três botões
+  for (const [w, reducedMotion] of [[390, 'no-preference'], [390, 'reduce'], [1280, 'no-preference'], [1280, 'reduce']]) {
+    const l = await abre({ filtro: true, viewport: { width: w, height: 844 }, reducedMotion });
+    for (const [nome, botao, alvo] of [['abertura', '.abertura .acoes button', '.abertura'], ['barra', '.barra .btn', '#iniciativas'], ['convite', '#convite .btn', '#convite .btn']]) {
+      await l.locator(alvo).first().evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await l.waitForTimeout(500);
+      const y = () => l.evaluate(() => Math.round(scrollY)), antes = await y();
+      await l.click(botao); await l.waitForTimeout(1000);
+      const aberta = await l.locator('dialog[open]').evaluate((e) => { const r = e.getBoundingClientRect(); return { y: Math.round(scrollY), pe: Math.round(innerHeight - r.bottom), topo: Math.round(r.top), fixa: getComputedStyle(e).position }; });
+      await l.click('.fecha button'); await l.waitForTimeout(800); const depois = await y();
+      confere(`${w} ${reducedMotion} ${nome}: a lista abre no pé da tela e a página não rola`, aberta.y === antes && depois === antes && Math.abs(aberta.pe) <= 1 && aberta.topo >= 0 && aberta.fixa === 'fixed', JSON.stringify({ antes, aberta, depois }));
+    }
+    await l.context().close();
+  }
+
   // ---------- 1. igual à versão escura
   for (const [w, tela] of [[390, { hasTouch: true }], [1280, {}]]) {
     const geral = { viewport: { width: w, height: 900 }, reducedMotion: 'reduce', deviceScaleFactor: 2, ...tela };

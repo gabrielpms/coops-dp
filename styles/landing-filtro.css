@@ -9,8 +9,8 @@
 :root[data-espera] .lp{opacity:0}
 :root[data-filtro] .lp .luz{display:none}
 
-/* ==== superfícies. :where não pesa: quem já é absolute ou sticky continua sendo ==== */
-:where(:root[data-filtro] .lp) :where(.abertura,.papel,.lilas,.carta,.btn,.rosto,.cara,.msg,.balao,.plan b,.plan .cel,.face,.reg,.escolha label,.ficha,.linha .a,.opcao,.larga,.papel7 label,.lista,.fecha,.fecha button,.campo,.chip,.erro){position:relative;isolation:isolate}
+/* ==== superfícies. :where não pesa: quem já é absolute ou sticky continua sendo. A .lista fica de fora: o fixed dela vem do navegador (dialog) e perderia ==== */
+:where(:root[data-filtro] .lp) :where(.abertura,.papel,.lilas,.carta,.btn,.rosto,.cara,.msg,.balao,.plan b,.plan .cel,.face,.reg,.escolha label,.ficha,.linha .a,.opcao,.larga,.papel7 label,.fecha,.fecha button,.campo,.chip,.erro){position:relative;isolation:isolate}
 :root[data-filtro] .lp :is(.abertura,.papel,.lilas,.carta,.btn,.rosto,.cara,.msg,.balao,.plan,.plan b,.plan .cel,.cad,.verso,.reg,.escolha label,.ficha,.linha .a,.opcao,.deck,.larga,.papel7 label,.lista,.fecha,.fecha button,.campo input,.chip,.erro){background:none!important}
 :root[data-filtro] .lp .campo select{background-color:transparent!important}
 :root[data-filtro] .lp :where(.abertura,.papel,.lilas,.carta,.btn,.rosto,.cara,.msg,.balao,.plan,.plan b,.plan .cel,.cad,.verso,.reg,.escolha label,.ficha,.linha .a,.opcao,.larga,.papel7 label,.lista,.fecha,.fecha button:hover,.campo:has(>:is(input,select)),.chip,.erro)::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--ink-900);filter:var(--sup)}
