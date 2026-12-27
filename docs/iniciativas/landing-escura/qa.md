@@ -50,7 +50,17 @@ Nenhum bloqueia. Todos são detalhes.
 
 `public/teste-escuro.html` e `public/landing-escura.html` são temporárias e precisam sair antes do merge.
 
-## Rodada 2 · 27/12/2026 · REPROVADO
+## Rodada 2 · 27/12/2026 · APROVADO após correção
+
+**Parecer final, em `a489313`: APROVADO.** Os critérios 2 e 8, que tinham falhado, passaram no reteste.
+
+- **Problema 1, resolvido.** Com o filtro e movimento normal, abri a lista pelos três botões (abertura, barra e convite) e fechei no X, em 390 x 844, 844 x 390 e 1280 x 900. Nas nove vezes ela abriu no pé da tela, com título e X à vista, e a página ficou na mesma altura. As capturas estão certas.
+- **Problema 2, melhorou e não bloqueia.** Mesma medida ao tocar nas pessoas, com processador 4x mais lento e densidade 3: 28 quadros por segundo com o filtro (eram 17 a 23), contra 49 sem ele. Falta sentir no aparelho.
+- O PM rodou de novo typecheck, vitest e os três e2e da landing. O de filtro agora cobre abrir e fechar a lista. Só refiz o que está acima.
+
+Abaixo, o parecer inicial sobre `f6e865f`, que tinha sido REPROVADO.
+
+### Parecer inicial
 
 Reteste do modo que resiste ao filtro do Samsung Internet (`f6e865f`), no build de produção, com a detecção simulada como em `e2e/landing-filtro.mjs`. Um problema bloqueia: com o filtro ligado, a lista de espera abre fora do lugar. O resto da aparência está certo.
 

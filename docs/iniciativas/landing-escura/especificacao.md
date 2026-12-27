@@ -1,6 +1,6 @@
 # Versão escura da landing
 
-Status: desenvolvimento
+Status: pronto para merge (falta o ok do Gabriel)
 Pedido em: 26/12/2026 · Branch: `claude/project-thread-q71ddr` · PR: #172
 
 ## Pedido
