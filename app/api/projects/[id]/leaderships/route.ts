@@ -4,11 +4,13 @@ import { leadershipSchema } from '@/lib/validation';
 import { requireManagerOfProject } from '@/lib/team';
 import { setLeadershipLinks } from '@/lib/leadership';
 import { provisionalLogin } from '@/lib/accounts';
+import { watchHealthAccess } from '@/lib/notifications/healthChange';
 
 type Ctx = { params: Promise<{ id: string }> };
 
 // A própria pessoa logada vira liderança: usa a carta dela no Time, sem convite nem e-mail.
 async function createSelfLeadership(projectId: string, ctx: { user: { id: string; name: string; email: string; title: string | null }; project: { name: string } }, body: { name: string; title: string; avatar?: object; squadIds: string[]; memberIds: string[] }) {
+  const tellHealth = await watchHealthAccess(projectId);
   try {
     const leadId = await db.$transaction(async (tx) => {
       const mine = await tx.person.findFirst({ where: { projectId, userId: ctx.user.id, deletedAt: null } });
@@ -25,6 +27,7 @@ async function createSelfLeadership(projectId: string, ctx: { user: { id: string
       await setLeadershipLinks(tx, l.id, projectId, body.squadIds, body.memberIds.filter((m) => m !== person.id));
       return l.id;
     });
+    await tellHealth(ctx.user);
     await db.draft.deleteMany({ where: { userId: ctx.user.id, scope: 'leadership', entityId: projectId } });
     return json({ leadership: { id: leadId } }, 201);
   } catch (e) {
@@ -48,6 +51,7 @@ export async function POST(req: Request, { params }: Ctx) {
   const email = body.email, password = body.password;
   if (await db.person.findFirst({ where: { projectId: id, email, deletedAt: null } })) return fail(409, 'Já existe uma pessoa com esse e-mail neste projeto.');
   if (await db.user.findUnique({ where: { email } })) return fail(409, 'Esse e-mail já tem uma conta no Coops. Use outro e-mail ou peça para a pessoa entrar com a conta dela.');
+  const tellHealth = await watchHealthAccess(id);
   try {
     const lead = await db.$transaction(async (tx) => {
       const avatar = { ...(body.avatar ?? {}), crown: true };
@@ -58,6 +62,7 @@ export async function POST(req: Request, { params }: Ctx) {
       await setLeadershipLinks(tx, l.id, id, body.squadIds, body.memberIds.filter((m) => m !== person.id));
       return l;
     });
+    await tellHealth(ctx.user);
     await db.draft.deleteMany({ where: { userId: ctx.user.id, scope: 'leadership', entityId: id } });
     return json({ leadership: { id: lead.id } }, 201);
   } catch (e) {

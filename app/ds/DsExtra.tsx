@@ -91,6 +91,7 @@ export function NewsDemo() {
     ['COMENTARIO', '3 comentários novos em um check-in', 'O mais recente é de Joana Reis · Prioridades do trimestre', false],
     ['INICIATIVA', 'Téo Martins abriu uma iniciativa', 'Onboarding do cartão adicional', false],
     ['PEDIDO', 'Dani Rocha pediu a sua ajuda com um aviso', 'Não dá para importar telas por link do Figma', false],
+    ['SAUDE', 'Agora Marina Alves vê as suas respostas de saúde', 'Inclui as que você já deu. Mudança feita por Dani Rocha.', true],
     ['EVENTO', 'Marina Alves registrou algo em Eventos', 'Abra Eventos para ver o que é.', true],
     ['NOTA_SKILL', 'Suas skills têm notas novas', 'A mais recente é de Marina Alves · Pesquisa com usuários', true],
     ['JORNADA', 'Marina Alves criou um objetivo na sua jornada', 'Conduzir uma descoberta do começo ao fim', true],

@@ -43,3 +43,4 @@ O que o time toca quando o Gabriel não traz nada, em ordem. As ideias que ainda
 
 - **Mostrar quem abriu a iniciativa**, junto com a [caixa de Novidades](iniciativas/novidades/especificacao.md).
 - **Sigilo e senhas**, **Proteger a conta** e **Parar o deploy quando o banco não atualizar**, juntas em [Senhas, sessões e sigilo da saúde](iniciativas/senhas-e-saude/especificacao.md).
+- **Avisar quando muda quem vê a saúde**: [Aviso de quem vê a saúde](iniciativas/aviso-saude/especificacao.md).

@@ -3,6 +3,7 @@ import { fail, isResponse, json, parse } from '@/lib/api/http';
 import { personSquadSchema } from '@/lib/validation';
 import { requireManagerOfProject } from '@/lib/team';
 import { placeInSquad, squadInProject } from '@/lib/squadMembership';
+import { watchHealthAccess } from '@/lib/notifications/healthChange';
 
 type Ctx = { params: Promise<{ id: string; personId: string }> };
 
@@ -15,6 +16,8 @@ export async function PUT(req: Request, { params }: Ctx) {
   if (isResponse(body)) return body;
   if (!(await db.person.count({ where: { id: personId, projectId: id, deletedAt: null } }))) return fail(404, 'Pessoa não encontrada neste projeto.');
   if (body.squadId && !(await squadInProject(id, body.squadId))) return fail(400, 'Esse squad não existe neste projeto.');
+  const tellHealth = await watchHealthAccess(id);
   await db.$transaction((tx) => placeInSquad(tx, id, personId, body.squadId));
+  await tellHealth(ctx.user);
   return json({ ok: true });
 }
