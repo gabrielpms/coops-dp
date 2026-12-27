@@ -43,7 +43,7 @@ export function VideoPlayer({ ref, src, capa, titulo, nota, duracao, inicio = 0,
   const dialogo = useRef<HTMLDialogElement>(null), mesa = useRef<HTMLDivElement>(null), video = useRef<VideoDoIphone>(null);
   const botao = useRef<HTMLButtonElement>(null), texto = useRef<HTMLDivElement>(null), idTexto = useId();
   /** o que não aparece na tela: quem abriu, o ponto do vídeo (vale mesmo sem ele carregado) e os relógios */
-  const m = useRef({ origem: null as HTMLElement | null, onde: 0, tocava: false, saindo: false, fora: false, aviso: 0, desiste: 0, quieta: 0 }).current;
+  const m = useRef({ origem: null as HTMLElement | null, onde: 0, tocava: false, saindo: false, fora: false, abriu: 0, aviso: 0, desiste: 0, quieta: 0 }).current;
 
   // ---------- carregar: o aviso só aparece se demorar; sem avanço por 20 segundos, vira falha
   const desisteDepois = () => { clearTimeout(m.desiste); m.desiste = window.setTimeout(falha, PACIENCIA); };
@@ -104,9 +104,11 @@ export function VideoPlayer({ ref, src, capa, titulo, nota, duracao, inicio = 0,
     anima(dialogo.current, [{ opacity: volta ? 1 : 0 }, { opacity: volta ? 0 : 1 }], { duration: volta ? 240 : 160, pseudoElement: '::backdrop' });
     return anima(mesa.current, volta ? [perto, { opacity: 1, offset: 0.55 }, longe] : [longe, { opacity: 1, offset: 0.45 }, perto], { duration: volta ? 240 : 460, easing: volta ? 'ease-in' : SOBE });
   };
+  /** O segundo clique de um clique duplo na chamada cai no tocador, e não pode pausar nem fechar. */
+  const cliqueDuplo = () => performance.now() - m.abriu < 500;
   const abre = (origem: HTMLElement) => {
     if (m.origem) return;
-    m.origem = origem;
+    m.origem = origem; m.abriu = performance.now();
     flushSync(() => { setAberto(true); setParado(true); setMudo(false); setFalhou(false); setAcabou(false); setLendo(false); });
     document.documentElement.style.overflow = 'hidden';
     dialogo.current!.showModal(); foca(botao.current, { focusVisible: false });
@@ -165,7 +167,7 @@ export function VideoPlayer({ ref, src, capa, titulo, nota, duracao, inicio = 0,
   return (
     <dialog ref={dialogo} className="tocador" aria-label={`Vídeo: ${titulo}`} onCancel={(e) => { e.preventDefault(); void fecha(); }} onClose={() => limpa()} onKeyDown={tecla}
       // só fecha se o toque também começou fora: soltar ali a barra de avanço não conta
-      onPointerDown={(e) => { m.fora = e.target === e.currentTarget; acorda(); }} onPointerMove={acorda} onClick={(e) => { if (e.target === e.currentTarget && m.fora) void fecha(); }}>
+      onPointerDown={(e) => { m.fora = e.target === e.currentTarget; acorda(); }} onPointerMove={acorda} onClick={(e) => { if (e.target === e.currentTarget && m.fora && !cliqueDuplo()) void fecha(); }}>
       {aberto && (
         <div className="mesa-video" ref={mesa}>
           <div className="cabo"><b>{titulo}</b>{nota && <span>{nota}</span>}<button className="tec" type="button" aria-label="Fechar vídeo" onClick={() => void fecha()}><VideoClose /></button></div>
@@ -176,7 +178,7 @@ export function VideoPlayer({ ref, src, capa, titulo, nota, duracao, inicio = 0,
               onPlaying={chegou} onWaiting={(e) => { if (!e.currentTarget.paused) espera(); }} onSeeked={(e) => { if (e.currentTarget.paused) chegou(); }}
               onProgress={() => { if (m.desiste) desisteDepois(); pinta(); }} onTimeUpdate={(e) => { if (e.currentTarget.currentTime) m.onde = e.currentTarget.currentTime; pinta(); }}
               onEnded={termina} onError={(e) => { if (e.currentTarget.hasAttribute('src')) falha(); }}
-              onClick={(e) => (e.currentTarget.currentTime >= final ? termina() : alterna())} />
+              onClick={(e) => { if (!cliqueDuplo()) (e.currentTarget.currentTime >= final ? termina : alterna)(); }} />
             <p className="recado" role="status" hidden={!lento}>Carregando o vídeo<i /></p>
             {falhou && (
               <div className="por-cima falhou" role="alert"><p className="forte">O vídeo não carregou.</p><p>Confira a conexão e tente de novo.</p>

@@ -245,6 +245,9 @@ try {
   await salta(f, 89); await f.waitForTimeout(400); await f.click('.tocador video');
   confere('vídeo: no convite, o clique leva ao fim, com o botão em foco', (await f.locator('.tocador .final').count()) === 1 && (await focado(f)) === 'Quero entrar na lista' && (await v(f)).parado);
   await f.waitForTimeout(300); await f.screenshot({ path: S + '5-video-fim.png' });
+  await f.click(tec('Em texto')); await f.waitForTimeout(150);
+  confere('vídeo: no fim, o texto cobre a turma', await f.evaluate(() => { const r = document.querySelector('.tocador .final .maior').getBoundingClientRect(); return !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 3)?.closest('.texto-video'); }));
+  await f.click(tec('Em texto')); await f.waitForTimeout(150);
   await f.click('.tocador .final button:has-text("Ver de novo")'); await f.waitForTimeout(500);
   confere('vídeo: ver de novo volta a 15,9 s', (await v(f)).t >= 15.8 && (await v(f)).t < 19 && !(await v(f)).parado && (await f.locator('.tocador .final').count()) === 0);
   await salta(f, 93.2); await f.waitForSelector('.tocador .final', { timeout: 5000 });
@@ -258,6 +261,9 @@ try {
     await f.click(QUADRO); await f.waitForSelector(TOCADOR); await f.waitForTimeout(500); await sai(); await f.waitForTimeout(500);
     confere(`vídeo: ${nome} fecha e devolve o foco`, (await f.locator(TOCADOR).count()) === 0 && (await focado(f)) === CHAMADA);
   }
+  await f.dblclick(QUADRO); await f.waitForTimeout(900);
+  confere('vídeo: clique duplo na chamada abre tocando', (await f.locator(TOCADOR).count()) === 1 && !(await v(f)).parado);
+  await f.keyboard.press('Escape'); await f.waitForTimeout(500);
   confere('vídeo: fechado, não sobra vídeo na página', (await f.locator('video').count()) === 0);
   await f.context().close();
 
