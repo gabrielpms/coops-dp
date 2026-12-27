@@ -43,7 +43,7 @@
   --carta:#4B368F;--carta-quieta:#3B2873;--registro:#33295A;--registro-falta:#251E41;--ficha:#241D40;--verso:#33295A;
   --botao:var(--lilac-300);--botao-texto:var(--ink-900);--botao-2:#4B368F;--opcao:#3D3169;
   --campo:#33295A;--campo-sobre:#43386F;--campo-dica:#B3ABC9;
-  --linha:color-mix(in srgb,var(--paper) 16%,transparent);--trilha:#43386F;--trilha-feita:var(--lilac-300);--foco-base:var(--lilac-300);--anel:none;
+  --linha:color-mix(in srgb,var(--paper) 16%,transparent);--trilha:#43386F;--trilha-feita:var(--lilac-300);--foco-base:var(--lilac-300);--anel:0 0 0 3px var(--paper);
   --msg:#26302D;--balao:#3A4642;--balao-eu:#1F5A41;--plan:#23272A;--plan-linha:#3B4145;--plan-cel:#234A39;--cad:#312D24;--cad-linha:#465260;--cad-riscado:#ABA596;
   --seta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%23F5F2EC' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
 }
@@ -73,7 +73,8 @@ svg{display:block}
 .topo .elos{margin-left:auto}.topo .luz{margin:0 -10px 0 var(--sp-16)}
 .barra .luz{margin:0 var(--sp-12) 0 auto}
 /* no escuro, a cor da pessoa contorna o cabelo que passa do círculo */
-.contorno{display:none}[data-tema=escuro] .contorno{display:inline}
+/* no escuro o cabelo preto fica dentro do círculo, que é sempre redondo; na clara ele passa do círculo */
+[data-tema=escuro] .figura{transform:translate(50px,98px) scale(1.08) translate(-50px,-98px)}
 /* o texto é um bloco só, centralizado no mesmo eixo da pessoa do meio */
 .promessa{margin-top:44px;text-align:center}
 h1{font-size:clamp(64px,6.7vw,86px);font-weight:800;letter-spacing:-.045em;line-height:.98}
@@ -541,10 +542,9 @@ const TRACO=[
   frente:'<path d="M33.5 41c0-12 7-18 16.5-18s16.5 6 16.5 18z"/>',
   oculos:'<g fill="none" stroke-width="1.3"><rect x="37.8" y="42.8" width="10.6" height="8.4" rx="2"/><rect x="51.6" y="42.8" width="10.6" height="8.4" rx="2"/><path d="M48.4 46h3.2M37.8 45.5l-3.8-1M62.2 45.5l3.8-1"/></g>'}];
 const olho=(x,l,c)=>`<g data-olho="${x}"><g class="aberto"><ellipse rx="1.7" ry="2" fill="${PRETO}" stroke="none"/><circle cx=".6" cy="-.7" r=".55" fill="#FFF" stroke="none"/></g><path class="feliz" d="M-2.5 1.1C-1.5-1.9 1.5-1.9 2.5 1.1" fill="none" stroke-width="1.6"/>${c?`<path class="cilio" d="M${l*1.6} -1.2l${l*(c>1?1.2:1.8)} ${c>1?-.9:-1.2}" fill="none" stroke-width="1.2"/>`:''}</g>`;
-/* o desenho é ampliado 1,24 a partir da base: o cabelo passa do círculo em cima; embaixo o corpo segue o círculo */
+/* o desenho é ampliado 1,24 a partir da base: o cabelo passa do círculo em cima (no escuro, 1,08, para caber dentro); embaixo o corpo segue o círculo */
 const desenha=(p,c)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${c}c"><path d="M-30-40h160V50H100A50 50 0 0 1 0 50H-30z"/></clipPath><clipPath id="${c}t"><path d="M12 104C14 86 28 77 50 77s36 9 38 27z"/></clipPath></defs>
-<g clip-path="url(#${c}c)"><g transform="translate(50 98) scale(1.24) translate(-50 -98)" stroke="${PRETO}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-<g class="cabeca contorno" style="fill:var(--cor);stroke:var(--cor);stroke-width:7.5">${p.tras}<path d="M34 44c0-13 7-20 16-20s16 7 16 20z"/>${p.frente}</g>
+<g clip-path="url(#${c}c)"><g class="figura" transform="translate(50 98) scale(1.24) translate(-50 -98)" stroke="${PRETO}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
 <g class="cabeca" fill="${PRETO}">${p.tras}</g>
 <g>${ROUPA[p.roupa](c)}<path d="M43 58v20c3 3 11 3 14 0V58z" fill="${p.pele}"/><path d="M43 61c4 6 10 6 14 0v6c-4 4-10 4-14 0z" fill="${PRETO}" stroke="none"/>${p.gola}</g>
 <g class="cabeca"><circle cx="34" cy="47" r="4" fill="${p.pele}"/><circle cx="66" cy="47" r="4" fill="${p.pele}"/><path d="M34 44c0-13 7-20 16-20s16 7 16 20c0 12-7 20-16 20s-16-8-16-20z" fill="${p.pele}"/>

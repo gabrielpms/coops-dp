@@ -75,16 +75,16 @@ Os três papéis do bloco 2 têm variáveis próprias (`--msg`, `--balao`, `--ba
 
 O que acende na cor da pessoa ou do deck sempre usa texto `--ink-900`, nas duas versões.
 
-### Cabelo
+### Pessoas
 
-O cabelo preto passa do círculo em cima e sumiria no fundo escuro. No escuro, uma cópia da silhueta da cabeça, na cor da própria pessoa e com traço de 7,5, fica atrás do desenho. O círculo passa a acompanhar o cabelo. Ela se move com a cabeça, então nada descola quando a pessoa reage. Pele, cabelo e cor de cada um não mudam.
+O círculo é sempre redondo. Na clara, o cabelo preto passa do círculo em cima; no escuro ele sumiria no fundo, então o desenho é ampliado 1,08 em vez de 1,24, a partir da mesma base, e o cabelo fica dentro. Pele, cabelo, cor e movimento não mudam. Os círculos têm o mesmo tamanho nas duas versões.
 
-No bloco 3, a pessoa escolhida perde o anel que separava o círculo do botão: no escuro ele virava uma borda preta pesada.
+No bloco 3, a pessoa escolhida mantém o anel de papel da clara, que separa o círculo do botão da mesma cor.
 
 ### Onde mexer
 
 - `styles/tokens.css`: as variáveis novas. `styles/landing.css`: trocar as cores fixas por elas, sem mudar medidas.
-- `components/avatar/expressoes.ts` (`desenhoVivo`) e `vida.ts`: a camada de contorno, que entra no mesmo grupo de movimento da cabeça.
+- `components/avatar/expressoes.ts` (`desenhoVivo`): uma classe no grupo que amplia o desenho, para o CSS da landing mudar a escala no escuro.
 - `components/landing/Topo.tsx` e a barra: o botão de troca. `WishlistSheet.tsx`: só as cores.
 - `app/layout.tsx`: declarar claro e escuro ao navegador, e aplicar a versão antes da primeira pintura, para a página não piscar na cor errada.
 
@@ -101,3 +101,4 @@ No bloco 3, a pessoa escolhida perde o anel que separava o círculo do botão: n
 - 26/12: protótipo e teste no aparelho antes do desenvolvimento (PM).
 - 26/12: `public/teste-escuro.html` e `public/landing-escura.html` são temporárias, só para o teste no celular do Gabriel. Sair antes do merge.
 - 26/12: o teste mostra a mesma pessoa em SVG, imagem e canvas. Se só o canvas escapar do filtro, os avatares da landing passam a ser pintados nele (PM).
+- 27/12: o Gabriel viu o protótipo e pediu círculos redondos ("So os circulos dos avatares que nao tao redondo"). O contorno que acompanhava a cabeça saiu, e o cabelo passou a caber no círculo.
