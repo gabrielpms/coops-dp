@@ -7,9 +7,10 @@ vi.mock('@/lib/db', () => {
   const w = (name: string, out: unknown) => async ({ data }: any) => { s.writes.push([name, data]); return out; };
   const tx: any = {
     $queryRaw: async () => [],
-    user: { findUniqueOrThrow: async () => ({ id: 'u1', name: 'Ana', email: s.email, role: s.role, accessPassword: s.given }), update: w('user.update', {}) },
+    user: { findUniqueOrThrow: async () => ({ id: 'u1', name: 'Ana', email: s.email, role: s.role, passwordProvisional: !!s.given, passwordHash: s.given }), update: w('user.update', {}) },
     person: { count: async ({ where }: any) => (where.projectId ? s.inProject : s.elsewhere), updateMany: w('person.updateMany', { count: 1 }), create: w('person.create', {}) },
     project: { count: async () => 0 },
+    oAuthCode: { deleteMany: w('oAuthCode.deleteMany', { count: 0 }) },
     mcpToken: { updateMany: w('mcpToken.updateMany', { count: 0 }) },
     invite: { updateMany: async () => ({ count: s.claim }) },
   };
@@ -17,8 +18,7 @@ vi.mock('@/lib/db', () => {
 });
 import { acceptInvite, inviteCode, readInviteCode } from '@/lib/invites';
 import { deniedAccountChange } from '@/lib/accounts';
-import { verifyPassword } from '@/lib/password';
-import { sealSecret } from '@/lib/secret';
+import { hashPassword, verifyPassword } from '@/lib/password';
 import { safeNext } from '@/lib/safeNext';
 
 const invite = { id: ID, projectId: 'p1', email: 'ana@x.com', position: 'IC' as 'IC' | 'MANAGER' };
@@ -57,19 +57,19 @@ describe('aceitar com conta existente', () => {
 
 describe('senha criada pela liderança de outro projeto', () => {
   it('só entra com uma senha nova, que passa a ser só da pessoa', async () => {
-    s.given = sealSecret('senha-antiga');
+    s.given = hashPassword('senha-antiga');
     expect(await acceptInvite('u1', invite)).toMatchObject({ ok: false, status: 409 });
     expect(await acceptInvite('u1', invite, 'senha-antiga')).toMatchObject({ ok: false, status: 409 });
     expect(s.writes).toEqual([]);
     expect(await acceptInvite('u1', invite, 'senha-nova-1')).toMatchObject({ ok: true });
-    const data = s.writes.find(([n]) => n === 'user.update')![1];
-    expect(data.accessPassword).toBeNull();
+    const data = s.writes.find(([n, d]) => n === 'user.update' && d.passwordHash)![1];
+    expect(data.passwordProvisional).toBe(false);
     expect(verifyPassword('senha-nova-1', data.passwordHash)).toBe(true);
   });
 });
 
 describe('o que o manager muda na conta', () => {
-  const own = { email: 'a@x.com', role: 'IC', blockedAt: null, accessPassword: null }, given = { ...own, accessPassword: 'x' };
+  const own = { email: 'a@x.com', role: 'IC', blockedAt: null, managedLogin: false }, given = { ...own, managedLogin: true };
   it('conta criada no projeto e só dele: tudo', () => expect(deniedAccountChange(given, false, { email: 'b@x.com', password: '12345678', role: 'MANAGER', blocked: true })).toBeNull());
   it.each([{ email: 'b@x.com' }, { password: '12345678' }, { role: 'MANAGER' as const }, { blocked: true }])('conta usada em outro projeto: recusa %o', (p) => expect(deniedAccountChange(given, true, p)).toBeTruthy());
   it('conta criada pela própria pessoa: papel e bloqueio sim, e-mail e senha não', () => {

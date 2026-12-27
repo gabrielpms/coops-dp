@@ -11,7 +11,8 @@ const mk = async (w = 1280, h = 900, reducedMotion = 'no-preference') => { const
 const api = (p, url, body, method = 'POST') => p.evaluate(async ([u, d, m]) => { const r = await fetch(u, { method: m, headers: { 'content-type': 'application/json' }, body: d === undefined ? undefined : JSON.stringify(d) }); return { s: r.status, ...(await r.json().catch(() => ({}))) }; }, [url, body, method]);
 const stamp = Date.now(), PW = 'senha-forte-123';
 const manager = async (name, email, project) => { const p = await mk(); await p.goto(BASE + '/cadastro'); await p.waitForLoadState('networkidle'); await p.fill('#cad-nome', name); await p.fill('#cad-email', email); await p.fill('#cad-senha', PW); await p.click('button[type=submit]'); await p.waitForURL('**/primeiro-acesso'); await p.waitForLoadState('networkidle'); const pr = (await api(p, '/api/projects', { name: project, segment: 'Fintech', skills: ['Pesquisa', 'Facilitação'] })).project.id; return { p, pr }; };
-const login = async (email, ...v) => { const p = await mk(...v); await p.goto(BASE + '/entrar'); await p.waitForLoadState('networkidle'); await api(p, '/api/auth/login', { email, password: PW }); return p; };
+const login = async (email, ...v) => { const p = await mk(...v); await p.goto(BASE + '/entrar'); await p.waitForLoadState('networkidle'); // a primeira entrada é com a senha provisória: a pessoa cria a dela
+  if ((await api(p, '/api/auth/login', { email, password: PW })).provisional) await api(p, '/api/me/password', { newPassword: PW + '-minha' }); else await api(p, '/api/auth/login', { email, password: PW + '-minha' }); return p; };
 
 // Ciclos: o atual e os três trimestres anteriores
 const agora = new Date(); let y = agora.getFullYear(), q = Math.floor(agora.getMonth() / 3) + 1;

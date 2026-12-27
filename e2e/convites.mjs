@@ -47,7 +47,7 @@ const pid = (await page(own, p4)).match(/\\"id\\":\\"([0-9a-f-]{36})\\",\\"name\
 ok('remove a pessoa pendente', !!pid && (await own.r('DELETE', `/api/projects/${p4}/people/${pid}/account`)).s === 200);
 ok('o link dela não vale mais', (await su(new C(), 'duda', 'IC', ld)).s === 409);
 await own.r('POST', `/api/projects/${p4}/members`, { name: 'Edu', email: em('edu'), password: PASS });
-const edu = new C(); await edu.r('POST', '/api/auth/login', { email: em('edu'), password: PASS }); const e = await me(edu);
+const edu = new C(); await edu.r('POST', '/api/auth/login', { email: em('edu'), password: PASS }); await edu.r('POST', '/api/me/password', { newPassword: 'so-do-edu-1' }); const e = await me(edu);
 ok('conta criada pelo manager: senha, papel e bloqueio', (await own.r('PATCH', `/api/projects/${p4}/users/${e.id}`, { password: 'outra-senha-9', role: 'MANAGER', blocked: true })).s === 200 && (await new C().r('POST', '/api/auth/login', { email: em('edu'), password: 'outra-senha-9' })).s === 403);
 
 // conta criada pelo manager que entra em outro projeto: cria a própria senha, e nenhum dos dois projetos fica com ela
@@ -57,7 +57,7 @@ ok('aceite pede senha nova', (await fabi.r('POST', '/api/invites/accept', { code
 const old = new C(); old.c = fabi.c;
 ok('com senha nova entra', (await fabi.r('POST', '/api/invites/accept', { code: lf, newPassword: 'so-da-fabi-1' })).s === 200 && (await new C().r('POST', '/api/auth/login', { email: em('fabi'), password: PASS })).s === 401);
 ok('a sessão aberta com a senha antiga cai, a atual continua', (await old.r('GET', '/api/me')).s === 401 && (await fabi.r('GET', '/api/me')).s === 200);
-old.c = fabi.c; await fabi.r('PATCH', '/api/me', { newPassword: 'so-da-fabi-2' });
+old.c = fabi.c; await fabi.r('PATCH', '/api/me', { currentPassword: 'so-da-fabi-1', newPassword: 'so-da-fabi-2' });
 ok('trocar a senha em Meus dados derruba as outras sessões', (await old.r('GET', '/api/me')).s === 401 && (await fabi.r('GET', '/api/me')).s === 200);
 const fid = (await me(fabi)).id; await own.r('DELETE', `/api/projects/${p4}/users/${fid}`);
 ok('fora do primeiro projeto, a senha segue só dela', !(await page(other, p5)).includes(PASS) && (await other.r('PATCH', `/api/projects/${p5}/users/${fid}`, { password: 'nova-senha-1' })).s === 403);

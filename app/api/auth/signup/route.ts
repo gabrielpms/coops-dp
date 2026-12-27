@@ -3,11 +3,14 @@ import { createSession } from '@/lib/session';
 import { fail, json, parse, isResponse } from '@/lib/api/http';
 import { INVITE_GONE, joinProject, pendingInvite } from '@/lib/invites';
 import { hashPassword } from '@/lib/password';
+import { clientIp, throttled } from '@/lib/throttle';
 import { signupSchema } from '@/lib/validation';
 
 export async function POST(req: Request) {
   const body = await parse(req, signupSchema);
   if (isResponse(body)) return body;
+  const wait = await throttled([['signup', clientIp(req)]]);
+  if (wait) return wait;
   // Só o link do convite coloca a pessoa num projeto: ter o mesmo e-mail não basta, porque o e-mail não é verificado.
   const invite = body.invite ? await pendingInvite(body.invite) : null;
   if (body.invite && !invite) return fail(409, INVITE_GONE);

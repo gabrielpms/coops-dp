@@ -86,13 +86,13 @@ export function MemberDeck({ projectId, skills, squads = [], defaultSquadId = nu
       <SquadChoice squads={squads} value={form.squadId} onChange={(id) => set({ squadId: id })} />
     </>) } as DeckCard] : []),
     { id: 'email', size: 'sm', bg: 'var(--deck-saude)', node: (<>
-      <Title>Qual o acesso da pessoa?</Title><Help>Ela entra no Coops com este e-mail e a senha que você criar aqui. Passe os dois para ela.</Help>
+      <Title>Qual o acesso da pessoa?</Title><Help>Crie uma senha provisória e passe os dois para a pessoa.</Help>
       <Input type="email" aria-label="E-mail da pessoa" placeholder="nome@empresa.com" value={form.email} onChange={(e) => { set({ email: e.target.value }); setErrs((x) => ({ ...x, email: false })); }} />
       <Err show={errs.email}>Coloque um e-mail válido para o acesso.</Err>
       <AccessFields id="mb-senha" email={form.email.trim()} password={password} onPassword={(v) => { setPassword(v); setErrs((x) => ({ ...x, password: false })); }} error={errs.password} />
     </>) },
     { id: 'resumo', size: 'sm', bg: 'var(--lilac-300)', summary: true, node: (<>
-      <Title>Confere a carta?</Title><Help>Ao criar, a carta entra no time e a pessoa já pode entrar com {form.email.trim() || 'o e-mail informado'} e a senha <b style={{ fontFamily: "'JetBrains Mono', monospace" }}>{password || 'definida'}</b>.</Help>
+      <Title>Confere a carta?</Title><Help>Ao criar, a carta entra no time e a pessoa já pode entrar com {form.email.trim() || 'o e-mail informado'} e a senha provisória <b style={{ fontFamily: "'JetBrains Mono', monospace" }}>{password || 'definida'}</b>.</Help>
       <div aria-hidden="true" style={{ alignSelf: 'flex-start', width: 220, borderRadius: 'var(--r-18)', background: 'var(--ink-800)', color: 'var(--paper)', border: '2px solid var(--ink-900)', overflow: 'hidden' }}>
         <div style={{ background: form.avatar.bg ?? 'var(--lilac-300)', padding: '14px 14px 0', display: 'flex', justifyContent: 'center', borderBottom: '1.5px solid var(--ink-900)' }}><Avatar {...form.avatar} size={120} label="" /></div>
         <div style={{ padding: 'var(--sp-12)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--sp-4)', textAlign: 'center' }}>

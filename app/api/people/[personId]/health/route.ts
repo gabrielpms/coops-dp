@@ -6,7 +6,7 @@ import { ownerAccess } from '@/lib/person';
 
 type Ctx = { params: Promise<{ personId: string }> };
 
-// Check-in de saúde: só a própria pessoa responde; ela e o manager veem.
+// Check-in de saúde: só a própria pessoa responde; ela e a liderança direta veem (lib/healthAccess.ts).
 export async function POST(req: Request, { params }: Ctx) {
   const { personId } = await params;
   const ctx = await ownerAccess(personId);

@@ -4,7 +4,7 @@ process.env.SESSION_SECRET = 'a'.repeat(40);
 
 // Quem conduz iniciativas: qualquer papel com acesso ao projeto. As rotas reais rodam contra um banco falso que só conhece os membros de p1.
 const s = vi.hoisted(() => ({ user: null as any, members: ['ic', 'mgr'], writes: [] as string[], tokenWhere: null as any }));
-vi.mock('@/lib/session', () => ({ currentUser: async () => s.user }));
+vi.mock('@/lib/session', () => ({ sessionUser: async () => s.user }));
 vi.mock('@/lib/storage', async (orig) => ({ ...(await orig<typeof import('@/lib/storage')>()), storageConfigured: () => true, objectSize: async () => 10, removeObject: async () => {} }));
 vi.mock('@/lib/notifications/events', () => ({ notifyInitiative: async () => {} })); // quem recebe é testado em notifications.test.ts
 vi.mock('@/lib/db', () => {

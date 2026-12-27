@@ -15,7 +15,7 @@ const db = vi.hoisted(() => {
   return d;
 });
 vi.mock('@/lib/db', () => ({ db }));
-vi.mock('@/lib/session', () => ({ currentUser: vi.fn(async () => s.user) }));
+vi.mock('@/lib/session', () => ({ sessionUser: vi.fn(async () => s.user) }));
 
 import { ECO_DECKS, ECO_RULES } from '@/lib/ecosystem';
 import { ecoCardSchema, ecoProductSchema } from '@/lib/validation';

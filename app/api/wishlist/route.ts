@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { db } from '@/lib/db';
 import { fail, json, parse, isResponse } from '@/lib/api/http';
+import { clientIp, throttled } from '@/lib/throttle';
 import { wishlistSchema } from '@/lib/validation';
 
 const hash = (t: string) => createHash('sha256').update(t).digest('hex');
@@ -11,6 +12,8 @@ const view = (e: { name: string; email: string; role: string; teamSize: string |
 export async function POST(req: Request) {
   const body = await parse(req, wishlistSchema);
   if (isResponse(body)) return body;
+  const wait = await throttled([['wishlist', clientIp(req)]]);
+  if (wait) return wait;
   const token = randomBytes(24).toString('base64url');
   const data = { name: body.name, role: body.role, teamSize: body.teamSize, focus: body.focus, pains: body.pains, channels: body.channels, beta: body.beta, consent: body.consent };
   const existing = await db.wishlistEntry.findUnique({ where: { email: body.email } });

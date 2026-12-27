@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client';
+import { hashPassword } from './password';
 
 type Client = Pick<Prisma.TransactionClient, 'person' | 'project'>;
 
@@ -21,10 +22,25 @@ export type AccountPatch = { email?: string; password?: string; role?: 'IC' | 'M
  * se ela é usada em outro projeto, só a própria pessoa mexe; se foi a pessoa quem criou a conta, e-mail e senha são dela.
  * Devolve a mensagem de recusa, ou null se pode. Valores iguais aos atuais não contam como mudança.
  */
-export function deniedAccountChange(user: { email: string; role: string; blockedAt: Date | null; accessPassword: string | null }, elsewhere: boolean, p: AccountPatch): string | null {
+export function deniedAccountChange(user: { email: string; role: string; blockedAt: Date | null; managedLogin: boolean }, elsewhere: boolean, p: AccountPatch): string | null {
   const login = !!p.password || (p.email !== undefined && p.email !== user.email);
   const access = (p.role !== undefined && p.role !== user.role) || (p.blocked !== undefined && p.blocked !== !!user.blockedAt);
   if (elsewhere && (login || access)) return 'Esta conta também é usada em outro projeto. E-mail, senha, papel e bloqueio não podem ser mudados por aqui.';
-  if (login && !user.accessPassword) return 'A própria pessoa criou esta conta. Só ela muda o e-mail e a senha.';
+  if (login && !user.managedLogin) return 'A própria pessoa criou esta conta. Só ela muda o e-mail e a senha.';
   return null;
+}
+
+/** Conta criada pela liderança: a senha é provisória, e a pessoa cria a sua no primeiro acesso. */
+export const provisionalLogin = (password: string) => ({ passwordHash: hashPassword(password), managedLogin: true, passwordProvisional: true, passwordChangedAt: new Date() });
+
+/** Encerra as conexões do Claude da conta, inclusive uma autorização que ainda não virou conexão. */
+export async function dropConnections(tx: Prisma.TransactionClient, userId: string) {
+  await tx.oAuthCode.deleteMany({ where: { userId, usedAt: null } });
+  await tx.mcpToken.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } });
+}
+
+/** A própria pessoa define a senha dela. As outras sessões e as conexões do Claude caem; quem chama renova a sessão atual. */
+export async function changePassword(tx: Prisma.TransactionClient, userId: string, password: string) {
+  await dropConnections(tx, userId);
+  return tx.user.update({ where: { id: userId }, data: { passwordHash: hashPassword(password), passwordProvisional: false, passwordChangedAt: new Date() } });
 }

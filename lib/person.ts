@@ -7,7 +7,7 @@ import type { NextResponse } from 'next/server';
 
 export type PersonCtx = { user: SessionUser; person: { id: string; projectId: string; userId: string | null; name: string }; isOwn: boolean; isManager: boolean };
 
-/** Quem pode ver os decks de uma pessoa: a própria pessoa ou um manager do projeto (PRD §7). */
+/** Quem pode ver os decks de uma pessoa: a própria pessoa ou um manager do projeto (PRD §7). A saúde é mais restrita: lib/healthAccess.ts. */
 export async function personAccess(personId: string): Promise<PersonCtx | NextResponse> {
   const user = await requireUser();
   if (isResponse(user)) return user;
