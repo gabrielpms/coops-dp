@@ -1,6 +1,6 @@
 # Versão escura da landing
 
-Status: pronto para merge
+Status: desenvolvimento
 Pedido em: 26/12/2026 · Branch: `claude/project-thread-q71ddr` · PR: #172
 
 ## Pedido
@@ -91,7 +91,7 @@ No bloco 3, a pessoa escolhida mantém o anel de papel da clara, que separa o c�
 
 ### Comportamento
 
-- Sem escolha salva, segue o aparelho. O botão troca na hora, sem animação, e a escolha fica salva no navegador. No protótipo, o padrão é sempre o escuro.
+- Sem escolha salva, segue o aparelho. No Samsung Internet abre na escura, porque ele não avisa a página. O botão troca na hora, sem animação, e a escolha fica salva no navegador. No protótipo, o padrão é sempre o escuro.
 - O botão tem 44 px e fica ao lado do menu no celular, no fim dos links no computador e na barra que desce. O nome diz o que ele faz: "Usar a versão clara" ou "Usar a versão escura".
 - `color-scheme` acompanha a versão, para barra de rolagem e caixas de marcar.
 
@@ -106,3 +106,5 @@ No bloco 3, a pessoa escolhida mantém o anel de papel da clara, que separa o c�
 - 27/12: começar o desenvolvimento na branch com o visual do protótipo, porque o Gabriel só apontou os círculos (PM). O merge continua dependendo do ok dele. A forma de pintar os avatares (SVG ou canvas) espera o teste no aparelho e fica isolada em `components/avatar/`.
 - 27/12: o Gabriel viu a terceira carta do Davi fora do deck no celular ("Os cards nao tao ficando os 3 agrupados"). O efeito de passar o mouse ficava preso na última carta tocada e a tirava do lugar. O defeito já existe na versão clara no ar e se corrige aqui para as duas.
 - 27/12: aprovado pelo QA. Depois do parecer, o círculo do Theo no bloco 5 passou a ser inteiro no escuro, e o caso das cartas no e2e passou a repousar o cursor na última carta (achados 1 e 2 do QA). Achados 3 e 4 já existem no ar e ficam como sugestão.
+- 27/12: na captura do Gabriel, a prévia abriu na clara e recolorida: o navegador disse "claro" com o modo escuro ligado. É um comportamento [relatado no Samsung Internet](https://github.com/mdn/browser-compat-data/issues/17408), sem opção para o site desligar. Sem escolha salva, ele passa a abrir na escura (PM). Custo: quem usa esse navegador no modo claro também vê a escura, até tocar no botão.
+- 27/12: outro time [relata](https://github.com/stanjhae/3d-playground/pull/583) que canvas não é recolorido. O teste no aparelho ganhou seis formas de pintar o lilás, para decidir como desenhar pessoas e botões.

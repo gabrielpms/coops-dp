@@ -56,6 +56,13 @@ try {
   const volta = await plataforma(sol); confere('ao voltar, o login está como antes', intocada(volta), JSON.stringify(volta));
   await p.context().close();
 
+  // ---------- navegador que escurece a página sem avisar
+  const sam = await abre({ colorScheme: 'light', userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/28.0 Chrome/130.0.0.0 Mobile Safari/537.36' });
+  await confereTema('Samsung Internet: abre na escura, sem piscar', sam, true, true);
+  await sam.click(luz); await sam.reload(); await sam.waitForSelector('.lp .pessoa'); await sam.waitForTimeout(500);
+  await confereTema('Samsung Internet: a escolha da clara fica', sam, false, true);
+  await sam.context().close();
+
   // ---------- navegador que não deixa guardar
   const s = await abre({ colorScheme: 'dark' }, () => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('bloqueado'); } }); });
   await confereTema('sem armazenamento: segue o aparelho', s, true, true);
