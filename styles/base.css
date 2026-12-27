@@ -1,7 +1,3 @@
-/* Um tema só: o modo escuro automático do celular não pode trocar as cores da Coops. "only light" atende o Chrome; a segunda regra
-   e o colorScheme de app/layout.tsx são os sinais que o Samsung Internet procura, porque ele ignora o "only light". */
-:root{color-scheme:only light}
-@media (prefers-color-scheme:dark){:root{color-scheme:only light}}
 body{margin:0;background:var(--ink-900);color:var(--paper);font-family:var(--font-text)}
 a{color:var(--lilac-300)}a:hover{color:var(--lilac-200)}
 button,input,textarea{font-family:inherit}
