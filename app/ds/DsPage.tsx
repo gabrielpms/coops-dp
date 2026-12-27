@@ -18,6 +18,7 @@ import { ICP } from '@/components/ds/icons/SquadDeckIcons';
 import { ECO_ICONS, EcoIcon, type EcoIconName } from '@/components/ds/icons/EcosystemIcons';
 import { AlertsDemo, CardsDemo, LoaderDemo, MotionDemo, NewsDemo, WizardDemo } from './DsExtra';
 import { HelpBuoy, NewsBell } from '@/components/ds/icons/NewsIcons';
+import { Lua, Sol } from '@/components/ds/icons/ThemeIcons';
 import { BannerIcon, IconBars, IconBino, IconBrief, IconBuild, IconCycle, IconDeck, IconHeart, IconPlug, IconRank, IconUsers } from '@/components/ds/icons/AdminIcons';
 import { PiBrain, PiEntregas, PiEventos, PiJornada, PiSaude, PiSkills } from '@/components/ds/icons/ProfileIcons';
 import { AvatarEditorDemo, BannersDemo, CloseDemo, EcoEmptyDemo, FilterDemo, FormPiecesDemo, HeaderDemo, PileDemo, SheetDemo } from './DsPieces';
@@ -179,6 +180,7 @@ export function DsPage() {
       <Sec t="Ecossistema · decks e tipos de carta" d="Cada deck e cada tipo de carta tem o seu gesto."><div style={row}>{(Object.keys(ECO_ICONS) as EcoIconName[]).map((k) => <Cell key={k} bg="var(--deck-saude)" name={k}><EcoIcon name={k} /></Cell>)}</div></Sec>
       <Sec t="Agente · confere o entendimento"><div style={row}>{agentKinds.map((k) => <Cell key={k} bg="var(--deck-agente)" name={k}><AgentCardIcon kind={k} /></Cell>)}</div></Sec>
       <Sec t="Deck de ferramentas · ícone por tipo"><div style={row}>{toolKinds.map((k) => <Cell key={k} bg="var(--deck-skills)" name={k}><svg width="52" height="52" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ overflow: 'visible' }}>{TOOL_ICON_PARTS[k].map(([c, , d], i) => <path key={i} className={c || undefined} d={d} />)}</svg></Cell>)}</div></Sec>
+      <Sec t="Versão clara e escura · ícones"><div style={row}><Cell bg="var(--lilac-300)" name="lua (vai para a escura)"><Lua size={52} /></Cell><Cell bg="var(--lilac-300)" name="sol (vai para a clara)"><Sol size={52} /></Cell></div></Sec>
       <Sec t="Novidades · ícones"><div style={row}><Cell bg="var(--lilac-100)" name="pedido (boia)"><HelpBuoy /></Cell><Cell bg="var(--lilac-300)" name="sino"><NewsBell size={52} /></Cell><Cell bg="var(--lilac-300)" name="sino, vazio"><NewsBell size={52} dashed /></Cell></div></Sec>
       <GroupHead id="movimento" title="Movimento" desc="Como as cartas entram, voam e reagem." />
       <Sec t="Movimento · carta nova" d="Entrada em escada e voo da carta nova (módulo lib/motion/deckMotion). Respeita prefers-reduced-motion."><MotionDemo />

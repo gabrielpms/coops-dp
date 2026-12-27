@@ -38,7 +38,8 @@ Com o modo escuro do Android ligado, o navegador recolore a landing por conta pr
 4. A cor continua significando a mesma coisa: pessoa, item escolhido e pontos da linha do tempo.
 5. Texto com contraste de pelo menos 4,5:1 (3:1 a partir de 24 px), e botões e campos distinguíveis do fundo.
 6. Nada de fundo claro grande: só a cor da pessoa, a carta escolhida e o botão principal acendem.
-7. Funciona de 320 a 1440 px, com mouse, toque, teclado e movimento reduzido.
+7. No bloco 2, as três cartas do Davi ficam agrupadas depois de viradas, por qualquer caminho: uma a uma, pelo botão, com mouse ou toque.
+8. Funciona de 320 a 1440 px, com mouse, toque, teclado e movimento reduzido.
 
 ## Design
 
@@ -84,7 +85,7 @@ No bloco 3, a pessoa escolhida mantém o anel de papel da clara, que separa o c�
 ### Onde mexer
 
 - `styles/tokens.css`: as variáveis novas. `styles/landing.css`: trocar as cores fixas por elas, sem mudar medidas.
-- `components/avatar/expressoes.ts` (`desenhoVivo`): uma classe no grupo que amplia o desenho, para o CSS da landing mudar a escala no escuro.
+- `components/avatar/expressoes.ts` (`desenhoVivo`): a ampliação lê a variável `--avatar-escala` (1,24 por padrão; 1,08 na landing escura).
 - `components/landing/Topo.tsx` e a barra: o botão de troca. `WishlistSheet.tsx`: só as cores.
 - `app/layout.tsx`: declarar claro e escuro ao navegador, e aplicar a versão antes da primeira pintura, para a página não piscar na cor errada.
 
@@ -103,3 +104,4 @@ No bloco 3, a pessoa escolhida mantém o anel de papel da clara, que separa o c�
 - 26/12: o teste mostra a mesma pessoa em SVG, imagem e canvas. Se só o canvas escapar do filtro, os avatares da landing passam a ser pintados nele (PM).
 - 27/12: o Gabriel viu o protótipo e pediu círculos redondos ("So os circulos dos avatares que nao tao redondo"). O contorno que acompanhava a cabeça saiu, e o cabelo passou a caber no círculo.
 - 27/12: começar o desenvolvimento na branch com o visual do protótipo, porque o Gabriel só apontou os círculos (PM). O merge continua dependendo do ok dele. A forma de pintar os avatares (SVG ou canvas) espera o teste no aparelho e fica isolada em `components/avatar/`.
+- 27/12: o Gabriel viu a terceira carta do Davi fora do deck no celular ("Os cards nao tao ficando os 3 agrupados"). O efeito de passar o mouse ficava preso na última carta tocada e a tirava do lugar. O defeito já existe na versão clara no ar e se corrige aqui para as duas.

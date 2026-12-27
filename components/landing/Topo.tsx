@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { AbreLista } from './pecas';
+import { BotaoTema } from './tema';
 
 export function Elos({ loggedIn }: { loggedIn: boolean }) {
   return (
@@ -34,6 +35,7 @@ export function Topo({ loggedIn }: { loggedIn: boolean }) {
     <header className="topo">
       <Marca />
       <nav className={`elos${aberto ? ' aberto' : ''}`} id="elos" aria-label="Principal" ref={nav}><Elos loggedIn={loggedIn} /></nav>
+      <BotaoTema />
       <button ref={botao} className="menu" type="button" aria-label="Menu" aria-expanded={aberto} aria-controls="elos" onClick={(e) => { teclado.current = e.detail === 0; setAberto((v) => !v); }}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 9h16M4 15h16" /></svg>
       </button>
@@ -55,7 +57,7 @@ export function Barra({ onLista }: { onLista: AbreLista }) {
   }, []);
   return (
     <div className={`barra${!abertura && !convite ? ' dentro' : ''}`}>
-      <div className="largura"><Marca /><button className="btn claro" type="button" onClick={onLista}>Quero entrar na lista</button></div>
+      <div className="largura"><Marca /><BotaoTema /><button className="btn claro" type="button" onClick={onLista}>Quero entrar na lista</button></div>
     </div>
   );
 }

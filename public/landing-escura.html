@@ -201,6 +201,8 @@ h2{font-size:clamp(38px,5.3vw,68px);font-weight:800;letter-spacing:-.04em;line-h
 /* nome no alto e frase no pé, como numa carta de baralho */
 @media (min-width:981px){.verso{display:flex;flex-direction:column}.verso .txt{margin-top:auto}}
 .junto .folha{transform:translateX(var(--jx));margin:0}
+/* o dedo deixa :hover preso na última carta tocada: junta, ela sobe sem sair do lugar no deck */
+.junto .folha:hover{transform:translateX(var(--jx)) translateY(-6px)}
 .junto .verso{background:var(--deck-saude);color:var(--ink-900);--texto-apoio:var(--ink-500);box-shadow:0 0 0 4px var(--ink-900)}
 .junto .face{overflow:visible}
 .junto{perspective:none}
@@ -400,7 +402,7 @@ h2{font-size:clamp(38px,5.3vw,68px);font-weight:800;letter-spacing:-.04em;line-h
   .msg{padding:14px 16px;gap:var(--sp-8)}
   .plan b{padding:9px 16px}
   .cad{padding-top:22px;line-height:34px;background:repeating-linear-gradient(var(--cad) 0 33px,var(--cad-linha) 33px 34px);font-size:var(--fs-18)}.cad svg{top:-6px;height:36px}
-  .junto .folha{transform:translateY(var(--jy))}
+  .junto .folha,.junto .folha:hover{transform:translateY(var(--jy))}
   .licao{margin-top:var(--sp-48)}
   /* a cena do Davi vem depois do texto e da escolha */
   #pessoas .texto{order:-1}

@@ -85,6 +85,16 @@ try {
   confere('as três cartas formam um deck', (await p.locator('.papeis.junto').count()) === 1 && /deck do Davi/.test(await voz(p)) && (await p.locator('#dor mark.vale').count()) === 2);
   await p.click('text=Espalhar de novo'); await p.waitForTimeout(600);
   confere('espalha de novo', (await p.locator('.folha[aria-pressed=true]').count()) === 0 && (await p.locator('.papeis.junto').count()) === 0);
+  // virar uma a uma deixa o cursor (ou o dedo) sobre a última: ela também precisa entrar no deck
+  for (const [largura, lado] of [[1280, 'left'], [412, 'top']]) {
+    await p.setViewportSize({ width: largura, height: 900 }); await p.waitForTimeout(200);
+    for (let i = 0; i < 3; i++) await folhas.nth(i).click();
+    await p.waitForTimeout(1500);
+    const [a, m, z] = await folhas.evaluateAll((f, l) => f.map((x) => x.getBoundingClientRect()[l]), lado);
+    confere(`a última carta virada entra no deck, ${largura} px`, Math.abs((m - a) - (z - m)) < 2, `${m - a} ${z - m}`);
+    await p.click('text=Espalhar de novo'); await p.waitForTimeout(900);
+  }
+  await p.setViewportSize({ width: 1280, height: 900 }); await p.waitForTimeout(300);
 
   // ---------- 3. pessoas
   const cartas = () => p.locator('.davi li .nome').allTextContents().then((x) => x.join());
