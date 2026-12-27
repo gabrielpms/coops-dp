@@ -20,7 +20,7 @@ const useAntesDePintar = typeof window === 'undefined' ? useEffect : useLayoutEf
 function Escolhas({ id, titulo, itens, on, escolhe }: { id: string; titulo: string; itens: readonly string[]; on: (i: number) => boolean; escolhe: (i: number) => void }) {
   return (
     <div className="campo"><span className="rot" id={id}>{titulo}</span>
-      <div className="chips" role="group" aria-labelledby={id}>{itens.map((x, i) => <button key={x} className="chip" type="button" aria-pressed={on(i)} onClick={() => escolhe(i)}>{x}</button>)}</div>
+      <div className="chips" role="group" aria-labelledby={id}>{itens.map((x, i) => <button key={x} className="chip" type="button" aria-pressed={on(i)} onClick={() => escolhe(i)}><span>{x}</span></button>)}</div>
     </div>
   );
 }
@@ -102,7 +102,7 @@ export function WishlistSheet({ pedido, onClose }: { pedido: Pedido | null; onCl
             <div className="pronto" role="status"><Cara p={f.role ? PESSOA_DO_PAPEL[f.role] : NINA} cena={cena} reacao="Oi" /><h2>Cadeira reservada{f.name.trim() ? `, ${f.name.trim().split(' ')[0]}` : ''}.</h2></div>
             <div className="pronto">
               <p>Vamos mandar o andamento por {canais}. Quando a sua onda abrir, você recebe o convite primeiro.</p>
-              <div className="reg"><span><b>Suba na fila</b>Cada pessoa do seu time que entrar adianta sua onda.</span><button className="btn" type="button" id="wl-copia" onClick={copy}>{copied ? 'Link copiado' : 'Copiar convite'}</button></div>
+              <div className="reg"><span><b>Suba na fila</b>Cada pessoa do seu time que entrar adianta sua onda.</span><button className="btn" type="button" id="wl-copia" onClick={copy}><span>{copied ? 'Link copiado' : 'Copiar convite'}</span></button></div>
               <button className="volta" type="button" onClick={() => { foco.current = '#wl-nome'; setSent(false); setCopied(false); }}>Editar minhas respostas</button>
             </div>
           </div>
@@ -133,8 +133,8 @@ export function WishlistSheet({ pedido, onClose }: { pedido: Pedido | null; onCl
                 <Aceite on={f.beta} muda={() => set({ beta: !f.beta })}>Topo testar o beta e conversar 30 min com o time.</Aceite>
                 <Aceite obrigatorio on={f.consent} muda={() => { set({ consent: !f.consent }); if (err === SEM_ACEITE) setErr(''); }}>Aceito receber comunicações sobre o lançamento. Dá para sair quando quiser.</Aceite>
               </section>
-              {err && <p className="erro" id="wl-erro" role="alert">{err}</p>}
-              <div className="envia"><span>Leva menos de 1 minuto.</span><button className="btn sec" type="button" onClick={fecha}>Agora não</button><button className="btn" type="submit" disabled={busy}>{busy ? 'Enviando…' : 'Entrar na lista'}</button></div>
+              {err && <p className="erro" id="wl-erro" role="alert"><span>{err}</span></p>}
+              <div className="envia"><span>Leva menos de 1 minuto.</span><button className="btn sec" type="button" onClick={fecha}>Agora não</button><button className="btn" type="submit" disabled={busy}><span>{busy ? 'Enviando…' : 'Entrar na lista'}</span></button></div>
             </form>
           </div>
         )}

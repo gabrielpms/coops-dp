@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCena, type Reacao, type Vivo } from '../avatar/AvatarVivo';
 import { MEIO, TIME } from './data';
-import { Cara, emLinha, semMovimento, setas, vars, type AbreLista, type Diz } from './pecas';
+import { acende, Cara, emLinha, semMovimento, setas, vars, type AbreLista, type Diz } from './pecas';
 import { Topo } from './Topo';
 
 type Registros = [tipo: Reacao, texto: string][];
@@ -76,7 +76,7 @@ export function Abertura({ loggedIn, onLista, diz }: { loggedIn: boolean; onList
         <div className="promessa" id="conteudo" tabIndex={-1}>
           <h1>Tudo o que seu <br className="estreito" />time sabe <br className="largo" />fica <br className="estreito" />na mesma mesa.</h1>
           <p className="apoio"><span>Conversas, objetivos, estratégia e iniciativas em um lugar só, </span><span>para quem gerencia, mentora ou faz o produto acontecer.</span></p>
-          <div className="acoes"><button className="btn" type="button" onClick={onLista}>Quero entrar na lista</button><a className="btn sec" href="#dor">Ver como funciona</a></div>
+          <div className="acoes"><button className="btn" type="button" onClick={onLista}><span>Quero entrar na lista</span></button><a className="btn sec" href="#dor">Ver como funciona</a></div>
         </div>
         <div ref={time} className={`time${st.sel >= 0 ? ' ativo' : ''}${st.usou ? ' usou' : ''}`} role="group" aria-label="Pessoas do time e seus registros"
           onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget) && !e.currentTarget.matches(':hover')) mostra(-1); }}>
@@ -85,7 +85,7 @@ export function Abertura({ loggedIn, onLista, diz }: { loggedIn: boolean; onList
             return (
               <button key={g.nome} ref={(el) => { botoes.current[i] = el; }} type="button" tabIndex={i === parada ? 0 : -1} aria-label={`${g.nome}, ${g.faz}`} aria-describedby={`registros-${i}`}
                 className={`pessoa${i === MEIO ? ' meio' : ''}${i === maior ? ' maior' : ''}${on ? ' on' : ''}${on && st.trocando ? ' trocando' : ''}`}
-                style={vars({ '--giro': `${FILA[i].giro}deg`, '--p': `${FILA[i].p}%`, '--cor': g.cor })}
+                style={vars({ '--giro': `${FILA[i].giro}deg`, '--p': `${FILA[i].p}%`, ...acende(g.cor) })}
                 onPointerDown={(e) => { ponteiro.current = e.pointerType; }}
                 onPointerEnter={(e) => { if (e.pointerType !== 'mouse') return; clearTimeout(t.current.sai); t.current.entra = setTimeout(() => mostra(i, Infinity), 60); }}
                 onPointerLeave={(e) => { if (e.pointerType !== 'mouse') return; clearTimeout(t.current.entra); t.current.sai = setTimeout(() => mostra(-1), 80); }}

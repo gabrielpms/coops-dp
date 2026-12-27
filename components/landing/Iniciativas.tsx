@@ -52,10 +52,10 @@ export function Iniciativas({ diz }: { diz: Diz }) {
           {PERGUNTAS.map(([q, opcoes], i) => (
             <div key={q} className={`linha${i < n ? ' pronta' : i > n ? ' fechada' : ''}`}>
               <p className="q">{q}</p>
-              {i < n && <p className="a">{resp[i]}</p>}
+              {i < n && <p className="a"><span>{resp[i]}</span></p>}
               {i === n && (
                 <div className={`opcoes${n ? ' entra' : ''}`} role="group" aria-label={q}>
-                  {opcoes.map((o) => <button key={o} className="opcao" type="button" onClick={(e) => responde(e, o)} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setMira(e.currentTarget); }} onPointerLeave={() => setMira(null)}>{o}</button>)}
+                  {opcoes.map((o) => <button key={o} className="opcao" type="button" onClick={(e) => responde(e, o)} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setMira(e.currentTarget); }} onPointerLeave={() => setMira(null)}><span>{o}</span></button>)}
                 </div>
               )}
             </div>

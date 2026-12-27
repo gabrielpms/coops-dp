@@ -10,7 +10,7 @@ Legenda: ✅ alinhado · 🟡 parcial (lacunas listadas) · ⚪ não comparado e
 
 | Protótipo | Rota / componente no app | Status | Lacunas / observações |
 |---|---|---|---|
-| 01f Landing + wish list | `app/page.tsx`, `components/landing/*` | ✅ | Refeita em 26/12/2026 com outra história: a referência é `docs/iniciativas/landing-storytelling/prototipo.html`, não mais o protótipo 01f. |
+| 01f Landing + wish list | `app/page.tsx`, `components/landing/*` | ✅ | Refeita em 26/12/2026 com outra história: a referência é `docs/iniciativas/landing-storytelling/prototipo.html`, não mais o protótipo 01f. Versão escura desde 27/12/2026: `docs/iniciativas/landing-escura/`. |
 | 02 Cadastro | `app/cadastro`, `app/entrar` | ✅ | Cobertura de textos 100%. |
 | 02b Primeiro acesso | `app/primeiro-acesso`, `components/wizard` | ✅ | Já era um porte fiel (classes `fa-*`, passos, cartas). Ajustados os subtítulos dos passos por estado e o aviso "Tudo isso fica na administração do projeto". |
 | 03 Hub de projetos | `app/hub` | 🟡 | Só mensagens de validação do deck "novo projeto" divergem. |

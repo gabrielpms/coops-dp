@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCena, type Reacao, type Vivo } from '../avatar/AvatarVivo';
 import { DAVI, TIME } from './data';
-import { anima, Cara, emLinha, semMovimento, vars } from './pecas';
+import { acende, anima, Cara, emLinha, semMovimento, vars } from './pecas';
 
 const MESES = ['Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const FIM = MESES.length - 1;
@@ -72,20 +72,20 @@ export function Acompanhamento() {
             }} />
           <Cara ref={davi} p={DAVI} cena={cena} reacao={SENTE[mes]} />
           <p className="convida" aria-hidden="true">Arraste o Davi pelo ano</p>
-          {MESES.map((n, i) => <span key={n} className={`mes${i === mes ? ' on' : ''}`} aria-hidden="true" data-marco={MARCOS.includes(i) || undefined} style={vars({ '--m': i / FIM, ...(PONTO[i] && { '--ponto': `var(--deck-${PONTO[i]})` }) })}>{n.slice(0, 3).toLowerCase()}</span>)}
+          {MESES.map((n, i) => <span key={n} className={`mes${i === mes ? ' on' : ''}`} aria-hidden="true" data-marco={MARCOS.includes(i) || undefined} style={vars({ '--m': i / FIM, ...(PONTO[i] && { '--ponto': `var(--deck-${PONTO[i]})`, '--f-ponto': `url(#f-deck-${PONTO[i]})` }) })}>{n.slice(0, 3).toLowerCase()}</span>)}
         </div>
         <ul className="recursos" ref={lista}>
           {RECURSOS.map((r, i) => {
             const falta = mes < r.desde, [quando, texto] = falta ? ['Mais adiante no ano', ''] : r.fato(mes);
             return (
-              <li key={r.nome} className={`reg${falta ? ' falta' : ''}${i === NOVO[mes] ? ' novo' : ''}`} style={vars({ '--cor': `var(--deck-${r.cor})` })}>
+              <li key={r.nome} className={`reg${falta ? ' falta' : ''}${i === NOVO[mes] ? ' novo' : ''}`} style={vars(acende(`var(--deck-${r.cor})`))}>
                 <b className="nome">{r.nome}</b><span className="diz">{r.diz}</span><span className="fato"><small>{quando}</small><span className="txt">{texto}</span></span>
               </li>
             );
           })}
         </ul>
         {festa > 0 && Array.from({ length: 16 }, (_, i) => (
-          <i key={`${festa}-${i}`} className="confete" aria-hidden="true" style={vars({ left: `${100 - ((i * 7) % 31)}%`, marginLeft: -12, '--c': TIME[i % 5].cor, '--d': `${(i % 6) * 70}ms`, '--g': `${i % 2 ? 300 : -260}deg` })} />
+          <i key={`${festa}-${i}`} className="confete" aria-hidden="true" style={vars({ left: `${100 - ((i * 7) % 31)}%`, marginLeft: -12, ...acende(TIME[i % 5].cor), '--d': `${(i % 6) * 70}ms`, '--g': `${i % 2 ? 300 : -260}deg` })} />
         ))}
       </div>
     </div></section>
