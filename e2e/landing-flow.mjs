@@ -90,6 +90,7 @@ try {
     await p.setViewportSize({ width: largura, height: 900 }); await p.waitForTimeout(200);
     for (let i = 0; i < 3; i++) await folhas.nth(i).click();
     await p.waitForTimeout(1500);
+    await folhas.nth(2).hover(); await p.waitForTimeout(900);
     const [a, m, z] = await folhas.evaluateAll((f, l) => f.map((x) => x.getBoundingClientRect()[l]), lado);
     confere(`a última carta virada entra no deck, ${largura} px`, Math.abs((m - a) - (z - m)) < 2, `${m - a} ${z - m}`);
     await p.click('text=Espalhar de novo'); await p.waitForTimeout(900);

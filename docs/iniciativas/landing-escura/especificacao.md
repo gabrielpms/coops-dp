@@ -1,6 +1,6 @@
 # Versão escura da landing
 
-Status: desenvolvimento
+Status: pronto para merge
 Pedido em: 26/12/2026 · Branch: `claude/project-thread-q71ddr` · PR: #172
 
 ## Pedido
@@ -78,7 +78,7 @@ O que acende na cor da pessoa ou do deck sempre usa texto `--ink-900`, nas duas 
 
 ### Pessoas
 
-O círculo é sempre redondo. Na clara, o cabelo preto passa do círculo em cima; no escuro ele sumiria no fundo, então o desenho é ampliado 1,08 em vez de 1,24, a partir da mesma base, e o cabelo fica dentro. Pele, cabelo, cor e movimento não mudam. Os círculos têm o mesmo tamanho nas duas versões.
+O círculo é sempre redondo. Na clara, o cabelo preto passa do círculo em cima; no escuro ele sumiria no fundo, então o desenho é ampliado 1,08 em vez de 1,24, a partir da mesma base, e o cabelo fica dentro. Pele, cabelo, cor e movimento não mudam. Os círculos têm o mesmo tamanho nas duas versões, menos o do Theo na carta do pedido: na clara ele é cortado embaixo pela divisória; no escuro fica um pouco menor (128 px, 112 até 1180 px) e inteiro.
 
 No bloco 3, a pessoa escolhida mantém o anel de papel da clara, que separa o círculo do botão da mesma cor.
 
@@ -100,8 +100,9 @@ No bloco 3, a pessoa escolhida mantém o anel de papel da clara, que separa o c�
 - 26/12: começar pela landing, que é onde o problema apareceu e a única parte clara (PM).
 - 26/12: além de seguir o aparelho, ter um botão de troca (PM), porque há navegador que escurece a página sem avisá-la.
 - 26/12: protótipo e teste no aparelho antes do desenvolvimento (PM).
-- 26/12: `public/teste-escuro.html` e `public/landing-escura.html` são temporárias, só para o teste no celular do Gabriel. Sair antes do merge.
+- 26/12: `public/teste-escuro.html` é temporária, só para o teste no celular do Gabriel. Sai antes do merge.
 - 26/12: o teste mostra a mesma pessoa em SVG, imagem e canvas. Se só o canvas escapar do filtro, os avatares da landing passam a ser pintados nele (PM).
 - 27/12: o Gabriel viu o protótipo e pediu círculos redondos ("So os circulos dos avatares que nao tao redondo"). O contorno que acompanhava a cabeça saiu, e o cabelo passou a caber no círculo.
 - 27/12: começar o desenvolvimento na branch com o visual do protótipo, porque o Gabriel só apontou os círculos (PM). O merge continua dependendo do ok dele. A forma de pintar os avatares (SVG ou canvas) espera o teste no aparelho e fica isolada em `components/avatar/`.
 - 27/12: o Gabriel viu a terceira carta do Davi fora do deck no celular ("Os cards nao tao ficando os 3 agrupados"). O efeito de passar o mouse ficava preso na última carta tocada e a tirava do lugar. O defeito já existe na versão clara no ar e se corrige aqui para as duas.
+- 27/12: aprovado pelo QA. Depois do parecer, o círculo do Theo no bloco 5 passou a ser inteiro no escuro, e o caso das cartas no e2e passou a repousar o cursor na última carta (achados 1 e 2 do QA). Achados 3 e 4 já existem no ar e ficam como sugestão.

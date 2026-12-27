@@ -271,6 +271,10 @@ h2{font-size:clamp(38px,5.3vw,68px);font-weight:800;letter-spacing:-.04em;line-h
 #iniciativas .lados{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}
 .pedido{position:relative;--cor:var(--deck-agente)}
 .pedido>.cara{position:absolute;z-index:1;right:28px;top:30px;width:152px;clip-path:inset(-24px -8px 18px)}
+/* no escuro o cabelo cabe no círculo, então ele aparece inteiro, acima da divisória */
+[data-tema=escuro] .pedido>.cara{clip-path:none}
+@media (min-width:981px){[data-tema=escuro] .pedido>.cara{width:128px;top:31px}}
+@media (min-width:981px) and (max-width:1180px){[data-tema=escuro] .pedido>.cara{width:112px;top:29px}}
 .pedido>.cara+.ficha .topo5{height:138px;padding-right:176px;display:flex;flex-direction:column;justify-content:center}
 .ficha{position:relative;background:var(--ficha);color:var(--texto);--foco:var(--foco-base);border-radius:var(--r-26);padding:26px 28px 28px;min-height:426px;display:flex;flex-direction:column}
 .ficha .cab span+span{color:var(--texto-apoio)}
