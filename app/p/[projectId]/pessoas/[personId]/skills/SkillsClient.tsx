@@ -1,4 +1,6 @@
 'use client';
+import { Card } from '@/components/ds/Card';
+import { EmptyBox } from '@/components/ds/EmptyState';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { InlineNotice } from '@/components/ds/InlineNotice';
 import { useRef, useState } from 'react';
@@ -71,11 +73,10 @@ export function SkillsClient({ user, person, projectId, cycle, isOwn, canGrade, 
           desc={isOwn ? 'Dê sua nota de 1 a 5 em cada carta. Toque no nome da skill para ver o que cada nível significa e as evidências do ciclo.' : `Nota de 1 a 5 por skill, lado a lado com a nota do manager.${canGrade ? ' Você dá a nota do manager.' : ''}`} />
         {warn && <InlineNotice action={{ label: 'Tentar de novo', onClick: warn.retry }}>{warn.msg}</InlineNotice>}
         {skills.length === 0 ? (
-          <div style={{ borderRadius: 'var(--r-22)', border: '1.5px dashed var(--ink-400)', padding: 'var(--sp-28)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', maxWidth: 560 }}>
-            <b style={{ fontSize: 'var(--fs-20)' }}>O projeto ainda não tem skills</b>
-            <span style={{ color: 'var(--ink-300)' }}>As skills são definidas por quem administra o projeto.</span>
+          <EmptyBox title="O projeto ainda não tem skills">
+            <p>As skills são definidas por quem administra o projeto.</p>
             {user.role === 'MANAGER' && <CoopsLink href={`/admin/${projectId}`} style={{ fontWeight: 600 }}>Ir para a Administração →</CoopsLink>}
-          </div>
+          </EmptyBox>
         ) : (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-28)', alignItems: 'flex-start' }}>
             <div style={{ flex: '999 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
@@ -89,7 +90,7 @@ export function SkillsClient({ user, person, projectId, cycle, isOwn, canGrade, 
                   const gapBg = diff === null ? 'var(--ink-300)' : diff === 0 ? 'var(--deck-agente)' : diff > 0 ? 'var(--lilac-300)' : 'var(--deck-jornada)';
                   const tag = catName(s.categoryId);
                   return (
-                    <article key={s.id} className="coops-card" style={{ minHeight: 380, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: bg, color: 'var(--ink-900)', border: on ? '2px solid var(--ink-900)' : `2px dashed ${YEL}`, padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
+                    <Card as="article" key={s.id} size="grow" bg={bg} style={{ padding: 'var(--sp-16)', ...(on ? {} : { border: `2px dashed ${YEL}`, boxShadow: 'none' }) }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--sp-8)' }}>
                         <span style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{tag && <span style={{ ...mono, fontSize: 'var(--fs-10)', fontWeight: 700, letterSpacing: '0.06em', color: on ? YEL : 'var(--ink-900)', background: ink, border: `1.5px solid ${ink}`, borderRadius: 'var(--r-pill)', padding: '4px 8px' }}>{tag.toUpperCase()}</span>}</span>
                         <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', color: ink }}><span style={{ fontSize: 'var(--fs-38)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{on ? v : '—'}</span><span style={{ ...mono, fontSize: 'var(--fs-10)' }}>{isOwn ? 'SUA NOTA' : `NOTA DE ${fn.toUpperCase()}`}</span></span>
@@ -110,7 +111,7 @@ export function SkillsClient({ user, person, projectId, cycle, isOwn, canGrade, 
                           {[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" aria-label={`Manager em ${s.name}: nota ${n}`} aria-pressed={s.manager === n} onClick={() => grade(s, 'manager', s.manager === n ? 0 : n)} style={{ fontFamily: mono.fontFamily, fontSize: 'var(--fs-12)', fontWeight: 700, height: 36, borderRadius: 'var(--r-10)', background: n <= s.manager ? 'var(--ink-900)' : 'transparent', color: n <= s.manager ? YEL : ink, border: `2px solid ${ink}`, padding: 0, cursor: 'pointer' }}>{n}</button>)}
                         </div>}
                       </div>
-                    </article>
+                    </Card>
                   );
                 })}
               </div>

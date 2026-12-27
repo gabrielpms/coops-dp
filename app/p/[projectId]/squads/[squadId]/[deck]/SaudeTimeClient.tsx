@@ -1,4 +1,6 @@
 'use client';
+import { Card } from '@/components/ds/Card';
+import { EmptyBox } from '@/components/ds/EmptyState';
 import { ButtonLink } from '@/components/ds/Button';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
@@ -40,7 +42,7 @@ export function SaudeTimeClient({ user, projectId, squad, total, answers, enough
           chip="Só a média do time, sem respostas individuais"
           tileBg="#7FB8DD" tile={<><span style={{ fontSize: 'var(--fs-28)', fontWeight: 700, lineHeight: 1 }}>{answers}/{total}</span><span style={{ ...mono, fontSize: 'var(--fs-10)' }}>RESPONDERAM</span></>} />
         {!avgs ? (
-          <div style={{ borderRadius: 'var(--r-22)', border: '1.5px dashed var(--ink-400)', padding: 'var(--sp-28)', maxWidth: 560 }}><b style={{ fontSize: 'var(--fs-20)' }}>Ainda poucas respostas</b><p style={{ margin: '8px 0 0', color: 'var(--ink-300)', lineHeight: 1.5 }}>Mostramos o agregado a partir de {min} respostas, para não identificar quem respondeu. Hoje são {answers} de {total}.</p></div>
+          <EmptyBox title="Ainda poucas respostas"><p>Mostramos o agregado a partir de {min} respostas, para não identificar quem respondeu. Hoje são {answers} de {total}.</p></EmptyBox>
         ) : (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-28)', alignItems: 'flex-start' }}>
             <div style={{ flex: '999 1 560px', minWidth: 0 }}>
@@ -49,7 +51,7 @@ export function SaudeTimeClient({ user, projectId, squad, total, answers, enough
                   const id = x.id as Dim, v = avgs[id], p = prev?.avgs?.[id] ?? null, diff = p !== null ? Math.round((v - p) * 10) / 10 : null;
                   const diffBg = diff === null ? 'var(--ink-300)' : diff === 0 ? 'var(--paper)' : diff > 0 ? 'var(--deck-agente)' : 'var(--deck-jornada)';
                   return (
-                    <article key={id} className="coops-card" aria-label={x.title} style={{ minHeight: 360, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: 'var(--deck-saude)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
+                    <Card as="article" key={id} size="grow" bg="var(--deck-saude)" aria-label={x.title}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--sp-8)' }}>
                         <span style={{ ...mono, fontSize: 'var(--fs-10)', fontWeight: 700, letterSpacing: '0.06em', color: 'var(--deck-saude)', background: 'var(--ink-900)', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '4px 8px' }}>{TAG[id]}</span>
                         <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-38)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{fmt(v)}</span><span style={{ ...mono, fontSize: 'var(--fs-10)' }}>MÉDIA DO TIME</span></span>
@@ -66,7 +68,7 @@ export function SaudeTimeClient({ user, projectId, squad, total, answers, enough
                         <span style={{ fontSize: 'var(--fs-13)' }}>{prev ? q(prev.cycle) : 'Anterior'}: <strong>{p !== null ? fmt(p) : '—'}</strong></span>
                         <span style={{ ...mono, fontSize: 'var(--fs-11)', fontWeight: 700, background: diffBg, border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-10)', padding: '3px 6px' }}>{diff === null ? '—' : diff === 0 ? '=' : `${diff > 0 ? '+' : '−'}${fmt(Math.abs(diff))}`}</span>
                       </div>
-                    </article>
+                    </Card>
                   );
                 })}
               </div>

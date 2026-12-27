@@ -66,7 +66,7 @@ export function Dor({ diz }: { diz: Diz }) {
         ))}
       </div>
       <p className="licao"><span>Na Coops, cada informação vira uma <mark className={n ? 'vale' : undefined}>carta</mark>. </span><span>Cartas do mesmo assunto formam um <mark className={junto ? 'vale' : undefined}>deck</mark>.</span></p>
-      <button className="btn claro" type="button" onClick={viraTodas}>{todas ? 'Espalhar de novo' : 'Virar os papéis'}</button>
+      <button className="btn claro" type="button" onClick={viraTodas}><span>{todas ? 'Espalhar de novo' : 'Virar os papéis'}</span></button>
     </div></section>
   );
 }

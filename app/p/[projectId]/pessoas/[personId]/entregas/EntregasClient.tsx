@@ -1,4 +1,5 @@
 'use client';
+import { AddCard, Card, CardFoot, CardKicker, CardTitle, CardTop } from '@/components/ds/Card';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { TextArea } from '@/components/ds/Field';
 import { Button, ButtonLink } from '@/components/ds/Button';
@@ -63,22 +64,15 @@ export function EntregasClient({ user, person, projectId, isOwn, initiatives, de
         </div>
         <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>
           {shown.map((d) => (
-            <button key={d.id} data-card-id={d.id} type="button" className="coops-card" aria-label={`Abrir a entrega ${d.title}`} onClick={(e) => open(d, e.currentTarget)}
-              style={{ fontFamily: 'inherit', textAlign: 'left', height: 340, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: 'var(--deck-agente)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', cursor: 'pointer', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}>
-              <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', width: '100%' }}>
-                <DeliveryCardIcon />
-                <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-44)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{d.date.slice(8, 10)}</span><span style={label(11, '0')}>{MONTHS[Number(d.date.slice(5, 7)) - 1]}</span></span>
-              </span>
-              <span style={{ marginTop: 'auto', ...label(11, '0.08em') }}>ENTREGA · {STATUS_LABEL[d.status]}</span>
-              <span style={{ fontSize: 'var(--fs-20)', fontWeight: 600, lineHeight: 1.2 }}>{d.title}</span>
-              {d.description && <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{d.description}</span>}
-              <span style={{ width: '100%', boxSizing: 'border-box', fontSize: 'var(--fs-13)', borderTop: '1.5px solid var(--ink-900)', paddingTop: 10 }}>{d.initiativeTitle ?? 'Sem iniciativa'}</span>
-            </button>
+            <Card key={d.id} data-card-id={d.id} bg="var(--deck-agente)" aria-label={`Abrir a entrega ${d.title}`} onClick={(e) => open(d, e.currentTarget)}>
+              <CardTop icon={<DeliveryCardIcon />} big={d.date.slice(8, 10)} bigLabel={MONTHS[Number(d.date.slice(5, 7)) - 1]} />
+              <CardKicker>ENTREGA · {STATUS_LABEL[d.status]}</CardKicker>
+              <CardTitle>{d.title}</CardTitle>
+              {d.description && <span className="ds-clamp" style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4, WebkitLineClamp: 2 }}>{d.description}</span>}
+              <CardFoot>{d.initiativeTitle ?? 'Sem iniciativa'}</CardFoot>
+            </Card>
           ))}
-          {isOwn && <button type="button" onClick={() => setDeck({ editing: null })} className="tw-add" style={{ fontFamily: 'inherit', height: 340, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: 'transparent', border: '1.5px dashed var(--ink-400)', color: 'var(--paper)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-12)', cursor: 'pointer', padding: 'var(--sp-20)' }}>
-            <span style={{ width: 52, height: 52, borderRadius: '50%', border: '1.5px solid var(--ink-400)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></span>
-            <span style={{ fontSize: 'var(--fs-16)', fontWeight: 600 }}>{deliveries.length ? 'Nova entrega' : 'Registrar a primeira entrega'}</span><span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)', textAlign: 'center' }}>Conte o que foi para o ar e o impacto</span>
-          </button>}
+          {isOwn && <AddCard title={deliveries.length ? 'Nova entrega' : 'Registrar a primeira entrega'} sub="Conte o que foi para o ar e o impacto" onClick={() => setDeck({ editing: null })} />}
         </div>
         {!isOwn && deliveries.length === 0 && <p style={{ margin: 0, color: 'var(--ink-300)', fontSize: 'var(--fs-16)' }}>{fn} ainda não registrou nenhuma entrega.</p>}
         {shown.length === 0 && deliveries.length > 0 && <p style={{ margin: 0, color: 'var(--ink-300)', fontSize: 'var(--fs-15)' }}>Nenhuma entrega neste filtro. Veja {plural(1, 'o filtro', 'os filtros')} acima.</p>}

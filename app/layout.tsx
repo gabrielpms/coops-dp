@@ -8,6 +8,7 @@ import '@/styles/button.css';
 import '@/styles/field.css';
 import '@/styles/filter.css';
 import '@/styles/banner.css';
+import '@/styles/card.css';
 import '@/styles/profile.css';
 import '@/styles/prototype.css';
 import '@/styles/avisos.css';
@@ -20,7 +21,8 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR">
+    // a landing marca data-tema no <html> antes da primeira pintura (components/landing/tema.tsx); nenhuma outra tela usa
+    <html lang="pt-BR" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />

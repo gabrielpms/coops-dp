@@ -75,7 +75,7 @@ export function pintura(s: Estado, traco: Traco, palpebra = 1) {
 const INK = '#0E0E12', PAPEL = '#F5F2EC';
 const mostra = (v: boolean) => (v ? '' : ' style="display:none"');
 
-/** O SVG já na expressão de repouso, para o servidor e o navegador começarem iguais. Ampliado 1,24 a partir da base: o cabelo passa do círculo em cima e, embaixo, o corpo segue o círculo. */
+/** O SVG já na expressão de repouso, para o servidor e o navegador começarem iguais. Ampliado a partir da base: com 1,24 (o padrão), o cabelo passa do círculo em cima e, embaixo, o corpo segue o círculo. Quem usa muda a ampliação com a variável CSS --avatar-escala; a landing escura faz isso para o cabelo caber no círculo. */
 export function desenhoVivo(p: AvatarConfig, jeito: Expressao, idBruto: string): string {
   const id = idBruto.replace(/[^a-zA-Z0-9]/g, ''), traco = tracoDe(p);
   const k = avatarCamadas({ ...p, accessoryColor: p.accessoryColor ?? PAPEL }, id), v = pintura(alvo({ jeito, traco }), traco);
@@ -85,7 +85,7 @@ export function desenhoVivo(p: AvatarConfig, jeito: Expressao, idBruto: string):
     + (p.lashes ? `<path data-p="cilio" d="${cilio.replaceAll('%', lado)}" fill="none" stroke-width="1.2"${mostra(!v.rindo)}/>` : '') + '</g>';
   const cabeca = (dentro: string) => `<g data-p="cabeca" transform="${v.cabeca}">${dentro}</g>`;
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}c"><path d="M-30-40h160V50H100A50 50 0 0 1 0 50H-30z"/></clipPath><clipPath id="${id}t"><path d="M12 104C14 86 28 77 50 77s36 9 38 27z"/></clipPath></defs>`
-    + `<g clip-path="url(#${id}c)"><g transform="translate(50 98) scale(1.24) translate(-50 -98)" stroke="${INK}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">`
+    + `<g clip-path="url(#${id}c)"><g style="transform:translate(50px,98px) scale(var(--avatar-escala,1.24)) translate(-50px,-98px)" stroke="${INK}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">`
     + cabeca(k.tras.join('')) + k.corpo.join('')
     + cabeca(k.rosto.join('')
       + `<g data-p="feicoes" transform="${v.feicoes}"><path data-p="sobE" d="M40.3 42.7q2.2-1.7 4.9-.9" fill="none" transform="${v.sobE}"/><path data-p="sobD" d="M59.7 42.7q-2.2-1.7-4.9-.9" fill="none" transform="${v.sobD}"/>`

@@ -1,0 +1,50 @@
+/* Carta, pilha, carta de criar e estado vazio (components/ds/Card.tsx e EmptyState.tsx). Mudou aqui, muda na página /ds e em todas as telas. */
+.ds-card{box-sizing:border-box;min-width:0;height:340px;padding:var(--sp-20);display:flex;flex-direction:column;gap:var(--sp-10);font-family:inherit;text-align:left;text-decoration:none;color:var(--ink-900);background:var(--card);border:2px solid var(--ink-900);border-radius:var(--r-22);box-shadow:0 16px 36px rgba(0,0,0,.45)}
+button.ds-card,a.ds-card{cursor:pointer}
+/* alturas: baixa (listas com pouco texto), livre (cresce com o conteúdo) e cheia (340 no mínimo) */
+.ds-card[data-size="low"],.ds-add[data-size="low"]{height:260px}
+.ds-card[data-size="free"],.ds-add[data-size="free"]{height:auto;min-height:200px}
+.ds-card[data-size="grow"],.ds-add[data-size="grow"]{height:auto;min-height:340px}
+.ds-card-top{width:100%;display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-8)}
+.ds-card-num{min-width:0;display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.ds-card-num b{font-size:var(--fs-44);font-weight:600;line-height:1;letter-spacing:-.03em;overflow-wrap:anywhere}
+.ds-card-num b[data-len="mid"]{font-size:var(--fs-22)}
+.ds-card-num b[data-len="long"]{font-size:var(--fs-16)}
+.ds-card-num span{margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:var(--fs-11)}
+.ds-card-kicker{margin-top:auto;font-family:'JetBrains Mono',monospace;font-size:var(--fs-11);letter-spacing:.08em;line-height:1.4}
+.ds-card-tag{align-self:flex-start;font-family:'JetBrains Mono',monospace;font-size:var(--fs-10);letter-spacing:.06em;border:1.5px dashed var(--ink-900);border-radius:var(--r-pill);padding:2px 8px}
+.ds-card-tag:has(+ .ds-card-kicker){margin-top:auto}
+.ds-card-tag + .ds-card-kicker{margin-top:0}
+.ds-card-title{flex:none;font-size:var(--fs-20);font-weight:600;line-height:1.2}
+.ds-card-foot{display:flex;flex-direction:column;gap:var(--sp-6);width:100%;box-sizing:border-box;border-top:1.5px solid currentColor;padding-top:10px;font-size:var(--fs-13);line-height:1.4}
+.ds-card-foot[data-dashed]{border-top-style:dashed}
+.ds-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--lines);overflow:hidden;overflow-wrap:anywhere}
+/* pilha: a carta da frente e até duas camadas atrás */
+.ds-pile{position:relative;height:380px}
+.ds-pile>.ds-card{position:absolute;left:0;top:24px;right:22px}
+.ds-pile-layer{position:absolute;height:340px;box-sizing:border-box;background:var(--layer);border:2px solid var(--ink-900);border-radius:var(--r-22)}
+.ds-pile-layer[data-layer="1"]{left:12px;top:10px;right:10px;transform:rotate(2.5deg)}
+.ds-pile-layer[data-layer="2"]{left:22px;top:0;right:0;transform:rotate(5deg)}
+/* carta de criar */
+.ds-add{box-sizing:border-box;min-width:0;height:340px;padding:var(--sp-20);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-12);font-family:inherit;text-align:center;color:var(--paper);background:transparent;border:1.5px dashed var(--ink-400);border-radius:var(--r-22);cursor:pointer;transition:border-color .2s ease,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.ds-add:hover{border-color:var(--lilac-300);transform:translateY(-6px)}
+.ds-add:focus-visible{outline:3px solid var(--lilac-300);outline-offset:3px}
+.ds-add[data-in-pile]{margin-top:24px}
+.ds-add-plus{flex:none;width:52px;height:52px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--ink-400);border-radius:50%}
+.ds-add-title{font-size:var(--fs-16);font-weight:600}
+.ds-add-sub{max-width:220px;font-size:var(--fs-13);line-height:1.4;color:var(--ink-300)}
+.ds-add-cta{padding:10px 16px;font-size:var(--fs-14);font-weight:600;color:var(--ink-900);background:var(--lilac-300);border-radius:var(--r-12)}
+/* estado vazio: o quadro tracejado e o painel com ilustração e primeira ação */
+.ds-empty{box-sizing:border-box;max-width:560px;padding:var(--sp-28);display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-8);color:var(--ink-300);border:1.5px dashed var(--ink-400);border-radius:var(--r-22)}
+.ds-empty b{font-size:var(--fs-20);color:var(--paper)}
+.ds-empty p{margin:0;line-height:1.5}
+.ds-empty[data-card]{max-width:none;min-height:340px;align-items:center;justify-content:center;gap:var(--sp-12);text-align:center;padding:var(--sp-20);font-size:var(--fs-13)}
+.ds-empty[data-card] b{font-size:var(--fs-16);font-weight:600}
+.ds-empty[data-line]{max-width:none;padding:16px 18px;font-size:var(--fs-15)}
+.ds-empty-panel{box-sizing:border-box;flex:1 1 420px;padding:var(--sp-28);display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-20);background:var(--ink-800);border:1px solid var(--ink-600);border-radius:var(--r-32)}
+.ds-empty-panel>div:last-child{flex:1 1 220px;display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-10)}
+.ds-empty-panel>div:first-child{flex:0 0 auto}
+.ds-empty-kicker{font-family:'JetBrains Mono',monospace;font-size:var(--fs-11);letter-spacing:.06em;color:var(--lilac-300)}
+.ds-empty-panel h2{margin:0;font-size:var(--fs-28);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.ds-empty-panel p{margin:0;font-size:var(--fs-15);line-height:1.5;color:var(--ink-300)}
+@media (prefers-reduced-motion:reduce){.ds-add{transition:none}}

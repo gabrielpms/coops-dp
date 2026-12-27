@@ -1,4 +1,5 @@
 'use client';
+import { AddCard, Card, CardFoot, CardKicker, CardTitle, CardTop } from '@/components/ds/Card';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { useEffect, useRef, useState } from 'react';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
@@ -7,7 +8,7 @@ import { EcoIcon, ecoCardIcon } from '@/components/ds/icons/EcosystemIcons';
 import { label } from '@/components/ds/tokens';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { ECO_META, cardFace, kindCounts, stat, type EcoCycle } from '@/components/ecosystem/meta';
-import { AddTile, EcoEmpty, Meter, clamp, columnStyle, gridStyle, pageStyle } from '@/components/ecosystem/parts';
+import { EcoEmpty, Meter, clamp, columnStyle, gridStyle, pageStyle } from '@/components/ecosystem/parts';
 import { EcoCardDeck, type EcoCardDraft } from '@/components/ecosystem/EcoCardDeck';
 import { EcoFocus } from '@/components/ecosystem/EcoFocus';
 import type { EcoCardView, EcoDeckId } from '@/lib/ecosystem';
@@ -79,21 +80,16 @@ export function EcoDeckClient({ user, isManager, projectId, product, deck, cards
         </div>}
         <div ref={gridRef} style={gridStyle}>
           {shown.map((c) => { const f = cardFace(c, cycle); return (
-            <button key={c.id} data-card-id={c.id} type="button" className="coops-card coops-enter" aria-label={`Ver ${m.noun.toLowerCase()}: ${c.title}`} onClick={(e) => setFocus({ id: c.id, rect: e.currentTarget.getBoundingClientRect() })}
-              style={{ height: 340, minWidth: 0, fontFamily: 'inherit', textAlign: 'left', boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: m.bg, color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', cursor: 'pointer', boxShadow: '0 16px 36px rgba(0,0,0,0.45)' }}>
-              <span style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--sp-8)' }}>
-                <EcoIcon name={ecoCardIcon(deck, c.kind)} />
-                {f.big && <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', textAlign: 'right' }}><span style={{ fontSize: f.big.length > 14 ? 'var(--fs-16)' : f.big.length > 6 ? 'var(--fs-22)' : 'var(--fs-44)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em', ...clamp(2) }}>{f.big}</span><span style={{ ...label(11, '0'), marginTop: 6, ...clamp(2) }}>{f.bigLabel}</span></span>}
-                {f.tag && <span style={{ ...label(10), fontWeight: 700, border: '1.5px dashed var(--ink-900)', borderRadius: f.tag.length > 22 ? 'var(--r-12)' : 'var(--r-pill)', padding: '3px 8px', textAlign: 'right', overflowWrap: 'anywhere' }}>{f.tag}</span>}
-              </span>
-              <span style={{ marginTop: 'auto', ...label(11, '0.08em'), lineHeight: 1.4 }}>{f.kicker}</span>
-              <span style={{ fontSize: 'var(--fs-20)', fontWeight: 600, lineHeight: 1.2, flex: 'none', ...clamp(3) }}>{f.title}</span>
+            <Card key={c.id} data-card-id={c.id} className="coops-card coops-enter" bg={m.bg} aria-label={`Ver ${m.noun.toLowerCase()}: ${c.title}`} onClick={(e) => setFocus({ id: c.id, rect: e.currentTarget.getBoundingClientRect() })}>
+              <CardTop icon={<EcoIcon name={ecoCardIcon(deck, c.kind)} />} big={f.big} bigLabel={f.bigLabel}>{f.tag && <span style={{ ...label(10), fontWeight: 700, border: '1.5px dashed var(--ink-900)', borderRadius: f.tag.length > 22 ? 'var(--r-12)' : 'var(--r-pill)', padding: '3px 8px', textAlign: 'right', overflowWrap: 'anywhere' }}>{f.tag}</span>}</CardTop>
+              <CardKicker>{f.kicker}</CardKicker>
+              <CardTitle>{f.title}</CardTitle>
               {c.description && <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.45, flex: 'none', ...clamp(c.scoreNow || c.title.length > 60 ? 2 : 3) }}>{c.description}</span>}
               {c.scoreNow !== null && <Meter now={c.scoreNow} target={c.scoreTarget ?? 0} />}
-              <span style={{ width: '100%', boxSizing: 'border-box', borderTop: '1.5px solid var(--ink-900)', paddingTop: 10 }}><span style={{ fontSize: 'var(--fs-13)', lineHeight: 1.4, ...clamp(1) }}>{f.foot}</span></span>
-            </button>); })}
+              <CardFoot lines={1}>{f.foot}</CardFoot>
+            </Card>); })}
           {!cards.length && <EcoEmpty color={m.bg} icon={deck} kicker="DECK VAZIO" title={m.emptyTitle} text={isManager ? m.emptyText : 'Quando o manager do projeto registrar a primeira carta, ela aparece aqui.'} cta={isManager ? { label: m.emptyCta, onClick: add } : null} />}
-          {isManager && cards.length > 0 && <AddTile title={m.add} sub={m.addSub} onClick={add} />}
+          {isManager && cards.length > 0 && <AddCard title={m.add} sub={m.addSub} onClick={add} />}
         </div>
       </div>
       {cur && focus && <EcoFocus card={cur} all={cards} order={shown.map((c) => c.id)} origin={focus.rect} productName={product.name} cycle={cycle}

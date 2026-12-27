@@ -18,7 +18,7 @@ const abre = async (opcoes = {}) => {
 const texto = async (p, sel) => (await p.locator(sel).first().textContent()) ?? '';
 const mes = (p) => p.locator('.trilha input').inputValue().then(Number);
 const email = `ana${Date.now()}@estudio.com`;
-const papel = (p, nome) => p.locator(`#wl-papeis button:text-is("${nome}")`);
+const papel = (p, nome) => p.locator(`#wl-papeis button:has(:text-is("${nome}"))`);
 const marcados = (p) => p.locator('#wl-papeis button[aria-pressed=true]').allTextContents();
 const larguraDaPagina = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 const rosto = (p, sel) => p.locator(sel).first().evaluate((e) => { const v = (n, a) => e.querySelector(`[data-p=${n}]`).getAttribute(a); return { cabeca: v('cabeca', 'transform'), boca: v('boca', 'd'), olho: v('olhoE', 'transform'), rindo: e.querySelector('[data-p=riso]').style.display !== 'none' }; });
@@ -85,6 +85,17 @@ try {
   confere('as três cartas formam um deck', (await p.locator('.papeis.junto').count()) === 1 && /deck do Davi/.test(await voz(p)) && (await p.locator('#dor mark.vale').count()) === 2);
   await p.click('text=Espalhar de novo'); await p.waitForTimeout(600);
   confere('espalha de novo', (await p.locator('.folha[aria-pressed=true]').count()) === 0 && (await p.locator('.papeis.junto').count()) === 0);
+  // virar uma a uma deixa o cursor (ou o dedo) sobre a última: ela também precisa entrar no deck
+  for (const [largura, lado] of [[1280, 'left'], [412, 'top']]) {
+    await p.setViewportSize({ width: largura, height: 900 }); await p.waitForTimeout(200);
+    for (let i = 0; i < 3; i++) await folhas.nth(i).click();
+    await p.waitForTimeout(1500);
+    await folhas.nth(2).hover(); await p.waitForTimeout(900);
+    const [a, m, z] = await folhas.evaluateAll((f, l) => f.map((x) => x.getBoundingClientRect()[l]), lado);
+    confere(`a última carta virada entra no deck, ${largura} px`, Math.abs((m - a) - (z - m)) < 2, `${m - a} ${z - m}`);
+    await p.click('text=Espalhar de novo'); await p.waitForTimeout(900);
+  }
+  await p.setViewportSize({ width: 1280, height: 900 }); await p.waitForTimeout(300);
 
   // ---------- 3. pessoas
   const cartas = () => p.locator('.davi li .nome').allTextContents().then((x) => x.join());
@@ -119,7 +130,7 @@ try {
   // ---------- 5. iniciativas
   await vaiPara(p, '.ficha');
   confere('pergunta uma coisa por vez', (await p.locator('.opcao').count()) === 2 && /Faltam 2 respostas/.test(await texto(p, '.fim')));
-  await p.click('.opcao:text-is("Quem troca de aparelho")');
+  await p.click('.opcao:has(:text-is("Quem troca de aparelho"))');
   confere('resposta vai para a linha dela e vem a segunda pergunta', (await texto(p, '.linha.pronta .a')) === 'Quem troca de aparelho' && /Falta 1 resposta/.test(await texto(p, '.fim')) && (await voz(p)) === 'Como saber que deu certo?');
   await p.locator('.opcao').first().focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(900);
   confere('com as respostas, dá para desenhar', (await texto(p, '.fim .grande')) === 'Agora dá para desenhar.' && (await voz(p)) === 'Agora dá para desenhar.');
@@ -174,7 +185,7 @@ try {
   await q.click('button[type=submit]'); confere('pede o papel', /Escolha o seu papel/.test(await alerta()));
   confere('foco vai para os papéis', await q.evaluate(() => !!document.activeElement.closest('#wl-papeis')));
   await papel(q, 'Faço design').click();
-  await q.click('button:text-is("Mostrar meu impacto")'); await q.click('button:text-is("Feedback que chega tarde")'); await q.click('button:text-is("WhatsApp")');
+  await q.click('button:has(:text-is("Mostrar meu impacto"))'); await q.click('button:has(:text-is("Feedback que chega tarde"))'); await q.click('button:has(:text-is("WhatsApp"))');
   await q.click('button[type=submit]'); confere('pede o aceite', /aceite/.test(await alerta()));
   await q.check('#wl-aceite'); await q.screenshot({ path: S + '2-form.png' });
   const envio = q.waitForRequest((r) => r.url().endsWith('/api/wishlist') && r.method() === 'POST');
@@ -185,11 +196,11 @@ try {
   await q.screenshot({ path: S + '3-ok.png' });
   // recarrega: mesmo navegador traz as respostas de volta
   await q.reload(); await q.waitForTimeout(700); await q.click(HERO); await q.waitForSelector('text=Cadeira reservada', { timeout: 6000 }); await q.click('text=Editar minhas respostas');
-  confere('reabre com papel e dores salvos', (await marcados(q)).join() === 'Faço design' && (await q.locator('button[aria-pressed=true]:text-is("Mostrar meu impacto")').count()) === 1);
-  await papel(q, 'Faço mentoria').click(); await q.click('button:text-is("Lembrar o que foi combinado")'); await q.click('button[type=submit]'); await q.waitForSelector('text=Cadeira reservada');
+  confere('reabre com papel e dores salvos', (await marcados(q)).join() === 'Faço design' && (await q.locator('button[aria-pressed=true]:has(:text-is("Mostrar meu impacto"))').count()) === 1);
+  await papel(q, 'Faço mentoria').click(); await q.click('button:has(:text-is("Lembrar o que foi combinado"))'); await q.click('button[type=submit]'); await q.waitForSelector('text=Cadeira reservada');
   await q.keyboard.press('Escape'); await q.waitForTimeout(300); confere('fecha com Esc', (await q.locator(lista).count()) === 0);
   await q.reload(); await q.waitForTimeout(700); await q.click(HERO); await q.waitForSelector('text=Cadeira reservada'); await q.click('text=Editar minhas respostas');
-  confere('edição para mentoria foi salva', (await marcados(q)).join() === 'Faço mentoria' && (await q.locator('button[aria-pressed=true]:text-is("Lembrar o que foi combinado")').count()) === 1);
+  confere('edição para mentoria foi salva', (await marcados(q)).join() === 'Faço mentoria' && (await q.locator('button[aria-pressed=true]:has(:text-is("Lembrar o que foi combinado"))').count()) === 1);
   // outro navegador, mesmo e-mail, sem token -> recusa
   const p2 = await abre();
   await p2.click('.papel7 label:has-text("Faço design")'); await p2.click('#convite .btn'); await p2.waitForSelector(lista);
