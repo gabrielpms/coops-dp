@@ -1,7 +1,7 @@
 # Aviso de quem vê a saúde
 
-Status: em teste
-Pedido em: 27/12/2026 · Branch: claude/project-thread-180ijs · PR: a abrir
+Status: pronto para merge
+Pedido em: 27/12/2026 · Branch: claude/project-thread-180ijs · PR: https://github.com/gabrielpms/coops-dp/pull/174
 
 ## Pedido
 
