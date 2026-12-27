@@ -91,9 +91,19 @@ No bloco 3, a pessoa escolhida mantém o anel de papel da clara, que separa o c�
 
 ### Comportamento
 
-- Sem escolha salva, segue o aparelho. No Samsung Internet abre na escura, porque ele não avisa a página. O botão troca na hora, sem animação, e a escolha fica salva no navegador. No protótipo, o padrão é sempre o escuro.
+- Sem escolha salva, segue o aparelho. Com o filtro do navegador ligado, é sempre a escura (ver "Filtro do Samsung Internet"). O botão troca na hora, sem animação, e a escolha fica salva no navegador. No protótipo, o padrão é sempre o escuro.
 - O botão tem 44 px e fica ao lado do menu no celular, no fim dos links no computador e na barra que desce. O nome diz o que ele faz: "Usar a versão clara" ou "Usar a versão escura".
 - `color-scheme` acompanha a versão, para barra de rolagem e caixas de marcar.
+
+### Filtro do Samsung Internet
+
+O navegador da Samsung, no modo escuro, diz à página que está no claro e recolore tudo o que é pintado por CSS ou SVG. Cor pintada direto em canvas e cor posta por `filter` (`feFlood`) saem intactas, medido no aparelho do Gabriel.
+
+- **Perceber:** a página desenha no canvas uma imagem SVG com um `path` em `#0E0E12` e lê o pixel. Com o filtro, volta `130,130,134`; sem ele, `14,14,18`. Um valor acima de 40 quer dizer filtro ligado. Vale para qualquer navegador e é refeito quando a aba volta a aparecer.
+- **Com o filtro ligado:** a landing usa a versão escura e o modo resistente, mesmo com a clara salva, e o botão de sol e lua some, porque a clara seria recolorida. A escolha salva não é apagada.
+- **Modo resistente:** as superfícies que o filtro estragaria são pintadas por `feFlood`; o texto e os ícones escuros sobre superfície acesa também. As pessoas são pintadas em canvas, com a mesma animação. Texto claro e fundos `--ink-900` ficam como estão, porque o filtro quase não os muda.
+- **Sem o filtro:** nada disso é aplicado. A página é a mesma de antes, inclusive no Samsung Internet no modo claro.
+- **Primeira pintura:** só no Samsung Internet, a página espera a resposta por no máximo 150 ms antes de aparecer.
 
 ## Decisões
 
@@ -110,3 +120,5 @@ No bloco 3, a pessoa escolhida mantém o anel de papel da clara, que separa o c�
 - 27/12: outro time [relata](https://github.com/stanjhae/3d-playground/pull/583) que canvas não é recolorido. O teste no aparelho ganhou seis formas de pintar o lilás, para decidir como desenhar pessoas e botões.
 - 27/12: medido na captura do Gabriel (SamsungBrowser 31.0, que diz não estar no escuro). O filtro também recolore a página escura: `#301C62` vira `#0A003C`, `#B7A6FF` vira `#170760`, `#F3D36B` vira `#3B1C00`, preto em SVG vira `#828186`. Só a cor pintada direto em canvas saiu intacta (`#B6A6FF`). SVG como imagem ou copiado para o canvas também é recolorido.
 - 27/12: segundo teste em `public/teste-escuro.html`. A é CSS comum; B pinta superfícies em canvas e escurece o texto com `filter`; C usa só filtros CSS (`feFlood`). As pessoas são desenhadas forma por forma em canvas nas três. No modo escuro forçado do Chromium, A quebra e B e C resistem. O teste também vê se a página consegue perceber o filtro sozinha.
+- 27/12: na captura do Teste 2, B e C saíram com as cores certas e a página percebeu o filtro. Adotado o jeito C (filtros CSS) para superfícies e texto, que segue as variáveis e os estados de hoje sem criar elementos, e canvas para as pessoas. Cai a regra de abrir na escura só pelo nome do navegador (PM).
+- 27/12: com o filtro ligado, o botão de troca some (PM), porque a versão clara voltaria a sair com as cores erradas.
