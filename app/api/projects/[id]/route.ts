@@ -2,6 +2,7 @@ import { db } from '@/lib/db';
 import { accessibleWhere, projectInclude, serializeProject, updateProject } from '@/lib/projects';
 import { projectSchema } from '@/lib/validation';
 import { fail, isResponse, json, parse, requireUser } from '@/lib/api/http';
+import { watchHealthAccess } from '@/lib/notifications/healthChange';
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -22,7 +23,9 @@ export async function PATCH(req: Request, { params }: Ctx) {
   if (u.role !== 'MANAGER') return fail(403, 'Só managers editam o projeto');
   const body = await parse(req, projectSchema);
   if (isResponse(body)) return body;
+  const tellHealth = await watchHealthAccess(id);
   await updateProject(id, body);
+  await tellHealth(u);
   await db.draft.deleteMany({ where: { userId: u.id, scope: 'project', entityId: id } });
   const next = await db.project.findUniqueOrThrow({ where: { id }, include: projectInclude });
   return json({ project: serializeProject(next) });

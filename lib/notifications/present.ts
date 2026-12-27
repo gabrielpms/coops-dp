@@ -42,6 +42,10 @@ export function present(n: PresentInput): { title: string; detail: string | null
       return { title: `${who} registrou uma entrega`, detail, href: `${person}/entregas` };
     case 'PEDIDO':
       return { title: many ? `${n.count} pedidos de ajuda com o mesmo aviso` : `${who} pediu a sua ajuda com um aviso`, detail: many ? latest('O') : detail, href: RESOLVE[meta.action ?? '']?.(n.projectId) ?? project + '/time' };
+    case 'SAUDE':
+      return n.title
+        ? { title: `${n.title} passou a ver as suas respostas de saúde`, detail: `Inclui as que você já deu. Mudança feita por ${who}.`, href: `${person}/saude` }
+        : { title: 'As suas respostas de saúde ficaram só com você', detail: `Mudança feita por ${who}.`, href: `${person}/saude` };
     default:
       return { title: `${who} fez algo no projeto`, detail: null, href: '/hub' };
   }

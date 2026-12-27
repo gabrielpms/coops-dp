@@ -4,6 +4,7 @@ import { usedElsewhere } from '@/lib/accounts';
 import { leadershipSchema } from '@/lib/validation';
 import { requireManagerOfProject } from '@/lib/team';
 import { setLeadershipLinks } from '@/lib/leadership';
+import { watchHealthAccess } from '@/lib/notifications/healthChange';
 
 type Ctx = { params: Promise<{ id: string; lid: string }> };
 
@@ -15,6 +16,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
   if (!lead) return fail(404, 'Liderança não encontrada');
   const body = await parse(req, leadershipSchema);
   if (isResponse(body)) return body;
+  const tellHealth = await watchHealthAccess(id);
   try {
     await db.$transaction(async (tx) => {
       const { userId } = await tx.person.findUniqueOrThrow({ where: { id: lead.personId }, select: { userId: true } });
@@ -29,6 +31,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
     if ((e as Error).message === 'INVALID_LINKS') return fail(400, 'Algum squad ou pessoa escolhido não faz parte deste projeto.');
     throw e;
   }
+  await tellHealth(ctx.user);
   return json({ ok: true });
 }
 
@@ -39,10 +42,12 @@ export async function DELETE(_: Request, { params }: Ctx) {
   if (isResponse(ctx)) return ctx;
   const lead = await db.leadership.findFirst({ where: { id: lid, projectId: id, deletedAt: null } });
   if (!lead) return fail(404, 'Liderança não encontrada');
+  const tellHealth = await watchHealthAccess(id);
   await db.$transaction([
     db.leadershipSquad.deleteMany({ where: { leadershipId: lid } }),
     db.leadershipMember.deleteMany({ where: { leadershipId: lid } }),
     db.leadership.update({ where: { id: lid }, data: { deletedAt: new Date() } }),
   ]);
+  await tellHealth(ctx.user);
   return json({ ok: true });
 }

@@ -4,6 +4,7 @@ import { adminUserPatchSchema } from '@/lib/validation';
 import { requireManagerOfProject } from '@/lib/team';
 import { deniedAccountChange, dropConnections, lockUser, provisionalLogin, usedElsewhere } from '@/lib/accounts';
 import { placeInSquad, squadInProject } from '@/lib/squadMembership';
+import { watchHealthAccess } from '@/lib/notifications/healthChange';
 
 type Ctx = { params: Promise<{ id: string; userId: string }> };
 
@@ -49,7 +50,11 @@ export async function PATCH(req: Request, { params }: Ctx) {
     return null;
   });
   if (denied) return fail(403, denied);
-  if (body.squadId !== undefined) await db.$transaction((tx) => placeInSquad(tx, id, t.person.id, body.squadId ?? null));
+  if (body.squadId !== undefined) {
+    const tellHealth = await watchHealthAccess(id);
+    await db.$transaction((tx) => placeInSquad(tx, id, t.person.id, body.squadId ?? null));
+    await tellHealth(ctx.user);
+  }
   return json({ ok: true });
 }
 
@@ -60,6 +65,7 @@ export async function DELETE(_req: Request, { params }: Ctx) {
   if (isResponse(ctx)) return ctx;
   const t = await target(id, userId, ctx.user.id);
   if ('error' in t) return t.error;
+  const tellHealth = await watchHealthAccess(id);
   const accountDeleted = await db.$transaction(async (tx) => {
     await lockUser(tx, userId);
     const elsewhere = await usedElsewhere(tx, id, userId);
@@ -74,5 +80,6 @@ export async function DELETE(_req: Request, { params }: Ctx) {
     await tx.user.update({ where: { id: userId }, data: { managedLogin: false, ...(elsewhere ? {} : { blockedAt: null }) } });
     return false;
   });
+  await tellHealth(ctx.user);
   return json({ ok: true, accountDeleted });
 }
