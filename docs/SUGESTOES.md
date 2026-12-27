@@ -22,6 +22,7 @@ Ideias do PM para a Coops, à espera da decisão do Gabriel. O que ele aceita vi
 | 13 | **"Avisar o manager" diz quem recebe** | IC | O cabeçalho mostra a liderança da pessoa, mas o pedido vai a quem é dono do projeto. A confirmação deveria trazer o nome. | Pequeno | QA das Novidades |
 | 14 | **Análise mais curta para iniciativa pequena** | Manager e IC | As leituras obrigatórias da estratégia somam cerca de 270 mil caracteres, mesmo quando a iniciativa tem seis linhas. Um resumo por lente, escrito pelo Gabriel, daria quase o mesmo parecer mais rápido. | Médio | Teste com Claude de verdade, `docs/iniciativas/ajustes-da-analise/qa.md` |
 | 15 | **Título fixo da carta sem texto passando por cima** | Todos | Ao rolar uma carta aberta, uma faixa do texto aparece acima do título fixo. Vale para todas as cartas da plataforma. | Pequeno | `docs/iniciativas/ajustes-da-analise/qa.md`, problema 4 |
+| 16 | **Erro da lista de espera junto do campo** | Quem se inscreve | No celular, enviar sem e-mail leva ao campo certo, mas a mensagem fica no fim do formulário, fora da tela. | Pequeno | `docs/iniciativas/landing-escura/qa.md` |
 
 O PM começaria pela 3: é pequena e deixa todas as próximas entregas mais seguras.
 
