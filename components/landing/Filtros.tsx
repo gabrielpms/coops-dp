@@ -1,7 +1,7 @@
 // Um filtro por cor da landing escura. Ele troca a cor do que recebe e mantém a forma: é assim que styles/landing-filtro.css pinta quando o navegador recolore a página.
 // Vêm no HTML, e não de um script, para a primeira pintura já sair certa; sem ninguém usando, não custam nada. A cor é a variável, então mudar o token basta.
 
-const TOKENS = ['ink-900', 'ink-700', 'ink-600', 'ink-500', 'paper', 'lilac-300', 'deck-skills', 'deck-brain', 'deck-jornada', 'deck-agente', 'deck-saude', 'deck-alavancas', 'deck-promocao',
+const TOKENS = ['ink-900', 'ink-800', 'ink-700', 'ink-600', 'ink-500', 'ink-400', 'ink-300', 'paper', 'lilac-300', 'deck-skills', 'deck-brain', 'deck-jornada', 'deck-agente', 'deck-saude', 'deck-alavancas', 'deck-promocao',
   'noite-lilas', 'noite-papel', 'noite-carta', 'noite-carta-quieta', 'noite-registro', 'noite-registro-falta', 'noite-ficha', 'noite-opcao', 'noite-sobre',
   'noite-msg', 'noite-balao', 'noite-balao-eu', 'noite-plan', 'noite-plan-cel', 'noite-cad', 'noite-cad-linha', 'plan-topo'];
 /** As cartas de baixo de cada deck do Ecossistema, mais escuras: as mesmas misturas de Ecossistema.tsx. */

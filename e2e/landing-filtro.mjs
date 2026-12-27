@@ -34,7 +34,9 @@ const normal = (e, tema) => e.tema === tema && !e.filtro && !e.espera && e.luz >
 const volta = async (p) => { await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(300); };
 
 // ---------- os estados da página que valem captura
-const repouso = async () => {};
+const repouso = async (p) => { // a capa do vídeo só é pedida perto de aparecer
+  await p.locator('.quadro').scrollIntoViewIfNeeded(); await p.waitForFunction(() => document.querySelector('.quadro img')?.complete); await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await p.waitForTimeout(500);
+};
 const estados = async (p) => {
   await p.click('#dor .btn'); await p.click('.escolha label >> nth=1'); await p.focus('.trilha input'); await p.keyboard.press('End');
   await p.click('.opcao >> nth=0'); await p.click('.opcao >> nth=1'); await p.click('#deck-indicadores'); await p.click('.papel7 label >> nth=1');
@@ -43,10 +45,23 @@ const estados = async (p) => {
 };
 const aLista = async (p) => { await p.evaluate(() => document.querySelector('#convite .btn').click()); await p.waitForTimeout(300); await p.click('.chip >> nth=3'); await p.click('button[type=submit]'); await p.waitForTimeout(300); };
 const oErro = async (p) => { await p.locator('.erro').scrollIntoViewIfNeeded(); await p.waitForTimeout(200); };
-const PASSOS = [['inicio', repouso, true], ['estados', estados, true], ['lista', aLista, false], ['erro', oErro, false]];
+// o tocador, parado no mesmo ponto nas duas páginas: tocando, em texto, no fim e sem conseguir carregar
+const noVideo = async (p) => {
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300); await p.locator('.quadro').scrollIntoViewIfNeeded(); await p.click('.quadro'); await p.waitForSelector('.mesa-video'); await p.waitForTimeout(600);
+  await p.addStyleTag({ content: '.tocador .avanco .baixado{width:60%!important}' }); // o quanto já baixou muda a cada vez
+  await p.locator('.tocador video').evaluate((v) => new Promise((f) => { v.pause(); v.onseeked = f; v.currentTime = 40; })); await p.mouse.move(1, 1); await p.waitForTimeout(400);
+  await p.locator('.recado').evaluate((e) => { e.hidden = false; });
+};
+const noTexto = async (p) => { await p.locator('.recado').evaluate((e) => { e.hidden = true; }); await p.click('.tocador [aria-label="Em texto"]'); await p.hover('.texto-video button >> nth=1'); await p.waitForTimeout(200); };
+const noFim = async (p) => { await p.click('.tocador [aria-label="Em texto"]'); await p.locator('.tocador video').evaluate((v) => new Promise((f) => { v.onseeked = f; v.currentTime = 90; })); await p.click('.tocador video'); await p.mouse.move(1, 1); await p.waitForTimeout(500); };
+const naFalha = async (p) => {
+  await p.route('**/video/*.mp4', (r) => r.fulfill({ status: 200, contentType: 'video/mp4', body: 'nada' }));
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300); await p.click('.quadro'); await p.waitForSelector('.tocador .falhou'); await p.mouse.move(1, 1); await p.waitForTimeout(300); await p.unroute('**/video/*.mp4');
+};
+const PASSOS = [['inicio', repouso, true], ['estados', estados, true], ['lista', aLista, false], ['erro', oErro, false], ['video', noVideo, false], ['video-texto', noTexto, false], ['video-fim', noFim, false], ['video-falha', naFalha, false]];
 
 /** A página inteira ou só a lista aberta: atrás dela, a página pode ter parado em alturas diferentes. */
-const foto = (p, inteira, path) => (inteira ? p.screenshot({ fullPage: true, path }) : p.locator('dialog[open]').screenshot({ path }));
+const foto = (p, inteira, path) => (inteira ? p.screenshot({ fullPage: true, path }) : p.locator('dialog.lista[open], .mesa-video').screenshot({ path }));
 
 /** Compara duas capturas. `soltos`: pixels bem diferentes, o que inclui contorno que caiu meio pixel ao lado. `manchas`: dos soltos, os que não têm a mesma cor em nenhum vizinho da outra captura, ou seja, mudança de cor ou de lugar.
  *  `caras`: onde estão as pessoas. O canvas cai em outro ponto da grade, até meio pixel ao lado, então ali vale a cor média de cada quadrado de 24 px: `rostos` conta os que mudaram. */
@@ -65,7 +80,7 @@ const compara = (p, x, y, caras = []) => p.evaluate(async ([x, y, caras]) => {
   return { soltos, parte: Number((soltos / (w * h)).toFixed(5)), manchas, rostos, onde };
 }, [x.toString('base64'), y.toString('base64'), caras]);
 /** Os retângulos das pessoas, em pixels da captura de página inteira, com a folga do cabelo. */
-const ondeCaras = (p) => p.evaluate(() => [...document.querySelectorAll('.lp :is(.rosto,.cara)')].map((e) => { const r = e.getBoundingClientRect(), f = r.width * 0.1, k = devicePixelRatio; return [r.left - f, r.top + scrollY - f, r.right + f, r.bottom + scrollY + f].map((v) => Math.round(v * k)); }));
+const ondeCaras = (p) => p.evaluate(() => { const mesa = document.querySelector('.mesa-video')?.getBoundingClientRect(), x0 = mesa?.left ?? 0, y0 = mesa?.top ?? -scrollY; return [...document.querySelectorAll(mesa ? '.mesa-video .cara' : '.lp :is(.rosto,.cara)')].map((e) => { const r = e.getBoundingClientRect(), f = r.width * 0.1, k = devicePixelRatio; return [r.left - x0 - f, r.top - y0 - f, r.right - x0 + f, r.bottom - y0 + f].map((v) => Math.round(v * k)); }); });
 
 /** O que o filtro ainda estragaria: cor pintada por CSS, SVG escuro e texto escuro, à vista e sem filtro nosso. */
 const audita = (p) => p.evaluate(() => {
@@ -144,7 +159,7 @@ try {
     const sobras = new Set();
     for (const [nome, faz, inteira] of PASSOS) {
       await faz(n); await faz(r);
-      const c = await compara(n, await foto(n, inteira), await foto(r, inteira, `${S}${nome}-${w}.png`), inteira ? await ondeCaras(n) : []);
+      const c = await compara(n, await foto(n, inteira), await foto(r, inteira, `${S}${nome}-${w}.png`), inteira || nome === 'video-fim' ? await ondeCaras(n) : []);
       confere(`${w} ${nome}: igual à escura`, c.manchas < 20 && c.rostos === 0 && c.parte < 0.005, JSON.stringify(c)); if (process.env.DETALHE) console.log('     ', JSON.stringify(c));
       (await audita(r)).forEach((x) => sobras.add(x));
     }

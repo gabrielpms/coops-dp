@@ -1,0 +1,103 @@
+/* Tocador de vídeo (components/ds/VideoPlayer.tsx): uma carta escura que cresce a partir da chamada. A carta e os controles são escuros sempre;
+   o que cobre o vídeo (aviso, falha, texto e fim) segue o tema de quem usa, pelas variáveis da landing, ou fica claro.
+   Desenho em docs/iniciativas/landing-video/prototipo/. Na landing recolorida pelo navegador, quem pinta é styles/landing-filtro.css. */
+.tocador{
+  --v-texto:var(--texto,var(--ink-900));--v-apoio:var(--texto-apoio,var(--ink-500));--v-foco:var(--foco-base,var(--ink-900));
+  --v-papel:var(--fundo-lista,var(--paper));--v-sobre:var(--campo-sobre,var(--lilac-200));--v-carta:var(--carta,var(--paper));--v-registro:var(--registro,var(--lilac-200));--v-fim:var(--fundo-lilas,var(--lilac-300));--v-feito:var(--trilha-feita,var(--ink-900));
+  --desliza:cubic-bezier(.2,.8,.2,1);
+  border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:none;color:var(--paper);--foco:var(--lilac-300);overflow:hidden;font-family:var(--font-text);font-size:var(--fs-18);text-align:left}
+.tocador[open]{display:grid;place-items:center}
+.tocador::backdrop{background:color-mix(in srgb,var(--ink-900) 88%,transparent)}
+.tocador *{box-sizing:border-box}
+.tocador :is(h2,h3,p){margin:0}
+.tocador [hidden]{display:none!important}
+.tocador :focus-visible{outline:3px solid var(--foco);outline-offset:4px}
+/* os botões do fim e da falha são os da landing; fora dela, estes valem */
+:where(.tocador) button{font:inherit;color:inherit;cursor:pointer;padding:0;border:0;background:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:where(.tocador) .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:var(--r-14);background:var(--ink-900);color:var(--paper);font-weight:600;font-size:var(--fs-15);white-space:nowrap}
+:where(.tocador .btn).sec{background:var(--lilac-200);color:var(--ink-900)}
+:where(.tocador) .acoes{display:flex;justify-content:center;gap:var(--sp-12);margin-top:var(--sp-28)}
+
+.tocador .mesa-video{--alto:56px;--baixo:64px;width:min(1120px,100vw - 64px,(100dvh - var(--alto) - var(--baixo) - 40px)*16/9);background:var(--ink-800);border-radius:var(--r-26);overflow:hidden;display:flex;flex-direction:column}
+.tocador .cabo{display:flex;align-items:center;gap:var(--sp-12);height:var(--alto);padding:0 6px 0 20px;font-size:var(--fs-15);flex:none}
+.tocador .cabo b{font-weight:600}.tocador .cabo span{color:var(--ink-300)}.tocador .cabo .tec{margin-left:auto}
+.tocador .tec{min-width:48px;height:48px;padding:0 12px;border-radius:var(--r-14);display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-8);font-size:var(--fs-15);font-weight:600;flex:none;white-space:nowrap}
+.tocador .tec:hover,.tocador .tec[aria-expanded=true]{background:var(--ink-600)}
+.tocador .tec:focus-visible{outline-offset:-3px}
+.tocador .tec svg{flex:none}
+.tocador .tela{position:relative;aspect-ratio:16/9;background:var(--ink-900);flex:none}
+.tocador video{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;object-fit:contain}
+.tocador .por-cima{position:absolute;inset:0;color:var(--v-texto);--foco:var(--v-foco)}
+
+/* ==== controles ==== */
+.tocador .barra-video{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:var(--sp-4);min-height:var(--baixo);padding:0 8px;flex:none}
+.tocador .grupo{display:flex}
+.tocador .tempo{font-size:var(--fs-15);font-variant-numeric:tabular-nums;color:var(--ink-300);padding:0 8px 0 14px;white-space:nowrap}
+.tocador .tempo b{color:var(--paper);font-weight:600}
+/* a barra é desenhada em peças, por baixo de um range transparente: fica igual em todo navegador */
+.tocador .avanco{position:relative;height:48px}
+.tocador .avanco i{position:absolute;left:0;top:21px;width:100%;height:6px;border-radius:var(--r-3);background:var(--ink-400)}
+.tocador .avanco .baixado{width:calc(10px + var(--b)*(100% - 20px));background:var(--ink-300)}
+.tocador .avanco .feito{width:calc(10px + var(--p)*(100% - 20px));background:var(--lilac-300)}
+.tocador .avanco .pega{left:calc(var(--p)*(100% - 20px));top:14px;width:20px;height:20px;border-radius:50%;background:var(--paper)}
+.tocador .avanco input{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;cursor:pointer;border-radius:var(--r-10)}
+.tocador .avanco input:focus-visible{outline-offset:-3px}
+.tocador .avanco input::-webkit-slider-runnable-track{height:100%}
+.tocador .avanco input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:100%;background:none;border:0}
+.tocador .avanco input::-moz-range-thumb{width:20px;height:48px;background:none;border:0}
+
+/* ==== por cima do vídeo ==== */
+.tocador .recado{min-width:182px;text-align:center;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--v-carta);color:var(--v-texto);border-radius:var(--r-14);padding:14px 20px;font-size:var(--fs-15);font-weight:600;white-space:nowrap;pointer-events:none}
+.tocador .recado i{display:block;height:4px;border-radius:var(--r-3);margin-top:var(--sp-10);background:var(--v-registro);overflow:hidden}
+.tocador .recado i::before{content:"";display:block;width:40%;height:100%;border-radius:inherit;background:var(--v-feito);animation:tocador-vaivem 1.2s ease-in-out infinite alternate}
+@keyframes tocador-vaivem{to{transform:translateX(150%)}}
+.tocador .final{background:var(--v-fim);text-align:center;display:flex;flex-direction:column;align-items:center;padding:clamp(20px,5.5vh,56px) 16px 0;overflow:hidden}
+.tocador .final h2{font-size:clamp(28px,4.8vw,60px);font-weight:800;letter-spacing:-.04em;line-height:1;text-wrap:balance}
+.tocador .final .acoes{margin-top:clamp(16px,3.4vh,28px)}
+.tocador .falhou{background:var(--v-registro);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}
+.tocador .forte{font-size:var(--fs-28);font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.tocador .forte+p{margin-top:var(--sp-8);line-height:1.5}
+.tocador .falhou .btn.sec{background:var(--v-carta)}
+/* quem rola é o miolo, para o fundo ficar parado */
+.tocador .texto-video{background:var(--v-papel)}
+.tocador .texto-video:focus-visible{outline-offset:-3px}
+.tocador .texto-video>div{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:28px 32px}
+.tocador .texto-video h3{font-size:var(--fs-28);font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.tocador .texto-video ol{list-style:none;margin:var(--sp-16) 0 0;padding:0}
+.tocador .texto-video button{display:grid;grid-template-columns:44px 1fr;gap:0 var(--sp-8);width:calc(100% + 24px);margin:0 -12px;padding:10px 12px;border-radius:var(--r-14);text-align:left;font-size:var(--fs-15);line-height:1.45}
+.tocador .texto-video button:hover{background:var(--v-sobre)}
+.tocador .texto-video b{display:block;font-size:var(--fs-18)}.tocador .texto-video span span{color:var(--v-apoio)}
+.tocador .texto-video time{font-variant-numeric:tabular-nums;color:var(--v-apoio);line-height:26px}
+
+/* ==== tela cheia: a imagem ocupa tudo e os controles somem quando o mouse para ==== */
+.tocador .mesa-video:fullscreen{width:100vw;height:100vh;border-radius:0;background:var(--ink-900);display:block}
+.tocador .mesa-video:fullscreen .cabo{display:none}
+.tocador .mesa-video:fullscreen .tela{height:100%;aspect-ratio:auto}
+.tocador .mesa-video:fullscreen .barra-video{position:absolute;left:0;right:0;bottom:0;background:var(--ink-800);transition:transform .3s var(--desliza)}
+.tocador .mesa-video:fullscreen .por-cima{bottom:var(--baixo)}
+.tocador .mesa-video:fullscreen.quieta:not(:has(:focus-visible)){cursor:none}
+.tocador .mesa-video:fullscreen.quieta:not(:has(:focus-visible)) .barra-video{transform:translateY(100%)}
+
+/* em pé: a barra de avanço ganha uma linha só dela, e o que é para ler ganha altura */
+@media (max-width:760px) and (orientation:portrait){
+  .tocador .mesa-video{--baixo:108px;width:calc(100vw - 16px);border-radius:var(--r-22)}
+  .tocador .cabo{padding-left:16px}
+  .tocador .barra-video{grid-template-columns:auto 1fr auto;padding:4px 8px;gap:0}
+  .tocador .avanco{grid-column:1/3;grid-row:1;margin-left:8px}.tocador .tempo{grid-column:3;grid-row:1}
+  .tocador .barra-video .grupo:last-child{grid-column:2/4;justify-self:end}
+  .tocador .tela.alta{aspect-ratio:auto;height:min(480px,100dvh - var(--alto) - var(--baixo) - 32px)}
+  .tocador .final{padding-top:40px}.tocador .final h2{font-size:clamp(28px,9vw,44px)}.tocador .final .acoes{flex-direction:column;align-self:stretch}.tocador .final .acoes .btn{flex:none}
+  .tocador .texto-video>div{padding:20px 16px}.tocador .texto-video h3{font-size:var(--fs-22)}
+}
+@media (max-width:379px){.tocador .final h2{font-size:8vw}}
+@media (max-width:760px){.tocador .tec span,.tocador .cabo span{display:none}}
+@media (max-width:480px){.tocador .falhou .acoes{gap:var(--sp-8)}.tocador .falhou .acoes .btn{flex:none;padding:0 18px}}
+/* deitado: o título sai e o fechar vai para o canto da tela, para a imagem ficar maior */
+@media (max-height:500px) and (orientation:landscape){
+  .tocador .mesa-video{--alto:0px;--baixo:52px;width:min(100vw - 136px,(100dvh - 52px - 16px)*16/9);border-radius:var(--r-18)}
+  .tocador .cabo{height:0;padding:0}.tocador .cabo b,.tocador .cabo span,.tocador .tec span{display:none}
+  .tocador .cabo .tec{position:fixed;top:8px;right:8px;background:var(--ink-700)}
+  .tocador .final{padding-top:16px}
+  .tocador .texto-video>div{padding:16px 20px}
+}
+@media (prefers-reduced-motion:reduce){.tocador *,.tocador *::before{animation:none!important;transition:none!important}}

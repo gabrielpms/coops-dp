@@ -33,8 +33,8 @@ try {
   // ---------- roteiro
   confere('título', (await p.locator('h1').innerText()).replace(/\s+/g, ' ') === 'Tudo o que seu time sabe fica na mesma mesa.');
   confere('texto de apoio', (await texto(p, '.promessa .apoio')) === 'Conversas, objetivos, estratégia e iniciativas em um lugar só, para quem gerencia, mentora ou faz o produto acontecer.');
-  confere('sete blocos na ordem', (await p.locator('.lp main > section').evaluateAll((s) => s.map((x) => x.id))).join() === 'topo,dor,pessoas,acompanhamento,iniciativas,ecossistema,convite');
-  confere('títulos em ordem, um h1', (await p.locator('.lp :is(h1,h2,h3,h4)').evaluateAll((h) => h.map((x) => x.tagName).join())) === 'H1,H2,H2,H2,H2,H2,H3,H2');
+  confere('oito blocos na ordem', (await p.locator('.lp main > section').evaluateAll((s) => s.map((x) => x.id))).join() === 'topo,dor,pessoas,acompanhamento,video,iniciativas,ecossistema,convite');
+  confere('títulos em ordem, um h1', (await p.locator('.lp :is(h1,h2,h3,h4)').evaluateAll((h) => h.map((x) => x.tagName).join())) === 'H1,H2,H2,H2,H2,H2,H2,H3,H2');
   confere('ids únicos', await p.evaluate(() => { const i = [...document.querySelectorAll('[id]')].map((e) => e.id); return new Set(i).size === i.length; }));
   confere('Entrar leva à tela de entrada', (await p.locator('nav[aria-label=Principal] >> text=Entrar').getAttribute('href')) === '/entrar');
   await p.keyboard.press('Tab'); confere('primeiro Tab: ir para o conteúdo', (await focado(p)) === 'Ir para o conteúdo');
@@ -206,6 +206,85 @@ try {
   await p2.click('.papel7 label:has-text("Faço design")'); await p2.click('#convite .btn'); await p2.waitForSelector(lista);
   await p2.fill('#wl-email', email); await p2.check('#wl-aceite'); await p2.click('button[type=submit]'); await p2.waitForSelector('p[role=alert]');
   confere('outro navegador sem token é recusado', /já está na lista/.test(await p2.locator('p[role=alert]').innerText()));
+
+  // ---------- vídeo: a faixa e o tocador
+  const pedidos = []; const f = await abre(); f.on('request', (x) => { if (/\/video\//.test(x.url())) pedidos.push(x.url().split('/').pop()); });
+  await f.reload(); await f.waitForSelector('.lp .pessoa'); await f.waitForTimeout(700);
+  confere('vídeo: nada é pedido com a faixa longe', pedidos.length === 0, pedidos.join());
+  const QUADRO = '#video .quadro', TOCADOR = 'dialog.tocador[open]', CHAMADA = 'Ver o vídeo da gestão de pessoas, 1 minuto e 18 segundos';
+  const v = (alvo) => alvo.locator('.tocador video').evaluate((e) => ({ t: e.currentTime, parado: e.paused, mudo: e.muted }));
+  const tec = (nome) => `.tocador [aria-label="${nome}"]`;
+  const salta = (alvo, t) => alvo.locator('.tocador video').evaluate((e, s) => { e.currentTime = s; }, t);
+  await vaiPara(f, QUADRO); await f.waitForTimeout(700);
+  confere('vídeo: perto, só a capa é pedida', pedidos.join() === 'gestao-de-pessoas.jpg' && (await f.locator('#video img').evaluate((i) => i.naturalWidth)) === 1280, pedidos.join());
+  confere('vídeo: a chamada diz o assunto e a duração', (await texto(f, '#video .apoio')) === 'Do check-in à promoção, a gestão de pessoas em 1min18.' && (await f.locator(QUADRO).getAttribute('aria-label')) === CHAMADA);
+  const y0 = await f.evaluate(() => Math.round(scrollY));
+  await f.click(QUADRO); await f.waitForFunction(() => { const e = document.querySelector('.tocador video'); return e && !e.paused && e.currentTime > 16; }, null, { timeout: 8000 });
+  confere('vídeo: abre tocando em 15,9 s, com som e o foco em Pausar', (await v(f)).t < 19 && !(await v(f)).mudo && (await focado(f)) === 'Pausar');
+  confere('vídeo: a barra diz onde está', /^1[5-9] segundos de 1 minuto e 34 segundos$/.test(await f.locator('.tocador input').getAttribute('aria-valuetext')) && / \/ 1:34$/.test(await texto(f, '.tocador .tempo')));
+  await f.keyboard.press('Space'); await f.waitForTimeout(150); confere('vídeo: espaço pausa', (await v(f)).parado && (await focado(f)) === 'Tocar');
+  const t1 = (await v(f)).t; await f.keyboard.press('ArrowRight'); await f.waitForTimeout(150); confere('vídeo: seta anda 5 segundos', Math.abs((await v(f)).t - t1 - 5) < 0.3);
+  await f.keyboard.press('Home'); await f.waitForTimeout(150); confere('vídeo: Home vai ao começo', (await v(f)).t === 0);
+  const passa = []; for (let i = 0; i < 7; i++) { await f.keyboard.press('Tab'); passa.push(await focado(f)); }
+  confere('vídeo: Tab percorre os controles', ['Ver do início', 'Posição no vídeo', 'Em texto', 'Tirar o som', 'Tela cheia'].every((n, i) => passa[i] === n) && passa.includes('Fechar vídeo'), passa.join());
+  await f.click(tec('Tirar o som')); await f.waitForTimeout(100); confere('vídeo: tira e devolve o som', (await v(f)).mudo && (await f.locator(tec('Ligar o som')).count()) === 1);
+  await f.click('.tocador video'); await f.waitForTimeout(300); confere('vídeo: um clique na imagem toca', !(await v(f)).parado);
+  const caixa = await f.locator('.tocador input').boundingBox(), meio = caixa.y + caixa.height / 2;
+  await f.mouse.move(caixa.x + 60, meio); await f.mouse.down(); await f.mouse.move(caixa.x + caixa.width / 2, meio, { steps: 5 }); await f.mouse.move(caixa.x + caixa.width / 2, 895, { steps: 3 }); await f.mouse.up(); await f.waitForTimeout(500);
+  confere('vídeo: arrastar a barra anda, e soltar fora não fecha', Math.abs((await v(f)).t - 47) < 3 && (await f.locator(TOCADOR).count()) === 1, JSON.stringify(await v(f)));
+  // em texto
+  await f.click(tec('Em texto')); await f.waitForTimeout(150);
+  confere('vídeo: em texto, pausa e descreve as 12 cenas', (await v(f)).parado && (await f.locator('.texto-video li').count()) === 12 && (await focado(f)).startsWith('O que aparece no vídeo'));
+  await f.click('.texto-video button:has-text("Objetivos com sinais")'); await f.waitForTimeout(700);
+  confere('vídeo: uma cena leva ao momento dela', (await v(f)).t >= 51.4 && (await v(f)).t < 54 && !(await v(f)).parado && (await f.locator('.texto-video').count()) === 0 && (await focado(f)) === 'Pausar');
+  // tela cheia
+  await f.click(tec('Tela cheia')); await f.waitForTimeout(500);
+  confere('vídeo: tela cheia', await f.evaluate(() => { const e = document.fullscreenElement; return !!e && e.matches('.mesa-video') && e.offsetHeight >= innerHeight; }));
+  await f.click(tec('Sair da tela cheia')); await f.waitForTimeout(500); confere('vídeo: sai da tela cheia sem fechar', (await f.evaluate(() => !document.fullscreenElement)) && (await f.locator(TOCADOR).count()) === 1);
+  // fim
+  await salta(f, 89); await f.waitForTimeout(400); await f.click('.tocador video');
+  confere('vídeo: no convite, o clique leva ao fim, com o botão em foco', (await f.locator('.tocador .final').count()) === 1 && (await focado(f)) === 'Quero entrar na lista' && (await v(f)).parado);
+  await f.waitForTimeout(300); await f.screenshot({ path: S + '5-video-fim.png' });
+  await f.click('.tocador .final button:has-text("Ver de novo")'); await f.waitForTimeout(500);
+  confere('vídeo: ver de novo volta a 15,9 s', (await v(f)).t >= 15.8 && (await v(f)).t < 19 && !(await v(f)).parado && (await f.locator('.tocador .final').count()) === 0);
+  await salta(f, 93.2); await f.waitForSelector('.tocador .final', { timeout: 5000 });
+  confere('vídeo: ao terminar, mostra o fim', (await texto(f, '.tocador .tempo')) === '1:34 / 1:34', await texto(f, '.tocador .tempo'));
+  await f.keyboard.press('Enter'); await f.waitForSelector('dialog.lista[open]');
+  confere('vídeo: do fim para a lista de espera, com o tocador fechado', (await f.locator(TOCADOR).count()) === 0);
+  await f.keyboard.press('Escape'); await f.waitForTimeout(200);
+  confere('vídeo: fechar a lista devolve foco e página à faixa', (await focado(f)) === CHAMADA && (await f.evaluate(() => Math.round(scrollY))) === y0 && (await f.evaluate(() => document.documentElement.style.overflow)) === '');
+  // fechar
+  for (const [nome, sai] of [['Esc', () => f.keyboard.press('Escape')], ['botão', () => f.click(tec('Fechar vídeo'))], ['clique fora', () => f.mouse.click(8, 450)]]) {
+    await f.click(QUADRO); await f.waitForSelector(TOCADOR); await f.waitForTimeout(500); await sai(); await f.waitForTimeout(500);
+    confere(`vídeo: ${nome} fecha e devolve o foco`, (await f.locator(TOCADOR).count()) === 0 && (await focado(f)) === CHAMADA);
+  }
+  confere('vídeo: fechado, não sobra vídeo na página', (await f.locator('video').count()) === 0);
+  await f.context().close();
+
+  // rede ruim: o aviso, a falha, a leitura e a nova tentativa no mesmo ponto
+  const n = await abre(); let rede = 'presa';
+  await n.route('**/video/*.mp4', (r) => (rede === 'presa' ? undefined : rede === 'cai' ? r.fulfill({ status: 200, contentType: 'video/mp4', body: 'nada' }) : r.continue()));
+  await vaiPara(n, QUADRO); await n.click(QUADRO); await n.waitForTimeout(200); const cedo = await n.locator('.recado').isVisible(); await n.waitForTimeout(500);
+  confere('vídeo: o aviso de carregando só aparece se demorar', !cedo && (await n.locator('.recado').isVisible()));
+  await n.keyboard.press('Escape'); await n.waitForTimeout(500); rede = 'cai';
+  await n.click(QUADRO); await n.waitForSelector('.tocador .falhou');
+  confere('vídeo: a falha é dita e o foco vai a Tentar de novo', (await texto(n, '.tocador .forte')) === 'O vídeo não carregou.' && (await n.locator(tec('Tocar')).count()) === 1 && (await focado(n)) === 'Tentar de novo');
+  await n.click('text=Ler em texto'); confere('vídeo: na falha dá para ler em texto', (await n.locator('.texto-video li').count()) === 12); await n.click(tec('Em texto'));
+  rede = 'boa'; await n.click('text=Tentar de novo'); await n.waitForFunction(() => { const e = document.querySelector('.tocador video'); return !e.paused && e.currentTime > 15.9; }, null, { timeout: 8000 });
+  confere('vídeo: tentar de novo volta ao mesmo ponto', (await v(n)).t < 19 && (await n.locator('.tocador .falhou').count()) === 0);
+  await n.context().close();
+
+  // celular em pé e deitado, e movimento reduzido
+  for (const [w, h] of [[320, 640], [390, 844], [844, 390]]) {
+    const c = await abre({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+    await vaiPara(c, QUADRO); await c.tap(QUADRO); await c.waitForSelector(TOCADOR);
+    const cabe = () => c.locator('.tocador').evaluate((d) => { const r = d.querySelector('.mesa-video').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth; });
+    const alvos = () => c.locator('.tocador button').evaluateAll((l) => l.filter((x) => x.offsetParent !== null || getComputedStyle(x).position === 'fixed').every((x) => { const r = x.getBoundingClientRect(); return r.width >= 43.5 && r.height >= 43.5; }));
+    confere(`${w}x${h}: o tocador cabe, sem animação e com alvos de 44 px`, (await cabe()) && (await alvos()) && (await c.evaluate(() => document.getAnimations().length)) === 0);
+    await c.waitForTimeout(300); await salta(c, 90); await c.waitForTimeout(500); await c.tap('.tocador video'); await c.waitForSelector('.tocador .final');
+    confere(`${w}x${h}: o fim cabe, com os dois botões à vista`, (await cabe()) && (await c.locator('.tocador .final .btn').evaluateAll((l) => { const t = document.querySelector('.tocador .final').getBoundingClientRect(); return l.length === 2 && l.every((x) => { const r = x.getBoundingClientRect(); return r.top >= t.top && r.bottom <= t.bottom && r.left >= t.left && r.right <= t.right; }); })));
+    await c.context().close();
+  }
 
   // ---------- celular, com toque
   const m = await abre({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
