@@ -1,11 +1,13 @@
 'use client';
 import { useCallback, useRef, useState } from 'react';
 import '@/styles/landing.css';
+import '@/styles/landing-filtro.css';
 import { Abertura } from './Abertura';
 import { Acompanhamento } from './Acompanhamento';
 import { Convite } from './Convite';
 import { Dor } from './Dor';
 import { Ecossistema } from './Ecossistema';
+import { Filtros } from './Filtros';
 import { Iniciativas } from './Iniciativas';
 import type { AbreLista, Diz } from './pecas';
 import { Pessoas } from './Pessoas';
@@ -27,6 +29,7 @@ export function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
   return (
     <div className="lp">
       <ScriptTema />
+      <Filtros />
       <a className="pular" href="#conteudo">Ir para o conteúdo</a>
       <main>
         <Abertura loggedIn={loggedIn} onLista={abre} diz={diz} />

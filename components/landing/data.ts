@@ -12,7 +12,7 @@ export const ROLE_OPTIONS: Record<WishRole, { nome: string; short: string; focus
 };
 
 /** Uma pessoa fictícia da página: o avatar do produto, o jeito dela em repouso e a cor que a acompanha em todos os blocos. */
-export type Gente = { nome: string; faz: string; cor: string; quem: AvatarConfig; jeito: Expressao };
+export type Gente = { nome: string; faz: string; cor: `var(--${string})`; quem: AvatarConfig; jeito: Expressao };
 export const LIA: Gente = { nome: 'Lia', faz: 'faz design', cor: 'var(--deck-jornada)', quem: { skin: '#F2D3BC', hairStyle: 'ondulado', shirtStyle: 'listrada', lashes: true, earrings: true },
   jeito: { giro: 5, sobE: -0.9, sobD: -0.9, larg: 3.6, cima: 2.2, baixo: 2.2, olhar: [0.45, -0.25] } }; // curiosa
 export const DAVI: Gente = { nome: 'Davi', faz: 'faz design', cor: 'var(--deck-saude)', quem: { skin: '#5A3825', hairStyle: 'dreads', shirtStyle: 'preta', facialHair: 'barba' },

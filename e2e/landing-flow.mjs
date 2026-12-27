@@ -18,7 +18,7 @@ const abre = async (opcoes = {}) => {
 const texto = async (p, sel) => (await p.locator(sel).first().textContent()) ?? '';
 const mes = (p) => p.locator('.trilha input').inputValue().then(Number);
 const email = `ana${Date.now()}@estudio.com`;
-const papel = (p, nome) => p.locator(`#wl-papeis button:text-is("${nome}")`);
+const papel = (p, nome) => p.locator(`#wl-papeis button:has(:text-is("${nome}"))`);
 const marcados = (p) => p.locator('#wl-papeis button[aria-pressed=true]').allTextContents();
 const larguraDaPagina = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 const rosto = (p, sel) => p.locator(sel).first().evaluate((e) => { const v = (n, a) => e.querySelector(`[data-p=${n}]`).getAttribute(a); return { cabeca: v('cabeca', 'transform'), boca: v('boca', 'd'), olho: v('olhoE', 'transform'), rindo: e.querySelector('[data-p=riso]').style.display !== 'none' }; });
@@ -130,7 +130,7 @@ try {
   // ---------- 5. iniciativas
   await vaiPara(p, '.ficha');
   confere('pergunta uma coisa por vez', (await p.locator('.opcao').count()) === 2 && /Faltam 2 respostas/.test(await texto(p, '.fim')));
-  await p.click('.opcao:text-is("Quem troca de aparelho")');
+  await p.click('.opcao:has(:text-is("Quem troca de aparelho"))');
   confere('resposta vai para a linha dela e vem a segunda pergunta', (await texto(p, '.linha.pronta .a')) === 'Quem troca de aparelho' && /Falta 1 resposta/.test(await texto(p, '.fim')) && (await voz(p)) === 'Como saber que deu certo?');
   await p.locator('.opcao').first().focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(900);
   confere('com as respostas, dá para desenhar', (await texto(p, '.fim .grande')) === 'Agora dá para desenhar.' && (await voz(p)) === 'Agora dá para desenhar.');
@@ -185,7 +185,7 @@ try {
   await q.click('button[type=submit]'); confere('pede o papel', /Escolha o seu papel/.test(await alerta()));
   confere('foco vai para os papéis', await q.evaluate(() => !!document.activeElement.closest('#wl-papeis')));
   await papel(q, 'Faço design').click();
-  await q.click('button:text-is("Mostrar meu impacto")'); await q.click('button:text-is("Feedback que chega tarde")'); await q.click('button:text-is("WhatsApp")');
+  await q.click('button:has(:text-is("Mostrar meu impacto"))'); await q.click('button:has(:text-is("Feedback que chega tarde"))'); await q.click('button:has(:text-is("WhatsApp"))');
   await q.click('button[type=submit]'); confere('pede o aceite', /aceite/.test(await alerta()));
   await q.check('#wl-aceite'); await q.screenshot({ path: S + '2-form.png' });
   const envio = q.waitForRequest((r) => r.url().endsWith('/api/wishlist') && r.method() === 'POST');
@@ -196,11 +196,11 @@ try {
   await q.screenshot({ path: S + '3-ok.png' });
   // recarrega: mesmo navegador traz as respostas de volta
   await q.reload(); await q.waitForTimeout(700); await q.click(HERO); await q.waitForSelector('text=Cadeira reservada', { timeout: 6000 }); await q.click('text=Editar minhas respostas');
-  confere('reabre com papel e dores salvos', (await marcados(q)).join() === 'Faço design' && (await q.locator('button[aria-pressed=true]:text-is("Mostrar meu impacto")').count()) === 1);
-  await papel(q, 'Faço mentoria').click(); await q.click('button:text-is("Lembrar o que foi combinado")'); await q.click('button[type=submit]'); await q.waitForSelector('text=Cadeira reservada');
+  confere('reabre com papel e dores salvos', (await marcados(q)).join() === 'Faço design' && (await q.locator('button[aria-pressed=true]:has(:text-is("Mostrar meu impacto"))').count()) === 1);
+  await papel(q, 'Faço mentoria').click(); await q.click('button:has(:text-is("Lembrar o que foi combinado"))'); await q.click('button[type=submit]'); await q.waitForSelector('text=Cadeira reservada');
   await q.keyboard.press('Escape'); await q.waitForTimeout(300); confere('fecha com Esc', (await q.locator(lista).count()) === 0);
   await q.reload(); await q.waitForTimeout(700); await q.click(HERO); await q.waitForSelector('text=Cadeira reservada'); await q.click('text=Editar minhas respostas');
-  confere('edição para mentoria foi salva', (await marcados(q)).join() === 'Faço mentoria' && (await q.locator('button[aria-pressed=true]:text-is("Lembrar o que foi combinado")').count()) === 1);
+  confere('edição para mentoria foi salva', (await marcados(q)).join() === 'Faço mentoria' && (await q.locator('button[aria-pressed=true]:has(:text-is("Lembrar o que foi combinado"))').count()) === 1);
   // outro navegador, mesmo e-mail, sem token -> recusa
   const p2 = await abre();
   await p2.click('.papel7 label:has-text("Faço design")'); await p2.click('#convite .btn'); await p2.waitForSelector(lista);

@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ECO_ICONS } from '../ds/icons/EcosystemIcons';
 import type { EcoDeckId } from '@/lib/ecosystem';
-import { anima, setas, vars } from './pecas';
+import { acende, anima, setas, vars } from './pecas';
 
 type Deck = { id: EcoDeckId; nome: string; en?: boolean; um: string; cor: string; t: string; d: string; /** hoje e alvo, em % da régua */ regua?: [number, number]; dados?: [string, string][] };
 // Nomes, cores e campos do Ecossistema da plataforma. O produto e os números são exemplo.
@@ -16,7 +16,7 @@ const DECKS: Deck[] = [
   { id: 'experimentos', nome: 'Experimentos', um: 'Experimento', cor: 'deck-agente', t: 'Foto no começo ou no final', d: 'Metade das pessoas vê a foto por último. O resultado sai em duas semanas.', dados: [['Status', 'Rodando'], ['Métrica', 'Contas abertas até o fim']] },
   { id: 'insights', nome: 'Insights', en: true, um: 'Insight', cor: 'paper', t: 'Muita gente começa o cadastro sem o documento por perto', d: 'Em 10 entrevistas, 7 pessoas estavam na rua ou no trabalho.', dados: [['Fonte', 'Pesquisa']] },
 ];
-const tinta = (c: string) => vars({ '--cor': `var(--${c})`, '--cor1': `color-mix(in srgb,var(--${c}) 78%,var(--ink-900))`, '--cor2': `color-mix(in srgb,var(--${c}) 52%,var(--ink-900))` });
+const tinta = (c: string) => vars({ ...acende(`var(--${c})`), '--f-cor1': `url(#f-${c}-1)`, '--f-cor2': `url(#f-${c}-2)`, '--cor1': `color-mix(in srgb,var(--${c}) 78%,var(--ink-900))`, '--cor2': `color-mix(in srgb,var(--${c}) 52%,var(--ink-900))` });
 const useAntesDePintar = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 /** O ícone do deck na plataforma, parado: na landing quem se mexe é a carta. */

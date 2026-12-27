@@ -13,6 +13,8 @@ export type Diz = (texto: string) => void;
 
 /** style com variáveis CSS (--r, --cor…). */
 export const vars = (v: Record<`--${string}`, string | number> & CSSProperties) => v as CSSProperties;
+/** A cor que acende algo (um token): `--cor` e, para quando o navegador recolore a página, o filtro que pinta a mesma cor (components/landing/Filtros.tsx). */
+export const acende = (cor: `var(--${string})`): Record<`--${string}`, string> => ({ '--cor': cor, '--f-cor': `url(#f-${cor.slice(6, -1)})` });
 /** Texto com quebra de linha escrita à mão, dito em uma linha só. */
 export const emLinha = (t: string) => t.replace(/\n/g, ' ');
 
@@ -25,7 +27,7 @@ export const setas = (e: KeyboardEvent, i: number, n: number, coluna = 1): numbe
 
 /** Uma das pessoas da página, no círculo da cor dela. */
 export function Cara({ p, className = 'cara', cena, reacao, foco, mouseAntes, ref }: { p: Gente; className?: string; cena: Cena; reacao?: Reacao | null; foco?: (() => Element | null | undefined) | null; mouseAntes?: boolean; ref?: Ref<Vivo> }) {
-  return <AvatarVivo ref={ref} className={className} style={vars({ '--cor': p.cor })} quem={p.quem} jeito={p.jeito} cena={cena} reacao={reacao} foco={foco} mouseAntes={mouseAntes} />;
+  return <AvatarVivo ref={ref} className={className} style={vars(acende(p.cor))} quem={p.quem} jeito={p.jeito} cena={cena} reacao={reacao} foco={foco} mouseAntes={mouseAntes} />;
 }
 
 /** O miolo de uma carta: de quem ou do quê, o tipo ao lado e o registro embaixo. */

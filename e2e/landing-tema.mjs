@@ -56,11 +56,12 @@ try {
   const volta = await plataforma(sol); confere('ao voltar, o login está como antes', intocada(volta), JSON.stringify(volta));
   await p.context().close();
 
-  // ---------- navegador que escurece a página sem avisar
-  const sam = await abre({ colorScheme: 'light', userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/28.0 Chrome/130.0.0.0 Mobile Safari/537.36' });
-  await confereTema('Samsung Internet: abre na escura, sem piscar', sam, true, true);
+  // ---------- Samsung Internet sem o filtro: como qualquer outro (com o filtro, veja landing-filtro.mjs)
+  const sam = await abre({ colorScheme: 'light', userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/31.0 Chrome/138.0.0.0 Mobile Safari/537.36' });
+  await confereTema('Samsung Internet sem filtro: segue o aparelho, sem piscar', sam, false, true);
   await sam.click(luz); await sam.reload(); await sam.waitForSelector('.lp .pessoa'); await sam.waitForTimeout(500);
-  await confereTema('Samsung Internet: a escolha da clara fica', sam, false, true);
+  await confereTema('Samsung Internet sem filtro: a escolha fica', sam, true, true);
+  confere('Samsung Internet sem filtro: a página aparece e nada do modo resistente liga', await sam.evaluate(() => { const r = document.documentElement; return !r.hasAttribute('data-filtro') && !r.hasAttribute('data-espera') && !document.querySelector('.lp canvas'); }));
   await sam.context().close();
 
   // ---------- navegador que não deixa guardar

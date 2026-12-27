@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCena, type Reacao, type Vivo } from '../avatar/AvatarVivo';
 import { BIA, DAVI, NINA, type Gente } from './data';
-import { Cara, emLinha, Registro, semMovimento, vars, type Diz } from './pecas';
+import { acende, Cara, emLinha, Registro, semMovimento, vars, type Diz } from './pecas';
 
 type Carta = [nome: string, tipo: string, txt: string, reacao: Reacao];
 const USOS: { quem: Gente; nome: string; texto: string; r: Carta[] }[] = [
@@ -55,9 +55,9 @@ export function Pessoas({ diz }: { diz: Diz }) {
         <div className="usos">{USOS.map((u, i) => <p key={i} className={`apoio${i === uso ? '' : ' fora'}`}>{u.texto}</p>)}</div>
         <fieldset className="escolha"><legend className="so-leitor">Como você usa a Coops</legend>
           {USOS.map((u, i) => (
-            <label key={i} style={vars({ '--cor': u.quem.cor })}>
+            <label key={i} style={vars(acende(u.quem.cor))}>
               <input type="radio" name="uso" value={i} autoComplete="off" checked={i === uso} onChange={() => escolhe(i)} />
-              <Cara ref={(v) => { quem.current[i] = v; }} p={u.quem} cena={cena} mouseAntes reacao={i === uso && reage === 'Oi' ? 'Oi' : null} foco={() => davi.current?.el} />{u.nome}
+              <Cara ref={(v) => { quem.current[i] = v; }} p={u.quem} cena={cena} mouseAntes reacao={i === uso && reage === 'Oi' ? 'Oi' : null} foco={() => davi.current?.el} /><span>{u.nome}</span>
             </label>
           ))}
         </fieldset>

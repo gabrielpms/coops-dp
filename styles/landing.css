@@ -11,7 +11,7 @@
   --botao:var(--ink-900);--botao-texto:var(--paper);--botao-2:var(--lilac-200);--opcao:var(--lilac-200);
   --campo:var(--lilac-100);--campo-sobre:var(--lilac-200);--campo-dica:var(--ink-400);
   --linha:color-mix(in srgb,var(--ink-900) 14%,transparent);--trilha:var(--lilac-200);--trilha-feita:var(--ink-900);--foco-base:var(--ink-900);--anel:0 0 0 3px var(--fundo-papel);
-  --msg:#DDE3E0;--balao:#fff;--balao-eu:#CDEBD9;--plan:#fff;--plan-linha:#E2E0E6;--plan-cel:#E4F3EA;--cad:#FFFDF5;--cad-linha:#C9DDF0;--cad-riscado:var(--ink-400);
+  --msg:#DDE3E0;--balao:#fff;--balao-eu:#CDEBD9;--plan:#fff;--plan-topo:#2F6B4F;--plan-linha:#E2E0E6;--plan-cel:#E4F3EA;--cad:#FFFDF5;--cad-linha:#C9DDF0;--cad-riscado:var(--ink-400);
   --seta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%230E0E12' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
 }
 :root[data-tema=escuro] .lp{
@@ -167,7 +167,7 @@
 .lp .balao{text-wrap:balance;background:var(--balao);border-radius:var(--r-14);padding:10px 14px;align-self:flex-start;max-width:88%}
 .lp .balao.eu{align-self:flex-end;background:var(--balao-eu)}
 .lp .plan{background:var(--plan);border-radius:var(--r-5);display:flex;flex-direction:column}
-.lp .plan b{background:#2F6B4F;color:#fff;padding:12px 16px;font-weight:600}
+.lp .plan b{background:var(--plan-topo);color:#fff;padding:12px 16px;font-weight:600}
 .lp .plan table{border-collapse:collapse;width:100%;flex:1;table-layout:fixed}
 .lp .plan td{border:1px solid var(--plan-linha);border-width:1px 0 0 1px;padding:0 12px;white-space:nowrap}
 .lp .plan td:first-child{border-left:0;width:36%}
@@ -242,7 +242,7 @@
 .lp .recursos .fato .txt:empty{display:none}
 .lp .recursos .fato .txt{text-wrap:balance;margin-top:var(--sp-4)}
 .lp .recursos .falta small{color:var(--texto-apoio)}
-.lp .confete{position:absolute;top:0;width:12px;height:12px;border-radius:var(--r-3);background:var(--c);pointer-events:none;opacity:0;z-index:4;animation:lp-cai 1.9s cubic-bezier(.25,.5,.5,1) var(--d) 1}
+.lp .confete{position:absolute;top:0;width:12px;height:12px;border-radius:var(--r-3);background:var(--cor);pointer-events:none;opacity:0;z-index:4;animation:lp-cai 1.9s cubic-bezier(.25,.5,.5,1) var(--d) 1}
 @keyframes lp-cai{0%{opacity:0;transform:translateY(10px)}12%{opacity:1;transform:translateY(-50px) rotate(40deg)}75%{opacity:1}100%{opacity:0;transform:translateY(250px) rotate(var(--g))}}
 
 /* ==== 5 iniciativas: uma carta que se completa, com o Theo dentro dela: o cabelo preto precisa do fundo claro ==== */
@@ -359,7 +359,7 @@
 .lp .marca-ok input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--botao)}
 .lp .erro{margin-top:var(--sp-20);font-size:var(--fs-15);font-weight:600;background:var(--deck-jornada);color:var(--ink-900);border-radius:var(--r-14);padding:12px 16px}
 .lp .envia{display:flex;align-items:center;justify-content:flex-end;gap:var(--sp-12);margin-top:var(--sp-28)}
-.lp .envia span{margin-right:auto;font-size:var(--fs-15);color:var(--texto-apoio)}
+.lp .envia>span{margin-right:auto;font-size:var(--fs-15);color:var(--texto-apoio)}
 .lp .btn:disabled{opacity:.7;cursor:wait;transform:none}
 .lp .pronto .cara{width:148px;margin:var(--sp-16) 0 var(--sp-28)}
 .lp .pronto p{margin-top:var(--sp-16);line-height:1.5;color:var(--texto-apoio)}
@@ -418,7 +418,7 @@
   .lp .larga{padding:20px 20px 24px;border-radius:var(--r-22);min-height:372px}.lp .larga dl{gap:var(--sp-28)}
   .lp #convite .btn{width:100%}
   .lp .rodape{padding:20px 16px 28px}.lp .rodape nav{flex-wrap:wrap;gap:0 var(--sp-20);width:100%}
-  .lp .par{grid-template-columns:1fr}.lp .envia{flex-wrap:wrap}.lp .envia span{width:100%}.lp .envia .btn{flex:1}
+  .lp .par{grid-template-columns:1fr}.lp .envia{flex-wrap:wrap}.lp .envia>span{width:100%}.lp .envia .btn{flex:1}
   .lp .pronto .reg{flex-direction:column;align-items:flex-start}
 }
 @media (max-width:379px){.lp .barra .btn{padding:0 10px}.lp .barra .luz{margin-right:var(--sp-4)}}

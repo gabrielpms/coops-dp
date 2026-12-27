@@ -57,7 +57,7 @@ export function Barra({ onLista }: { onLista: AbreLista }) {
   }, []);
   return (
     <div className={`barra${!abertura && !convite ? ' dentro' : ''}`}>
-      <div className="largura"><Marca /><BotaoTema /><button className="btn claro" type="button" onClick={onLista}>Quero entrar na lista</button></div>
+      <div className="largura"><Marca /><BotaoTema /><button className="btn claro" type="button" onClick={onLista}><span>Quero entrar na lista</span></button></div>
     </div>
   );
 }
