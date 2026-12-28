@@ -74,6 +74,7 @@ export function AnaliseClient({ user, projectId, initiative, results, when, mode
       {(e.horizontes.h1 || e.horizontes.h2 || e.horizontes.h3) && <Sec title="HORIZONTES">{([['H1 · AGORA', e.horizontes.h1], ['H2 · MÉDIO PRAZO', e.horizontes.h2], ['H3 · LONGO PRAZO', e.horizontes.h3]] as const).filter(([, t]) => t).map(([k, t]) => <Item key={k}><b>{k}</b><span>{t}</span></Item>)}</Sec>}
       {(e.dicas.quick.length > 0 || e.dicas.estruturantes.length > 0) && <Sec title="DICAS">{e.dicas.quick.length > 0 && <><b style={{ fontSize: 'var(--fs-13)' }}>Quick wins</b><Bullets items={e.dicas.quick} /></>}{e.dicas.estruturantes.length > 0 && <><b style={{ fontSize: 'var(--fs-13)' }}>Estruturantes</b><Bullets items={e.dicas.estruturantes} /></>}</Sec>}
       <Lista title="PROVOCAÇÕES" items={e.provocacoes} />
+      {e.leituras && <Sec title="LEITURAS"><span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.45 }}>{e.leituras}</span></Sec>}
     </>) },
   };
   const cur = focus ? body[focus.key] : null;

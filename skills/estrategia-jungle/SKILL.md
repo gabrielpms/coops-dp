@@ -79,6 +79,10 @@ Antes de aplicar as lentes, ler nos textos integrais os capítulos que sustentam
 Localize com `grep -n "^## " references/<arquivo>.md` e leia o capítulo inteiro. Em *Estratégia Jungle* cada capítulo é um
 parágrafo longo numa linha só: leia com `sed -n '<linha>,<linha+2>p'`. Para conceitos pontuais, `grep -n -i "termo" references/*.md`.
 
+**Leia até o fim.** Vários capítulos passam de 25 mil caracteres, e a ferramenta pode cortar a saída. Leia um capítulo por vez,
+em partes de até 20 mil caracteres, e confirme que a última parte termina no fim do capítulo. Capítulo cortado conta como não lido.
+Anote o que leu inteiro e o que deixou de ler: a lista vai na entrega, no item **Leituras**.
+
 | Lente | Leitura base (sempre) | Leitura conforme o material |
 |---|---|---|
 | 1 · Problema | Guia 12–15 (dores, necessidade, objetivo, movimento estratégico) · Jungle 6 (visões compartilhadas) · Jungle 12 (nova visão sobre a estratégia) · UX 6 (propósito) | Jungle 1 (complexidade) · Jungle 2 (eventos sistêmicos) · artigos 04, 07, 09 |
@@ -89,14 +93,30 @@ parágrafo longo numa linha só: leia com `sed -n '<linha>,<linha+2>p'`. Para co
 | 6 · Provocações | Jungle 13 (cinco princípios ecossistêmicos) · UX 3 (era de experiências) | UX 1–2 (papel e novo cenário) · artigos 01, 28 |
 
 Regras de uso:
-- Ler **todas as leituras base** em toda análise; as demais entram quando o tema aparece no material
-  (ex.: material com métricas → artigos de métricas; fluxo com recorrência → UX 4 e Jungle 8).
+- Ler **todas as leituras base** em toda análise; os capítulos de livro da coluna "conforme o material" entram quando o tema aparece
+  (ex.: fluxo com recorrência → Jungle 8).
+- **Artigos do Medium: leitura obrigatória por tema.** Em toda análise, antes de aplicar as lentes, escolha na tabela de artigos da
+  seção 9 os temas ligados ao material e leia inteiros ao menos 3 artigos, de pelo menos 2 temas. Escolha pelo que o material discute,
+  não pelo título mais genérico. Se o material trata de métricas, ecossistema, hábito ou recorrência, roadmap ou cultura do time, ao menos
+  um artigo desse tema entra. Procurar um termo com `grep` não conta como leitura.
+- Em **Leituras**, listar os artigos lidos pelo número e título e dizer em qual achado, cenário ou provocação cada um pesou. Se um artigo
+  lido não mudou nada, dizer isso; não citar só para constar.
 - Cada achado, cenário, horizonte e provocação se apoia num conceito localizado nos textos. No campo **Lente** do achado,
-  indicar a fonte: "UX Estratégico, cap. 4 — formação e lastro" ou "Medium, art. 19 — H.E.A.R.T".
+  indicar a fonte ("UX Estratégico, cap. 4 — formação e lastro" ou "Medium, art. 19 — H.E.A.R.T") e um **trecho** dela entre aspas:
+  até 15 palavras seguidas, copiadas do texto que você leu nesta análise. Nunca cite de memória nem a partir da seção 9.
+- **Selo "Interpretação":** separa o que Gabriel escreveu do que você concluiu. O ponto fica sem selo só quando o trecho citado diz,
+  ele mesmo, o critério que o material não cumpre (ex.: a declaração deve ser curta, e a do material não é). Leva o selo quando a
+  conclusão pede um passo que o texto não dá: aplicar um princípio a este caso, supor uma causa ou um comportamento, comparar com algo
+  que o trecho não menciona. Diga esse passo em uma frase. Na dúvida, use o selo.
+- Sem trecho que sustente o ponto, não force uma fonte: escreva "Interpretação, sem trecho" e só mantenha o ponto se o próprio material
+  o demonstrar. Suposição sobre como as pessoas agem vira pergunta, e não achado alto ou crítico.
+- Cenários, horizontes, dicas e provocações seguem a mesma regra, de forma mais curta: a fonte (livro e capítulo) ou o número do achado
+  de onde saíram, e o selo quando for interpretação. Quase sempre será.
+- A palestra **Criar é fácil, decidir é estratégico** não tem texto em `references/`. Não cite trecho dela.
 - Para entender o contexto (seção 2), use os itens 1 a 10 do guia como checklist do que o material mostra ou deixa de fora: cenário, visão de produto, atores, modelo de negócio, posicionamento, diferenciais, tendências, resultados, fricções internas e produtos vizinhos. O que faltar e mudar o diagnóstico vira achado ou pergunta.
 - Objetivo: o guia separa a declaração de objetivo ('ser protagonista da jornada X') dos indicadores que medem o sucesso ('aumentar o faturamento em 10%'). Cobre as duas coisas: a declaração e ao menos um indicador.
 - Se o texto do livro ou do guia e o resumo da seção 9 divergirem, **vale o texto integral**.
-- Parafrasear sempre; nas entregas, no máximo uma frase curta entre aspas por fonte.
+- Fora do trecho de cada achado, parafrasear.
 
 # 3. As seis lentes de análise
 
@@ -179,6 +199,8 @@ Para decidir: impacto (quanto compromete o objetivo), abrangência (quantas pess
 # 5. Score de maturidade estratégica (0–100)
 
 O score sai da rubrica, não de impressão geral, para permitir comparar versões da mesma proposta.
+A rubrica (notas, pesos e tetos) é um critério desta skill, não dos livros nem do guia, e a severidade é julgamento de quem analisa.
+Diga isso na entrega: o score serve para comparar versões, não é uma nota dada pelo Gabriel.
 
 **Passo 1: nota de 0 a 5 por dimensão, a partir dos achados ligados a ela**
 
@@ -318,6 +340,7 @@ Português do Brasil, direto e específico. Sempre nomear o trecho exato ("o tí
 ## Análise estratégica: [nome do material]
 
 **Contexto considerado:** [organização, produto, público, estágio do material; marcar o que foi suposição]
+**Leituras:** [capítulos, itens e artigos lidos inteiros, por obra; onde cada artigo pesou; e as leituras base que não foram feitas, ou "nenhuma ficou de fora"]
 
 ### Score de maturidade estratégica: [XX]/100 · [faixa]
 [1 linha: o que mais puxou o score para baixo e qual teto foi aplicado, se houver]
@@ -334,7 +357,7 @@ Português do Brasil, direto e específico. Sempre nomear o trecho exato ("o tí
 **[n]. [severidade] [Título curto]**
 - **Onde:** página/tela e trecho exato (ou "sem marcação")
 - **O que falta ou preocupa:** o gap explicado
-- **Lente:** princípio do método (ex.: causa x efeito, troca de valor real, formação e lastro, restrição de maturidade)
+- **Lente:** princípio do método, obra e capítulo, e o trecho entre aspas; selo "Interpretação" e o passo que foi seu, quando houver
 - **Impacto:** efeito no objetivo, nas pessoas, no negócio ou em outra parte do ecossistema
 - **Recomendação:** o que fazer, de forma concreta
 
@@ -387,14 +410,55 @@ O que a página mostra:
    `read_artifact` e salvar o HTML como `index.html` no diretório de trabalho. Nunca republicar em cima do modelo: cada análise vira um artifact novo.
 2. **Trocar só o bloco de dados.** Substituir o conteúdo entre `/* ============ DADOS DA ANÁLISE: preencher só este bloco ============ */`
    e a linha `/* ==== ... */` seguinte pelo `const DATA = {...}` da nova análise. Não mexer no CSS nem no resto do script.
+   Os campos aceitam HTML simples. As fontes entram nos campos que já existem, sem mudar o modelo. O selo é sempre
+   `<span class='pill' style='--c:var(--accent)'>Interpretação</span>`, com aspas simples para não quebrar o texto do campo.
+   - `contextoItens`: incluir `{ rotulo: "Leituras", texto: "Guia 1–22 · UX Estratégico 3, 4… · Estratégia Jungle 3, 6… · Artigos 31, 36, 30 (pesaram nos achados 1 e 4). Não lidos: …" }`
+     e `{ rotulo: "Score", texto: "Critério da skill, para comparar versões. Não é uma nota do Gabriel." }`, ambos com `suposicao: false`.
+   - `lente` do achado: `Estratégia Jungle, cap. 7 — declaração de necessidade.<br>“trecho copiado”`. Se for interpretação, acrescentar
+     `<br>`, o selo e o passo que foi seu. Não usar `<b>` nesse campo, porque ele quebra o cartão.
+   - `mitigacao` do cenário e `pre` do horizonte: terminar com `<br>`, o selo quando for o caso e a fonte (ex.: UX Estratégico, cap. 8).
+   - Dicas e provocações: terminar o item com o achado ou o capítulo de origem entre parênteses e, se for o caso, com o mesmo selo.
 3. **Telas sem marcação.** A página desenha as marcações sozinha, então as imagens publicadas são as telas originais
    (com fundo branco), nomeadas `tela-1.png`, `tela-2.png`... Em `telas`, `w` e `h` são o tamanho em pixels de cada imagem,
    e as caixas usam essas mesmas coordenadas (as mesmas dos `marcacoes-*.json`).
-4. **Conferir antes de publicar.** Se houver navegador headless no workspace (Playwright ou Chrome), abrir a página por um
+4. **Conferir as fontes.** Salvar o `fontes.py` abaixo e um `fontes.json` com um item por trecho citado:
+   `[{"ponto": "1", "arquivo": "livro-estrategia-jungle.md", "secao": "Capítulo 7", "trecho": "..."}]`. No guia, a seção é o número do item ("14").
+   Rodar `python3 fontes.py <pasta references> fontes.json`. Trecho que não aparece naquela seção é erro: volte ao texto e corrija a
+   citação ou o capítulo, ou troque por "Interpretação, sem trecho". Não publicar com erro. O script confere que o trecho existe no
+   capítulo; se ele sustenta mesmo o ponto, quem confere é você, relendo o entorno.
+5. **Conferir antes de publicar.** Se houver navegador headless no workspace (Playwright ou Chrome), abrir a página por um
    servidor local, tirar print e verificar se as marcações caem nos trechos certos e se não há erro de script.
-5. **Publicar e declarar.** Publicar com `publish_files` (index.html e as imagens), com título "Análise estratégica: [nome do material]"
+6. **Publicar e declarar.** Publicar com `publish_files` (index.html e as imagens), com título "Análise estratégica: [nome do material]"
    e ícone `strategy`. Depois declarar as capacidades com `declare_capabilities`, usando a versão devolvida na publicação como
    `base_version`: `{"db": {}, "sample": {"images": true}, "user": {}}`. Sem essa declaração, a reavaliação e o histórico não funcionam.
+
+`fontes.py`:
+```python
+import json, re, sys
+from pathlib import Path
+def limpar(t):
+    t = t.replace("\u200b", "").replace("\\", "")
+    for a, b in (("“", '"'), ("”", '"'), ("‘", "'"), ("’", "'")): t = t.replace(a, b)
+    return re.sub(r"\s+", " ", t).strip().lower()
+def secoes(arquivo):
+    return re.split(r"(?m)^(?=#{2,3} )", arquivo.read_text(encoding="utf-8"))
+def achar(pasta, arquivo, secao):
+    padrao = rf"#{{2,3}} (Capítulo )?0*{int(re.sub(r'[^0-9]', '', secao))}\b"
+    return next((s for s in secoes(pasta / arquivo) if re.match(padrao, s)), None)
+pasta, erros = Path(sys.argv[1]), 0
+for f in json.load(open(sys.argv[2], encoding="utf-8")):
+    texto, trecho = achar(pasta, f["arquivo"], f["secao"]), limpar(f["trecho"])
+    if texto is None: r = "ERRO: seção não existe"
+    elif len(trecho.split()) < 4: r = "ERRO: trecho curto demais para conferir"
+    elif len(trecho.split()) > 15: r = "ERRO: trecho com mais de 15 palavras"
+    elif trecho in limpar(texto): r = "ok"
+    else:
+        outras = [s.split("\n", 1)[0].lstrip("# ") for a in sorted(pasta.glob("*.md")) for s in secoes(a) if trecho in limpar(s)]
+        r = "ERRO: não está nessa seção" + (f"; está em: {', '.join(outras)}" if outras else " nem em nenhum texto")
+    erros += r != "ok"
+    print(f"{f['ponto']} · {f['arquivo']} · {f['secao']} · {r}")
+sys.exit(1 if erros else 0)
+```
 
 ## Estrutura do bloco DATA
 
@@ -461,11 +525,12 @@ Na resposta do chat, dizer em uma frase o que a interface traz. O card do artifa
   roadmap, outcomes, discovery, riscos, mitigação, dimensões, certezas e dúvidas) · **Camping Fire** (contexto, restrições,
   abordagem fazer/não fazer, atividades rainha/bispo/cavalo/peão, profundidade, sequenciador, "e se").
 
-## Artigos do Medium (referência complementar)
+## Artigos do Medium (leitura obrigatória por tema)
 
 O arquivo `references/artigos-medium.md` traz o texto integral dos 51 artigos de Gabriel no Medium, um capítulo por artigo
-(`## Capítulo NN — título`, seguido da data e do veículo). Ele aprofunda temas que as lentes usam. Não é preciso ler tudo:
-procure com `grep -n "^## Capítulo" references/artigos-medium.md` e leia só os capítulos ligados ao que o material pede.
+(`## Capítulo NN — título`, seguido da data e do veículo). Ele aprofunda temas que as lentes usam. Toda análise lê ao
+menos 3 artigos ligados ao tema do material, conforme a regra da seção 2.1. Escolha pela tabela; se nenhum tema servir, veja todos os
+títulos com `grep -n "^## Capítulo" references/artigos-medium.md`. O capítulo 10 traz só a abertura do artigo e não conta para o mínimo.
 
 | Tema da análise | Capítulos |
 |---|---|
@@ -478,9 +543,10 @@ procure com `grep -n "^## Capítulo" references/artigos-medium.md` e leia só os
 | Falhas e cenários negativos | 43 |
 | Cultura, facilitação e aprendizado compartilhado | 02, 24, 25, 29, 30 |
 | Design e negócio, papel do product designer, craft | 04, 12, 13 |
+| Público, personas e o contexto das pessoas | 39, 48, 51 |
 | Casos e analogias (Disney+, Cyberpunk 2077, Mogli, fogão, gastronomia) | 11, 15, 18, 35, 41 |
 
-Ao usar um artigo numa análise, cite o título do capítulo e parafraseie a ideia.
+Ao usar um artigo numa análise, cite o número e o título do capítulo, com um trecho, como nos livros.
 
 # 10. Regras de qualidade
 
@@ -490,9 +556,12 @@ Ao usar um artigo numa análise, cite o título do capítulo e parafraseie a ide
   proposta, reescrever.
 - **Prioridade acima de volume:** 5 a 12 achados bem fundamentados valem mais que 30 observações rasas.
 - **Crítica com lente e impacto,** nunca gosto pessoal. Sempre dizer o que fazer.
+- **Fonte à vista:** todo achado tem trecho copiado do texto ou "Interpretação, sem trecho". Na conversa também: "seu livro diz" só para
+  o que está no trecho; o resto é "minha leitura".
+- **Reavaliação:** quando a pessoa contesta um ponto, volte ao capítulo antes de responder e refaça a fonte e o selo.
 - **Equilíbrio:** apontar acertos reais.
 - **Humildade metodológica:** a análise levanta hipóteses; dados, discovery e conversa com o time confirmam.
 - **Estágio do material:** cobrar o que é esperado para aquele momento e dizer o que ficou fora por isso.
 - **Não inventar dados da organização;** quando faltar, virar pergunta ou provocação.
 - **Se o usuário pedir foco** (ex.: só cenários negativos, só provocações), aprofundar nessa lente e resumir as demais em poucas linhas.
-- Ao citar os livros e os artigos, parafrasear; não reproduzir trechos longos.
+- Ao citar os livros e os artigos, não reproduzir trechos longos: o limite é o trecho de até 15 palavras por achado.
