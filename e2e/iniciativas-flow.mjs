@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module';
-import { esperaPronta } from './apoio/pagina.mjs';
+import { aparece, esperaPronta, gravando } from './apoio/pagina.mjs';
 import { placar } from './apoio/placar.mjs';
 const { confere: ok, fim } = placar();
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -57,11 +57,11 @@ await p.goto(p.url().replace(/mesa$/, 'momento')); await p.waitForSelector('h1:h
 ok('tela do momento', await p.locator('h1').innerText(), /Sua iniciativa está em \S+/);
 await p.locator('button[aria-label^="Jogar"]').first().click(); await p.waitForSelector('[role=dialog]');
 await p.waitForSelector('text=0 DE 3 REVISADAS'); ok('deck de resposta abre com 3 cartas', true);
-await p.click('.s11-side-k'); await p.waitForSelector('text=1 DE 3 REVISADAS');
-await p.keyboard.press('ArrowLeft'); await p.waitForSelector('text=2 DE 3 REVISADAS'); ok('seta ← descarta', true);
+await gravando(p, '/response-cards/', () => p.click('.s11-side-k')); await p.waitForSelector('text=1 DE 3 REVISADAS');
+await gravando(p, '/response-cards/', () => p.keyboard.press('ArrowLeft')); await p.waitForSelector('text=2 DE 3 REVISADAS'); ok('seta ← descarta', true);
 // fechar no meio e voltar mantém
-await p.click('button:text-is("Fechar e continuar depois")'); await p.waitForTimeout(800); await p.reload(); await p.waitForSelector('h1:has-text("Sua iniciativa está em")');
-ok('progresso do deck persiste', await p.locator('text=2 de 3 revisadas').isVisible());
+await p.click('button:text-is("Fechar e continuar depois")'); await p.reload(); await p.waitForSelector('h1:has-text("Sua iniciativa está em")');
+ok('progresso do deck persiste', await aparece(p, 'text=2 de 3 revisadas'));
 // finalizar
 await p.goto(p.url().replace('/momento', '/mesa')); await p.click('button:text-is("Finalizar iniciativa")'); await p.waitForSelector('[role=dialog]');
 await p.click('button:text-is("Finalizar e registrar no perfil")'); await p.waitForSelector('text=/ENCERRADA · ENTREGUE/'); ok('iniciativa encerrada', true);

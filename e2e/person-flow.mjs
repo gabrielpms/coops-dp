@@ -43,7 +43,7 @@ await p.fill('textarea[aria-label="Impacto da entrega"]', 'Menos abandono no env
 await p.keyboard.press('Escape'); await p.waitForTimeout(500);
 await p.click('[role=tab]:has-text("Pausadas")'); confere('filtro pausadas vazio', await p.locator('button[aria-label^="Abrir a entrega"]').count() === 0);
 await p.reload(); await p.waitForTimeout(500); confere('filtro lembrado após recarregar', await p.locator('[role=tab][aria-selected=true]').innerText().then((t) => t.startsWith('Pausadas')));
-await p.click('[role=tab]:has-text("Todas")');
+await p.click('[role=tab]:has-text("Todas")'); await p.click('button[aria-label="Abrir a entrega Captura guiada na câmera"]'); confere('impacto persistiu após recarregar', await aparece(p, '[role=dialog] span:text-is("Menos abandono no envio do documento.")')); await p.keyboard.press('Escape');
 // ---- skills
 await p.goto(`${BASE}/p/${ids.pr}/pessoas/${me}/skills`); await p.waitForSelector('h1:text-is("Autoavaliação de skills")');
 await gravando(p, '/ratings', () => p.click('button[aria-label="Pesquisa com usuários: nota 4"]'));

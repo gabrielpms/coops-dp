@@ -47,7 +47,8 @@ await p.fill('#pw-lv', 'Conduz uma frente'); await p.click('[role=tab]:has-text(
 await p.click('[role=tab][id^=pw-tab]:has-text("Pleno")'); ok('trocar de nível não perde o texto', await p.inputValue('#pw-lv') === 'Conduz uma frente');
 ok('pill diz se há descrição', (await p.locator('[id^=pw-tab]').allInnerTexts()).join('|').replace(/\n/g, '') === 'Pleno, com descrição|Estágio, sem descrição|Sênior, com descrição|Staff, sem descrição');
 // ---- Rascunho: fecha no meio, recarrega e retoma
-await p.keyboard.press('Escape'); await p.waitForSelector('[role=dialog]', { state: 'detached' }); await p.waitForLoadState('networkidle');
+const rascunho = p.waitForResponse((r) => r.url().includes('/api/drafts') && (r.request().postData() ?? '').includes('ambíguo'));
+await p.keyboard.press('Escape'); await p.waitForSelector('[role=dialog]', { state: 'detached' }); await rascunho;
 await abre(p); await p.click('button:has-text("Nova posição")'); await p.waitForSelector('[role=dialog]'); await p.waitForTimeout(600);
 ok('rascunho volta na pergunta 4 depois de recarregar', await p.locator('#pw-lv').inputValue() === 'Conduz uma frente' && await p.locator('.coops-wz-card:not([inert]) >> text=PERGUNTA 4 DE 4').count() === 1);
 // ---- Resumo

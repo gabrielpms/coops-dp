@@ -1,5 +1,43 @@
 # QA · Testes de fluxo de volta
 
+## Rodada 2 · 28/12/2026 · REPROVADO
+
+Testado sobre dfb23df. Falta um acerto, no roteiro `iniciativas-flow`. Os problemas 1 a 5 da rodada 1 estão resolvidos; o 6, não (é detalhe). Nenhuma falha veio da plataforma.
+
+### Critérios de aceite
+
+| # | Resultado | Como foi verificado |
+|---|---|---|
+| 1 · produção | Passou, segundo o PM | O QA não repetiu os 23: leu a saída da rodada do PM, "TODOS OS 23 PASSARAM" |
+| 1 · `next dev`, um por vez | **Falhou** | `JUNTOS=1` com os 9 roteiros, duas vezes, sempre com o servidor recém-aberto (7 a 8 min cada). 8 passaram nas duas; `iniciativas-flow` falhou nas duas |
+| 2 | Passou | Gravações barradas de propósito, abaixo |
+| 3 | Passou | Diff da correção lido por inteiro: nenhuma conferência ficou mais fraca, fora a espera do problema 8 |
+| 4 | Passou | O diff da correção não toca na plataforma |
+| 5 | Passou, segundo o PM | Não repetido pelo QA. O ajuste em `tests/validation.test.ts` só esvazia as `S3_*` naquele teste |
+
+### Problema 3 da rodada 1: resolvido
+
+| Resposta forjada | Resultado |
+|---|---|
+| 403 em todos os comentários, ou só no do IC | `eventos-flow` para com código 1: "Gravação em /comments: esperava ok, veio 403" |
+| 200 sem gravar, só no comentário do IC | Falha em "IC comenta no evento do manager" |
+| 403 no impacto | `person-flow` para com código 1 |
+| 403 nas ações do squad | `squad-flow` para com código 1 |
+| 200 onde se esperava recusa (senha errada) | `admin-flow` para com código 1: "esperava recusa, veio 200" |
+
+### Problemas
+
+**7. Importante, reprova · `e2e/iniciativas-flow.mjs`, linhas 60 a 63 · PM.** Passos: abrir o `next dev` e rodar o roteiro pela primeira vez. Esperado: passa. Obtido: "progresso do deck persiste ← veio false". O roteiro espera 800 ms fixos e recarrega, mas a primeira gravação da decisão leva cerca de 3 s, porque a rota ainda compila. Com a rota já compilada, passou nas duas vezes. Correção testada numa cópia, com o servidor recém-aberto: envolver o clique em `.s11-side-k` e a tecla ← com `gravando(p, '/response-cards/', …)`. Passou na única tentativa.
+
+**8. Detalhe · `e2e/posicoes-flow.mjs`, linha 50 · PM.** A troca de 400 ms por `waitForLoadState('networkidle')` não espera nada: a página já tinha ficado ociosa antes, então a chamada volta na hora. Medido com o rascunho atrasado em 1,5 s: esperou 0 ms, com 3 rascunhos ainda em voo, e "rascunho volta na pergunta 4" falhou. No servidor de produção passou em três tentativas. Esperar a resposta de `/api/drafts`, como em `marco1-flow`, resolve.
+
+**9. Detalhe · `e2e/person-flow.mjs` · PM.** "impacto salvo" não recarrega a página: se a API responder 200 sem gravar, o roteiro passa. Recarregar antes de conferir fecha isso.
+
+### Não testado
+
+- Os 23 em produção, typecheck, `npm test` e build, a pedido do PM.
+- `posicoes-flow` e os demais roteiros no `next dev`.
+
 ## Rodada 1 · 28/12/2026 · REPROVADO
 
 Testado sobre 98c410a. Reprova porque `node e2e/rodar.mjs` não termina limpo no servidor de desenvolvimento (critério 1) e porque o ambiente de teste novo faz o `npm test` falhar no mesmo terminal (critério 5). Nenhuma falha veio de defeito da plataforma.
