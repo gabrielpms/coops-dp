@@ -1,5 +1,23 @@
 # QA · Testes de fluxo de volta
 
+## Rodada 3 · 28/12/2026 · APROVADO
+
+Testado sobre 663bf95. Os problemas 7, 8 e 9 estão resolvidos. Só mudaram `iniciativas-flow`, `posicoes-flow` e `person-flow`.
+
+| Item | Resultado |
+|---|---|
+| `next dev` recém-aberto, `iniciativas-flow` | Passou (48 s), mesmo com a primeira gravação levando 839 ms, acima dos 800 ms que o roteiro esperava antes |
+| Build e `next start`, os três roteiros juntos | Passaram: 20, 26 e 34 s |
+| Diff | Nenhuma conferência ficou mais fraca. `person-flow` ganhou "impacto persistiu após recarregar" |
+| Impacto com 200 sem gravar | `person-flow` agora falha, com código 1 |
+| `posicoes-flow` com o rascunho atrasado em 1,5 s | "rascunho volta na pergunta 4" passa, e antes falhava. Com esse atraso o roteiro para mais adiante, pelo achado 3 |
+
+Critérios: 1 a 5 atendidos. Os outros 20 roteiros, o typecheck e o `npm test` valem pela rodada do PM sobre dfb23df: não foram repetidos aqui.
+
+### Achado novo da plataforma, fora do escopo
+
+**3. Detalhe · rascunho que volta depois de criar (`dev-frontend`).** Com a gravação do rascunho atrasada em 1,5 s de propósito, criar uma posição e abrir "Nova posição" de novo abre no resumo da posição que acabou de ser criada, já preenchido, em vez de vazio. Só foi visto com esse atraso forçado. O provável motivo é o rascunho atrasado chegar depois de a criação apagá-lo. Já existia antes desta mudança.
+
 ## Rodada 2 · 28/12/2026 · REPROVADO
 
 Testado sobre dfb23df. Falta um acerto, no roteiro `iniciativas-flow`. Os problemas 1 a 5 da rodada 1 estão resolvidos; o 6, não (é detalhe). Nenhuma falha veio da plataforma.
