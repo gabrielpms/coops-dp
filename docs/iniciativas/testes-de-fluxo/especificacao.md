@@ -1,6 +1,6 @@
 # Testes de fluxo de volta
 
-Status: teste
+Status: pronto para merge
 Pedido em: 28/12/2026 (fila de atividades) · Branch: claude/project-thread-hem3yp · PR: (a abrir)
 
 ## Pedido
