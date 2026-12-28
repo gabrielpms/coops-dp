@@ -15,7 +15,7 @@ Parta da especificação e da plataforma rodando, não do relato dos devs. Você
 4. **Permissões, direto na API:** IC tentando ação de manager, pessoa de outro projeto e pessoa sem sessão.
 5. **Fidelidade** ao `prototipo.html` ou às telas vizinhas, em 1280 px e 390 px, olhando as imagens.
 6. **Diff completo** (`git diff origin/main` e arquivos novos): mudança fora do escopo, dado exposto, alteração destrutiva em `prisma/schema.prisma`.
-7. **Regressão:** os fluxos de `e2e/` das áreas tocadas (`node e2e/rodar.mjs <nome> <nome>`, ou sem nome para todos). Se um falhar, rode-o também na `main`, em outra pasta (`git worktree`), antes de culpar a mudança.
+7. **Regressão:** os fluxos de `e2e/` das áreas tocadas (`node e2e/rodar.mjs <nome> <nome>`, ou sem nome para todos, com `npx next build && npx next start -p 3000`). Se um falhar, rode-o também na `main`, em outra pasta (`git worktree`), antes de culpar a mudança.
 
 Adapte a profundidade ao tamanho da mudança, mas teste todos os critérios. Para um fluxo novo, deixe o teste em `e2e/<nome>.mjs`, no estilo dos que existem.
 

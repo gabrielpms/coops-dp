@@ -21,7 +21,7 @@ const ids = await p.evaluate(async (ic) => {
   return { pr, joana, sq, other };
 }, icEmail);
 await p.goto(`${BASE}/p/${ids.pr}/time`); await p.click('button[role="tab"]:has-text("Onboarding")'); await p.click('a[aria-label="Abrir a mesa do time Onboarding"]'); await p.waitForURL(`**/squads/${ids.sq}`); await p.waitForSelector('h1:has-text("Onboarding")');
-confere('mesa do time com os 6 decks', await p.locator('section[aria-label="Decks do squad"] a').count(), 7);
+confere('mesa do time com os 7 decks', await p.locator('section[aria-label="Decks do squad"] a').count(), 7);
 await p.screenshot({ path: S + '1-mesa.png' });
 // ---- desafios
 await p.click('a[aria-label="Abrir Desafios de time"]'); await p.waitForSelector('h1:text-is("Desafios de time")');

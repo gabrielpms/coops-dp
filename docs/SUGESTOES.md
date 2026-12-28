@@ -16,7 +16,7 @@ Ideias do PM para a Coops, à espera da decisão do Gabriel. O que ele aceita vi
 | 15 | **Título fixo da carta sem texto passando por cima** | Todos | Ao rolar uma carta aberta, uma faixa do texto aparece acima do título fixo. Vale para todas as cartas da plataforma. | Pequeno | `docs/iniciativas/ajustes-da-analise/qa.md`, problema 4 |
 | 16 | **Erro da lista de espera junto do campo** | Quem se inscreve | No celular, enviar sem e-mail leva ao campo certo, mas a mensagem fica no fim do formulário, fora da tela. | Pequeno | `docs/iniciativas/landing-escura/qa.md` |
 | 17 | **Abrir a Jornada pelo próprio perfil** | IC e manager | Sem carta no ciclo, a Jornada do próprio perfil fica fechada e diz que o objetivo é definido com o manager. A tela deixa a pessoa criar, e o PRD também. Quem criou o projeto nem tem manager. | Pequeno | `docs/iniciativas/testes-de-fluxo/especificacao.md`, achado 1 |
-| 18 | **Nova liderança sem falar em convite** | Manager | O botão diz "Adicionar e enviar convite", mas nada é enviado: a pessoa entra com a senha provisória que o manager precisa passar a ela. | Pequeno | `docs/iniciativas/testes-de-fluxo/especificacao.md`, achado 2 |
+| 18 | **Nova liderança sem falar em convite** | Manager | O botão diz "Adicionar e enviar convite", e a primeira pergunta também fala em convite, mas nada é enviado: a pessoa entra com a senha provisória que o manager precisa passar a ela. | Pequeno | `docs/iniciativas/testes-de-fluxo/especificacao.md`, achado 2 |
 
 O que já entrou na fila ou foi entregue saiu desta tabela.
 

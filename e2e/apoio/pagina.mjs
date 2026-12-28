@@ -13,5 +13,8 @@ export function esperaPronta(p) {
 
 /** `true` quando o elemento aparece na tela, `false` se não aparecer no prazo. Para o que depende de uma gravação ou de a tela se atualizar. */
 export const aparece = (p, seletor, timeout = 15000) => p.locator(seletor).first().waitFor({ timeout }).then(() => true, () => false);
-/** Faz a ação e só segue quando a gravação responde. */
-export const gravando = async (p, trecho, acao) => { const r = p.waitForResponse((x) => x.url().includes(trecho) && x.request().method() !== 'GET'); await acao(); return (await r).status(); };
+/** Faz a ação, espera a gravação responder e para o roteiro se ela não tiver o resultado esperado ('ok' ou 'recusa'). */
+export async function gravando(p, trecho, acao, esperado = 'ok') {
+  const resposta = p.waitForResponse((x) => x.url().includes(trecho) && x.request().method() !== 'GET'); await acao(); const r = await resposta;
+  if (r.ok() !== (esperado === 'ok')) throw new Error(`Gravação em ${trecho}: esperava ${esperado}, veio ${r.status()}`);
+}

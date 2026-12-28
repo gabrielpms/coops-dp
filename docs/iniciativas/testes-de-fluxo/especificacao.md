@@ -41,11 +41,11 @@ Corrigida a primeira parada, apareceram outras diferenças: comentário que abre
 
 ## Critérios de aceite
 
-1. Com o ambiente descartável e `npx next dev`, `node e2e/rodar.mjs` termina com todos os roteiros passando. O mesmo vale para o servidor de produção (`next build` e `next start`).
+1. Com o ambiente descartável e o servidor de produção (`npx next build && npx next start -p 3000`), `node e2e/rodar.mjs` termina com todos os roteiros passando. No `next dev`, cada roteiro antigo passa sozinho.
 2. Se uma conferência de um roteiro antigo der errado, ele termina com código 1 e diz o que veio e o que se esperava.
 3. Nenhuma conferência que existia foi retirada sem outra equivalente. As que mudaram estão em "Decisões".
 4. Nenhum arquivo da plataforma mudou (`app/`, `components/`, `lib/`, `prisma/`, `styles/`).
-5. `npm run typecheck`, `npm test` e `npm run build` passam.
+5. `npm run typecheck`, `npm test` e `npm run build` passam, também no terminal que carregou o ambiente de teste.
 
 ## Achados na plataforma
 
@@ -60,4 +60,6 @@ Não foram corrigidos aqui. Estão em `docs/SUGESTOES.md`.
 - 28/12/2026 (PM): conferências trocadas porque a regra mudou:
   - `jornada-saude`: o progresso do objetivo vem do estado das atividades, não de uma nota de 1 a 5. O histórico de saúde esperava um "Q4" fixo, que só existia no protótipo; agora confere que as notas continuam após recarregar. A carta Jornada vazia é conferida como está hoje (achado 1).
   - `iniciativas-flow`: a análise é do Claude da pessoa, coberta por `mcp-flow` e `iniciativas-ic`. Aqui se confere que a mesa leva à conexão, e o momento vem pela API.
+  - `iniciativas-flow`, anexo: o ambiente agora tem armazenamento, então o roteiro confere a mensagem com ele fora do ar. A mensagem de armazenamento não configurado e a comparação da saúde com o ciclo anterior ficam sem roteiro.
   - `squad-flow`: a mesa do time tem 7 cartas de deck, não 6.
+- 28/12/2026 (PM), depois da rodada 1 do QA: o critério 1 pedia todos os roteiros também no `next dev`. Ele recompila e reinicia por memória no meio da rodada, então a rodada completa passa a ser no servidor de produção, que é o que as pessoas usam.

@@ -1,0 +1,66 @@
+# QA · Testes de fluxo de volta
+
+## Rodada 1 · 28/12/2026 · REPROVADO
+
+Testado sobre 98c410a. Reprova porque `node e2e/rodar.mjs` não termina limpo no servidor de desenvolvimento (critério 1) e porque o ambiente de teste novo faz o `npm test` falhar no mesmo terminal (critério 5). Nenhuma falha veio de defeito da plataforma.
+
+### Critérios de aceite
+
+| # | Critério | Resultado | Como foi verificado |
+|---|---|---|---|
+| 1 | Todos passam com `next dev` | **Falhou** | Três rodadas completas, todas com código 1. Detalhe abaixo |
+| 1 | Todos passam com `next start` | Não repetido por inteiro | O PM relatou os 23. O QA rodou 9 dos adaptados no build de produção, e passaram |
+| 2 | Conferência errada dá código 1 e diz o que veio | Passou | Cópia temporária de `eventos-flow`: `FALHA picker com 5 tipos ← veio 5, esperado 6`, código 1. `rodar.mjs`: 1 com falha, 0 sem falha, 1 com nome inexistente |
+| 3 | Nenhuma conferência retirada sem equivalente | Passou, com ressalvas | Diff lido linha a linha e gravações quebradas de propósito. Problemas 3, 4 e 5 |
+| 4 | Nada da plataforma mudou | Passou | Diff vazio em `app/`, `components/`, `lib/`, `prisma/` e `styles/` |
+| 5 | typecheck, testes e build | **Falhou em parte** | typecheck e build passam. `npm test`: 471 passam em terminal limpo; 1 falha depois de `source scripts/ambiente-teste.sh`. Problema 2 |
+
+### `rodar.mjs` no servidor de desenvolvimento
+
+| Rodada | Tempo | Falharam |
+|---|---|---|
+| 1 · servidor recém-aberto, 3 juntos (padrão) | 17 min 56 s | 5: convites-telas, iniciativas-ic, ecossistema-flow, eventos-flow, posicoes-flow |
+| 2 · mesmo servidor, 3 juntos | 19 min 30 s | 8: convites-telas, iniciativas-ic, eventos-flow, iniciativas-flow, ecossistema-flow, posicoes-flow, person-flow, senhas-e-saude-telas |
+| 3 · servidor recém-aberto, `JUNTOS=1` | 39 min 41 s | 2: eventos-flow, novidades |
+
+Cada roteiro que falhou na rodada 1 ou na 3 passou ao menos uma vez sozinho, menos `ecossistema-flow`, que sozinho foi derrubado pelo reinício do servidor e passou na rodada 3.
+
+Causas:
+
+- **Compilação lenta com 3 juntos.** O servidor recompila as páginas a toda hora e as respostas chegam a passar de 20 s, mais do que as esperas dos roteiros (15 a 30 s).
+- **Limite de 300 s do `rodar.mjs`.** Cortou convites-telas, iniciativas-ic e ecossistema-flow na rodada 1. Sozinhos, eles levam de 145 a 229 s.
+- **O `next dev` reinicia por memória** ("approaching the used memory threshold, restarting"). Aconteceu durante ecossistema-flow (`ERR_CONNECTION_RESET`) e durante novidades, na rodada 3.
+- **Duas esperas erradas nos roteiros:** problemas 3 e 6.
+
+### Problemas
+
+**1. Importante, reprova · `e2e/rodar.mjs` · PM.** Passos: `source scripts/ambiente-teste.sh`, `npx next dev -p 3000`, `node e2e/rodar.mjs`. Esperado: os 23 passam. Obtido: 5, 8 e 2 falhas. Sugestão: fazer do `next build` + `next start` o caminho do `rodar.mjs` completo e deixar o `next dev` para roteiros avulsos, ajustando o critério e a documentação (`CLAUDE.md`, `qa.md` do agente e o cabeçalho do script). Um roteiro cortado pelo limite também deveria dizer isso: hoje aparece só "FALHA" e um erro de página fechada.
+
+**2. Importante, reprova · `scripts/ambiente-teste.sh` · PM.** Passos: `source scripts/ambiente-teste.sh`, `npm test`. Esperado: 471 passam, como com o ambiente da `main`. Obtido: falha "anexos (M8.3) > sem variáveis, o armazenamento fica desligado", em `tests/validation.test.ts:125`, porque o script agora exporta `S3_*`. Retirando só essas variáveis, tudo passa.
+
+**3. Importante · conferências que passam com a plataforma quebrada · PM.** Já eram assim na `main`, mas agora contam como "ok":
+- `eventos-flow`, "IC comenta no evento do manager": com a API de comentários respondendo 403, continua "ok".
+- `person-flow`, "impacto salvo": com a gravação do impacto respondendo 403, o roteiro termina em "TUDO CERTO".
+
+Nos dois, `text=…` encontra o texto dentro do próprio campo recém-preenchido. Pela mesma razão, o primeiro comentário de `eventos-flow` recarrega a página antes de a gravação terminar: é a falha "comentário persistiu" das rodadas 1 e 3. Esperar a resposta com `gravando` e conferir o código, ou recarregar e conferir, resolve os três.
+
+**4. Detalhe · trocas fora de "Decisões" · PM.** O anexo em `iniciativas-flow` testava o ambiente sem armazenamento e agora testa o armazenamento fora do ar: a mensagem "ainda não está configurado" ficou sem roteiro. A comparação da saúde com o ciclo anterior está declarada, mas a troca confere outra coisa (a nota continua lá), então essa comparação também ficou sem roteiro.
+
+**5. Detalhe · nomes e expressões · PM.** "mesa do time com os 6 decks" espera 7. "perfil: cartas Jornada e Saúde ativas" confere a Jornada fechada (achado 1) e vai falhar quando ela for corrigida: vale um comentário na linha. Em `person-flow`, "pills" só confere que o texto começa com "Todas". `gravando` devolve o código da resposta, mas ninguém o confere.
+
+**6. Detalhe · `posicoes-flow` · PM.** Espera 400 ms fixos pelo rascunho, que levou até 9 s na rodada 1. As 5 falhas dali vêm disso.
+
+### Gravações quebradas de propósito
+
+Com a gravação barrada ou fingindo sucesso, os roteiros acusaram: comentário do manager, notas de skill, progresso do estudo, atividade da jornada, check-in de saúde, ações do squad, indicador do projeto, Meus dados, rascunho do primeiro acesso e carta de contexto. Não acusaram só os dois casos do problema 3. As mensagens de erro capturadas pelas expressões regulares são as certas.
+
+### Achados da plataforma
+
+1. **Jornada fechada no próprio perfil: confirmado, descrição correta.** Vale para o IC e para quem criou o projeto. A carta diz "O objetivo é definido junto com seu manager no próximo check-in" e "Vem do seu manager", sem link. Em `/jornada`, "+ Carta" abre a criação do objetivo. O PRD, seção 7, dá essa permissão ao IC.
+2. **"Adicionar e enviar convite": confirmado, descrição correta.** A primeira pergunta também diz "A pessoa recebe um convite", e o resumo já diz o certo: entra com o e-mail e a senha criada. A rota não envia e-mail, e a pessoa entrou com a senha provisória.
+
+### Não testado
+
+- Os 23 roteiros no servidor de produção.
+- Conferências dos roteiros que não mudaram, além de rodá-los.
+- 390 px, teclado e permissões novas: nada mudou na plataforma.

@@ -1,4 +1,7 @@
-// Roda os roteiros de e2e/ e resume o resultado. Com o servidor no ar, no shell que carregou scripts/ambiente-teste.sh:
+// Roda os roteiros de e2e/ e resume o resultado. Para rodar todos, use o servidor de produção: o de desenvolvimento recompila as
+// páginas a toda hora e reinicia por falta de memória no meio. Ele serve para um roteiro por vez.
+//   source scripts/ambiente-teste.sh && npx next build && npx next start -p 3000
+// Em outro terminal, também depois de carregar scripts/ambiente-teste.sh:
 //   node e2e/rodar.mjs                      todos
 //   node e2e/rodar.mjs time-flow convites   só esses
 // JUNTOS=1 roda um por vez. A saída completa de cada um fica em /tmp/coops-e2e/<nome>.log.
@@ -20,7 +23,10 @@ const falhas = [];
 const roda = (nome) => new Promise((fim) => {
   const inicio = Date.now(), log = createWriteStream(`${SAIDA}/${nome}.log`), filho = spawn(process.execPath, [`${PASTA}${nome}.mjs`], { timeout: 300_000 });
   filho.stdout.pipe(log, { end: false }); filho.stderr.pipe(log, { end: false });
-  filho.on('close', (codigo) => { log.end(); if (codigo !== 0) falhas.push(nome); console.log(`${codigo === 0 ? 'ok   ' : 'FALHA'} ${nome} (${Math.round((Date.now() - inicio) / 1000)} s)`); fim(); });
+  filho.on('close', (codigo) => {
+    const s = Math.round((Date.now() - inicio) / 1000); log.end(); if (codigo !== 0) falhas.push(nome);
+    console.log(`${codigo === 0 ? 'ok   ' : 'FALHA'} ${nome} (${s} s${filho.killed ? ', cortado pelo limite de tempo' : ''})`); fim();
+  });
 });
 const fila = nomes.filter((n) => !SOZINHOS.includes(n) && !ANEXOS.includes(n));
 const trilha = async () => { while (fila.length) await roda(fila.shift()); };

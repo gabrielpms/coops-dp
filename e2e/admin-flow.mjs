@@ -55,7 +55,7 @@ await p.reload(); await p.click('[role=tab]:has-text("Dados do projeto")'); conf
 // ---- Meus dados (e-mail exige senha)
 await p.click('button[aria-label="Ver os seus dados"]'); await p.waitForSelector('[role=dialog]'); await p.waitForTimeout(500);
 await p.fill('input[aria-label="Seu nome"]', 'Marina Gestora'); await p.click('button:text-is("Head de Design")'); await next(p, 2);
-await p.fill('input[aria-label="Seu e-mail"]', newEmail); await p.fill('#uw-senha', 'senha-errada'); await next(p, 2); await gravando(p, '/api/me', () => p.click('button:text-is("Salvar meus dados")')); await p.waitForSelector('span[role=alert]');
+await p.fill('input[aria-label="Seu e-mail"]', newEmail); await p.fill('#uw-senha', 'senha-errada'); await next(p, 2); await gravando(p, '/api/me', () => p.click('button:text-is("Salvar meus dados")'), 'recusa'); await p.waitForSelector('span[role=alert]');
 confere('e-mail com senha errada', await p.locator('span[role=alert]').first().innerText(), /senha/i);
 for (let i = 0; i < 2; i++) { await p.click('button:text-is("Voltar")'); await p.waitForTimeout(700); } await p.fill('#uw-senha', 'senha-forte-123'); await next(p, 2); await p.click('button:text-is("Salvar meus dados")'); await p.waitForSelector('[role=dialog]', { state: 'detached' });
 await p.click('button[aria-label="Abrir o menu da sua conta"]'); confere('menu mostra novo nome/e-mail', await aparece(p, `[role=menu]:has-text("Marina Gestora"):has-text("${newEmail}")`));

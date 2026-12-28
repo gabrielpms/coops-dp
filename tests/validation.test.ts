@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { projectSchema, signupSchema, hostOf } from '@/lib/validation';
 
 describe('projectSchema (regras do deck de projeto, PRD M3)', () => {
@@ -122,7 +122,9 @@ describe('anexos (M8.3)', () => {
   it('limpa o nome do arquivo para o caminho', () => expect(safeName('../Relatório final (v2).pdf')).toBe('_Relatorio_final_v2_.pdf'));
   it('a chave fica dentro da iniciativa', () => expect(objectKey('abc', 'a b.png')).toMatch(/^initiatives\/abc\/[0-9a-f-]{36}-a_b\.png$/));
   it('não aceita executáveis nem HTML', () => { expect(ALLOWED_MIME).not.toContain('text/html'); expect(ALLOWED_MIME).not.toContain('application/x-msdownload'); });
-  it('sem variáveis, o armazenamento fica desligado', () => expect(storageConfigured()).toBe(false));
+  // o ambiente dos testes de fluxo define S3_*: aqui elas ficam vazias de propósito
+  afterEach(() => vi.unstubAllEnvs());
+  it('sem variáveis, o armazenamento fica desligado', () => { for (const v of ['S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY']) vi.stubEnv(v, ''); expect(storageConfigured()).toBe(false); });
   it('o pedido exige uma carta de contexto válida', () => { expect(() => attachmentRequestSchema.parse({ kind: 'X', name: 'a', mime: 'image/png', size: 1 })).toThrow(); expect(attachmentRequestSchema.parse({ kind: 'FLUXO', name: 'a', mime: 'image/png', size: 1 }).kind).toBe('FLUXO'); });
 });
 
