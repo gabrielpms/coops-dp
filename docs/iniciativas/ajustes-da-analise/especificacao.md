@@ -75,6 +75,7 @@ Campos novos em `lib/agent/schemas.ts`, todos com padrão vazio. A tela recebe a
 | metricas.pontos[] | `pergunta`, `gatilho`, `atributos`, `metrica` | string |
 | estrategia | `funciona` | string[] |
 | estrategia.gaps[] | `tela`, `recomendacao`, `fonte` | string |
+| estrategia | `leituras` (28/12/2026) | string |
 | consolidar.prioridades[] | `tipo` | `CORRECAO` (padrão), `DECISAO`, `LACUNA` |
 | consolidar.proximosPassos[].dono | acrescenta | `NEGOCIO`, `ATENDIMENTO`, `COMPLIANCE` |
 
@@ -88,3 +89,4 @@ Seções omitidas: lista por passo, pelo título exato do `SKILL.md`, só no con
 
 - 26/12/2026: o conector recusa em vez de cortar, porque o Claude reescreve na hora (PM).
 - 26/12/2026: a omissão é feita pela plataforma, e não nos `SKILL.md`, para o Gabriel continuar com uma só versão das skills (PM).
+- 28/12/2026: a skill de estratégia passou a exigir trecho por achado, selo "Interpretação" e leitura de ao menos 3 artigos do Medium por tema (pedido do Gabriel). Na plataforma, trecho e selo vão como texto em `fonte`, que passou de 200 para 500 caracteres, e o que foi lido vai em `leituras`, no fim da leitura estratégica.

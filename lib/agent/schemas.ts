@@ -63,12 +63,13 @@ function build(strict: boolean) {
     estrategia: obj({
       score,
       problema: obj({ veredito: oneOf(['CLARO', 'PARCIAL', 'AUSENTE'], 'PARCIAL'), justificativa: txt(1400) }),
-      gaps: list(obj({ tela, titulo: txt(160), severidade: sev, descricao: txt(1000), recomendacao: opt(800), fonte: opt(200, 'UX Estratégico, cap. 4') }), 12),
+      gaps: list(obj({ tela, titulo: txt(160), severidade: sev, descricao: txt(1000), recomendacao: opt(800), fonte: opt(500, 'UX Estratégico, cap. 4: “trecho copiado”') }), 12),
       cenarios: list(obj({ titulo: txt(200), plausibilidade: oneOf(['PROVAVEL', 'PLAUSIVEL', 'POSSIVEL', 'SURPRESA'], 'POSSIVEL'), sinalAlerta: opt(400), mitigacao: opt(500) }), 8),
       horizontes: orElse(obj({ h1: opt(1000), h2: opt(1000), h3: opt(1000) }), { h1: '', h2: '', h3: '' }),
       dicas: orElse(obj({ quick: list(txt(400), 8), estruturantes: list(txt(400), 8) }), { quick: [], estruturantes: [] }),
       provocacoes: list(txt(300), 15),
       funciona: list(txt(400), 6),
+      leituras: opt(1000),
     }),
     consolidar: obj({
       resumo: txt(1200),
