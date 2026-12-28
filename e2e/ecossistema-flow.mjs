@@ -22,8 +22,8 @@ await p.goto(`${BASE}/p/${pr}/iniciativas`); await p.click('nav[aria-label="Áre
 ok('aba ativa', await p.locator('nav a[aria-current=page]:text-is("Ecossistema")').isVisible());
 await p.click('button:text-is("Cadastrar o primeiro produto")'); await p.waitForSelector(sheet); await p.click('button:text-is("Próxima")');
 ok('nome obrigatório', await p.locator('text=Escreva o nome do produto para seguir.').isVisible());
-await p.fill('[aria-label="Nome do produto"]', 'Nimbo Conta'); await p.fill('#eco-frase', 'A conta digital para quem abre a primeira conta.'); await p.waitForTimeout(900);
-await p.keyboard.press('Escape'); await p.waitForSelector(sheet, { state: 'detached' }); await p.reload(); await p.click('button:text-is("Cadastrar o primeiro produto")');
+await p.fill('[aria-label="Nome do produto"]', 'Nimbo Conta'); const rascunho = p.waitForResponse((r) => r.url().includes('/api/drafts') && (r.request().postData() ?? '').includes('primeira conta')); await p.fill('#eco-frase', 'A conta digital para quem abre a primeira conta.'); await rascunho;
+await p.keyboard.press('Escape'); await p.waitForSelector(sheet, { state: 'detached' }); await p.waitForLoadState('networkidle'); await p.reload(); await p.waitForLoadState('networkidle'); await p.click('button:text-is("Cadastrar o primeiro produto")');
 ok('rascunho do produto retomado', await p.inputValue('[aria-label="Nome do produto"]') === 'Nimbo Conta');
 await next(); await p.click('[role=radio]:text-is("Crescimento")'); await p.click('[role=radio]:text-is("Lilás")'); await next();
 const deckBtns = p.locator(`${card} [aria-label="Decks do produto"] button`);

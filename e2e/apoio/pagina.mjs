@@ -1,0 +1,17 @@
+/** Primeira entrada de quem foi cadastrado pela liderança: entra com a senha provisória, cria a própria e chega ao hub. */
+export async function primeiraEntrada(p, base, email, provisoria, nova = 'so-da-pessoa-123') {
+  await p.goto(base + '/entrar'); await p.waitForLoadState('networkidle');
+  await p.fill('#ent-email', email); await p.fill('#ent-senha', provisoria); await p.click('button[type=submit]'); await p.waitForURL('**/nova-senha*');
+  await p.waitForLoadState('networkidle'); await p.fill('#ns-senha', nova); await p.click('button[type=submit]'); await p.waitForURL('**/hub');
+}
+
+/** Depois de abrir ou recarregar uma página, espera ela responder a cliques. Sem isso, com a máquina ocupada, o primeiro clique se perde. */
+export function esperaPronta(p) {
+  for (const m of ['goto', 'reload']) { const original = p[m].bind(p); p[m] = async (...a) => { const r = await original(...a); await p.waitForLoadState('networkidle'); return r; }; }
+  return p;
+}
+
+/** `true` quando o elemento aparece na tela, `false` se não aparecer no prazo. Para o que depende de uma gravação ou de a tela se atualizar. */
+export const aparece = (p, seletor, timeout = 15000) => p.locator(seletor).first().waitFor({ timeout }).then(() => true, () => false);
+/** Faz a ação e só segue quando a gravação responde. */
+export const gravando = async (p, trecho, acao) => { const r = p.waitForResponse((x) => x.url().includes(trecho) && x.request().method() !== 'GET'); await acao(); return (await r).status(); };

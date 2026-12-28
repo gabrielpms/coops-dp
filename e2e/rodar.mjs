@@ -1,0 +1,32 @@
+// Roda os roteiros de e2e/ e resume o resultado. Com o servidor no ar, no shell que carregou scripts/ambiente-teste.sh:
+//   node e2e/rodar.mjs                      todos
+//   node e2e/rodar.mjs time-flow convites   só esses
+// JUNTOS=1 roda um por vez. A saída completa de cada um fica em /tmp/coops-e2e/<nome>.log.
+import { spawn } from 'node:child_process';
+import { createWriteStream, mkdirSync, readdirSync } from 'node:fs';
+const PASTA = new URL('.', import.meta.url).pathname, SAIDA = '/tmp/coops-e2e';
+// Não podem rodar ao lado de outros: eles tiram uma tabela do banco por um instante.
+const SOZINHOS = ['aviso-saude', 'novidades'];
+// Usam a mesma porta de armazenamento falso: um depois do outro.
+const ANEXOS = ['mcp-flow', 'iniciativas-ic'];
+
+const existem = readdirSync(PASTA).filter((f) => f.endsWith('.mjs') && f !== 'rodar.mjs').map((f) => f.slice(0, -4));
+const pedidos = process.argv.slice(2), nomes = pedidos.length ? pedidos : existem;
+const estranhos = nomes.filter((n) => !existem.includes(n));
+if (estranhos.length) { console.error(`Não existe em e2e/: ${estranhos.join(', ')}`); process.exit(1); }
+mkdirSync(SAIDA, { recursive: true });
+
+const falhas = [];
+const roda = (nome) => new Promise((fim) => {
+  const inicio = Date.now(), log = createWriteStream(`${SAIDA}/${nome}.log`), filho = spawn(process.execPath, [`${PASTA}${nome}.mjs`], { timeout: 300_000 });
+  filho.stdout.pipe(log, { end: false }); filho.stderr.pipe(log, { end: false });
+  filho.on('close', (codigo) => { log.end(); if (codigo !== 0) falhas.push(nome); console.log(`${codigo === 0 ? 'ok   ' : 'FALHA'} ${nome} (${Math.round((Date.now() - inicio) / 1000)} s)`); fim(); });
+});
+const fila = nomes.filter((n) => !SOZINHOS.includes(n) && !ANEXOS.includes(n));
+const trilha = async () => { while (fila.length) await roda(fila.shift()); };
+const anexos = async () => { for (const n of ANEXOS) if (nomes.includes(n)) await roda(n); };
+const juntos = Math.max(1, Number(process.env.JUNTOS ?? 3));
+if (juntos === 1) { await anexos(); await trilha(); } else await Promise.all([anexos().then(trilha), ...Array.from({ length: juntos - 1 }, trilha)]);
+for (const n of SOZINHOS) if (nomes.includes(n)) await roda(n);
+console.log(falhas.length ? `\n${falhas.length} de ${nomes.length} falharam: ${falhas.join(', ')}. Veja ${SAIDA}/<nome>.log` : `\nTODOS OS ${nomes.length} PASSARAM`);
+process.exit(falhas.length ? 1 : 0);
