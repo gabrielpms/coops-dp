@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sobe um banco PostgreSQL local e descartável, com as tabelas do projeto, para testar a plataforma sem tocar em produção.
-# Uso:  source scripts/ambiente-teste.sh   (exporta DATABASE_URL, SESSION_SECRET e APP_URL no shell atual)
+# Uso:  source scripts/ambiente-teste.sh   (exporta DATABASE_URL, SESSION_SECRET, APP_URL e S3_* no shell atual)
 #       npx next dev -p 3000               (depois, no mesmo shell)
 # Porta do banco: COOPS_PG_PORT (padrão 54329). Para apagar tudo: scripts/ambiente-teste.sh parar
 _coops_ambiente() {
@@ -26,6 +26,8 @@ _coops_ambiente() {
   export DATABASE_URL="postgresql://coops@127.0.0.1:$porta/postgres"
   export SESSION_SECRET="segredo-so-para-teste-local-1234567890"
   export APP_URL="${APP_URL:-http://localhost:3000}"
+  # Anexos: os roteiros mcp-flow e iniciativas-ic sobem um armazenamento falso nesta porta. Fora deles, enviar anexo falha.
+  export S3_ENDPOINT="http://127.0.0.1:${S3_PORT:-3199}" S3_BUCKET="coops-teste" S3_ACCESS_KEY_ID="teste" S3_SECRET_ACCESS_KEY="teste"
   npx prisma db push >/dev/null || { echo "prisma db push falhou no banco de teste." >&2; return 1; }
   echo "Banco de teste pronto em $DATABASE_URL"
 }

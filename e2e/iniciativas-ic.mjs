@@ -209,7 +209,7 @@ try {
   const iid2 = m.url().split('/').pop(); ok('11 · o manager continua criando pelo deck', true);
   await p.goto(`${BASE}/p/${pid}/iniciativas/${iid2}`); await p.waitForLoadState('networkidle'); while (await p.locator('button:text-is("Responder")').count()) await answer(ic);
   await p.click('button:text-is("Isso mesmo, abrir a mesa")'); await p.waitForURL('**/mesa'); await p.waitForLoadState('networkidle'); await p.click('button[aria-label="Adicionar Métricas"]'); await p.fill('textarea[aria-label="Texto da carta"]', 'Ativação do cartão'); await p.click('button:text-is("Colocar na mesa")'); await sheetGone(p);
-  await m.goto(`${BASE}/p/${pid}/iniciativas/${iid2}/mesa`); ok('6 · o IC conduz a iniciativa aberta pelo manager', await m.locator('text=Ativação do cartão').isVisible());
+  await m.goto(`${BASE}/p/${pid}/iniciativas/${iid2}/mesa`); ok('6 · o IC conduz a iniciativa aberta pelo manager', await m.locator('text=Ativação do cartão').waitFor().then(() => true, () => false));
 
   // ---------- 11 · 390 px ----------
   for (const [u, who] of [[ic, 'ic'], [mgr, 'manager']]) {
