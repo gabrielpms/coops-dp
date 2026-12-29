@@ -2,10 +2,12 @@
 import { Card } from '@/components/ds/Card';
 import { TextArea } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
+import { LongText } from '@/components/ds/LongText';
 import { useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
+import { useKeptDrafts } from '@/components/initiative/useKeptDrafts';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { AgentCardIcon, BannerAgent, type AgentKind } from '@/components/ds/icons/AgentIcons';
@@ -21,11 +23,14 @@ export function ConfereClient({ user, projectId, initiative, doubts }: {
 }) {
   const { refresh, go: push } = useCoopsRouter();
   const [openId, setOpenId] = useState<string | null>(null);
-  const [text, setText] = useState('');
+  const { drafts, put, flush } = useKeptDrafts<string>('initiative:doubts', initiative.id); // respostas ainda não enviadas, por dúvida
+  const [closed, setClosed] = useState(false); // outra pessoa encerrou com esta tela aberta: reabrir é na mesa
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const missing = doubts.filter((d) => !d.resolved).length;
   const current = doubts.find((d) => d.id === openId) ?? null;
+  const text = drafts[openId ?? ''] ?? '';
+  const setText = (t: string) => { if (openId) put(openId, t || null); };
   const api = `/api/initiatives/${initiative.id}`;
 
   const call = async (url: string, method: string, body?: object) => {
@@ -33,7 +38,7 @@ export function ConfereClient({ user, projectId, initiative, doubts }: {
     try {
       const res = await fetch(url, { method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { setError(data.error ?? 'Não deu certo. Tente de novo.'); return false; }
+      if (!res.ok) { if (data.code === 'CLOSED') setClosed(true); setError(data.error ?? 'Não deu certo. Tente de novo.'); return false; }
       return true;
     } catch { setError('Sem conexão. Tente de novo.'); return false; } finally { setBusy(false); }
   };
@@ -66,21 +71,21 @@ export function ConfereClient({ user, projectId, initiative, doubts }: {
               <AgentCardIcon kind="ctx" />
               <span style={label(11, '0.08em')}>{String(n + 1).padStart(2, '0')} CONTEXTO · RESOLVIDO COM O AGENTE</span>
               <span style={{ fontSize: 'var(--fs-15)', fontWeight: 700, lineHeight: 1.3 }}>{d.question}</span>
-              <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}>{d.summary}</span>
-              {!initiative.tableOpened && <Button variant="dark" size="sm" disabled={busy} onClick={() => reopen(d.id)} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Reabrir dúvida</Button>}
+              <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}><LongText about={d.question}>{d.summary}</LongText></span>
+              {!initiative.tableOpened && !closed && <Button variant="dark" size="sm" disabled={busy} onClick={() => reopen(d.id)} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Reabrir dúvida</Button>}
             </Card>
           ) : (
             <Card as="div" key={d.id} size="free" bg="var(--deck-agente)">
               <AgentCardIcon kind="ask" />
               <span style={label(11, '0.08em')}>DÚVIDA {n + 1}</span>
               <span style={{ fontSize: 'var(--fs-18)', fontWeight: 700, lineHeight: 1.3 }}>{d.question}</span>
-              <Button variant="dark" size="sm" onClick={() => { setOpenId(d.id); setText(''); setError(null); }} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Responder</Button>
+              <Button variant="dark" size="sm" onClick={() => { setOpenId(d.id); setError(null); }} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>{drafts[d.id] ? 'Continuar a resposta' : 'Responder'}</Button>
             </Card>
           ))}
         </section>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-16)', flexWrap: 'wrap' }}>
-          {initiative.tableOpened ? <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/mesa`} style={{ fontWeight: 600, fontSize: 'var(--fs-16)', minHeight: 52, display: 'inline-flex', alignItems: 'center' }}>Ir para a mesa →</CoopsLink> : (
+          {initiative.tableOpened || closed ? <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/mesa`} style={{ fontWeight: 600, fontSize: 'var(--fs-16)', minHeight: 52, display: 'inline-flex', alignItems: 'center' }}>Ir para a mesa →</CoopsLink> : (
             <>
               <Button variant="primary" size="md" disabled={missing > 0 || busy} onClick={openTable} style={{ cursor: missing ? 'not-allowed' : 'pointer', opacity: missing ? 0.45 : 1 }}>Isso mesmo, abrir a mesa</Button>
               {missing > 0 && <span style={{ ...label(12, '0.08em'), color: 'var(--deck-skills)' }}>FALTAM RESOLVER {missing} {plural(missing, 'DÚVIDA', 'DÚVIDAS')}</span>}
@@ -91,11 +96,11 @@ export function ConfereClient({ user, projectId, initiative, doubts }: {
       </div>
 
       {current && (
-        <BottomSheet tag="AGENTE · DÚVIDA" title="Conversa com o agente" onClose={() => setOpenId(null)}>
+        <BottomSheet tag="AGENTE · DÚVIDA" title="Conversa com o agente" sub={null} onClose={() => { flush(); setOpenId(null); }}>
           <p style={{ margin: 0, fontSize: 'var(--fs-20)', fontWeight: 700, lineHeight: 1.3 }}>{current.question}</p>
           <div role="log" aria-live="polite" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
             {current.messages.map((m) => (
-              <div key={m.id} className="ag-msg" style={{ alignSelf: m.role === 'USER' ? 'flex-end' : 'flex-start', maxWidth: '85%', borderRadius: 'var(--r-14)', padding: '10px 14px', fontSize: 'var(--fs-15)', lineHeight: 1.45, background: m.role === 'USER' ? 'var(--ink-600)' : '#9BE3C3', color: m.role === 'USER' ? 'var(--paper)' : 'var(--ink-900)' }}>{m.text}</div>
+              <div key={m.id} className="ag-msg" style={{ alignSelf: m.role === 'USER' ? 'flex-end' : 'flex-start', maxWidth: '85%', overflowWrap: 'anywhere', whiteSpace: 'pre-line', borderRadius: 'var(--r-14)', padding: '10px 14px', fontSize: 'var(--fs-15)', lineHeight: 1.45, background: m.role === 'USER' ? 'var(--ink-600)' : '#9BE3C3', color: m.role === 'USER' ? 'var(--paper)' : 'var(--ink-900)' }}>{m.text}</div>
             ))}
           </div>
           {lastIsAgent ? (
@@ -109,6 +114,7 @@ export function ConfereClient({ user, projectId, initiative, doubts }: {
             <Button variant="dark" size="md" type="submit" className="ag-send" disabled={busy || !text.trim()} style={{ alignSelf: 'flex-start', opacity: text.trim() ? 1 : 0.5 }}>{busy ? 'Enviando…' : 'Enviar'}</Button>
           </form>
           {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
+          {closed && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/mesa`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ir para a mesa →</CoopsLink>}
         </BottomSheet>
       )}
     </div>

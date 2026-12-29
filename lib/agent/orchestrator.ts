@@ -2,9 +2,9 @@ import type { ZodType } from 'zod';
 import { toolsOf } from '@/lib/tools';
 import { converse, uploadFile, type SkillRef } from './anthropic';
 import type { EngineSkillKey } from './catalog';
-import { hasScreens, sendable, type RunInput } from './context';
+import { hasScreens, sendable, type RunInput, type Via } from './context';
 import { consolidarPrompt, frontPrompt, routerPrompt, SYSTEM } from './prompts';
-import { consolidadoSchema, extractJson, FRONT_SCHEMA, routerSchema, type Consolidado, type Frente, type Resultados, type Router } from './schemas';
+import { consolidadoSchema, extractJson, FRONT_SCHEMA, routerSchema, type Consolidado, type Frente, type Resultados, type Router, type Skipped } from './schemas';
 
 export type StepId = 'rotear' | Frente | 'consolidar';
 export type StepStatus = 'PENDING' | 'DONE' | 'FAILED';
@@ -19,10 +19,32 @@ export const initialState = (): RunState => ({ steps: [step('rotear')], files: {
 
 const FRENTES: Frente[] = ['heuristica', 'metricas', 'estrategia'];
 /** A estratégia roda sempre e por último; heurística e métricas só existem com telas. */
-export function planFronts(router: Router, input: RunInput, off: readonly string[] = []): Frente[] {
+export function planFronts(router: Router, input: RunInput, off: readonly string[] = [], via: Via = 'API'): Frente[] {
   const wanted = new Set<Frente>(router.frentes);
   wanted.add('estrategia');
-  return FRENTES.filter((f) => wanted.has(f) && !off.includes(f) && (f === 'estrategia' || hasScreens(input)));
+  return FRENTES.filter((f) => wanted.has(f) && !off.includes(f) && (f === 'estrategia' || hasScreens(input, via)));
+}
+
+/** O motivo de cada frente que ficou fora do plano. Sem motivo quando havia telas e o roteamento preferiu não pedir a frente. */
+export function skippedFronts(planned: readonly string[], input: RunInput, off: readonly string[] = [], via: Via = 'API'): Skipped {
+  const out: Skipped = {};
+  for (const f of FRENTES.filter((x) => !planned.includes(x))) {
+    if (off.includes(f)) out[f] = 'DESLIGADA';
+    else if (f !== 'estrategia' && !hasScreens(input, via)) out[f] = 'SEM_TELAS';
+  }
+  return out;
+}
+/** Guarda o roteamento, acrescenta os passos das frentes planejadas e registra por que as outras não rodam. */
+export function plan(state: RunState, router: Router, input: RunInput, off: readonly string[] = [], via: Via = 'API') {
+  const fronts = planFronts(router, input, off, via);
+  state.results.rotear = router;
+  state.results.skipped = skippedFronts(fronts, input, off, via);
+  state.steps.push(...fronts.map(step), step('consolidar'));
+}
+/** Parecer anterior ao registro do motivo: dá para saber quando não havia tela, pela cópia do contexto; frente desligada, não. */
+export function withSkipped(results: Resultados, input: RunInput | null): Resultados {
+  if (results.skipped || !input) return results;
+  return { ...results, skipped: skippedFronts(FRENTES.filter((f) => results[f]), input) };
 }
 
 export type Deps = {
@@ -76,7 +98,7 @@ async function ask<T>(deps: Deps, id: StepId, prompt: string, files: string[], s
 }
 
 /** Roteamento sem IA, usado se o agente não devolver um JSON válido: com telas as três frentes, sem telas só a estratégia. */
-export const fallbackRouter = (input: RunInput): Router => ({ tipoMaterial: hasScreens(input) ? 'telas' : 'texto', frentes: hasScreens(input) ? [...FRENTES] : ['estrategia'], coreAction: '', suposicoes: ['O roteamento automático não respondeu em formato válido; usei a regra padrão pelo tipo de material.'], justificativa: 'Regra padrão.' });
+export const fallbackRouter = (input: RunInput, via: Via = 'API'): Router => ({ tipoMaterial: hasScreens(input, via) ? 'telas' : 'texto', frentes: hasScreens(input, via) ? [...FRENTES] : ['estrategia'], coreAction: '', suposicoes: ['O roteamento automático não respondeu em formato válido; usei a regra padrão pelo tipo de material.'], justificativa: 'Regra padrão.' });
 
 /** Executa o próximo passo pendente (ou refaz o que falhou) e devolve o novo estado. Nunca lança: erros ficam no passo. */
 export async function advance(prev: RunState, input: RunInput, deps: Deps): Promise<{ state: RunState; finished: boolean; failed: boolean }> {
@@ -89,17 +111,15 @@ export async function advance(prev: RunState, input: RunInput, deps: Deps): Prom
   if (cur.id === 'rotear') {
     if (deps.off?.includes('integrada')) {
       // sem o orquestrador, a regra por tipo de material decide as frentes
-      state.results.rotear = fallbackRouter(input);
       cur.status = 'DONE';
-      state.steps.push(...planFronts(state.results.rotear, input, deps.off).map(step), step('consolidar'));
+      plan(state, fallbackRouter(input), input, deps.off);
       return { state, finished: false, failed: false };
     }
     const r = await ask(deps, 'rotear', routerPrompt(input), [], routerSchema);
     cur.tokensIn += r.tin; cur.tokensOut += r.tout;
     if (!r.ok && /Tempo|tempo|demorou|Sem conexão|Limite|chave|permissão|indispon/.test(r.message)) return fail(r.message);
-    state.results.rotear = r.ok ? r.value : fallbackRouter(input);
     cur.status = 'DONE';
-    state.steps.push(...planFronts(state.results.rotear, input, deps.off).map(step), step('consolidar'));
+    plan(state, r.ok ? r.value : fallbackRouter(input), input, deps.off);
     return { state, finished: false, failed: false };
   }
 

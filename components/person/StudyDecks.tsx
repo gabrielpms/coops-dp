@@ -24,7 +24,7 @@ const LAST = 2;
 
 export function TypePicker({ onPick, onClose }: { onPick: (t: StudyType) => void; onClose: () => void }) {
   return (
-    <BottomSheet tag="BRAIN GYM · NOVO CONTEÚDO" title="O que você vai estudar?" onClose={onClose}>
+    <BottomSheet tag="BRAIN GYM · NOVO CONTEÚDO" title="O que você vai estudar?" sub={null} onClose={onClose}>
       <p style={{ margin: 0, fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>Escolha uma carta. Depois vêm as perguntas, uma por carta.</p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 'var(--sp-12)' }}>
         {(Object.keys(STUDY_META) as StudyType[]).map((t) => (

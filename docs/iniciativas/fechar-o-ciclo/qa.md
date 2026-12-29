@@ -79,3 +79,7 @@ Nenhum bloqueia nem é importante.
 
 - Leitor de tela real: foram conferidos papéis, nomes, estados e foco no código da página.
 - Safari e Firefox: só Chromium.
+
+## Junção com o PR 182 · 29/12/2026
+
+Conferida pelo PM, sem nova rodada do QA. Com a trava da encerrada e as correções de Iniciativas na mesma base: tipos sem erro, 662 testes de unidade e os 29 roteiros de `e2e/` passaram no build de produção, com a importação do Figma simulada. Os roteiros do PR 182 passaram a informar o resultado ao finalizar e a usar o deck novo. O manager vê na mesa as entregas ligadas, que já podia abrir no perfil; o IC, só as próprias.

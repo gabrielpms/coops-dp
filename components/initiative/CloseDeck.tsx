@@ -60,9 +60,9 @@ function PeoplePicker({ people, chosen, onToggle }: { people: Pessoa[]; chosen: 
 }
 
 /** Deck "Finalizar iniciativa": como terminou, quem participou, o resultado e o que vai para o perfil. */
-export function CloseDeck({ initiativeId, product, people, suggested, closing, draft, onDraftChange, onClose, onSaved, onStalePeople }: {
+export function CloseDeck({ initiativeId, product, people, suggested, closing, draft, onDraftChange, onClose, onSaved, onStale }: {
   initiativeId: string; product: string; people: Pessoa[]; suggested: string[]; closing: Closing; draft: CloseDraft | null; onDraftChange: (d: CloseDraft | null) => void;
-  onClose: () => void; onSaved: () => void; /** alguém saiu do projeto: a página busca a lista atual */ onStalePeople: () => void;
+  onClose: () => void; onSaved: () => void; /** alguém saiu do projeto, ou a iniciativa já foi encerrada: a página busca a situação atual */ onStale: () => void;
 }) {
   const base = baseOf(closing);
   const empty: CloseForm = {
@@ -91,7 +91,8 @@ export function CloseDeck({ initiativeId, product, people, suggested, closing, d
     setBusy(false);
     if (!error) { d.done(); onSaved(); return; }
     setServerError(error);
-    if (status === 400 && toProfile) { d.goTo(1); onStalePeople(); }
+    if (status === 400 && toProfile) { d.goTo(1); onStale(); }
+    if (status === 409) onStale(); // o que foi escrito fica no deck, com o aviso
   };
   const go = (k: number) => {
     const to = Math.max(0, k);

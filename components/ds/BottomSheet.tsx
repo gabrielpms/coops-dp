@@ -3,12 +3,15 @@ import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { label } from '@/components/ds/tokens';
 import { SHEET_EVENT } from '@/lib/alerts/client';
+import { trapTab } from './trapTab';
 
 /** Um sheet por vez: o componente é montado por quem o controla; este contador garante o aviso em dev. */
 let openSheets = 0;
 
 type Props = {
-  tag: string; title: string; onClose: () => void; children: ReactNode; sub?: string;
+  tag: string; title: string; onClose: () => void; children: ReactNode;
+  /** Linha de apoio. O padrão é a dos decks de perguntas; `null` nas folhas que não são um deck. */
+  sub?: string | null;
   /** Largura do conteúdo, em px. */
   width?: number;
   /** Renderiza no `body`, para a folha não depender de quem a abriu. Só para folhas abertas por uma ação, nunca na primeira renderização. */
@@ -35,14 +38,7 @@ export function BottomSheet({ tag, title, onClose, children, sub = 'Uma pergunta
     document.dispatchEvent(new CustomEvent(SHEET_EVENT, { detail: 'bottom-sheet' })); // uma sheet por vez: fecha a de avisos
     const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { closeRef.current(); return; }
-      if (e.key !== 'Tab' || !ref.current) return;
-      // o foco fica dentro da sheet: do último elemento volta ao primeiro (as cartas escondidas são inert e não contam)
-      const items = [...ref.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter((el) => !el.closest('[inert]') && el.tabIndex >= 0 && el.getClientRects().length > 0);
-      if (!items.length) return;
-      const at = document.activeElement;
-      const outside = !at || at === ref.current || !ref.current.contains(at);
-      const first = items[0], last = items[items.length - 1];
-      if (e.shiftKey ? outside || at === first : at === last || (outside && at !== ref.current)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      trapTab(e, ref.current);
     };
     window.addEventListener('keydown', esc);
     return () => { openSheets--; document.body.style.overflow = body; window.removeEventListener('keydown', esc); (returnFocus?.current ?? prev)?.focus?.(); };
@@ -62,7 +58,7 @@ export function BottomSheet({ tag, title, onClose, children, sub = 'Uma pergunta
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
               <span style={{ ...label(12, '0'), color: 'var(--lilac-300)' }}>{tag}</span>
               <h2 style={{ margin: 0, fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.025em', overflowWrap: 'anywhere' }}>{title}</h2>
-              <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>{sub}</span>
+              {sub && <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>{sub}</span>}
             </div>
             <button type="button" aria-label="Fechar" onClick={onClose} className="coops-x"
               style={{ flex: '0 0 44px', height: 44, borderRadius: 'var(--r-14)', background: 'var(--ink-700)', border: '1.5px solid var(--ink-500)', color: 'var(--paper)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>

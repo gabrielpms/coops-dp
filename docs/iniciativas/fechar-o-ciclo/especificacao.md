@@ -1,6 +1,6 @@
 # Fechar o ciclo
 
-Status: pronto para merge
+Status: no ar
 Pedido em: 28/12/2026 · Branch: claude/project-thread-knc771 · PR: https://github.com/gabrielpms/coops-dp/pull/183
 
 ## Pedido
@@ -98,9 +98,9 @@ Base: *UX Estratégico*, cap. 4 (a experiência é contínua); *Estratégia Jung
 - **E9.** Dado que Ana escreveu o próprio impacto, título ou papel, quando a iniciativa é reaberta e finalizada de novo, ou o resultado é contado depois, então o que ela escreveu não muda.
 - **E10.** Reabrir não altera nenhum perfil e não apaga o que foi escrito. Ao finalizar de novo, o deck vem preenchido, ninguém recebe entrega repetida, e quem foi acrescentado recebe a sua. Quem foi desmarcado, ou se virou Cancelada, perde a entrega só se não mexeu nela.
 - **E11.** Quem já tinha registrado uma entrega ligada à iniciativa não recebe outra, e a dela não muda. Quem tirou a entrega do perfil não a recebe de novo.
-- **E12.** Clique duplo, ou duas pessoas finalizando ao mesmo tempo: só um encerramento vale. A outra vê "Essa iniciativa já foi finalizada. Recarregue para ver." e não há entrega repetida.
+- **E12.** Clique duplo, ou duas pessoas finalizando ao mesmo tempo: só um encerramento vale. A outra vê "Esta iniciativa foi encerrada. Reabra para fazer mudanças.", a mesa atrás se atualiza e não há entrega repetida.
 - **E13.** IC e manager do projeto finalizam. Quem é de outro projeto recebe 404, sem sessão 401, e marcar alguém de outro projeto é recusado (400) sem gravar nada.
-- **E14.** A tela e a resposta do encerramento não trazem nada do perfil dos participantes além do nome.
+- **E14.** A tela e a resposta do encerramento não trazem nada do perfil dos participantes além do nome. A exceção é a lista de entregas ligadas da mesa, onde cada um vê só as que já podia abrir: o manager, todas; o IC, as próprias.
 - **E15.** Fechar o deck no meio e reabrir mantém o que foi preenchido. Com erro ou sem conexão, a mensagem aparece e nada se perde.
 - **E16.** Em 390 px, com 30 pessoas no projeto e nomes longos, tudo se lê e se marca sem rolagem lateral, com alvos de 44 px. Por teclado, cada pessoa é uma caixa de marcar com nome e foco visível.
 
@@ -196,7 +196,7 @@ model InitiativeParticipant {
 ```
 
 - Em `CANCELADA`, o servidor ignora `participants`, `delivery`, `result` e `impact`. Nos outros, `result` é obrigatório, e `delivery` também se houver participantes.
-- 200 `{ ok: true }`. 400 com "Alguém da lista não está mais no projeto. Confira quem participou."; 409 com "Essa iniciativa já foi finalizada. Recarregue para ver."; 401 e 404 como hoje.
+- 200 `{ ok: true }`. 400 com "Alguém da lista não está mais no projeto. Confira quem participou."; 409 da encerrada (`code: "CLOSED"`), como nas outras rotas; 401 e 404 como hoje.
 - Numa transação que bloqueia a linha da iniciativa (`SELECT … FOR UPDATE`). As Novidades saem depois dela e nunca derrubam o encerramento.
 - Regras em `lib/initiativeClose.ts`, com a decisão por pessoa em função pura e testada:
   - **Marcada, sem linha:** se já tem entrega ativa ligada à iniciativa, só cria a linha, com `deliveryId` nulo. Senão, cria a entrega (`ENTREGUE`, data de hoje, `impact`, `createdById` e `updatedById` de quem finalizou) e avisa.
@@ -236,3 +236,4 @@ closing: { outcome: string | null; note: string; result: string | null; impact: 
 - 29/12/2026 (PM): se o deck de check-in abriu sem nada a retomar e outro manager registra um check-in nesse meio-tempo, não há aviso (C9 cobre só quem tinha itens na tela). Nada se perde: o que ficou aberto continua no novo registro.
 - 29/12/2026 (PM): quem tirou a entrega do perfil não a recebe de novo, nem se for desmarcado e marcado outra vez. Cancelar zera resultado, impacto e nome da entrega.
 - 29/12/2026 (PM): um rascunho de encerramento começado antes do último encerramento é descartado, para não desmarcar alguém sem querer.
+- 29/12/2026 (PM): na junção com o PR 182, finalizar uma iniciativa já encerrada passou a dar a mesma recusa das outras rotas, com a mesma mensagem.

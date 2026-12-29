@@ -56,7 +56,7 @@ export function decidir(s: Situacao, initiativeId: string, antes: Gravado, agora
   return { acao: 'ATUALIZAR', ...(title !== undefined ? { title } : {}), ...(impact !== undefined ? { impact } : {}) };
 }
 
-export const JA_FINALIZADA = 'Essa iniciativa já foi finalizada. Recarregue para ver.';
+export const JA_FINALIZADA = 'Esta iniciativa foi encerrada. Reabra para fazer mudanças.';
 export const FORA_DO_PROJETO = 'Alguém da lista não está mais no projeto. Confira quem participou.';
 export const ESTA_ABERTA = 'Essa iniciativa está aberta. Finalize para contar o resultado.';
 export const SEM_RESULTADO = 'Uma iniciativa cancelada não tem resultado.';

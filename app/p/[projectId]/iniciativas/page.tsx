@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { accessibleWhere } from '@/lib/projects';
 import { readDraft } from '@/lib/drafts';
 import { projectReadiness } from '@/lib/agent/readiness';
+import { contextCount } from '@/lib/initiativeLinks';
 import { IniciativasClient } from './IniciativasClient';
 import type { InitiativeDraft } from '@/components/initiative/InitiativeDeck';
 
@@ -17,7 +18,7 @@ export default async function IniciativasPage({ params }: { params: Promise<{ pr
   if (!project) notFound();
   const [readiness, items, draft] = await Promise.all([
     projectReadiness(projectId, u.id),
-    db.initiative.findMany({ where: { projectId }, orderBy: { createdAt: 'desc' } }),
+    db.initiative.findMany({ where: { projectId }, orderBy: { createdAt: 'desc' }, include: { contextCards: { select: { kind: true } }, attachments: { where: { uploaded: true }, select: { kind: true } } } }),
     readDraft<InitiativeDraft['form']>(u.id, 'initiative', projectId),
   ]);
   // quem abriu cada uma; as antigas não têm autor
@@ -26,7 +27,7 @@ export default async function IniciativasPage({ params }: { params: Promise<{ pr
   return (
     <IniciativasClient
       user={{ name: u.name, email: u.email, role: u.role, avatar: u.avatar as any }} project={project}
-      items={items.map((i) => ({ id: i.id, product: i.product, problem: i.problem ?? '', status: i.status, moment: i.moment, createdAt: i.createdAt.toISOString(), createdBy: (i.createdById && authors.get(i.createdById)) || null, resultPending: i.status === 'ENCERRADA' && i.closeResult === 'CEDO' }))}
+      items={items.map((i) => ({ id: i.id, product: i.product, problem: i.problem ?? '', status: i.status, moment: i.moment, cards: contextCount(i.contextCards, i.attachments), createdAt: i.createdAt.toISOString(), createdBy: (i.createdById && authors.get(i.createdById)) || null, resultPending: i.status === 'ENCERRADA' && i.closeResult === 'CEDO' }))}
       draft={draft as InitiativeDraft | null} readiness={readiness}
     />
   );

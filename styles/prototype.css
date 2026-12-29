@@ -402,7 +402,7 @@ section[role=dialog]{padding-left:16px!important;padding-right:16px!important}.s
 @keyframes prGlow{to{--prA:360deg}}
 @keyframes prBreath{0%,100%{opacity:.55}50%{opacity:1}}
 @media (prefers-reduced-motion: reduce){.ev-promo::after{animation:none;opacity:0}}
-.coops-focus{transform-origin:50% 0}
+.coops-focus{transform-origin:50% 0;scroll-padding:120px 0 96px}
 .coops-focus .coops-fx-body{animation:coopsFadeIn 260ms 200ms ease both}
 .coops-x{transition:background-color .2s ease,color .2s ease,transform .18s cubic-bezier(.34,1.56,.64,1)}
 .coops-x svg{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
@@ -506,7 +506,8 @@ section[role=dialog]{padding-left:16px!important;padding-right:16px!important}.s
 .coops-focus .coops-fx-body::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--ink-900) 32%, transparent);border-radius:999px}
 .coops-focus .coops-fx-body::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb, var(--ink-900) 55%, transparent)}
 .coops-focus .coops-fx-body>:first-child{position:sticky;top:var(--fx-st,0px);z-index:5;background:var(--fbg);padding-bottom:12px;margin-bottom:-12px;box-shadow:0 12px 12px -12px color-mix(in srgb, var(--ink-900) 28%, transparent)}
-.coops-focus .coops-fx-foot{position:sticky;bottom:var(--fx-sb,0px);z-index:5;background:var(--fbg);padding-bottom:2px;box-shadow:0 -12px 12px -12px color-mix(in srgb, var(--ink-900) 28%, transparent)}
+.coops-focus .coops-fx-foot{position:sticky;bottom:var(--fx-sb,0px);z-index:5;background:var(--fbg);padding-bottom:2px;box-shadow:0 -12px 12px -12px color-mix(in srgb, var(--ink-900) 28%, transparent),0 28px 0 var(--fbg)}
+/* o fixo para no respiro de 28 px da carta: a sombra cheia cobre essa faixa, onde o texto rolado aparecia */
 /* ── Coops14-BrainGym.dc.html ── */
 .bg-blk{transition:transform .18s cubic-bezier(.34,1.56,.64,1),background-color .16s ease}
 .bg-blk:hover{transform:translateY(-3px)}
@@ -643,7 +644,7 @@ section[role=dialog]{padding-left:16px!important;padding-right:16px!important}.s
 @media (prefers-reduced-motion: reduce){.h17 *{animation:none!important;transition:none!important}}
 /* ── Coops18a-Squad-Desafios.dc.html ── */
 /* ── Coops20-Entregas.dc.html ── */
-.coops-focus .coops-fx-body>:first-child{padding-bottom:20px;margin-bottom:2px;box-shadow:none;border-bottom:1.5px solid color-mix(in srgb, var(--ink-900) 20%, transparent)}
+.coops-focus .coops-fx-body>:first-child{padding-bottom:20px;margin-bottom:2px;box-shadow:0 -28px 0 var(--fbg);border-bottom:1.5px solid color-mix(in srgb, var(--ink-900) 20%, transparent)}
 .coops-focus .ent-desc{margin:0;font-size:17px;line-height:1.6;max-width:56ch}
 /* ── Coops20b-Entregas-IC.dc.html ── */
 .imp-cta{transition:background 200ms ease,transform 200ms ease}
