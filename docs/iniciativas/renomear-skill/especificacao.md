@@ -1,6 +1,6 @@
 # Renomear uma skill sem perder as notas
 
-Status: pronto para merge
+Status: no ar
 Pedido em: 28/12/2026 (fila de atividades) · Branch: claude/project-thread-w7l7vi · PR: https://github.com/gabrielpms/coops-dp/pull/181
 
 ## Pedido
