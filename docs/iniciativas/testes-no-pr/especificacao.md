@@ -1,6 +1,6 @@
 # Testes a cada pull request
 
-Status: teste
+Status: pronto para merge
 Pedido em: 29/12/2026 (fila de atividades) · Branch: claude/project-thread-flxdi4 · PR: https://github.com/gabrielpms/coops-dp/pull/184
 
 ## Pedido
@@ -54,3 +54,14 @@ O merge na `main` publica a plataforma. Hoje os testes só rodam se quem fez a m
 - 29/12/2026 (PM): a versão do Playwright é fixa no fluxo, para uma versão nova não mudar o resultado sem ninguém ter mexido.
 
 - 29/12/2026 (PM): sem designer nem devs, porque nada muda na plataforma. O PM escreve o fluxo e o QA confere.
+- 29/12/2026 (PM), depois da rodada 1 do QA: o fluxo também roda quando o pull request é editado, para cobrir quem o abre para outra branch e depois troca o destino para a `main`. Editar o título também roda de novo: é o preço de não deixar nenhum sem resultado.
+
+## A prova de que acusa
+
+Quebras feitas de propósito neste pull request e desfeitas em seguida:
+
+| Quebra | O que ficou vermelho | O que o registro diz |
+|---|---|---|
+| Um texto de `lib/format.ts` | "Testes de unidade" ([rodada](https://github.com/gabrielpms/coops-dp/actions/runs/52519211776)) | esperava "agora", veio "agorinha" |
+| A resposta de um convite já usado | "Roteiros de tela (1/3)" (mesma rodada) | `convites`: "o link só vale uma vez" |
+| Um erro de tipo | "Tipos" e "Build", e o build dos roteiros ([rodada](https://github.com/gabrielpms/coops-dp/actions/runs/52519929769)) | o arquivo e a linha |
