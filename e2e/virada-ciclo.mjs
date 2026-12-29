@@ -139,7 +139,7 @@ const doQ = await nova(FOCO, Q_ANT); await aberta(k); ok('pendências dos dois: 
 await api(m, `/api/projects/${pr}/cycles`, { months: 3 }, 'PATCH');
 
 console.log('\n— Sem pendências');
-await limpar(); await aberta(j); ok('Jornada vazia sem aviso', await aviso(j).count() === 0); await j.goto(perfil); await j.locator('article[aria-label*="jornada"]').waitFor(); ok('perfil do IC continua travado', (await j.locator('article[aria-label*="jornada"]').innerText()).includes('Vem do seu manager'));
+await limpar(); await aberta(j); ok('Jornada vazia sem aviso', await aviso(j).count() === 0); await j.goto(perfil); await j.locator('article[aria-label*="jornada"]').waitFor(); const tl = await j.locator('article[aria-label*="jornada"]').innerText(); ok('perfil do IC deixa definir o objetivo', tl.includes('Sem objetivo no ciclo') && tl.includes('Definir objetivo') && !tl.includes('Vem do seu manager'), tl);
 await m.goto(perfil); await m.locator('article[aria-label*="jornada"]').waitFor(); ok('perfil do manager sem aviso', !(await m.locator('article[aria-label*="jornada"]').innerText()).includes('Decidir'));
 
 await limpar(); console.log('\nERROS:', errors.length ? errors : 'nenhum'); console.log(falhas ? `${falhas} FALHA(S)` : 'tudo certo');
