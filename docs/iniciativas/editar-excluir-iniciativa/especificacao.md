@@ -1,13 +1,13 @@
 # Editar e excluir uma iniciativa
 
-Status: especificação
+Status: desenvolvimento
 Pedido em: 29/12/2026 · Branch: claude/project-thread-yjkghi · PR:
 
 ## Pedido
 
 "Implemente editar e excluir após o participante e comentarios." Vem da sugestão 22 de `docs/SUGESTOES.md`. A outra metade da mensagem, a iniciativa aparecer como entrega em gestão de pessoas, é outra iniciativa.
 
-**Depende de:** [Decidir em conjunto](https://github.com/gabrielpms/coops-dp/blob/claude/project-thread-fvrpig/docs/iniciativas/decidir-em-conjunto/especificacao.md) na `main`. O código só começa depois.
+**Parte de:** [Decidir em conjunto](../decidir-em-conjunto/especificacao.md) e [Iniciativa como entrega](../iniciativa-como-entrega/especificacao.md), as duas na `main` desde 29/12/2026.
 
 ## Problema e objetivo
 
@@ -101,11 +101,13 @@ Sem mudança no banco: as relações já apagam em cascata, e `Delivery.initiati
 - **`DELETE /api/initiatives/[id]`** usa `initiativeAccess`, porque vale também na encerrada. 200 `{ ok: true }`; 401; 403 "Só quem abriu a iniciativa ou um manager pode excluir."; 404.
   - Em transação: trava, lê participantes, autor e chaves dos arquivos, chama `soltarEntregas(tx, id)`, apaga rascunhos (escopos de iniciativa com `entityId` dela), Novidades (da iniciativa e das entregas que saíram) e a iniciativa.
   - Depois da transação: apaga os arquivos do armazenamento, em grupos, sem derrubar a resposta; grava as Novidades da exclusão em grupos de 5.
-- **`renomearEntregas` e `soltarEntregas`** ficam em `lib/initiativeDelivery.ts`, da iniciativa "Mostrar iniciativas como entregas". Se esta entrar antes, segue sem elas, e aquela faz a ligação: hoje toda entrega de iniciativa já nasce concluída e fica no perfil.
+- **`renomearEntregas` e `soltarEntregas`** já existem em `lib/initiativeDelivery.ts`. As duas esperam a iniciativa travada com `travar`, de `lib/initiativeClose.ts`. `soltarEntregas` roda antes do delete e devolve os ids das entregas que saíram do perfil.
 - **`lib/initiatives.ts`:** `canDelete(user, initiative)`, usada na rota e nas telas. A mensagem do 404 passa à do critério 17 nas rotas, no encerramento e no conector do Claude.
 - **Novidade:** tipo `INICIATIVA`, `meta.kind: 'EXCLUIDA'`, grupo `iniciativa-excluida:<id>`, sem `targetId`, abre `/iniciativas`.
 - **Rascunho:** escopo `initiative-edit`, `entityId` da iniciativa, `{ form: Partial<InitiativeForm>, step }`.
 - **Telas:** `MesaClient` e `ConfereClient` recebem `canDelete: boolean`, `editDraft` e `holds: { cards, files, paths, comments: number; analysis: boolean }`. `need` da mesa mistura a escrita e a deduzida: o deck precisa da escrita, em `writtenNeed`. Após excluir, vai para `/iniciativas?excluida=1`, e a lista troca o endereço sem o parâmetro.
+
+O back-end cuida de `lib/`, `app/api/` e dos `page.tsx`; o front-end, de `components/` e dos `*Client.tsx`.
 
 ## Decisões
 

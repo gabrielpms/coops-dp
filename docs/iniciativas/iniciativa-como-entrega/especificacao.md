@@ -1,6 +1,6 @@
 # Iniciativa como entrega desde a criação
 
-Status: pronto para merge
+Status: no ar
 Pedido em: 29/12/2026 · Branch: claude/project-thread-crx21b · PR: https://github.com/gabrielpms/coops-dp/pull/187
 
 Depende de [Decidir em conjunto](../decidir-em-conjunto/especificacao.md), que marca os participantes desde o começo. Entra depois dela.

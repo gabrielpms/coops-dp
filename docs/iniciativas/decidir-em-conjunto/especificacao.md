@@ -1,6 +1,6 @@
 # Decidir em conjunto
 
-Status: pronto para merge
+Status: no ar
 Pedido em: 29/12/2026 · Branch: claude/project-thread-fvrpig · PR:
 
 ## Pedido
