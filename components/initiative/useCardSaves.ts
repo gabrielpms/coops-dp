@@ -104,7 +104,8 @@ export function useCardSaves({ cards, closed, storageKey, onClosed }: { cards: S
     return r;
   });
 
-  const view = <C extends Saved>(c: C) => ({ ...c, decision: trying[c.id] ?? (c.id in decided ? decided[c.id] : c.decision), note: drafts[c.id]?.text ?? noted[c.id] ?? c.note });
+  /** `mine`: a decisão que aparece foi tomada nesta tela. */
+  const view = <C extends Saved>(c: C) => ({ ...c, mine: !!(trying[c.id] ?? decided[c.id]), decision: trying[c.id] ?? (c.id in decided ? decided[c.id] : c.decision), note: drafts[c.id]?.text ?? noted[c.id] ?? c.note });
   /** Espera o que ainda está gravando. `false` quando uma das decisões esperadas não gravou. */
   const settled = async () => {
     const before = misses.current;

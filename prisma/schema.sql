@@ -296,6 +296,7 @@ CREATE TABLE "ResponseCard" (
     "metric" TEXT NOT NULL,
     "nextStep" TEXT NOT NULL,
     "decision" TEXT,
+    "decidedById" TEXT,
     "note" TEXT,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -583,3 +584,22 @@ ALTER TABLE "InitiativeParticipant" ADD CONSTRAINT "InitiativeParticipant_initia
 
 -- AddForeignKey
 ALTER TABLE "InitiativeParticipant" ADD CONSTRAINT "InitiativeParticipant_personId_fkey" FOREIGN KEY ("personId") REFERENCES "Person"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- CreateTable
+CREATE TABLE "InitiativeComment" (
+    "id" TEXT NOT NULL,
+    "initiativeId" TEXT NOT NULL,
+    "thread" TEXT NOT NULL,
+    "authorId" TEXT NOT NULL,
+    "authorName" TEXT NOT NULL,
+    "text" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "InitiativeComment_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE INDEX "InitiativeComment_initiativeId_thread_idx" ON "InitiativeComment"("initiativeId", "thread");
+
+-- AddForeignKey
+ALTER TABLE "InitiativeComment" ADD CONSTRAINT "InitiativeComment_initiativeId_fkey" FOREIGN KEY ("initiativeId") REFERENCES "Initiative"("id") ON DELETE CASCADE ON UPDATE CASCADE;

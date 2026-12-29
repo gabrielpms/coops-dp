@@ -6,7 +6,7 @@ process.env.SESSION_SECRET = 'a'.repeat(40);
 const s = vi.hoisted(() => ({ user: null as any, members: ['ic', 'mgr'], writes: [] as string[], tokenWhere: null as any }));
 vi.mock('@/lib/session', () => ({ sessionUser: async () => s.user }));
 vi.mock('@/lib/storage', async (orig) => ({ ...(await orig<typeof import('@/lib/storage')>()), storageConfigured: () => true, objectSize: async () => 10, removeObject: async () => {} }));
-vi.mock('@/lib/notifications/events', () => ({ notifyInitiative: async () => {} })); // quem recebe é testado em notifications.test.ts
+vi.mock('@/lib/notifications/events', () => ({ notifyInitiative: async () => {}, notifyParticipants: async () => {} })); // quem recebe é testado em notifications.test.ts
 vi.mock('@/lib/db', () => {
   const sees = (w: any) => s.members.includes(w.OR[0].ownerId); // w vem de accessibleWhere
   const write = (name: string, out: unknown = {}) => async () => { s.writes.push(name); return out; };
@@ -14,6 +14,7 @@ vi.mock('@/lib/db', () => {
     db: {
       project: { findFirst: async ({ where }: any) => (where.id === 'p1' && sees(where) ? { id: 'p1', name: 'Projeto' } : null) },
       initiative: { findFirst: async ({ where }: any) => (sees(where.project) ? { id: 'i1', projectId: 'p1', product: 'X', status: 'ABERTA', tableOpenedAt: new Date() } : null), create: write('initiative.create', { id: 'i9' }) },
+      person: { findMany: async () => [] },
       draft: { deleteMany: write('draft.deleteMany') },
       contextCard: { upsert: write('contextCard.upsert') },
       toolPlay: { findFirst: async ({ where }: any) => (sees(where.initiative.project) ? { id: 'd1', initiative: { status: 'ABERTA' } } : null) },

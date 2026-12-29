@@ -10,7 +10,7 @@ export type NotifyInput = {
   userId: string | null;
   groupKey: string;
   personId?: string; targetId?: string; title?: string | null;
-  meta?: Pick<NotificationMeta, 'reserved' | 'eventType' | 'kind' | 'action'>;
+  meta?: Pick<NotificationMeta, 'reserved' | 'eventType' | 'kind' | 'action' | 'thread'>;
   /** Identifica o item dentro do grupo; repetir o mesmo item atualiza a carta sem somar. */
   item?: string;
 };

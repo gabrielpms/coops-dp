@@ -91,6 +91,6 @@ export const cabe = (p) => p.evaluate(() => document.documentElement.scrollWidth
 /** Roda as partes pedidas na linha de comando, ou todas, e fecha tudo. */
 export async function roda(partes) {
   const so = process.argv[2];
-  for (const [nome, parte] of Object.entries(partes)) if (!so || so === nome) try { const t = Date.now(); await parte(); console.log(`--- ${nome}: ${Math.round((Date.now() - t) / 1000)} s`); } catch (e) { confere(`${nome} parou no meio: ${e.message.slice(0, 500)} ${e.stack.split('\n').find((l) => l.includes('/e2e/iniciativas-')) ?? ''}`, false); }
+  for (const [nome, parte] of Object.entries(partes)) if (!so || so === nome) try { const t = Date.now(); await parte(); console.log(`--- ${nome}: ${Math.round((Date.now() - t) / 1000)} s`); } catch (e) { confere(`${nome} parou no meio: ${e.message.slice(0, 500)} ${e.stack.split('\n').find((l) => l.match(/\/e2e\/[\w-]+\.mjs/)) ?? ''}`, false); }
   await db.$disconnect(); s3.close(); await fim(b, errors);
 }

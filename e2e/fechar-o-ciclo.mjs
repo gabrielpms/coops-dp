@@ -171,6 +171,7 @@ const doPerfil = (pid, id) => db.delivery.findMany({ where: { personId: pid, ini
 const fechar = (w, id, x = {}) => w.api('POST', `/api/initiatives/${id}/close`, { outcome: 'ENTREGUE', note: '', participants: [ana.pid, bruno.pid], delivery: 'Entrega X', result: 'VEIO', impact: 'Impacto 1', ...x });
 const abreFinal = async (p, id) => { if (id) await p.goto(mesa(id)); await p.click('button:text-is("Finalizar iniciativa")'); await p.waitForSelector(ATIVA); await p.waitForTimeout(300); };
 const marcados = (p) => p.locator(`${ATIVA} [role=checkbox][aria-checked=true]`).allInnerTexts();
+const naFaixa = async (p) => (await p.locator('[role=group][aria-label="Participantes"] li').allInnerTexts()).map((t) => t.trim()).join(', ');
 const novidades = async (w, title) => (await w.api('GET', '/api/notifications')).d.items.filter((n) => n.detail?.includes(title));
 const editar = (w, d, x = {}) => w.api('PATCH', `/api/people/${w.pid}/deliveries/${d.id}`, { title: d.title, description: '', initiativeId: d.initiativeId, status: d.status, role: '', impact: d.impact ?? '', date: d.date.toISOString().slice(0, 10), links: [], ...x });
 
@@ -184,12 +185,14 @@ bloco('E1', async (m, a) => { // E1, E2, E3, E7 e E13 (manager), pela tela
   confere('E2 · resumo', t.includes('O que vai para o perfil?') && t.includes('Ana Reis, Bruno Gestor') && t.includes('Entregue') && t.includes('Veio') || t); confere('E2 · nome já preenchido', await m.inputValue('#cd-entrega'), 'Abertura de conta');
   await m.fill('#cd-entrega', '  '); await m.click(`${D} button:text-is("Finalizar e registrar no perfil")`); confere('E6 · nome da entrega vazio não finaliza', await aparece(m, `${ATIVA} [role=alert]:has-text("Dê um nome à entrega para seguir.")`) && (await db.initiative.findUnique({ where: { id } })).status === 'ABERTA');
   await m.fill('#cd-entrega', 'Conta aberta em 3 passos'); await m.dblclick(`${D} button:text-is("Finalizar e registrar no perfil")`); await m.waitForSelector(D, { state: 'detached' }); confere('E7 · sem recarregar, a mesa vira encerrada', await aparece(m, 'text=/ENCERRADA · ENTREGUE$/')); await m.waitForTimeout(400);
-  t = await m.locator('main, body').first().innerText(); await foto(m, 'e7-mesa'); confere('E7 · participantes, resultado, o que mudou e aprendizado', ['PARTICIPARAM', 'Ana Reis, Bruno Gestor', 'RESULTADO', 'Veio', 'Conversão de 40 para 52%', 'APRENDIZADO', 'Testar antes ajuda', 'Mudar o resultado'].filter((k) => !t.includes(k)).join() || true);
+  t = await m.locator('main, body').first().innerText(); await foto(m, 'e7-mesa'); confere('E7 · participantes, resultado, o que mudou e aprendizado', ['PARTICIPARAM · 2', 'RESULTADO', 'Veio', 'Conversão de 40 para 52%', 'APRENDIZADO', 'Testar antes ajuda', 'Mudar o resultado'].filter((k) => !t.includes(k)).join() || true); confere('E7 · os nomes ficam na faixa', await naFaixa(m), 'Ana Reis, Bruno Gestor');
   for (const w of [ana, bruno]) { const d = await doPerfil(w.pid, id); igual(`E2 · entrega de ${w.name}`, [d.length, d[0]?.title, d[0]?.status, d[0]?.impact, d[0]?.date.toISOString().slice(0, 10)], [1, 'Conta aberta em 3 passos', 'ENTREGUE', 'Conversão de 40 para 52%', dia(0)]); }
   confere('E2 · quem não foi marcado não recebe', (await doPerfil(caio.pid, id)).length, 0);
   confere('E1 · o rascunho do encerramento sai', await db.draft.count({ where: { scope: 'initiative-close', entityId: id } }), 0);
   igual('E3 · só Ana recebe a Novidade', [(await novidades(ana, 'Conta aberta em 3 passos')).map((n) => [n.title, n.href]), (await novidades(bruno, 'Conta aberta em 3 passos')).length], [[['Bruno Gestor colocou uma entrega no seu perfil', `/p/${pr}/pessoas/${ana.pid}/entregas`]], 0]);
   await a.goto(`${BASE}/hub`); await a.click('button[aria-label*="ovidades"]'); await a.click('text=/colocou uma entrega no seu perfil/'); await a.waitForURL('**/entregas'); confere('E3 · a Novidade abre as Entregas dela, com a carta lá', await aparece(a, '[aria-label="Abrir a entrega Conta aberta em 3 passos"]')); await foto(a, 'e3-entregas');
+  // com alguém na mesa, vem quem está nela, e quem finaliza não entra sozinho (docs/iniciativas/decidir-em-conjunto, critério 15)
+  const id2 = await iniciativa('Com participantes'); await caio.api('PATCH', `/api/initiatives/${id2}/participants`, { add: [caio.pid, ana.pid], remove: [] }); await abreFinal(m, id2); await prox(m); igual('E1 · com participantes marcados, vêm eles e mais ninguém', (await marcados(m)).sort(), ['Ana Reis', 'Caio Lima']); await fecha(m);
 });
 bloco('E4', async (m, a) => {
   const id = await iniciativa('Pix agendado'), T = 'Pix no ar'; await fechar(bruno, id, { delivery: T }); const carta1 = `[aria-label="Abrir a entrega ${T}"]`, [d] = await doPerfil(ana.pid, id);
@@ -208,7 +211,7 @@ bloco('E4', async (m, a) => {
   await a.click('button:text-is("Tirar")'); await a.waitForSelector('.coops-focus', { state: 'detached' }); await a.waitForSelector('[aria-label="Abrir a entrega Pix no ar, do meu jeito"]', { state: 'detached' }); confere('E4 · some de Entregas sem recarregar', true); await a.reload(); confere('E4 · e depois de recarregar', await a.locator('[aria-label="Abrir a entrega Pix no ar, do meu jeito"]').count(), 0);
   await a.goto(eventos(ana.pid)); confere('E4 · some de Registros', await a.locator('[aria-label^="Abrir o registro Pix no ar"]').count(), 0); confere('E4 · a Novidade não lida sai da caixa', (await novidades(ana, T)).length, 0); confere('E4 · tirar de novo: 404', (await ana.api('DELETE', `/api/people/${ana.pid}/deliveries/${d.id}`)).s, 404);
   await a.goto(`${BASE}/p/${pr}/pessoas/${ana.pid}`); confere('E4 · some do perfil', !(await a.locator('body').innerText()).includes('Pix no ar')); confere('E4 · a de Bruno não muda', (await doPerfil(bruno.pid, id)).length, 1);
-  await m.goto(mesa(id)); confere('E4 · a mesa continua mostrando que Ana participou', (await m.locator('body').innerText()).includes('Ana Reis, Bruno Gestor'));
+  await m.goto(mesa(id)); confere('E4 · a mesa continua mostrando que Ana participou', await naFaixa(m), 'Ana Reis, Bruno Gestor');
 });
 bloco('E5', async (m, a) => {
   const id = await iniciativa('Cartão virtual'); await abreFinal(m, id); await m.click(`${ATIVA} [role=radio]:text-is("Cancelada")`); confere('E5 · só duas cartas', await m.locator(`${D} .coops-wz-card`).count(), 2); await prox(m); const t = await carta(m); await foto(m, 'e5-cancelada');

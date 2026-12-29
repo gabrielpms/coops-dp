@@ -11,13 +11,17 @@ import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { InitiativeDeck, type InitiativeDraft } from '@/components/initiative/InitiativeDeck';
 import type { Readiness } from '@/lib/agent/readiness';
-import { plural } from '@/lib/format';
+import { firstName, plural } from '@/lib/format';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
-export type InitiativeItem = { id: string; product: string; problem: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; createdAt: string; createdBy: string | null; /** cartas de contexto na mesa */ cards?: number; /** encerrada com "Ainda é cedo" */ resultPending: boolean };
+export type InitiativeItem = { id: string; product: string; problem: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; createdAt: string; createdBy: string | null; /** nomes de quem participa */ team: string[]; /** cartas de contexto na mesa */ cards?: number; /** encerrada com "Ainda é cedo" */ resultPending: boolean };
 const MOMENTS = ['', 'Entendimento do desafio', 'Soft prepare', 'Explore the solutions', 'Risk mitigation', 'Articulando decisões'];
 
-export function IniciativasClient({ user, project, items, draft: d0 }: {
+/** "Ana", "Ana e Bruno", "Ana, Bruno e mais 2". */
+const teamLine = (names: string[]) => { const [a, b, ...rest] = names.map(firstName); return rest.length ? `${a}, ${b} e mais ${rest.length}` : [a, b].filter(Boolean).join(' e '); };
+
+export function IniciativasClient({ user, project, items, people, me, draft: d0 }: {
+  /** pessoas ativas do projeto */ people: { id: string; name: string }[]; /** a pessoa de quem vê neste projeto, se houver */ me: string | null;
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; project: { id: string; name: string }; items: InitiativeItem[]; draft: InitiativeDraft | null; readiness: Readiness;
 }) {
   const { go: push, refresh } = useCoopsRouter();
@@ -56,6 +60,7 @@ export function IniciativasClient({ user, project, items, draft: d0 }: {
               <CardTitle>{i.product}</CardTitle>
               <CardFoot lines={0}>
                 <span className="in-prob">{i.problem || 'Problema ainda não informado.'}</span>
+                {i.team.length > 0 && <span className="in-team" title={i.team.join(', ')}>{teamLine(i.team)}</span>}
                 {i.createdBy && <span className="in-by" title={`Aberta por ${i.createdBy}`}>Aberta por {i.createdBy}</span>}
               </CardFoot>
             </Card>
@@ -64,7 +69,7 @@ export function IniciativasClient({ user, project, items, draft: d0 }: {
         </section>
         <p style={{ margin: 0, color: 'var(--ink-300)', fontSize: 'var(--fs-14)' }}>{items.length} {plural(items.length, 'iniciativa', 'iniciativas')} no projeto.</p>
       </div>
-      {deck && <InitiativeDeck projectId={project.id} draft={draft} onDraftChange={setDraft} onClose={() => setDeck(false)} onSaved={(id) => {
+      {deck && <InitiativeDeck projectId={project.id} people={people} me={me} onStale={refresh} draft={draft} onDraftChange={setDraft} onClose={() => setDeck(false)} onSaved={(id) => {
         // a carta nova voa até a lista e só então a pessoa segue para a conferência dela
         const plays = tab === 'ABERTA' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
         if (plays) capture();
