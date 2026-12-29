@@ -1,7 +1,7 @@
 # Fechar o ciclo
 
 Status: pronto para merge
-Pedido em: 28/12/2026 · Branch: claude/project-thread-knc771 · PR: a abrir
+Pedido em: 28/12/2026 · Branch: claude/project-thread-knc771 · PR: https://github.com/gabrielpms/coops-dp/pull/183
 
 ## Pedido
 
