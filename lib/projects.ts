@@ -12,15 +12,17 @@ export const projectInclude = {
   _count: { select: { squads: { where: { deletedAt: null } }, persons: { where: { deletedAt: null } }, initiatives: true } },
 };
 
-export function serializeProject(p: any) {
+/** O projeto como `viewer` pode ver: a lista e a conta de convites são só do manager. O total de pessoas é igual para todos. */
+export function serializeProject(p: any, viewer: { role: 'IC' | 'MANAGER' }) {
+  const invites = viewer.role === 'MANAGER' ? p.invites : [];
   return {
     id: p.id, name: p.name, segment: p.segment, tagline: p.tagline ?? '', strategy: p.strategy ?? '',
     indicators: p.indicators.map((x: any) => x.name), competitors: p.competitors.map((x: any) => x.name),
     links: p.referenceLinks.map((x: any) => x.url), skills: p.skills.map((x: any) => x.name),
     skillItems: p.skills.map((x: any) => ({ id: x.id, name: x.name, ratedPeople: countPeople(x.ratings) })) as { id: string; name: string; ratedPeople: number }[],
-    invites: p.invites.map((x: any) => ({ name: x.name, email: x.email, position: x.position, status: x.status })),
+    invites: invites.map((x: any) => ({ name: x.name, email: x.email, position: x.position, status: x.status })),
     counts: { squads: p._count.squads, people: p._count.persons + p.invites.filter((i: any) => i.status === 'PENDING' && !p.persons.some((x: any) => x.email === i.email)).length, initiatives: p._count.initiatives },
-    pendingInvites: p.invites.filter((i: any) => i.status === 'PENDING').length,
+    pendingInvites: invites.filter((i: any) => i.status === 'PENDING').length,
   };
 }
 

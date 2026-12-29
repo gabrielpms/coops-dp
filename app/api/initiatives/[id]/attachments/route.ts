@@ -3,6 +3,8 @@ import { fail, isResponse, json, parse } from '@/lib/api/http';
 import { openInitiativeAccess } from '@/lib/initiatives';
 import { mimeOf } from '@/lib/material';
 import { ALLOWED_MIME, MAX_FILE_BYTES, objectKey, presignUpload, storageConfigured } from '@/lib/storage';
+import { dropStaleUploads } from '@/lib/staleUploads';
+import { throttled } from '@/lib/throttle';
 import { attachmentRequestSchema } from '@/lib/validation';
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -19,6 +21,9 @@ export async function POST(req: Request, { params }: Ctx) {
   const mime = mimeOf(body.name, body.mime);
   if (!ALLOWED_MIME.includes(mime)) return fail(400, 'Esse tipo de arquivo não é aceito. Use imagem, PDF, Office, texto ou vídeo.');
   if (body.size > MAX_FILE_BYTES) return fail(400, 'O arquivo passa de 25 MB.');
+  const wait = await throttled([['upload', ctx.user.id]]);
+  if (wait) return wait;
+  await dropStaleUploads(ctx.initiative.projectId);
   const key = objectKey(id, body.name);
   const a = await db.attachment.create({ data: { initiativeId: id, kind: body.kind, name: body.name, mime, size: body.size, key, uploadedById: ctx.user.id } });
   return json({ attachment: { id: a.id }, uploadUrl: await presignUpload(key, mime) }, 201);

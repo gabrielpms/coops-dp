@@ -12,7 +12,7 @@ export async function GET(_: Request, { params }: Ctx) {
   if (isResponse(u)) return u;
   const { id } = await params;
   const p = await db.project.findFirst({ where: { id, ...accessibleWhere(u.id) }, include: projectInclude });
-  return p ? json({ project: serializeProject(p) }) : fail(404, 'Projeto não encontrado');
+  return p ? json({ project: serializeProject(p, u) }) : fail(404, 'Projeto não encontrado');
 }
 
 export async function PATCH(req: Request, { params }: Ctx) {
@@ -33,5 +33,5 @@ export async function PATCH(req: Request, { params }: Ctx) {
   await tellHealth(u);
   await db.draft.deleteMany({ where: { userId: u.id, scope: 'project', entityId: id } });
   const next = await db.project.findUniqueOrThrow({ where: { id }, include: projectInclude });
-  return json({ project: serializeProject(next) });
+  return json({ project: serializeProject(next, u) });
 }

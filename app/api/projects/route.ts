@@ -9,7 +9,7 @@ export async function GET() {
   const u = await requireUser();
   if (isResponse(u)) return u;
   const projects = await db.project.findMany({ where: accessibleWhere(u.id), include: projectInclude, orderBy: { createdAt: 'asc' } });
-  return json({ projects: projects.map(serializeProject) });
+  return json({ projects: projects.map((p) => serializeProject(p, u)) });
 }
 
 export async function POST(req: Request) {
@@ -24,5 +24,5 @@ export async function POST(req: Request) {
   const project = await db.project.findUniqueOrThrow({ where: { id }, include: projectInclude });
   const invites = await db.invite.findMany({ where: { projectId: id, status: 'PENDING' }, select: { id: true, email: true } });
   await Promise.all(invites.map((i) => sendMail(i.email, `${u.name} convidou você para a Coops`, `Você foi convidado(a) para ${body.name}. Entre pelo link: ${process.env.APP_URL}${invitePath(i.id)}`)));
-  return json({ project: serializeProject(project) }, 201);
+  return json({ project: serializeProject(project, u) }, 201);
 }

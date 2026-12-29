@@ -36,7 +36,7 @@ vi.mock('@/lib/db', () => {
   // transação com função: uma por vez, como a trava da linha no banco de verdade
   let last: Promise<unknown> = Promise.resolve();
   const transaction = (ops: Promise<unknown>[] | ((tx: unknown) => Promise<unknown>)) => (typeof ops === 'function' ? (last = last.catch(() => {}).then(() => ops(db))) : Promise.all(ops));
-  const db: object = new Proxy({}, { get: (_, m: string) => (m === '$transaction' ? transaction : m === '$queryRaw' ? async () => [] : model(m)) });
+  const db: object = new Proxy({}, { get: (_, m: string) => (m === '$transaction' ? transaction : m === '$queryRaw' ? async (q: string[]) => (q[0].includes('"Throttle"') ? [{ count: 1, resetAt: new Date() }] : []) : model(m)) });
   return { db };
 });
 

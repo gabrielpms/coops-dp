@@ -13,7 +13,7 @@ export async function GET(_: Request, { params }: Ctx) {
   return json({ run: run ? publicRun(run) : null });
 }
 
-/** Cria uma análise com as skills. Sem chave, sem skills ligadas ou sem frente ligada (409 com `code`), a tela cai no agente fixo de antes. */
+/** Cria uma análise com as skills, ou devolve a que já está aberta (200). Sem chave, sem skills ligadas ou sem frente ligada (409 com `code`), a tela cai no agente fixo de antes. */
 export async function POST(_: Request, { params }: Ctx) {
   const { id } = await params;
   const ctx = await openInitiativeAccess(id);
@@ -23,5 +23,6 @@ export async function POST(_: Request, { params }: Ctx) {
   if (!engine.ok) return fail(409, engine.message, { code: engine.code });
   const run = await startRun(id, ctx.user.id, engine.deps.model);
   if (!run) return fail(404, NAO_ENCONTRADA);
-  return json(run, 201);
+  if ('limited' in run) return run.limited;
+  return json({ id: run.id }, run.created ? 201 : 200);
 }

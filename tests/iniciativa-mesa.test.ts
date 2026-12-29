@@ -24,7 +24,8 @@ vi.mock('@/lib/db', () => {
     responseCard: { findMany: find(() => s.cards), findFirst: async (q: any) => (await find(() => s.cards)(q))[0] ?? null, count: async ({ where }: any) => s.cards.filter((r) => fits(r, where)).length }, delivery: { findMany: find(() => s.deliveries) },
     toolPlay: { findUnique: async () => s.plays[0] ?? null, create: async ({ data }: any) => { if (s.race || s.plays.length) { s.plays = [{ id: 'dela' }]; throw Object.assign(new Error('unique'), { code: 'P2002' }); } s.plays = [{ id: 'd1', ...data }]; return s.plays[0]; } },
     $transaction: async (fn: any) => fn({ initiative: { updateMany: async () => ({ count: s.closed ? 0 : 1 }) }, attachment: { createMany: async ({ data }: any) => { if (s.dbDown) throw new Error('fora'); s.created.push(...data); } } }),
-    attachment: { create: async ({ data }: any) => { s.created.push(data); return { id: 'n1' }; }, findMany: async () => [{ kind: 'FLUXO', name: 'Antiga.jpg' }] },
+    attachment: { create: async ({ data }: any) => { s.created.push(data); return { id: 'n1' }; }, findMany: async ({ where }: any) => (where.uploaded ? [{ kind: 'FLUXO', name: 'Antiga.jpg' }] : []) },
+    $queryRaw: async () => [{ count: 1, resetAt: new Date() }], // limites: testados em limites.test.ts
     initiativeParticipant: { findMany: async () => [{ person: { id: 'p9', name: 'Bia', avatar: null, email: 'b@x.com' } }] }, initiativeComment: { groupBy: async () => [{ thread: 'INICIATIVA', _count: { _all: 2 } }] },
     user: { findMany: async ({ where }: any) => where.id.in.map((id: string) => ({ id, name: `Conta ${id}` })), update: async ({ data }: any) => { s.updates.push(data); return { ...s.user, ...data, anthropicSkills: null }; } },
   } };

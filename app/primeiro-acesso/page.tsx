@@ -14,5 +14,5 @@ export default async function PrimeiroAcesso() {
   // Retoma onde parou: sem projeto → passo 2; com projeto criado por esta pessoa → passo 3.
   const mine = await db.project.findFirst({ where: { ...accessibleWhere(u.id), ownerId: u.id }, include: projectInclude, orderBy: { createdAt: 'asc' } });
   const [createDraft, editDraft] = await Promise.all([readProjectDraft(u.id), mine ? readProjectDraft(u.id, mine.id) : null]);
-  return <PrimeiroAcessoClient user={{ name: u.name, email: u.email, role: u.role, avatar: u.avatar as any }} project={mine ? serializeProject(mine) : null} createDraft={createDraft} editDraft={editDraft} />;
+  return <PrimeiroAcessoClient user={{ name: u.name, email: u.email, role: u.role, avatar: u.avatar as any }} project={mine ? serializeProject(mine, u) : null} createDraft={createDraft} editDraft={editDraft} />;
 }

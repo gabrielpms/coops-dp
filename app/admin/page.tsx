@@ -19,7 +19,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     isManager ? readProjectDraft(u.id) : null,
     readDraft<any>(u.id, 'udata', u.id),
   ]);
-  const projects = rows.map((r) => ({ ...serializeProject(r), leaderships: r._count.leaderships, positions: r._count.jobPositions, categories: r._count.skillCategories }));
+  const projects = rows.map((r) => ({ ...serializeProject(r, u), leaderships: r._count.leaderships, positions: r._count.jobPositions, categories: r._count.skillCategories }));
   return (
     <AdminClient
       user={{ id: u.id, name: u.name, email: u.email, title: u.title ?? '', phone: u.phone ?? '', avatar: u.avatar as any, role: u.role }}

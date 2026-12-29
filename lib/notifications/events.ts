@@ -82,3 +82,8 @@ export async function notifyInitiativeDeleted(actor: Actor, projectId: string, i
 export const notifyHealthAccess = (actor: Actor, person: Person, viewer: { id: string; name: string } | null) => notify(() => ({
   ...base(person, actor), type: 'SAUDE', userId: person.userId, title: viewer?.name ?? null, groupKey: `saude:${person.id}:${viewer?.id ?? 'ninguem'}`,
 }));
+
+/** A liderança criou uma senha provisória para a pessoa. A senha nunca entra na novidade. */
+export const notifyProvisionalPassword = (actor: Actor, person: Person) => notify(() => ({
+  ...base(person, actor), type: 'ACESSO', userId: person.userId, groupKey: `acesso:${person.id}`,
+}));
