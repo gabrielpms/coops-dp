@@ -1,7 +1,7 @@
 # Limites de uso e avisos de acesso
 
 Status: pronto para merge
-Pedido em: 29/12/2026 · Branch: claude/project-thread-rxdfhu · PR: a abrir
+Pedido em: 29/12/2026 · Branch: claude/project-thread-rxdfhu · PR: https://github.com/gabrielpms/coops-dp/pull/191
 
 Primeira parte de "Segurança e privacidade antes do beta", da fila do PM. A segunda, com termos e dados da pessoa, tem especificação própria.
 
