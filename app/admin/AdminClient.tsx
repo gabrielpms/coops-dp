@@ -18,7 +18,7 @@ type AdminProject = { id: string; name: string; segment: string; tagline: string
 const plural = (n: number, a: string, b: string) => (n === 1 ? a : b);
 const pad = (n: number) => String(n).padStart(2, '0');
 
-export function AdminClient({ user, projects, integration, claude, projectDraft: pd0, userDraft: ud0 }: { user: UserData; projects: AdminProject[]; integration: { configured: boolean; ready: boolean } | null; /** conexão do próprio Claude (só o IC; o manager usa Integrações) */ claude: { connected: boolean; open: boolean } | null; projectDraft: ProjectDraft | null; userDraft: UserDraft | null }) {
+export function AdminClient({ user, projects, claude, projectDraft: pd0, userDraft: ud0 }: { user: UserData; projects: AdminProject[]; /** conexão do próprio Claude (só o IC; o manager usa Integrações) */ claude: { connected: boolean; open: boolean } | null; projectDraft: ProjectDraft | null; userDraft: UserDraft | null }) {
   const { go, refresh } = useCoopsRouter();
   const router = useRouter(); // sem a cortina: a página é a mesma
   const isManager = user.role === 'MANAGER';
@@ -60,7 +60,7 @@ export function AdminClient({ user, projects, integration, claude, projectDraft:
           </> : (<>
             <AdminCard bg="var(--deck-agente)" icon={<AvatarIcon bg={meAvatar.bg ?? 'var(--lilac-300)'}><Avatar {...meAvatar} crown={false} size={52} label="" /></AvatarIcon>} big={pad(isManager ? projects.length : 1)} bigLabel={isManager ? (projects.length === 1 ? 'PROJETO' : 'PROJETOS') : 'PERFIL'}
               kicker={user.role === 'MANAGER' ? 'MANAGER' : 'IC'} title={user.name} foot={`${user.title || 'Sem cargo'} · ${user.email}`} aria="Editar meus dados" onClick={() => setDeck('user')} />
-            {integration && <AdminCard bg="var(--deck-saude)" icon={<IconPlug bg="var(--deck-saude)" />} big={integration.ready ? 'ON' : 'OFF'} bigLabel="AGENTE" kicker="INTEGRAÇÕES" title="Chave da Anthropic e skills" foot={integration.ready ? 'Motor das iniciativas conectado' : integration.configured ? 'Chave cadastrada; falta enviar as skills' : 'A análise roda no seu Claude; a chave da API é opcional'} aria="Abrir as integrações" onClick={() => go('/admin/integracoes')} />}
+            {isManager && <AdminCard bg="var(--deck-saude)" icon={<IconPlug bg="var(--deck-saude)" />} big="MCP" bigLabel="SEU CLAUDE" kicker="INTEGRAÇÕES" title="Claude, frentes da análise e Figma" foot="A análise das iniciativas roda no Claude de cada pessoa. Conecte o seu e escolha as frentes" aria="Abrir as integrações" onClick={() => go('/admin/integracoes')} />}
             {claude && <AdminCard bg="var(--deck-saude)" icon={<IconPlug bg="var(--deck-saude)" />} big={claude.connected ? 'ON' : 'OFF'} bigLabel="CONEXÃO" kicker="AGENTE" title="Seu Claude" foot={claude.connected ? 'Conectado. Toque para ver ou revogar as conexões' : 'A análise das iniciativas roda no seu Claude. Toque para conectar'} aria={claude.connected ? 'Gerenciar a conexão do seu Claude' : 'Conectar o seu Claude'} onClick={() => setDeck('claude')} />}
           </>)}
         </div>

@@ -5,15 +5,6 @@ const A = ({ href, children }: { href: string; children: ReactNode }) => <a href
 
 /** Passo a passo de onde achar cada credencial. Vive dentro do deck de cadastro de cada integração, como a primeira carta. */
 export const GUIDES = {
-  anthropic: {
-    title: 'Onde achar a chave da Anthropic',
-    why: 'É o que deixa o agente ler a mesa da iniciativa e gerar o parecer. A conta da Anthropic precisa ter crédito.',
-    steps: [
-      <>Entre em <A href="https://console.anthropic.com">console.anthropic.com</A> com a conta da empresa.</>,
-      <>Abra <b>Settings › API keys</b> e clique em <b>Create key</b>. Escolha o workspace onde as skills do Coops vão morar (o padrão serve).</>,
-      <>Copie a chave agora: ela começa com <code>sk-ant-</code> e a Anthropic só mostra uma vez.</>,
-    ],
-  },
   figma: {
     title: 'Onde achar o token do Figma',
     why: 'É o que permite colar um link do Figma na iniciativa e importar as telas para a análise. É opcional: sem ele, dá para subir PNG ou PDF.',

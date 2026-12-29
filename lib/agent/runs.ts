@@ -1,5 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
+import { travar } from '@/lib/initiativeClose';
+import { NAO_ENCONTRADA } from '@/lib/initiatives';
 import { openSecret } from '@/lib/secret';
 import { presignDownload, storageConfigured } from '@/lib/storage';
 import { DEFAULT_MODEL, ENGINE_SKILLS, FRONT_KEYS, type EngineSkillKey, type StoredSkills } from './catalog';
@@ -11,16 +13,19 @@ const STEP_BUDGET_MS = 290_000;
 
 type Engine = { ok: true; deps: Omit<Deps, 'deadline'> } | { ok: false; code: 'NO_KEY' | 'NO_SKILLS' | 'NO_FRONTS'; message: string };
 
+/** O motor pela chave não tem mais tela: quem chega aqui sem ele pronto é mandado para o caminho que vale. */
+const USE_CLAUDE = 'A análise roda no seu Claude. Na mesa da iniciativa, use "Analisar com o meu Claude".';
+
 /** O motor da iniciativa usa a chave, o modelo e as skills de quem é dono do projeto. */
 export async function engineFor(projectId: string): Promise<Engine> {
   const project = await db.project.findUnique({ where: { id: projectId }, select: { owner: { select: { anthropicKey: true, anthropicModel: true, anthropicSkills: true, anthropicSkillsOff: true } } } });
   const owner = project?.owner;
   const key = openSecret(owner?.anthropicKey);
-  if (!owner || !key) return { ok: false, code: 'NO_KEY', message: 'Conecte a chave da Anthropic em Administração › Integrações para o agente analisar.' };
+  if (!owner || !key) return { ok: false, code: 'NO_KEY', message: USE_CLAUDE };
   const stored = (owner.anthropicSkills as StoredSkills | null) ?? {};
   const off = owner.anthropicSkillsOff;
   if (FRONT_KEYS.every((k) => off.includes(k))) return { ok: false, code: 'NO_FRONTS', message: 'Ligue ao menos uma frente (heurística, métricas ou estratégia) em Administração › Integrações.' };
-  if (ENGINE_SKILLS.some((s) => !off.includes(s.key) && !stored[s.key])) return { ok: false, code: 'NO_SKILLS', message: 'Envie as skills ligadas do motor em Administração › Integrações.' };
+  if (ENGINE_SKILLS.some((s) => !off.includes(s.key) && !stored[s.key])) return { ok: false, code: 'NO_SKILLS', message: USE_CLAUDE };
   const skills = Object.fromEntries(ENGINE_SKILLS.filter((s) => stored[s.key]).map((s) => [s.key, { skillId: stored[s.key]!.skillId }])) as Deps['skills'];
   return { ok: true, deps: { key, model: owner.anthropicModel ?? DEFAULT_MODEL, skills, off: off.filter((k): k is EngineSkillKey => ENGINE_SKILLS.some((s) => s.key === k)), loadFile: loadAttachment } };
 }
@@ -74,10 +79,11 @@ export async function advanceRun(runId: string, initiativeId: string): Promise<{
   const failedStep = result.state.steps.find((s) => s.status === 'FAILED');
   const status = result.finished ? 'DONE' : failedStep ? 'FAILED' : 'RUNNING';
   const saved = await db.$transaction(async (tx) => {
+    if (!(await travar(tx, initiativeId))) return null; // o passo leva minutos, e a iniciativa pode ter sido excluída no meio
     const r = await tx.agentRun.update({ where: { id: runId }, data: { state: result.state as unknown as Prisma.InputJsonValue, status, error: failedStep?.error ?? null, tokensIn: tk.in, tokensOut: tk.out, lockedAt: null } });
     const c = result.state.results.consolidar;
     if (result.finished && c) await tx.initiative.update({ where: { id: initiativeId }, data: { moment: c.momento, momentReason: c.motivoMomento || c.resumo.slice(0, 300) } });
     return r;
   });
-  return { run: publicRun(saved) };
+  return saved ? { run: publicRun(saved) } : { error: NAO_ENCONTRADA, status: 404 };
 }

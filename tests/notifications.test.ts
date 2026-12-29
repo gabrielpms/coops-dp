@@ -19,12 +19,13 @@ vi.mock('@/lib/db', () => {
   };
   const db: any = {
     notification,
-    $executeRaw: vi.fn(async () => 1),
-    $transaction: vi.fn(async (f: any) => { if (s.broken) throw new Error('banco fora'); return f(db); }),
+    $executeRaw: vi.fn(async () => { if (s.broken) throw new Error('banco fora'); return 1; }), // só as novidades usam
+    $queryRaw: vi.fn(async () => [{ id: 'pe1' }]),
+    $transaction: vi.fn(async (f: any) => f(db)),
     project: { findFirst: vi.fn(async () => ({ id: 'p1', ownerId: 'dono' })) },
     user: { findFirst: vi.fn(async () => (s.active ? { id: 'x' } : null)) },
     person: { findFirst: vi.fn(async () => ({ id: 'pe1', projectId: 'p1', userId: 'designer', name: 'Bia', reportsTo: s.lead ? [{ leadership: { person: { userId: s.lead } } }] : [] })) },
-    personEvent: { create: vi.fn(async ({ data }: any) => ({ id: 'ev1', ...data })) },
+    personEvent: { findMany: vi.fn(async () => []), create: vi.fn(async ({ data }: any) => ({ id: 'ev1', ...data })) },
     delivery: { findMany: vi.fn(async () => []) },
     draft: { deleteMany: vi.fn(async () => ({})) },
   };
@@ -67,9 +68,18 @@ describe('novidades · textos e destino', () => {
     ['NOTA_SKILL', {}, 10, 'Suas skills têm notas novas', 'A mais recente é de Ana · Conversa de março'],
     ['JORNADA', { kind: 'FOCO' }, 1, 'Ana criou um foco na sua jornada', 'Conversa de março'],
     ['JORNADA', { kind: 'FOCO' }, 2, '2 cartas novas na sua jornada', 'A mais recente é de Ana · Conversa de março'],
+    ['INICIATIVA', { kind: 'PARTICIPANTE' }, 1, 'Ana chamou você para uma iniciativa', 'Conversa de março'],
+    ['INICIATIVA', { kind: 'COMENTARIO', thread: 'INICIATIVA' }, 1, 'Ana comentou em uma iniciativa', 'Conversa de março'],
+    ['INICIATIVA', { kind: 'COMENTARIO', thread: 'INICIATIVA' }, 3, '3 comentários novos em uma iniciativa', 'O mais recente é de Ana · Conversa de março'],
+    ['INICIATIVA', { kind: 'EXCLUIDA' }, 1, 'Ana excluiu uma iniciativa', 'Conversa de março'],
     ['PEDIDO', {}, 2, '2 pedidos de ajuda com o mesmo aviso', 'O mais recente é de Ana · Conversa de março'],
   ])('texto de %s %j × %i', (type, meta, count, title, detail) => {
     expect(present({ ...card, type, meta, count })).toMatchObject({ title, detail });
+  });
+  it('comentário em iniciativa abre a conversa; o convite, a iniciativa', () => {
+    const n = { ...card, type: 'INICIATIVA' };
+    expect(present({ ...n, meta: { kind: 'COMENTARIO', thread: 'CAMINHO:c1' } }).href).toBe('/p/p1/iniciativas/t1/mesa?conversa=CAMINHO:c1');
+    expect(present({ ...n, meta: { kind: 'PARTICIPANTE' } }).href).toBe('/p/p1/iniciativas/t1');
   });
   it('corta o título longo em 90 caracteres', () => {
     const { detail } = present({ ...card, type: 'ENTREGA', title: 'a'.repeat(160) });
@@ -164,5 +174,16 @@ describe('novidades · rotas', () => {
     expect(await (await READ(post({ ids: [s.rows[1].id] }))).json()).toEqual({ ok: true, unread: 1 });
     expect(s.rows[1].readAt).toBeNull();
     expect(await (await READ(post({ ids: [s.rows[0].id] }))).json()).toEqual({ ok: true, unread: 0 });
+  });
+});
+
+describe('novidades · iniciativa excluída', () => {
+  it('a carta abre a lista', () => { expect(present({ ...card, type: 'INICIATIVA', targetId: null, meta: { kind: 'EXCLUIDA' } }).href).toBe('/p/p1/iniciativas'); });
+  it('a novidade que chega depois da exclusão não entra', async () => {
+    const { db } = await import('@/lib/db');
+    const nota = { type: 'INICIATIVA' as const, projectId: 'p1', actor: ana, userId: 'designer', targetId: 'i1', title: 'X', groupKey: 'mesa:i1' };
+    vi.mocked(db.$queryRaw).mockResolvedValueOnce([]);
+    await saveNotification(nota); expect(s.rows).toHaveLength(0);
+    await saveNotification(nota); expect(s.rows).toHaveLength(1);
   });
 });

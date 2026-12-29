@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { projectSchema, signupSchema, hostOf } from '@/lib/validation';
 
 describe('projectSchema (regras do deck de projeto, PRD M3)', () => {
@@ -95,15 +95,34 @@ describe('initiativeSchema (M8.1)', () => {
   it('limita o problema a 1000 caracteres', () => expect(() => initiativeSchema.parse({ product: 'x', problem: 'x'.repeat(1001) })).toThrow());
 });
 
-import { agentReply, deduceNeed, initialDoubts, understoodSummary } from '@/lib/agentStub';
+import { agentReply, deduceNeed, fullSummary, initialDoubts, understood } from '@/lib/agentStub';
 describe('agente de respostas fixas (M8.2)', () => {
   it('nunca passa de 3 dúvidas', () => expect(initialDoubts({ product: 'X' }).length).toBeLessThanOrEqual(3));
   it('pergunta pelo problema quando ele falta', () => expect(initialDoubts({ product: 'X' })[0]).toMatch(/problema/));
   it('com problema e necessidade claros sobram 2 dúvidas', () => expect(initialDoubts({ product: 'X', problem: 'a', need: 'b' })).toHaveLength(2));
   it('a necessidade deduzida marca o que falta confirmar', () => expect(deduceNeed({ product: 'X' })).toContain('[CONFIRMAR'));
   it('mantém a necessidade escrita pela pessoa', () => expect(deduceNeed({ product: 'X', need: ' mais conversão ' })).toBe('mais conversão'));
-  it('sempre fecha com "Entendi certo?"', () => expect(agentReply('as pessoas abandonam')).toBe('Entendi assim: as pessoas abandonam. Entendi certo?'));
-  it('o resumo confirmado tira a moldura da resposta', () => expect(understoodSummary(agentReply('x'))).toBe('x.'));
+  it('sempre fecha com "Entendi certo?"', () => expect(agentReply(['as pessoas abandonam'])).toBe('Entendi assim: as pessoas abandonam. Entendi certo?'));
+  const long = `${'palavra '.repeat(249)}fimtexto`; // 2.000 caracteres
+  it('guarda a resposta de 2.000 caracteres até a última palavra', () => { expect(long).toHaveLength(2000); expect(understood([long])).toBe(`${long}.`); expect(agentReply([long])).toContain(long); });
+  it('junta todas as explicações em ordem, com as quebras de linha', () => expect(understood([' um\ndois ', 'três?', ''])).toBe('um\ndois.\n\ntrês?'));
+  it('não perde "Entendi assim:" nem "Entendi certo?" escritos pela pessoa', () => expect(understood(['Entendi assim: é isso. Entendi certo?'])).toBe('Entendi assim: é isso. Entendi certo?'));
+  // o que a regra antiga gravava
+  const old = (t: string) => `${t.trim().replace(/\s+/g, ' ').slice(0, 277)}….`;
+  it('troca o resumo cortado antigo pela última mensagem inteira', () => {
+    expect(fullSummary(old(long), ['antes', long])).toBe(long);
+    const lines = `linha um\n\n${long}`;
+    expect(fullSummary(old(lines), [lines])).toBe(lines);
+  });
+  it('não mexe em resumo que não foi cortado', () => {
+    const own = `${'a'.repeat(277)}…`; // reticências da própria pessoa, dentro do limite antigo
+    expect(fullSummary(`${own}.`, [own])).toBe(`${own}.`);
+    expect(fullSummary('e assim por diante….', ['e assim por diante…'])).toBe('e assim por diante….');
+    expect(fullSummary(old(long), [long, 'curta'])).toBe(old(long));
+    expect(fullSummary(understood(['antes', long]), ['antes', long])).toBe(`antes.\n\n${long}.`);
+    expect(fullSummary('b'.repeat(277) + '….', [long])).toBe('b'.repeat(277) + '….');
+    expect(fullSummary(null, [])).toBe('');
+  });
 });
 
 import { contextCardSchema, closeSchema } from '@/lib/validation';
@@ -112,7 +131,7 @@ describe('mesa da iniciativa (M8.3)', () => {
   it('carta precisa de texto ou link', () => expect(() => contextCardSchema.parse({})).toThrow());
   it('aceita só um link', () => expect(contextCardSchema.parse({ links: ['figma.com/x'] }).links).toHaveLength(1));
   it('recusa link inválido', () => expect(() => contextCardSchema.parse({ text: 'a', links: ['sem ponto'] })).toThrow());
-  it('só aceita desfechos conhecidos', () => { expect(closeSchema.parse({ outcome: 'PARCIAL' }).note).toBe(''); expect(() => closeSchema.parse({ outcome: 'X' })).toThrow(); });
+  it('só aceita desfechos conhecidos', () => { expect(closeSchema.parse({ outcome: 'PARCIAL', result: 'CEDO' }).note).toBe(''); expect(() => closeSchema.parse({ outcome: 'X' })).toThrow(); });
   it('mais contexto avança o momento', () => { expect(identifyMoment(0, 0).moment).toBe(1); expect(identifyMoment(3, 2).moment).toBe(3); expect(identifyMoment(9, 3).moment).toBe(4); });
 });
 
@@ -122,7 +141,9 @@ describe('anexos (M8.3)', () => {
   it('limpa o nome do arquivo para o caminho', () => expect(safeName('../Relatório final (v2).pdf')).toBe('_Relatorio_final_v2_.pdf'));
   it('a chave fica dentro da iniciativa', () => expect(objectKey('abc', 'a b.png')).toMatch(/^initiatives\/abc\/[0-9a-f-]{36}-a_b\.png$/));
   it('não aceita executáveis nem HTML', () => { expect(ALLOWED_MIME).not.toContain('text/html'); expect(ALLOWED_MIME).not.toContain('application/x-msdownload'); });
-  it('sem variáveis, o armazenamento fica desligado', () => expect(storageConfigured()).toBe(false));
+  // o ambiente dos testes de fluxo define S3_*: aqui elas ficam vazias de propósito
+  afterEach(() => vi.unstubAllEnvs());
+  it('sem variáveis, o armazenamento fica desligado', () => { for (const v of ['S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY']) vi.stubEnv(v, ''); expect(storageConfigured()).toBe(false); });
   it('o pedido exige uma carta de contexto válida', () => { expect(() => attachmentRequestSchema.parse({ kind: 'X', name: 'a', mime: 'image/png', size: 1 })).toThrow(); expect(attachmentRequestSchema.parse({ kind: 'FLUXO', name: 'a', mime: 'image/png', size: 1 }).kind).toBe('FLUXO'); });
 });
 

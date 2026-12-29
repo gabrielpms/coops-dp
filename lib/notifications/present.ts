@@ -37,9 +37,15 @@ export function present(n: PresentInput): { title: string; detail: string | null
     case 'JORNADA':
       return { title: many ? `${n.count} cartas novas na sua jornada` : `${who} criou ${meta.kind === 'FOCO' ? 'um foco' : 'um objetivo'} na sua jornada`, detail: many ? latest('A') : detail, href: `${person}/jornada` };
     case 'INICIATIVA':
+      if (meta.kind === 'EXCLUIDA') return { title: `${who} excluiu uma iniciativa`, detail, href: `${project}/iniciativas` };
+      if (meta.kind === 'PARTICIPANTE') return { title: `${who} chamou você para uma iniciativa`, detail, href: `${project}/iniciativas/${n.targetId}` };
+      if (meta.kind === 'COMENTARIO') return {
+        title: many ? `${n.count} comentários novos em uma iniciativa` : `${who} comentou em uma iniciativa`, detail: many ? latest('O') : detail,
+        href: `${project}/iniciativas/${n.targetId}/mesa${meta.thread ? `?conversa=${meta.thread}` : ''}`,
+      };
       return { title: `${who} abriu uma iniciativa`, detail, href: `${project}/iniciativas/${n.targetId}` };
     case 'ENTREGA':
-      return { title: `${who} registrou uma entrega`, detail, href: `${person}/entregas` };
+      return { title: meta.kind === 'INICIATIVA' ? `${who} colocou uma entrega no seu perfil` : meta.kind === 'CONCLUIDA' ? `${who} concluiu uma entrega do seu perfil` : `${who} registrou uma entrega`, detail, href: `${person}/entregas` };
     case 'PEDIDO':
       return { title: many ? `${n.count} pedidos de ajuda com o mesmo aviso` : `${who} pediu a sua ajuda com um aviso`, detail: many ? latest('O') : detail, href: RESOLVE[meta.action ?? '']?.(n.projectId) ?? project + '/time' };
     case 'SAUDE':

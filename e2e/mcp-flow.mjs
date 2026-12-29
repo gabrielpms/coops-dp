@@ -36,7 +36,7 @@ const RESULTS = {
   rotear: { tipoMaterial: 'telas', frentes: ['heuristica', 'metricas', 'estrategia'], coreAction: 'Concluir o cadastro', suposicoes: ['Uma tela só'], justificativa: 'Há tela anexada' },
   heuristica: { score: 58, resumo: 'Formulário longo.', achados: [{ tela: 'Tela 1', titulo: 'Campos demais de uma vez', severidade: 'ALTO', principio: 'Carga cognitiva', descricao: 'Tudo numa tela só.', recomendacao: 'Dividir em etapas.' }], funciona: ['O título diz o que a pessoa vai fazer.'], perguntas: ['Em que campo as pessoas param?'] },
   metricas: { coreAction: 'Concluir o cadastro', confirmada: false, pontos: [{ tela: 'Tela 1', camada: 'PRODUTO', evento: 'cadastro_enviado', porque: 'Mede a core action', pergunta: 'Quantas pessoas concluem?', gatilho: 'Envio aceito', atributos: 'screen_name, origem', metrica: 'Conversão do cadastro' }], lacunas: ['Tela de sucesso'] },
-  estrategia: { score: 64, problema: { veredito: 'PARCIAL', justificativa: 'Falta a causa.' }, gaps: [{ tela: 'Tela 1', titulo: 'Causa do abandono não investigada', severidade: 'ALTO', descricao: 'Não há dado por campo.', recomendacao: 'Medir por campo antes de redesenhar.', fonte: 'UX Estratégico, cap. 8' }], cenarios: [], horizontes: { h1: 'Dividir', h2: 'Testar', h3: 'Repensar' }, dicas: { quick: ['Salvar rascunho'], estruturantes: [] }, provocacoes: ['E se não houvesse cadastro?'], funciona: ['O problema tem número.'] },
+  estrategia: { score: 64, problema: { veredito: 'PARCIAL', justificativa: 'Falta a causa.' }, gaps: [{ tela: 'Tela 1', titulo: 'Causa do abandono não investigada', severidade: 'ALTO', descricao: 'Não há dado por campo.', recomendacao: 'Medir por campo antes de redesenhar.', fonte: 'UX Estratégico, cap. 8: “trecho copiado do livro”. Interpretação: supus que a causa vale para este cadastro.' }], cenarios: [], horizontes: { h1: 'Dividir', h2: 'Testar', h3: 'Repensar' }, dicas: { quick: ['Salvar rascunho'], estruturantes: [] }, provocacoes: ['E se não houvesse cadastro?'], funciona: ['O problema tem número.'], leituras: 'Guia 1 a 22, artigos 31, 36 e 30. O 31 pesou no gap 1.' },
   consolidar: { resumo: 'O cadastro pede demais de uma vez.', scoreUsabilidade: 58, scoreEstrategico: 64, coreAction: 'Concluir o cadastro', maiorRisco: 'Medir tarde', recomendacao: 'Dividir em etapas', prioridades: [{ item: 'Dividir o formulário', tipo: 'DECISAO', frentes: ['heuristica'], impacto: 'ALTO', esforco: 'MEDIO', tela: 'Tela 1' }], proximosPassos: [{ acao: 'Taguear o funil', dono: 'COMPLIANCE' }], momento: 2, motivoMomento: 'Falta evidência da causa', ferramentas: [] },
 };
 
@@ -159,11 +159,14 @@ try {
   ok('análise concluída no banco, com origem MCP', run?.status === 'DONE' && run.source === 'MCP');
   await p.click('button:text-is("Ver o parecer")'); await p.waitForURL('**/analise');
   ok('o parecer aparece na plataforma', (await p.locator('body').innerText()).includes(run.result.consolidar.resumo.slice(0, 40))); if (SHOTS) await p.screenshot({ path: `${SHOTS}/3-parecer.png`, fullPage: true });
+  await p.click('button:has-text("Leitura estratégica")'); await p.locator('text=LEITURAS').waitFor({ timeout: 10000 }).catch(() => {});
+  const estr = await p.locator('body').innerText();
+  ok('a leitura estratégica mostra o trecho, a interpretação e as leituras', estr.includes('“trecho copiado do livro”. Interpretação: supus') && estr.includes('artigos 31, 36 e 30')); if (SHOTS) { await p.waitForTimeout(1200); await shot('3b-estrategia'); await p.locator('text=LEITURAS').scrollIntoViewIfNeeded(); await shot('3c-leituras'); }
   await p.goto(`${BASE}/p/${pid}/iniciativas/${iid}/mesa`); ok('a mesa mostra o momento', await p.locator(`text=Momento ${run.result.consolidar.momento} ·`).waitFor({ timeout: 10000 }).then(() => true, () => false));
   await p.click('button:text-is("Analisar de novo com o meu Claude")'); ok('analisar de novo pede para recomeçar', await p.locator('text=com recomecar=true').isVisible());
 
   // ---------- iniciativa encerrada e revogação ----------
-  await api(`/api/initiatives/${iid}/close`, 'POST', { outcome: 'ENTREGUE', note: '' });
+  await api(`/api/initiatives/${iid}/close`, 'POST', { outcome: 'ENTREGUE', note: '', participants: [], delivery: '', result: 'CEDO' });
   ok('iniciativa encerrada não abre análise nova', (await tool(token, 'obter_briefing', { iniciativaId: iid })).isError);
   await api(`/api/initiatives/${iid}/close`, 'DELETE');
   const row = (await api('/api/me/integrations/mcp')).data.tokens[0];

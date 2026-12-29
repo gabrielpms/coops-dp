@@ -1,7 +1,8 @@
 'use client';
-import { AddCard, CardFoot, CardKicker, CardTitle, CardTop, DeckPile } from '@/components/ds/Card';
+import { AddCard, Card, CardFoot, CardKicker, CardTitle, CardTop, DeckPile } from '@/components/ds/Card';
 import { EmptyBox, EmptyPanel } from '@/components/ds/EmptyState';
 import { FilterPill } from '@/components/ds/FilterPill';
+import { RadioPills } from '@/components/ds/RadioPills';
 import { useState } from 'react';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { AdminBanner, AdminCard } from '@/components/admin/AdminBanner';
@@ -9,6 +10,7 @@ import { AvatarEditor, DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEdit
 import { AppHeader } from '@/components/ds/AppHeader';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { Button } from '@/components/ds/Button';
+import { LongText } from '@/components/ds/LongText';
 import { FocusClose } from '@/components/ds/FocusCard';
 import { PasswordField } from '@/components/ds/PasswordField';
 import { ProjectProvider } from '@/components/ds/ProjectContext';
@@ -19,10 +21,13 @@ import { ECO_PILE } from '@/components/ecosystem/meta';
 import { Choices, EcoEmpty, Meter, RemoveLink, SectionHead } from '@/components/ecosystem/parts';
 import { AccessFields } from '@/components/team/AccessFields';
 import { SquadChoice } from '@/components/team/SquadChoice';
-import { AddRow, ChipList, SummaryRow } from '@/components/wizard/parts';
+import { AddRow, ChipList, SkillChips, SummaryRow } from '@/components/wizard/parts';
+import { noSkillEdits } from '@/components/wizard/skillEdits';
+import { useSkillEditor } from '@/components/wizard/useSkillEditor';
 
 const noop = () => {};
 const col = { display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' } as const;
+const SKILLS = [{ id: 'ds-1', name: 'Pesquisa com usuários', ratedPeople: 2 }, { id: 'ds-2', name: 'Facilitação' }];
 const grid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-28)', alignItems: 'start' } as const;
 const lightCard = { ...col, background: 'var(--deck-skills)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', borderRadius: 'var(--r-22)', padding: 'var(--sp-20)', minWidth: 0 } as const;
 const Name = ({ children }: { children: string }) => <span style={label(11, '0')}>{children}</span>;
@@ -57,6 +62,7 @@ export function PileDemo() {
       <AdminCard bg="var(--deck-skills)" icon={<IconUsers bg="var(--deck-skills)" />} big="12" bigLabel="NÚMERO" kicker="CARTA" title="Carta comum" foot="Levanta e inclina no hover" onClick={noop} aria="Exemplo de carta comum" />
       <DeckPile id="ds-pilha" href="#cartas-e-pilha" aria="Exemplo de pilha de cartas" {...eco}><CardTop icon={<EcoIcon name="eco" />} big="04" bigLabel="CARTAS" /><CardKicker>PILHA</CardKicker><CardTitle>Pilha de cartas</CardTitle><CardFoot>Abre em leque no hover</CardFoot></DeckPile>
       <AdminCard bg="var(--ink-300)" icon={<IconUsers bg="var(--ink-300)" />} big="03" bigLabel="NÚMERO" kicker="ENCERRADA" title="Carta encerrada" foot="Mesma carta, em cinza" onClick={noop} aria="Exemplo de carta encerrada" />
+      <Card as="div" size="free" bg="var(--paper)"><CardKicker>TEXTO LONGO</CardKicker><LongText lines={4}>{'Um texto que a pessoa escreveu aparece recolhido quando não cabe, e o botão mostra o resto. Nada é cortado: o texto inteiro está sempre na página, também para o leitor de tela. Quando ele é curto, o botão não aparece, e a carta fica do tamanho do que foi escrito.'}</LongText></Card>
       <AddCard title="Nova carta" sub="A mesma em todas as telas" onClick={noop} />
       <AddCard title="Este deck ainda não tem cartas" cta="Cadastrar a primeira carta" onClick={noop} />
     </div>
@@ -83,6 +89,8 @@ export const CloseDemo = () => <div style={{ ...lightCard, padding: 'var(--sp-16
 export function FormPiecesDemo() {
   const [text, setText] = useState('');
   const [items, setItems] = useState(['Pesquisa', 'Prototipação']);
+  const [edits, setEdits] = useState({ ...noSkillEdits(), added: ['Escrita (ainda não salva)'] });
+  const skills = useSkillEditor({ base: SKILLS, edits, onChange: setEdits, confirmRatings: true });
   const [pick, setPick] = useState<string | null>('Crescimento');
   const [squad, setSquad] = useState<string | null>('s1');
   const [pass, setPass] = useState('');
@@ -92,6 +100,10 @@ export function FormPiecesDemo() {
       <div style={lightCard}><Name>AddRow e ChipList</Name>
         <AddRow value={text} onChange={setText} placeholder="Ex.: Estratégia" aria="Nova skill de exemplo" onAdd={() => { const t = text.trim(); if (t && !items.includes(t)) setItems([...items, t]); setText(''); }} />
         <ChipList items={items} onRemove={(i) => setItems(items.filter((_, k) => k !== i))} />
+      </div>
+      <div style={lightCard}><Name>SkillChips</Name>
+        <SkillChips {...skills.chips} />
+        <span style={{ fontSize: 'var(--fs-14)' }}>Tocar no nome muda o nome; o × tira. Skill com notas pede confirmação.</span>
       </div>
       <div style={lightCard}><Name>Choices e SquadChoice</Name>
         <Choices title="MOMENTO" items={['Descoberta', 'Crescimento', 'Maturidade']} value={pick} onPick={setPick} />
@@ -119,4 +131,16 @@ export function AvatarEditorDemo() {
 export function FilterDemo() {
   const [tab, setTab] = useState('Todas');
   return <div role="tablist" aria-label="Exemplo de filtros" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>{['Todas', 'Ativas', 'Encerradas'].map((t) => <FilterPill key={t} on={tab === t} onClick={() => setTab(t)}>{t} · 4</FilterPill>)}</div>;
+}
+
+/** Sobre carta clara: escolha única (RadioPills) e caixas de marcar (FilterPill com tone="card"). */
+export function ChoiceDemo() {
+  const [one, setOne] = useState<'a' | 'b' | 'c'>('a');
+  const [many, setMany] = useState(['Ana']);
+  return (
+    <div style={{ background: 'var(--deck-agente)', borderRadius: 'var(--r-14)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
+      <RadioPills aria="Exemplo de escolha única" options={[['a', 'Continua'], ['b', 'Feito'], ['c', 'Não vale mais']]} value={one} onChange={setOne} />
+      <div role="group" aria-label="Exemplo de caixas de marcar" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>{['Ana', 'Bruno', 'Caio'].map((t) => <FilterPill key={t} as="checkbox" tone="card" on={many.includes(t)} onClick={() => setMany((m) => (m.includes(t) ? m.filter((x) => x !== t) : [...m, t]))}>{t}</FilterPill>)}</div>
+    </div>
+  );
 }

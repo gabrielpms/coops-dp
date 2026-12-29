@@ -84,7 +84,7 @@ try {
   await p.goto(`${BASE}/p/${pid}/iniciativas`); await p.waitForLoadState('networkidle'); await shot(p, 'ic-vazio');
   await p.click('button:text-is("Nova iniciativa")'); await p.waitForSelector('.coops-sheet');
   await p.click('.coops-sheet button:text-is("Próxima")'); ok('1 · produto é obrigatório', await p.locator('text=Escreva o produto para seguir.').isVisible());
-  await p.fill('input[aria-label="Produto da iniciativa"]', 'Abertura de conta'); await next(p); await p.fill('textarea[aria-label="Problema"]', 'Muita gente abandona o cadastro.'); await next(p); await next(p);
+  await p.fill('input[aria-label="Produto da iniciativa"]', 'Abertura de conta'); await next(p); await p.fill('textarea[aria-label="Problema"]', 'Muita gente abandona o cadastro.'); await next(p); await next(p); await next(p);
   await p.dblclick('.coops-sheet button:text-is("Criar iniciativa")'); await p.waitForURL(/iniciativas\/[0-9a-f-]{36}$/); await p.waitForSelector('h1:text-is("Confere se entendi?")');
   const iid = p.url().split('/').pop();
   ok('1 · o IC cria a primeira iniciativa pelo botão final do deck', true);
@@ -188,7 +188,7 @@ try {
     const url = `${BASE}/p/${pid}/iniciativas${path}`; const html = await (await u.ctx.request.get(url)).text(); await u.p.goto(url); await u.p.waitForLoadState('networkidle'); const seen = html + await u.p.locator('body').innerText();
     const leak = ['Abertura de conta', 'Nimbo Pay', 'abandona o cadastro', 'cadastro.png', 'cadastro pede demais'].filter((x) => seen.includes(x)); const blocked = /could not be found|não encontrad/i.test(await u.p.locator('body').innerText());
     ok(`10 · tela ${path.replace(iid, 'id') || '/'} fechada para ${u === out ? 'manager' : 'IC'} de fora`, !leak.length && blocked, { leak, texto: (await u.p.locator('body').innerText()).slice(0, 120) }); }
-  await anon.p.goto(mesa); ok('10 · sem sessão, a tela leva ao acesso', /\/(cadastro|entrar)/.test(anon.p.url()), anon.p.url()); ok('10 · sem sessão, tokens: 401', (await anon.api('/api/me/integrations/mcp')).status === 401);
+  await anon.p.goto(mesa); await anon.p.waitForURL(/\/(cadastro|entrar)/, { timeout: 10_000 }).catch(() => {}); ok('10 · sem sessão, a tela leva ao acesso', /\/(cadastro|entrar)/.test(anon.p.url()), anon.p.url()); ok('10 · sem sessão, tokens: 401', (await anon.api('/api/me/integrations/mcp')).status === 401);
   const t2 = (await ic2.api('/api/me/integrations/mcp', 'POST', { name: 'de fora' })).data.token;
   ok('10 · MCP de fora: lista vazia, sem falar em manager', await tool(t2, 'listar_iniciativas').then((x) => /Nenhuma iniciativa/.test(x.text) && !/manager/i.test(x.text)));
   ok('10 · MCP de fora: iniciativa e anexo não encontrados', await Promise.all([tool(t2, 'obter_briefing', { iniciativaId: iid }), tool(t2, 'enviar_resultado', { iniciativaId: iid, passo: 'rotear', resultado: RESULTS.rotear }), tool(t2, 'obter_anexo', { anexoId: attId })]).then((x) => x.every((y) => y.isError && /não encontrad/i.test(y.text))));
@@ -199,17 +199,17 @@ try {
   await m.click('button[aria-label="Adicionar Usuários"]'); await m.fill('textarea[aria-label="Texto da carta"]', 'Visto pela Marina'); await m.click('button:text-is("Colocar na mesa")'); await sheetGone(m); await reload();
   ok('6 · o IC vê a carta que o manager pôs na iniciativa dele', await p.locator('text=Visto pela Marina').isVisible());
   await m.goto(momento); await m.waitForLoadState('networkidle'); await m.click('button:text-is("Reabrir deck")'); await m.click('.s11-side-k'); await m.waitForSelector('text=2 DE 3 REVISADAS'); ok('6 · o manager decide cartas de resposta na do IC', true);
-  await m.goto(mesa); await m.waitForLoadState('networkidle'); await m.click('button:text-is("Finalizar iniciativa")'); await m.click('button:text-is("Finalizar e registrar no perfil")'); await m.waitForSelector('text=/ENCERRADA · ENTREGUE/');
+  await m.goto(mesa); await m.waitForLoadState('networkidle'); await m.click('button:text-is("Finalizar iniciativa")'); await next(m); await next(m); await m.click('.coops-sheet [role=radio]:text-is("Ainda é cedo")'); await next(m); await m.click('button:text-is("Finalizar e registrar no perfil")'); await m.waitForSelector('text=/ENCERRADA · ENTREGUE/');
   await reload(); ok('5 · encerrada fica sem edição para o IC', (await p.locator('button:text-is("Editar"), button[aria-label^="Adicionar"], button:has-text("com o meu Claude")').count()) === 0);
   await p.goto(momento); await p.waitForLoadState('networkidle'); await p.click('button:text-is("Reabrir deck")'); await p.locator('.s11-mini').first().click(); ok('5 · encerrada: cartas de resposta só para leitura', await p.locator('.s11-side-k').isDisabled());
   await reload(); await p.click('button:text-is("Reabrir")'); await p.waitForSelector('button:text-is("Finalizar iniciativa")'); ok('5 · o IC reabre', true);
-  await p.click('button:text-is("Finalizar iniciativa")'); await p.click('button[role=radio]:text-is("Entregue em parte")'); await p.click('button:text-is("Finalizar e registrar no perfil")'); await p.waitForSelector('text=/ENCERRADA · ENTREGUE EM PARTE/'); await p.goto(`${BASE}/p/${pid}/iniciativas`); await p.waitForLoadState('networkidle'); await p.click('[role=tab]:has-text("Encerradas")'); ok('5 · o IC finaliza', await p.locator('text=Abertura de conta').isVisible());
+  await p.click('button:text-is("Finalizar iniciativa")'); await p.click('button[role=radio]:text-is("Entregue em parte")'); await next(p); await next(p); await next(p); await p.click('button:text-is("Finalizar e registrar no perfil")'); await p.waitForSelector('text=/ENCERRADA · ENTREGUE EM PARTE/'); await p.goto(`${BASE}/p/${pid}/iniciativas`); await p.waitForLoadState('networkidle'); await p.click('[role=tab]:has-text("Encerradas")'); ok('5 · o IC finaliza', await p.locator('text=Abertura de conta').isVisible());
 
-  await m.goto(`${BASE}/p/${pid}/iniciativas`); await m.waitForLoadState('networkidle'); await m.click('button[aria-label="Nova iniciativa"]'); await m.fill('input[aria-label="Produto da iniciativa"]', 'Cartão virtual'); await next(m); await next(m); await next(m); await m.click('button:text-is("Criar iniciativa")'); await m.waitForURL(/iniciativas\/[0-9a-f-]{36}$/);
+  await m.goto(`${BASE}/p/${pid}/iniciativas`); await m.waitForLoadState('networkidle'); await m.click('button[aria-label="Nova iniciativa"]'); await m.fill('input[aria-label="Produto da iniciativa"]', 'Cartão virtual'); await next(m); await next(m); await next(m); await next(m); await m.click('button:text-is("Criar iniciativa")'); await m.waitForURL(/iniciativas\/[0-9a-f-]{36}$/);
   const iid2 = m.url().split('/').pop(); ok('11 · o manager continua criando pelo deck', true);
   await p.goto(`${BASE}/p/${pid}/iniciativas/${iid2}`); await p.waitForLoadState('networkidle'); while (await p.locator('button:text-is("Responder")').count()) await answer(ic);
   await p.click('button:text-is("Isso mesmo, abrir a mesa")'); await p.waitForURL('**/mesa'); await p.waitForLoadState('networkidle'); await p.click('button[aria-label="Adicionar Métricas"]'); await p.fill('textarea[aria-label="Texto da carta"]', 'Ativação do cartão'); await p.click('button:text-is("Colocar na mesa")'); await sheetGone(p);
-  await m.goto(`${BASE}/p/${pid}/iniciativas/${iid2}/mesa`); ok('6 · o IC conduz a iniciativa aberta pelo manager', await m.locator('text=Ativação do cartão').isVisible());
+  await m.goto(`${BASE}/p/${pid}/iniciativas/${iid2}/mesa`); ok('6 · o IC conduz a iniciativa aberta pelo manager', await m.locator('text=Ativação do cartão').waitFor().then(() => true, () => false));
 
   // ---------- 11 · 390 px ----------
   for (const [u, who] of [[ic, 'ic'], [mgr, 'manager']]) {
@@ -222,7 +222,7 @@ try {
   // ---------- 8 · revogação pela tela e OAuth ----------
   await p.click('button[aria-label="Revogar o token Token da Joana"]'); await p.waitForSelector('text=Nenhum token ativo.'); ok('8 · token revogado pela tela não vale mais', (await ping(token)) === 401);
   await p.setViewportSize({ width: 1280, height: 900 });
-  const redirect = 'http://127.0.0.1:3199/callback', verifier = randomBytes(32).toString('base64url');
+  const redirect = `http://127.0.0.1:${process.env.S3_PORT ?? 3199}/callback`, verifier = randomBytes(32).toString('base64url');
   const client = await (await fetch(`${BASE}/api/oauth/register`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ client_name: 'Claude', redirect_uris: [redirect] }) })).json();
   await p.goto(`${BASE}/oauth/authorize?${new URLSearchParams({ response_type: 'code', client_id: client.client_id, redirect_uri: redirect, code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256', state: 'abc' })}`); await p.waitForLoadState('networkidle');
   ok('8 · a autorização diz ao IC onde revogar', await p.locator('text=Meus dados › Seu Claude').isVisible()); await shot(p, 'ic-oauth');

@@ -42,14 +42,30 @@ export function EntregasClient({ user, person, projectId, isOwn, initiatives, de
   const shown = filter === 'todas' ? deliveries : deliveries.filter((d) => d.status === filter);
   const { gridRef, capture } = useDeckEntry(shown.map((d) => d.id));
   const done = () => { if (!deck?.editing) capture(); setDeck(null); refresh(); };
-  const open = (d: DeliveryView, el: HTMLElement) => { last.current = el; setImpOpen(false); setImpact(''); setImpactErr(false); setFocus({ d, rect: el.getBoundingClientRect() }); };
+  const open = (d: DeliveryView, el: HTMLElement) => { last.current = el; setImpOpen(false); setImpact(''); setImpactErr(false); setRemoving(null); setRemoveErr(''); setFocus({ d, rect: el.getBoundingClientRect() }); };
   const saveImpact = async () => {
     if (!focus) return;
     if (!impact.trim()) { setImpactErr(true); return; }
     const r = await fetch(`/api/people/${person.id}/deliveries/${focus.d.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ impact: impact.trim() }) });
     if (r.ok) { setFocus({ ...focus, d: { ...focus.d, impact: impact.trim() } }); setImpOpen(false); refresh(); }
   };
+  const [removing, setRemoving] = useState<'ask' | 'busy' | null>(null);
+  const [removeErr, setRemoveErr] = useState('');
+  const askRef = useRef<HTMLButtonElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const cancelRemove = () => { setRemoving(null); setRemoveErr(''); requestAnimationFrame(() => askRef.current?.focus()); };
+  const removeDelivery = async (d: DeliveryView) => {
+    setRemoving('busy'); setRemoveErr('');
+    try {
+      const r = await fetch(`/api/people/${person.id}/deliveries/${d.id}`, { method: 'DELETE' });
+      // 404: já tinha saído do perfil, em outra aba
+      if (!r.ok && r.status !== 404) { setRemoveErr((await r.json().catch(() => ({}))).error ?? 'Não deu para tirar. Tente de novo.'); setRemoving('ask'); return; }
+      setRemoving(null); setFocus(null); refresh();
+    } catch { setRemoveErr('Sem conexão. Tente de novo.'); setRemoving('ask'); }
+  };
+  useEffect(() => { if (removing === 'ask') { cancelRef.current?.focus(); cancelRef.current?.scrollIntoView({ block: 'nearest' }); } }, [removing]);
   const cur = focus?.d;
+  const ongoing = cur?.status === 'EM_ANDAMENTO';
   const [, m, day] = (cur?.date ?? '0000-01-01').split('-');
 
   return (
@@ -57,7 +73,7 @@ export function EntregasClient({ user, person, projectId, isOwn, initiatives, de
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
         <OpenDeckBanner bg="var(--deck-agente)" icon={<BannerDelivery />} avatar={{ ...DEFAULT_AVATAR_CFG, ...(person.avatar ?? {}) }} tileBg="#5FC4A6" tileHref={`/p/${projectId}/pessoas/${person.id}`} back={{ href: `/p/${projectId}/pessoas/${person.id}`, label: `${isOwn ? 'Meu perfil' : person.name}` }}
-          title={isOwn ? 'Suas entregas' : `Entregas ${fn.endsWith('a') ? 'da' : 'do'} ${fn}`} desc={isOwn ? 'O que você entregou nas iniciativas do squad, com o impacto de cada entrega.' : `O que ${fn} entregou nas iniciativas do squad, com o impacto de cada entrega.`}
+          title={isOwn ? 'Suas entregas' : `Entregas ${fn.endsWith('a') ? 'da' : 'do'} ${fn}`} desc={isOwn ? 'O que você faz e entrega nas iniciativas do squad, com o impacto de cada entrega.' : `O que ${fn} faz e entrega nas iniciativas do squad, com o impacto de cada entrega.`}
           cta={isOwn ? { label: '+ Nova entrega', onClick: () => setDeck({ editing: null }) } : null} />
         <div role="tablist" aria-label="Filtrar entregas" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
           {FILTERS.map(([f, text]) => { const on = filter === f; return <FilterPill key={f} on={on} onClick={() => pick(f)}>{text} · {count(f)}</FilterPill>; })}
@@ -80,9 +96,9 @@ export function EntregasClient({ user, person, projectId, isOwn, initiatives, de
 
       {focus && cur && (
         <FocusCard origin={focus.rect} bg="var(--deck-agente)" ariaLabel={`Entrega ${cur.title}`} onClose={() => { setFocus(null); last.current?.focus?.(); }}>
-          <div className="coops-fx-body" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
+          <div className="coops-fx-body" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)', overflowWrap: 'anywhere' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--sp-12)' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)', minWidth: 0 }}>
               <span style={label(11, '0.08em')}>ENTREGAS {isOwn ? 'SUAS' : `DE ${fn.toUpperCase()}`} · {day} {MONTHS[Number(m) - 1]}</span>
               <h2 style={{ margin: 0, fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{cur.title}</h2>
             </div>
@@ -92,13 +108,13 @@ export function EntregasClient({ user, person, projectId, isOwn, initiatives, de
           <div style={{ borderRadius: 'var(--r-14)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: 'var(--sp-12)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
             <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--sp-8)' }}><span style={label(10)}>IMPACTO</span>{cur.impact && isOwn && !impOpen && <button type="button" onClick={() => { setImpact(cur.impact ?? ''); setImpactErr(false); setImpOpen(true); }} style={{ font: 'inherit', fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--ink-900)', background: 'none', border: 0, padding: '4px 0', textDecoration: 'underline', cursor: 'pointer' }}>Editar</button>}</span>
             {cur.impact && !impOpen ? <span style={{ fontSize: 'var(--fs-15)', lineHeight: 1.45, fontWeight: 600 }}>{cur.impact}</span> : isOwn && !impOpen ? (
-              <button type="button" className="imp-cta" onClick={() => setImpOpen(true)} style={{ fontFamily: 'inherit', textAlign: 'left', color: 'var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 70%, transparent)', border: '1.5px dashed var(--ink-900)', borderRadius: 'var(--r-12)', padding: 'var(--sp-12)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', cursor: 'pointer' }}><span style={label(10)}>IMPACTO · PENDENTE</span><span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}>Já dá para ver o que mudou? Registre o número ou o sinal concreto.</span><span style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)', fontSize: 'var(--fs-14)', fontWeight: 700, background: 'var(--ink-900)', color: 'var(--paper)', borderRadius: 'var(--r-10)', padding: '8px 12px' }}><svg className="imp-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--paper)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 18l6-6 4 4 6-8" /><path d="M15 8h5v5" /></svg>Inserir impacto</span></button>
+              <button type="button" className="imp-cta" onClick={() => setImpOpen(true)} style={{ fontFamily: 'inherit', textAlign: 'left', color: 'var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 70%, transparent)', border: '1.5px dashed var(--ink-900)', borderRadius: 'var(--r-12)', padding: 'var(--sp-12)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', cursor: 'pointer' }}>{!ongoing && <span style={label(10)}>IMPACTO · PENDENTE</span>}<span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}>{ongoing ? 'Se já dá para ver algum sinal, registre aqui.' : 'Já dá para ver o que mudou? Registre o número ou o sinal concreto.'}</span><span style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)', fontSize: 'var(--fs-14)', fontWeight: 700, background: 'var(--ink-900)', color: 'var(--paper)', borderRadius: 'var(--r-10)', padding: '8px 12px' }}><svg className="imp-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--paper)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 18l6-6 4 4 6-8" /><path d="M15 8h5v5" /></svg>Inserir impacto</span></button>
             ) : isOwn ? (<>
-              <span style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>Impacto pendente</span>
+              <span style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>{ongoing ? 'Se já dá para ver algum sinal, registre aqui.' : 'Impacto pendente'}</span>
               <TextArea compact aria-label="Impacto da entrega" value={impact} onChange={(e) => { setImpact(e.target.value); setImpactErr(false); }} placeholder="O que mudou por causa dessa entrega?" style={{ minHeight: 80 }} />
               {impactErr && <span role="alert" style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>Escreva o impacto para salvar.</span>}
               <Button variant="dark" size="compact" onClick={saveImpact} style={{ alignSelf: 'flex-start' }}>Salvar impacto</Button>{impOpen && <Button variant="outline" size="compact" onClick={() => { setImpOpen(false); setImpact(''); setImpactErr(false); }} style={{ alignSelf: 'flex-start' }}>Cancelar</Button>}
-            </>) : <span style={{ fontSize: 'var(--fs-14)' }}>Impacto pendente</span>}
+            </>) : <span style={{ fontSize: 'var(--fs-14)' }}>{ongoing ? 'Ainda em andamento' : 'Impacto pendente'}</span>}
           </div>
           <div style={{ borderRadius: 'var(--r-14)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: 'var(--sp-12)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={label(10)}>{isOwn ? 'SEU PAPEL' : `PAPEL ${fn.endsWith('a') ? 'DA' : 'DO'} ${fn.toUpperCase()}`}</span><span style={{ fontSize: 'var(--fs-15)' }}>{cur.role || 'Sem descrição'}</span></div>
           {cur.links.length > 0 && <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={label(10)}>LINKS · {cur.links.length}</span>{cur.links.map((l) => <a key={l} href={/^https?:\/\//i.test(l) ? l : `https://${l}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontWeight: 600, fontSize: 'var(--fs-14)', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>{hostOf(l)} ↗</a>)}</div>}
@@ -107,9 +123,15 @@ export function EntregasClient({ user, person, projectId, isOwn, initiatives, de
           </div>
           <span style={{ fontSize: 'var(--fs-13)' }}>{cur.initiativeTitle ? `Ligada à iniciativa “${cur.initiativeTitle}”` : 'Sem iniciativa ligada'}</span>
           <div className="coops-fx-foot" style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap', borderTop: '1.5px solid color-mix(in srgb, var(--ink-900) 25%, transparent)', paddingTop: 16 }}>
-            {cur.initiativeId ? <ButtonLink size="md" href={`/p/${projectId}/iniciativas/${cur.initiativeId}/mesa`} className="mesa-cta" style={{ flex: '1 1 180px' }}><svg className="mesa-cd" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5" /><path d="M9 8h6M9 12h6" /></svg>Abrir mesa da iniciativa</ButtonLink> : <span style={{ flex: '1 1 180px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 48, fontSize: 'var(--fs-13)', color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>Sem iniciativa vinculada</span>}
-            {isOwn && <Button variant="outline" size="md" onClick={() => { const e = cur; setFocus(null); setDeck({ editing: e }); }} style={{ flex: '1 1 180px' }}>Editar entrega</Button>}
+            {cur.initiativeId ? <ButtonLink size="md" href={`/p/${projectId}/iniciativas/${cur.initiativeId}/mesa`} className="mesa-cta" style={{ flex: isOwn ? '1 1 100%' : '1 1 180px' }}><svg className="mesa-cd" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5" /><path d="M9 8h6M9 12h6" /></svg>Abrir mesa da iniciativa</ButtonLink> : <span style={{ flex: isOwn ? '1 1 100%' : '1 1 180px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 48, fontSize: 'var(--fs-13)', color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>Sem iniciativa vinculada</span>}
+            {isOwn && <Button variant="outline" size="md" onClick={() => { const e = cur; setFocus(null); setDeck({ editing: e }); }} style={{ flex: '1 1 130px' }}>Editar entrega</Button>}
+            {isOwn && !removing && <Button ref={askRef} variant="outline" size="md" onClick={() => setRemoving('ask')} style={{ flex: '1 1 130px' }}>Tirar do perfil</Button>}
           </div>
+          {removing && <div role="group" aria-labelledby="ent-tirar" style={{ borderRadius: 'var(--r-14)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: 'var(--sp-12)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
+            <b id="ent-tirar" style={{ fontSize: 'var(--fs-15)' }}>Tirar esta entrega do seu perfil?</b>
+            {removeErr && <span role="alert" style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>{removeErr}</span>}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}><Button variant="dark" size="compact" disabled={removing === 'busy'} onClick={() => removeDelivery(cur)}>Tirar</Button><Button ref={cancelRef} variant="outline" size="compact" disabled={removing === 'busy'} onClick={cancelRemove}>Cancelar</Button></div>
+          </div>}
           </div>
         </FocusCard>
       )}

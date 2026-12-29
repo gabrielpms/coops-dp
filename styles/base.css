@@ -1,5 +1,6 @@
-body{margin:0;background:var(--ink-900);color:var(--paper);font-family:var(--font-text)}
-a{color:var(--lilac-300)}a:hover{color:var(--lilac-200)}
+body{margin:0;background:var(--ink-900);color:var(--paper);font-family:var(--font-text);overflow-wrap:break-word}
+/* :where não pesa: a cor de carta e botão que são link continua valendo ao passar o mouse */
+:where(a){color:var(--lilac-300)}:where(a:hover){color:var(--lilac-200)}
 button,input,textarea{font-family:inherit}
 :focus-visible{outline:3px solid var(--lilac-300);outline-offset:2px}
 /* Coops · transição entre páginas */

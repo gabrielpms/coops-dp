@@ -21,7 +21,7 @@ import { HelpBuoy, NewsBell } from '@/components/ds/icons/NewsIcons';
 import { Lua, Sol } from '@/components/ds/icons/ThemeIcons';
 import { BannerIcon, IconBars, IconBino, IconBrief, IconBuild, IconCycle, IconDeck, IconHeart, IconPlug, IconRank, IconUsers } from '@/components/ds/icons/AdminIcons';
 import { PiBrain, PiEntregas, PiEventos, PiJornada, PiSaude, PiSkills } from '@/components/ds/icons/ProfileIcons';
-import { AvatarEditorDemo, BannersDemo, CloseDemo, EcoEmptyDemo, FilterDemo, FormPiecesDemo, HeaderDemo, PileDemo, SheetDemo } from './DsPieces';
+import { AvatarEditorDemo, BannersDemo, CloseDemo, EcoEmptyDemo, ChoiceDemo, FilterDemo, FormPiecesDemo, HeaderDemo, PileDemo, SheetDemo } from './DsPieces';
 import { TIMING } from '@/lib/motion/deckMotion';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -135,9 +135,10 @@ export function DsPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><span style={label(11, '0')}>ButtonLink, quando o botão leva a outra página · accent com a cor do deck</span><div style={{ ...row, alignItems: 'center' }}><ButtonLink variant="ghost" size="md" href="#componentes">ButtonLink</ButtonLink><ButtonLink variant="accent" color="var(--deck-saude)" size="md" href="#componentes">Cor do deck</ButtonLink></div></div>
         <CloseDemo />
       </div></Sec>
-      <Sec t="Seleção e campos" d="FilterPill, Input e TextArea de components/ds, os mesmos das telas. A aparência mora em styles/filter.css e styles/field.css."><div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 560 }}>
+      <Sec t="Seleção e campos" d="FilterPill, RadioPills, Input e TextArea de components/ds, os mesmos das telas. A aparência mora em styles/filter.css e styles/field.css."><div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 560 }}>
         <div style={{ ...row, background: 'var(--paper)', borderRadius: 14, padding: 16 }}>{['Um', 'Dois', 'Três'].map((t, i) => <button key={t} type="button" className="tw-chip" aria-pressed={i === 0} style={chipStyle(i === 0)}>{t}</button>)}</div>
         <FilterDemo />
+        <ChoiceDemo />
         {(Object.keys(FIELD_TONES) as FieldTone[]).map((t) => <div key={t} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><span style={label(11, '0')}>{t} · {FIELD_TONES[t]}</span>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, ...(t === 'card' ? { background: 'var(--deck-skills)', borderRadius: 14, padding: 16 } : {}) }}>
             <Input tone={t} aria-label={`Exemplo de campo ${t}`} placeholder="Campo de texto" />

@@ -13,30 +13,49 @@ O que o time toca quando o Gabriel não traz nada, em ordem. As ideias que ainda
 
 ## Fila
 
+Ordem revista com a [lente estratégica do PM](../.claude/skills/produto/estrategia.md) e aprovada pelo Gabriel em 29/12/2026.
+
+### Antes do beta
+
 | Ordem | Atividade | O que muda | Tamanho | Depende de | Evidência |
 |---|---|---|---|---|---|
-| 1 | **Atualizar os testes de fluxo** | 7 dos 10 roteiros antigos de `e2e/` param no começo. Com eles de volta, o QA percebe quando uma entrega quebra outra. | Pequeno | | Execução de 26/12/2026 |
-| 2 | **Rodar os testes a cada pull request** | Tipos, testes e build passam a rodar sozinhos no GitHub. Hoje dependem de alguém lembrar. | Pequeno | Testes de fluxo | Não existe `.github/workflows` |
-| 3 | **Travar a iniciativa encerrada** | Uma aba antiga ainda grava cartas depois que outra pessoa finaliza. A trava passa a valer no servidor. | Pequeno | | Nas rotas de `app/api/initiatives` a trava está só na tela |
-| 4 | **Acertos em perfil e registros** | "Sugerir conteúdo" leva a uma tela sem ação, "Quem pode editar" aparece onde nada se edita, "Decks da" ignora o nome, e renomear uma skill no primeiro acesso apaga as notas. | Pequeno | | Revisão de gestão de pessoas, "Ajustes pequenos" |
-| 5 | **Check-in que retoma os combinados** | O novo check-in abre com os combinados do último, para marcar o que foi feito. Hoje abre em branco. | Médio | | Revisão de gestão de pessoas, prioridade 3 |
-| 6 | **Sinais no Time** | A carta de cada pessoa em Time mostra quem precisa de atenção e por quê, como saúde baixa ou muito tempo sem check-in. A saúde só aparece para quem pode vê-la. | Médio | | Revisão de gestão de pessoas, prioridade 3 |
-| 7 | **O ano da pessoa em uma linha do tempo** | Saúde, power ups, estudos e promoções da pessoa em uma linha só, como a landing já mostra. Hoje é preciso abrir um deck por vez. A saúde só aparece para quem pode vê-la. | Médio | Sinais no Time | Decisão do Gabriel em 27/12/2026; bloco "O que mudou desde a última conversa?" da landing |
-| 8 | **Pessoa ligada a posição e nível** | Cada pessoa ganha uma posição e um nível, e o perfil mostra o que falta para o próximo. O IC e o manager veem a mesma coisa. | Médio | | Decisão do Gabriel em 27/12/2026; `docs/iniciativas/posicoes-e-niveis/especificacao.md`, que deixou isso de fora |
-| 9 | **Mentoria: um papel por projeto** | A mentoria é um uso da Coops, não um produto à parte. Quem já tem conta já entra em outro projeto pelo link do convite, mas só com o mesmo papel. Com um papel por projeto, a mesma pessoa pode ser manager na empresa e IC na mentoria. | Grande | | Decisão do Gabriel em 27/12/2026; `docs/iniciativas/convites-por-link/especificacao.md`, "O que fica de fora" |
-| 10 | **Iniciativas no padrão dos decks** | O banner já é um componente só, mas a lista de iniciativas ainda não o usa: volta ao banner e às cartas do protótipo. | Pequeno | | `IniciativasClient.tsx` não usa `OpenDeckBanner`; `docs/referencia/Coops08-Iniciativa.dc.html` |
-| 11 | **Toque e leitura no celular** | Botões com no mínimo 44 px e textos com no mínimo 11 px, como pede o PRD. Inclui o botão da direita, que passa da borda nos decks com mais cartas. | Pequeno | | Revisão de consistência do design |
-| 12 | **Dizer se o indicador melhora subindo ou caindo** | Indicadores que devem cair, como churn, passam a mostrar progresso. | Pequeno | | QA do Ecossistema |
-| 13 | **Avatares animados na plataforma** | Estudo, pedido pelo Gabriel: levar para os avatares da plataforma a animação da hero da landing quando o mouse passa por cima (olhar, sorriso, leve movimento da cabeça). O estudo mostra onde ela ajuda e onde atrapalha (cabeçalho, cartas do Time, banner do perfil, listas com muita gente), como fica no celular e com movimento reduzido, e o peso em telas cheias. Sai com um protótipo para ele escolher. | Médio | | Pedido do Gabriel em 26/12/2026; `docs/iniciativas/landing-refino/prototipo.html`; `components/avatar/avatarSvg.ts` precisa ter cabeça, olhos e boca em camadas |
+| 1 | **Segurança e privacidade antes do beta** | Termos de uso, a pessoa pode pedir e apagar os próprios dados, e as pendências da revisão de segurança ficam fechadas. Obrigatória antes de receber gente de fora. | Médio | | `docs/PRD-Coops.md`, item sobre LGPD, e a revisão de segurança, que não fica no repositório |
+| 2 | **Sinais no Time** | A carta de cada pessoa em Time mostra quem precisa de atenção e por quê, como saúde baixa ou muito tempo sem check-in. A saúde só aparece para quem pode vê-la. | Médio | | Revisão de gestão de pessoas, prioridade 3 |
+| 3 | **Dizer se o indicador melhora subindo ou caindo** | Indicadores que devem cair, como churn, passam a mostrar progresso. | Pequeno | | QA do Ecossistema |
+| 4 | **Acertos em perfil e registros** | "Sugerir conteúdo" leva a uma tela sem ação, "Quem pode editar" aparece onde nada se edita e "Decks da" ignora o nome. | Pequeno | | Revisão de gestão de pessoas, "Ajustes pequenos" |
+| 5 | **Toque e leitura no celular** | Botões com no mínimo 44 px e textos com no mínimo 11 px, como pede o PRD. Inclui o botão da direita, que passa da borda nos decks com mais cartas. | Pequeno | | Revisão de consistência do design |
+| 6 | **Contar os sinais de uso** | Quantas pessoas tiveram check-in no mês, quantos combinados foram retomados e quantas iniciativas têm mais de uma pessoa e resultado registrado. Sem esse ponto de partida, o beta não mostra se algo melhorou. | Médio | | Os dados já são gravados, mas nada os conta |
+
+### Durante o beta
+
+Melhoram o uso, mas não impedem a abertura.
+
+| Ordem | Atividade | O que muda | Tamanho | Depende de | Evidência |
+|---|---|---|---|---|---|
+| 7 | **Pessoa ligada a posição e nível** | Cada pessoa ganha uma posição e um nível, e o perfil mostra o que falta para o próximo. O IC e o manager veem a mesma coisa. | Médio | | Decisão do Gabriel em 27/12/2026; `docs/iniciativas/posicoes-e-niveis/especificacao.md`, que deixou isso de fora |
+| 8 | **O ano da pessoa em uma linha do tempo** | Saúde, power ups, estudos e promoções da pessoa em uma linha só, como a landing já mostra. Hoje é preciso abrir um deck por vez. A saúde só aparece para quem pode vê-la. | Médio | Sinais no Time | Decisão do Gabriel em 27/12/2026; bloco "O que mudou desde a última conversa?" da landing |
+| 9 | **Avatares animados na plataforma** | Estudo, pedido pelo Gabriel: levar para os avatares da plataforma a animação da hero da landing quando o mouse passa por cima (olhar, sorriso, leve movimento da cabeça). O estudo mostra onde ela ajuda e onde atrapalha (cabeçalho, cartas do Time, banner do perfil, listas com muita gente), como fica no celular e com movimento reduzido, e o peso em telas cheias. Sai com um protótipo para ele escolher. | Médio | | Pedido do Gabriel em 26/12/2026; `docs/iniciativas/landing-refino/prototipo.html`; `components/avatar/avatarSvg.ts` precisa ter cabeça, olhos e boca em camadas |
+| 10 | **Mostrar na lista quais iniciativas têm conversa** | A carta da lista mostra quem está na mesa, mas não onde há comentários. Hoje só se descobre pela Novidade ou abrindo a mesa. | Pequeno | | Aprovado pelo Gabriel em 29/12/2026; `docs/iniciativas/decidir-em-conjunto/qa.md` |
+| 11 | **Avisar quando um cancelamento tira ou pausa a entrega** | Ao cancelar uma iniciativa, a entrega em andamento sai do perfil de quem participa, ou fica pausada, sem aviso. A pessoa passa a receber uma Novidade. | Pequeno | | Aprovado pelo Gabriel em 29/12/2026; `docs/iniciativas/iniciativa-como-entrega/especificacao.md` |
 
 ## Esperam uma decisão do Gabriel
 
 | Atividade | O que falta decidir | Recomendação | Tamanho |
 |---|---|---|---|
 | **E-mail de verdade e recuperar senha** | Qual serviço de envio contratar e com qual domínio. Sem isso, os convites só chegam por link, quem esquece a senha depende da liderança e o cadastro não confirma que o e-mail é da pessoa. | O Gabriel pediu a comparação de serviços e preços em 27/12/2026. Nada é contratado antes de ele escolher. | Médio |
+| **Mentoria: um papel por projeto** | Qual caminho seguir, depois de um discovery. A mentoria é um uso da Coops, não um produto à parte. Quem já tem conta já entra em outro projeto pelo link do convite, mas só com o mesmo papel. Com um papel por projeto, a mesma pessoa pode ser manager na empresa e IC na mentoria. | Começar pelo discovery, quando o Gabriel quiser. Ele já decidiu, em 27/12/2026, que a mentoria é um uso da Coops. O que ficou de fora está em `docs/iniciativas/convites-por-link/especificacao.md`. | Grande |
 
 ## Feitas
 
+- **Decidir em conjunto**: participantes desde o começo e conversa em cada carta da iniciativa. [Especificação](iniciativas/decidir-em-conjunto/especificacao.md).
+- **Iniciativa como entrega desde a criação**: aparece em andamento no perfil de quem participa, e finalizar completa a mesma entrega. [Especificação](iniciativas/iniciativa-como-entrega/especificacao.md).
+- **Rodar os testes a cada pull request**: tipos, testes, build e os roteiros de tela rodam sozinhos no GitHub. [Especificação](iniciativas/testes-no-pr/especificacao.md).
+- **Check-in que retoma os combinados**, junto com o encerramento que registra a entrega no perfil: [Fechar o ciclo](iniciativas/fechar-o-ciclo/especificacao.md).
+- **Iniciativas no padrão dos decks**, junto com os demais achados do teste de Iniciativas: [Especificação](iniciativas/iniciativas-operacional/especificacao.md).
+- **Travar a iniciativa encerrada**, junto com as respostas cortadas e as notas que se perdiam: [Especificação](iniciativas/textos-e-trava-iniciativas/especificacao.md).
+- **Abrir a Jornada pelo próprio perfil**: a carta Jornada vazia abre a tela, e a pessoa cria o primeiro objetivo. [Especificação](iniciativas/jornada-vazia/especificacao.md).
+- **Renomear uma skill sem perder as notas**: o nome muda em "Ajustar o projeto" e em "Editar categoria", e tirar uma skill com notas pede confirmação. [Especificação](iniciativas/renomear-skill/especificacao.md).
+- **Atualizar os testes de fluxo**: os 23 roteiros de `e2e/` rodam até o fim com `node e2e/rodar.mjs`. [Especificação](iniciativas/testes-de-fluxo/especificacao.md).
 - **Filtros e chips compartilhados** (PR 164) e **Banner compartilhado** (PR 165), na unificação do design system. A tela Iniciativas ficou de fora e segue na fila.
 - **Mostrar quem abriu a iniciativa**, junto com a [caixa de Novidades](iniciativas/novidades/especificacao.md).
 - **Sigilo e senhas**, **Proteger a conta** e **Parar o deploy quando o banco não atualizar**, juntas em [Senhas, sessões e sigilo da saúde](iniciativas/senhas-e-saude/especificacao.md).

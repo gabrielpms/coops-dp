@@ -13,10 +13,11 @@ import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { EventTypeIcon } from '@/components/ds/icons/EventTypeIcon';
 import { CelebrationStage } from '@/components/person/CelebrationStage';
 import { BannerEvents } from '@/components/ds/icons/BannerIcons';
-import { EventDeck, type EventDraft, type EventKind } from '@/components/person/EventDeck';
+import { ESTADO_LABEL, EventDeck, type EventDraft, type EventKind } from '@/components/person/EventDeck';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { label } from '@/components/ds/tokens';
 import { EVENT_TYPE_LABEL } from '@/lib/validation';
+import type { Retomada, Retomado } from '@/lib/checkin';
 import { MONTHS, MONTHS_LONG, firstName } from '@/lib/format';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
@@ -28,10 +29,10 @@ const HINT: Record<EventKind, string> = { CHECKIN: 'Conversa 1:1 com resumo, ped
 const longDate = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return `${d} de ${MONTHS_LONG[m - 1]} de ${y}`; };
 const LS = 'coops.filter.eventos';
 
-export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, isManager, events, drafts }: {
-  user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null }; /** avatar do líder da pessoa (sem líder, o dela mesma) */ leaderAvatar: AvatarConfig | null; projectId: string; isOwn: boolean; isManager: boolean; events: EventView[]; drafts: Record<string, EventDraft | null>;
+export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, isManager, events, drafts, retomada }: {
+  user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null }; /** avatar do líder da pessoa (sem líder, o dela mesma) */ leaderAvatar: AvatarConfig | null; projectId: string; isOwn: boolean; isManager: boolean; events: EventView[]; drafts: Record<string, EventDraft | null>; /** o que o último check-in deixou em aberto (só para o manager) */ retomada: Retomada | null;
 }) {
-  const { refresh } = useCoopsRouter();
+  const { refresh, pending } = useCoopsRouter();
   const [filter, setFilter] = useState<string>('todos');
   const [sheet, setSheet] = useState<{ k: 'pick' } | { k: 'new'; kind: EventKind } | null>(null);
   const [focus, setFocus] = useState<{ id: string; rect: DOMRect | null } | null>(null);
@@ -61,7 +62,16 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
     try { const r = await fetch(`/api/people/${person.id}/events/${e.id}/comments`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: com.trim() }) }); const d = await r.json(); if (!r.ok) { setComErr(d.error ?? 'Não deu para publicar.'); return; } setLocal((l) => ({ ...l, [e.id]: [...(l[e.id] ?? []), d.comment] })); setCom(''); }
     catch { setComErr('Sem conexão. Tente de novo.'); } finally { setComBusy(false); }
   };
-  const list = (title: string, items?: string[]) => items && items.length > 0 ? <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><span style={label(10)}>{title} · {items.length}</span>{items.map((t, i) => <span key={i} style={{ fontSize: 'var(--fs-14)' }}>{i + 1}. {t}</span>)}</div> : null;
+  const list = (title: string, items?: string[]) => items && items.length > 0 ? <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><span style={label(10)}>{title} · {items.length}</span>{items.map((t, i) => <span key={i} style={{ fontSize: 'var(--fs-14)', overflowWrap: 'anywhere' }}>{i + 1}. {t}</span>)}</div> : null;
+
+  const retomados = (itens?: Retomado[]) => itens && itens.length > 0 ? (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
+      <span style={label(10)}>RETOMADO DO ÚLTIMO CHECK-IN · {itens.filter((it) => it.estado === 'FEITO').length} DE {itens.length} FEITOS</span>
+      <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
+        {itens.map((it, i) => <li key={i} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 'var(--sp-4)', fontSize: 'var(--fs-14)', lineHeight: 1.4 }}><span style={{ flex: '1 1 200px', minWidth: 0, overflowWrap: 'anywhere' }}>{it.texto}</span><b style={{ flex: 'none', fontSize: 'var(--fs-13)' }}>{ESTADO_LABEL[it.estado]}</b></li>)}
+      </ul>
+    </div>
+  ) : null;
 
   return (
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
@@ -87,14 +97,14 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
       </div>
 
       {sheet?.k === 'pick' && (
-        <BottomSheet tag="DECK DE REGISTROS · NOVO REGISTRO" title="Que tipo de registro você quer fazer?" onClose={() => setSheet(null)}>
+        <BottomSheet tag="DECK DE REGISTROS · NOVO REGISTRO" title="Que tipo de registro você quer fazer?" sub={null} onClose={() => setSheet(null)}>
           <p style={{ margin: 0, fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>Escolha uma carta. Depois vêm as perguntas, uma por carta.</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 'var(--sp-12)' }}>
             {(['CHECKIN', 'FEEDBACK', 'PROMOCAO', 'MERITO', 'MUDANCA_TIME'] as EventKind[]).map((k) => <button key={k} type="button" onClick={() => setSheet({ k: 'new', kind: k })} className="coops-card ev-opt" style={{ fontFamily: 'inherit', textAlign: 'left', minHeight: 140, borderRadius: 'var(--r-18)', background: COLOR[k], color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)', cursor: 'pointer' }}><EventTypeIcon type={k} /><span style={{ fontSize: 'var(--fs-20)', fontWeight: 700 }}>{EVENT_TYPE_LABEL[k]}</span><span style={{ fontSize: 'var(--fs-13)', lineHeight: 1.4 }}>{HINT[k]}</span></button>)}
           </div>
         </BottomSheet>
       )}
-      {sheet?.k === 'new' && <EventDeck key={sheet.kind} personId={person.id} personName={isOwn ? 'você' : fn} kind={sheet.kind} draft={dr[sheet.kind]} onDraftChange={(d) => setDr((x) => ({ ...x, [sheet.kind]: d }))} onChangeType={() => (isManager ? setSheet({ k: 'pick' }) : setSheet(null))} onClose={() => setSheet(null)} onSaved={() => { capture(); setSheet(null); refresh(); }} />}
+      {sheet?.k === 'new' && <EventDeck key={sheet.kind} personId={person.id} personName={isOwn ? 'você' : fn} kind={sheet.kind} retomada={retomada} onStale={refresh} refreshing={pending} draft={dr[sheet.kind]} onDraftChange={(d) => setDr((x) => ({ ...x, [sheet.kind]: d }))} onChangeType={() => (isManager ? setSheet({ k: 'pick' }) : setSheet(null))} onClose={() => setSheet(null)} onSaved={() => { capture(); setSheet(null); refresh(); }} />}
 
       {cur && focus && (
         <FocusCard origin={focus.rect} bg={cur.archived ? 'var(--ink-300)' : COLOR[cur.type]} ariaLabel={cur.title} extraClass={cur.type === 'PROMOCAO' ? 'ev-promo' : undefined} onClose={() => { setFocus(null); lastEl.current?.focus?.(); }}>
@@ -110,7 +120,7 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
           {(cur.type === 'PROMOCAO' || cur.type === 'MUDANCA_TIME') && (cur.data.de || cur.data.para) && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-10)', fontSize: 'var(--fs-14)' }}><span><b style={label(10)}>DE </b>{cur.data.de || '—'}</span><span><b style={label(10)}>PARA </b>{cur.data.para || '—'}</span></div>}
           {cur.data.msg && <blockquote style={{ margin: 0, borderLeft: '3px solid var(--ink-900)', paddingLeft: 12, fontSize: 'var(--fs-15)', lineHeight: 1.5 }}>{cur.data.msg}</blockquote>}
           {cur.type === 'FEEDBACK' && <><span style={{ fontSize: 'var(--fs-14)' }}><b style={label(10)}>AUTOR DO FEEDBACK </b>{cur.data.autor || 'Sem autor'}</span>{(cur.data.anexos?.length ?? 0) > 0 ? <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><span style={label(10)}>ANEXOS · {cur.data.anexos.length}</span>{cur.data.anexos.map((a: string) => /^https?:\/\//i.test(a) || /\./.test(a) ? <a key={a} href={/^https?:\/\//i.test(a) ? a : `https://${a}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontWeight: 600, fontSize: 'var(--fs-14)', minHeight: 44, display: 'inline-flex', alignItems: 'center', wordBreak: 'break-all' }}>{a} ↗</a> : <span key={a} style={{ fontSize: 'var(--fs-14)' }}>{a}</span>)}</div> : <span style={{ fontSize: 'var(--fs-13)' }}>Nenhum anexo neste feedback.</span>}</>}
-          {cur.type === 'CHECKIN' && <>{list('PEDIDOS', cur.data.pedidos)}{list('NO RADAR', cur.data.radar)}{list('COMBINADOS', cur.data.combinados)}{list('PARA O PRÓXIMO ENCONTRO', cur.data.proximo)}</>}
+          {cur.type === 'CHECKIN' && <>{retomados(cur.data.retomados)}{list('PEDIDOS', cur.data.pedidos)}{list('NO RADAR', cur.data.radar)}{list('COMBINADOS', cur.data.combinados)}{list('PARA O PRÓXIMO ENCONTRO', cur.data.proximo)}</>}
           {cur.type !== 'ENTREGA' && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-16)', fontSize: 'var(--fs-13)', borderTop: '1.5px solid color-mix(in srgb, var(--ink-900) 25%, transparent)', paddingTop: 10 }}>{cur.author && <span><span style={{ color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>Registrado por </span>{cur.author}</span>}<span><span style={{ color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>Quem pode editar </span>{cur.type === 'FEEDBACK' ? `Manager e ${isOwn ? 'você' : fn}` : 'Só o manager'}</span></div>}
           {cur.type === 'ENTREGA' ? <CoopsLink href={`/p/${projectId}/pessoas/${person.id}/entregas`} style={{ color: 'var(--ink-900)', fontWeight: 600, minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>Ver no deck de Entregas →</CoopsLink> : (
             <div style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>

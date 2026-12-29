@@ -1,5 +1,5 @@
 import { notify } from './notify';
-import { isActiveManager, managerUserOf } from './recipients';
+import { activeAccounts, commentAudience, isActiveManager, managerUserOf } from './recipients';
 
 type Actor = { id: string; name: string };
 type Person = { id: string; projectId: string; userId: string | null };
@@ -35,9 +35,48 @@ export const notifyDelivery = (actor: Actor, person: Person, d: { id: string; ti
   ...base(person, actor), type: 'ENTREGA', userId: await managerUserOf(person.projectId, { personId: person.id }), targetId: d.id, title: d.title, groupKey: `entrega:${d.id}`,
 }));
 
-export const notifyInitiative = (actor: Actor, projectId: string, i: { id: string; product: string }) => notify(async () => ({
-  type: 'INICIATIVA', projectId, actor: { id: actor.id, name: actor.name }, userId: await managerUserOf(projectId, { userId: actor.id }), targetId: i.id, title: i.product, groupKey: `iniciativa:${i.id}`,
+/** O encerramento de uma iniciativa colocou a entrega no perfil da pessoa: avisa a própria pessoa, que pode ajustar ou tirar. */
+export const notifyInitiativeDelivery = (actor: Actor, person: Person, d: { id: string; title: string }) => notify(() => ({
+  ...base(person, actor), type: 'ENTREGA', userId: person.userId, targetId: d.id, title: d.title, meta: { kind: 'INICIATIVA' }, groupKey: `entrega:${d.id}`,
 }));
+
+/** O encerramento concluiu a entrega em andamento da pessoa: avisa a própria pessoa. */
+export const notifyDeliveryDone = (actor: Actor, person: Person, d: { id: string; title: string }) => notify(() => ({
+  ...base(person, actor), type: 'ENTREGA', userId: person.userId, targetId: d.id, title: d.title, meta: { kind: 'CONCLUIDA' }, groupKey: `entrega:${d.id}`,
+}));
+
+/** Avisa várias pessoas em grupos de 5: cada novidade abre uma transação, e em produção há uma conexão por função. */
+export async function notifyEach<T>(list: T[], send: (x: T) => Promise<void>) {
+  for (let k = 0; k < list.length; k += 5) await Promise.all(list.slice(k, k + 5).map(send));
+}
+
+const mesa = (actor: Actor, projectId: string, i: { id: string; product: string }) => ({ type: 'INICIATIVA' as const, projectId, actor: { id: actor.id, name: actor.name }, targetId: i.id, title: i.product });
+
+/** Abriu uma iniciativa: o manager de quem abriu, menos se ele já foi chamado para ela (`called`), que é o aviso mais útil. */
+export const notifyInitiative = (actor: Actor, projectId: string, i: { id: string; product: string }, called: (string | null)[] = []) => notify(async () => {
+  const userId = await managerUserOf(projectId, { userId: actor.id });
+  return called.includes(userId) ? null : { ...mesa(actor, projectId, i), userId, groupKey: `iniciativa:${i.id}` };
+});
+
+/** Chamou para a iniciativa: cada pessoa que entrou. Quem chama não se avisa, e pessoa sem conta não recebe. */
+export const notifyParticipants = (actor: Actor, projectId: string, i: { id: string; product: string }, userIds: (string | null)[]) => notifyEach(userIds, (userId) => notify(() => ({
+  ...mesa(actor, projectId, i), userId, meta: { kind: 'PARTICIPANTE' }, groupKey: `mesa:${i.id}`,
+})));
+
+/** Comentou: participantes, quem abriu sem ser uma pessoa do projeto e quem já comentou na mesma conversa. O texto do comentário nunca entra na novidade. */
+export async function notifyInitiativeComment(actor: Actor, projectId: string, i: { id: string; product: string }, thread: string) {
+  let userIds: string[] = [];
+  try { userIds = await commentAudience(projectId, i.id, thread); } catch (e) { console.error('[novidades] não deu para ver quem recebe o comentário:', e); }
+  await notifyEach(userIds, (userId) => notify(() => ({ ...mesa(actor, projectId, i), userId, meta: { kind: 'COMENTARIO', thread }, groupKey: `comentario-iniciativa:${i.id}` })));
+}
+
+/** Excluiu: quem participava e quem abriu. Sem `targetId`, porque a iniciativa não existe mais: a carta abre a lista. */
+export async function notifyInitiativeDeleted(actor: Actor, projectId: string, i: { id: string; product: string }, accounts: string[]) {
+  let userIds: string[] = [];
+  try { userIds = await activeAccounts(projectId, accounts); } catch (e) { console.error('[novidades] não deu para ver quem recebe a exclusão:', e); }
+  const { targetId: _, ...carta } = mesa(actor, projectId, i);
+  await notifyEach(userIds, (userId) => notify(() => ({ ...carta, userId, meta: { kind: 'EXCLUIDA' }, groupKey: `iniciativa-excluida:${i.id}` })));
+}
 
 /** Mudou quem vê a saúde da pessoa. `viewer` nulo: só ela. Uma carta por quem passou a ver, para nenhuma mudança sumir. As respostas nunca entram na novidade. */
 export const notifyHealthAccess = (actor: Actor, person: Person, viewer: { id: string; name: string } | null) => notify(() => ({

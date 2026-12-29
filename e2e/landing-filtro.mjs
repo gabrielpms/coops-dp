@@ -4,7 +4,8 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const S = process.env.SHOTS ?? '/tmp/coops-filtro-';
 const BASE = process.env.BASE ?? 'http://localhost:3000';
-const b = await chromium.launch();
+// Contorno de letra e cor iguais em qualquer máquina: a comparação de pixels foi calibrada assim.
+const b = await chromium.launch({ args: ['--font-render-hinting=none', '--disable-lcd-text', '--force-color-profile=srgb'] });
 const errors = [];
 const confere = (nome, ok, extra = '') => { console.log(ok ? 'ok   ' : 'FALHA', nome, ok ? '' : extra); if (!ok) errors.push(nome); };
 const SAMSUNG = 'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/31.0 Chrome/138.0.0.0 Mobile Safari/537.36';
@@ -31,6 +32,10 @@ const estado = (p) => p.evaluate(() => ({ vistos: window.vistos, tema: document.
   telas: document.querySelectorAll('.lp canvas').length, svgs: [...document.querySelectorAll('.lp :is(.rosto,.cara)>svg')].filter((e) => getComputedStyle(e).display !== 'none').length, salvo: localStorage.getItem('coops.tema') }));
 const resistente = (e) => e.tema === 'escuro' && e.filtro && !e.espera && e.esquema === 'dark' && e.topo === '#301C62' && e.luz === 0 && e.telas > 10 && e.svgs === 0;
 const normal = (e, tema) => e.tema === tema && !e.filtro && !e.espera && e.luz > 0 && e.telas === 0 && e.svgs > 10;
+/** Liga ou desliga o modo escuro forçado do Chromium. Há versões que só o aplicam quando algum estilo da página muda: a folha a mais, sem efeito visual, garante isso. */
+const forca = async (p, on) => { const s = await p.context().newCDPSession(p); await s.send('Emulation.setAutoDarkModeOverride', on ? { enabled: true } : {}); await p.addStyleTag({ content: 'body{outline:0 solid red}' }); };
+/** Para a página inteira com o escuro forçado: a tela fica da altura da página, porque há versões do Chromium em que a captura de página inteira desliga o escuro forçado. */
+const naAltura = async (p, faz) => { const antes = p.viewportSize(); await p.setViewportSize({ width: antes.width, height: await p.evaluate(() => document.documentElement.scrollHeight) }); await p.waitForTimeout(300); try { return await faz(); } finally { await p.setViewportSize(antes); await p.waitForTimeout(300); } };
 const volta = async (p) => { await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(300); };
 
 // ---------- os estados da página que valem captura
@@ -172,21 +177,19 @@ try {
   // ---------- 3. com um filtro de verdade agindo
   for (const w of [390, 1280]) {
     const p = await abre({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce', filtro: true });
-    const forca = async (on) => { const s = await p.context().newCDPSession(p); await s.send('Emulation.setAutoDarkModeOverride', on ? { enabled: true } : {}); };
     // o Chromium só escurece página que se diz clara
     await p.addStyleTag({ content: ':root[data-tema][data-filtro]{color-scheme:light!important}' });
     for (const [nome, faz, inteira] of PASSOS) {
-      await faz(p); const a = await foto(p, inteira);
-      await forca(true); await p.waitForTimeout(200); const d = await foto(p, inteira, `${S}forcado-${nome}-${w}.png`);
-      const c = await compara(p, a, d); await forca(false); await p.waitForTimeout(100);
+      const par = async () => { const path = `${S}forcado-${nome}-${w}.png`, tira = (path) => (inteira ? p.screenshot({ path }) : foto(p, false, path)), a = await tira(); await forca(p, true); await p.waitForTimeout(200); const d = await tira(path); await forca(p, false); await p.waitForTimeout(100); return [a, d]; };
+      await faz(p); const [a, d] = await (inteira ? naAltura(p, par) : par()), c = await compara(p, a, d);
       confere(`${w} ${nome}: com a página recolorida, as cores continuam`, /* sobra a marca das caixas de marcar */ c.manchas < 500, JSON.stringify(c)); if (process.env.DETALHE) console.log('     ', JSON.stringify(c));
     }
     await p.context().close();
   }
   // a prova de que o escuro forçado age: na versão escura comum, ele muda muito mais
   const q = await abre({ colorScheme: 'dark', reducedMotion: 'reduce' }); await q.addStyleTag({ content: ':root[data-tema]{color-scheme:light!important}' });
-  const x = await foto(q, true); await (await q.context().newCDPSession(q)).send('Emulation.setAutoDarkModeOverride', { enabled: true }); await q.waitForTimeout(200);
-  const c = await compara(q, x, await foto(q, true)); confere('na escura comum, o mesmo teste estraga as cores', c.manchas > 10000, JSON.stringify(c)); if (process.env.DETALHE) console.log('     ', JSON.stringify(c));
+  const [x, y] = await naAltura(q, async () => { const a = await q.screenshot(); await forca(q, true); await q.waitForTimeout(200); return [a, await q.screenshot()]; });
+  const c = await compara(q, x, y); confere('na escura comum, o mesmo teste estraga as cores', c.manchas > 10000, JSON.stringify(c)); if (process.env.DETALHE) console.log('     ', JSON.stringify(c));
   await q.context().close();
 } catch (e) { console.error('FALHOU', e.message.split('\n')[0], e.stack?.split('\n').find((l) => l.includes('landing-filtro'))); errors.push('fail'); }
 console.log('ERROS:', errors.length ? errors : 'nenhum');

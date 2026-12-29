@@ -182,6 +182,9 @@ CREATE TABLE "Initiative" (
     "momentReason" TEXT,
     "closeOutcome" TEXT,
     "closeNote" TEXT,
+    "closeResult" TEXT,
+    "closeImpact" TEXT,
+    "closeDelivery" TEXT,
     "closedAt" TIMESTAMP(3),
     "createdById" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -293,6 +296,7 @@ CREATE TABLE "ResponseCard" (
     "metric" TEXT NOT NULL,
     "nextStep" TEXT NOT NULL,
     "decision" TEXT,
+    "decidedById" TEXT,
     "note" TEXT,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -561,3 +565,43 @@ CREATE INDEX "JourneyGoal_personId_idx" ON "JourneyGoal"("personId");
 
 -- AddForeignKey
 ALTER TABLE "JourneyGoal" ADD CONSTRAINT "JourneyGoal_personId_fkey" FOREIGN KEY ("personId") REFERENCES "Person"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- CreateTable
+CREATE TABLE "InitiativeParticipant" (
+    "initiativeId" TEXT NOT NULL,
+    "personId" TEXT NOT NULL,
+    "deliveryId" TEXT,
+    "deliveryDate" TIMESTAMP(3),
+    "deliveryPaused" BOOLEAN NOT NULL DEFAULT false,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "InitiativeParticipant_pkey" PRIMARY KEY ("initiativeId","personId")
+);
+
+-- CreateIndex
+CREATE INDEX "InitiativeParticipant_personId_idx" ON "InitiativeParticipant"("personId");
+
+-- AddForeignKey
+ALTER TABLE "InitiativeParticipant" ADD CONSTRAINT "InitiativeParticipant_initiativeId_fkey" FOREIGN KEY ("initiativeId") REFERENCES "Initiative"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "InitiativeParticipant" ADD CONSTRAINT "InitiativeParticipant_personId_fkey" FOREIGN KEY ("personId") REFERENCES "Person"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- CreateTable
+CREATE TABLE "InitiativeComment" (
+    "id" TEXT NOT NULL,
+    "initiativeId" TEXT NOT NULL,
+    "thread" TEXT NOT NULL,
+    "authorId" TEXT NOT NULL,
+    "authorName" TEXT NOT NULL,
+    "text" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "InitiativeComment_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE INDEX "InitiativeComment_initiativeId_thread_idx" ON "InitiativeComment"("initiativeId", "thread");
+
+-- AddForeignKey
+ALTER TABLE "InitiativeComment" ADD CONSTRAINT "InitiativeComment_initiativeId_fkey" FOREIGN KEY ("initiativeId") REFERENCES "Initiative"("id") ON DELETE CASCADE ON UPDATE CASCADE;

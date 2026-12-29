@@ -6,25 +6,26 @@ process.env.SESSION_SECRET = 'a'.repeat(40);
 const s = vi.hoisted(() => ({ user: null as any, members: ['ic', 'mgr'], writes: [] as string[], tokenWhere: null as any }));
 vi.mock('@/lib/session', () => ({ sessionUser: async () => s.user }));
 vi.mock('@/lib/storage', async (orig) => ({ ...(await orig<typeof import('@/lib/storage')>()), storageConfigured: () => true, objectSize: async () => 10, removeObject: async () => {} }));
-vi.mock('@/lib/notifications/events', () => ({ notifyInitiative: async () => {} })); // quem recebe é testado em notifications.test.ts
+vi.mock('@/lib/notifications/events', () => ({ notifyInitiative: async () => {}, notifyParticipants: async () => {} })); // quem recebe é testado em notifications.test.ts
 vi.mock('@/lib/db', () => {
   const sees = (w: any) => s.members.includes(w.OR[0].ownerId); // w vem de accessibleWhere
   const write = (name: string, out: unknown = {}) => async () => { s.writes.push(name); return out; };
-  return {
-    db: {
+  const db: any = {
       project: { findFirst: async ({ where }: any) => (where.id === 'p1' && sees(where) ? { id: 'p1', name: 'Projeto' } : null) },
-      initiative: { findFirst: async ({ where }: any) => (sees(where.project) ? { id: 'i1', projectId: 'p1', product: 'X', tableOpenedAt: new Date() } : null), create: write('initiative.create', { id: 'i9' }) },
+      initiative: { findFirst: async ({ where }: any) => (sees(where.project) ? { id: 'i1', projectId: 'p1', product: 'X', status: 'ABERTA', tableOpenedAt: new Date() } : null), create: write('initiative.create', { id: 'i9' }) },
+      person: { findMany: async () => [] },
       draft: { deleteMany: write('draft.deleteMany') },
       contextCard: { upsert: write('contextCard.upsert') },
-      toolPlay: { findFirst: async ({ where }: any) => (sees(where.initiative.project) ? { id: 'd1' } : null) },
-      responseCard: { findFirst: async ({ where }: any) => (sees(where.play.initiative.project) ? { id: 'r1' } : null), update: write('responseCard.update'), updateMany: write('responseCard.updateMany') },
-      attachment: { findFirst: async ({ where }: any) => (sees(where.initiative.project) ? { id: 'a1', key: 'k', name: 'n.png', uploaded: true } : null), update: write('attachment.update'), delete: write('attachment.delete') },
+      toolPlay: { findFirst: async ({ where }: any) => (sees(where.initiative.project) ? { id: 'd1', initiative: { status: 'ABERTA' } } : null) },
+      responseCard: { findFirst: async ({ where }: any) => (sees(where.play.initiative.project) ? { id: 'r1', play: { initiative: { status: 'ABERTA' } } } : null), update: write('responseCard.update'), updateMany: write('responseCard.updateMany') },
+      attachment: { findFirst: async ({ where }: any) => (sees(where.initiative.project) ? { id: 'a1', key: 'k', name: 'n.png', uploaded: true, initiative: { status: 'ABERTA' } } : null), update: write('attachment.update'), delete: write('attachment.delete') },
       mcpToken: { count: async () => 0, create: write('mcpToken.create', { id: 't1' }), findMany: async ({ where }: any) => { s.tokenWhere = where; return []; }, updateMany: async ({ where }: any) => { s.tokenWhere = where; return { count: where.id === `t-${where.userId}` ? 1 : 0 }; } },
       oAuthClient: { findUnique: async () => ({ id: CLIENT, name: 'Claude', redirectUris: [REDIRECT] }) },
       oAuthCode: { create: write('oAuthCode.create') },
       user: { update: write('user.update') },
-    },
+      $transaction: (f: any) => f(db),
   };
+  return { db };
 });
 const { CLIENT, REDIRECT } = vi.hoisted(() => ({ CLIENT: '00000000-0000-4000-8000-000000000001', REDIRECT: 'https://claude.ai/api/mcp/auth_callback' }));
 
@@ -47,8 +48,8 @@ const p = <T extends object>(v: T) => ({ params: Promise.resolve(v) });
 const conduct: [string, number, () => Promise<Response>][] = [
   ['criar iniciativa', 201, () => createInitiative(req({ product: 'Cadastro', problem: 'Abandono', need: '' }), p({ id: 'p1' }))],
   ['editar carta da mesa', 200, () => putCard(req({ text: 'Contexto' }), p({ id: 'i1', kind: 'FLUXO' }))],
-  ['revisar o deck de novo', 200, () => resetPlay(req(), p({ id: 'd1' }))],
-  ['decidir carta de resposta', 200, () => patchResponse(req({ decision: 'KEPT' }), p({ id: 'r1' }))],
+  ['revisar o deck de novo', 200, () => resetPlay(req(), p({ id: 'd1', initiative: { status: 'ABERTA' } }))],
+  ['decidir carta de resposta', 200, () => patchResponse(req({ decision: 'KEPT' }), p({ id: 'r1', play: { initiative: { status: 'ABERTA' } } }))],
   ['confirmar anexo', 200, () => confirmAttachment(req(), p({ id: 'a1' }))],
   ['remover anexo', 200, () => deleteAttachment(req(), p({ id: 'a1' }))],
 ];
@@ -72,7 +73,7 @@ describe('conduzir iniciativas', () => {
   it('dado inválido continua 400 para o IC', async () => {
     s.user = ic;
     expect((await createInitiative(req({ product: '' }), p({ id: 'p1' }))).status).toBe(400);
-    expect((await patchResponse(req({ decision: 'TALVEZ' }), p({ id: 'r1' }))).status).toBe(400);
+    expect((await patchResponse(req({ decision: 'TALVEZ' }), p({ id: 'r1', play: { initiative: { status: 'ABERTA' } } }))).status).toBe(400);
     expect(s.writes).toEqual([]);
   });
 });

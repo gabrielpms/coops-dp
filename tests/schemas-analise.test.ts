@@ -11,6 +11,7 @@ describe('limites do resultado', () => {
     expect(metricasSchema.parse({ coreAction: 'c', pontos: [{ evento: 'e' }] }).pontos[0]).toMatchObject({ pergunta: '', gatilho: '', atributos: '', metrica: '' });
     const e = estrategiaSchema.parse({ score: 1, problema: { justificativa: 'j' }, gaps: [{ titulo: 't', descricao: 'd' }] });
     expect(e.funciona).toEqual([]);
+    expect(e.leituras).toBe('');
     expect(e.gaps[0]).toMatchObject({ tela: '', recomendacao: '', fonte: '' });
     expect(e.horizontes).toEqual({ h1: '', h2: '', h3: '' });
     const c = consolidadoSchema.parse({ resumo: 'r', momento: 1, prioridades: [{ item: 'i' }, { item: 'i', tipo: 'DECISAO' }, { item: 'i', tipo: 'outro' }], proximosPassos: ['NEGOCIO', 'ATENDIMENTO', 'COMPLIANCE', 'outro'].map((dono) => ({ acao: 'a', dono })) });

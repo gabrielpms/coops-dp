@@ -32,7 +32,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
   isOwn: boolean; isManager: boolean; powerUps: PU[];
   skillsSummary: { cycle: string; total: number; top: { name: string; self: number }[]; avg: number; rated: number };
   studySummary: { total: number; active: number; latest: { title: string; type: string; pct: number } | null };
-  deliverySummary: { total: number; delivered: number; paused: number; latest: { title: string } | null };
+  deliverySummary: { total: number; delivered: number; ongoing: number; paused: number; latest: { title: string } | null };
   journeySummary: { done: number; focos: string[]; total: number; goals: number; avg: number; first: string | null; /** "2 cartas ficaram do Q4 2026", quando há o que decidir */ carry: string | null }; healthSummary: { avg: number; cycle: string; current: boolean; low: string | null; delta: number | null; prevCycle: string | null } | null;
   eventSummary: { total: number; last: { title: string; type: string; date: string } | null; checkins: number; feedbacks: number };
   draft: PowerUpDraft | null;
@@ -179,7 +179,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
             </>)}
             {pile(`${base}/entregas`, 'Abrir o deck de Entregas', 'var(--deck-agente)', { b1: '#5FC4A6' }, <PiEntregas />, String(deliverySummary.delivered), plural(deliverySummary.delivered, 'ENTREGUE', 'ENTREGUES'), <>
               <CardKicker>ENTREGAS</CardKicker><CardTitle>{deliverySummary.latest?.title ?? 'Nenhuma entrega ainda'}</CardTitle>
-              <CardFoot>{`${deliverySummary.total} ${plural(deliverySummary.total, 'entrega', 'entregas')}${deliverySummary.paused ? ` · ${deliverySummary.paused} ${plural(deliverySummary.paused, 'pausada', 'pausadas')}` : ''}`}</CardFoot>
+              <CardFoot>{`${deliverySummary.total} ${plural(deliverySummary.total, 'entrega', 'entregas')}${deliverySummary.ongoing ? ` · ${deliverySummary.ongoing} em andamento` : ''}${deliverySummary.paused ? ` · ${deliverySummary.paused} ${plural(deliverySummary.paused, 'pausada', 'pausadas')}` : ''}`}</CardFoot>
             </>)}
           </div>
         </section>

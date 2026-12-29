@@ -1,10 +1,13 @@
 import type { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
+import { travar } from '@/lib/initiativeClose';
+import { NAO_ENCONTRADA } from '@/lib/initiatives';
 import { accessibleWhere } from '@/lib/projects';
 import { readSkill } from '@/lib/agent/catalog.server';
 import { ENGINE_SKILLS, FRONT_KEYS, type EngineSkillKey } from '@/lib/agent/catalog';
-import { loadRunInput, sendable, type RunInput } from '@/lib/agent/context';
-import { fallbackRouter, initialState, LABELS, planFronts, step, withTools, type RunState, type StepId } from '@/lib/agent/orchestrator';
+import { hasScreens, loadRunInput, readable, unread, type RunInput } from '@/lib/agent/context';
+import { isText } from '@/lib/material';
+import { fallbackRouter, initialState, LABELS, plan, withTools, type RunState, type StepId } from '@/lib/agent/orchestrator';
 import { asMcpHint, consolidarPrompt, frontPrompt, referencesText, routerPrompt, systemMcp } from '@/lib/agent/prompts';
 import { OMISSIONS, omitSections } from '@/lib/agent/omissions';
 import { missingReferences, readReference } from '@/lib/agent/references';
@@ -18,7 +21,7 @@ const bad = (message: string): Fail => ({ ok: false, message });
 /** O Claude do usuário só enxerga iniciativas de projetos a que ele tem acesso, e quem tem acesso conduz a análise, IC ou manager (a mesma regra da tela). */
 async function access(user: SessionUser, id: string): Promise<{ ok: true; initiative: { id: string; projectId: string; product: string; tableOpenedAt: Date | null } } | Fail> {
   const initiative = await db.initiative.findFirst({ where: { id, project: accessibleWhere(user.id) }, select: { id: true, projectId: true, product: true, tableOpenedAt: true, closedAt: true } });
-  if (!initiative) return bad('Iniciativa não encontrada.');
+  if (!initiative) return bad(NAO_ENCONTRADA);
   return initiative.closedAt ? bad('Esta iniciativa está encerrada. Reabra na mesa, na plataforma, para analisar.') : { ok: true, initiative };
 }
 
@@ -32,7 +35,7 @@ export async function listInitiatives(user: SessionUser) {
   const rows = await db.initiative.findMany({
     where: { project: accessibleWhere(user.id), closedAt: null },
     orderBy: { updatedAt: 'desc' }, take: 50,
-    select: { id: true, product: true, problem: true, moment: true, tableOpenedAt: true, project: { select: { name: true } }, _count: { select: { attachments: true } } },
+    select: { id: true, product: true, problem: true, moment: true, tableOpenedAt: true, project: { select: { name: true } }, _count: { select: { attachments: { where: { uploaded: true } } } } },
   });
   const runs = await Promise.all(rows.map((r) => latestRun(r.id)));
   return rows.map((r, n) => ({
@@ -52,13 +55,37 @@ type Next =
 
 const STEP_SKILL: Record<StepId, EngineSkillKey> = { rotear: 'integrada', heuristica: 'heuristica', metricas: 'metricas', estrategia: 'estrategia', consolidar: 'integrada' };
 
+/** Por que heurística e métricas não rodaram, quando nenhum arquivo é uma tela que o Claude consegue abrir. Vai para as suposições do parecer. */
+function whyNoScreens(input: RunInput, off: readonly EngineSkillKey[]): string[] {
+  const fronts = (['heuristica', 'metricas'] as const).filter((k) => !off.includes(k));
+  if (hasScreens(input, 'MCP') || !fronts.length) return [];
+  const out = unread(input), rest = out.length - 3;
+  const files = out.slice(0, 3).map((a) => `"${a.name}" (${a.why})`).join(', ') + (rest > 0 ? ` e mais ${rest}` : '');
+  const names = { heuristica: 'heurística', metricas: 'métricas' };
+  return [`Sem ${fronts.map((k) => names[k]).join(' e ')} nesta análise: não havia tela que o Claude conseguisse abrir${files ? `. Ficaram de fora: ${files}. Exporte em PDF ou imagem de até 3 MB e analise de novo` : ''}.`];
+}
+
+/** Guarda o roteamento e planeja as frentes que o conector consegue fazer com o material. */
+function route(state: RunState, router: NonNullable<Resultados['rotear']>, input: RunInput, off: readonly EngineSkillKey[]) {
+  plan(state, { ...router, suposicoes: [...router.suposicoes, ...whyNoScreens(input, off)] }, input, off, 'MCP');
+}
+
+/** Análise aberta antes da regra do que o Claude lê: sai a frente de telas que ainda não rodou e não tem tela para ver. */
+function openState(run: { state: unknown }, input: RunInput, off: readonly EngineSkillKey[]): RunState {
+  const state = structuredClone(run.state as RunState);
+  if (hasScreens(input, 'MCP')) return state;
+  const steps = state.steps.filter((s) => s.status === 'DONE' || (s.id !== 'heuristica' && s.id !== 'metricas'));
+  if (steps.length < state.steps.length && state.results.rotear) state.results.rotear.suposicoes = [...(state.results.rotear.suposicoes ?? []), ...whyNoScreens(input, off)];
+  for (const s of state.steps) if (!steps.includes(s)) state.results.skipped = { ...state.results.skipped, [s.id]: 'SEM_TELAS' };
+  return { ...state, steps };
+}
+
 /** Resolve o que não precisa do Claude: sem o orquestrador, o roteamento é por regra. */
 function settle(state: RunState, input: RunInput, off: readonly EngineSkillKey[]) {
   const cur = state.steps.find((s) => s.status !== 'DONE');
   if (cur?.id === 'rotear' && off.includes('integrada')) {
-    state.results.rotear = fallbackRouter(input);
     cur.status = 'DONE';
-    state.steps.push(...planFronts(state.results.rotear, input, off).map(step), step('consolidar'));
+    route(state, fallbackRouter(input, 'MCP'), input, off);
   }
 }
 
@@ -77,13 +104,29 @@ function promptFor(id: StepId, input: RunInput, results: Resultados): string {
   return frontPrompt(id, input, results);
 }
 
+/** Os arquivos que o conector entrega, com as telas numeradas como o método cita (Tela 1, Tela 2…). */
+function filesText(input: RunInput, id: StepId): string {
+  const files = readable(input);
+  if (id === 'consolidar' || !files.length) return '';
+  const row = (label: string, a: (typeof files)[number]) => `- ${label} · id ${a.id} · ${a.name} (${a.mime})`;
+  const screens = files.filter((a) => !isText(a.mime)), texts = files.filter((a) => isText(a.mime));
+  return [
+    // no roteamento, para propor a core action pelas telas e não pelo nome dos arquivos
+    `ARQUIVOS DO MATERIAL (${id === 'rotear' && screens.length ? 'veja as telas antes de propor a core action; ' : ''}use obter_anexo com o id${screens.length ? ', na ordem: Tela 1, Tela 2…' : ''}):`,
+    ...screens.map((a, n) => row(`Tela ${n + 1}`, a)), ...texts.map((a) => row('Texto', a)),
+  ].join('\n');
+}
+/** Os que ele não entrega, para a análise não supor o conteúdo pelo nome. */
+function unreadText(input: RunInput): string {
+  const out = unread(input);
+  return out.length ? `ARQUIVOS NÃO LIDOS (estão na mesa, mas o conector não entrega; não contam como tela):\n${out.map((a) => `- ${a.name}: ${a.why}`).join('\n')}\nNão suponha o conteúdo deles. Se fizerem falta para uma conclusão, diga que não foram lidos.` : '';
+}
+
 /** Texto do briefing do passo atual: instruções do ambiente, a skill (conteúdo do repositório), o contexto e o formato de saída. */
 async function briefing(run: { id: string; initiativeId: string }, state: RunState, input: RunInput, off: readonly EngineSkillKey[]): Promise<Next> {
   const cur = state.steps.find((s) => s.status !== 'DONE');
   const pub = publicRun(await db.agentRun.findUniqueOrThrow({ where: { id: run.id } }));
   if (!cur) return { done: true, run: pub };
-  const files = cur.id === 'consolidar' ? [] : sendable(input); // no roteamento, para propor a core action pelas telas e não pelo nome dos arquivos
-  const anexos = files.length ? `\n\nARQUIVOS DO MATERIAL (${cur.id === 'rotear' ? 'veja as telas antes de propor a core action; ' : ''}use obter_anexo com o id, na ordem: Tela 1, Tela 2…):\n${files.map((a, n) => `- Tela ${n + 1} · id ${a.id} · ${a.name} (${a.mime})`).join('\n')}` : '';
   const skill = await stepSkill(cur.id, off);
   const references = skill ? referencesText(run.initiativeId, skill.references, missingReferences(skill.content, skill.references)) : '';
   const text = [
@@ -91,14 +134,25 @@ async function briefing(run: { id: string; initiativeId: string }, state: RunSta
     systemMcp(!!references),
     skill ? `SKILL "${skill.dir}" (siga este método):\n\n${omitSections(skill.content, OMISSIONS[cur.id]).text}` : '',
     references,
-    asMcpHint(promptFor(cur.id, input, state.results)) + anexos,
+    asMcpHint(promptFor(cur.id, input, state.results)),
+    filesText(input, cur.id),
+    unreadText(input),
     `QUANDO TERMINAR: chame enviar_resultado com iniciativaId "${run.initiativeId}", passo "${cur.id}" e o objeto no argumento "resultado". A resposta traz o próximo passo.`,
   ].filter(Boolean).join('\n\n---\n\n');
   return { done: false, stepId: cur.id, run: pub, text };
 }
 
+/** Excluída entre a conferência do acesso e a gravação, a análise some junto e o banco recusa: vira a mesma mensagem, e não uma falha. */
+async function orGone<T>(initiativeId: string, run: () => Promise<T>): Promise<T | Fail> {
+  try { return await run(); } catch (e) {
+    if (await db.initiative.findUnique({ where: { id: initiativeId }, select: { id: true } })) throw e;
+    return bad(NAO_ENCONTRADA);
+  }
+}
+
 /** Briefing do passo atual. Abre a análise (origem MCP) se ainda não há uma ou se a última falhou; depois de concluída, só um pedido explícito (restart) abre outra. */
-export async function nextBriefing(user: SessionUser, initiativeId: string, restart = false): Promise<{ ok: true; next: Next } | Fail> {
+export const nextBriefing = (user: SessionUser, initiativeId: string, restart = false) => orGone(initiativeId, () => openBriefing(user, initiativeId, restart));
+async function openBriefing(user: SessionUser, initiativeId: string, restart: boolean): Promise<{ ok: true; next: Next } | Fail> {
   const a = await access(user, initiativeId);
   if (!a.ok) return a;
   if (!a.initiative.tableOpenedAt) return bad('Abra a mesa da iniciativa na plataforma antes de analisar.');
@@ -108,13 +162,13 @@ export async function nextBriefing(user: SessionUser, initiativeId: string, rest
   let run = last && (isOpen(last) || last.status === 'DONE') ? last : null;
   if (!run) {
     const input = await loadRunInput(initiativeId);
-    if (!input) return bad('Iniciativa não encontrada.');
+    if (!input) return bad(NAO_ENCONTRADA);
     const state = initialState();
     settle(state, input, off);
     run = await db.agentRun.create({ data: { initiativeId, createdById: user.id, source: 'MCP', status: 'RUNNING', model: 'claude (usuário)', state: state as unknown as Prisma.InputJsonValue, input: input as unknown as Prisma.InputJsonValue } });
   }
-  const state = run.state as unknown as RunState;
-  return { ok: true, next: await briefing(run, state, run.input as unknown as RunInput, off) };
+  const input = run.input as unknown as RunInput;
+  return { ok: true, next: await briefing(run, openState(run, input, off), input, off) };
 }
 
 const MAX_ISSUES = 40;
@@ -130,14 +184,15 @@ function refusal(issues: readonly { path: PropertyKey[]; message: string }[]): s
 }
 
 /** Recebe o resultado de um passo, valida com os mesmos campos e limites do motor (aqui, recusando o que passa do limite) e devolve o briefing do passo seguinte. */
-export async function submitStep(user: SessionUser, initiativeId: string, stepId: string, raw: unknown): Promise<{ ok: true; next: Next } | Fail> {
+export const submitStep = (user: SessionUser, initiativeId: string, stepId: string, raw: unknown) => orGone(initiativeId, () => saveStep(user, initiativeId, stepId, raw));
+async function saveStep(user: SessionUser, initiativeId: string, stepId: string, raw: unknown): Promise<{ ok: true; next: Next } | Fail> {
   const a = await access(user, initiativeId);
   if (!a.ok) return a;
   const run = await currentRun(initiativeId);
   if (!run || !isOpen(run)) return bad('Não há análise em andamento para esta iniciativa. Chame obter_briefing para começar.');
-  const state = structuredClone(run.state as unknown as RunState);
   const input = run.input as unknown as RunInput;
   const off = await ownerOff(a.initiative.projectId);
+  const state = openState(run, input, off);
   const cur = state.steps.find((s) => s.status !== 'DONE');
   if (!cur) return bad('Esta análise já terminou.');
   if (cur.id !== stepId) return bad(`O passo atual é "${cur.id}", não "${stepId}". Envie o resultado do passo atual.`);
@@ -148,9 +203,8 @@ export async function submitStep(user: SessionUser, initiativeId: string, stepId
   if (!parsed.success) return bad(refusal(parsed.error.issues));
 
   if (cur.id === 'rotear') {
-    state.results.rotear = parsed.data as never;
     cur.status = 'DONE';
-    state.steps.push(...planFronts(state.results.rotear!, input, off).map(step), step('consolidar'));
+    route(state, parsed.data as NonNullable<Resultados['rotear']>, input, off);
   } else if (cur.id === 'consolidar') {
     state.results.consolidar = withTools(parsed.data as never);
     cur.status = 'DONE';
@@ -163,12 +217,14 @@ export async function submitStep(user: SessionUser, initiativeId: string, stepId
 
   // trava otimista: se outro envio mexeu na análise no meio do caminho, este não sobrescreve
   const saved = await db.$transaction(async (tx) => {
+    if (!(await travar(tx, initiativeId))) return 'GONE' as const; // a iniciativa antes da análise, na mesma ordem de excluir
     const upd = await tx.agentRun.updateMany({ where: { id: run.id, updatedAt: run.updatedAt }, data: { state: state as unknown as Prisma.InputJsonValue, status: finished ? 'DONE' : 'RUNNING', error: null } });
     if (upd.count === 0) return null;
     const c = state.results.consolidar;
     if (finished && c) await tx.initiative.update({ where: { id: initiativeId }, data: { moment: c.momento, momentReason: c.motivoMomento || c.resumo } });
     return tx.agentRun.findUniqueOrThrow({ where: { id: run.id } });
   });
+  if (saved === 'GONE') return bad(NAO_ENCONTRADA);
   if (!saved) return bad('Outro envio alterou esta análise ao mesmo tempo. Chame obter_briefing para ver o passo atual.');
   return { ok: true, next: await briefing(saved, state, input, off) };
 }
@@ -178,9 +234,10 @@ export async function referenceFor(user: SessionUser, initiativeId: string, file
   const a = await access(user, initiativeId);
   if (!a.ok) return a;
   const run = await currentRun(initiativeId);
-  const cur = run && isOpen(run) ? (run.state as unknown as RunState).steps.find((s) => s.status !== 'DONE') : null;
+  const off = await ownerOff(a.initiative.projectId);
+  const cur = run && isOpen(run) ? openState(run, run.input as unknown as RunInput, off).steps.find((s) => s.status !== 'DONE') : null;
   if (!cur) return bad('Não há análise em andamento para esta iniciativa. Chame obter_briefing para começar.');
-  const skill = await stepSkill(cur.id, await ownerOff(a.initiative.projectId));
+  const skill = await stepSkill(cur.id, off);
   if (!skill?.references.length) return bad(`O passo atual ("${cur.id}") não tem referências para ler. Siga o briefing.`);
   return readReference(skill.references, file, pick);
 }

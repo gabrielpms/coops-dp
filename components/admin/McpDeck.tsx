@@ -4,9 +4,9 @@ import { Button } from '@/components/ds/Button';
 import { useEffect, useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { label } from '../ds/tokens';
+import { dayLong } from '@/lib/format';
 
 type Tok = { id: string; name: string; last4: string; lastUsedAt: string | null; createdAt: string };
-const when = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }) : 'nunca usado');
 const box = { background: 'var(--ink-800)', border: '1px solid var(--ink-600)', borderRadius: 'var(--r-14)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' } as const;
 const code = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: 'var(--fs-13)', color: 'var(--paper)', background: 'var(--ink-900)', border: '1px solid var(--ink-600)', borderRadius: 'var(--r-10)', padding: '10px 12px', margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-all', userSelect: 'all' } as const;
 
@@ -81,7 +81,7 @@ export function McpDeck({ onClose }: { onClose: () => void }) {
           <span style={{ ...label(11, '0.08em'), color: 'var(--lilac-300)' }}>TOKENS ATIVOS</span>
           {tokens === null ? <span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>Carregando…</span> : tokens.length === 0 ? <span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>Nenhum token ativo.</span> : tokens.map((t) => (
             <div key={t.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--sp-12)', flexWrap: 'wrap' }}>
-              <span style={{ display: 'flex', flexDirection: 'column' }}><b style={{ fontSize: 'var(--fs-15)' }}>{t.name}</b><span style={{ fontSize: 'var(--fs-12)', color: 'var(--ink-300)' }}>•••• {t.last4} · criado em {when(t.createdAt)} · {t.lastUsedAt ? `usado em ${when(t.lastUsedAt)}` : 'nunca usado'}</span></span>
+              <span style={{ display: 'flex', flexDirection: 'column' }}><b style={{ fontSize: 'var(--fs-15)' }}>{t.name}</b><span style={{ fontSize: 'var(--fs-12)', color: 'var(--ink-300)' }}>•••• {t.last4} · criado em {dayLong(t.createdAt)} · {t.lastUsedAt ? `usado em ${dayLong(t.lastUsedAt)}` : 'nunca usado'}</span></span>
               <Button variant="ghost" disabled={busy} onClick={() => send('DELETE', { id: t.id })} aria-label={`Revogar o token ${t.name}`} style={{ minHeight: 40 }}>Revogar</Button>
             </div>
           ))}
