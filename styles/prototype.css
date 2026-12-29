@@ -250,7 +250,7 @@ li:last-child>.s11-sep{display:none}
 .s11-focus.s11-out-x{animation:s11OutX .4s cubic-bezier(.55,0,.7,.4) both}
 @keyframes s11OutX{to{opacity:0;transform:translate(-420px,420px) rotate(-14deg) scale(.25)}}
 .s11-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
-.s11-facet{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--ink-900);background:transparent;border:1.5px solid var(--ink-900);border-radius:999px;padding:7px 13px;cursor:pointer;transition:background .15s,color .15s}
+.s11-facet{min-height:44px;display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--ink-900);background:transparent;border:1.5px solid var(--ink-900);border-radius:999px;padding:7px 13px;cursor:pointer;transition:background .15s,color .15s}
 .s11-facet[aria-selected="true"]{background:var(--ink-900);color:var(--paper)}
 #s11-fbody>*{animation:s11Sw .3s ease both}
 @keyframes s11Sw{from{opacity:0;transform:translateX(12px)}}

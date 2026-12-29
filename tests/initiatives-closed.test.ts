@@ -25,6 +25,9 @@ vi.mock('@/lib/db', () => {
     'toolPlay.findFirst': async ({ where }: any) => (sees(where.initiative.project) ? { id: 'd1', initiative: { status: s.status } } : null),
     'toolPlay.findUnique': async () => (s.deck ? { id: 'd1' } : null),
     'responseCard.findFirst': async ({ where }: any) => (sees(where.play.initiative.project) ? { id: 'r1', play: { initiative: { status: s.status } } } : null),
+    'person.findMany': async ({ where }: any) => (where.id?.in ?? []).map((id: string) => ({ id, userId: null })),
+    'initiativeComment.findFirst': async () => ({ authorId: s.user.id }),
+    'initiativeComment.create': async ({ data }: any) => { s.writes.push({ name: 'initiativeComment.create', data }); return { id: 'c1', createdAt: new Date(), ...data }; },
     'agentDoubt.findFirst': async () => ({ id: 'q1', messages: await said() }),
     'agentMessage.findMany': said,
     'agentMessage.create': async ({ data }: any) => { s.writes.push({ name: 'agentMessage.create', data }); s.messages.push(data); return data; },
@@ -50,6 +53,9 @@ import * as advance from '@/app/api/initiatives/[id]/analysis/[runId]/advance/ro
 import * as plays from '@/app/api/initiatives/[id]/plays/route';
 import * as play from '@/app/api/plays/[id]/route';
 import * as card from '@/app/api/response-cards/[id]/route';
+import * as participants from '@/app/api/initiatives/[id]/participants/route';
+import * as comments from '@/app/api/initiatives/[id]/comments/route';
+import * as comment from '@/app/api/initiatives/[id]/comments/[commentId]/route';
 import * as close from '@/app/api/initiatives/[id]/close/route';
 import { TOOLS } from '@/lib/tools';
 import { contextText, loadRunInput } from '@/lib/agent/context';
@@ -58,6 +64,7 @@ const req = (body: unknown = {}) => new Request('http://x/api', { method: 'POST'
 const p = <T extends object>(v: T) => ({ params: Promise.resolve(v) });
 const i1 = p({ id: 'i1' }), doubt = p({ id: 'i1', doubtId: 'q1' });
 const finish = () => close.POST(req({ outcome: 'ENTREGUE', result: 'CEDO' }), i1);
+const PESSOA = '3f2b8c1e-6d4a-4b7e-9c55-0a1b2c3d4e5f';
 const newDeck = () => plays.POST(req({ toolId: TOOLS[0].id }), i1);
 const locked: [string, () => Promise<Response>][] = [
   ['PUT context', () => context.PUT(req({ text: 'a' }), p({ id: 'i1', kind: 'FLUXO' }))],
@@ -75,6 +82,9 @@ const locked: [string, () => Promise<Response>][] = [
   ['POST plays, deck novo', newDeck],
   ['DELETE play', () => play.DELETE(req(), p({ id: 'd1' }))],
   ['PATCH response-card', () => card.PATCH(req({ decision: 'KEPT' }), p({ id: 'r1' }))],
+  ['PATCH participants', () => participants.PATCH(req({ add: [PESSOA], remove: [] }), i1)],
+  ['POST comments', () => comments.POST(req({ thread: 'INICIATIVA', text: 'oi' }), i1)],
+  ['DELETE comment', () => comment.DELETE(req(), p({ id: 'i1', commentId: 'c1' }))],
   ['POST close', finish],
 ];
 const withFigma: typeof locked = [...locked, ['POST figma', () => figma.POST(req({ kind: 'FLUXO', url: 'https://figma.com/design/abc/x' }), i1)]];
@@ -107,6 +117,7 @@ describe('iniciativa encerrada', () => {
     expect([r.status, await r.json()]).toEqual([200, { play: { id: 'd1' } }]);
     expect((await attachment.GET(req(), p({ id: 'a1' }))).status).toBe(302);
     expect((await analysis.GET(req(), i1)).status).toBe(200);
+    expect((await comments.GET(new Request('http://x/api?thread=INICIATIVA'), i1)).status).toBe(200);
     expect(s.writes).toEqual([]);
   });
   it('duas pessoas finalizando ao mesmo tempo: só a primeira vale', async () => {

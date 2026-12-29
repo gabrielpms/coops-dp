@@ -18,7 +18,7 @@ await p.click('button:text-is("Próxima")'); await p.waitForTimeout(500); ok('pr
 await p.fill('input[aria-label="Produto da iniciativa"]', 'Abertura de conta');
 await p.click('button:text-is("Próxima")'); await p.waitForTimeout(650);
 await p.fill('textarea[aria-label="Problema"]', 'Muita gente abandona o cadastro.');
-await p.click('button:text-is("Próxima")'); await p.waitForTimeout(650); await p.click('button:text-is("Próxima")'); await p.waitForTimeout(650);
+for (let i = 0; i < 3; i++) { await p.click('button:text-is("Próxima")'); await p.waitForTimeout(650); }
 await p.click('button:text-is("Criar iniciativa")'); await p.waitForURL(/iniciativas\/[0-9a-f-]{36}$/); await p.waitForSelector('h1:text-is("Confere se entendi?")');
 ok('abriu a conferência do agente', true);
 ok('necessidade com PRECISA CONFIRMAR', await p.locator('text=PRECISA CONFIRMAR').isVisible());

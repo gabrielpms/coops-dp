@@ -291,12 +291,21 @@ export const eventCommentSchema = z.object({ text: text(1000).min(1, 'Escreva o 
 export const EVENT_TYPE_LABEL = { CHECKIN: 'Check-in', FEEDBACK: 'Feedback', ENTREGA: 'Entrega', PROMOCAO: 'Promoção', MERITO: 'Mérito', MUDANCA_TIME: 'Mudança de time' } as const;
 
 // ---------- Iniciativas (M8.1) ----------
+const mesaIds = z.array(z.string().uuid('Dados inválidos.')).max(100, 'Marque no máximo 100 pessoas.').refine((v) => new Set(v).size === v.length, 'A mesma pessoa foi marcada mais de uma vez.');
 export const initiativeSchema = z.object({
   product: text(160, upTo('O produto', 160)).min(1, 'Diga qual é o produto da iniciativa para seguir.'),
   problem: text(1000, upTo('O problema', 1000)).optional().default(''),
   need: text(1000, upTo('A necessidade', 1000)).optional().default(''),
+  /** Ausente (aba antiga): vale quem cria. Lista vazia é respeitada. */
+  participants: mesaIds.optional(),
 });
 export type InitiativeInput = z.infer<typeof initiativeSchema>;
+/** "Editar participantes": só o que a pessoa marcou e desmarcou, para duas edições ao mesmo tempo não se desfazerem. */
+export const participantsPatchSchema = z.object({ add: mesaIds, remove: mesaIds })
+  .refine((v) => !v.add.some((id) => v.remove.includes(id)), 'A mesma pessoa foi marcada e desmarcada.');
+export const COMMENT_MAX = 1000;
+/** Comentário na iniciativa. A conversa (`thread`) é conferida por `conversaDaIniciativa` (lib/initiativeTeam.ts). */
+export const initiativeCommentSchema = z.object({ thread: z.string().max(120, 'Essa conversa não é desta iniciativa.'), text: text(COMMENT_MAX, upTo('O comentário', COMMENT_MAX)).min(1, 'Escreva o comentário para enviar.') });
 
 // ---------- Mesa da iniciativa (M8.3) ----------
 export const CONTEXT_KINDS = ['IMPACTO', 'OBJETIVO', 'USUARIOS', 'METRICAS', 'SABEMOS', 'REGRAS', 'REFERENCIAS', 'TENTATIVAS', 'FLUXO'] as const;
@@ -321,7 +330,7 @@ const closeNote = text(1000, upTo('O aprendizado', 1000)).optional().default('')
 const closeResult = z.enum(CLOSE_RESULTS, { message: 'Diga se o resultado veio para seguir.' });
 const closeDone = {
   note: closeNote,
-  participants: z.array(z.string().uuid()).max(100, 'Marque no máximo 100 pessoas.').refine((v) => new Set(v).size === v.length, 'A mesma pessoa foi marcada mais de uma vez.').default([]),
+  participants: mesaIds.default([]),
   delivery: text(160, upTo('O nome da entrega', 160)).default(''),
   result: closeResult,
   impact: text(1000, upTo('O que mudou', 1000)).optional().default(''),

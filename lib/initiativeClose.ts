@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Prisma } from '@prisma/client';
 import { db } from './db';
-import { notifyInitiativeDelivery } from './notifications/events';
+import { notifyEach, notifyInitiativeDelivery } from './notifications/events';
 import type { CloseInput, CloseResult } from './validation';
 
 // Encerramento da iniciativa: cada participante ganha a entrega no perfil, sem repetir e sem passar por cima do que a pessoa escreveu.
@@ -15,7 +15,7 @@ export type EntregaDoPerfil = {
 export type Gravado = { delivery: string | null; impact: string | null };
 export type Situacao = {
   marcada: boolean;
-  /** Linha de participante; nulo se ainda não há. */
+  /** Linha de participante; nulo se ainda não há. Existe desde o começo da iniciativa: `deliveryId` nulo quer dizer sem entrega do encerramento. */
   linha: { deliveryId: string | null } | null;
   /** Entrega criada pelo encerramento (`linha.deliveryId`). */
   entrega: EntregaDoPerfil | null;
@@ -43,11 +43,18 @@ export const intocada = (e: EntregaDoPerfil, initiativeId: string, antes: Gravad
   e.initiativeId === initiativeId && e.title === antes.delivery && (e.impact || null) === (antes.impact || null) && e.status === 'ENTREGUE'
   && !e.description && !e.role && !e.links && dia(e.date) === dia(e.createdAt);
 
-/** O que fazer com uma pessoa ao finalizar. Pura: não consulta nem grava. */
+/** A entrega de um encerramento anterior sai do perfil só se está lá e a pessoa não mexeu nela. */
+export const saiDoPerfil = (e: EntregaDoPerfil | null, initiativeId: string, antes: Gravado) => !!e && !e.deletedAt && intocada(e, initiativeId, antes);
+
+/** O que fazer com uma pessoa ao finalizar, ou ao sair dos participantes. Pura: não consulta nem grava. */
 export function decidir(s: Situacao, initiativeId: string, antes: Gravado, agora: { delivery: string; impact: string | null }): Decisao {
   const { linha, entrega } = s;
-  if (!s.marcada) return linha ? { acao: 'DESMARCAR', tirar: !!entrega && !entrega.deletedAt && intocada(entrega, initiativeId, antes) } : { acao: 'NADA' };
-  if (!linha) return s.temPropria ? { acao: 'SO_LINHA', deliveryId: null } : s.tirada ? { acao: 'SO_LINHA', deliveryId: s.tirada } : { acao: 'CRIAR' };
+  if (!s.marcada) return linha ? { acao: 'DESMARCAR', tirar: saiDoPerfil(entrega, initiativeId, antes) } : { acao: 'NADA' };
+  // sem linha, ou participante que ainda não tem entrega do encerramento: a mesma escolha
+  if (!linha?.deliveryId) {
+    if (s.temPropria) return linha ? { acao: 'NADA' } : { acao: 'SO_LINHA', deliveryId: null };
+    return s.tirada ? { acao: 'SO_LINHA', deliveryId: s.tirada } : { acao: 'CRIAR' };
+  }
   // tirada do perfil, ou ligada pela pessoa a outra iniciativa: não é mais do encerramento
   if (!entrega || entrega.deletedAt || entrega.initiativeId !== initiativeId) return { acao: 'NADA' };
   const title = entrega.title === antes.delivery && entrega.title !== agora.delivery ? agora.delivery : undefined;
@@ -67,9 +74,9 @@ const TX = { maxWait: 5000, timeout: 15000 };
 const recusa = (status: 400 | 404 | 409, error: string): Resposta & { ok: false } => ({ ok: false, status, error });
 
 /** Trava a iniciativa e devolve como ela está. Quem chega junto espera aqui e encontra o que o primeiro gravou. */
-async function travar(tx: Prisma.TransactionClient, id: string) {
+export async function travar(tx: Prisma.TransactionClient, id: string) {
   await tx.$queryRaw`SELECT "id" FROM "Initiative" WHERE "id" = ${id} FOR UPDATE`;
-  return tx.initiative.findUnique({ where: { id }, select: { projectId: true, status: true, closeOutcome: true, closeDelivery: true, closeImpact: true } });
+  return tx.initiative.findUnique({ where: { id }, select: { projectId: true, product: true, status: true, closeOutcome: true, closeDelivery: true, closeImpact: true } });
 }
 
 /** Trava as entregas antes de ler, para uma edição da pessoa no mesmo instante não ser atropelada. */
@@ -81,6 +88,29 @@ async function lerEntregas(tx: Prisma.TransactionClient, ids: string[]): Promise
     select: { id: true, initiativeId: true, title: true, description: true, status: true, role: true, impact: true, date: true, createdAt: true, deletedAt: true, _count: { select: { links: true } } },
   });
   return new Map(rows.map(({ _count, ...d }) => [d.id, { ...d, links: _count.links }]));
+}
+
+type Linha = { personId: string; deliveryId: string | null };
+const entregaDe = (l: Linha | null, entregas: Map<string, EntregaDoPerfil>) => (l?.deliveryId && entregas.get(l.deliveryId)) || null;
+/** Tira entregas do perfil. `updatedById` nulo diz que não foi a pessoa: marcada de novo, ela volta a receber. */
+const tirarEntregas = async (tx: Prisma.TransactionClient, ids: string[]) => { if (ids.length) await tx.delivery.updateMany({ where: { id: { in: ids } }, data: { deletedAt: new Date(), updatedById: null } }); };
+
+/** Tira pessoas da iniciativa, com a entrega do encerramento anterior se está intocada. Quem chama já travou a iniciativa. */
+export async function tirarPessoas(tx: Prisma.TransactionClient, id: string, antes: Gravado, linhas: Linha[], lidas?: Map<string, EntregaDoPerfil>) {
+  if (!linhas.length) return;
+  const entregas = lidas ?? (await lerEntregas(tx, linhas.flatMap((l) => l.deliveryId ?? [])));
+  await tirarEntregas(tx, linhas.flatMap((linha) => {
+    const d = decidir({ marcada: false, linha, entrega: entregaDe(linha, entregas), temPropria: false, tirada: null }, id, antes, { delivery: '', impact: null });
+    return d.acao === 'DESMARCAR' && d.tirar ? linha.deliveryId! : [];
+  }));
+  await tx.initiativeParticipant.deleteMany({ where: { initiativeId: id, personId: { in: linhas.map((l) => l.personId) } } });
+}
+
+/** Cancelada: ninguém sai da iniciativa. Só a entrega intocada de um encerramento anterior sai do perfil, e a linha fica sem ela. */
+async function soltarEntregas(tx: Prisma.TransactionClient, id: string, antes: Gravado, linhas: Linha[], entregas: Map<string, EntregaDoPerfil>) {
+  const ids = linhas.filter((l) => saiDoPerfil(entregaDe(l, entregas), id, antes)).map((l) => l.deliveryId!);
+  await tirarEntregas(tx, ids);
+  if (ids.length) await tx.initiativeParticipant.updateMany({ where: { initiativeId: id, deliveryId: { in: ids } }, data: { deliveryId: null } });
 }
 
 export async function finalizar(actor: Actor, id: string, b: CloseInput): Promise<Resposta> {
@@ -101,27 +131,24 @@ export async function finalizar(actor: Actor, id: string, b: CloseInput): Promis
     const conta = new Map(marcadas.map((p) => [p.id, p.userId]));
     const now = new Date();
     const novas: { id: string; personId: string; userId: string | null }[] = [];
-    const criar: Prisma.InitiativeParticipantCreateManyInput[] = [], desmarcar: string[] = [], tirar: string[] = [];
+    const criar: Prisma.InitiativeParticipantCreateManyInput[] = [], ligar: { personId: string; deliveryId: string }[] = [];
     // entregas com a mesma mudança vão juntas: com muita gente, uma gravação por pessoa seguraria a trava
     const mudar = new Map<string, { data: { title?: string; impact?: string | null }; ids: string[] }>();
 
-    for (const personId of new Set([...b.participants, ...linhas.map((l) => l.personId)])) {
+    for (const personId of b.participants) {
       const linha = linhas.find((l) => l.personId === personId) ?? null, userId = conta.get(personId) ?? null;
       const dela = ligadas.filter((d) => d.personId === personId);
       const d = decidir({
-        marcada: conta.has(personId), linha, entrega: (linha?.deliveryId && entregas.get(linha.deliveryId)) || null,
+        marcada: true, linha, entrega: entregaDe(linha, entregas),
         temPropria: dela.some((x) => !x.deletedAt),
         // quem tira a própria entrega assina a mudança; o encerramento, ao tirar, deixa `updatedById` nulo
         tirada: dela.find((x) => x.deletedAt && userId && x.updatedById === userId)?.id ?? null,
       }, id, antes, agora);
-      if (d.acao === 'CRIAR') {
-        const deliveryId = randomUUID();
-        novas.push({ id: deliveryId, personId, userId });
-        criar.push({ initiativeId: id, personId, deliveryId });
-      } else if (d.acao === 'SO_LINHA') criar.push({ initiativeId: id, personId, deliveryId: d.deliveryId });
-      else if (d.acao === 'DESMARCAR') {
-        desmarcar.push(personId);
-        if (d.tirar) tirar.push(linha!.deliveryId!);
+      if (d.acao === 'CRIAR' || d.acao === 'SO_LINHA') {
+        const deliveryId = d.acao === 'CRIAR' ? randomUUID() : d.deliveryId;
+        if (d.acao === 'CRIAR') novas.push({ id: deliveryId!, personId, userId });
+        if (!linha) criar.push({ initiativeId: id, personId, deliveryId });
+        else if (deliveryId) ligar.push({ personId, deliveryId });
       } else if (d.acao === 'ATUALIZAR') {
         const { acao: _, ...data } = d, k = JSON.stringify(data);
         mudar.set(k, { data, ids: [...(mudar.get(k)?.ids ?? []), linha!.deliveryId!] });
@@ -130,19 +157,17 @@ export async function finalizar(actor: Actor, id: string, b: CloseInput): Promis
 
     if (novas.length) await tx.delivery.createMany({ data: novas.map((n) => ({ id: n.id, personId: n.personId, title: b.delivery, initiativeId: id, status: 'ENTREGUE', impact, date: now, createdAt: now, createdById: actor.id, updatedById: actor.id })) });
     if (criar.length) await tx.initiativeParticipant.createMany({ data: criar });
+    if (ligar.length) await tx.$executeRaw`UPDATE "InitiativeParticipant" AS p SET "deliveryId" = v.d FROM unnest(${ligar.map((l) => l.personId)}::text[], ${ligar.map((l) => l.deliveryId)}::text[]) AS v(p, d) WHERE p."initiativeId" = ${id} AND p."personId" = v.p`;
     for (const m of mudar.values()) await tx.delivery.updateMany({ where: { id: { in: m.ids } }, data: { ...m.data, updatedById: actor.id } });
-    if (tirar.length) await tx.delivery.updateMany({ where: { id: { in: tirar } }, data: { deletedAt: now, updatedById: null } });
-    if (desmarcar.length) await tx.initiativeParticipant.deleteMany({ where: { initiativeId: id, personId: { in: desmarcar } } });
+    if (b.outcome === 'CANCELADA') await soltarEntregas(tx, id, antes, linhas, entregas);
+    else await tirarPessoas(tx, id, antes, linhas.filter((l) => !conta.has(l.personId)), entregas);
     await tx.initiative.update({ where: { id }, data: { status: 'ENCERRADA', closeOutcome: b.outcome, closeNote: b.note || null, closeResult: b.result, closeImpact: impact, closeDelivery: b.delivery || null, closedAt: now } });
     await tx.draft.deleteMany({ where: { userId: actor.id, scope: 'initiative-close', entityId: id } });
     return { ok: true as const, projectId: i.projectId, novas };
   }, TX);
   if (!r.ok) return r;
 
-  // em grupos: cada novidade abre uma transação, e em produção há uma conexão por função
-  for (let k = 0; k < r.novas.length; k += 5) {
-    await Promise.all(r.novas.slice(k, k + 5).map((n) => notifyInitiativeDelivery(actor, { id: n.personId, projectId: r.projectId, userId: n.userId }, { id: n.id, title: b.delivery })));
-  }
+  await notifyEach(r.novas, (n) => notifyInitiativeDelivery(actor, { id: n.personId, projectId: r.projectId, userId: n.userId }, { id: n.id, title: b.delivery }));
   return { ok: true };
 }
 

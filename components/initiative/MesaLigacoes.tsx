@@ -5,8 +5,11 @@ import { DeliveryCardIcon } from '@/components/ds/icons/BannerIcons';
 import { label } from '@/components/ds/tokens';
 import { STATUS_LABEL } from '@/lib/format';
 import { toolById } from '@/lib/tools';
+import { conversaDoCaminho } from '@/lib/initiativeThreads';
+import { CommentButton } from './Conversation';
+import type { Conversations } from './useConversations';
 
-export type MesaPath = { toolId: string; tool: string; id: string; title: string; nextStep: string; note: string };
+export type MesaPath = { toolId: string; tool: string; id: string; title: string; nextStep: string; note: string; /** quem escolheu; nulo nas decisões antigas */ decidedBy: string | null };
 export type MesaDelivery = { id: string; title: string; status: string; personId: string; person: string };
 
 /** Várias pessoas registram a mesma entrega no próprio perfil: mesmo título e status viram uma carta só, com os nomes. */
@@ -32,17 +35,21 @@ const Section = ({ title, sub, children }: { title: string; sub: string; childre
 );
 
 /** O que chega à mesa por outros caminhos: as cartas "Para a mesa" do deck de ferramentas e as entregas ligadas à iniciativa. */
-export function MesaLigacoes({ projectId, initiativeId, paths, deliveries, own }: { projectId: string; initiativeId: string; paths: MesaPath[]; deliveries: MesaDelivery[]; /** o IC só recebe as próprias entregas */ own: boolean }) {
+export function MesaLigacoes({ projectId, initiativeId, paths, deliveries, own, closed, talks, onTalk }: { closed: boolean; talks: Conversations; onTalk: (thread: string) => void; projectId: string; initiativeId: string; paths: MesaPath[]; deliveries: MesaDelivery[]; /** o IC só recebe as próprias entregas */ own: boolean }) {
   const open = (personId: string) => `/p/${projectId}/pessoas/${personId}/entregas`;
   return (<>
     {paths.length > 0 && (
       <Section title="Caminhos escolhidos" sub="Vieram do deck de ferramentas. Ficam com o time: não entram na análise.">
         {paths.map((p) => (
-          <Card key={p.id} size="free" bg={toolById(p.toolId)?.bg ?? 'var(--lilac-300)'} href={`/p/${projectId}/iniciativas/${initiativeId}/momento?deck=${encodeURIComponent(p.toolId)}&carta=${p.id}`} aria-label={`Abrir o caminho ${p.title}, de ${p.tool}`}>
+          <Card key={p.id} as="article" className="coops-enter" size="free" bg={toolById(p.toolId)?.bg ?? 'var(--lilac-300)'}>
             <span style={label(11, '0.08em')}>{p.tool.toUpperCase()}</span>
-            <CardTitle>{p.title}</CardTitle>
+            <CoopsLink href={`/p/${projectId}/iniciativas/${initiativeId}/momento?deck=${encodeURIComponent(p.toolId)}&carta=${p.id}`} aria-label={`Abrir o caminho ${p.title}, de ${p.tool}`} className="co-path"><CardTitle>{p.title}</CardTitle></CoopsLink>
             {p.note && <span className="ds-clamp" style={{ ['--lines' as string]: 4, fontSize: 'var(--fs-14)', lineHeight: 1.4 }}><b>Nota:</b> {p.note}</span>}
-            <span style={{ marginTop: 'auto', width: '100%' }}><CardFoot lines={3}><b>Próximo passo:</b> {p.nextStep}</CardFoot></span>
+            <span style={{ marginTop: 'auto', width: '100%' }}><CardFoot lines={0}>
+              <span className="ds-clamp" style={{ ['--lines' as string]: 3 }}><b>Próximo passo:</b> {p.nextStep}</span>
+              {p.decidedBy && <span style={{ overflowWrap: 'anywhere' }}>Escolhido por {p.decidedBy}</span>}
+            </CardFoot></span>
+            <span><CommentButton thread={conversaDoCaminho(p.id)} title={p.title} talks={talks} closed={closed} onOpen={onTalk} /></span>
           </Card>
         ))}
       </Section>

@@ -33,3 +33,24 @@ export async function managerUserOf(projectId: string, who: { userId: string } |
   const lead = person?.reportsTo.map((r) => r.leadership.person.userId).find((id) => id && id !== person.userId);
   return lead ?? project.ownerId;
 }
+
+/**
+ * Contas que recebem um comentário na iniciativa: participantes, quem abriu sem ser uma pessoa do projeto e quem já comentou na mesma conversa.
+ * Só quem ainda tem conta ativa e acesso ao projeto.
+ */
+export async function commentAudience(projectId: string, initiativeId: string, thread: string): Promise<string[]> {
+  const [initiative, participants, authors] = await Promise.all([
+    db.initiative.findUnique({ where: { id: initiativeId }, select: { createdById: true } }),
+    db.initiativeParticipant.findMany({ where: { initiativeId, person: { deletedAt: null, userId: { not: null } } }, select: { person: { select: { userId: true } } } }),
+    db.initiativeComment.findMany({ where: { initiativeId, thread }, distinct: ['authorId'], select: { authorId: true } }),
+  ]);
+  const opener = initiative?.createdById;
+  const isPerson = opener ? await db.person.findFirst({ where: { projectId, userId: opener, deletedAt: null }, select: { id: true } }) : null;
+  const ids = new Set([...participants.map((p) => p.person.userId!), ...authors.map((a) => a.authorId), ...(opener && !isPerson ? [opener] : [])]);
+  if (!ids.size) return [];
+  const users = await db.user.findMany({
+    where: { id: { in: [...ids] }, blockedAt: null, OR: [{ projectsOwned: { some: { id: projectId } } }, { persons: { some: { projectId, deletedAt: null } } }] },
+    select: { id: true },
+  });
+  return users.map((u) => u.id);
+}

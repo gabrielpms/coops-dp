@@ -1,6 +1,6 @@
 # Aviso de quem vê a saúde
 
-Status: pronto para merge
+Status: no ar
 Pedido em: 27/12/2026 · Branch: claude/project-thread-180ijs · PR: https://github.com/gabrielpms/coops-dp/pull/174
 
 ## Pedido

@@ -1,5 +1,5 @@
 'use client';
-import { AddCard, Card, CardTop } from '@/components/ds/Card';
+import { AddCard, Card, CardTag, CardTop } from '@/components/ds/Card';
 import { Input, TextArea } from '@/components/ds/Field';
 import { Button, buttonClass } from '@/components/ds/Button';
 import { LongText } from '@/components/ds/LongText';
@@ -11,6 +11,11 @@ import { UnreadMark } from '@/components/initiative/MaterialClaude';
 import { CLAUDE_MAX_FILES, claudePicks } from '@/lib/material';
 import { useMaterialUpload } from '@/components/initiative/useMaterialUpload';
 import { useKeptDrafts } from '@/components/initiative/useKeptDrafts';
+import { useConversations } from '@/components/initiative/useConversations';
+import { CommentButton, ConversationSheet } from '@/components/initiative/Conversation';
+import { threadTitle, useOpenThread } from '@/components/initiative/useOpenThread';
+import { InitiativeTeam } from '@/components/initiative/InitiativeTeam';
+import { conversaDoContexto, type Contagens, type Participante } from '@/lib/initiativeThreads';
 import { InitiativeIcon } from '@/components/ds/icons/InitiativeIcon';
 import { InlineNotice } from '@/components/ds/InlineNotice';
 import { McpDeck } from '@/components/admin/McpDeck';
@@ -33,13 +38,14 @@ type Draft = { text: string; links: string[]; link: string; figmaUrl: string };
 const MOMENTS = ['', 'Entendimento do desafio', 'Soft prepare', 'Explore the solutions', 'Risk mitigation', 'Articulando decisões'];
 const CLOSED_MSG = 'Esta iniciativa foi encerrada. Reabra para fazer mudanças.'; // a mesma da API
 
-export function MesaClient({ user, projectId, initiative, cards, attachments, paths, deliveries, resolved, hasAnalysis, readiness, people, suggested, closing, closeDraft: draft0 }: {
+export function MesaClient({ user, projectId, initiative, cards, attachments, paths, deliveries, resolved, hasAnalysis, readiness, people, suggested, closing, closeDraft: draft0, team, counts, openThread }: {
+  team: Participante[]; counts: Contagens; /** conversa que já abre na chegada (`?conversa=`) */ openThread: string | null;
   readiness: Readiness;
   /** já existe uma análise concluída do agente para esta iniciativa */ hasAnalysis: boolean;
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; projectId: string;
   initiative: { id: string; product: string; problem: string; need: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; momentReason: string };
   cards: Card[]; attachments: Att[]; paths: MesaPath[]; deliveries: MesaDelivery[]; resolved: { question: string; summary: string }[];
-  /** pessoas ativas do projeto */ people: { id: string; name: string }[]; /** quem abriu e quem está vendo */ suggested: string[]; closing: Closing; closeDraft: CloseDraft | null;
+  /** pessoas ativas do projeto */ people: { id: string; name: string }[]; /** quem abriu e quem está vendo, para o encerramento sem ninguém na mesa */ suggested: string[]; closing: Closing; closeDraft: CloseDraft | null;
 }) {
   const { refresh, go } = useCoopsRouter();
   const closed = initiative.status === 'ENCERRADA';
@@ -52,6 +58,8 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
   const [closeDraft, setCloseDraft] = useState(draft0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const talks = useConversations(initiative.id, counts);
+  const { talk, openTalk, closeTalk } = useOpenThread(openThread);
   const api = `/api/initiatives/${initiative.id}`;
   const filesOf = (k: string) => attachments.filter((a) => a.kind === k);
   const picks = claudePicks(attachments); // a mesma escolha do briefing
@@ -125,9 +133,10 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
           <span style={{ ...label(12, '0.1em'), color: 'var(--lilac-300)' }}>{initiative.product.toUpperCase()} · MESA DA INICIATIVA</span>
           <h1 style={{ margin: 0, fontSize: 'clamp(32px, 5vw, 48px)', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1.05 }}>Dê profundidade com cartas de contexto</h1>
           {closed && <ClosedSummary initiativeId={initiative.id} closing={closing} onSaved={refresh} />}
+          <InitiativeTeam initiativeId={initiative.id} team={team} people={people} closed={closed} talks={talks} onTalk={openTalk} onRefresh={refresh} />
           <div style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap', marginTop: 8 }}>
             {canEdit && <Button variant="primary" size="md" disabled={busy} onClick={identify} style={{ cursor: busy ? 'wait' : 'pointer' }}>{initiative.moment ? 'Analisar de novo com o meu Claude' : 'Analisar com o meu Claude'}</Button>}
-            {closed ? <Button variant="ghost" size="md" disabled={busy} onClick={reopen}>Reabrir</Button> : <Button variant="ghost" size="md" onClick={() => { setError(null); setFinishing(true); }}>Finalizar iniciativa</Button>}
+            {closed ? <Button variant="ghost" size="md" disabled={busy} onClick={reopen}>Reabrir</Button> : <Button variant="ghost" size="md" onClick={() => { setError(null); setFinishing(true); refresh(); /* quem entrou ou saiu da mesa por outra tela aparece no deck */ }}>Finalizar iniciativa</Button>}
           </div>
           {hasAnalysis && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/analise`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ver a análise do agente →</CoopsLink>}
           {initiative.moment && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/momento`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ver ferramentas do momento →</CoopsLink>}
@@ -152,14 +161,28 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
                 {c.text && <span style={{ fontSize: 'var(--fs-15)', lineHeight: 1.4, whiteSpace: 'pre-wrap' }}>{c.text}</span>}
                 {filesOf(k).map((f) => <span key={f.id} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><a href={`/api/attachments/${f.id}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontSize: 'var(--fs-13)', wordBreak: 'break-all' }}>📎 {f.name} · {sizeLabel(f.size)}</a><UnreadMark mime={f.mime} reason={left.get(f.id)} /></span>)}
                 {c.links.map((l) => <a key={l} href={/^https?:\/\//i.test(l) ? l : `https://${l}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontSize: 'var(--fs-13)', wordBreak: 'break-all' }}>{l}</a>)}
-                {canEdit && <Button variant="dark" size="sm" onClick={() => open(k)} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Editar</Button>}
+                <span style={{ marginTop: 'auto', display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
+                  {canEdit && <Button variant="dark" size="sm" onClick={() => open(k)}>Editar</Button>}
+                  <CommentButton thread={conversaDoContexto(k)} title={m.title} talks={talks} closed={closed} onOpen={openTalk} />
+                </span>
+              </Card>
+            ) : talks.count(conversaDoContexto(k)) > 0 ? (
+              // tirada da mesa, mas com conversa: o que o time disse continua à mão
+              <Card as="article" key={k} size="free" className="" bg="var(--ink-300)">
+                <span style={label(11, '0.08em')}>{m.title.toUpperCase()}</span>
+                <CardTag>FORA DA MESA</CardTag>
+                {canEdit && drafts[k] && <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}>Rascunho salvo: continue de onde parou</span>}
+                <span style={{ marginTop: 'auto', display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
+                  {canEdit && <Button variant="dark" size="sm" aria-label={`Adicionar ${m.title}`} onClick={() => open(k)}>Adicionar</Button>}
+                  <CommentButton thread={conversaDoContexto(k)} title={m.title} talks={talks} closed={closed} onOpen={openTalk} />
+                </span>
               </Card>
             ) : canEdit ? (
               <AddCard key={k} size="free" title={m.title} sub={drafts[k] ? 'Rascunho salvo: continue de onde parou' : m.hint} aria={`Adicionar ${m.title}`} onClick={() => open(k)} />
             ) : null;
           })}
         </section>
-        <MesaLigacoes projectId={projectId} initiativeId={initiative.id} paths={paths} deliveries={deliveries} own={user.role === 'IC'} />
+        <MesaLigacoes projectId={projectId} initiativeId={initiative.id} paths={paths} deliveries={deliveries} own={user.role === 'IC'} closed={closed} talks={talks} onTalk={openTalk} />
       </div>
 
       {editing && (
@@ -220,6 +243,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
         </BottomSheet>
       )}
 
+      {talk && <ConversationSheet title={threadTitle(talk, paths)} initiativeId={initiative.id} thread={talk} closed={closed} talks={talks} onClosed={refresh} onClose={closeTalk} />}
       {finishing && <CloseDeck initiativeId={initiative.id} product={initiative.product} people={people} suggested={suggested} closing={closing} draft={closeDraft} onDraftChange={setCloseDraft} onClose={() => setFinishing(false)} onSaved={() => { setFinishing(false); refresh(); }} onStale={refresh} />}
       {claude === 'panel' && <ClaudeAnalysisSheet api={api} initiativeId={initiative.id} product={initiative.product} analyzed={hasAnalysis} files={attachments.length} unread={picks.left.map((x) => ({ name: x.file.name, reason: x.reason }))} blocked={readiness.agent.ok ? null : readiness} onClose={() => { setClaude('off'); refresh(); }} onConnect={() => setClaude('connect')} onDone={() => go(`/p/${projectId}/iniciativas/${initiative.id}/analise`)} />}
       {claude === 'connect' && <McpDeck onClose={() => setClaude('panel')} />}
