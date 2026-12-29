@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 process.env.SESSION_SECRET = 'a'.repeat(40);
 
 // As páginas e rotas reais contra um banco em memória que aplica o `where` e o `select` da consulta.
-const s = vi.hoisted(() => ({ user: null as any, cards: [] as any[], deliveries: [] as any[], plays: [] as any[], created: [] as any[], stored: [] as string[], updates: [] as any[], removed: 0, closed: false, dbDown: false, race: false }));
+const s = vi.hoisted(() => ({ user: null as any, cards: [] as any[], deliveries: [] as any[], plays: [] as any[], created: [] as any[], stored: [] as string[], updates: [] as any[], removed: 0, closed: false, dbDown: false, race: false, tableOpen: true }));
 vi.mock('@/lib/session', () => ({ sessionUser: async () => s.user, currentUser: async () => s.user }));
 vi.mock('next/navigation', () => ({ redirect: (to: string) => { throw new Error(`redirect ${to}`); }, notFound: () => { throw new Error('404'); } }));
 vi.mock('@/app/p/[projectId]/iniciativas/[id]/mesa/MesaClient', () => ({ MesaClient: () => null }));
@@ -19,12 +19,13 @@ vi.mock('@/lib/db', () => {
     agentRun: { findFirst: async () => null },
     person: { findMany: async () => [{ id: 'p9', name: 'Bia', userId: 'u9' }] }, draft: { findUnique: async () => null },
     project: { findUnique: async () => ({ ownerId: 'u1', owner: { figmaToken: s.user.figmaToken } }) },
-    initiative: { findFirst: async ({ where }: any) => (where.project.OR[0].ownerId === 'fora' ? null : { id: 'i1', projectId: 'p1', product: 'X', status: 'ABERTA', moment: 1, tableOpenedAt: new Date(), contextCards: [], doubts: [], participants: [], attachments: [{ id: 'a', kind: 'FLUXO', name: 'n.md', mime: 'text/markdown', size: 3 }], plays: s.plays }) },
-    responseCard: { findMany: find(() => s.cards) }, delivery: { findMany: find(() => s.deliveries) },
+    initiative: { findFirst: async ({ where }: any) => (where.project.OR[0].ownerId === 'fora' ? null : { id: 'i1', projectId: 'p1', product: 'X', status: 'ABERTA', moment: 1, tableOpenedAt: s.tableOpen ? new Date() : null, contextCards: [], doubts: [], attachments: [{ id: 'a', kind: 'FLUXO', name: 'n.md', mime: 'text/markdown', size: 3 }], plays: s.plays }) },
+    responseCard: { findMany: find(() => s.cards), findFirst: async (q: any) => (await find(() => s.cards)(q))[0] ?? null }, delivery: { findMany: find(() => s.deliveries) },
     toolPlay: { findUnique: async () => s.plays[0] ?? null, create: async ({ data }: any) => { if (s.race || s.plays.length) { s.plays = [{ id: 'dela' }]; throw Object.assign(new Error('unique'), { code: 'P2002' }); } s.plays = [{ id: 'd1', ...data }]; return s.plays[0]; } },
     $transaction: async (fn: any) => fn({ initiative: { updateMany: async () => ({ count: s.closed ? 0 : 1 }) }, attachment: { createMany: async ({ data }: any) => { if (s.dbDown) throw new Error('fora'); s.created.push(...data); } } }),
     attachment: { create: async ({ data }: any) => { s.created.push(data); return { id: 'n1' }; }, findMany: async () => [{ kind: 'FLUXO', name: 'Antiga.jpg' }] },
-    user: { update: async ({ data }: any) => { s.updates.push(data); return { ...s.user, ...data, anthropicSkills: null }; } },
+    initiativeParticipant: { findMany: async () => [{ person: { id: 'p9', name: 'Bia', avatar: null, email: 'b@x.com' } }] }, initiativeComment: { groupBy: async () => [{ thread: 'INICIATIVA', _count: { _all: 2 } }] },
+    user: { findMany: async ({ where }: any) => where.id.in.map((id: string) => ({ id, name: `Conta ${id}` })), update: async ({ data }: any) => { s.updates.push(data); return { ...s.user, ...data, anthropicSkills: null }; } },
   } };
 });
 
@@ -40,15 +41,15 @@ import { sealSecret } from '@/lib/secret';
 
 const params = Promise.resolve({ projectId: 'p1', id: 'i1' });
 const req = (body: unknown) => new Request('http://x/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-const mesa = async () => ((await MesaPage({ params })) as any).props;
-beforeEach(() => { s.user = { id: 'u2', role: 'IC', name: 'Ana', email: 'a@x.com' }; for (const k of ['cards', 'deliveries', 'plays', 'created', 'stored', 'updates'] as const) s[k] = []; s.removed = 0; s.closed = s.dbDown = s.race = false; });
+const mesa = async (q: { conversa?: string | string[] } = {}) => ((await MesaPage({ params, searchParams: Promise.resolve(q) })) as any).props;
+beforeEach(() => { s.user = { id: 'u2', role: 'IC', name: 'Ana', email: 'a@x.com' }; for (const k of ['cards', 'deliveries', 'plays', 'created', 'stored', 'updates'] as const) s[k] = []; s.removed = 0; s.closed = s.dbDown = s.race = false; s.tableOpen = true; });
 
 describe('o que foi para a mesa', () => {
-  const card = (id: string, over: object = {}) => ({ id, title: `T${id}`, nextStep: 'passo', note: null, decision: 'KEPT', description: 'não vai', play: { initiativeId: 'i1', toolId: 'jtbd' }, ...over });
+  const card = (id: string, over: object = {}) => ({ id, title: `T${id}`, nextStep: 'passo', note: null, decision: 'KEPT', decidedById: null, description: 'não vai', play: { initiativeId: 'i1', toolId: 'jtbd' }, ...over });
   const delivery = (id: string, over: object = {}) => ({ id, title: `E${id}`, status: 'ENTREGUE', impact: 'segredo', role: 'papel', links: ['l'], initiativeId: 'i1', deletedAt: null, person: { id: 'p9', name: 'Bia', email: 'b@x.com', userId: 'u9', projectId: 'p1', deletedAt: null }, ...over });
   it('mostra só os caminhos com decisão "para a mesa" desta iniciativa', async () => {
-    s.cards = [card('1', { note: 'n' }), card('2', { decision: 'DISCARDED' }), card('3', { decision: null }), card('4', { play: { initiativeId: 'outra', toolId: 'jtbd' } }), card('5', { play: { initiativeId: 'i1', toolId: 'sumiu' } })];
-    expect((await mesa()).paths).toEqual([{ toolId: 'jtbd', tool: 'Jobs to be done', id: '1', title: 'T1', nextStep: 'passo', note: 'n' }]);
+    s.cards = [card('1', { note: 'n', decidedById: 'u9' }), card('6'), card('2', { decision: 'DISCARDED' }), card('3', { decision: null }), card('4', { play: { initiativeId: 'outra', toolId: 'jtbd' } }), card('5', { play: { initiativeId: 'i1', toolId: 'sumiu' } })];
+    expect((await mesa()).paths).toEqual([{ toolId: 'jtbd', tool: 'Jobs to be done', id: '1', title: 'T1', nextStep: 'passo', note: 'n', decidedBy: 'Conta u9' }, { toolId: 'jtbd', tool: 'Jobs to be done', id: '6', title: 'T6', nextStep: 'passo', note: '', decidedBy: null }]);
   });
   it('mostra as entregas ligadas só com os campos do contrato; apagada, de outra iniciativa ou de quem saiu do projeto não aparece', async () => {
     s.user.role = 'MANAGER';
@@ -75,6 +76,24 @@ describe('o que foi para a mesa', () => {
   it('quem é de fora do projeto recebe 404', async () => {
     s.user.id = 'fora';
     await expect(mesa()).rejects.toThrow('404');
+  });
+});
+
+describe('abrir uma conversa pelo endereço', () => {
+  const card = (decision: string | null) => { s.cards = [{ id: 'c1', title: 'T', nextStep: '', note: null, decision, decidedById: null, play: { initiativeId: 'i1', toolId: 'jtbd' } }]; };
+  it('na mesa: a geral, a de contexto e a do caminho que está nela, com quem participa e as contagens', async () => {
+    card('KEPT');
+    for (const conversa of ['INICIATIVA', 'CONTEXTO:FLUXO', 'CAMINHO:c1']) expect((await mesa({ conversa })).openThread).toBe(conversa);
+    expect(await mesa()).toMatchObject({ openThread: null, team: [{ id: 'p9', name: 'Bia', avatar: null }], counts: { INICIATIVA: 2 } });
+  });
+  it('caminho fora da mesa abre no deck, na aba da conversa', async () => {
+    for (const d of [null, 'DISCARDED']) { card(d); await expect(mesa({ conversa: 'CAMINHO:c1' })).rejects.toThrow('redirect /p/p1/iniciativas/i1/momento?deck=jtbd&carta=c1&aba=conversa'); }
+  });
+  it('sem mesa aberta vai ao Confere com a mesma conversa; a desconhecida é ignorada', async () => {
+    for (const conversa of ['CAMINHO:outro', 'CONTEXTO:X', '//x.com', ['INICIATIVA', 'INICIATIVA']]) expect((await mesa({ conversa })).openThread).toBeNull();
+    s.tableOpen = false;
+    await expect(mesa({ conversa: 'INICIATIVA' })).rejects.toThrow('redirect /p/p1/iniciativas/i1?conversa=INICIATIVA');
+    await expect(mesa({ conversa: '&x=1' })).rejects.toThrow(/iniciativas\/i1$/);
   });
 });
 

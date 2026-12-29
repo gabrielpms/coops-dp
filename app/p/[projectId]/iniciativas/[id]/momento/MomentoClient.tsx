@@ -4,6 +4,9 @@ import { TextArea } from '@/components/ds/Field';
 import { Button, ButtonLink } from '@/components/ds/Button';
 import { InlineNotice } from '@/components/ds/InlineNotice';
 import { useCardSaves, type Decision } from '@/components/initiative/useCardSaves';
+import { Conversation } from '@/components/initiative/Conversation';
+import { useConversations } from '@/components/initiative/useConversations';
+import { conversaDoCaminho, type Contagens } from '@/lib/initiativeThreads';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -15,13 +18,15 @@ import { TOOL_ICON_PARTS } from '@/components/ds/icons/ToolIcons';
 import { label, mono } from '@/components/ds/tokens';
 import { MOMENTS, type Tool } from '@/lib/tools';
 
-type RCard = { id: string; title: string; tag: string; description: string; impact: string; effort: string; metric: string; nextStep: string; decision: Decision | null; note: string };
+type RCard = { id: string; title: string; tag: string; description: string; impact: string; effort: string; metric: string; nextStep: string; decision: Decision | null; /** nome de quem decidiu; nulo se pendente ou decidida antes de isso ser gravado */ decidedBy: string | null; note: string };
+type Facet = 'how' | 'notes' | 'talk';
 type Play = { id: string; toolId: string; cards: RCard[] };
 
-export function MomentoClient({ user, projectId, initiative, tools, plays, initialDeck }: {
+export function MomentoClient({ user, projectId, initiative, tools, plays, initialDeck, counts, initialFacet }: {
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; projectId: string;
   initiative: { id: string; product: string; moment: number; reason: string; closed: boolean }; tools: Tool[]; plays: Play[];
   /** ferramenta cujo deck já abre na chegada (`?deck=`, vindo da mesa) */ initialDeck: string | null;
+  counts: Contagens; /** `talk` com `?aba=conversa`, vindo de uma Novidade */ initialFacet: Facet;
 }) {
   const { refresh, go } = useCoopsRouter();
   const router = useRouter(); // sem a cortina: a página é a mesma
@@ -30,7 +35,8 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
   const canPlay = !initiative.closed;
   const [openPlay, setOpenPlay] = useState<string | null>(() => plays.find((p) => p.toolId === initialDeck)?.id ?? null);
   const [grid, setGrid] = useState(false); // leque com todas as cartas
-  const [facet, setFacet] = useState<'how' | 'notes'>('how');
+  const [facet, setFacet] = useState<Facet>(initialFacet);
+  const talks = useConversations(initiative.id, counts);
   const [wait, setWait] = useState(false); // deck sendo montado
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -42,6 +48,26 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
   const reviewed = cards.length - pending.length;
   const [openCard, setOpenCard] = useState<string | null>(() => (play?.cards.some((c) => c.id === fromMesa) ? fromMesa : null));
   const current = cards.find((c) => c.id === openCard) ?? pending[0] ?? null;
+  // Quem chega para ler a conversa a encontra à vista: as abas no topo, ou o comentário mais novo, se a conversa não cabe entre elas e a faixa das cartas.
+  const arriving = useRef(initialFacet === 'talk');
+  const showTalk = (root: HTMLElement) => {
+    const box = sheet.current;
+    if (!arriving.current || !box) return;
+    arriving.current = false;
+    // pela posição no layout: a folha e a carta ainda estão entrando, e a animação muda o que o getBoundingClientRect diz
+    const top = (el: HTMLElement) => { let y = 0; for (let e: HTMLElement | null = el; e && e !== box; e = e.offsetParent as HTMLElement | null) y += e.offsetTop; return y; };
+    const gap = 16, room = box.clientHeight - (box.querySelector<HTMLElement>('.s11-dock')?.offsetHeight ?? 0) - gap;
+    const last = [...root.querySelectorAll<HTMLElement>('.co-msg')].at(-1) ?? root, end = top(last) + last.offsetHeight;
+    if (end <= box.scrollTop + room) return;
+    const tabs = top(box.querySelector<HTMLElement>('[aria-label="Aprofundar"]') ?? root) - gap;
+    box.scrollTop = end - tabs <= room ? tabs : top(last) - gap;
+  };
+  // a pessoa já estava nesta tela quando tocou em uma Novidade: o endereço muda, e o deck abre na carta certa
+  useEffect(() => {
+    const p = plays.find((x) => x.toolId === initialDeck);
+    if (!p) return;
+    setOpenPlay(p.id); setGrid(false); setFacet(initialFacet); arriving.current = initialFacet === 'talk'; setOpenCard(p.cards.some((c) => c.id === fromMesa) ? fromMesa : null);
+  }, [initialDeck, fromMesa, initialFacet]); // eslint-disable-line react-hooks/exhaustive-deps
   const api = `/api/initiatives/${initiative.id}`;
 
   const jogar = async (toolId: string) => {
@@ -76,7 +102,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
     if (r.ok) { setOpenCard(null); refresh(); } else if (!r.closed) setAgainError(r.reason);
   };
   const [backTo, setBackTo] = useState<string | null>(null); // a ferramenta que recebe o foco quando o deck fecha
-  const close = () => { setOpenPlay(null); setOpenCard(null); setGrid(false); setWait(false); if (window.location.search) router.replace(path, { scroll: false }); else refresh(); setBackTo(play?.toolId ?? null); }; // sem o ?deck no endereço, recarregar não reabre
+  const close = () => { talks.flush(); setOpenPlay(null); setOpenCard(null); setGrid(false); setWait(false); if (window.location.search) router.replace(path, { scroll: false }); else refresh(); setBackTo(play?.toolId ?? null); }; // sem o ?deck no endereço, recarregar não reabre
   useEffect(() => { if (!initiative.closed) setError(null); else setAgainError(null); }, [initiative.closed]); // reaberta: o aviso de encerrada sai
   useEffect(() => { if (play) setWait(false); }, [play]);
 
@@ -84,7 +110,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
   useEffect(() => {
     if (!play || !current || !canPlay || current.decision) return;
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === 'TEXTAREA') return;
+      if (facet === 'talk' || (e.target as HTMLElement | null)?.tagName === 'TEXTAREA') return; // na conversa, ou escrevendo a nota: a seta não decide
       if (e.key === 'ArrowLeft') void decide(current.id, 'DISCARDED'); else if (e.key === 'ArrowRight') void decide(current.id, 'KEPT');
     };
     window.addEventListener('keydown', onKey);
@@ -126,6 +152,8 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
   const retry = () => { if (error) setError(null); badDecisions.forEach((id) => void decide(id, saves.failed[id].decision)); badNotes.forEach(saves.saveNote); if (againError !== null) void again(); };
   const canRetry = canPlay && (badDecisions.length > 0 || badNotes.length > 0 || againError !== null);
   const notice = warning && <InlineNotice action={canRetry ? { label: savingNotes ? 'Salvando…' : 'Tentar de novo', onClick: retry } : undefined}>{warning}</InlineNotice>;
+  const thread = current ? conversaDoCaminho(current.id) : '';
+  const decider = current?.decision ? (current.mine ? user.name : current.decidedBy) : null;
   const draft = current ? saves.drafts[current.id] : undefined;
   // o botão que some depois de gravar levava o foco junto: ele volta para a folha, e não para a página atrás dela
   const sheet = useRef<HTMLElement>(null);
@@ -268,6 +296,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
                             <span style={{ ...mono, fontSize: 'var(--fs-10-5)', letterSpacing: '0.06em' }}>CAMINHO {n} DE {cards.length}</span>
                             <span style={{ flex: 1 }} />
                             {current.decision && <span style={{ ...mono, fontSize: 'var(--fs-9-5)', fontWeight: 700, background: current.decision === 'KEPT' ? 'var(--deck-agente)' : 'var(--paper)', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '3px 8px' }}>{current.decision === 'KEPT' ? 'NA MESA' : 'DESCARTADA'}</span>}
+                            {decider && <span style={{ ...mono, fontSize: 'var(--fs-10)', letterSpacing: '0.06em', minWidth: 0, overflowWrap: 'anywhere' }}>{current.decision === 'KEPT' ? 'ESCOLHIDO' : 'DESCARTADO'} POR {decider.toUpperCase()}</span>}
                             <button type="button" onClick={() => (done ? setOpenCard(null) : setGrid(true))} className="s11-btn" style={{ fontFamily: 'inherit', fontSize: 'var(--fs-12-5)', fontWeight: 600, color: 'var(--ink-900)', background: 'transparent', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-10)', padding: '6px 12px', cursor: 'pointer' }}>{done ? 'Voltar ao resumo' : 'Ver todas as cartas'}</button>
                           </div>
                           <h3 id="s11-ftitle" style={{ margin: 0, fontSize: 'clamp(24px, 3.5vw, 32px)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.08 }}>{current.title}</h3>
@@ -280,10 +309,10 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
                           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-12)', flexWrap: 'wrap', background: 'var(--paper)', border: '2px solid var(--ink-900)', borderRadius: 'var(--r-14)', padding: '12px 14px' }}><span style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', flex: '1 1 240px' }}><span style={{ ...mono, fontSize: 'var(--fs-10)', color: 'var(--lilac-700)' }}>SE FOR PARA A MESA, O PRÓXIMO PASSO É</span><b style={{ fontSize: 'var(--fs-16)' }}>{current.nextStep}</b></span></div>
                         </header>
                         <div role="tablist" aria-label="Aprofundar" style={{ display: 'flex', gap: 'var(--sp-6)', flexWrap: 'wrap', padding: '0 26px 14px' }}>
-                          {([['how', 'Como seguir'], ['notes', 'Suas notas']] as const).map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={facet === k} onClick={() => setFacet(k)} className="s11-facet">{t}</button>)}
+                          {([['how', 'Como seguir'], ['notes', 'Suas notas'], ['talk', `Conversa${talks.count(thread) ? ` · ${talks.count(thread)}` : ''}`]] as const).map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={facet === k} onClick={() => setFacet(k)} className="s11-facet">{t}</button>)}
                         </div>
                         <div id="s11-fbody" role="tabpanel" style={{ borderTop: '1.5px solid var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 45%, transparent)', padding: '20px 26px 24px', minHeight: 140 }}>
-                          {facet === 'how' ? <p style={{ margin: 0, fontSize: 'var(--fs-16)', lineHeight: 1.65 }}>{current.description} Se for para a mesa: <b>{current.nextStep}</b></p> : (
+                          {facet === 'how' ? <p style={{ margin: 0, fontSize: 'var(--fs-16)', lineHeight: 1.65 }}>{current.description} Se for para a mesa: <b>{current.nextStep}</b></p> : facet === 'talk' ? <Conversation key={thread} tone="card" initiativeId={initiative.id} thread={thread} closed={initiative.closed} talks={talks} onClosed={refresh} onReady={showTalk} /> : (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
                               <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={{ ...mono, fontSize: 'var(--fs-10)' }}>SUAS NOTAS{draft && draft.error !== null && ' · NÃO SALVA'}</span>
                                 <TextArea key={current.id} aria-label="Nota sobre este caminho" aria-invalid={(draft && draft.error !== null) || undefined} maxLength={1000} readOnly={!canPlay} placeholder="Anote o que levar para o squad" value={current.note} onChange={(e) => saves.typeNote(current.id, e.target.value)} onBlur={() => { if (canPlay || draft?.error === null) saves.saveNote(current.id); }} style={{ minHeight: 90 }} /></label>

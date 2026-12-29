@@ -8,6 +8,11 @@ import { AppHeader } from '@/components/ds/AppHeader';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { useKeptDrafts } from '@/components/initiative/useKeptDrafts';
+import { useConversations } from '@/components/initiative/useConversations';
+import { ConversationSheet } from '@/components/initiative/Conversation';
+import { threadTitle, useOpenThread } from '@/components/initiative/useOpenThread';
+import { InitiativeTeam } from '@/components/initiative/InitiativeTeam';
+import type { Contagens, Participante } from '@/lib/initiativeThreads';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { AgentCardIcon, BannerAgent, type AgentKind } from '@/components/ds/icons/AgentIcons';
@@ -17,14 +22,18 @@ import { plural } from '@/lib/format';
 type Msg = { id: string; role: 'USER' | 'AGENT'; text: string };
 type Doubt = { id: string; question: string; resolved: boolean; summary: string; messages: Msg[] };
 
-export function ConfereClient({ user, projectId, initiative, doubts }: {
+export function ConfereClient({ user, projectId, initiative, doubts, team, people, counts, openThread, closed: ended }: {
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; projectId: string;
   initiative: { id: string; product: string; problem: string; need: string; deducedNeed: string; tableOpened: boolean }; doubts: Doubt[];
+  team: Participante[]; /** pessoas ativas do projeto */ people: { id: string; name: string }[]; counts: Contagens; /** conversa que já abre na chegada (`?conversa=`) */ openThread: string | null; closed: boolean;
 }) {
   const { refresh, go: push } = useCoopsRouter();
   const [openId, setOpenId] = useState<string | null>(null);
   const { drafts, put, flush } = useKeptDrafts<string>('initiative:doubts', initiative.id); // respostas ainda não enviadas, por dúvida
-  const [closed, setClosed] = useState(false); // outra pessoa encerrou com esta tela aberta: reabrir é na mesa
+  const [closedNow, setClosed] = useState(false); // outra pessoa encerrou com esta tela aberta: reabrir é na mesa
+  const closed = ended || closedNow;
+  const talks = useConversations(initiative.id, counts);
+  const { talk, openTalk, closeTalk } = useOpenThread(openThread);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const missing = doubts.filter((d) => !d.resolved).length;
@@ -61,6 +70,8 @@ export function ConfereClient({ user, projectId, initiative, doubts }: {
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
         <OpenDeckBanner alertsPage="iniciativas" bg="var(--deck-agente)" icon={<BannerAgent />} back={{ href: `/p/${projectId}/iniciativas`, label: 'Iniciativas' }} title="Confere se entendi?" desc={missing > 0 ? `${initiative.product}: o agente tem ${missing} ${plural(missing, 'dúvida', 'dúvidas')} para resolver antes de abrir a mesa.` : `${initiative.product}: tudo entendido. ${initiative.tableOpened ? 'A mesa já está aberta.' : 'Falta confirmar para abrir a mesa.'}`} />
+
+        <InitiativeTeam initiativeId={initiative.id} team={team} people={people} closed={closed} talks={talks} onTalk={openTalk} onRefresh={refresh} />
 
         <section aria-label="O que o agente entendeu" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>
           {info('PRODUTO', 'var(--lilac-300)', initiative.product, 'prod')}
@@ -117,6 +128,7 @@ export function ConfereClient({ user, projectId, initiative, doubts }: {
           {closed && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/mesa`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ir para a mesa →</CoopsLink>}
         </BottomSheet>
       )}
+      {talk && <ConversationSheet title={threadTitle(talk)} initiativeId={initiative.id} thread={talk} closed={closed} talks={talks} onClosed={() => { setClosed(true); refresh(); }} onClose={closeTalk} />}
     </div>
   );
 }

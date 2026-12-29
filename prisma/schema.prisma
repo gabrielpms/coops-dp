@@ -338,22 +338,39 @@ model Initiative {
   closeDelivery String? // nome da entrega confirmado no encerramento
   closedAt      DateTime?
   participants  InitiativeParticipant[]
+  comments      InitiativeComment[]
   createdById   String? // quem abriu; nulo nas iniciativas anteriores às Novidades
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
 }
 
-// Quem participou, marcado no encerramento. Reabrir não apaga as linhas.
+// Quem participa, desde o começo; no encerramento, quem participou. Reabrir e cancelar não apagam as linhas.
 model InitiativeParticipant {
   initiativeId String
   initiative   Initiative @relation(fields: [initiativeId], references: [id], onDelete: Cascade)
   personId     String
   person       Person     @relation(fields: [personId], references: [id], onDelete: Cascade)
-  deliveryId   String? // entrega criada pelo encerramento; nulo se a pessoa já tinha a sua. Sem relação
+  deliveryId   String? // entrega criada pela iniciativa; nulo enquanto não há, ou se a pessoa já tinha a sua. Sem relação
+  deliveryDate DateTime? // última data que a Coops gravou nessa entrega; nulo se ela nasceu no encerramento (lib/initiativeDelivery.ts)
+  deliveryPaused Boolean @default(false) // a Coops pausou a entrega ao cancelar; volta a andar ao reabrir
   createdAt    DateTime   @default(now())
 
   @@id([initiativeId, personId])
   @@index([personId])
+}
+
+// Conversa do time sobre a iniciativa, uma por carta (lib/initiativeThreads.ts). Não vai para a análise do Claude.
+model InitiativeComment {
+  id           String     @id @default(uuid())
+  initiativeId String
+  initiative   Initiative @relation(fields: [initiativeId], references: [id], onDelete: Cascade)
+  thread       String // INICIATIVA | CONTEXTO:<ContextCard.kind> | CAMINHO:<ResponseCard.id>
+  authorId     String
+  authorName   String
+  text         String
+  createdAt    DateTime   @default(now())
+
+  @@index([initiativeId, thread])
 }
 
 // ---------- Agente confere o entendimento (M8.2) ----------
@@ -706,6 +723,7 @@ model ResponseCard {
   metric      String
   nextStep    String
   decision    String? // KEPT | DISCARDED (nulo = pendente)
+  decidedById String? // conta de quem decidiu; nulo se pendente, ou se decidida antes de isto existir
   note        String?
   updatedAt   DateTime @updatedAt
 

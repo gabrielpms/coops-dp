@@ -68,9 +68,17 @@ describe('novidades · textos e destino', () => {
     ['NOTA_SKILL', {}, 10, 'Suas skills têm notas novas', 'A mais recente é de Ana · Conversa de março'],
     ['JORNADA', { kind: 'FOCO' }, 1, 'Ana criou um foco na sua jornada', 'Conversa de março'],
     ['JORNADA', { kind: 'FOCO' }, 2, '2 cartas novas na sua jornada', 'A mais recente é de Ana · Conversa de março'],
+    ['INICIATIVA', { kind: 'PARTICIPANTE' }, 1, 'Ana chamou você para uma iniciativa', 'Conversa de março'],
+    ['INICIATIVA', { kind: 'COMENTARIO', thread: 'INICIATIVA' }, 1, 'Ana comentou em uma iniciativa', 'Conversa de março'],
+    ['INICIATIVA', { kind: 'COMENTARIO', thread: 'INICIATIVA' }, 3, '3 comentários novos em uma iniciativa', 'O mais recente é de Ana · Conversa de março'],
     ['PEDIDO', {}, 2, '2 pedidos de ajuda com o mesmo aviso', 'O mais recente é de Ana · Conversa de março'],
   ])('texto de %s %j × %i', (type, meta, count, title, detail) => {
     expect(present({ ...card, type, meta, count })).toMatchObject({ title, detail });
+  });
+  it('comentário em iniciativa abre a conversa; o convite, a iniciativa', () => {
+    const n = { ...card, type: 'INICIATIVA' };
+    expect(present({ ...n, meta: { kind: 'COMENTARIO', thread: 'CAMINHO:c1' } }).href).toBe('/p/p1/iniciativas/t1/mesa?conversa=CAMINHO:c1');
+    expect(present({ ...n, meta: { kind: 'PARTICIPANTE' } }).href).toBe('/p/p1/iniciativas/t1');
   });
   it('corta o título longo em 90 caracteres', () => {
     const { detail } = present({ ...card, type: 'ENTREGA', title: 'a'.repeat(160) });

@@ -6,12 +6,13 @@ import { projectReadiness } from '@/lib/agent/readiness';
 import { readDraft } from '@/lib/drafts';
 import type { CloseForm } from '@/components/initiative/CloseDeck';
 import { tableLinks } from '@/lib/initiativeLinks';
+import { contagensDe, conversaDaIniciativa, participantesDe } from '@/lib/initiativeTeam';
 import { fullSummary } from '@/lib/agentStub';
 import { MesaClient } from './MesaClient';
 
 export const dynamic = 'force-dynamic';
 
-export default async function MesaPage({ params }: { params: Promise<{ projectId: string; id: string }> }) {
+export default async function MesaPage({ params, searchParams }: { params: Promise<{ projectId: string; id: string }>; searchParams: Promise<{ conversa?: string | string[] }> }) {
   const { projectId, id } = await params;
   const u = await currentUser();
   if (!u) redirect('/cadastro');
@@ -23,17 +24,24 @@ export default async function MesaPage({ params }: { params: Promise<{ projectId
   ]);
   const i = await db.initiative.findFirst({
     where: { id, projectId, project: accessibleWhere(u.id) },
-    include: { contextCards: true, attachments: { where: { uploaded: true }, orderBy: { createdAt: 'asc' } }, doubts: { where: { resolved: true }, orderBy: { position: 'asc' }, include: { messages: { where: { role: 'USER' }, orderBy: { createdAt: 'asc' } } } }, participants: { select: { person: { select: { id: true, name: true } } }, orderBy: { person: { name: 'asc' } } } },
+    include: { contextCards: true, attachments: { where: { uploaded: true }, orderBy: { createdAt: 'asc' } }, doubts: { where: { resolved: true }, orderBy: { position: 'asc' }, include: { messages: { where: { role: 'USER' }, orderBy: { createdAt: 'asc' } } } } },
   });
   if (!i) notFound();
-  if (!i.tableOpenedAt && i.status !== 'ENCERRADA') redirect(`/p/${projectId}/iniciativas/${id}`);
-  const { paths, deliveries } = await tableLinks(id, projectId, u);
+  // `?conversa=` vem da Novidade: a conversa abre onde a carta dela está; uma que não é desta iniciativa é ignorada
+  const { conversa } = await searchParams;
+  const found = typeof conversa === 'string' ? await conversaDaIniciativa(id, conversa) : null;
+  const openThread = found ? (conversa as string) : null;
+  const home = `/p/${projectId}/iniciativas/${id}`;
+  if (!i.tableOpenedAt && i.status !== 'ENCERRADA') redirect(`${home}${openThread ? `?conversa=${openThread}` : ''}`);
+  if (found?.tipo === 'CAMINHO' && !found.naMesa && i.tableOpenedAt && i.moment) redirect(`${home}/momento?deck=${found.toolId}&carta=${found.cardId}&aba=conversa`);
+  const [{ paths, deliveries }, team, counts] = await Promise.all([tableLinks(id, projectId, u), participantesDe(id), contagensDe(id)]);
   return (
     <MesaClient
       user={{ name: u.name, email: u.email, role: u.role, avatar: u.avatar as any }} projectId={projectId}
       initiative={{ id: i.id, product: i.product, problem: i.problem ?? '', need: i.need || i.deducedNeed || '', status: i.status, moment: i.moment, momentReason: i.momentReason ?? '' }}
       people={people.map(({ id, name }) => ({ id, name }))} suggested={people.filter((p) => p.userId && (p.userId === i.createdById || p.userId === u.id)).map((p) => p.id)} closeDraft={closeDraft}
-      closing={{ outcome: i.closeOutcome, note: i.closeNote ?? '', result: i.closeResult, impact: i.closeImpact ?? '', delivery: i.closeDelivery ?? '', participants: i.participants.map((p) => p.person) }}
+      closing={{ outcome: i.closeOutcome, note: i.closeNote ?? '', result: i.closeResult, impact: i.closeImpact ?? '', delivery: i.closeDelivery ?? '', participants: team.map(({ id, name }) => ({ id, name })) }}
+      team={team} counts={counts} openThread={openThread}
       readiness={readiness} hasAnalysis={!!done}
       cards={i.contextCards.map((c) => ({ kind: c.kind, text: c.text, links: c.links }))}
       attachments={i.attachments.map((a) => ({ id: a.id, kind: a.kind, name: a.name, mime: a.mime, size: a.size }))}

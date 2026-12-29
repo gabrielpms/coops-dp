@@ -21,8 +21,9 @@ Ideias do PM para a Coops, à espera da decisão do Gabriel. O que ele aceita vi
 | 22 | **Editar e excluir uma iniciativa** | IC e manager | Produto, problema e necessidade não mudam depois de criados, e uma iniciativa criada por engano não sai da lista. Antes de abrir a mesa, nem dá para finalizá-la. | Médio | `docs/iniciativas/iniciativas-operacional/qa.md` |
 | 23 | **Avisar que o parecer ficou velho** | IC e manager | O contexto muda depois da análise, e nada indica que o parecer não o considerou. | Pequeno | Teste do QA em Iniciativas, 28/12/2026 |
 | 24 | **Aprendizado da iniciativa no Ecossistema** | Manager e IC | O aprendizado fica guardado só na iniciativa. A iniciativa guarda o produto como texto livre, sem ligação com o produto do Ecossistema, e por isso ele não chega a quem vai começar a próxima. | Médio | `docs/iniciativas/fechar-o-ciclo/especificacao.md`, "O que fica de fora" |
-| 25 | **Lista curta de participantes** | Todos | Com mais de 30 participantes, no celular, a lista ocupa várias telas antes do resultado. Mostrar "Ana, Bruno e mais 28". | Pequeno | `docs/iniciativas/fechar-o-ciclo/qa.md` |
 | 26 | **Limite de itens do check-in em português** | Manager | Mais de 20 itens novos em uma lista do check-in dão erro em inglês. | Pequeno | `docs/iniciativas/fechar-o-ciclo/qa.md` |
+| 27 | **Mostrar na lista quais iniciativas têm conversa** | IC e manager | A carta da lista mostra quem está na mesa, mas não onde há comentários. | Pequeno | `docs/iniciativas/decidir-em-conjunto/qa.md` |
+| 28 | **Teclas ← e → somem na aba "Conversa"** | IC e manager | Ali as setas não decidem a carta, de propósito, mas os botões ainda mostram as teclas. | Pequeno | `docs/iniciativas/decidir-em-conjunto/qa.md`, rodada 2 |
 
 O que já entrou na fila ou foi entregue saiu desta tabela.
 

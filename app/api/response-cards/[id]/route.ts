@@ -16,6 +16,6 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (isClosed(card.play.initiative)) return closedFail();
   const body = await parse(req, schema);
   if (isResponse(body)) return body;
-  await db.responseCard.update({ where: { id }, data: { ...(body.decision !== undefined && { decision: body.decision }), ...(body.note !== undefined && { note: body.note || null }) } });
+  await db.responseCard.update({ where: { id }, data: { ...(body.decision !== undefined && { decision: body.decision, decidedById: body.decision ? user.id : null }), ...(body.note !== undefined && { note: body.note || null }) } });
   return json({ ok: true });
 }
