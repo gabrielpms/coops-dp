@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
 import { accessibleWhere, projectInclude, serializeProject, updateProject } from '@/lib/projects';
-import { projectSchema } from '@/lib/validation';
+import { SkillConflict } from '@/lib/skills';
+import { projectPatchSchema } from '@/lib/validation';
 import { fail, isResponse, json, parse, requireUser } from '@/lib/api/http';
 import { watchHealthAccess } from '@/lib/notifications/healthChange';
 
@@ -21,10 +22,14 @@ export async function PATCH(req: Request, { params }: Ctx) {
   const p = await db.project.findFirst({ where: { id, ...accessibleWhere(u.id) } });
   if (!p) return fail(404, 'Projeto não encontrado');
   if (u.role !== 'MANAGER') return fail(403, 'Só managers editam o projeto');
-  const body = await parse(req, projectSchema);
+  const body = await parse(req, projectPatchSchema);
   if (isResponse(body)) return body;
   const tellHealth = await watchHealthAccess(id);
-  await updateProject(id, body);
+  try { await updateProject(id, body); }
+  catch (e) {
+    if (e instanceof SkillConflict) return fail(409, e.message);
+    throw e;
+  }
   await tellHealth(u);
   await db.draft.deleteMany({ where: { userId: u.id, scope: 'project', entityId: id } });
   const next = await db.project.findUniqueOrThrow({ where: { id }, include: projectInclude });

@@ -24,9 +24,9 @@ type Deck = { kind: 'user' } | { kind: 'cycles' } | { kind: 'lead'; editing: Lea
 const plural = (n: number, a: string, b: string) => (n === 1 ? a : b);
 const pad = (n: number) => String(n).padStart(2, '0');
 
-export function AdminProjectClient({ user, project, positions, categories, looseSkills, leaderships, squads, people, drafts, managedUsers }: {
+export function AdminProjectClient({ user, project, positions, categories, looseSkills, looseItems, leaderships, squads, people, drafts, managedUsers }: {
   managedUsers: ManagedUser[];
-  user: UserData; project: { id: string; name: string; segment: string; indicators: string[]; competitors: string[]; cycleMonths: CycleMonths }; positions: PositionView[]; categories: CategoryView[]; looseSkills: string[];
+  user: UserData; project: { id: string; name: string; segment: string; indicators: string[]; competitors: string[]; cycleMonths: CycleMonths }; positions: PositionView[]; categories: CategoryView[]; looseSkills: string[]; looseItems: { id: string; name: string }[];
   leaderships: LeadershipView[]; squads: LeadSquad[]; people: LeadPerson[]; drafts: { leadership: LeadershipDraft | null; category: CategoryDraft | null; position: PositionDraft | null; pdata: ProjectDataDraft | null; udata: UserDraft | null };
 }) {
   const { go, refresh } = useCoopsRouter();
@@ -100,7 +100,7 @@ export function AdminProjectClient({ user, project, positions, categories, loose
       {deck?.kind === 'user' && <UserDeck user={user} draft={dUser} onDraftChange={setDUser} onClose={() => setDeck(null)} onSaved={done} />}
       {deck?.kind === 'lead' && <LeadershipDeck key={deck.editing?.id ?? 'new'} projectId={project.id} editing={deck.editing} squads={squads} people={people} draft={dLead} onDraftChange={setDLead} onClose={() => setDeck(null)} onSaved={done} />}
       {deck?.kind === 'pos' && <PositionDeck key={deck.editing?.id ?? 'new'} projectId={project.id} editing={deck.editing} positions={positions} draft={dPos} onDraftChange={setDPos} onClose={() => setDeck(null)} onSaved={done} />}
-      {deck?.kind === 'cat' && <CategoryDeck key={deck.editing?.id ?? 'new'} projectId={project.id} editing={deck.editing} loose={looseSkills} draft={dCat} onDraftChange={setDCat} onClose={() => setDeck(null)} onSaved={done} />}
+      {deck?.kind === 'cat' && <CategoryDeck key={deck.editing?.id ?? 'new'} projectId={project.id} editing={deck.editing} loose={looseSkills} looseItems={looseItems} otherSkills={categories.filter((c) => c.id !== (deck.editing?.id ?? null)).flatMap((c) => c.skills)} draft={dCat} onDraftChange={setDCat} onClose={() => setDeck(null)} onSaved={done} />}
       {deck?.kind === 'dados' && <ProjectDataDeck key={deck.step} projectId={project.id} initial={dataInitial} draft={{ form: dData?.form ?? dataInitial, step: deck.step }} onDraftChange={setDData} onClose={() => setDeck(null)} onSaved={done} />}
     </div>
   );

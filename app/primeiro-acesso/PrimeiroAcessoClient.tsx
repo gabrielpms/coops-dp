@@ -7,7 +7,7 @@ import { CoopsLink } from '@/components/nav/useCoopsRouter';
 import { ProjectDeck, type ProjectDraft, type ProjectForm } from '@/components/wizard/ProjectDeck';
 import { label, segmentIcon } from '@/components/ds/tokens';
 
-type P = { id: string; name: string; segment: string; tagline: string; strategy: string; indicators: string[]; competitors: string[]; links: string[]; skills: string[]; invites: { name: string; email: string; position: 'IC' | 'MANAGER' }[]; counts: { squads: number; people: number; initiatives: number }; pendingInvites: number };
+type P = { id: string; name: string; segment: string; tagline: string; strategy: string; indicators: string[]; competitors: string[]; links: string[]; skills: string[]; skillItems: { id: string; name: string; ratedPeople: number }[]; invites: { name: string; email: string; position: 'IC' | 'MANAGER' }[]; counts: { squads: number; people: number; initiatives: number }; pendingInvites: number };
 
 const STEPS = ['Conta criada', 'Primeiro projeto', 'Time e iniciativas'];
 
@@ -133,7 +133,7 @@ export function PrimeiroAcessoClient({ user, project: initial, createDraft: init
         )}
       </div>
       {deck === 'create' && <ProjectDeck mode="create" title="Seu primeiro projeto" draft={createDraft} onDraftChange={setCreateDraft} onClose={close} onSaved={(p) => { setProject(p); close(); window.scrollTo({ top: 0 }); }} />}
-      {deck === 'edit' && project && <ProjectDeck mode="edit" projectId={project.id} initial={toForm(project)} draft={editDraft} onDraftChange={setEditDraft} onClose={close} onSaved={(p) => { setProject(p); close(); }} />}
+      {deck === 'edit' && project && <ProjectDeck mode="edit" projectId={project.id} initial={toForm(project)} skillItems={project.skillItems} draft={editDraft} onDraftChange={setEditDraft} onClose={close} onSaved={(p) => { setProject(p); close(); }} />}
     </div>
   );
 }

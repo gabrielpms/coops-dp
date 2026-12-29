@@ -34,8 +34,9 @@ export default async function AdminProjectPage({ params }: { params: Promise<{ p
       user={{ id: u.id, name: u.name, email: u.email, title: u.title ?? '', phone: u.phone ?? '', avatar: u.avatar as any, role: u.role }}
       project={{ id: project.id, name: project.name, segment: project.segment, indicators: project.indicators.map((i) => i.name), competitors: project.competitors.map((c) => c.name), cycleMonths: asCycleMonths(project.cycleMonths) }}
       positions={positions.map((p) => ({ id: p.id, name: p.name, responsibilities: p.responsibilities, levels: p.levels.map((l) => ({ id: l.id, name: l.name, responsibilities: l.responsibilities })) }))}
-      categories={project.skillCategories.map((c) => ({ id: c.id, name: c.name, skills: c.skills.map((s) => s.name) }))}
+      categories={project.skillCategories.map((c) => ({ id: c.id, name: c.name, skills: c.skills.map((s) => s.name), skillItems: c.skills.map((s) => ({ id: s.id, name: s.name })) }))}
       looseSkills={project.skills.filter((s) => !s.categoryId).map((s) => s.name)}
+      looseItems={project.skills.filter((s) => !s.categoryId).map((s) => ({ id: s.id, name: s.name }))}
       leaderships={leaderships.map((l) => ({ id: l.id, personId: l.personId, name: l.person.name, title: l.person.title ?? '', email: l.person.email ?? '', avatar: l.person.avatar as any, squadIds: l.squads.map((s) => s.squadId), memberIds: l.members.map((m) => m.personId), invited: !l.person.userId }))}
       squads={squads.map((s) => ({ id: s.id, name: s.name, color: s.color, personIds: s.members.map((m) => m.personId), leader: s.leaderships.filter(active)[0]?.leadership.person.name ?? null }))}
       people={persons.map((p) => ({ id: p.id, name: p.name, title: p.title ?? '', avatar: p.avatar as any, squadNames: p.squads.filter((m) => !m.squad.deletedAt).map((m) => m.squad.name), leader: p.reportsTo.filter(active)[0]?.leadership.person.name ?? null, isLeaderPerson: !!p.leads && !p.leads.deletedAt, isMe: p.userId === u.id }))}

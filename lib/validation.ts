@@ -43,6 +43,13 @@ export const projectSchema = z.object({
   invites: z.array(z.object({ name: text(120).min(1), email: text(200).toLowerCase().regex(EMAIL_RE), position: z.enum(['IC', 'MANAGER']) })).max(50).default([]),
 });
 export type ProjectInput = z.infer<typeof projectSchema>;
+const skillRenames = (max: number) => z.array(z.object({ id: z.string().uuid(), name: z.string().trim().min(1, 'Escreva o nome da skill.').max(max, `O nome da skill pode ter no máximo ${max} caracteres.`) })).max(200).default([]);
+/** Edição do projeto: renomear e tirar skill são pedidos explícitos, pelo `id` (lib/skills.ts). */
+export const projectPatchSchema = projectSchema.extend({
+  skillRenames: skillRenames(200),
+  skillRemovals: z.array(z.object({ id: z.string().uuid(), withRatings: z.boolean() })).max(200).default([]),
+});
+export type ProjectPatchInput = z.infer<typeof projectPatchSchema>;
 
 export const draftSchema = z.object({ scope: text(80).min(1), entityId: text(80).optional().default(''), payload: z.unknown() });
 
@@ -145,6 +152,7 @@ export const categorySchema = z.object({
   name: text(80).min(1, 'Escreva o nome da categoria'),
   skills: z.array(text(80).min(1)).min(1, 'Adicione pelo menos uma skill').max(50),
 });
+export const categoryPatchSchema = categorySchema.extend({ skillRenames: skillRenames(80) });
 const NO_POSITION_NAME = 'Escreva o nome da posição para seguir.', NO_LEVELS = 'Escolha pelo menos um nível para seguir.', NO_LEVEL_NAME = 'Escreva o nome do nível.';
 const responsibilities = z.string().trim().max(POSITION_MAX.text, `As responsabilidades podem ter no máximo ${POSITION_MAX.text} caracteres.`).optional().default('');
 /** Posição do time com a escada de níveis, na ordem de carreira. O `id` do nível só é usado ao editar. */
