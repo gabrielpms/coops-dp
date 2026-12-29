@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   const b = await parse(req, z.object({ code: z.string().min(1).max(200), newPassword: newPasswordSchema.optional() }));
   if (isResponse(b)) return b;
   const invite = await pendingInvite(b.code);
-  if (!invite) return fail(409, INVITE_GONE);
+  if (!invite) return fail(410, INVITE_GONE);
   const tellHealth = await watchHealthAccess(invite.projectId); // quem entra pode ser a liderança de alguém
   const r = await acceptInvite(u.id, invite, b.newPassword);
   if (!r.ok) return fail(r.status, r.message);
