@@ -78,6 +78,8 @@ export async function advanceRun(runId: string, initiativeId: string): Promise<{
   const found = await db.agentRun.findFirst({ where: { id: runId, initiativeId }, include: { initiative: { select: { projectId: true } } } });
   if (!found) return { error: 'Execução não encontrada.', status: 404 };
   if (found.status === 'DONE' || found.source === 'MCP') return { run: publicRun(found) }; // análise do MCP: quem avança é o Claude do usuário
+  // retomar uma que falhou só vale enquanto não há outra aberta na mesma iniciativa
+  if (found.status === 'FAILED' && (await db.agentRun.findFirst({ where: { initiativeId, source: 'API', status: { in: ['QUEUED', 'RUNNING'] }, id: { not: runId } }, select: { id: true } }))) return { error: 'Já há outra análise em andamento nesta iniciativa.', status: 409 };
   const now = new Date();
   const locked = await db.agentRun.updateMany({ where: { id: runId, OR: [{ lockedAt: null }, { lockedAt: { lt: new Date(now.getTime() - STEP_LOCK_MS) } }] }, data: { lockedAt: now, status: 'RUNNING', error: null } });
   if (locked.count === 0) return { run: publicRun(found) }; // outro passo em andamento

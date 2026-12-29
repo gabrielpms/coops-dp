@@ -34,8 +34,8 @@ describe('convites do projeto', () => {
 describe('quem registrou o feedback', () => {
   const bia = { userId: 'bia', name: 'Bia Reis' }, fb = { type: 'FEEDBACK', createdById: 'bia' };
   it('a própria pessoa: "você" para ela, o nome para os outros', () => {
-    expect(selfRecorded(fb, bia, 'bia')).toBe('registrado por você');
-    expect(selfRecorded(fb, bia, 'gestor')).toBe('registrado por Bia Reis');
+    expect(selfRecorded(fb, bia, 'bia')).toBe('você');
+    expect(selfRecorded(fb, bia, 'gestor')).toBe('Bia Reis');
   });
   it('registro de manager, outro tipo, sem autor ou pessoa sem conta: nada muda', () => {
     expect(selfRecorded({ ...fb, createdById: 'gestor' }, bia, 'gestor')).toBeNull();

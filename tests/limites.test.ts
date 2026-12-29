@@ -15,7 +15,7 @@ vi.mock('@/lib/agent/context', async (orig) => ({ ...(await orig<typeof import('
 vi.mock('@/lib/agent/orchestrator', async (orig) => ({ ...(await orig<typeof import('@/lib/agent/orchestrator')>()), advance: async (state: any) => { s.steps++; return { state, finished: false, failed: false }; } }));
 vi.mock('@/lib/db', () => {
   const initiative = (id: string) => ({ id, projectId: id.startsWith('b') ? 'p2' : 'p1', product: 'X', status: 'ABERTA', tableOpenedAt: new Date() });
-  const fits = (r: any, w: any) => Object.entries(w).every(([k, v]: any) => (k === 'OR' ? v.some((x: any) => fits(r, x)) : v?.in ? v.in.includes(r[k]) : v?.lt ? !!r[k] && r[k] < v.lt : k === 'initiative' ? initiative(r.initiativeId).projectId === v.projectId : r[k] === v));
+  const fits = (r: any, w: any) => Object.entries(w).every(([k, v]: any) => (v?.not ? r[k] !== v.not : k === 'OR' ? v.some((x: any) => fits(r, x)) : v?.in ? v.in.includes(r[k]) : v?.lt ? !!r[k] && r[k] < v.lt : k === 'initiative' ? initiative(r.initiativeId).projectId === v.projectId : r[k] === v));
   let last: Promise<unknown> = Promise.resolve();
   const db: any = {
     $queryRaw: async (q: string[], ...v: any[]) => {
@@ -93,6 +93,11 @@ describe('análise pela chave do dono', () => {
     expect(s.runs).toHaveLength(1);
     expect((await start('a1')).status).toBe(200);
     expect((await start('b1')).status).toBe(201);
+  });
+  it('a que falhou não é retomada com outra aberta na mesma iniciativa', async () => {
+    await start(); s.runs[0].status = 'FAILED'; const go = () => step(req(), p({ id: 'a1', runId: 'r1' }));
+    await start(); expect((await go()).status).toBe(409); expect(s.runs[0].status).toBe('FAILED');
+    s.runs[1].status = 'DONE'; expect((await go()).status).toBe(200);
   });
   it('só o passo que executa conta; no limite, a análise fica como estava', async () => {
     await start(); const go = () => step(req(), p({ id: 'a1', runId: 'r1' }));

@@ -63,17 +63,19 @@ async function convites() {
 
 async function feedback() {
   const eu = (await db.person.findFirst({ where: { projectId: pr, email: joana.email } })).id, eventos = `/api/people/${eu}/events`;
-  await joana.api('POST', eventos, { type: 'FEEDBACK', title: 'A síntese ajudou', body: 'Dito no review.', autor: 'Marina' });
+  const longo = 'Marina Alves, Head de Design da Nimbo Pay, no review de sexta';
+  await joana.api('POST', eventos, { type: 'FEEDBACK', title: 'A síntese ajudou', body: 'Dito no review.', autor: longo });
   await dona.api('POST', eventos, { type: 'FEEDBACK', title: 'Boa facilitação', body: 'Na oficina.', autor: 'Téo' });
-  for (const [quem, texto] of [[joana, 'Marina · registrado por você'], [dona, 'Marina · registrado por Joana Reis']]) {
+  for (const [quem, texto] of [[joana, 'você'], [dona, 'Joana Reis']]) {
     const p = await quem.aba();
     await nas2(p, async (w) => {
       await p.goto(`${BASE}/p/${pr}/pessoas/${eu}/eventos`); const carta = (t) => p.locator(`button[aria-label="Abrir o registro ${t}"]`);
-      confere(`5 · ${quem.nome}, ${w}: a carta diz quem registrou`, (await carta('A síntese ajudou').innerText()).includes(texto));
-      confere(`5 · ${quem.nome}, ${w}: registro do manager não muda`, /registrado por/.test(await carta('Boa facilitação').innerText()), false);
+      confere(`5 · ${quem.nome}, ${w}: a carta diz quem registrou`, (await carta('A síntese ajudou').innerText()).includes(`Registrado por ${texto} · ${longo}`));
+      confere(`5 · ${quem.nome}, ${w}: e o nome cabe antes do corte`, await carta('A síntese ajudou').evaluate((b, t) => { const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) { const i = n.data.indexOf(t); if (i < 0) continue; const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + t.length); return r.getBoundingClientRect().bottom <= n.parentElement.getBoundingClientRect().bottom + 1; } return false; }, `Registrado por ${texto}`));
+      confere(`5 · ${quem.nome}, ${w}: registro do manager não muda`, /registrado por/i.test(await carta('Boa facilitação').innerText()), false);
       confere(`5 · ${quem.nome}, ${w}: sem rolagem lateral`, await cabe(p)); await foto(p, `feedback-lista-${quem.nome.split(' ')[0]}-${w}`);
       await carta('A síntese ajudou').click(); const d = p.locator('[role=dialog]', { hasText: 'AUTOR DO FEEDBACK' }); await d.waitFor();
-      confere(`5 · ${quem.nome}, ${w}: o detalhe também`, (await d.innerText()).includes(texto)); await foto(p, `feedback-${quem.nome.split(' ')[0]}-${w}`, false);
+      confere(`5 · ${quem.nome}, ${w}: o detalhe também`, (await d.innerText()).includes(`${longo} · registrado por ${texto}`)); await foto(p, `feedback-${quem.nome.split(' ')[0]}-${w}`, false);
     });
   }
 }
