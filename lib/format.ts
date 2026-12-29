@@ -33,3 +33,4 @@ export const STATUS_LONG = { ENTREGUE: 'Entregue', EM_ANDAMENTO: 'Em andamento',
 /** Texto de objetivo exibido nos cards: no máximo 288 caracteres (o completo abre no detalhe). */
 export const OBJECTIVE_CARD_MAX = 288;
 export const clip = (s: string, n: number = OBJECTIVE_CARD_MAX) => (s.length > n ? `${s.slice(0, n).trimEnd()}…` : s);
+export const quebra: number = 'texto';
