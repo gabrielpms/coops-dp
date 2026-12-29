@@ -511,6 +511,8 @@ Draft(userId, scope, entityId?, payload JSON)     ← rascunhos de deck de pergu
 | Saúde | vê só a de quem lidera diretamente | ✔ (a própria) |
 | Jornada (criar, editar e remover cartas do ciclo) | ✔ (de qualquer pessoa) | ✔ (a própria) |
 | Criar iniciativa e usar o agente | ✔ | ✔ |
+| Editar os textos de uma iniciativa aberta | ✔ | ✔ |
+| Excluir iniciativa | ✔ | só a que abriu |
 | Marcar participantes e comentar na iniciativa | ✔ | ✔ (cada pessoa apaga só o próprio comentário) |
 | Editar os próprios dados e o avatar | ✔ | ✔ |
 

@@ -1,5 +1,5 @@
 import { notify } from './notify';
-import { commentAudience, isActiveManager, managerUserOf } from './recipients';
+import { activeAccounts, commentAudience, isActiveManager, managerUserOf } from './recipients';
 
 type Actor = { id: string; name: string };
 type Person = { id: string; projectId: string; userId: string | null };
@@ -68,6 +68,14 @@ export async function notifyInitiativeComment(actor: Actor, projectId: string, i
   let userIds: string[] = [];
   try { userIds = await commentAudience(projectId, i.id, thread); } catch (e) { console.error('[novidades] não deu para ver quem recebe o comentário:', e); }
   await notifyEach(userIds, (userId) => notify(() => ({ ...mesa(actor, projectId, i), userId, meta: { kind: 'COMENTARIO', thread }, groupKey: `comentario-iniciativa:${i.id}` })));
+}
+
+/** Excluiu: quem participava e quem abriu. Sem `targetId`, porque a iniciativa não existe mais: a carta abre a lista. */
+export async function notifyInitiativeDeleted(actor: Actor, projectId: string, i: { id: string; product: string }, accounts: string[]) {
+  let userIds: string[] = [];
+  try { userIds = await activeAccounts(projectId, accounts); } catch (e) { console.error('[novidades] não deu para ver quem recebe a exclusão:', e); }
+  const { targetId: _, ...carta } = mesa(actor, projectId, i);
+  await notifyEach(userIds, (userId) => notify(() => ({ ...carta, userId, meta: { kind: 'EXCLUIDA' }, groupKey: `iniciativa-excluida:${i.id}` })));
 }
 
 /** Mudou quem vê a saúde da pessoa. `viewer` nulo: só ela. Uma carta por quem passou a ver, para nenhuma mudança sumir. As respostas nunca entram na novidade. */

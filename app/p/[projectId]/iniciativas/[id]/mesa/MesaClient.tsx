@@ -6,6 +6,8 @@ import { LongText } from '@/components/ds/LongText';
 import { retriggerAlerts } from '@/lib/alerts/client';
 import { ClaudeAnalysisSheet } from '@/components/initiative/ClaudeAnalysisSheet';
 import { CloseDeck, ClosedSummary, type CloseDraft, type Closing } from '@/components/initiative/CloseDeck';
+import { DeleteInitiative, type Holds } from '@/components/initiative/DeleteInitiative';
+import { InitiativeEditDeck, type InitiativeEditDraft } from '@/components/initiative/InitiativeDeck';
 import { MesaLigacoes, type MesaDelivery, type MesaPath } from '@/components/initiative/MesaLigacoes';
 import { UnreadMark } from '@/components/initiative/MaterialClaude';
 import { CLAUDE_MAX_FILES, claudePicks } from '@/lib/material';
@@ -38,12 +40,13 @@ type Draft = { text: string; links: string[]; link: string; figmaUrl: string };
 const MOMENTS = ['', 'Entendimento do desafio', 'Soft prepare', 'Explore the solutions', 'Risk mitigation', 'Articulando decisões'];
 const CLOSED_MSG = 'Esta iniciativa foi encerrada. Reabra para fazer mudanças.'; // a mesma da API
 
-export function MesaClient({ user, projectId, initiative, cards, attachments, paths, deliveries, resolved, hasAnalysis, readiness, people, suggested, closing, closeDraft: draft0, team, counts, openThread }: {
+export function MesaClient({ user, projectId, initiative, cards, attachments, paths, deliveries, resolved, hasAnalysis, readiness, people, suggested, closing, closeDraft: draft0, team, counts, openThread, canDelete, editDraft: editDraft0, holds }: {
+  /** quem abriu ou manager do projeto */ canDelete: boolean; editDraft: InitiativeEditDraft | null; /** o que some junto ao excluir */ holds: Holds;
   team: Participante[]; counts: Contagens; /** conversa que já abre na chegada (`?conversa=`) */ openThread: string | null;
   readiness: Readiness;
   /** já existe uma análise concluída do agente para esta iniciativa */ hasAnalysis: boolean;
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; projectId: string;
-  initiative: { id: string; product: string; problem: string; need: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; momentReason: string };
+  initiative: { id: string; product: string; problem: string; need: string; /** a necessidade escrita pela pessoa; `need` pode ser a que o agente deduziu */ writtenNeed: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; momentReason: string };
   cards: Card[]; attachments: Att[]; paths: MesaPath[]; deliveries: MesaDelivery[]; resolved: { question: string; summary: string }[];
   /** pessoas ativas do projeto */ people: { id: string; name: string }[]; /** quem abriu e quem está vendo, para o encerramento sem ninguém na mesa */ suggested: string[]; closing: Closing; closeDraft: CloseDraft | null;
 }) {
@@ -51,6 +54,11 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
   const closed = initiative.status === 'ENCERRADA';
   const canEdit = !closed;
   const [editing, setEditing] = useState<Kind | null>(null);
+  const [editingTexts, setEditingTexts] = useState(false);
+  const [editDraft, setEditDraft] = useState(editDraft0);
+  // encerrada com o deck aberto: o "Editar" sai da tela, e o foco fica na carta
+  const wasEditing = useRef(false);
+  useEffect(() => { if (wasEditing.current && !editingTexts && document.activeElement === document.body) document.querySelector<HTMLElement>('.ms-ini')?.focus({ preventScroll: true }); wasEditing.current = editingTexts; }, [editingTexts]);
   const [text, setText] = useState('');
   const [links, setLinks] = useState<string[]>([]);
   const [link, setLink] = useState('');
@@ -84,7 +92,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
   };
   const { gridRef, capture } = useDeckEntry(CONTEXT_KINDS.filter((k) => cards.some((c) => c.kind === k)));
   // O que está na folha e ainda não foi para a mesa fica guardado como rascunho da pessoa: fechar, dar erro ou recarregar não perde.
-  const { drafts, ready, put, flush } = useKeptDrafts<Draft>('initiative:context', initiative.id);
+  const { drafts, ready, put, flush, hold, release } = useKeptDrafts<Draft>('initiative:context', initiative.id);
   const start = useRef({ text: '', links: '' }); // a carta como estava ao abrir
   const [removing, setRemoving] = useState(false); // "Tirar da mesa" esperando confirmação
   const fill = (d: Draft) => { setText(d.text); setLinks(d.links); setLink(d.link); setFigmaUrl(d.figmaUrl); };
@@ -137,6 +145,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
           <div style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap', marginTop: 8 }}>
             {canEdit && <Button variant="primary" size="md" disabled={busy} onClick={identify} style={{ cursor: busy ? 'wait' : 'pointer' }}>{initiative.moment ? 'Analisar de novo com o meu Claude' : 'Analisar com o meu Claude'}</Button>}
             {closed ? <Button variant="ghost" size="md" disabled={busy} onClick={reopen}>Reabrir</Button> : <Button variant="ghost" size="md" onClick={() => { setError(null); setFinishing(true); refresh(); /* quem entrou ou saiu da mesa por outra tela aparece no deck */ }}>Finalizar iniciativa</Button>}
+            {canDelete && <DeleteInitiative projectId={projectId} initiativeId={initiative.id} product={initiative.product} holds={holds} canFinish={!closed} onOpen={refresh} hold={() => Promise.all([hold(), talks.hold()])} release={() => { release(); talks.release(); }} />}
           </div>
           {hasAnalysis && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/analise`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ver a análise do agente →</CoopsLink>}
           {initiative.moment && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/momento`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ver ferramentas do momento →</CoopsLink>}
@@ -152,6 +161,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
             {initiative.problem && <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}><b>Problema:</b> {initiative.problem}</span>}
             <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}><b>Necessidade:</b> {initiative.need}</span>
             {resolved.length > 0 && <span style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 8, display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', fontSize: 'var(--fs-13)', lineHeight: 1.4 }}><span style={label(10)}>RESOLVIDO COM O AGENTE</span>{resolved.map((r) => <span key={r.question} style={{ display: 'flex', gap: 'var(--sp-6)' }}><span aria-hidden="true">•</span><LongText about={r.question}>{r.summary}</LongText></span>)}</span>}
+            {canEdit && <Button variant="dark" size="sm" aria-haspopup="dialog" onClick={() => { setError(null); setEditingTexts(true); }} style={{ alignSelf: 'flex-start' }}>Editar</Button>}
           </Card>
           {CONTEXT_KINDS.map((k) => {
             const m = CONTEXT_META[k], c = onTable(k);
@@ -244,6 +254,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
       )}
 
       {talk && <ConversationSheet title={threadTitle(talk, paths)} initiativeId={initiative.id} thread={talk} closed={closed} talks={talks} onClosed={refresh} onClose={closeTalk} />}
+      {editingTexts && <InitiativeEditDeck initiativeId={initiative.id} current={{ product: initiative.product, problem: initiative.problem, need: initiative.writtenNeed }} analyzed={hasAnalysis} draft={editDraft} onDraftChange={setEditDraft} onClose={() => setEditingTexts(false)} onSaved={() => { setEditingTexts(false); refresh(); }} onClosed={refresh} />}
       {finishing && <CloseDeck initiativeId={initiative.id} product={initiative.product} people={people} suggested={suggested} closing={closing} draft={closeDraft} onDraftChange={setCloseDraft} onClose={() => setFinishing(false)} onSaved={() => { setFinishing(false); refresh(); }} onStale={refresh} />}
       {claude === 'panel' && <ClaudeAnalysisSheet api={api} initiativeId={initiative.id} product={initiative.product} analyzed={hasAnalysis} files={attachments.length} unread={picks.left.map((x) => ({ name: x.file.name, reason: x.reason }))} blocked={readiness.agent.ok ? null : readiness} onClose={() => { setClaude('off'); refresh(); }} onConnect={() => setClaude('connect')} onDone={() => go(`/p/${projectId}/iniciativas/${initiative.id}/analise`)} />}
       {claude === 'connect' && <McpDeck onClose={() => setClaude('panel')} />}

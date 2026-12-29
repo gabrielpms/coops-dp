@@ -8,7 +8,7 @@ import { useKeptDrafts } from './useKeptDrafts';
  * A contagem muda aqui assim que a conversa abre, recebe ou perde um comentário; quando a página traz outra, vale a da página.
  */
 export function useConversations(initiativeId: string, counts: Contagens) {
-  const { drafts, put, flush } = useKeptDrafts<string>('initiative:comments', initiativeId);
+  const { drafts, put, flush, hold, release } = useKeptDrafts<string>('initiative:comments', initiativeId);
   const [seen, setSeen] = useState<Contagens>({});
   const [sending, setSending] = useState<Record<string, boolean>>({});
   const [late, setLate] = useState<Record<string, number>>({});
@@ -19,7 +19,7 @@ export function useConversations(initiativeId: string, counts: Contagens) {
     setCount: (thread: string, n: number) => setSeen((s) => ({ ...s, [thread]: n })),
     draft: (thread: string) => drafts[thread] ?? '',
     write: (thread: string, text: string) => put(thread, text || null),
-    flush,
+    flush, hold, release,
     /** Um envio continua valendo com a folha fechada: ao reabrir antes de ele terminar, o campo espera. */
     sending: (thread: string) => !!sending[thread],
     setSending: (thread: string, on: boolean) => setSending((s) => ({ ...s, [thread]: on })),

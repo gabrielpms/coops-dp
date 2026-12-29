@@ -46,7 +46,7 @@ await p.reload(); await p.waitForSelector('h1:has-text("cartas de contexto")');
 ok('carta de contexto persiste após reload (texto e link)', await p.locator('text=Taxa de conclusão do cadastro').isVisible() && await p.locator('a:has-text("figma.com/file/abc")').isVisible());
 // anexo com o armazenamento fora do ar deve falhar com mensagem clara, sem quebrar
 await p.route((u) => u.port === String(process.env.S3_PORT ?? 3199), (r) => r.abort());
-await p.click('button:text-is("Editar")'); await p.waitForSelector('[role=dialog]');
+await p.click('[data-card-id] button:text-is("Editar")'); await p.waitForSelector('[role=dialog]');
 await p.setInputFiles('input[type=file]', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('x') }); await p.waitForSelector('span[role=alert]', { timeout: 15000 });
 ok('anexo que não sobe mostra o erro na carta', (await p.locator('span[role=alert]').allInnerTexts()).join(' | '), /Sem conexão|Armazenamento/i); await p.keyboard.press('Escape'); await p.waitForTimeout(600);
 // momento + deck de ferramentas

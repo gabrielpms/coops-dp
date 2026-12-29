@@ -71,6 +71,7 @@ describe('novidades · textos e destino', () => {
     ['INICIATIVA', { kind: 'PARTICIPANTE' }, 1, 'Ana chamou você para uma iniciativa', 'Conversa de março'],
     ['INICIATIVA', { kind: 'COMENTARIO', thread: 'INICIATIVA' }, 1, 'Ana comentou em uma iniciativa', 'Conversa de março'],
     ['INICIATIVA', { kind: 'COMENTARIO', thread: 'INICIATIVA' }, 3, '3 comentários novos em uma iniciativa', 'O mais recente é de Ana · Conversa de março'],
+    ['INICIATIVA', { kind: 'EXCLUIDA' }, 1, 'Ana excluiu uma iniciativa', 'Conversa de março'],
     ['PEDIDO', {}, 2, '2 pedidos de ajuda com o mesmo aviso', 'O mais recente é de Ana · Conversa de março'],
   ])('texto de %s %j × %i', (type, meta, count, title, detail) => {
     expect(present({ ...card, type, meta, count })).toMatchObject({ title, detail });
@@ -173,5 +174,16 @@ describe('novidades · rotas', () => {
     expect(await (await READ(post({ ids: [s.rows[1].id] }))).json()).toEqual({ ok: true, unread: 1 });
     expect(s.rows[1].readAt).toBeNull();
     expect(await (await READ(post({ ids: [s.rows[0].id] }))).json()).toEqual({ ok: true, unread: 0 });
+  });
+});
+
+describe('novidades · iniciativa excluída', () => {
+  it('a carta abre a lista', () => { expect(present({ ...card, type: 'INICIATIVA', targetId: null, meta: { kind: 'EXCLUIDA' } }).href).toBe('/p/p1/iniciativas'); });
+  it('a novidade que chega depois da exclusão não entra', async () => {
+    const { db } = await import('@/lib/db');
+    const nota = { type: 'INICIATIVA' as const, projectId: 'p1', actor: ana, userId: 'designer', targetId: 'i1', title: 'X', groupKey: 'mesa:i1' };
+    vi.mocked(db.$queryRaw).mockResolvedValueOnce([]);
+    await saveNotification(nota); expect(s.rows).toHaveLength(0);
+    await saveNotification(nota); expect(s.rows).toHaveLength(1);
   });
 });

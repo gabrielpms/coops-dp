@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Prisma } from '@prisma/client';
 import { db } from './db';
 import { decidir, entregaDe, gravado, lerEntregas, ligadasDe, ligarEntregas, novoImpacto, pararEntregas, retomarEntregas, tirarEntregas, type EntregaDoPerfil, type Gravado, type Linha, type Mudanca } from './initiativeDelivery';
+import { NAO_ENCONTRADA } from './initiatives';
 import { notifyDeliveryDone, notifyEach, notifyInitiativeDelivery } from './notifications/events';
 import type { CloseInput, CloseResult } from './validation';
 
@@ -16,13 +17,13 @@ export const SEM_RESULTADO = 'Uma iniciativa cancelada não tem resultado.';
 type Actor = { id: string; name: string };
 type ParaAvisar = { id: string; title: string; personId: string; userId: string | null };
 type Resposta = { ok: true } | { ok: false; status: 400 | 404 | 409; error: string };
-const TX = { maxWait: 5000, timeout: 15000 };
+export const TX = { maxWait: 5000, timeout: 15000 };
 const recusa = (status: 400 | 404 | 409, error: string): Resposta & { ok: false } => ({ ok: false, status, error });
 
 /** Trava a iniciativa e devolve como ela está. Quem chega junto espera aqui e encontra o que o primeiro gravou. */
 export async function travar(tx: Prisma.TransactionClient, id: string) {
   await tx.$queryRaw`SELECT "id" FROM "Initiative" WHERE "id" = ${id} FOR UPDATE`;
-  return tx.initiative.findUnique({ where: { id }, select: { projectId: true, product: true, status: true, closeOutcome: true, closeDelivery: true, closeImpact: true } });
+  return tx.initiative.findUnique({ where: { id }, select: { projectId: true, product: true, problem: true, need: true, status: true, closeOutcome: true, closeDelivery: true, closeImpact: true } });
 }
 
 /** Tira pessoas da iniciativa, com a entrega dela se está intocada. Quem chama já travou a iniciativa. */
@@ -40,7 +41,7 @@ export async function finalizar(actor: Actor, id: string, b: CloseInput): Promis
   const impact = b.impact || null;
   const r = await db.$transaction(async (tx) => {
     const i = await travar(tx, id);
-    if (!i) return recusa(404, 'Iniciativa não encontrada');
+    if (!i) return recusa(404, NAO_ENCONTRADA);
     if (i.status === 'ENCERRADA') return recusa(409, JA_FINALIZADA);
     const marcadas = await tx.person.findMany({ where: { id: { in: b.participants }, projectId: i.projectId, deletedAt: null }, select: { id: true, userId: true } });
     if (marcadas.length !== b.participants.length) return recusa(400, FORA_DO_PROJETO);
@@ -91,7 +92,7 @@ export async function finalizar(actor: Actor, id: string, b: CloseInput): Promis
 export async function reabrir(actor: Actor, id: string): Promise<Resposta> {
   return db.$transaction(async (tx): Promise<Resposta> => {
     const i = await travar(tx, id);
-    if (!i) return recusa(404, 'Iniciativa não encontrada');
+    if (!i) return recusa(404, NAO_ENCONTRADA);
     if (i.status === 'ABERTA') return { ok: true }; // clique duplo, ou outra pessoa reabriu antes
     if (i.closeOutcome === 'CANCELADA') await retomarEntregas(tx, actor.id, { id, product: i.product });
     await tx.initiative.update({ where: { id }, data: { status: 'ABERTA', closedAt: null } });
@@ -104,7 +105,7 @@ export async function contarResultado(actor: Actor, id: string, b: { result: Clo
   const impact = b.impact || null;
   return db.$transaction(async (tx): Promise<Resposta> => {
     const i = await travar(tx, id);
-    if (!i) return recusa(404, 'Iniciativa não encontrada');
+    if (!i) return recusa(404, NAO_ENCONTRADA);
     if (i.status === 'ABERTA') return recusa(409, ESTA_ABERTA);
     if (i.closeOutcome === 'CANCELADA') return recusa(409, SEM_RESULTADO);
     const linhas = await tx.initiativeParticipant.findMany({ where: { initiativeId: id, deliveryId: { not: null }, person: { deletedAt: null } }, select: { deliveryId: true, deliveryDate: true } });

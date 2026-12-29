@@ -1,5 +1,5 @@
 import { fail, isResponse, json } from '@/lib/api/http';
-import { initiativeAccess, openInitiativeAccess } from '@/lib/initiatives';
+import { initiativeAccess, NAO_ENCONTRADA, openInitiativeAccess } from '@/lib/initiatives';
 import { engineFor, latestRun, publicRun, startRun } from '@/lib/agent/runs';
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -22,6 +22,6 @@ export async function POST(_: Request, { params }: Ctx) {
   const engine = await engineFor(ctx.initiative.projectId);
   if (!engine.ok) return fail(409, engine.message, { code: engine.code });
   const run = await startRun(id, ctx.user.id, engine.deps.model);
-  if (!run) return fail(404, 'Iniciativa não encontrada.');
+  if (!run) return fail(404, NAO_ENCONTRADA);
   return json(run, 201);
 }

@@ -2,7 +2,8 @@
 import { EmptyPanel } from '@/components/ds/EmptyState';
 import { AddCard, Card, CardFoot, CardKicker, CardTag, CardTitle, CardTop } from '@/components/ds/Card';
 import { FilterPill } from '@/components/ds/FilterPill';
-import { useState } from 'react';
+import { InlineNotice } from '@/components/ds/InlineNotice';
+import { useEffect, useState } from 'react';
 import { AppHeader, DEFAULT_AVATAR } from '@/components/ds/AppHeader';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { InitiativeIcon } from '@/components/ds/icons/InitiativeIcon';
@@ -26,6 +27,9 @@ export function IniciativasClient({ user, project, items, people, me, draft: d0 
   const [tab, setTab] = useState<'ABERTA' | 'ENCERRADA'>('ABERTA');
   const [deck, setDeck] = useState(false);
   const [draft, setDraft] = useState(d0);
+  const [deleted, setDeleted] = useState(false);
+  // chegou de uma exclusão: diz uma vez, e o endereço sem o parâmetro não repete ao recarregar. A busca nova tira a carta excluída também do "voltar".
+  useEffect(() => { if (new URLSearchParams(window.location.search).get('excluida') === '1') { setDeleted(true); window.history.replaceState(null, '', window.location.pathname); refresh(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = items.filter((i) => i.status === tab);
   const { gridRef, capture } = useDeckEntry(shown.map((x) => x.id));
   const count = (s: 'ABERTA' | 'ENCERRADA') => items.filter((i) => i.status === s).length;
@@ -36,6 +40,7 @@ export function IniciativasClient({ user, project, items, people, me, draft: d0 
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
         <OpenDeckBanner alertsPage="iniciativas" bg="var(--lilac-300)" icon={<InitiativeIcon size={84} />} kicker={project.name.toUpperCase()} title="Iniciativas" desc="Cada iniciativa é uma mesa de cartas. Comece pela carta da iniciativa e o agente ajuda a amadurecer a demanda."
           back={{ href: '/hub', label: 'Hub de projetos' }} avatar={{ ...DEFAULT_AVATAR_CFG, ...(user.avatar ?? DEFAULT_AVATAR), crown: false }} tileBg="var(--lilac-500)" cta={{ label: '+ Iniciativa', onClick: () => setDeck(true) }} />
+        {deleted && <InlineNotice severity="info" role="status">Iniciativa excluída.</InlineNotice>}
         <div role="tablist" aria-label="Filtrar iniciativas" style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
           <FilterPill on={tab === 'ABERTA'} onClick={() => setTab('ABERTA')}>Em andamento · {count('ABERTA')}</FilterPill>
           <FilterPill on={tab === 'ENCERRADA'} onClick={() => setTab('ENCERRADA')}>Encerradas · {count('ENCERRADA')}</FilterPill>

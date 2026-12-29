@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { draftsSettled, trackDraft } from './draftWrites';
 
 export type Draft<T> = { form: T; step: number };
 
@@ -21,10 +22,12 @@ export function useDeckDraft<T>({ scope, entityId, empty, draft, last, onDraftCh
   // a função do pai pode mudar a cada renderização: guardada em ref para não realimentar o salvamento
   const notify = useRef(onDraftChange);
   notify.current = onDraftChange;
+  const held = useRef(false);
   const save = useCallback((f: T, s: number) => {
     if (!persist) return;
     notify.current?.({ form: f, step: s });
-    fetch('/api/drafts', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ scope, entityId, payload: { form: f, step: s } }) }).catch(() => {});
+    if (held.current) return;
+    trackDraft(fetch('/api/drafts', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ scope, entityId, payload: { form: f, step: s } }) })).catch(() => {});
   }, [scope, entityId, persist]);
 
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -40,5 +43,9 @@ export function useDeckDraft<T>({ scope, entityId, empty, draft, last, onDraftCh
   const goTo = (k: number) => { touched.current = true; setStep(k); save(latest.current.form, k); };
   /** Depois de concluir: o servidor apaga o rascunho; aqui só impede a regravação ao desmontar. */
   const done = () => { touched.current = false; clearTimeout(timer.current); notify.current?.(null); };
-  return { form, set, step, setStep, goTo, done };
+  /** Antes de um envio que apaga o rascunho no servidor: para de gravar e espera o que já está a caminho. */
+  const hold = () => { held.current = true; clearTimeout(timer.current); return draftsSettled(); };
+  /** O envio falhou: volta a gravar, começando pelo que ficou para trás. */
+  const release = () => { held.current = false; if (touched.current) save(latest.current.form, latest.current.step); };
+  return { form, set, step, setStep, goTo, done, hold, release };
 }

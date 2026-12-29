@@ -3,21 +3,22 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 process.env.SESSION_SECRET = 'a'.repeat(40);
 
 // Banco em memória só com o que o MCP usa.
-const store = vi.hoisted(() => ({ runs: [] as any[], init: { id: 'i1', projectId: 'p1', product: 'Checkout', problem: 'Abandono', tableOpenedAt: new Date(), closedAt: null as Date | null, moment: null as number | null }, off: [] as string[], members: ['u1', 'u2'], files: [] as any[], meta: null as any, bytes: new Uint8Array() as Uint8Array }));
+const store = vi.hoisted(() => ({ runs: [] as any[], init: { id: 'i1', projectId: 'p1', product: 'Checkout', problem: 'Abandono', tableOpenedAt: new Date(), closedAt: null as Date | null, moment: null as number | null }, off: [] as string[], members: ['u1', 'u2'], files: [] as any[], gone: false, onSave: null as null | (() => void), meta: null as any, bytes: new Uint8Array() as Uint8Array }));
 const PNG = vi.hoisted(() => ({ id: 'a1', kind: 'FLUXO', name: 'fluxo.png', mime: 'image/png', size: 10, material: 'tela' }));
 const sees = vi.hoisted(() => (where: any) => store.members.includes(where.project.OR[0].ownerId)); // where.project vem de accessibleWhere
 vi.mock('@/lib/db', () => ({
   db: {
-    initiative: { findFirst: vi.fn(async ({ where }: any) => (sees(where) ? store.init : null)), findMany: vi.fn(async ({ where, select }: any) => (sees(where) ? [{ ...store.init, project: { name: 'Banco X' }, _count: { attachments: select._count.select.attachments.where?.uploaded ? 1 : 2 } }] : [])), update: vi.fn(async ({ data }: any) => { Object.assign(store.init, data); }) },
+    $queryRaw: vi.fn(async () => []),
+    initiative: { findUnique: vi.fn(async () => (store.gone ? null : store.init)), findFirst: vi.fn(async ({ where }: any) => (sees(where) && !store.gone ? store.init : null)), findMany: vi.fn(async ({ where, select }: any) => (sees(where) ? [{ ...store.init, project: { name: 'Banco X' }, _count: { attachments: select._count.select.attachments.where?.uploaded ? 1 : 2 } }] : [])), update: vi.fn(async ({ data }: any) => { Object.assign(store.init, data); }) },
     attachment: { findFirst: vi.fn(async ({ where }: any) => (sees(where.initiative) ? store.meta : null)) },
     project: { findUnique: vi.fn(async () => ({ owner: { anthropicSkillsOff: store.off } })) },
     agentRun: {
       findFirst: vi.fn(async ({ where }: any) => store.runs.filter((r) => !where.status || where.status.in.includes(r.status)).at(-1) ?? null),
       findUniqueOrThrow: vi.fn(async () => store.runs.at(-1)),
-      create: vi.fn(async ({ data }: any) => { const r = { id: 'r1', createdAt: new Date(), updatedAt: new Date(), tokensIn: 0, tokensOut: 0, error: null, ...data }; store.runs.push(r); return r; }),
+      create: vi.fn(async ({ data }: any) => { if (store.gone) throw new Error('P2003'); const r = { id: 'r1', createdAt: new Date(), updatedAt: new Date(), tokensIn: 0, tokensOut: 0, error: null, ...data }; store.runs.push(r); return r; }),
       updateMany: vi.fn(async ({ data }: any) => { Object.assign(store.runs.at(-1), data, { updatedAt: new Date() }); return { count: 1 }; }),
     },
-    $transaction: async (fn: any) => fn((await import('@/lib/db')).db),
+    $transaction: async (fn: any) => (store.onSave?.(), fn)((await import('@/lib/db')).db),
   },
 }));
 vi.mock('@/lib/agent/context', async (orig) => ({
@@ -46,7 +47,7 @@ const estr = { score: 70, problema: { veredito: 'PARCIAL', justificativa: 'j' },
 const cons = { resumo: 'Resumo', scoreUsabilidade: 62, scoreEstrategico: 70, coreAction: 'Pagar', maiorRisco: 'r', recomendacao: 'x', prioridades: [], proximosPassos: [], momento: 2, motivoMomento: 'faltam dados', ferramentas: ['inventada'] };
 const route = { tipoMaterial: 'telas', frentes: ['heuristica', 'metricas', 'estrategia'], coreAction: 'Pagar', suposicoes: [], justificativa: 'j' };
 
-beforeEach(() => { store.runs.length = 0; store.off = []; store.init.moment = null; store.init.tableOpenedAt = new Date(); store.init.closedAt = null; store.files = [PNG]; store.meta = { id: 'a1', key: 'k', name: 'dados.csv', mime: 'text/csv', size: 10 }; store.bytes = new TextEncoder().encode('a;b'); });
+beforeEach(() => { store.runs.length = 0; store.gone = false; store.onSave = null; store.off = []; store.init.moment = null; store.init.tableOpenedAt = new Date(); store.init.closedAt = null; store.files = [PNG]; store.meta = { id: 'a1', key: 'k', name: 'dados.csv', mime: 'text/csv', size: 10 }; store.bytes = new TextEncoder().encode('a;b'); });
 
 describe('protocolo MCP', () => {
   it('initialize responde com a versão pedida e anuncia tools', async () => {
@@ -308,5 +309,21 @@ describe('arquivos que o Claude lê pelo conector', () => {
     expect((await call('enviar_resultado', { iniciativaId: 'i1', passo: 'consolidar', resultado: cons })).text).toMatch(/Análise concluída/);
     expect(store.runs[0].state.results.rotear.suposicoes).toHaveLength(1); // o motivo entra uma vez só
     expect(store.runs[0].state.results.skipped).toEqual({ heuristica: 'SEM_TELAS', metricas: 'SEM_TELAS' });
+  });
+});
+
+describe('iniciativa excluída no meio da análise', () => {
+  const SUMIU = 'Iniciativa não encontrada. Ela pode ter sido excluída.';
+  it('o próximo passo diz que ela não existe mais, também quando some na hora de gravar', async () => {
+    await call('obter_briefing', { iniciativaId: 'i1' });
+    store.onSave = () => { store.gone = true; };
+    expect(await call('enviar_resultado', { iniciativaId: 'i1', passo: 'rotear', resultado: route })).toMatchObject({ isError: true, text: SUMIU });
+    for (const [name, args] of [['obter_briefing', {}], ['enviar_resultado', { passo: 'rotear', resultado: route }]] as const) expect(await call(name, { iniciativaId: 'i1', ...args })).toMatchObject({ isError: true, text: SUMIU });
+    expect(store.runs[0].state.steps[0].status).toBe('PENDING');
+  });
+  it('some antes de a análise abrir: o banco recusa e a mensagem é a mesma', async () => {
+    const { db } = await import('@/lib/db');
+    vi.mocked(db.agentRun.create).mockImplementationOnce((async () => { store.gone = true; throw new Error('P2003'); }) as never);
+    expect(await call('obter_briefing', { iniciativaId: 'i1' })).toMatchObject({ isError: true, text: SUMIU });
   });
 });

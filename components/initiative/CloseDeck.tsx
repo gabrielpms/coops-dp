@@ -78,11 +78,13 @@ export function CloseDeck({ initiativeId, product, people, suggested, closing, d
 
   const submit = async () => {
     setBusy(true); setServerError(null);
+    await d.hold(); // o último texto digitado ainda ia para o rascunho, que o encerramento apaga
     const { status, error } = await send(`/api/initiatives/${initiativeId}/close`, 'POST', {
       outcome: form.outcome, note: form.note.trim(), participants: cancelled ? [] : chosen.map((p) => p.id), delivery: form.delivery.trim(), result: cancelled ? null : form.result, impact: form.impact.trim(),
     });
     setBusy(false);
     if (!error) { d.done(); onSaved(); return; }
+    d.release();
     setServerError(error);
     if (status === 400 && toProfile) { d.goTo(1); onStale(); }
     if (status === 409) onStale(); // o que foi escrito fica no deck, com o aviso

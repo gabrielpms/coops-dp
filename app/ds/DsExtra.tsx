@@ -76,6 +76,7 @@ export function AlertsDemo() {
           <svg viewBox="0 0 64 64" width="44" height="44" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ALERT_ICONS[k] }} /><span style={{ ...mono, fontSize: 10 }}>{k}</span>
         </div>))}</div>
       <InlineNotice action={{ label: 'Tentar de novo', onClick: noop }}>Não deu para salvar a mudança.</InlineNotice>
+      <InlineNotice severity="info" role="status">Iniciativa excluída.</InlineNotice>
       <div className="coops-atoast is-on" role="status" style={{ position: 'static', transform: 'none', alignSelf: 'flex-start' }}>Tudo certo</div>
     </div>
   );

@@ -23,5 +23,6 @@ export async function POST(req: Request, { params }: Ctx) {
   if (isResponse(body)) return body;
   if (!(await conversaDaIniciativa(id, body.thread))) return fail(400, OUTRA_CONVERSA);
   const r = await comentar(ctx.user, ctx.initiative, body);
-  return r.ok ? json({ comment: r.comment }, 201) : closedFail();
+  if (r.ok) return json({ comment: r.comment }, 201);
+  return r.status === 409 ? closedFail() : fail(r.status, r.error);
 }

@@ -2,11 +2,15 @@
 
 export type InitiativeText = { product: string; problem?: string | null; need?: string | null };
 
+/** As dúvidas que dependem dos textos da iniciativa: ao editar, são reconhecidas por serem exatamente estas. */
+export const PROBLEM_DOUBT = 'Qual problema essa iniciativa resolve, e para quem?';
+export const usersDoubt = (product: string) => `Quem são as pessoas usuárias de "${product}" mais afetadas por isso?`;
+
 /** Até 3 dúvidas, em ordem de importância, conforme o que faltou no deck. */
 export function initialDoubts(i: InitiativeText): string[] {
   const d: string[] = [];
-  if (!i.problem?.trim()) d.push('Qual problema essa iniciativa resolve, e para quem?');
-  d.push(`Quem são as pessoas usuárias de "${i.product}" mais afetadas por isso?`);
+  if (!i.problem?.trim()) d.push(PROBLEM_DOUBT);
+  d.push(usersDoubt(i.product));
   d.push('Como vamos saber que deu certo? Qual indicador deveria mudar?');
   return d.slice(0, 3);
 }

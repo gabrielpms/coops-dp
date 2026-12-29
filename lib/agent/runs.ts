@@ -1,5 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
+import { travar } from '@/lib/initiativeClose';
+import { NAO_ENCONTRADA } from '@/lib/initiatives';
 import { openSecret } from '@/lib/secret';
 import { presignDownload, storageConfigured } from '@/lib/storage';
 import { DEFAULT_MODEL, ENGINE_SKILLS, FRONT_KEYS, type EngineSkillKey, type StoredSkills } from './catalog';
@@ -77,10 +79,11 @@ export async function advanceRun(runId: string, initiativeId: string): Promise<{
   const failedStep = result.state.steps.find((s) => s.status === 'FAILED');
   const status = result.finished ? 'DONE' : failedStep ? 'FAILED' : 'RUNNING';
   const saved = await db.$transaction(async (tx) => {
+    if (!(await travar(tx, initiativeId))) return null; // o passo leva minutos, e a iniciativa pode ter sido excluída no meio
     const r = await tx.agentRun.update({ where: { id: runId }, data: { state: result.state as unknown as Prisma.InputJsonValue, status, error: failedStep?.error ?? null, tokensIn: tk.in, tokensOut: tk.out, lockedAt: null } });
     const c = result.state.results.consolidar;
     if (result.finished && c) await tx.initiative.update({ where: { id: initiativeId }, data: { moment: c.momento, momentReason: c.motivoMomento || c.resumo.slice(0, 300) } });
     return r;
   });
-  return { run: publicRun(saved) };
+  return saved ? { run: publicRun(saved) } : { error: NAO_ENCONTRADA, status: 404 };
 }

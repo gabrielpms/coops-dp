@@ -292,14 +292,23 @@ export const EVENT_TYPE_LABEL = { CHECKIN: 'Check-in', FEEDBACK: 'Feedback', ENT
 
 // ---------- Iniciativas (M8.1) ----------
 const mesaIds = z.array(z.string().uuid('Dados inválidos.')).max(100, 'Marque no máximo 100 pessoas.').refine((v) => new Set(v).size === v.length, 'A mesma pessoa foi marcada mais de uma vez.');
-export const initiativeSchema = z.object({
+const initiativeTexts = {
   product: text(160, upTo('O produto', 160)).min(1, 'Diga qual é o produto da iniciativa para seguir.'),
-  problem: text(1000, upTo('O problema', 1000)).optional().default(''),
-  need: text(1000, upTo('A necessidade', 1000)).optional().default(''),
+  problem: text(1000, upTo('O problema', 1000)),
+  need: text(1000, upTo('A necessidade', 1000)),
+};
+export const initiativeSchema = z.object({
+  product: initiativeTexts.product,
+  problem: initiativeTexts.problem.optional().default(''),
+  need: initiativeTexts.need.optional().default(''),
   /** Ausente (aba antiga): vale quem cria. Lista vazia é respeitada. */
   participants: mesaIds.optional(),
 });
 export type InitiativeInput = z.infer<typeof initiativeSchema>;
+/** Editar: só os textos que a pessoa mudou. O ausente continua ausente, para duas edições ao mesmo tempo não se desfazerem. */
+export const initiativePatchSchema = z.object(initiativeTexts).partial()
+  .refine((v) => Object.values(v).some((x) => x !== undefined), 'Mude algum texto para salvar.');
+export type InitiativePatch = z.infer<typeof initiativePatchSchema>;
 /** "Editar participantes": só o que a pessoa marcou e desmarcou, para duas edições ao mesmo tempo não se desfazerem. */
 export const participantsPatchSchema = z.object({ add: mesaIds, remove: mesaIds })
   .refine((v) => !v.add.some((id) => v.remove.includes(id)), 'A mesma pessoa foi marcada e desmarcada.');
