@@ -1,6 +1,7 @@
 import { db } from './db';
 import { travar, tirarPessoas } from './initiativeClose';
 import { gravado, iniciarEntregas } from './initiativeDelivery';
+import { NAO_ENCONTRADA } from './initiatives';
 import { lerConversa, type Comentario, type Contagens, type Conversa, type Participante } from './initiativeThreads';
 import { notifyInitiativeComment, notifyParticipants } from './notifications/events';
 
@@ -8,6 +9,7 @@ import { notifyInitiativeComment, notifyParticipants } from './notifications/eve
 
 type Actor = { id: string; name: string };
 type Fechada = { ok: false; status: 409 };
+type Sumiu = { ok: false; status: 404; error: string };
 const FECHADA: Fechada = { ok: false, status: 409 };
 export const NAO_ESTA_NO_PROJETO = 'Alguém da lista não está mais no projeto. Confira quem participa.';
 export const OUTRA_CONVERSA = 'Essa conversa não é desta iniciativa.';
@@ -23,6 +25,9 @@ export async function contagensDe(initiativeId: string): Promise<Contagens> {
   return Object.fromEntries(rows.map((r) => [r.thread, r._count._all]));
 }
 
+/** Todos os comentários da iniciativa, de todas as conversas. */
+export const totalDe = (c: Contagens) => Object.values(c).reduce((a, n) => a + n, 0);
+
 /** Pessoas ativas do projeto, com a conta de cada uma; nulo se alguma da lista não está nele. */
 export async function pessoasDoProjeto(projectId: string, ids: string[], tx: Pick<typeof db, 'person'> = db) {
   if (!ids.length) return [];
@@ -34,7 +39,7 @@ export async function pessoasDoProjeto(projectId: string, ids: string[], tx: Pic
 export async function editarParticipantes(actor: Actor, id: string, b: { add: string[]; remove: string[] }): Promise<{ ok: true } | Fechada | { ok: false; status: 400 | 404; error: string }> {
   const r = await db.$transaction(async (tx) => {
     const i = await travar(tx, id);
-    if (!i) return { ok: false as const, status: 404 as const, error: 'Iniciativa não encontrada' };
+    if (!i) return { ok: false as const, status: 404 as const, error: NAO_ENCONTRADA };
     if (i.status === 'ENCERRADA') return FECHADA;
     const linhas = await tx.initiativeParticipant.findMany({ where: { initiativeId: id }, select: { personId: true, deliveryId: true, deliveryDate: true } });
     const entram = await pessoasDoProjeto(i.projectId, b.add.filter((p) => !linhas.some((l) => l.personId === p)), tx);
@@ -66,14 +71,16 @@ export async function comentariosDe(initiativeId: string, thread: string, viewer
 }
 
 /** Grava o comentário e avisa. A trava faz o comentário entrar antes do encerramento ou não entrar. */
-export async function comentar(actor: Actor, i: { id: string; projectId: string; product: string }, b: { thread: string; text: string }): Promise<{ ok: true; comment: Comentario } | Fechada> {
+export async function comentar(actor: Actor, i: { id: string; projectId: string; product: string }, b: { thread: string; text: string }): Promise<{ ok: true; comment: Comentario } | Fechada | Sumiu> {
   const c = await db.$transaction(async (tx) => {
-    if ((await travar(tx, i.id))?.status !== 'ABERTA') return null;
-    return tx.initiativeComment.create({ data: { initiativeId: i.id, thread: b.thread, authorId: actor.id, authorName: actor.name, text: b.text } });
+    const agora = await travar(tx, i.id);
+    if (!agora) return { ok: false as const, status: 404 as const, error: NAO_ENCONTRADA };
+    if (agora.status !== 'ABERTA') return FECHADA;
+    return { ok: true as const, row: await tx.initiativeComment.create({ data: { initiativeId: i.id, thread: b.thread, authorId: actor.id, authorName: actor.name, text: b.text } }) };
   }, { maxWait: 5000, timeout: 15000 });
-  if (!c) return FECHADA;
+  if (!c.ok) return c;
   await notifyInitiativeComment(actor, i.projectId, i, b.thread);
-  return { ok: true, comment: publico(c, actor.id) };
+  return { ok: true, comment: publico(c.row, actor.id) };
 }
 
 /** Nome das contas que decidiram os caminhos. */

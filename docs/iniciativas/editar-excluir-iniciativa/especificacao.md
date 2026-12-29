@@ -61,7 +61,7 @@ Produto, problema e necessidade são escritos no primeiro minuto da iniciativa, 
 **Excluir**
 
 11. Quem abriu a iniciativa e os managers do projeto veem "Excluir iniciativa", na mesa (aberta ou encerrada) e no "Confere". Os outros ICs não veem, e a tentativa direta recebe 403. Nas iniciativas antigas, sem autor, só managers.
-12. A confirmação diz o nome da iniciativa e conta só o que existe: cartas de contexto, arquivos, caminhos, comentários e a análise. Sem nada disso, diz que ela ainda está vazia. O foco começa em "Cancelar", e fechar não apaga nada.
+12. A confirmação diz o nome da iniciativa e conta só o que existe: cartas de contexto, arquivos, caminhos que foram para a mesa, comentários, as respostas ao agente e a análise. Sem nada disso, diz que ela ainda está vazia. O foco começa em "Cancelar", e fechar não apaga nada.
 13. Ao confirmar, a pessoa volta à lista, que diz "Iniciativa excluída." e não mostra mais a carta. O contador muda.
 14. Somem junto: cartas, arquivos (também do armazenamento), dúvidas, caminhos, conversas, participantes, análises, rascunhos de todos e as Novidades que levavam a ela. Nenhuma Novidade leva a uma página que não existe.
 15. Nos perfis: entrega já concluída fica, sem ligação com a iniciativa. Entrega em andamento que a pessoa não mexeu sai. Entrega em andamento que ela completou fica como "Pausada". A confirmação avisa: "Entregas concluídas continuam no perfil de cada pessoa."
@@ -105,7 +105,7 @@ Sem mudança no banco: as relações já apagam em cascata, e `Delivery.initiati
 - **`lib/initiatives.ts`:** `canDelete(user, initiative)`, usada na rota e nas telas. A mensagem do 404 passa à do critério 17 nas rotas, no encerramento e no conector do Claude.
 - **Novidade:** tipo `INICIATIVA`, `meta.kind: 'EXCLUIDA'`, grupo `iniciativa-excluida:<id>`, sem `targetId`, abre `/iniciativas`.
 - **Rascunho:** escopo `initiative-edit`, `entityId` da iniciativa, `{ form: Partial<InitiativeForm>, step }`.
-- **Telas:** `MesaClient` e `ConfereClient` recebem `canDelete: boolean`, `editDraft` e `holds: { cards, files, paths, comments: number; analysis: boolean }`. `need` da mesa mistura a escrita e a deduzida: o deck precisa da escrita, em `writtenNeed`. Após excluir, vai para `/iniciativas?excluida=1`, e a lista troca o endereço sem o parâmetro.
+- **Telas:** `MesaClient` e `ConfereClient` recebem `canDelete: boolean`, `editDraft` e `holds: { cards, files, paths, comments: number; answers, analysis: boolean }`. `need` da mesa mistura a escrita e a deduzida: o deck precisa da escrita, em `writtenNeed`. Após excluir, vai para `/iniciativas?excluida=1`, e a lista troca o endereço sem o parâmetro.
 
 O back-end cuida de `lib/`, `app/api/` e dos `page.tsx`; o front-end, de `components/` e dos `*Client.tsx`.
 

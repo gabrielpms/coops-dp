@@ -37,6 +37,7 @@ export function present(n: PresentInput): { title: string; detail: string | null
     case 'JORNADA':
       return { title: many ? `${n.count} cartas novas na sua jornada` : `${who} criou ${meta.kind === 'FOCO' ? 'um foco' : 'um objetivo'} na sua jornada`, detail: many ? latest('A') : detail, href: `${person}/jornada` };
     case 'INICIATIVA':
+      if (meta.kind === 'EXCLUIDA') return { title: `${who} excluiu uma iniciativa`, detail, href: `${project}/iniciativas` };
       if (meta.kind === 'PARTICIPANTE') return { title: `${who} chamou você para uma iniciativa`, detail, href: `${project}/iniciativas/${n.targetId}` };
       if (meta.kind === 'COMENTARIO') return {
         title: many ? `${n.count} comentários novos em uma iniciativa` : `${who} comentou em uma iniciativa`, detail: many ? latest('O') : detail,

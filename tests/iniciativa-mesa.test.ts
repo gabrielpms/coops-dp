@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 process.env.SESSION_SECRET = 'a'.repeat(40);
 
 // As páginas e rotas reais contra um banco em memória que aplica o `where` e o `select` da consulta.
-const s = vi.hoisted(() => ({ user: null as any, cards: [] as any[], deliveries: [] as any[], plays: [] as any[], created: [] as any[], stored: [] as string[], updates: [] as any[], removed: 0, closed: false, dbDown: false, race: false, tableOpen: true }));
+const s = vi.hoisted(() => ({ user: null as any, cards: [] as any[], drafts: [] as any[], author: null as string | null, need: null as string | null, done: false, gone: false, deliveries: [] as any[], plays: [] as any[], created: [] as any[], stored: [] as string[], updates: [] as any[], removed: 0, closed: false, dbDown: false, race: false, tableOpen: true }));
 vi.mock('@/lib/session', () => ({ sessionUser: async () => s.user, currentUser: async () => s.user }));
 vi.mock('next/navigation', () => ({ redirect: (to: string) => { throw new Error(`redirect ${to}`); }, notFound: () => { throw new Error('404'); } }));
 vi.mock('@/app/p/[projectId]/iniciativas/[id]/mesa/MesaClient', () => ({ MesaClient: () => null }));
@@ -16,11 +16,11 @@ vi.mock('@/lib/db', () => {
   const pick = (row: any, select: any): any => Object.fromEntries(Object.keys(select).map((k) => [k, select[k] === true ? row[k] : pick(row[k], select[k].select)]));
   const find = (rows: () => any[]) => async ({ where, select }: any) => rows().filter((r) => fits(r, where)).map((r) => pick(r, select));
   return { db: {
-    agentRun: { findFirst: async () => null },
-    person: { findMany: async () => [{ id: 'p9', name: 'Bia', userId: 'u9' }] }, draft: { findUnique: async () => null },
+    agentRun: { findFirst: async () => (s.done ? { id: 'r1' } : null) }, contextCard: { findMany: async () => [{ kind: 'FLUXO' }, { kind: 'METRICAS' }] },
+    person: { findMany: async () => [{ id: 'p9', name: 'Bia', userId: 'u9' }] }, draft: { findMany: async () => s.drafts },
     project: { findUnique: async () => ({ ownerId: 'u1', owner: { figmaToken: s.user.figmaToken } }) },
-    initiative: { findFirst: async ({ where }: any) => (where.project.OR[0].ownerId === 'fora' ? null : { id: 'i1', projectId: 'p1', product: 'X', status: 'ABERTA', moment: 1, tableOpenedAt: s.tableOpen ? new Date() : null, contextCards: [], doubts: [], attachments: [{ id: 'a', kind: 'FLUXO', name: 'n.md', mime: 'text/markdown', size: 3 }], plays: s.plays }) },
-    responseCard: { findMany: find(() => s.cards), findFirst: async (q: any) => (await find(() => s.cards)(q))[0] ?? null }, delivery: { findMany: find(() => s.deliveries) },
+    initiative: { findFirst: async ({ where }: any) => (where.project.OR[0].ownerId === 'fora' ? null : { id: 'i1', projectId: 'p1', product: 'X', need: s.need, deducedNeed: 'Deduzida', createdById: s.author, status: 'ABERTA', moment: 1, tableOpenedAt: s.tableOpen ? new Date() : null, contextCards: [], doubts: [], attachments: [{ id: 'a', kind: 'FLUXO', name: 'n.md', mime: 'text/markdown', size: 3 }], plays: s.plays }), findUnique: async () => (s.gone ? null : { id: 'i1' }) },
+    responseCard: { findMany: find(() => s.cards), findFirst: async (q: any) => (await find(() => s.cards)(q))[0] ?? null, count: async ({ where }: any) => s.cards.filter((r) => fits(r, where)).length }, delivery: { findMany: find(() => s.deliveries) },
     toolPlay: { findUnique: async () => s.plays[0] ?? null, create: async ({ data }: any) => { if (s.race || s.plays.length) { s.plays = [{ id: 'dela' }]; throw Object.assign(new Error('unique'), { code: 'P2002' }); } s.plays = [{ id: 'd1', ...data }]; return s.plays[0]; } },
     $transaction: async (fn: any) => fn({ initiative: { updateMany: async () => ({ count: s.closed ? 0 : 1 }) }, attachment: { createMany: async ({ data }: any) => { if (s.dbDown) throw new Error('fora'); s.created.push(...data); } } }),
     attachment: { create: async ({ data }: any) => { s.created.push(data); return { id: 'n1' }; }, findMany: async () => [{ kind: 'FLUXO', name: 'Antiga.jpg' }] },
@@ -42,7 +42,7 @@ import { sealSecret } from '@/lib/secret';
 const params = Promise.resolve({ projectId: 'p1', id: 'i1' });
 const req = (body: unknown) => new Request('http://x/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 const mesa = async (q: { conversa?: string | string[] } = {}) => ((await MesaPage({ params, searchParams: Promise.resolve(q) })) as any).props;
-beforeEach(() => { s.user = { id: 'u2', role: 'IC', name: 'Ana', email: 'a@x.com' }; for (const k of ['cards', 'deliveries', 'plays', 'created', 'stored', 'updates'] as const) s[k] = []; s.removed = 0; s.closed = s.dbDown = s.race = false; s.tableOpen = true; });
+beforeEach(() => { s.user = { id: 'u2', role: 'IC', name: 'Ana', email: 'a@x.com' }; s.author = s.need = null; s.done = s.gone = false; for (const k of ['drafts', 'cards', 'deliveries', 'plays', 'created', 'stored', 'updates'] as const) s[k] = []; s.removed = 0; s.closed = s.dbDown = s.race = false; s.tableOpen = true; });
 
 describe('o que foi para a mesa', () => {
   const card = (id: string, over: object = {}) => ({ id, title: `T${id}`, nextStep: 'passo', note: null, decision: 'KEPT', decidedById: null, description: 'não vai', play: { initiativeId: 'i1', toolId: 'jtbd' }, ...over });
@@ -76,6 +76,18 @@ describe('o que foi para a mesa', () => {
   it('quem é de fora do projeto recebe 404', async () => {
     s.user.id = 'fora';
     await expect(mesa()).rejects.toThrow('404');
+  });
+});
+
+describe('editar e excluir na mesa', () => {
+  it('diz quem pode excluir, o que some junto e a necessidade escrita, sem a deduzida', async () => {
+    s.cards = [{ id: 'c1', title: 'T', nextStep: '', note: null, decision: 'KEPT', decidedById: null, play: { initiativeId: 'i1', toolId: 'jtbd' } }];
+    s.drafts = [{ scope: 'initiative-edit', entityId: 'i1', payload: { form: { problem: 'P' }, step: 1 } }];
+    expect(await mesa()).toMatchObject({ canDelete: false, closeDraft: null, editDraft: { form: { problem: 'P' }, step: 1 }, holds: { cards: 2, files: 1, paths: 1, comments: 2, analysis: false }, initiative: { need: 'Deduzida', writtenNeed: '' } });
+    s.author = 'u2'; s.need = 'Escrita'; s.done = true;
+    expect(await mesa()).toMatchObject({ canDelete: true, hasAnalysis: true, holds: { analysis: true }, initiative: { need: 'Escrita', writtenNeed: 'Escrita' } });
+    s.author = null; s.user.role = 'MANAGER';
+    expect((await mesa()).canDelete).toBe(true);
   });
 });
 
@@ -142,6 +154,11 @@ describe('duas pessoas ao mesmo tempo', () => {
     const r = await link();
     expect([r.status, (await r.json()).code]).toEqual([409, 'CLOSED']);
     expect([s.created.length, s.removed]).toEqual([0, 2]);
+  });
+  it('excluída no meio da importação do Figma: os arquivos são apagados e a resposta é a da iniciativa que não existe', async () => {
+    s.closed = s.gone = true;
+    const r = await link();
+    expect([r.status, (await r.json()).error, s.removed]).toEqual([404, 'Iniciativa não encontrada. Ela pode ter sido excluída.', 2]);
   });
   it('banco fora na hora de gravar as telas: os arquivos são apagados e a mensagem diz o que fazer', async () => {
     s.dbDown = true;

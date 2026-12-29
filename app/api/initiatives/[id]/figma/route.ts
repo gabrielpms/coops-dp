@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { fail, isResponse, json, parse } from '@/lib/api/http';
-import { closedFail, openInitiativeAccess } from '@/lib/initiatives';
+import { closedFail, NAO_ENCONTRADA, openInitiativeAccess } from '@/lib/initiatives';
 import { figmaImportSchema } from '@/lib/validation';
 import { CLAUDE_MAX_FILES } from '@/lib/material';
 import { MAX_FRAMES, listFrames, parseFigmaUrl, renderFrames } from '@/lib/figma';
@@ -68,6 +68,9 @@ export async function POST(req: Request, { params }: Ctx) {
     await discard();
     return fail(502, 'Não deu para guardar as telas. Tente de novo.');
   }
-  if (!open) { await discard(); return closedFail(); }
+  if (!open) { // finalizada ou excluída no meio
+    await discard();
+    return (await db.initiative.findUnique({ where: { id }, select: { id: true } })) ? closedFail() : fail(404, NAO_ENCONTRADA);
+  }
   return json({ imported: saved.length, skipped: frames.data.length - fresh.length, total: frames.data.length, truncated: fresh.length > take.length, tall }, 201);
 }

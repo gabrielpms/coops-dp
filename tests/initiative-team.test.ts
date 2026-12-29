@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Participantes, conversa e encerramento: as rotas reais contra um banco em memória, com uma transação por vez.
-const s = vi.hoisted(() => ({ user: null as any, t: {} as Record<string, any[]>, seq: 0, notas: [] as any[] }));
+const s = vi.hoisted(() => ({ user: null as any, t: {} as Record<string, any[]>, seq: 0, notas: [] as any[], apagados: [] as string[], semStorage: false }));
 vi.mock('@/lib/session', () => ({ sessionUser: async () => s.user }));
 vi.mock('@/lib/notifications/notify', () => ({ notify: async (build: any) => { const n = await build(); if (n?.userId && n.userId !== n.actor.id) s.notas.push(n); } }));
+vi.mock('@/lib/storage', async (orig) => ({ ...(await orig<typeof import('@/lib/storage')>()), storageConfigured: () => true, removeObject: async (key: string) => { s.apagados.push(key); if (s.semStorage) throw new Error('bucket fora'); } }));
 vi.mock('@/lib/db', () => {
   const rel: Record<string, (r: any) => any> = {
     person: (r) => s.t.person.find((p) => p.id === r.personId), project: (r) => ({ id: r.projectId, ownerId: 'dono', deletedAt: null, persons: s.t.person.filter((p) => p.projectId === r.projectId) }),
@@ -17,6 +18,8 @@ vi.mock('@/lib/db', () => {
     if (v === null || typeof v !== 'object') return x === v;
     if ('in' in v) return v.in.includes(x);
     if ('not' in v) return x !== v.not;
+    if ('startsWith' in v) return String(x).startsWith(v.startsWith);
+    if ('none' in v) return !(x ?? []).some((y: any) => fits(y, v.none));
     if ('some' in v) return x.some((y: any) => fits(y, v.some));
     return fits(x, v);
   });
@@ -29,6 +32,8 @@ vi.mock('@/lib/db', () => {
       findMany: async ({ where, take, distinct }: any) => rows().filter((r) => fits(r, where)).filter((r, i, a) => !distinct || a.findIndex((x) => x[distinct[0]] === r[distinct[0]]) === i).slice(0, take).map(out),
       findFirst: async ({ where }: any) => { const r = rows().find((x) => fits(x, where)); return r ? out(r) : null; },
       findUnique: async ({ where }: any) => { const r = rows().find((x) => fits(x, where)); return r ? out(r) : null; },
+      findUniqueOrThrow: async ({ where }: any) => { const i = rows().find((x) => fits(x, where)); return { ...i, attachments: s.t.attachment.filter((a) => a.initiativeId === i.id), participants: s.t.initiativeParticipant.filter((l) => l.initiativeId === i.id).map(out) }; },
+      delete: async ({ where }: any) => { s.t[m] = rows().filter((r) => !fits(r, where)); },
       create: async ({ data }: any) => add(data), createMany: async ({ data }: any) => { data.forEach(add); },
       update: async ({ where, data }: any) => set(where, data), updateMany: async ({ where, data }: any) => set(where, data),
       deleteMany: async ({ where }: any) => { s.t[m] = rows().filter((r) => !fits(r, where)); },
@@ -50,6 +55,8 @@ import * as close from '@/app/api/initiatives/[id]/close/route';
 import { PATCH as participantes } from '@/app/api/initiatives/[id]/participants/route';
 import * as comments from '@/app/api/initiatives/[id]/comments/route';
 import { DELETE as apagar } from '@/app/api/initiatives/[id]/comments/[commentId]/route';
+import * as iniciativa from '@/app/api/initiatives/[id]/route';
+import { comentar as gravarComentario, editarParticipantes } from '@/lib/initiativeTeam';
 import { renomearEntregas, soltarEntregas } from '@/lib/initiativeDelivery';
 import { db } from '@/lib/db';
 import { conversaDoCaminho, conversaDoContexto, lerConversa } from '@/lib/initiativeThreads';
@@ -74,12 +81,12 @@ afterEach(() => { vi.useRealTimers(); });
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-29T12:00:00Z') });
   const pessoa = (id: string, userId: string | null, projectId = 'p1', deletedAt: Date | null = null) => ({ id, userId, projectId, deletedAt, name: userId ?? id, avatar: null });
-  Object.assign(s, { seq: 0, notas: [], t: {
+  Object.assign(s, { apagados: [], semStorage: false, seq: 0, notas: [], t: {
     person: [pessoa(ANA, 'ana'), pessoa(BRUNO, 'bruno'), pessoa(CAIO, null), pessoa(FORA, 'fora', 'p2'), pessoa(SAIU, 'saiu', 'p1', new Date())],
     user: ['ana', 'bruno', 'fora', 'saiu', 'dono'].map((id) => ({ id, name: id, blockedAt: null })), project: [{ id: 'p1', ownerId: 'dono', deletedAt: null }],
     initiative: [{ id: 'i1', projectId: 'p1', product: 'X', status: 'ABERTA', closeOutcome: null, closeDelivery: null, closeImpact: null, createdById: 'dono' }, { id: 'i2', projectId: 'p1', product: 'Y', status: 'ABERTA' }],
     responseCard: [{ id: 'c1', decision: null, play: { initiativeId: 'i1', toolId: 'jtbd' } }],
-    initiativeParticipant: [], delivery: [], initiativeComment: [], draft: [],
+    initiativeParticipant: [], delivery: [], initiativeComment: [], draft: [], notification: [], attachment: [], agentDoubt: [],
   } });
   como('ana');
 });
@@ -299,5 +306,92 @@ describe('conversa', () => {
     s.t.initiativeComment.push({ id: 'c0', initiativeId: 'i1', thread: 'INICIATIVA', authorId: 'saiu', authorName: 'saiu', text: 'x', createdAt: new Date() });
     await comentar('oi');
     expect(s.notas).toEqual([]);
+  });
+});
+
+const SUMIU = 'Iniciativa não encontrada. Ela pode ter sido excluída.';
+const texto = async (body: unknown, id = 'i1') => { const r = await iniciativa.PATCH(req(body), at({ id })); return [r.status, (await r.json()).error]; };
+const excluir = async (id = 'i1') => { const r = await iniciativa.DELETE(req(), at({ id })); return [r.status, (await r.json()).error]; };
+
+describe('editar os textos', () => {
+  const PROBLEMA = 'Qual problema essa iniciativa resolve, e para quem?', PESSOAS = (p: string) => `Quem são as pessoas usuárias de "${p}" mais afetadas por isso?`;
+  const duvida = (id: string, question: string, messages: { role: string }[] = [], initiativeId = 'i1') => ({ id, initiativeId, question, resolved: false, messages });
+  it('grava só o que veio, então duas edições ao mesmo tempo se somam, e a necessidade é deduzida com o resultado', async () => {
+    s.t.draft = [{ userId: 'ana', scope: 'initiative-edit', entityId: 'i1' }, { userId: 'bruno', scope: 'initiative-edit', entityId: 'i1' }, { userId: 'ana', scope: 'initiative-close', entityId: 'i1' }];
+    expect(await Promise.all([texto({ product: ' Cadastro ' }), texto({ problem: 'Abandono' })])).toEqual([[200, undefined], [200, undefined]]);
+    expect(s.t.initiative[0]).toMatchObject({ product: 'Cadastro', problem: 'Abandono', need: null, deducedNeed: 'Resolver o problema em "Cadastro": Abandono [CONFIRMAR meta e prazo]' });
+    expect(s.t.draft.map((d) => `${d.userId} ${d.scope}`)).toEqual(['bruno initiative-edit', 'ana initiative-close']);
+    await texto({ need: 'Crescer' }); expect(s.t.initiative[0]).toMatchObject({ need: 'Crescer', deducedNeed: 'Crescer' });
+    await texto({ need: '', problem: '' }); expect(s.t.initiative[0]).toMatchObject({ product: 'Cadastro', problem: null, need: null, deducedNeed: 'Melhorar "Cadastro" [CONFIRMAR qual resultado o negócio espera]' });
+  });
+  it('o nome novo chega às dúvidas geradas, às Novidades da iniciativa e às entregas; o que é parecido e não é da Coops fica', async () => {
+    await editar([ANA, BRUNO]); ativas(BRUNO)[0].title = 'Meu';
+    s.t.agentDoubt = [duvida('d1', PESSOAS('X'), [{ role: 'USER' }]), duvida('d2', 'E o "X"?'), duvida('d3', PESSOAS('X'), [], 'i2')];
+    s.t.notification = [{ id: 'n1', type: 'INICIATIVA', targetId: 'i1', title: 'X' }, { id: 'n2', type: 'INICIATIVA', targetId: 'i2', title: 'X' }, { id: 'n3', type: 'ENTREGA', targetId: 'i1', title: 'X' }];
+    await texto({ product: 'Novo' });
+    expect(s.t.agentDoubt.map((d) => d.question)).toEqual([PESSOAS('Novo'), 'E o "X"?', PESSOAS('X')]);
+    expect(s.t.notification.map((n) => n.title)).toEqual(['Novo', 'X', 'X']);
+    expect([ativas(ANA)[0].title, ativas(BRUNO)[0].title]).toEqual(['Novo', 'Meu']);
+  });
+  it('preencher o problema tira a dúvida sobre ele só se ninguém respondeu', async () => {
+    s.t.agentDoubt = [duvida('d1', PROBLEMA)];
+    await texto({ product: 'Y' }); expect(s.t.agentDoubt).toHaveLength(1);
+    await texto({ problem: 'Abandono' }); expect(s.t.agentDoubt).toEqual([]);
+    s.t.initiative[0].problem = null; s.t.agentDoubt = [duvida('d1', PROBLEMA, [{ role: 'USER' }])];
+    await texto({ problem: 'Abandono' }); expect(s.t.agentDoubt).toHaveLength(1);
+  });
+  it('dado inválido, encerrada, de fora e sem sessão: nada muda', async () => {
+    const antes = JSON.stringify(s.t);
+    for (const [body, error] of [[{}, 'Mude algum texto para salvar.'], [{ participants: [] }, 'Mude algum texto para salvar.'], [{ product: ' ' }, 'Diga qual é o produto da iniciativa para seguir.'], [{ product: 'a'.repeat(161) }, 'O produto pode ter até 160 caracteres.'], [{ problem: 'a'.repeat(1001) }, 'O problema pode ter até 1.000 caracteres.'], [{ need: 'a'.repeat(1001) }, 'A necessidade pode ter até 1.000 caracteres.'], [{ need: null }, 'Um dos campos veio em um formato que não é aceito.']] as const) expect(await texto(body)).toEqual([400, error]);
+    como('fora'); expect(await texto({ product: 'Z' })).toEqual([404, SUMIU]);
+    s.user = null; expect((await texto({ product: 'Z' }))[0]).toBe(401);
+    como('ana'); s.t.initiative[0].status = 'ENCERRADA';
+    const r = await iniciativa.PATCH(req({ product: 'Z' }), i1); expect([r.status, (await r.json()).code]).toEqual([409, 'CLOSED']);
+    s.t.initiative[0].status = 'ABERTA'; expect(JSON.stringify(s.t)).toBe(antes);
+  });
+});
+
+describe('excluir a iniciativa', () => {
+  it('quem abriu e os managers podem; outro IC, 403; de fora, 404; sem sessão, 401; a antiga, sem autor, só managers', async () => {
+    expect(await excluir()).toEqual([403, 'Só quem abriu a iniciativa ou um manager pode excluir.']);
+    s.t.initiative[1].createdById = null; expect((await excluir('i2'))[0]).toBe(403);
+    como('fora'); s.user.role = 'MANAGER'; expect(await excluir()).toEqual([404, SUMIU]);
+    s.user = null; expect((await excluir())[0]).toBe(401);
+    expect(s.t.initiative).toHaveLength(2);
+    s.t.initiative[0].createdById = 'ana'; como('ana'); expect((await excluir())[0]).toBe(200);
+    como('bruno'); s.user.role = 'MANAGER'; expect((await excluir('i2'))[0]).toBe(200);
+    expect(s.t.initiative).toEqual([]);
+  });
+  it('leva rascunhos de todos, Novidades e arquivos dela; nos perfis fica só o que é da pessoa', async () => {
+    await editar([ANA, BRUNO, CAIO]); ativas(BRUNO)[0].role = 'Pesquisa'; ativas(CAIO)[0].status = 'ENTREGUE';
+    const saiu = ativas(ANA)[0].id, fica = ativas(BRUNO)[0].id;
+    s.t.draft = ['initiative-close', 'initiative-edit', 'initiative:doubts', 'initiative:context', 'initiative:comments'].flatMap((scope) => [{ userId: 'ana', scope, entityId: 'i1' }, { userId: 'bruno', scope, entityId: 'i2' }]).concat({ userId: 'ana', scope: 'initiative', entityId: 'p1' });
+    s.t.notification = [['INICIATIVA', 'i1'], ['INICIATIVA', 'i2'], ['ENTREGA', saiu], ['ENTREGA', fica]].map(([type, targetId]) => ({ type, targetId }));
+    s.t.attachment = [{ initiativeId: 'i1', key: 'k1' }, { initiativeId: 'i1', key: 'k2' }, { initiativeId: 'i2', key: 'k3' }];
+    s.semStorage = true; s.notas = []; como('ana'); s.user.role = 'MANAGER';
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect((await excluir())[0]).toBe(200); log.mockRestore();
+    expect(s.apagados).toEqual(['k1', 'k2']);
+    expect([s.t.draft.length, s.t.draft.some((d) => d.entityId === 'i1')]).toEqual([6, false]);
+    expect(s.t.notification.map((n) => n.targetId)).toEqual(['i2', fica]);
+    expect([ANA, BRUNO, CAIO].map((p) => ativas(p).map((d) => d.status))).toEqual([[], ['PAUSADA'], ['ENTREGUE']]);
+    expect(s.notas.map((n) => [n.userId, n.title, n.meta, n.groupKey, n.targetId])).toEqual(['bruno', 'dono'].map((u) => [u, 'X', { kind: 'EXCLUIDA' }, 'iniciativa-excluida:i1', undefined]));
+  });
+  it('vale na encerrada; ao mesmo tempo que outra ação, vale quem chegou primeiro e a outra recebe o erro certo', async () => {
+    s.user.role = 'MANAGER'; s.t.initiative[0].status = 'ENCERRADA'; expect((await excluir())[0]).toBe(200);
+    // as duas passam pela conferência de acesso antes de a primeira gravar
+    const corpo = req({ outcome: 'ENTREGUE', participants: [ANA], delivery: 'E', result: 'VEIO' });
+    const [a, b, c] = await Promise.all([excluir('i2'), close.POST(corpo, at({ id: 'i2' })), excluir('i2')]);
+    const outra = { status: b.status, ...(await b.json()) };
+    expect([200, 404]).toContain(outra.status);
+    if (outra.status === 404) expect(outra.error).toBe(SUMIU);
+    expect([a[0], c[0]].sort()).toEqual([200, 404]);
+    expect(s.t.initiative).toEqual([]);
+  });
+  it('comentar ou mudar participantes no instante em que ela some diz que ela não existe mais, e não que foi encerrada', async () => {
+    s.t.initiative = [];
+    expect(await gravarComentario(s.user, { id: 'i1', projectId: 'p1', product: 'X' }, { thread: 'INICIATIVA', text: 'oi' })).toEqual({ ok: false, status: 404, error: SUMIU });
+    expect(await editarParticipantes(s.user, 'i1', { add: [ANA], remove: [] })).toEqual({ ok: false, status: 404, error: SUMIU });
+    expect([s.t.initiativeComment, s.notas]).toEqual([[], []]);
   });
 });

@@ -46,10 +46,14 @@ export async function commentAudience(projectId: string, initiativeId: string, t
   ]);
   const opener = initiative?.createdById;
   const isPerson = opener ? await db.person.findFirst({ where: { projectId, userId: opener, deletedAt: null }, select: { id: true } }) : null;
-  const ids = new Set([...participants.map((p) => p.person.userId!), ...authors.map((a) => a.authorId), ...(opener && !isPerson ? [opener] : [])]);
-  if (!ids.size) return [];
+  return activeAccounts(projectId, [...participants.map((p) => p.person.userId!), ...authors.map((a) => a.authorId), ...(opener && !isPerson ? [opener] : [])]);
+}
+
+/** Das contas pedidas, sem repetir, as que ainda estão ativas e têm acesso ao projeto. */
+export async function activeAccounts(projectId: string, ids: string[]): Promise<string[]> {
+  if (!ids.length) return [];
   const users = await db.user.findMany({
-    where: { id: { in: [...ids] }, blockedAt: null, OR: [{ projectsOwned: { some: { id: projectId } } }, { persons: { some: { projectId, deletedAt: null } } }] },
+    where: { id: { in: [...new Set(ids)] }, blockedAt: null, OR: [{ projectsOwned: { some: { id: projectId } } }, { persons: { some: { projectId, deletedAt: null } } }] },
     select: { id: true },
   });
   return users.map((u) => u.id);

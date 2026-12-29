@@ -1,5 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
+import { travar } from '@/lib/initiativeClose';
+import { NAO_ENCONTRADA } from '@/lib/initiatives';
 import { accessibleWhere } from '@/lib/projects';
 import { readSkill } from '@/lib/agent/catalog.server';
 import { ENGINE_SKILLS, FRONT_KEYS, type EngineSkillKey } from '@/lib/agent/catalog';
@@ -19,7 +21,7 @@ const bad = (message: string): Fail => ({ ok: false, message });
 /** O Claude do usuário só enxerga iniciativas de projetos a que ele tem acesso, e quem tem acesso conduz a análise, IC ou manager (a mesma regra da tela). */
 async function access(user: SessionUser, id: string): Promise<{ ok: true; initiative: { id: string; projectId: string; product: string; tableOpenedAt: Date | null } } | Fail> {
   const initiative = await db.initiative.findFirst({ where: { id, project: accessibleWhere(user.id) }, select: { id: true, projectId: true, product: true, tableOpenedAt: true, closedAt: true } });
-  if (!initiative) return bad('Iniciativa não encontrada.');
+  if (!initiative) return bad(NAO_ENCONTRADA);
   return initiative.closedAt ? bad('Esta iniciativa está encerrada. Reabra na mesa, na plataforma, para analisar.') : { ok: true, initiative };
 }
 
@@ -140,8 +142,17 @@ async function briefing(run: { id: string; initiativeId: string }, state: RunSta
   return { done: false, stepId: cur.id, run: pub, text };
 }
 
+/** Excluída entre a conferência do acesso e a gravação, a análise some junto e o banco recusa: vira a mesma mensagem, e não uma falha. */
+async function orGone<T>(initiativeId: string, run: () => Promise<T>): Promise<T | Fail> {
+  try { return await run(); } catch (e) {
+    if (await db.initiative.findUnique({ where: { id: initiativeId }, select: { id: true } })) throw e;
+    return bad(NAO_ENCONTRADA);
+  }
+}
+
 /** Briefing do passo atual. Abre a análise (origem MCP) se ainda não há uma ou se a última falhou; depois de concluída, só um pedido explícito (restart) abre outra. */
-export async function nextBriefing(user: SessionUser, initiativeId: string, restart = false): Promise<{ ok: true; next: Next } | Fail> {
+export const nextBriefing = (user: SessionUser, initiativeId: string, restart = false) => orGone(initiativeId, () => openBriefing(user, initiativeId, restart));
+async function openBriefing(user: SessionUser, initiativeId: string, restart: boolean): Promise<{ ok: true; next: Next } | Fail> {
   const a = await access(user, initiativeId);
   if (!a.ok) return a;
   if (!a.initiative.tableOpenedAt) return bad('Abra a mesa da iniciativa na plataforma antes de analisar.');
@@ -151,7 +162,7 @@ export async function nextBriefing(user: SessionUser, initiativeId: string, rest
   let run = last && (isOpen(last) || last.status === 'DONE') ? last : null;
   if (!run) {
     const input = await loadRunInput(initiativeId);
-    if (!input) return bad('Iniciativa não encontrada.');
+    if (!input) return bad(NAO_ENCONTRADA);
     const state = initialState();
     settle(state, input, off);
     run = await db.agentRun.create({ data: { initiativeId, createdById: user.id, source: 'MCP', status: 'RUNNING', model: 'claude (usuário)', state: state as unknown as Prisma.InputJsonValue, input: input as unknown as Prisma.InputJsonValue } });
@@ -173,7 +184,8 @@ function refusal(issues: readonly { path: PropertyKey[]; message: string }[]): s
 }
 
 /** Recebe o resultado de um passo, valida com os mesmos campos e limites do motor (aqui, recusando o que passa do limite) e devolve o briefing do passo seguinte. */
-export async function submitStep(user: SessionUser, initiativeId: string, stepId: string, raw: unknown): Promise<{ ok: true; next: Next } | Fail> {
+export const submitStep = (user: SessionUser, initiativeId: string, stepId: string, raw: unknown) => orGone(initiativeId, () => saveStep(user, initiativeId, stepId, raw));
+async function saveStep(user: SessionUser, initiativeId: string, stepId: string, raw: unknown): Promise<{ ok: true; next: Next } | Fail> {
   const a = await access(user, initiativeId);
   if (!a.ok) return a;
   const run = await currentRun(initiativeId);
@@ -205,12 +217,14 @@ export async function submitStep(user: SessionUser, initiativeId: string, stepId
 
   // trava otimista: se outro envio mexeu na análise no meio do caminho, este não sobrescreve
   const saved = await db.$transaction(async (tx) => {
+    if (!(await travar(tx, initiativeId))) return 'GONE' as const; // a iniciativa antes da análise, na mesma ordem de excluir
     const upd = await tx.agentRun.updateMany({ where: { id: run.id, updatedAt: run.updatedAt }, data: { state: state as unknown as Prisma.InputJsonValue, status: finished ? 'DONE' : 'RUNNING', error: null } });
     if (upd.count === 0) return null;
     const c = state.results.consolidar;
     if (finished && c) await tx.initiative.update({ where: { id: initiativeId }, data: { moment: c.momento, momentReason: c.motivoMomento || c.resumo } });
     return tx.agentRun.findUniqueOrThrow({ where: { id: run.id } });
   });
+  if (saved === 'GONE') return bad(NAO_ENCONTRADA);
   if (!saved) return bad('Outro envio alterou esta análise ao mesmo tempo. Chame obter_briefing para ver o passo atual.');
   return { ok: true, next: await briefing(saved, state, input, off) };
 }

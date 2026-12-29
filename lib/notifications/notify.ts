@@ -22,6 +22,8 @@ export async function saveNotification(n: NotifyInput): Promise<void> {
   await db.$transaction(async (tx) => {
     // um grupo por vez: ações simultâneas esperam aqui e encontram a carta que a anterior criou
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`novidade|${userId}|${groupKey}`}, 0))`;
+    // a iniciativa não some enquanto a carta que leva a ela entra; excluída antes, a carta não entra
+    if (n.type === 'INICIATIVA' && n.targetId && !(await tx.$queryRaw<unknown[]>`SELECT "id" FROM "Initiative" WHERE "id" = ${n.targetId} FOR KEY SHARE`).length) return;
     const cur = await tx.notification.findFirst({ where: { userId, groupKey, readAt: null }, orderBy: { lastAt: 'desc' } });
     const old = (cur?.meta ?? {}) as NotificationMeta;
     const items = n.item ? [...new Set([...(old.items ?? []), n.item])] : undefined;

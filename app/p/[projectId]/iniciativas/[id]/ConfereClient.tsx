@@ -3,7 +3,7 @@ import { Card } from '@/components/ds/Card';
 import { TextArea } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
 import { LongText } from '@/components/ds/LongText';
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
@@ -11,6 +11,8 @@ import { useKeptDrafts } from '@/components/initiative/useKeptDrafts';
 import { useConversations } from '@/components/initiative/useConversations';
 import { ConversationSheet } from '@/components/initiative/Conversation';
 import { threadTitle, useOpenThread } from '@/components/initiative/useOpenThread';
+import { DeleteInitiative, type Holds } from '@/components/initiative/DeleteInitiative';
+import { InitiativeEditDeck, type InitiativeEditDraft } from '@/components/initiative/InitiativeDeck';
 import { InitiativeTeam } from '@/components/initiative/InitiativeTeam';
 import type { Contagens, Participante } from '@/lib/initiativeThreads';
 import { BottomSheet } from '@/components/ds/BottomSheet';
@@ -22,18 +24,24 @@ import { plural } from '@/lib/format';
 type Msg = { id: string; role: 'USER' | 'AGENT'; text: string };
 type Doubt = { id: string; question: string; resolved: boolean; summary: string; messages: Msg[] };
 
-export function ConfereClient({ user, projectId, initiative, doubts, team, people, counts, openThread, closed: ended }: {
+export function ConfereClient({ user, projectId, initiative, doubts, team, people, counts, openThread, closed: ended, canDelete, editDraft: editDraft0, holds }: {
+  /** quem abriu ou manager do projeto */ canDelete: boolean; editDraft: InitiativeEditDraft | null; /** o que some junto ao excluir */ holds: Holds;
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; projectId: string;
   initiative: { id: string; product: string; problem: string; need: string; deducedNeed: string; tableOpened: boolean }; doubts: Doubt[];
   team: Participante[]; /** pessoas ativas do projeto */ people: { id: string; name: string }[]; counts: Contagens; /** conversa que já abre na chegada (`?conversa=`) */ openThread: string | null; closed: boolean;
 }) {
   const { refresh, go: push } = useCoopsRouter();
   const [openId, setOpenId] = useState<string | null>(null);
-  const { drafts, put, flush } = useKeptDrafts<string>('initiative:doubts', initiative.id); // respostas ainda não enviadas, por dúvida
+  const { drafts, put, flush, hold, release } = useKeptDrafts<string>('initiative:doubts', initiative.id); // respostas ainda não enviadas, por dúvida
   const [closedNow, setClosed] = useState(false); // outra pessoa encerrou com esta tela aberta: reabrir é na mesa
   const closed = ended || closedNow;
   const talks = useConversations(initiative.id, counts);
   const { talk, openTalk, closeTalk } = useOpenThread(openThread);
+  const [editingTexts, setEditingTexts] = useState(false);
+  const [editDraft, setEditDraft] = useState(editDraft0);
+  // encerrada com o deck aberto: o "Editar" sai da tela, e o foco fica nas cartas
+  const own = useRef<HTMLElement>(null), wasEditing = useRef(false);
+  useEffect(() => { if (wasEditing.current && !editingTexts && document.activeElement === document.body) own.current?.focus({ preventScroll: true }); wasEditing.current = editingTexts; }, [editingTexts]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const missing = doubts.filter((d) => !d.resolved).length;
@@ -56,11 +64,12 @@ export function ConfereClient({ user, projectId, initiative, doubts, team, peopl
   const reopen = async (id: string) => { if (await call(`${api}/doubts/${id}/resolve`, 'DELETE')) refresh(); };
   const openTable = async () => { if (await call(`${api}/table`, 'POST')) { refresh(); push(`/p/${projectId}/iniciativas/${initiative.id}/mesa`); } };
 
-  const info = (tag: string, bg: string, body: string, kind: AgentKind, flag?: string) => (
+  const info = (tag: string, bg: string, body: string, kind: AgentKind, flag?: string, action?: ReactNode) => (
     <Card as="div" key={tag} size="free" bg={bg}>
       <AgentCardIcon kind={kind} />
       <span style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--sp-8)', ...label(11, '0.08em') }}><span>{tag}</span>{flag && <span style={{ border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '2px 8px' }}>{flag}</span>}</span>
       <span style={{ fontSize: 'var(--fs-16)', lineHeight: 1.35, fontWeight: 600 }}>{body}</span>
+      {action}
     </Card>
   );
   const lastIsAgent = current?.messages.at(-1)?.role === 'AGENT';
@@ -73,8 +82,10 @@ export function ConfereClient({ user, projectId, initiative, doubts, team, peopl
 
         <InitiativeTeam initiativeId={initiative.id} team={team} people={people} closed={closed} talks={talks} onTalk={openTalk} onRefresh={refresh} />
 
-        <section aria-label="O que o agente entendeu" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>
-          {info('PRODUTO', 'var(--lilac-300)', initiative.product, 'prod')}
+        <section ref={own} tabIndex={-1} aria-label="O que o agente entendeu" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)', outline: 'none' }}>
+          {info('PRODUTO', 'var(--lilac-300)', initiative.product, 'prod', undefined, !closed && (
+            <Button variant="dark" size="sm" aria-haspopup="dialog" onClick={() => { setError(null); setEditingTexts(true); }} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Editar</Button>
+          ))}
           {info('PROBLEMA', 'var(--deck-skills)', initiative.problem || 'Ainda não informado', 'prob')}
           {info('NECESSIDADE', 'var(--deck-saude)', initiative.need || initiative.deducedNeed, 'nec', initiative.need ? undefined : 'PRECISA CONFIRMAR')}
           {doubts.map((d, n) => d.resolved ? (
@@ -102,6 +113,7 @@ export function ConfereClient({ user, projectId, initiative, doubts, team, peopl
               {missing > 0 && <span style={{ ...label(12, '0.08em'), color: 'var(--deck-skills)' }}>FALTAM RESOLVER {missing} {plural(missing, 'DÚVIDA', 'DÚVIDAS')}</span>}
             </>
           )}
+          {canDelete && <DeleteInitiative projectId={projectId} initiativeId={initiative.id} product={initiative.product} holds={holds} canFinish={initiative.tableOpened && !closed} onOpen={refresh} hold={() => Promise.all([hold(), talks.hold()])} release={() => { release(); talks.release(); }} />}
           {error && !current && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
         </div>
       </div>
@@ -128,6 +140,7 @@ export function ConfereClient({ user, projectId, initiative, doubts, team, peopl
           {closed && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/mesa`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ir para a mesa →</CoopsLink>}
         </BottomSheet>
       )}
+      {editingTexts && <InitiativeEditDeck initiativeId={initiative.id} current={{ product: initiative.product, problem: initiative.problem, need: initiative.need }} analyzed={holds.analysis} draft={editDraft} onDraftChange={setEditDraft} onClose={() => setEditingTexts(false)} onSaved={() => { setEditingTexts(false); refresh(); }} onClosed={() => setClosed(true)} />}
       {talk && <ConversationSheet title={threadTitle(talk)} initiativeId={initiative.id} thread={talk} closed={closed} talks={talks} onClosed={() => { setClosed(true); refresh(); }} onClose={closeTalk} />}
     </div>
   );
