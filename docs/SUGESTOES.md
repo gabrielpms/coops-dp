@@ -19,6 +19,9 @@ Ideias do PM para a Coops, à espera da decisão do Gabriel. O que ele aceita vi
 | 19 | **Nova posição sempre em branco** | Manager | Com a conexão lenta, criar uma posição e abrir "+ Posição" de novo pode trazer a posição recém-criada já preenchida, porque o rascunho atrasado chega depois de ela ser criada. Só foi visto com o atraso forçado. | Pequeno | `docs/iniciativas/testes-de-fluxo/qa.md`, rodada 3 |
 | 20 | **Aba antiga não recria a skill renomeada** | Manager | Se a skill é renomeada em uma aba e outra, aberta antes, é salva depois, o nome antigo volta como skill vazia. As notas ficam na renomeada, mas em "Editar categoria" ela sai da categoria. | Pequeno | `docs/iniciativas/renomear-skill/qa.md`, problema 1 |
 | 21 | **"Definir objetivo" já abre o objetivo** | IC e manager | Na Jornada vazia, o botão leva à tela, e ainda é preciso tocar em "+ Carta" e escolher "Objetivo". Abrir direto na primeira pergunta poupa dois toques. | Pequeno | QA da Jornada vazia |
+| 22 | **Aprendizado da iniciativa no Ecossistema** | Manager e IC | O aprendizado fica guardado só na iniciativa. A iniciativa guarda o produto como texto livre, sem ligação com o produto do Ecossistema, e por isso ele não chega a quem vai começar a próxima. | Médio | `docs/iniciativas/fechar-o-ciclo/especificacao.md`, "O que fica de fora" |
+| 23 | **Lista curta de participantes** | Todos | Com mais de 30 participantes, no celular, a lista ocupa várias telas antes do resultado. Mostrar "Ana, Bruno e mais 28". | Pequeno | `docs/iniciativas/fechar-o-ciclo/qa.md` |
+| 24 | **Limite de itens do check-in em português** | Manager | Mais de 20 itens novos em uma lista do check-in dão erro em inglês. | Pequeno | `docs/iniciativas/fechar-o-ciclo/qa.md` |
 
 O que já entrou na fila ou foi entregue saiu desta tabela.
 

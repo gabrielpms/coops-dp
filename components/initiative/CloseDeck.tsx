@@ -139,8 +139,8 @@ export function CloseDeck({ initiativeId, product, people, suggested, closing, d
 }
 
 /** Folha "Contar o resultado": só a pergunta do resultado, com a iniciativa já encerrada. */
-function ResultSheet({ initiativeId, value, onChange, onClose, onSaved }: {
-  initiativeId: string; value: { result: Result | null; impact: string }; onChange: (p: { result?: Result; impact?: string }) => void; onClose: () => void; onSaved: () => void;
+function ResultSheet({ initiativeId, title, value, onChange, onClose, onSaved }: {
+  initiativeId: string; title: string; value: { result: Result | null; impact: string }; onChange: (p: { result?: Result; impact?: string }) => void; onClose: () => void; onSaved: () => void;
 }) {
   const [err, setErr] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -153,7 +153,7 @@ function ResultSheet({ initiativeId, value, onChange, onClose, onSaved }: {
     if (error) setServerError(error); else onSaved();
   };
   return (
-    <BottomSheet tag="INICIATIVA · RESULTADO" title="Contar o resultado" onClose={onClose}>
+    <BottomSheet tag="INICIATIVA · RESULTADO" title={title} onClose={onClose}>
       <div className="coops-wz-card" style={{ boxSizing: 'border-box', borderRadius: 'var(--r-26)', background: 'var(--deck-skills)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-28)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
         <ResultQuestion result={value.result} impact={value.impact} error={err} onChange={(p) => { onChange(p); if (p.result) setErr(false); }} />
       </div>
@@ -177,7 +177,7 @@ export function ClosedSummary({ initiativeId, closing, onSaved }: { initiativeId
   const [typed, setTyped] = useState<{ result?: Result; impact?: string }>({});
   const { outcome, note, participants, impact } = closing;
   const result = closing.result as Result | null;
-  const pending = result === 'CEDO';
+  const pending = result === 'CEDO', action = pending ? 'Contar o resultado' : 'Mudar o resultado';
   return (<>
     <span style={{ ...label(12, '0.08em'), color: 'var(--deck-skills)' }}>ENCERRADA · {OUTCOMES[outcome as Outcome]?.toUpperCase()}{!result && note ? ` · ${note}` : ''}</span>
     {result && <>
@@ -186,8 +186,8 @@ export function ClosedSummary({ initiativeId, closing, onSaved }: { initiativeId
         <Line k="RESULTADO"><b>{RESULTS[result]}</b>{impact && `\n${impact}`}</Line>
         {note && <Line k="APRENDIZADO">{note}</Line>}
       </dl>
-      <Button variant="ghost" size="sm" onClick={() => setOpen(true)} style={{ alignSelf: 'flex-start' }}>{pending ? 'Contar o resultado' : 'Mudar o resultado'}</Button>
+      <Button variant="ghost" size="sm" onClick={() => setOpen(true)} style={{ alignSelf: 'flex-start' }}>{action}</Button>
     </>}
-    {open && <ResultSheet initiativeId={initiativeId} value={{ result: pending ? null : result, impact, ...typed }} onChange={(p) => setTyped((t) => ({ ...t, ...p }))} onClose={() => setOpen(false)} onSaved={() => { setOpen(false); setTyped({}); onSaved(); }} />}
+    {open && <ResultSheet initiativeId={initiativeId} title={action} value={{ result: pending ? null : result, impact, ...typed }} onChange={(p) => setTyped((t) => ({ ...t, ...p }))} onClose={() => setOpen(false)} onSaved={() => { setOpen(false); setTyped({}); onSaved(); }} />}
   </>);
 }

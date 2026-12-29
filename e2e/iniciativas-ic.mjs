@@ -222,7 +222,7 @@ try {
   // ---------- 8 · revogação pela tela e OAuth ----------
   await p.click('button[aria-label="Revogar o token Token da Joana"]'); await p.waitForSelector('text=Nenhum token ativo.'); ok('8 · token revogado pela tela não vale mais', (await ping(token)) === 401);
   await p.setViewportSize({ width: 1280, height: 900 });
-  const redirect = 'http://127.0.0.1:3199/callback', verifier = randomBytes(32).toString('base64url');
+  const redirect = `http://127.0.0.1:${process.env.S3_PORT ?? 3199}/callback`, verifier = randomBytes(32).toString('base64url');
   const client = await (await fetch(`${BASE}/api/oauth/register`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ client_name: 'Claude', redirect_uris: [redirect] }) })).json();
   await p.goto(`${BASE}/oauth/authorize?${new URLSearchParams({ response_type: 'code', client_id: client.client_id, redirect_uri: redirect, code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256', state: 'abc' })}`); await p.waitForLoadState('networkidle');
   ok('8 · a autorização diz ao IC onde revogar', await p.locator('text=Meus dados › Seu Claude').isVisible()); await shot(p, 'ic-oauth');
