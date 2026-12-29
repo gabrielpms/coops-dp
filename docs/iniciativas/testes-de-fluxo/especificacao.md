@@ -1,6 +1,6 @@
 # Testes de fluxo de volta
 
-Status: pronto para merge
+Status: no ar
 Pedido em: 28/12/2026 (fila de atividades) · Branch: claude/project-thread-hem3yp · PR: https://github.com/gabrielpms/coops-dp/pull/177
 
 ## Pedido

@@ -5,12 +5,17 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from './QuestionDeck';
 import { chipStyle, label, removableChip, segmentIcon } from '../ds/tokens';
+import { SkillChips } from './parts';
+import { useSkillEditor } from './useSkillEditor';
+import { reapplySkillEdits, removalLines, renameLines, skillChanges, skillNames, type SkillEdits, type SkillItem } from './skillEdits';
 import { DEFAULT_SKILLS, EMAIL_RE, INDICATOR_SUGGESTIONS, SEGMENTS } from '@/lib/validation';
 
 export type ProjectForm = {
   name: string; segment: string; tagline: string; strategy: string;
   indicators: string[]; competitors: string[]; links: string[]; skills: string[];
   invites: { name: string; email: string; position: 'IC' | 'MANAGER' }[];
+  /** Só ao editar: o que mudou nas skills salvas. `skills` é sempre a lista final, já com isto aplicado. */
+  skillEdits?: SkillEdits;
 };
 export const emptyProject = (): ProjectForm => ({ name: '', segment: '', tagline: '', strategy: '', indicators: [], competitors: [], links: [], skills: [], invites: [] }); // as sugestões (DEFAULT_SKILLS) não vêm marcadas: só entra o que a pessoa escolhe
 
@@ -22,15 +27,22 @@ type Saved = { id: string; [k: string]: unknown };
 
 export type ProjectDraft = { form: ProjectForm; step: number };
 
-export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, onSaved, onDraftChange }: {
-  mode: 'create' | 'edit'; projectId?: string; initial?: ProjectForm; title?: string; onClose: () => void; onSaved: (project: any) => void;
+export function ProjectDeck({ mode, projectId, initial, skillItems, draft, title, onClose, onSaved, onDraftChange }: {
+  mode: 'create' | 'edit'; projectId?: string; initial?: ProjectForm; /** Só ao editar: as skills salvas do projeto, com o `id`. */ skillItems?: SkillItem[]; title?: string; onClose: () => void; onSaved: (project: any) => void;
   /** Rascunho já carregado junto com a página: o deck abre pronto, sem esperar o servidor. */
   draft?: ProjectDraft | null;
   /** Avisa quem abriu o deck do último rascunho, para a próxima abertura já vir atualizada. */
   onDraftChange?: (d: ProjectDraft | null) => void;
 }) {
   const entityId = mode === 'edit' ? projectId ?? '' : '';
-  const [form, setForm] = useState<ProjectForm>(() => (draft?.form ? { ...emptyProject(), ...draft.form } : initial ?? emptyProject()));
+  const [base] = useState<SkillItem[]>(() => skillItems ?? []);
+  const [form, setForm] = useState<ProjectForm>(() => {
+    const f = draft?.form ? { ...emptyProject(), ...draft.form } : initial ?? emptyProject();
+    if (mode !== 'edit') return f;
+    // parte das skills atuais do projeto e reaplica o rascunho por cima
+    const skillEdits = reapplySkillEdits(base, draft?.form);
+    return { ...f, skillEdits, skills: skillNames(base, skillEdits) };
+  });
   const [step, setStep] = useState(() => Math.min(LAST, draft?.step ?? 0));
   const [errs, setErrs] = useState<{ name?: boolean; segment?: boolean; skills?: boolean; invite?: boolean }>({});
   const [busy, setBusy] = useState(false);
@@ -57,7 +69,10 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
   useEffect(() => () => { if (touched.current) save(latest.current.form, latest.current.step); }, [save]);
 
   const set = (patch: Partial<ProjectForm>) => { touched.current = true; setForm((f) => ({ ...f, ...patch })); };
-  const trimmed = (f: ProjectForm) => ({ ...f, name: f.name.trim(), segment: f.segment.trim(), tagline: f.tagline.trim(), strategy: f.strategy.trim() });
+  const edits = form.skillEdits ?? reapplySkillEdits(base);
+  const withEdits = (skillEdits: SkillEdits) => ({ skillEdits, skills: skillNames(base, skillEdits) });
+  const skills = useSkillEditor({ base, edits, onChange: (e) => { set(withEdits(e)); if (skillNames(base, e).length) setErrs((x) => ({ ...x, skills: false })); }, confirmRatings: true });
+  const trimmed = ({ skillEdits, ...f }: ProjectForm) => ({ ...f, ...(skillEdits && skillChanges(skillEdits)), name: f.name.trim(), segment: f.segment.trim(), tagline: f.tagline.trim(), strategy: f.strategy.trim() });
 
   const validate = (f: ProjectForm, to: number) => {
     if (to > 0 && !f.name.trim()) return { at: 0, flags: { name: true } };
@@ -81,6 +96,10 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
 
   const go = (k: number) => {
     touched.current = true;
+    // nome em edição entra ao mudar de carta; se não servir, a carta fica aberta com o motivo
+    const done = skills.settle();
+    if (!done) return;
+    const form = mode === 'edit' ? { ...latest.current.form, ...withEdits(done) } : latest.current.form;
     const target = Math.max(0, k);
     if (target > LAST) { const e = validate(form, 99); if (e) { setErrs(e.flags); setStep(e.at); return; } void submit(); return; }
     const e = validate(form, target);
@@ -88,9 +107,17 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
     setErrs({}); setStep(target); save(form, target);
   };
 
+  /** Fechar com um nome em edição guarda o que foi escrito no rascunho, se ele servir. */
+  const close = () => {
+    const done = mode === 'edit' && skills.chips.renaming ? skills.settle() : null;
+    if (done) latest.current = { ...latest.current, form: { ...latest.current.form, ...withEdits(done) } };
+    onClose();
+  };
+
   const addTo = (field: 'indicators' | 'competitors' | 'links' | 'skills', key: 'ind' | 'con' | 'link' | 'skill') => {
     const v = typed[key].trim(); if (!v) return;
-    if (!form[field].includes(v)) set({ [field]: [...form[field], v] } as Partial<ProjectForm>);
+    if (field === 'skills' && mode === 'edit') skills.add(v);
+    else if (!form[field].includes(v)) set({ [field]: [...form[field], v] } as Partial<ProjectForm>);
     setTyped((t) => ({ ...t, [key]: '' }));
     if (field === 'skills') setErrs((e) => ({ ...e, skills: false }));
   };
@@ -164,10 +191,10 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
     { id: 'skills', bg: 'var(--deck-skills)', node: (<>
       <Title>Quais skills o time desenvolve?</Title><Help>Escolha entre as sugestões ou escreva as suas. Depois você organiza em categorias na administração.</Help>
       {addRow("skill", "skills", "Ex.: Escrita de interface", "Nova skill")}
-      {chips("skills", form.skills)}
+      {mode === 'edit' ? <><SkillChips {...skills.chips} /><Help>Toque no nome de uma skill para mudar. As notas acompanham o novo nome.</Help></> : chips("skills", form.skills)}
       <span style={label()}>SUGESTÕES</span>
       <div role="group" aria-label="Sugestões de skill" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>
-        {DEFAULT_SKILLS.filter((s) => !form.skills.includes(s)).map((s) => <button key={s} type="button" className="tw-chip" onClick={() => { set({ skills: [...form.skills, s] }); setErrs((x) => ({ ...x, skills: false })); }} style={chipStyle(false)}>+ {s}</button>)}
+        {DEFAULT_SKILLS.filter((s) => !form.skills.some((x) => x.toLowerCase() === s.toLowerCase())).map((s) => <button key={s} type="button" className="tw-chip" onClick={() => { if (mode === 'edit') skills.add(s); else set({ skills: [...form.skills, s] }); setErrs((x) => ({ ...x, skills: false })); }} style={chipStyle(false)}>+ {s}</button>)}
       </div>
       <Err show={errs.skills}>Escolha pelo menos uma skill para seguir.</Err>
     </>) },
@@ -222,8 +249,10 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
             ['INDICADORES-CHAVE', form.indicators.length ? form.indicators.join(', ') : 'Nenhum ainda'],
             ['MERCADO', `${cnt(form.competitors.length, 'concorrente', 'concorrentes')} · ${cnt(form.links.length, 'referência', 'referências').toLowerCase()}`],
             ['SKILLS', form.skills.join(', ')],
+            ...(edits.renames.length ? [['SKILLS QUE MUDAM DE NOME', renameLines(base, edits).join('\n')]] : []),
+            ...(edits.removals.length ? [['SKILLS QUE SAEM DO PROJETO', removalLines(base, edits).join('\n')]] : []),
             ['PESSOAS', n ? form.invites.map((x) => `${x.name.split(' ')[0]} (${x.position === 'IC' ? 'IC' : 'Manager'})`).join(', ') : 'Ninguém convidado ainda'],
-          ].map(([k, v]) => <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', borderRadius: 'var(--r-12)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: '10px 12px' }}><span style={label(10)}>{k}</span><span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}>{v}</span></div>)}
+          ].map(([k, v]) => <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', borderRadius: 'var(--r-12)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: '10px 12px' }}><span style={label(10)}>{k}</span><span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4, whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{v}</span></div>)}
         </div>
       </div>
     </>) },
@@ -231,7 +260,7 @@ export function ProjectDeck({ mode, projectId, initial, draft, title, onClose, o
 
   const heading = title ?? (mode === 'edit' ? 'Editar projeto' : 'Novo projeto');
   return (
-    <BottomSheet tag={mode === 'edit' ? 'PROJETO · EDITAR' : 'PROJETO · NOVO'} title={heading} onClose={onClose}>
+    <BottomSheet tag={mode === 'edit' ? 'PROJETO · EDITAR' : 'PROJETO · NOVO'} title={heading} onClose={close}>
       <QuestionDeck tag={mode === 'edit' ? 'PROJETO · EDITAR' : 'PROJETO · NOVO'} cards={cards} step={step} onGo={go} busy={busy} busyLabel={mode === 'edit' ? 'Salvando…' : 'Criando projeto…'} error={serverError}
         nextLabel={step === LAST ? (mode === 'edit' ? 'Salvar alterações' : 'Criar projeto') : 'Próxima'} />
     </BottomSheet>
