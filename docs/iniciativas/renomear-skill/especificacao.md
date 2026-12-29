@@ -1,6 +1,6 @@
 # Renomear uma skill sem perder as notas
 
-Status: teste
+Status: pronto para merge
 Pedido em: 28/12/2026 (fila de atividades) · Branch: claude/project-thread-w7l7vi · PR:
 
 ## Pedido
@@ -83,3 +83,4 @@ Trocar os nomes de duas skills entre si é aceito. A regra comum fica em `lib/sk
 - 28/12/2026 (PM): o foco da Jornada muda de nome também em ciclos passados, para continuar batendo com as notas daqueles ciclos.
 - 28/12/2026 (PM, no desenvolvimento): seguir adiante com um nome em edição grava esse nome, para nada se perder. O resumo mostra o que muda de nome.
 - 28/12/2026 (PM): aceito que um rascunho antigo, que só tem nomes, traga de volta como skill nova e vazia uma que foi renomeada depois. Aparece na lista antes de salvar, dá para tirar e nenhuma nota se perde.
+- 29/12/2026 (PM, depois do QA): o nome antigo que volta por uma aba antiga fica como sugestão 20. Exige duas telas abertas ao mesmo tempo e nenhuma nota se perde. O erro 500 raro ao dar nota no instante em que a skill é apagada também fica: os dados continuam corretos.

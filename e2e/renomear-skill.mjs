@@ -1,9 +1,12 @@
 // Renomear e tirar skills em "Ajustar o projeto" e em "Editar categoria", em 1280 e 390 px, com mouse e teclado.
+// Precisa de DATABASE_URL do banco descartável: as notas e as cartas nascem pela API e o teste copia ou recua o ciclo delas.
 import { createRequire } from 'node:module';
+import { PrismaClient } from '@prisma/client';
 import { placar } from './apoio/placar.mjs';
 import { aparece, esperaPronta, gravando } from './apoio/pagina.mjs';
 const { confere, fim } = placar();
 const { chromium } = createRequire(import.meta.url)('playwright');
+if (!/127\.0\.0\.1|localhost/.test(process.env.DATABASE_URL ?? '')) { console.error('Rode só no banco descartável: source scripts/ambiente-teste.sh'); process.exit(1); }
 const BASE = process.env.BASE ?? 'http://localhost:3000', S = process.env.SHOTS ?? '/tmp/coops-renomear-';
 const b = await chromium.launch(); const errors = [];
 
@@ -99,5 +102,98 @@ for (const largura of [1280, 390]) {
   await p.goto(`${BASE}/p/${pr}/pessoas/${m1}/skills`); const deck = await p.locator('body').innerText(); await foto('9-deck-skills');
   confere(n('deck de Skills mostra só o nome novo'), /Pesquisa/.test(deck) && !/Pesquisa com usuários|Descoberta com pessoas/.test(deck));
   await p.context().close();
+}
+// ---- Dois ciclos, textos que citam a skill, troca de nomes, aba e rascunho antigos, permissões
+{
+  const db = new PrismaClient(), t = Date.now(), PW = 'senha-forte-123';
+  const pagina = async () => { const p = esperaPronta(await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage()); p.on('pageerror', (e) => errors.push('pageerror ' + e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/40[0-9]/.test(m.text())) errors.push('console ' + m.text()); }); return p; };
+  const api = (p, u, body, method = 'POST') => p.evaluate(async ([u, d, m]) => { const r = await fetch(u, { method: m, headers: { 'content-type': 'application/json' }, body: d === null ? undefined : JSON.stringify(d) }); return { s: r.status, ...(await r.json().catch(() => ({}))) }; }, [u, body ?? null, method]);
+  const conta = async (nome, email) => { const p = await pagina(); await p.goto(BASE + '/entrar'); await api(p, '/api/auth/signup', { name: nome, email, role: 'MANAGER', password: PW }); return p; };
+  const entra = async (email) => { const p = await pagina(); await p.goto(BASE + '/entrar'); await api(p, '/api/auth/login', { email, password: PW }); await api(p, '/api/me/password', { newPassword: PW + '-minha' }); return p; };
+  const NOMES = ['Pesquisa', 'Visual', 'Escrita', 'Dados'];
+  const monta = async (p, nome, k) => {
+    const proj = (await api(p, '/api/projects', { name: nome, segment: 'Fintech', skills: NOMES })).project, pr = proj.id, id = Object.fromEntries(proj.skillItems.map((s) => [s.name, s.id])), gente = [], ics = [];
+    for (const [i, main] of ['pesquisa', 'Visual'].entries()) { const email = `d${k}${i}${t}@x.com`; gente.push((await api(p, `/api/projects/${pr}/members`, { name: ['Joana Reis', 'Caio Melo'][i], mainSkill: main, email, password: PW })).person.id); ics.push(await entra(email)); }
+    for (const [i, g] of gente.entries()) {
+      await api(p, `/api/people/${g}/ratings`, { skillId: id.Pesquisa, managerScore: 4 - i }, 'PUT'); await api(ics[i], `/api/people/${g}/ratings`, { skillId: id.Pesquisa, selfScore: 2 }, 'PUT');
+      await api(p, `/api/people/${g}/powerups`, { type: 'MENTORIA', name: 'Mentoria quinzenal', skill: i ? 'Visual' : 'Pesquisa', frequency: 'Quinzenal' });
+      await api(ics[i], `/api/people/${g}/journey`, { kind: 'FOCO', title: 'Pesquisa', levelFrom: 2, levelTo: 4, practice: 'Conduzir entrevistas' });
+    }
+    return { pr, id, gente, ics };
+  };
+  const m = await conta('Marina Dois', `d${t}@x.com`), fora = await conta('Gestor de Fora', `df${t}@x.com`);
+  const A = await monta(m, 'Nimbo Pay', 'a'), F = await monta(fora, 'Outro Projeto', 'f'), [jo, caio] = A.gente;
+  // o ciclo anterior: copia as notas e o foco de cada pessoa, com notas diferentes
+  const atual = (await db.skillRating.findFirstOrThrow({ where: { personId: jo } })).cycle, [ano, q] = [Number(atual.slice(0, 4)), Number(atual.slice(6))], anterior = q > 1 ? `${ano}-Q${q - 1}` : `${ano - 1}-Q4`;
+  for (const g of A.gente) {
+    await db.skillRating.create({ data: { personId: g, skillId: A.id.Pesquisa, cycle: anterior, selfScore: 1, managerScore: 5 } });
+    await db.journeyGoal.create({ data: { personId: g, cycle: anterior, kind: 'FOCO', title: 'Pesquisa', levelFrom: 1, levelTo: 2, practice: 'Observar entrevistas', outcome: 'ENCERRADA' } });
+  }
+  await db.journeyGoal.create({ data: { personId: jo, cycle: atual, kind: 'OBJETIVO', title: 'Pesquisa', signal: 'Feita' } });
+  const notas = async (g) => JSON.stringify(await db.skillRating.findMany({ where: { personId: g }, orderBy: [{ skillId: 'asc' }, { cycle: 'asc' }], select: { skillId: true, cycle: true, selfScore: true, managerScore: true } }));
+  const textos = async (g) => { const x = await db.person.findUniqueOrThrow({ where: { id: g }, include: { powerUps: true, journey: { orderBy: [{ cycle: 'asc' }, { kind: 'asc' }] } } }); return [x.mainSkill, x.powerUps[0].skill, ...x.journey.map((j) => `${j.kind[0]}:${j.title}`)].join('|'); };
+  const lista = async (p = m, pr = A.pr) => (await api(p, `/api/projects/${pr}`, null, 'GET')).project;
+  const antes = [await notas(jo), await notas(caio)], textosFora = [await textos(F.gente[0]), await textos(F.gente[1])], sheet = (p) => p.locator('[role=dialog]');
+  const naCarta = async (p) => { await p.goto(BASE + '/primeiro-acesso'); await p.click('button:text-is("Ajustar o projeto")'); await sheet(p).waitFor(); await p.waitForTimeout(700); await p.click('button[aria-label="Ir para a pergunta 5"]'); await p.waitForTimeout(700); };
+  const renomeia = async (p, de, para) => { await p.click(`[role=dialog] button[aria-label="Renomear ${de}"]`); await p.fill('[role=dialog] input[aria-label^="Novo nome de"]', para); await p.keyboard.press('Enter'); await p.waitForTimeout(150); };
+  const salva = async (p, pr = A.pr) => { for (const _ of [1, 2]) { await p.click('button:text-is("Próxima")'); await p.waitForTimeout(650); } await gravando(p, `/api/projects/${pr}`, () => p.click('button:text-is("Salvar alterações")')); await sheet(p).waitFor({ state: 'detached' }); };
+
+  // a aba antiga abre antes de tudo e só salva no fim
+  const velha = await m.context().newPage(); esperaPronta(velha); await naCarta(velha);
+  await naCarta(m); await renomeia(m, 'Pesquisa', 'Entrevistas'); await salva(m);
+  confere('dois ciclos · notas idênticas nas duas pessoas', await notas(jo) === antes[0] && await notas(caio) === antes[1]);
+  const base = (g) => `${BASE}/p/${A.pr}/pessoas/${g}`, corpo = async (p, u) => { await p.goto(u); await p.waitForTimeout(500); return p.locator('body').innerText(); };
+  for (const [i, g] of A.gente.entries()) for (const [c, self, mgr, foco] of [[atual, 2, 4 - i, '2→4'], [anterior, 1, 5, '1→2']]) {
+    const x = await corpo(m, `${base(g)}/ciclos?c=${c}`);
+    confere(`Ciclos · pessoa ${i + 1}, ${c}: nota e foco com o nome novo`, new RegExp(`Entrevistas[\\s\\S]*Manager: ${mgr}`).test(x) && x.includes(foco) && x.split('Entrevistas').length === 3 && new RegExp(`(^|\\n)${self}\\n`).test(x));
+    // "Pesquisa" só pode restar no objetivo da Joana, que é texto livre
+    confere(`Ciclos · pessoa ${i + 1}, ${c}: nome antigo não aparece`, (x.match(/^Pesquisa$/gm) ?? []).length === (i === 0 && c === atual ? 1 : 0));
+    if (i === 0) await m.screenshot({ path: `${S}ciclos-${c}.png`, fullPage: true });
+  }
+  const perfil = await corpo(m, base(jo)); await m.screenshot({ path: `${S}perfil.png`, fullPage: true });
+  confere('perfil · skill principal e power up', /Skill principal · Entrevistas/.test(perfil) && /MENTORIA · ENTREVISTAS/i.test(perfil) && !/· PESQUISA/i.test(perfil));
+  confere('Time · skill principal na carta', /Entrevistas/.test(await corpo(m, `${BASE}/p/${A.pr}/time`)));
+  confere('Jornada · foco com o nome novo e o mesmo nível', await textos(jo), 'Entrevistas|Entrevistas|F:Entrevistas|O:Pesquisa|F:Entrevistas');
+  confere('quem usa outra skill não muda', await textos(caio), 'Visual|Visual|F:Entrevistas|F:Entrevistas');
+  await corpo(A.ics[0], `${base(jo)}/jornada`); await A.ics[0].screenshot({ path: `${S}jornada.png`, fullPage: true });
+  confere('Jornada · carta do foco na tela', /Entrevistas/.test(await A.ics[0].locator('body').innerText()));
+  await api(A.ics[0], `/api/people/${jo}/journey`, { kind: 'FOCO', title: 'Entrevistas', levelFrom: 3, levelTo: 5 });
+  confere('Jornada · novo foco grava a nota na mesma skill', (await db.skillRating.findUniqueOrThrow({ where: { personId_skillId_cycle: { personId: jo, skillId: A.id.Pesquisa, cycle: atual } } })).selfScore, 3);
+  confere('outro projeto com skill de mesmo nome não muda', await textos(F.gente[0]) === textosFora[0] && await textos(F.gente[1]) === textosFora[1] && (await lista(fora, F.pr)).skills.includes('Pesquisa'));
+
+  // troca de nomes entre duas skills: pela tela, passando por um nome provisório
+  const n0 = [await notas(jo), await notas(caio)];
+  await naCarta(m); await renomeia(m, 'Entrevistas', 'provisório'); await renomeia(m, 'Visual', 'Entrevistas'); await renomeia(m, 'provisório', 'Visual'); await salva(m);
+  let itens = (await lista()).skillItems; const de = (nome) => itens.find((s) => s.name === nome)?.id;
+  confere('troca · cada id com o nome da outra', de('Visual') === A.id.Pesquisa && de('Entrevistas') === A.id.Visual); confere('troca · notas intactas', await notas(jo) === n0[0] && await notas(caio) === n0[1]);
+  confere('troca · cada texto muda uma vez só', `${(await textos(jo)).split('|').slice(0, 2)} ${(await textos(caio)).split('|').slice(0, 3)}`, 'Visual,Visual Entrevistas,Entrevistas,F:Visual');
+
+  // aba antiga (aberta antes de tudo) e rascunho no formato antigo não apagam a skill criada depois
+  await api(m, `/api/projects/${A.pr}/categories`, { name: 'Nova', skills: ['Criada depois'] }); const criada = (await lista()).skillItems.find((s) => s.name === 'Criada depois').id;
+  await api(m, `/api/people/${jo}/ratings`, { skillId: criada, managerScore: 3 }, 'PUT');
+  await salva(velha); itens = (await lista()).skillItems; confere('aba antiga não apaga skill criada depois', itens.find((s) => s.id === criada)?.ratedPeople, 1);
+  confere('aba antiga não apaga nota de skill renomeada', itens.find((s) => s.id === A.id.Pesquisa)?.ratedPeople, 2);
+  const pj = await lista();
+  await api(m, '/api/drafts', { scope: 'project', entityId: A.pr, payload: { form: { name: pj.name, segment: pj.segment, tagline: 'Do rascunho', strategy: '', indicators: [], competitors: [], links: [], skills: ['Dados'], invites: [] }, step: 0 } }, 'PUT');
+  await naCarta(m); await salva(m); const comRascunho = await lista();
+  confere('rascunho antigo não tira skill', comRascunho.tagline === 'Do rascunho' && pj.skillItems.every((s) => comRascunho.skillItems.some((x) => x.id === s.id)));
+
+  // rotas: quem pode, o que é recusado, e nada pela metade
+  const cat = (await db.skillCategory.findFirstOrThrow({ where: { projectId: A.pr } })).id, U = `/api/projects/${A.pr}`, UC = `${U}/categories/${cat}`;
+  const corpoP = (x = {}) => ({ name: 'NÃO GRAVA', segment: 'Fintech', skills: comRascunho.skills, ...x }), corpoC = (x = {}) => ({ name: 'NÃO GRAVA', skills: ['Criada depois'], ...x });
+  const anon = await pagina(); await anon.goto(BASE + '/entrar');
+  for (const [quem, p, s] of [['IC', A.ics[0], 403], ['manager de fora', fora, 404], ['IC de fora', F.ics[0], 404], ['sem sessão', anon, 401]]) for (const [rota, u, c] of [['projeto', U, corpoP], ['categoria', UC, corpoC]])
+    confere(`${quem} · ${rota} recebe ${s}`, (await api(p, u, c({ skillRenames: [{ id: A.id.Dados, name: 'Invadida' }] }), 'PATCH')).s, s);
+  const X = A.id, r = (id, name) => ({ skillRenames: [{ id, name }] }), tira = (id, withRatings) => ({ skillRemovals: [{ id, withRatings }] });
+  for (const [nome, u, c, s, msg] of [
+    ['id de outro projeto', U, corpoP(r(F.id.Dados, 'X')), 409, /mudaram/], ['id de outro projeto na categoria', UC, corpoC(r(F.id.Dados, 'X')), 409, /mudaram/], ['remover id de outro projeto', U, corpoP(tira(F.id.Dados, true)), 409, /mudaram/],
+    ['id repetido', U, corpoP({ skillRenames: [{ id: X.Dados, name: 'X' }, { id: X.Dados, name: 'Y' }] }), 409, /mudaram/], ['id nas duas listas', U, corpoP({ ...r(X.Dados, 'X'), ...tira(X.Dados, true) }), 409, /mudaram/],
+    ['nome vazio', U, corpoP(r(X.Dados, '  ')), 400, /./], ['nome vazio na categoria', UC, corpoC(r(X.Dados, '')), 400, /./], ['nome longo', U, corpoP(r(X.Dados, 'x'.repeat(201))), 400, /200/], ['nome longo na categoria', UC, corpoC(r(X.Dados, 'x'.repeat(81))), 400, /80/],
+    ['nome repetido', U, corpoP(r(X.Dados, 'ESCRITA')), 409, /Já existe uma skill/], ['nome repetido na categoria', UC, corpoC(r(X.Dados, 'escrita')), 409, /Já existe uma skill/], ['tirar com nota sem confirmar', U, corpoP({ ...r(X.Dados, 'Novo'), ...tira(X.Pesquisa, false) }), 409, /recebeu notas depois/],
+  ]) { const x = await api(m, u, c, 'PATCH'); confere(`rota · ${nome}`, `${x.s} ${msg.test(x.error)}`, `${s} true`); }
+  const agora = await lista(); confere('recusas não gravam nada', JSON.stringify([agora.name, agora.skillItems]) === JSON.stringify([comRascunho.name, comRascunho.skillItems]) && (await db.skillCategory.findUniqueOrThrow({ where: { id: cat } })).name === 'Nova' && (await lista(fora, F.pr)).skills.join() === NOMES.join());
+  await api(m, U, corpoP({ name: 'Nimbo Pay', skills: agora.skills.map((s) => (s === 'Dados' ? 'DÁDOS' : s)), ...r(X.Dados, 'DÁDOS') }), 'PATCH'); await api(m, U, corpoP({ name: 'Nimbo Pay', skills: agora.skills.map((s) => (s === 'Dados' ? 'dádos' : s)), ...r(X.Dados, 'dádos') }), 'PATCH');
+  confere('mudar só maiúsculas ou acento é aceito', (await lista()).skillItems.find((s) => s.id === X.Dados)?.name, 'dádos');
+  await db.$disconnect();
 }
 await fim(b, errors);
