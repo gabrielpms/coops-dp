@@ -1,7 +1,7 @@
 # Abrir a Jornada pelo próprio perfil
 
 Status: pronto para merge
-Pedido em: 28/12/2026 (fila de atividades) · Branch: claude/project-thread-8d82fd · PR:
+Pedido em: 28/12/2026 (fila de atividades) · Branch: claude/project-thread-8d82fd · PR: https://github.com/gabrielpms/coops-dp/pull/180
 
 ## Pedido
 
