@@ -1,7 +1,7 @@
 # Iniciativas sem perder texto e com encerramento de verdade
 
 Status: pronto para merge
-Pedido em: 28/12/2026 · Branch: claude/project-thread-qboo8t · PR:
+Pedido em: 28/12/2026 · Branch: claude/project-thread-qboo8t · PR: https://github.com/gabrielpms/coops-dp/pull/182
 
 ## Pedido
 

@@ -326,7 +326,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ ...mono, fontSize: 'var(--fs-10)', color: 'var(--ink-300)' }}>NA MESA</span><b style={{ fontSize: 'var(--fs-22)' }}>{kept.length}</b></div>
                 </div>
               )}
-              <Button variant="ghost" size="md" onClick={close} style={{ alignSelf: 'flex-start' }}>Fechar e continuar depois</Button>
+              <Button variant="ghost" size="md" onClick={close} style={{ alignSelf: 'flex-start', marginTop: 28 }}>Fechar e continuar depois</Button>
             </section>
           </div>
         </>

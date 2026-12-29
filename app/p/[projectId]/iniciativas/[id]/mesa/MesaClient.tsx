@@ -103,7 +103,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { fail(data, 'Não deu para importar do Figma. Tente de novo.'); return; }
       setFigmaUrl(''); setTall(data.tall ?? []);
-      setNotice(data.imported ? `${data.imported} ${data.imported === 1 ? 'tela importada' : 'telas importadas'} do Figma${data.truncated ? ' (o limite é de ${CLAUDE_MAX_FILES} arquivos por mesa; o resto ficou de fora)' : ''}.` : 'Essas telas já estavam na mesa.');
+      setNotice(data.imported ? `${data.imported} ${data.imported === 1 ? 'tela importada' : 'telas importadas'} do Figma${data.truncated ? ` (o limite é de ${CLAUDE_MAX_FILES} arquivos por mesa; o resto ficou de fora)` : ''}.` : 'Essas telas já estavam na mesa.');
       refresh();
     } catch { setError('Sem conexão. Tente de novo.'); } finally { setImporting(false); }
   };

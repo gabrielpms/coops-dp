@@ -1,7 +1,7 @@
 # Iniciativas 100% operacional
 
-Status: desenvolvimento
-Pedido em: 28/12/2026 · Branch: claude/project-thread-qboo8t · PR:
+Status: pronto para merge
+Pedido em: 28/12/2026 · Branch: claude/project-thread-qboo8t · PR: https://github.com/gabrielpms/coops-dp/pull/182
 
 ## Pedido
 
