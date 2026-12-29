@@ -1,4 +1,4 @@
-import type { CSSProperties, KeyboardEvent, MouseEvent, Ref } from 'react';
+import type { CSSProperties, KeyboardEvent, Ref } from 'react';
 import { AvatarVivo, type Cena, type Reacao, type Vivo } from '../avatar/AvatarVivo';
 import { semMovimento } from '../avatar/vida';
 import type { WishRole } from '@/lib/validation';
@@ -7,7 +7,7 @@ import type { Gente } from './data';
 // Peças pequenas que se repetem entre os blocos da landing. O estilo fica em styles/landing.css.
 
 export { semMovimento };
-export type AbreLista = (e: MouseEvent<HTMLElement>, papel?: WishRole | null) => void;
+export type AbreLista = (e: { currentTarget: HTMLElement }, papel?: WishRole | null) => void;
 /** Fala com o leitor de tela. Só para trocas pedidas pela pessoa. */
 export type Diz = (texto: string) => void;
 
