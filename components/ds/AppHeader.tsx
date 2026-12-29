@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { CoopsLink, useCoopsRouter } from '../nav/useCoopsRouter';
 import { useProject } from './ProjectContext';
 import { label } from './tokens';
+import { forgetSession } from '../nav/forgetSession';
 import { NewsCenter } from '../notifications/NewsCenter';
 
 export const DEFAULT_AVATAR: AvatarConfig = { skin: '#E0B08A', hairStyle: 'longo', shirtStyle: 'blazer', bg: 'var(--deck-skills)' };
@@ -23,7 +24,7 @@ export function AppHeader({ name, email, role, avatar }: { name: string; email: 
     return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
   }, [open]);
 
-  const logout = async () => { await fetch('/api/auth/logout', { method: 'POST' }); go('/', { replace: true }); };
+  const logout = async () => { await fetch('/api/auth/logout', { method: 'POST' }); forgetSession(); go('/', { replace: true }); };
 
   return (
     <header className={project ? 'coops-hd coops-hd--proj' : 'coops-hd'} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-16)' }}>

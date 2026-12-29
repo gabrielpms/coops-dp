@@ -24,6 +24,8 @@ export function ago(iso: string, now = new Date()): string {
   const days = Math.round((day(now) - day(d)) / 86_400_000);
   return days <= 1 ? 'ontem' : days < 7 ? `há ${days} dias` : `${d.getDate()} ${MONTHS[d.getMonth()].toLowerCase()}`;
 }
+/** "29 de dez. de 2026", sempre no horário de Brasília: servidor e navegador escrevem o mesmo dia. */
+export const dayLong = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'America/Sao_Paulo' });
 export const cycleLabel = (c: string) => { const [y, q] = c.split('-'); return `${q} ${y}`; };
 export const STATUS_LABEL = { ENTREGUE: 'ENTREGUE', EM_ANDAMENTO: 'EM ANDAMENTO', PAUSADA: 'PAUSADA' } as const;
 export const STATUS_LONG = { ENTREGUE: 'Entregue', EM_ANDAMENTO: 'Em andamento', PAUSADA: 'Pausada' } as const;

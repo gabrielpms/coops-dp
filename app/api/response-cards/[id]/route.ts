@@ -4,7 +4,7 @@ import { fail, isResponse, json, parse, requireUser } from '@/lib/api/http';
 import { closedFail, isClosed } from '@/lib/initiatives';
 import { accessibleWhere } from '@/lib/projects';
 
-const schema = z.object({ decision: z.enum(['KEPT', 'DISCARDED']).nullable().optional(), note: z.string().trim().max(1000).optional() });
+const schema = z.object({ decision: z.enum(['KEPT', 'DISCARDED'], 'Escolha entre levar para a mesa e descartar.').nullable().optional(), note: z.string().trim().max(1000, 'A nota pode ter até 1.000 caracteres.').optional() });
 
 /** Salva a decisão ("Para a mesa" / "Descartar") e as notas na hora: fechar no meio mantém o progresso. */
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {

@@ -1,4 +1,4 @@
-body{margin:0;background:var(--ink-900);color:var(--paper);font-family:var(--font-text)}
+body{margin:0;background:var(--ink-900);color:var(--paper);font-family:var(--font-text);overflow-wrap:break-word}
 a{color:var(--lilac-300)}a:hover{color:var(--lilac-200)}
 button,input,textarea{font-family:inherit}
 :focus-visible{outline:3px solid var(--lilac-300);outline-offset:2px}

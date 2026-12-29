@@ -3,13 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 process.env.SESSION_SECRET = 'a'.repeat(40);
 
 // As páginas e rotas reais contra um banco em memória que aplica o `where` e o `select` da consulta.
-const s = vi.hoisted(() => ({ user: null as any, cards: [] as any[], deliveries: [] as any[], plays: [] as any[], created: [] as any[], stored: [] as string[], updates: [] as any[] }));
+const s = vi.hoisted(() => ({ user: null as any, cards: [] as any[], deliveries: [] as any[], plays: [] as any[], created: [] as any[], stored: [] as string[], updates: [] as any[], removed: 0, closed: false, dbDown: false, race: false }));
 vi.mock('@/lib/session', () => ({ sessionUser: async () => s.user, currentUser: async () => s.user }));
 vi.mock('next/navigation', () => ({ redirect: (to: string) => { throw new Error(`redirect ${to}`); }, notFound: () => { throw new Error('404'); } }));
 vi.mock('@/app/p/[projectId]/iniciativas/[id]/mesa/MesaClient', () => ({ MesaClient: () => null }));
 vi.mock('@/app/p/[projectId]/iniciativas/[id]/momento/MomentoClient', () => ({ MomentoClient: () => null }));
 vi.mock('@/lib/agent/readiness', () => ({ projectReadiness: async () => ({}) }));
-vi.mock('@/lib/storage', async (orig) => ({ ...(await orig<typeof import('@/lib/storage')>()), storageConfigured: () => true, presignUpload: async (_: string, mime: string) => `http://up/${mime}`, putObject: async (key: string, mime: string) => { s.stored.push(`${mime} ${key.split('.').at(-1)}`); } }));
+vi.mock('@/lib/storage', async (orig) => ({ ...(await orig<typeof import('@/lib/storage')>()), storageConfigured: () => true, removeObject: async () => { s.removed++; }, presignUpload: async (_: string, mime: string) => `http://up/${mime}`, putObject: async (key: string, mime: string) => { s.stored.push(`${mime} ${key.split('.').at(-1)}`); } }));
 vi.mock('@/lib/figma', async (orig) => ({ ...(await orig<typeof import('@/lib/figma')>()), listFrames: async () => ({ ok: true, data: [{ id: '1', name: 'Leve' }, { id: '2', name: 'Pesada' }, { id: '3', name: 'Antiga' }] }), renderFrames: async (_: string, __: string, frames: any[]) => ({ ok: true, data: frames.map((f) => ({ name: f.name, mime: f.name === 'Pesada' ? 'image/jpeg' : 'image/png', bytes: new Uint8Array([1]) })) }) }));
 vi.mock('@/lib/db', () => {
   const fits = (row: any, where: any): boolean => Object.entries(where).every(([k, v]) => (v && typeof v === 'object' ? fits(row[k], v) : row[k] === v));
@@ -20,6 +20,8 @@ vi.mock('@/lib/db', () => {
     project: { findUnique: async () => ({ ownerId: 'u1', owner: { figmaToken: s.user.figmaToken } }) },
     initiative: { findFirst: async ({ where }: any) => (where.project.OR[0].ownerId === 'fora' ? null : { id: 'i1', projectId: 'p1', product: 'X', status: 'ABERTA', moment: 1, tableOpenedAt: new Date(), contextCards: [], doubts: [], attachments: [{ id: 'a', kind: 'FLUXO', name: 'n.md', mime: 'text/markdown', size: 3 }], plays: s.plays }) },
     responseCard: { findMany: find(() => s.cards) }, delivery: { findMany: find(() => s.deliveries) },
+    toolPlay: { findUnique: async () => s.plays[0] ?? null, create: async ({ data }: any) => { if (s.race || s.plays.length) { s.plays = [{ id: 'dela' }]; throw Object.assign(new Error('unique'), { code: 'P2002' }); } s.plays = [{ id: 'd1', ...data }]; return s.plays[0]; } },
+    $transaction: async (fn: any) => fn({ initiative: { updateMany: async () => ({ count: s.closed ? 0 : 1 }) }, attachment: { createMany: async ({ data }: any) => { if (s.dbDown) throw new Error('fora'); s.created.push(...data); } } }),
     attachment: { create: async ({ data }: any) => { s.created.push(data); return { id: 'n1' }; }, findMany: async () => [{ kind: 'FLUXO', name: 'Antiga.jpg' }] },
     user: { update: async ({ data }: any) => { s.updates.push(data); return { ...s.user, ...data, anthropicSkills: null }; } },
   } };
@@ -29,6 +31,7 @@ import MesaPage from '@/app/p/[projectId]/iniciativas/[id]/mesa/page';
 import MomentoPage from '@/app/p/[projectId]/iniciativas/[id]/momento/page';
 import { POST as attach } from '@/app/api/initiatives/[id]/attachments/route';
 import { POST as importFigma } from '@/app/api/initiatives/[id]/figma/route';
+import { POST as play } from '@/app/api/initiatives/[id]/plays/route';
 import * as anthropic from '@/app/api/me/integrations/anthropic/route';
 import { PATCH as toggle } from '@/app/api/me/integrations/anthropic/skills/route';
 import { sealSecret } from '@/lib/secret';
@@ -36,7 +39,7 @@ import { sealSecret } from '@/lib/secret';
 const params = Promise.resolve({ projectId: 'p1', id: 'i1' });
 const req = (body: unknown) => new Request('http://x/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 const mesa = async () => ((await MesaPage({ params })) as any).props;
-beforeEach(() => { s.user = { id: 'u2', role: 'IC', name: 'Ana', email: 'a@x.com' }; for (const k of ['cards', 'deliveries', 'plays', 'created', 'stored', 'updates'] as const) s[k] = []; });
+beforeEach(() => { s.user = { id: 'u2', role: 'IC', name: 'Ana', email: 'a@x.com' }; for (const k of ['cards', 'deliveries', 'plays', 'created', 'stored', 'updates'] as const) s[k] = []; s.removed = 0; s.closed = s.dbDown = s.race = false; });
 
 describe('o que foi para a mesa', () => {
   const card = (id: string, over: object = {}) => ({ id, title: `T${id}`, nextStep: 'passo', note: null, decision: 'KEPT', description: 'não vai', play: { initiativeId: 'i1', toolId: 'jtbd' }, ...over });
@@ -91,6 +94,33 @@ describe('anexos', () => {
     expect(await r.json()).toMatchObject({ imported: 2, skipped: 1 });
     expect(s.created.map((a) => [a.name, a.mime])).toEqual([['Leve.png', 'image/png'], ['Pesada.jpg', 'image/jpeg']]);
     expect(s.stored).toEqual(['image/png png', 'image/jpeg jpg']);
+  });
+});
+
+describe('duas pessoas ao mesmo tempo', () => {
+  const ctx = { params: Promise.resolve({ id: 'i1' }) };
+  const link = () => importFigma(req({ kind: 'FLUXO', url: 'https://www.figma.com/design/AbC123xyz90/Nome' }), ctx);
+  beforeEach(() => { s.user.figmaToken = sealSecret('figd_x'); });
+  it('10 pedidos da mesma ferramenta recebem o mesmo deck, sem erro', async () => {
+    const all = await Promise.all(Array.from({ length: 10 }, () => play(req({ toolId: 'jtbd' }), ctx)));
+    expect(all.map((r) => r.status).sort()).toEqual([...Array(9).fill(200), 201]);
+    s.plays = []; s.race = true;
+    const r = await play(req({ toolId: 'jtbd' }), ctx);
+    expect([r.status, await r.json()]).toEqual([200, { play: { id: 'dela' } }]);
+    for (const bad of [null, {}, { toolId: 1 }, { toolId: 'x' }]) expect((await play(req(bad), ctx)).status).toBe(400);
+  });
+  it('finalizada no meio da importação do Figma: nenhuma tela entra, os arquivos são apagados e a resposta é o 409 da encerrada', async () => {
+    s.closed = true;
+    const r = await link();
+    expect([r.status, (await r.json()).code]).toEqual([409, 'CLOSED']);
+    expect([s.created.length, s.removed]).toEqual([0, 2]);
+  });
+  it('banco fora na hora de gravar as telas: os arquivos são apagados e a mensagem diz o que fazer', async () => {
+    s.dbDown = true;
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const r = await link();
+    expect([r.status, (await r.json()).error, s.removed]).toEqual([502, 'Não deu para guardar as telas. Tente de novo.', 2]);
+    log.mockRestore();
   });
 });
 

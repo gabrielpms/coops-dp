@@ -5,7 +5,7 @@ import { openInitiativeAccess } from '@/lib/initiatives';
 import { agentReply } from '@/lib/agentStub';
 
 type Ctx = { params: Promise<{ id: string; doubtId: string }> };
-const schema = z.object({ text: z.string().trim().min(1, 'Escreva sua resposta.').max(2000) });
+const schema = z.object({ text: z.string('Escreva sua resposta.').trim().min(1, 'Escreva sua resposta.').max(2000, 'A resposta pode ter até 2.000 caracteres.') });
 
 /** A pessoa explica; o agente responde na hora (resposta fixa) e a dúvida volta a ficar aberta até a confirmação. Valem todas as explicações, em ordem. */
 export async function POST(req: Request, { params }: Ctx) {

@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { fail, isResponse, json, parse } from '@/lib/api/http';
-import { openInitiativeAccess } from '@/lib/initiatives';
+import { closedFail, openInitiativeAccess } from '@/lib/initiatives';
 import { figmaImportSchema } from '@/lib/validation';
 import { MAX_FRAMES, listFrames, parseFigmaUrl, renderFrames } from '@/lib/figma';
 import { objectKey, putObject, removeObject, safeName, storageConfigured } from '@/lib/storage';
@@ -42,16 +42,30 @@ export async function POST(req: Request, { params }: Ctx) {
   if (!imgs.ok) return fail(imgs.status === 403 || imgs.status === 404 ? 422 : 502, imgs.message);
   if (!imgs.data.length) return fail(502, 'O Figma não conseguiu gerar as imagens dessas telas. Tente de novo.');
 
-  let imported = 0;
+  const saved: { initiativeId: string; kind: string; name: string; mime: string; size: number; key: string; uploaded: true; uploadedById: string }[] = [];
   for (const img of imgs.data) {
     const name = fileName(img.name, img.mime === 'image/jpeg' ? 'jpg' : 'png');
     const key = objectKey(id, name);
     try {
       await putObject(key, img.mime, img.bytes);
-      await db.attachment.create({ data: { initiativeId: id, kind: body.kind, name, mime: img.mime, size: img.bytes.byteLength, key, uploaded: true, uploadedById: ctx.user.id } });
-      imported++;
+      saved.push({ initiativeId: id, kind: body.kind, name, mime: img.mime, size: img.bytes.byteLength, key, uploaded: true, uploadedById: ctx.user.id });
     } catch { await removeObject(key).catch(() => {}); }
   }
-  if (!imported) return fail(502, 'Não deu para guardar as telas. Tente de novo.');
-  return json({ imported, skipped: frames.data.length - fresh.length, total: frames.data.length, truncated: fresh.length > take.length }, 201);
+  if (!saved.length) return fail(502, 'Não deu para guardar as telas. Tente de novo.');
+  // A importação leva tempo, e alguém pode finalizar no meio. A gravação condicional segura a iniciativa até as telas entrarem: ou entram todas antes de finalizar, ou nenhuma.
+  const discard = () => Promise.all(saved.map((a) => removeObject(a.key).catch(() => {})));
+  let open: boolean;
+  try {
+    open = await db.$transaction(async (tx) => {
+      const held = await tx.initiative.updateMany({ where: { id, status: 'ABERTA' }, data: { updatedAt: new Date() } });
+      if (held.count) await tx.attachment.createMany({ data: saved });
+      return held.count > 0;
+    });
+  } catch (e) {
+    console.error('[figma] telas não gravadas', e);
+    await discard();
+    return fail(502, 'Não deu para guardar as telas. Tente de novo.');
+  }
+  if (!open) { await discard(); return closedFail(); }
+  return json({ imported: saved.length, skipped: frames.data.length - fresh.length, total: frames.data.length, truncated: fresh.length > take.length }, 201);
 }

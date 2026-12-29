@@ -9,6 +9,8 @@ import { ClaudeAnalysisSheet } from '@/components/initiative/ClaudeAnalysisSheet
 import { MesaLigacoes, type MesaDelivery, type MesaPath } from '@/components/initiative/MesaLigacoes';
 import { UnreadMark, unreadBy } from '@/components/initiative/MaterialClaude';
 import { useMaterialUpload } from '@/components/initiative/useMaterialUpload';
+import { useKeptDrafts } from '@/components/initiative/useKeptDrafts';
+import { InitiativeIcon } from '@/components/ds/icons/InitiativeIcon';
 import { InlineNotice } from '@/components/ds/InlineNotice';
 import { McpDeck } from '@/components/admin/McpDeck';
 import type { Readiness } from '@/lib/agent/readiness';
@@ -26,13 +28,14 @@ type Kind = (typeof CONTEXT_KINDS)[number];
 type Att = { id: string; kind: string; name: string; mime: string; size: number };
 const sizeLabel = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
 type Card = { kind: string; text: string; links: string[] };
+type Draft = { text: string; links: string[]; link: string; figmaUrl: string };
 const MOMENTS = ['', 'Entendimento do desafio', 'Soft prepare', 'Explore the solutions', 'Risk mitigation', 'Articulando decisões'];
 const CLOSED_MSG = 'Esta iniciativa foi encerrada. Reabra para fazer mudanças.'; // a mesma da API
 const OUTCOMES = { ENTREGUE: 'Entregue', PARCIAL: 'Entregue em parte', CANCELADA: 'Cancelada' } as const;
 
-export function MesaClient({ user, projectId, initiative, cards, attachments, paths, deliveries, resolved, hasAnalysis, isOwner }: {
+export function MesaClient({ user, projectId, initiative, cards, attachments, paths, deliveries, resolved, hasAnalysis, readiness }: {
   readiness: Readiness;
-  /** já existe uma análise concluída do agente para esta iniciativa */ hasAnalysis: boolean; /** quem vê é o dono do projeto (cuida de Integrações) */ isOwner: boolean;
+  /** já existe uma análise concluída do agente para esta iniciativa */ hasAnalysis: boolean; isOwner: boolean;
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; projectId: string;
   initiative: { id: string; product: string; problem: string; need: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; momentReason: string; closeOutcome: string | null; closeNote: string };
   cards: Card[]; attachments: Att[]; paths: MesaPath[]; deliveries: MesaDelivery[]; resolved: { question: string; summary: string }[];
@@ -56,9 +59,8 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
   const [importing, setImporting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Outra pessoa encerrou com esta tela aberta: a tela se atualiza, e o que estava escrito fica guardado para depois de reabrir.
+  // Outra pessoa encerrou com esta tela aberta: a tela se atualiza, e a ficha de finalizar guarda o que estava escrito para depois de reabrir.
   const refused = useRef(false);
-  const kept = useRef<Partial<Record<Kind, { text: string; links: string[]; link: string; figmaUrl: string }>>>({});
   const fail = (data: { error?: string; code?: string }, fallback: string) => { setError(data.error ?? fallback); if (data.code === 'CLOSED') { refused.current = true; refresh(); } };
 
   const call = async (url: string, method: string, body?: object) => {
@@ -72,12 +74,21 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
     } catch { setError('Sem conexão. Tente de novo.'); return null; } finally { setBusy(false); }
   };
   const { gridRef, capture } = useDeckEntry(CONTEXT_KINDS.filter((k) => cards.some((c) => c.kind === k)));
-  const open = (k: Kind) => { const c = kept.current[k] ?? onTable(k); setText(c?.text ?? ''); setLinks(c?.links ?? []); setLink(kept.current[k]?.link ?? ''); setError(null); setNotice(null); setFigmaUrl(kept.current[k]?.figmaUrl ?? ''); setEditing(k); };
-  const dismiss = () => { if (editing && (closed || refused.current)) kept.current[editing] = { text, links, link, figmaUrl }; else if (editing) delete kept.current[editing]; setEditing(null); };
+  // O que está na folha e ainda não foi para a mesa fica guardado como rascunho da pessoa: fechar, dar erro ou recarregar não perde.
+  const { drafts, ready, put, flush } = useKeptDrafts<Draft>('initiative:context', initiative.id);
+  const start = useRef({ text: '', links: '' }); // a carta como estava ao abrir
+  const [removing, setRemoving] = useState(false); // "Tirar da mesa" esperando confirmação
+  const fill = (d: Draft) => { setText(d.text); setLinks(d.links); setLink(d.link); setFigmaUrl(d.figmaUrl); };
+  const asOnTable = (k: Kind): Draft => { const c = onTable(k); return { text: c?.text ?? '', links: c?.links ?? [], link: '', figmaUrl: '' }; };
+  const open = (k: Kind, discard = false) => { const c = asOnTable(k); start.current = { text: c.text, links: c.links.join('\n') }; fill(discard ? c : drafts[k] ?? c); setError(null); setNotice(null); setRemoving(false); setEditing(k); };
+  const changed = text !== start.current.text || links.join('\n') !== start.current.links || !!link.trim() || !!figmaUrl.trim();
+  useEffect(() => { if (editing && !closed && (changed || drafts[editing])) put(editing, changed ? { text, links, link, figmaUrl } : null); }, [text, links, link, figmaUrl]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (ready && editing && !changed && drafts[editing]) fill(drafts[editing]); }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps -- a folha foi aberta antes de o rascunho chegar
+  const dismiss = () => { flush(); setEditing(null); };
   const dismissClosing = () => { if (!closed && !refused.current) setNote(''); setClosing(false); };
   const addLink = () => { const v = link.trim(); if (v && !links.includes(v)) setLinks([...links, v]); setLink(''); };
-  const saveCard = async () => { const pending = link.trim(); const all = pending && !links.includes(pending) ? [...links, pending] : links; if (!text.trim() && !all.length && filesOf(editing!).length) { setEditing(null); return; } if (await call(`${api}/context/${editing}`, 'PUT', { text, links: all })) { if (!onTable(editing!)) capture(); delete kept.current[editing!]; setEditing(null); refresh(); } };
-  const remove = async () => { if (await call(`${api}/context/${editing}`, 'DELETE')) { delete kept.current[editing!]; setEditing(null); refresh(); } };
+  const saveCard = async () => { const pending = link.trim(); const all = pending && !links.includes(pending) ? [...links, pending] : links; if (!text.trim() && !all.length && filesOf(editing!).length) { put(editing!, null); setEditing(null); return; } if (await call(`${api}/context/${editing}`, 'PUT', { text, links: all })) { if (!onTable(editing!)) capture(); put(editing!, null); setEditing(null); refresh(); } };
+  const remove = async () => { if (await call(`${api}/context/${editing}`, 'DELETE')) { put(editing!, null); setEditing(null); refresh(); } };
   const { step: uploading, upload, stuck } = useMaterialUpload({ api, onStart: () => { setError(null); setNotice(null); }, onFail: fail, onNotice: setNotice, refresh });
   /** Importa as telas de um link do Figma: o servidor baixa os frames como PNG e os anexa à carta. */
   const importFigma = async (url: string) => {
@@ -123,7 +134,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
 
         <section ref={gridRef} aria-label="Cartas da mesa" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>
           <Card as="div" size="free" bg="var(--lilac-300)" className="coops-ichov ms-ini" tabIndex={0} style={{ minHeight: 300, borderRadius: 'var(--r-32)', boxShadow: '12px 12px 0 var(--lilac-700)', margin: '0 12px 12px 0' }}>
-            <CardTop big={String(CONTEXT_KINDS.filter((k) => onTable(k)).length).padStart(2, '0')} bigLabel="CONTEXTOS" icon={<svg width="60" height="60" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path className="ic-tw" d="M12 10v6M9 13h6" /><path className="ic-tw ic-tw2" d="M53 26v5M50.5 28.5h5" /><path className="ic-tw ic-tw3" d="M10 36h.01" /><path className="ic-tw ic-tw4" d="M55 8h.01" /><g className="ic-rocket"><path d="M32 6c10 8 14 20 10 34H22C18 26 22 14 32 6z" /><circle cx="32" cy="24" r="5" /><path d="M22 40l-8 10h12M42 40l8 10H38" /></g><path className="ic-fire" d="M26 42c0 7 3 11 6 19 3-8 6-12 6-19" /><path className="ic-fire ic-fire2" d="M29.5 42c0 4 1 7 2.5 11 1.5-4 2.5-7 2.5-11" /></svg>} />
+            <CardTop big={String(CONTEXT_KINDS.filter((k) => onTable(k)).length).padStart(2, '0')} bigLabel="CONTEXTOS" icon={<InitiativeIcon size={60} />} />
             <span style={{ marginTop: 'auto', ...label(11, '0.08em') }}>A INICIATIVA</span>
             <span style={{ fontSize: 'var(--fs-22)', fontWeight: 800, lineHeight: 1.1 }}>{initiative.product}</span>
             {initiative.problem && <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}><b>Problema:</b> {initiative.problem}</span>}
@@ -141,7 +152,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
                 {canEdit && <Button variant="dark" size="sm" onClick={() => open(k)} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Editar</Button>}
               </Card>
             ) : canEdit ? (
-              <AddCard key={k} size="free" title={m.title} sub={m.hint} aria={`Adicionar ${m.title}`} onClick={() => open(k)} />
+              <AddCard key={k} size="free" title={m.title} sub={drafts[k] ? 'Rascunho salvo: continue de onde parou' : m.hint} aria={`Adicionar ${m.title}`} onClick={() => open(k)} />
             ) : null;
           })}
         </section>
@@ -149,15 +160,16 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
       </div>
 
       {editing && (
-        <BottomSheet tag="MESA · CONTEXTO" title={CONTEXT_META[editing].title} onClose={dismiss}>
+        <BottomSheet tag="MESA · CONTEXTO" title={CONTEXT_META[editing].title} sub={null} onClose={dismiss}>
           <p style={{ margin: 0, fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>{CONTEXT_META[editing].hint}</p>
+          {drafts[editing] && canEdit && <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-10)', fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>Rascunho guardado, só você vê. Ainda não está na mesa.<Button variant="ghost" size="compact" onClick={() => { put(editing, null); open(editing, true); }} style={{ flex: 'none' }}>Descartar</Button></span>}
           <TextArea aria-label="Texto da carta" maxLength={2000} readOnly={closed} placeholder="Escreva o que sabemos" value={text} onChange={(e) => setText(e.target.value)} style={{ minHeight: 130 }} />
           {canEdit && <form onSubmit={(e) => { e.preventDefault(); addLink(); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}>
             <Input type="text" aria-label="Novo link" placeholder="+ Link (https://…)" value={link} onChange={(e) => setLink(e.target.value)} style={{ flex: '1 1 auto' }} />
             <Button variant="dark" type="submit">Adicionar</Button>
           </form>}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>
-            {links.map((l) => <button key={l} type="button" aria-label={closed ? l : `Remover ${l}`} disabled={closed} onClick={() => setLinks(links.filter((x) => x !== l))} style={{ fontFamily: 'inherit', fontSize: 'var(--fs-13)', color: 'var(--paper)', background: 'var(--ink-600)', border: 0, borderRadius: 'var(--r-pill)', minHeight: 36, padding: '0 12px', cursor: closed ? 'default' : 'pointer', overflowWrap: 'anywhere' }}>{l}{canEdit && ' ✕'}</button>)}
+            {links.map((l) => <button key={l} type="button" aria-label={closed ? l : `Remover ${l}`} disabled={closed} onClick={() => setLinks(links.filter((x) => x !== l))} style={{ fontFamily: 'inherit', fontSize: 'var(--fs-13)', color: 'var(--paper)', background: 'var(--ink-600)', border: 0, borderRadius: 'var(--r-18)', minHeight: 36, padding: '8px 14px', textAlign: 'left', lineHeight: 1.4, cursor: closed ? 'default' : 'pointer', overflowWrap: 'anywhere' }}>{l}{canEdit && ' ✕'}</button>)}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
             {filesOf(editing).map((f) => (
@@ -179,21 +191,31 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
               <Input type="text" aria-label="Link do Figma" placeholder="Ou cole um link do Figma (arquivo, página ou frame)" value={figmaUrl} onChange={(e) => setFigmaUrl(e.target.value)} disabled={importing} style={{ flex: '1 1 auto' }} />
               <Button variant="dark" type="submit" disabled={importing || !figmaUrl.trim()} style={{ cursor: importing ? 'wait' : 'pointer', opacity: figmaUrl.trim() ? 1 : 0.5 }}>{importing ? 'Importando…' : 'Importar telas'}</Button>
             </form>
-            {!figmaUrl.trim() && links.filter((l) => /figma\.com\//i.test(l)).slice(0, 2).map((l) => <Button variant="ghost" key={l} disabled={importing} onClick={() => void importFigma(l)} style={{ alignSelf: 'flex-start', overflowWrap: 'anywhere', textAlign: 'left', minHeight: 40, fontSize: 'var(--fs-13)' }}>Importar telas do link já adicionado · {l.replace(/^https?:\/\//, '').slice(0, 48)}</Button>)}
+            {!figmaUrl.trim() && links.filter((l) => /figma\.com\//i.test(l)).slice(0, 2).map((l) => <Button variant="ghost" key={l} disabled={importing} onClick={() => void importFigma(l)} style={{ alignSelf: 'flex-start', overflowWrap: 'anywhere', textAlign: 'left', height: 'auto', minHeight: 44, padding: '10px 18px', lineHeight: 1.4, fontSize: 'var(--fs-13)' }}>Importar telas do link já adicionado · {l.replace(/^https?:\/\//, '').slice(0, 48)}</Button>)}
             {importing && <span style={{ fontSize: 'var(--fs-12)', color: 'var(--ink-300)' }}>Buscando os frames no Figma… pode levar até um minuto.</span>}
             </>)}
             {notice && <span role="status" style={{ fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--deck-agente)' }}>{notice}</span>}
           </div>
           {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
+          {removing && canEdit ? (
+            <div role="group" aria-labelledby="mesa-tirar" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)', borderTop: '1px solid var(--ink-600)', paddingTop: 'var(--sp-16)' }}>
+              <span id="mesa-tirar" style={{ fontSize: 'var(--fs-15)', fontWeight: 600 }}>Tirar esta carta apaga também {filesOf(editing).length === 1 ? 'o arquivo dela' : `os ${filesOf(editing).length} arquivos dela`}, para todo o time. Não dá para desfazer.</span>
+              <span style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap' }}>
+                <Button variant="ghost" size="md" autoFocus onClick={() => setRemoving(false)}>Cancelar</Button>
+                <Button variant="primary" size="md" disabled={busy} onClick={remove}>{busy ? 'Tirando…' : 'Tirar e apagar'}</Button>
+              </span>
+            </div>
+          ) : (
           <div style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap', justifyContent: 'space-between' }}>
-            {canEdit && onTable(editing) ? <Button variant="ghost" size="md" disabled={busy} onClick={remove}>Tirar da mesa</Button> : <span />}
+            {canEdit && onTable(editing) ? <Button variant="ghost" size="md" disabled={busy} onClick={() => (filesOf(editing).length ? setRemoving(true) : void remove())}>Tirar da mesa</Button> : <span />}
             <Button variant="primary" size="md" disabled={busy} onClick={closed ? dismiss : saveCard} style={{ cursor: busy ? 'wait' : 'pointer' }}>{closed ? 'Fechar' : busy ? 'Salvando…' : 'Colocar na mesa'}</Button>
           </div>
+          )}
         </BottomSheet>
       )}
 
       {closing && (
-        <BottomSheet tag="INICIATIVA · FINALIZAR" title="Como essa iniciativa terminou?" onClose={dismissClosing}>
+        <BottomSheet tag="INICIATIVA · FINALIZAR" title="Como essa iniciativa terminou?" sub={null} onClose={dismissClosing}>
           <p style={{ margin: 0, fontSize: 'var(--fs-20)', fontWeight: 700 }}>Como essa iniciativa terminou?</p>
           <div role="radiogroup" aria-label="Resultado" style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
             {(Object.keys(OUTCOMES) as (keyof typeof OUTCOMES)[]).map((o) => <FilterPill key={o} on={outcome === o} as="radio" onClick={() => setOutcome(o)}>{OUTCOMES[o]}</FilterPill>)}
@@ -203,7 +225,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
           <Button variant="primary" size="md" disabled={busy} onClick={closed ? dismissClosing : finish} style={{ cursor: busy ? 'wait' : 'pointer', alignSelf: 'flex-start' }}>{closed ? 'Fechar' : busy ? 'Salvando…' : 'Finalizar e registrar no perfil'}</Button>
         </BottomSheet>
       )}
-      {claude === 'panel' && <ClaudeAnalysisSheet api={api} initiativeId={initiative.id} product={initiative.product} analyzed={hasAnalysis} files={attachments.length} unread={unreadBy(attachments).map((a) => a.name)} onClose={() => { setClaude('off'); refresh(); }} onConnect={() => setClaude('connect')} onDone={() => go(`/p/${projectId}/iniciativas/${initiative.id}/analise`)} />}
+      {claude === 'panel' && <ClaudeAnalysisSheet api={api} initiativeId={initiative.id} product={initiative.product} analyzed={hasAnalysis} files={attachments.length} unread={unreadBy(attachments).map((a) => a.name)} blocked={readiness.agent.ok ? null : readiness} onClose={() => { setClaude('off'); refresh(); }} onConnect={() => setClaude('connect')} onDone={() => go(`/p/${projectId}/iniciativas/${initiative.id}/analise`)} />}
       {claude === 'connect' && <McpDeck onClose={() => setClaude('panel')} />}
     </div>
   );

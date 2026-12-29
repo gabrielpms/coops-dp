@@ -17,7 +17,9 @@ Quem conduz uma iniciativa precisa que a tela cumpra o que diz: o arquivo aceito
 
 - O Claude lê, pelo conector: imagem e PDF de até 3 MB, e texto (`text/plain`, `text/csv`, `text/markdown`, os que `ALLOWED_MIME` já aceita). Texto chega como texto, até 100 mil caracteres, com aviso no próprio conteúdo quando for cortado.
 - Imagem (PNG, JPEG, WebP) acima de 3 MB é reduzida no navegador antes do envio, até caber, sem passar de 3 MB e com lado maior de pelo menos 1.600 px. Se não couber ou falhar, o original é enviado e fica marcado como não lido.
-- O Claude recusa imagem com mais de 8.000 px de lado e reduz as grandes até o texto sumir ([limites](https://platform.claude.com/docs/en/build-with-claude/vision)). Captura com lado maior acima de 5.000 px, e de pelo menos o dobro do menor, é dividida no navegador em partes de até 2.500 px, com 120 px repetidos entre uma e outra, em no máximo 8 partes, com nomes como "tela (1 de 5).jpg". As demais acima de 5.000 px só diminuem. Tela do Figma com lado acima de 8.000 px é pedida em escala menor, para caber.
+- O Claude reduz toda imagem a no máximo 2.576 px no lado maior e recusa lado acima de 8.000 px, ou menos quando o pedido tem mais de 20 imagens ([limites](https://platform.claude.com/docs/en/build-with-claude/vision)). Por isso, nenhuma imagem enviada pela mesa passa de 2.500 px no lado maior. Captura mais comprida do que isso, e com o lado maior de pelo menos o dobro do menor, é dividida no navegador em partes de até 2.500 px, com 120 px repetidos, em no máximo 8 partes, com nomes como "tela (1 de 5).jpg". As demais só diminuem.
+- Tela do Figma também é pedida com no máximo 2.500 px no lado maior. Quando é comprida (mais que o dobro do menor lado) e precisou diminuir, a importação avisa quais são e orienta a exportar do Figma e anexar pela mesa, que divide.
+- O Claude lê até 20 arquivos por análise, com as telas primeiro. O painel conta os que passam disso.
 - Tela do Figma acima de 3 MB em PNG é pedida de novo em JPG.
 - PowerPoint, Word, Excel, vídeo, e PDF ou imagem acima de 3 MB continuam aceitos como material do time, marcados com "O CLAUDE NÃO LÊ" e o motivo, com a saída: exportar em PDF, ou dividir o PDF.
 - A mesa diz isso antes de escolher o arquivo. O painel "Analisar com o seu Claude" diz quantos arquivos ficam de fora, antes de copiar o pedido.
@@ -26,7 +28,7 @@ Quem conduz uma iniciativa precisa que a tela cumpra o que diz: o arquivo aceito
 ### A2. O que vai para a mesa aparece na mesa
 
 - Seção "Caminhos escolhidos": cada carta com decisão "Para a mesa", com ferramenta, título, próximo passo e nota. Tocar abre o deck de resposta daquela ferramenta (`/momento?deck=<toolId>`).
-- Seção "Entregas ligadas": título, pessoa e status das entregas do projeto ligadas à iniciativa (PRD, "Entregas"). Só isso: impacto, papel e links ficam no perfil. Tocar abre as Entregas da pessoa.
+- Seção "Entregas ligadas": as entregas do projeto ligadas à iniciativa que a pessoa pode ver (PRD §7): o manager vê todas, e o IC, só a própria. Entregas com o mesmo título e status viram uma carta só, com o nome de cada pessoa, que leva às Entregas dela. Impacto, papel e links ficam no perfil.
 - Seções vazias não aparecem. Na encerrada, aparecem só para leitura.
 
 ### A3. A análise roda no Claude de cada pessoa
@@ -50,7 +52,9 @@ Quem conduz uma iniciativa precisa que a tela cumpra o que diz: o arquivo aceito
 10. Em 390 px, tudo sem rolagem lateral e com alvos de 44 px nos controles novos.
 
 11. Uma captura de 1.440 × 12.000 vira partes em ordem, cada uma abrindo no conector com texto de 16 px legível, e a tela diz que dividiu.
-12. IC vê a entrega ligada de outra pessoa, mas a carta não é link. Manager e a própria pessoa abrem as Entregas.
+12. O IC não recebe, nem na resposta da página, a entrega de outra pessoa. Três pessoas com a mesma entrega aparecem para o manager em uma carta com três nomes.
+13. Com 22 telas na mesa, o painel diz que 2 de 22 arquivos ficam de fora, e são os mesmos do briefing.
+14. Captura de 1.440 × 4.900 e de 1.440 × 12.000: o texto de 16 px segue legível depois de reduzir cada parte a 2.576 px no lado maior.
 
 ## Entrega B · Acabamento
 
@@ -70,7 +74,7 @@ Cada item traz o defeito do teste. Os itens valem para manager e IC.
 | B10 | A lista entregue ao Claude conta só anexos concluídos | Igual à mesa |
 | B11 | "Uma pergunta por carta." só nos decks de perguntas. Página não encontrada em português, com caminho de volta | Não aparece na mesa nem na conversa |
 | B12 | O texto não passa por cima do título fixo da carta aberta (sugestão 15), em todas as cartas da plataforma | Rolar uma carta longa em 390 e 1280 px |
-| B13 | Lista de iniciativas com o banner compartilhado e as cartas do protótipo (atividade 11) | Igual às vizinhas; filtros e "Aberta por" continuam |
+| B13 | Lista de iniciativas com o banner compartilhado e as cartas do protótipo (atividade 11) | Igual às vizinhas; filtros e "Aberta por" continuam. A carta mostra o número de contextos, contado como na mesa |
 
 | B14 | Restos do QA da entrega 1: notas não salvas são apagadas do navegador ao sair da conta; na conferência, a encerrada mostra "Ir para a mesa", onde dá para reabrir; a carta com "Ver tudo" aberto não inclina no hover | Como descrito, em 390 e 1280 px |
 | B15 | Importação do Figma já em andamento quando alguém finaliza não grava mais telas | Finalizar no meio da importação: nenhuma tela nova, e a resposta é o 409 da encerrada |
@@ -93,7 +97,7 @@ Já entregue antes: cartas do deck revisado voltam a abrir. O aprendizado apagad
 
 - `lib/material.ts`, puro, usado por tela, conector e briefing: `CLAUDE_MAX_BYTES = 3 * 1024 * 1024` e `claudeReads(mime: string, size: number): { ok: true } | { ok: false; reason: 'TIPO' | 'TAMANHO' }`. Texto sempre `ok`. A tela nunca importa `lib/storage` nem `lib/agent/*` com código de servidor.
 - `RunInput.attachments` não muda de formato. `hasScreens` passa a considerar o que o conector lê quando a análise é do conector; no motor pela chave, segue como hoje.
-- `mesa/page.tsx` passa a `MesaClient`: `attachments` com `mime` a mais; `paths: { toolId: string; tool: string; id: string; title: string; nextStep: string; note: string }[]`; `deliveries: { id: string; title: string; status: string; personId: string; person: string; canOpen: boolean }[]` (`canOpen`: manager do projeto ou a própria pessoa).
+- `mesa/page.tsx` passa a `MesaClient`: `attachments` com `mime` a mais; `paths: { toolId: string; tool: string; id: string; title: string; nextStep: string; note: string }[]`; `deliveries: { id: string; title: string; status: string; personId: string; person: string }[]`, só com as que quem está vendo pode abrir.
 - `momento/page.tsx` aceita `?deck=<toolId>` e passa `initialDeck: string | null` a `MomentoClient` (só se o deck existe).
 - Sem mudança no banco.
 
@@ -105,4 +109,6 @@ Já entregue antes: cartas do deck revisado voltam a abrir. O aprendizado apagad
 - 29/12/2026 (Gabriel): análise só pelo Claude de cada pessoa. A chave da Anthropic sai de Integrações.
 - 29/12/2026 (PM): os caminhos escolhidos aparecem na mesa, mas não vão ao Claude. São modelos prontos com "[CONFIRMAR]", e entrariam no parecer como se fossem fatos.
 - 29/12/2026 (PM): foto grande e tela 5K são reduzidas, não divididas: em faixas, perderiam o sentido.
+- 29/12/2026 (PM): entregas ligadas só para quem pode ver o perfil. "Fechar o ciclo" já mostra quem participou e cria uma entrega por pessoa: a lista repetiria o mesmo nome.
+- 29/12/2026 (PM): rascunhos de carta e de dúvida ficam no servidor, por conta, como os dos outros decks.
 - 29/12/2026 (PM): Office continua aceito, porque também é material do time.

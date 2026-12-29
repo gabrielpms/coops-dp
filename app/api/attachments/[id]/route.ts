@@ -33,7 +33,7 @@ export async function PATCH(_: Request, { params }: Ctx) {
   if (!storageConfigured()) return fail(503, 'Armazenamento não configurado.');
   let size = 0;
   try { size = await objectSize(c.a.key); } catch { return fail(409, 'O arquivo não chegou ao armazenamento. Tente enviar de novo.'); }
-  if (size > MAX_FILE_BYTES) { await removeObject(c.a.key).catch(() => {}); await db.attachment.delete({ where: { id: c.a.id } }); return fail(400, 'O arquivo passa de 25 MB.'); }
+  if (!size || size > MAX_FILE_BYTES) { await removeObject(c.a.key).catch(() => {}); await db.attachment.delete({ where: { id: c.a.id } }); return fail(400, size ? 'O arquivo passa de 25 MB.' : 'O arquivo está vazio. Escolha outro.'); }
   await db.attachment.update({ where: { id: c.a.id }, data: { uploaded: true, size } });
   return json({ ok: true });
 }

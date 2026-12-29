@@ -4,7 +4,7 @@ import { converse, uploadFile, type SkillRef } from './anthropic';
 import type { EngineSkillKey } from './catalog';
 import { hasScreens, sendable, type RunInput, type Via } from './context';
 import { consolidarPrompt, frontPrompt, routerPrompt, SYSTEM } from './prompts';
-import { consolidadoSchema, extractJson, FRONT_SCHEMA, routerSchema, type Consolidado, type Frente, type Resultados, type Router } from './schemas';
+import { consolidadoSchema, extractJson, FRONT_SCHEMA, routerSchema, type Consolidado, type Frente, type Resultados, type Router, type Skipped } from './schemas';
 
 export type StepId = 'rotear' | Frente | 'consolidar';
 export type StepStatus = 'PENDING' | 'DONE' | 'FAILED';
@@ -23,6 +23,28 @@ export function planFronts(router: Router, input: RunInput, off: readonly string
   const wanted = new Set<Frente>(router.frentes);
   wanted.add('estrategia');
   return FRENTES.filter((f) => wanted.has(f) && !off.includes(f) && (f === 'estrategia' || hasScreens(input, via)));
+}
+
+/** O motivo de cada frente que ficou fora do plano. Sem motivo quando havia telas e o roteamento preferiu não pedir a frente. */
+export function skippedFronts(planned: readonly string[], input: RunInput, off: readonly string[] = [], via: Via = 'API'): Skipped {
+  const out: Skipped = {};
+  for (const f of FRENTES.filter((x) => !planned.includes(x))) {
+    if (off.includes(f)) out[f] = 'DESLIGADA';
+    else if (f !== 'estrategia' && !hasScreens(input, via)) out[f] = 'SEM_TELAS';
+  }
+  return out;
+}
+/** Guarda o roteamento, acrescenta os passos das frentes planejadas e registra por que as outras não rodam. */
+export function plan(state: RunState, router: Router, input: RunInput, off: readonly string[] = [], via: Via = 'API') {
+  const fronts = planFronts(router, input, off, via);
+  state.results.rotear = router;
+  state.results.skipped = skippedFronts(fronts, input, off, via);
+  state.steps.push(...fronts.map(step), step('consolidar'));
+}
+/** Parecer anterior ao registro do motivo: dá para saber quando não havia tela, pela cópia do contexto; frente desligada, não. */
+export function withSkipped(results: Resultados, input: RunInput | null): Resultados {
+  if (results.skipped || !input) return results;
+  return { ...results, skipped: skippedFronts(FRENTES.filter((f) => results[f]), input) };
 }
 
 export type Deps = {
@@ -89,17 +111,15 @@ export async function advance(prev: RunState, input: RunInput, deps: Deps): Prom
   if (cur.id === 'rotear') {
     if (deps.off?.includes('integrada')) {
       // sem o orquestrador, a regra por tipo de material decide as frentes
-      state.results.rotear = fallbackRouter(input);
       cur.status = 'DONE';
-      state.steps.push(...planFronts(state.results.rotear, input, deps.off).map(step), step('consolidar'));
+      plan(state, fallbackRouter(input), input, deps.off);
       return { state, finished: false, failed: false };
     }
     const r = await ask(deps, 'rotear', routerPrompt(input), [], routerSchema);
     cur.tokensIn += r.tin; cur.tokensOut += r.tout;
     if (!r.ok && /Tempo|tempo|demorou|Sem conexão|Limite|chave|permissão|indispon/.test(r.message)) return fail(r.message);
-    state.results.rotear = r.ok ? r.value : fallbackRouter(input);
     cur.status = 'DONE';
-    state.steps.push(...planFronts(state.results.rotear, input, deps.off).map(step), step('consolidar'));
+    plan(state, r.ok ? r.value : fallbackRouter(input), input, deps.off);
     return { state, finished: false, failed: false };
   }
 

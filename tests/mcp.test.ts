@@ -8,7 +8,7 @@ const PNG = vi.hoisted(() => ({ id: 'a1', kind: 'FLUXO', name: 'fluxo.png', mime
 const sees = vi.hoisted(() => (where: any) => store.members.includes(where.project.OR[0].ownerId)); // where.project vem de accessibleWhere
 vi.mock('@/lib/db', () => ({
   db: {
-    initiative: { findFirst: vi.fn(async ({ where }: any) => (sees(where) ? store.init : null)), findMany: vi.fn(async ({ where }: any) => (sees(where) ? [{ ...store.init, project: { name: 'Banco X' }, _count: { attachments: 1 } }] : [])), update: vi.fn(async ({ data }: any) => { Object.assign(store.init, data); }) },
+    initiative: { findFirst: vi.fn(async ({ where }: any) => (sees(where) ? store.init : null)), findMany: vi.fn(async ({ where, select }: any) => (sees(where) ? [{ ...store.init, project: { name: 'Banco X' }, _count: { attachments: select._count.select.attachments.where?.uploaded ? 1 : 2 } }] : [])), update: vi.fn(async ({ data }: any) => { Object.assign(store.init, data); }) },
     attachment: { findFirst: vi.fn(async ({ where }: any) => (sees(where.initiative) ? store.meta : null)) },
     project: { findUnique: vi.fn(async () => ({ owner: { anthropicSkillsOff: store.off } })) },
     agentRun: {
@@ -95,6 +95,9 @@ describe('fluxo da análise pelo MCP', () => {
     }
     expect(store.runs).toHaveLength(1);
     expect(store.runs[0].state.steps[0].status).not.toBe('DONE');
+  });
+  it('a lista conta só os anexos com envio concluído', async () => {
+    expect(JSON.parse((await call('listar_iniciativas', {})).text)[0].anexos).toBe(1);
   });
   it('exige a mesa aberta', async () => {
     store.init.tableOpenedAt = null as any;
@@ -279,6 +282,7 @@ describe('arquivos que o Claude lê pelo conector', () => {
     store.files = [file('p', 'deck.pptx', PPTX)]; store.off = ['integrada', 'metricas'];
     expect((await call('obter_briefing', { iniciativaId: 'i1' })).text).toMatch(/PASSO ATUAL: estrategia/);
     expect(store.runs[0].state.results.rotear.suposicoes.at(-1)).toMatch(/^Sem heurística nesta análise/);
+    expect(store.runs[0].state.results.skipped).toEqual({ heuristica: 'SEM_TELAS', metricas: 'DESLIGADA' });
   });
   it('misturado: telas numeradas primeiro, textos sem número e o resto listado como não lido', async () => {
     store.files = [file('t', 'notas.md', 'text/markdown'), file('p', 'deck.pptx', PPTX), PNG];
@@ -303,5 +307,6 @@ describe('arquivos que o Claude lê pelo conector', () => {
     await call('enviar_resultado', { iniciativaId: 'i1', passo: 'estrategia', resultado: estr });
     expect((await call('enviar_resultado', { iniciativaId: 'i1', passo: 'consolidar', resultado: cons })).text).toMatch(/Análise concluída/);
     expect(store.runs[0].state.results.rotear.suposicoes).toHaveLength(1); // o motivo entra uma vez só
+    expect(store.runs[0].state.results.skipped).toEqual({ heuristica: 'SEM_TELAS', metricas: 'SEM_TELAS' });
   });
 });

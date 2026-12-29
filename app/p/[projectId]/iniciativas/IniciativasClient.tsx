@@ -1,20 +1,20 @@
 'use client';
 import { EmptyPanel } from '@/components/ds/EmptyState';
-import { AddCard, Card, CardFoot, CardTitle } from '@/components/ds/Card';
-import { Button } from '@/components/ds/Button';
+import { AddCard, Card, CardFoot, CardKicker, CardTitle, CardTop } from '@/components/ds/Card';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { useState } from 'react';
-import { AppHeader } from '@/components/ds/AppHeader';
-import { BackLink } from '@/components/ds/BackLink';
+import { AppHeader, DEFAULT_AVATAR } from '@/components/ds/AppHeader';
+import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
+import { InitiativeIcon } from '@/components/ds/icons/InitiativeIcon';
+import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
-import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
+import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { InitiativeDeck, type InitiativeDraft } from '@/components/initiative/InitiativeDeck';
-import { label } from '@/components/ds/tokens';
 import type { Readiness } from '@/lib/agent/readiness';
 import { plural } from '@/lib/format';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
-export type InitiativeItem = { id: string; product: string; problem: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; createdAt: string; createdBy: string | null };
+export type InitiativeItem = { id: string; product: string; problem: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; createdAt: string; createdBy: string | null; /** cartas de contexto na mesa */ cards?: number };
 const MOMENTS = ['', 'Entendimento do desafio', 'Soft prepare', 'Explore the solutions', 'Risk mitigation', 'Articulando decisões'];
 
 export function IniciativasClient({ user, project, items, draft: d0 }: {
@@ -32,15 +32,12 @@ export function IniciativasClient({ user, project, items, draft: d0 }: {
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
-        <BackLink href="/hub" label="Hub de projetos" alerts="iniciativas" />
-        <section style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', borderRadius: 'var(--r-32)', background: 'var(--ink-800)', border: '1px solid var(--ink-600)', padding: 'clamp(20px, 4vw, 36px)' }}>
-          <span style={{ ...label(12, '0.1em'), color: 'var(--lilac-300)' }}>{project.name.toUpperCase()}</span>
-          <h1 style={{ margin: 0, fontSize: 'clamp(36px, 6vw, 52px)', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1 }}>Iniciativas</h1>
-          <div role="tablist" aria-label="Filtrar iniciativas" style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap', marginTop: 8 }}>
-            <FilterPill on={tab === 'ABERTA'} onClick={() => setTab('ABERTA')}>Em andamento · {count('ABERTA')}</FilterPill>
-            <FilterPill on={tab === 'ENCERRADA'} onClick={() => setTab('ENCERRADA')}>Encerradas · {count('ENCERRADA')}</FilterPill>
-          </div>
-        </section>
+        <OpenDeckBanner alertsPage="iniciativas" bg="var(--lilac-300)" icon={<InitiativeIcon size={84} />} kicker={project.name.toUpperCase()} title="Iniciativas" desc="Cada iniciativa é uma mesa de cartas. Comece pela carta da iniciativa e o agente ajuda a amadurecer a demanda."
+          back={{ href: '/hub', label: 'Hub de projetos' }} avatar={{ ...DEFAULT_AVATAR_CFG, ...(user.avatar ?? DEFAULT_AVATAR), crown: false }} tileBg="var(--lilac-500)" cta={{ label: '+ Iniciativa', onClick: () => setDeck(true) }} />
+        <div role="tablist" aria-label="Filtrar iniciativas" style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
+          <FilterPill on={tab === 'ABERTA'} onClick={() => setTab('ABERTA')}>Em andamento · {count('ABERTA')}</FilterPill>
+          <FilterPill on={tab === 'ENCERRADA'} onClick={() => setTab('ENCERRADA')}>Encerradas · {count('ENCERRADA')}</FilterPill>
+        </div>
         {items.length === 0 && (
           <section aria-label="Nenhuma iniciativa">
             <EmptyPanel kicker="INICIATIVAS · NENHUMA" title="A mesa está limpa" text="Comece pela carta da iniciativa: o que é, qual problema e qual necessidade." cta="Nova iniciativa" onClick={() => setDeck(true)}
@@ -49,12 +46,13 @@ export function IniciativasClient({ user, project, items, draft: d0 }: {
         )}
         <section ref={gridRef} aria-label="Lista de iniciativas" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>
           {tab === 'ABERTA' && items.length > 0 && (
-            <AddCard size="low" aria="Nova iniciativa" title="Nova iniciativa" sub={draft ? 'Rascunho salvo: continue de onde parou' : 'O agente ajuda a amadurecer a demanda antes de abrir a mesa'} onClick={() => setDeck(true)} />
+            <AddCard aria="Nova iniciativa" title="Nova iniciativa" sub={draft ? 'Rascunho salvo: continue de onde parou' : 'O agente ajuda a amadurecer a demanda antes de abrir a mesa'} onClick={() => setDeck(true)} />
           )}
           {shown.map((i) => (
-            <Card key={i.id} data-card-id={i.id} href={`/p/${project.id}/iniciativas/${i.id}`} size="low" bg={i.status === 'ENCERRADA' ? 'var(--ink-300)' : 'var(--lilac-300)'} className="coops-card coops-enter">
-              <span style={label(11, '0.08em')}>{i.moment ? `MOMENTO ${i.moment} · ${MOMENTS[i.moment].toUpperCase()}` : 'MOMENTO · A IDENTIFICAR'}</span>
-              <span style={{ marginTop: 'auto' }}><CardTitle>{i.product}</CardTitle></span>
+            <Card key={i.id} data-card-id={i.id} href={`/p/${project.id}/iniciativas/${i.id}`} bg={i.status === 'ENCERRADA' ? 'var(--ink-300)' : 'var(--lilac-300)'} className="coops-card coops-enter">
+              <CardTop icon={<InitiativeIcon />} big={i.cards === undefined ? undefined : String(i.cards).padStart(2, '0')} bigLabel={i.cards === 1 ? 'CARTA' : 'CARTAS'} />
+              <CardKicker>{i.status === 'ENCERRADA' ? 'ENCERRADA' : i.moment ? `MOMENTO ${i.moment} · ${MOMENTS[i.moment].toUpperCase()}` : 'MOMENTO · A IDENTIFICAR'}</CardKicker>
+              <CardTitle>{i.product}</CardTitle>
               <CardFoot lines={0}>
                 <span className="in-prob">{i.problem || 'Problema ainda não informado.'}</span>
                 {i.createdBy && <span className="in-by" title={`Aberta por ${i.createdBy}`}>Aberta por {i.createdBy}</span>}

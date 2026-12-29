@@ -195,7 +195,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
       </div>
 
       {sheet?.k === 'pick' && (
-        <BottomSheet tag="JORNADA · NOVA CARTA" title="O que você quer adicionar ao ciclo?" onClose={() => setSheet(null)}>
+        <BottomSheet tag="JORNADA · NOVA CARTA" title="O que você quer adicionar ao ciclo?" sub={null} onClose={() => setSheet(null)}>
           <p style={{ margin: 0, fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>Escolha uma carta. Depois vêm as perguntas, uma por carta.</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 'var(--sp-12)' }}>
             {([['OBJETIVO', 'Objetivo', `O que ${isOwn ? 'você quer' : `${fn} quer`} alcançar no ciclo, com o sinal que vamos acompanhar.`, 'var(--deck-jornada)'], ['FOCO', 'Foco de desenvolvimento', 'A skill que vai ser treinada, do nível de hoje até a meta do ciclo.', 'var(--deck-skills)']] as [JourneyKind, string, string, string][]).map(([k, t, h, bg]) => (

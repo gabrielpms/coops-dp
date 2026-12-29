@@ -10,6 +10,7 @@ import { AppHeader } from '@/components/ds/AppHeader';
 import { BackLink } from '@/components/ds/BackLink';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
+import { inAnotherDialog, trapTab } from '@/components/ds/trapTab';
 import { TOOL_ICON_PARTS } from '@/components/ds/icons/ToolIcons';
 import { label, mono } from '@/components/ds/tokens';
 import { MOMENTS, type Tool } from '@/lib/tools';
@@ -74,7 +75,8 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
     setBusy(false);
     if (r.ok) { setOpenCard(null); refresh(); } else if (!r.closed) setAgainError(r.reason);
   };
-  const close = () => { setOpenPlay(null); setOpenCard(null); setGrid(false); setWait(false); if (window.location.search) router.replace(path, { scroll: false }); else refresh(); }; // sem o ?deck no endereço, recarregar não reabre
+  const [backTo, setBackTo] = useState<string | null>(null); // a ferramenta que recebe o foco quando o deck fecha
+  const close = () => { setOpenPlay(null); setOpenCard(null); setGrid(false); setWait(false); if (window.location.search) router.replace(path, { scroll: false }); else refresh(); setBackTo(play?.toolId ?? null); }; // sem o ?deck no endereço, recarregar não reabre
   useEffect(() => { if (!initiative.closed) setError(null); else setAgainError(null); }, [initiative.closed]); // reaberta: o aviso de encerrada sai
   useEffect(() => { if (play) setWait(false); }, [play]);
 
@@ -127,6 +129,20 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
   const draft = current ? saves.drafts[current.id] : undefined;
   // o botão que some depois de gravar levava o foco junto: ele volta para a folha, e não para a página atrás dela
   const sheet = useRef<HTMLElement>(null);
+  const closeNow = useRef(close);
+  closeNow.current = close;
+  useEffect(() => {
+    if (!dialogOpen) return;
+    sheet.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (!sheet.current) return;
+      if (e.key === 'Escape' && !inAnotherDialog(sheet.current)) { (document.activeElement as HTMLElement | null)?.blur(); closeNow.current(); } // sair do campo grava a nota
+      trapTab(e, sheet.current);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [dialogOpen]);
+  useEffect(() => { if (backTo && !dialogOpen) { document.querySelector<HTMLElement>(`[data-tool="${backTo}"]`)?.focus({ preventScroll: true }); setBackTo(null); } }, [backTo, dialogOpen]);
   useEffect(() => { if (dialogOpen && document.activeElement === document.body) sheet.current?.focus({ preventScroll: true }); }, [dialogOpen, warning, view, draft?.error]);
 
   return (
@@ -164,7 +180,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
               const p = plays.find((x) => x.toolId === t.id); const total = p?.cards.length ?? 3; const rev = p?.cards.filter((c) => c.decision).length ?? 0;
               const disabled = busy || (!p && !canPlay);
               return (
-                <Card key={t.id} disabled={disabled} onClick={() => jogar(t.id)} aria-pressed={!!p} aria-label={`${p ? 'Abrir' : 'Jogar'} ${t.title}`} bg={t.bg} style={{ flex: '0 0 210px', height: 290, padding: 'var(--sp-16)', outline: p ? '3px solid var(--paper)' : '0 solid transparent', outlineOffset: 4, transform: p ? 'translateY(-24px)' : rot[i % 4], ...(disabled ? { cursor: 'default' } : {}) }}>
+                <Card key={t.id} data-tool={t.id} disabled={disabled} onClick={() => jogar(t.id)} aria-pressed={!!p} aria-label={`${p ? 'Abrir' : 'Jogar'} ${t.title}`} bg={t.bg} style={{ flex: '0 0 210px', height: 290, padding: 'var(--sp-16)', outline: p ? '3px solid var(--paper)' : '0 solid transparent', outlineOffset: 4, transform: p ? 'translateY(-24px)' : rot[i % 4], ...(disabled ? { cursor: 'default' } : {}) }}>
                   <span style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <svg width="52" height="52" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ overflow: 'visible' }}>{parts(t).map(([c, st, d], k) => <path key={k} className={c || undefined} style={st ? Object.fromEntries(st.split(';').filter(Boolean).map((x) => { const [a, b] = x.split(':'); return [a.trim().startsWith('--') ? a.trim() : a.trim().replace(/-(\w)/g, (_, ch) => ch.toUpperCase()), b.trim()]; })) as CSSProperties : undefined} d={d} />)}</svg>
                     <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-38)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{String(total).padStart(2, '0')}</span><span style={{ ...mono, fontSize: 'var(--fs-10)' }}>CARTAS</span></span>

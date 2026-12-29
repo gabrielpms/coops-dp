@@ -7,7 +7,20 @@ export const DEFAULT_SKILLS = ['Pesquisa com usuários', 'Interação e protóti
 export const INDICATOR_SUGGESTIONS = ['Ativação', 'Retenção em 30 dias', 'NPS', 'Conversão', 'Tempo até o primeiro valor', 'Receita recorrente'];
 export const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
-const text = (max = 500) => z.string().trim().max(max);
+const text = (max = 500, tooLong?: string) => z.string().trim().max(max, tooLong);
+const upTo = (what: string, max: number) => `${what} pode ter até ${max.toLocaleString('pt-BR')} caracteres.`;
+
+/** Mensagem em português para o que o campo não descreve. O texto escrito no próprio campo tem preferência. */
+export const ptMessage: z.core.$ZodErrorMap = (i) => {
+  const n = (v: unknown) => Number(v).toLocaleString('pt-BR');
+  switch (i.code) {
+    case 'invalid_type': return i.input === undefined ? 'Falta preencher um campo.' : 'Um dos campos veio em um formato que não é aceito.';
+    case 'too_big': return i.origin === 'string' ? `O texto pode ter até ${n(i.maximum)} caracteres.` : i.origin === 'array' ? `São aceitos até ${n(i.maximum)} itens.` : `O número pode ser no máximo ${n(i.maximum)}.`;
+    case 'too_small': return i.origin === 'string' ? (Number(i.minimum) <= 1 ? 'Preencha o campo em branco.' : `O texto precisa ter pelo menos ${n(i.minimum)} caracteres.`) : i.origin === 'array' ? `Inclua pelo menos ${n(i.minimum)}.` : `O número precisa ser ${i.inclusive ? 'no mínimo' : 'maior que'} ${n(i.minimum)}.`;
+    case 'invalid_value': case 'invalid_union': return 'Escolha uma das opções.';
+    default: return 'Dados inválidos.';
+  }
+};
 const list = z.array(text(200).min(1)).max(50);
 
 export const avatarSchema = z.object({
@@ -175,7 +188,7 @@ export const DELIVERY_STATUS = ['ENTREGUE', 'EM_ANDAMENTO', 'PAUSADA'] as const;
 export const STUDY_TYPES = ['CURSO', 'LIVRO', 'VIDEO', 'ARTIGO', 'PODCAST', 'LINK'] as const;
 export const POWERUP_TYPES = ['MENTORIA', 'CURSO', 'PROJETO'] as const;
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Data inválida');
-export const urlText = text(500).refine((v) => { try { new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`); return /\./.test(v); } catch { return false; } }, 'Esse link não parece válido. Confere e tenta de novo.');
+export const urlText = text(500, 'O link pode ter até 500 caracteres. Use um mais curto.').refine((v) => { try { new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`); return /\./.test(v); } catch { return false; } }, 'Esse link não parece válido. Confere e tenta de novo.');
 export const deliverySchema = z.object({
   title: text(160).min(1, 'Dê um título à entrega para seguir.'),
   description: text(1000).optional().default(''),
@@ -274,9 +287,9 @@ export const EVENT_TYPE_LABEL = { CHECKIN: 'Check-in', FEEDBACK: 'Feedback', ENT
 
 // ---------- Iniciativas (M8.1) ----------
 export const initiativeSchema = z.object({
-  product: text(160).min(1, 'Diga qual é o produto da iniciativa para seguir.'),
-  problem: text(1000).optional().default(''),
-  need: text(1000).optional().default(''),
+  product: text(160, upTo('O produto', 160)).min(1, 'Diga qual é o produto da iniciativa para seguir.'),
+  problem: text(1000, upTo('O problema', 1000)).optional().default(''),
+  need: text(1000, upTo('A necessidade', 1000)).optional().default(''),
 });
 export type InitiativeInput = z.infer<typeof initiativeSchema>;
 
@@ -293,16 +306,18 @@ export const CONTEXT_META: Record<(typeof CONTEXT_KINDS)[number], { title: strin
   TENTATIVAS: { title: 'Tentativas anteriores', hint: 'O que já foi tentado e o que aprendemos.', bg: '#F3D36B' },
   FLUXO: { title: 'Fluxo ou protótipo', hint: 'O fluxo atual ou um protótipo existente.', bg: '#A9D8F5' },
 };
-export const contextCardSchema = z.object({ text: text(2000).optional().default(''), links: z.array(urlText).max(10).default([]) })
+export const contextCardSchema = z.object({ text: text(2000, upTo('O texto da carta', 2000)).optional().default(''), links: z.array(urlText).max(10, 'Cada carta aceita até 10 links. Tire algum para salvar.').default([]) })
   .refine((v) => v.text || v.links.length, 'Escreva algo ou adicione um link.');
-export const closeSchema = z.object({ outcome: z.enum(['ENTREGUE', 'PARCIAL', 'CANCELADA']), note: text(1000).optional().default('') });
+export const closeSchema = z.object({ outcome: z.enum(['ENTREGUE', 'PARCIAL', 'CANCELADA'], 'Escolha como a iniciativa terminou.'), note: text(1000, upTo('O aprendizado', 1000)).optional().default('') });
 
 export const figmaTokenSchema = z.object({ token: z.string().trim().min(20, 'Cole o token inteiro').max(300).regex(/^[A-Za-z0-9_.-]+$/, 'Esse token tem caracteres que o Figma não usa') });
-export const figmaImportSchema = z.object({ kind: z.enum(CONTEXT_KINDS), url: z.string().trim().min(1, 'Cole o link do Figma').max(500) });
+const contextKind = z.enum(CONTEXT_KINDS, 'Carta de contexto desconhecida.');
+export const figmaImportSchema = z.object({ kind: contextKind, url: z.string('Cole o link do Figma').trim().min(1, 'Cole o link do Figma').max(500, 'O link do Figma pode ter até 500 caracteres. Selecione a tela no Figma, copie o link dela e cole aqui.') });
 
 // ---------- Anexos (M8.3) ----------
 export const attachmentRequestSchema = z.object({
-  kind: z.enum(CONTEXT_KINDS), name: text(200).min(1), mime: text(120).min(1), size: z.number().int().positive(),
+  kind: contextKind, name: text(200, 'O nome do arquivo pode ter até 200 caracteres. Renomeie e envie de novo.').min(1, 'O arquivo está sem nome. Renomeie e envie de novo.'),
+  mime: text(120).min(1), size: z.number().int().positive('O arquivo está vazio. Escolha outro.'),
 });
 
 // ---------- Integração com a Anthropic (Administração › Integrações) ----------

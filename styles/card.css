@@ -22,6 +22,8 @@ button.ds-card,a.ds-card{cursor:pointer}
 /* texto que pode ser longo: recolhido com .ds-clamp, aberto sem ela (LongText.tsx) */
 .ds-long{min-width:0;display:flex;flex-direction:column;gap:var(--sp-8)}
 .ds-long-text{overflow-wrap:anywhere;white-space:pre-line}
+/* lendo o texto inteiro, a carta fica parada: a inclinação é para cartas baixas */
+.ds-card.coops-card:has(.ds-long [aria-expanded="true"]):is(:hover,:focus-visible){transform:none!important}
 /* pilha: a carta da frente e até duas camadas atrás */
 .ds-pile{position:relative;height:380px}
 .ds-pile>.ds-card{position:absolute;left:0;top:24px;right:22px}

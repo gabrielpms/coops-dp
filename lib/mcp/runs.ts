@@ -5,7 +5,7 @@ import { readSkill } from '@/lib/agent/catalog.server';
 import { ENGINE_SKILLS, FRONT_KEYS, type EngineSkillKey } from '@/lib/agent/catalog';
 import { hasScreens, loadRunInput, readable, unread, type RunInput } from '@/lib/agent/context';
 import { isText } from '@/lib/material';
-import { fallbackRouter, initialState, LABELS, planFronts, step, withTools, type RunState, type StepId } from '@/lib/agent/orchestrator';
+import { fallbackRouter, initialState, LABELS, plan, withTools, type RunState, type StepId } from '@/lib/agent/orchestrator';
 import { asMcpHint, consolidarPrompt, frontPrompt, referencesText, routerPrompt, systemMcp } from '@/lib/agent/prompts';
 import { OMISSIONS, omitSections } from '@/lib/agent/omissions';
 import { missingReferences, readReference } from '@/lib/agent/references';
@@ -33,7 +33,7 @@ export async function listInitiatives(user: SessionUser) {
   const rows = await db.initiative.findMany({
     where: { project: accessibleWhere(user.id), closedAt: null },
     orderBy: { updatedAt: 'desc' }, take: 50,
-    select: { id: true, product: true, problem: true, moment: true, tableOpenedAt: true, project: { select: { name: true } }, _count: { select: { attachments: true } } },
+    select: { id: true, product: true, problem: true, moment: true, tableOpenedAt: true, project: { select: { name: true } }, _count: { select: { attachments: { where: { uploaded: true } } } } },
   });
   const runs = await Promise.all(rows.map((r) => latestRun(r.id)));
   return rows.map((r, n) => ({
@@ -65,8 +65,7 @@ function whyNoScreens(input: RunInput, off: readonly EngineSkillKey[]): string[]
 
 /** Guarda o roteamento e planeja as frentes que o conector consegue fazer com o material. */
 function route(state: RunState, router: NonNullable<Resultados['rotear']>, input: RunInput, off: readonly EngineSkillKey[]) {
-  state.results.rotear = { ...router, suposicoes: [...router.suposicoes, ...whyNoScreens(input, off)] };
-  state.steps.push(...planFronts(router, input, off, 'MCP').map(step), step('consolidar'));
+  plan(state, { ...router, suposicoes: [...router.suposicoes, ...whyNoScreens(input, off)] }, input, off, 'MCP');
 }
 
 /** Análise aberta antes da regra do que o Claude lê: sai a frente de telas que ainda não rodou e não tem tela para ver. */
@@ -75,6 +74,7 @@ function openState(run: { state: unknown }, input: RunInput, off: readonly Engin
   if (hasScreens(input, 'MCP')) return state;
   const steps = state.steps.filter((s) => s.status === 'DONE' || (s.id !== 'heuristica' && s.id !== 'metricas'));
   if (steps.length < state.steps.length && state.results.rotear) state.results.rotear.suposicoes = [...(state.results.rotear.suposicoes ?? []), ...whyNoScreens(input, off)];
+  for (const s of state.steps) if (!steps.includes(s)) state.results.skipped = { ...state.results.skipped, [s.id]: 'SEM_TELAS' };
   return { ...state, steps };
 }
 
