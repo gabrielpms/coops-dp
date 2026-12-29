@@ -52,18 +52,19 @@ describe('renderFrames', () => {
     mock({ a: { png: 5 * MB, jpg: 4 * MB }, b: { png: 4 * MB } });
     expect(await run('a', 'b')).toEqual([['Tela a', 'image/png', 5 * MB], ['Tela b', 'image/png', 4 * MB]]);
   });
-  it('lado acima de 8.000 px é pedido em escala menor, no PNG e no JPG; as outras telas ficam na escala 1', async () => {
+  it('nenhuma tela passa de 2.500 px no lado maior, no PNG e no JPG, e as compridas que diminuíram são marcadas', async () => {
     const box = (width: number, height: number) => ({ absoluteBoundingBox: { x: 0, y: 0, width, height } });
-    const children = [{ id: 'a', name: 'A', type: 'FRAME', ...box(1440, 8000) }, { id: 'b', name: 'B', type: 'FRAME', ...box(1440, 12_000) }, { id: 'c', name: 'C', type: 'FRAME', ...box(7990, 900), absoluteRenderBounds: { x: 0, y: 0, width: 8010, height: 920 } }, { id: 'd', name: 'D', type: 'FRAME', absoluteBoundingBox: null }];
+    const frame = (id: string, extra: object) => ({ id, name: id.toUpperCase(), type: 'FRAME', ...extra });
+    const children = [frame('a', box(1000, 2500)), frame('b', box(1440, 12_000)), frame('c', { ...box(2490, 1500), absoluteRenderBounds: { x: 0, y: 0, width: 2510, height: 1520 } }), frame('d', { absoluteBoundingBox: null }), frame('e', box(1440, 3000)), frame('f', box(2560, 1440))];
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ document: { children: [{ id: 'p', name: 'P', type: 'CANVAS', children }] } })));
     const frames = await listFrames('token', { fileKey: 'arquivo', nodeId: null });
     if (!frames.ok) throw new Error(frames.message);
-    expect(frames.data.map((f) => f.side)).toEqual([8000, 12_000, 8010, undefined]);
-    mock({ a: { png: 1 }, b: { png: 4 * MB, jpg: 2 }, c: { png: 3 }, d: { png: 4 } });
+    expect(frames.data.map((f) => f.side)).toEqual([2500, 12_000, 2510, undefined, 3000, 2560]);
+    mock({ a: { png: 1 }, b: { png: 4 * MB, jpg: 2 }, c: { png: 3 }, d: { png: 4 }, e: { png: 5 }, f: { png: 6 } });
     const r = await renderFrames('token', 'arquivo', frames.data);
-    expect(r.ok && r.data.map((x) => [x.name, x.bytes.byteLength])).toEqual([['A', 1], ['B', 2], ['C', 3], ['D', 4]]);
+    expect(r.ok && r.data.map((x) => [x.name, x.bytes.byteLength, x.tall])).toEqual([['A', 1, false], ['B', 2, true], ['C', 3, false], ['D', 4, false], ['E', 5, true], ['F', 6, false]]);
     const asked = vi.mocked(fetch).mock.calls.map(([u]) => new URL(String(u))).filter((u) => u.hostname !== 'img.test').map((u) => ['format', 'ids', 'scale'].map((k) => u.searchParams.get(k)).join(' '));
-    expect(asked).toEqual(['png a,d 1', 'png b 0.66', 'png c 0.99', 'jpg b 0.66']);
+    expect(asked).toEqual(['png a,d 1', 'png b 0.2', 'png c,f 0.95', 'png e 0.8', 'jpg b 0.2']);
   });
   it('tela que o Figma não gerou fica de fora, e o erro do Figma é repassado', async () => {
     mock({ a: {}, b: { png: 1 } });

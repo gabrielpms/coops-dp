@@ -4,10 +4,10 @@ import { CLAUDE_MAX_BYTES } from './material';
 const API = 'https://api.figma.com/v1';
 export const MAX_FRAMES = 20;
 const MAX_BYTES = 20 * 1024 * 1024;
-const MAX_SIDE = 8000; // o Claude recusa imagem com lado maior que isto
+const MAX_SIDE = 2500; // o Claude reduz a no máximo 2.576 px e, com muitas imagens no pedido, recusa as maiores
 
 export type FigmaLink = { fileKey: string; nodeId: string | null };
-export type FigmaFrame = { id: string; name: string; /** lado maior em px, na escala 1; ausente quando o Figma não informa */ side?: number };
+export type FigmaFrame = { id: string; name: string; /** lado maior em px, na escala 1; ausente quando o Figma não informa */ side?: number; /** comprida (lado maior acima do dobro do menor) e grande demais: sai menor, e o texto pode ficar ilegível */ tall?: boolean };
 export type Res<T> = { ok: true; data: T } | { ok: false; status: number; message: string };
 
 /** Aceita links de arquivo, página ou frame (design/file/proto/board…); o node-id vem com "-" na URL e com ":" na API. */
@@ -66,8 +66,10 @@ function screensOf(root: Node, pickChildren: boolean): Node[] {
 
 /** O maior entre o frame e o que ele desenha: sombra que passa da borda também entra na imagem. */
 const toFrame = (n: Node): FigmaFrame => {
-  const side = Math.max(0, ...[n.absoluteBoundingBox, n.absoluteRenderBounds].flatMap((b) => (b ? [b.width, b.height] : [])));
-  return { id: n.id, name: n.name, ...(side ? { side } : {}) };
+  const boxes = [n.absoluteBoundingBox, n.absoluteRenderBounds].filter((b) => !!b);
+  if (!boxes.length) return { id: n.id, name: n.name };
+  const w = Math.max(...boxes.map((b) => b.width)), h = Math.max(...boxes.map((b) => b.height)), side = Math.max(w, h);
+  return { id: n.id, name: n.name, side, tall: side > MAX_SIDE && side > 2 * Math.min(w, h) };
 };
 
 export async function listFrames(token: string, link: FigmaLink): Promise<Res<FigmaFrame[]>> {
@@ -85,7 +87,7 @@ export async function listFrames(token: string, link: FigmaLink): Promise<Res<Fi
   return { ok: true, data: list.map(toFrame) };
 }
 
-export type Rendered = { name: string; mime: 'image/png' | 'image/jpeg'; bytes: Uint8Array };
+export type Rendered = { name: string; mime: 'image/png' | 'image/jpeg'; bytes: Uint8Array; tall: boolean };
 
 /** Pede as imagens ao Figma e baixa cada uma, pelo id do frame. As que o Figma não gerou ou que não baixaram ficam de fora. */
 async function exportFrames(token: string, fileKey: string, ids: string[], format: 'png' | 'jpg', scale: number): Promise<Res<Map<string, Uint8Array>>> {
@@ -105,15 +107,19 @@ async function exportFrames(token: string, fileKey: string, ids: string[], forma
   return { ok: true, data: out };
 }
 
-/** Escala em que o lado maior cabe em 8.000 px, para baixo em centésimos (o mínimo do Figma é 0,01). */
-const scaleOf = (f: FigmaFrame) => (f.side && f.side > MAX_SIDE ? Math.max(0.01, Math.floor((MAX_SIDE / f.side) * 100) / 100) : 1);
+/** Escala em que o lado maior cabe no limite. Vai de 5 em 5 centésimos, para juntar telas no mesmo pedido, e de 1 em 1 abaixo de 0,25, onde a perda pesaria. O mínimo do Figma é 0,01. */
+const scaleOf = (f: FigmaFrame) => {
+  if (!f.side || f.side <= MAX_SIDE) return 1;
+  const cents = Math.floor((MAX_SIDE / f.side) * 100);
+  return Math.max(1, cents < 25 ? cents : cents - (cents % 5)) / 100;
+};
 
 /** Um pedido por escala, porque o Figma aceita uma só por vez. Só é erro quando nenhuma tela veio. */
 async function exportAll(token: string, fileKey: string, frames: FigmaFrame[], format: 'png' | 'jpg'): Promise<Res<Map<string, Uint8Array>>> {
   const out = new Map<string, Uint8Array>();
   let failed: Res<never> | null = null;
-  for (const scale of new Set(frames.map(scaleOf))) {
-    const r = await exportFrames(token, fileKey, frames.filter((f) => scaleOf(f) === scale).map((f) => f.id), format, scale);
+  const scales = [...new Set(frames.map(scaleOf))];
+  for (const r of await Promise.all(scales.map((scale) => exportFrames(token, fileKey, frames.filter((f) => scaleOf(f) === scale).map((f) => f.id), format, scale)))) {
     if (r.ok) r.data.forEach((bytes, id) => out.set(id, bytes)); else failed = r;
   }
   return failed && !out.size ? failed : { ok: true, data: out };
@@ -127,9 +133,9 @@ export async function renderFrames(token: string, fileKey: string, frames: Figma
   const jpg = heavy.length ? await exportAll(token, fileKey, heavy, 'jpg') : null;
   const out: Rendered[] = [];
   for (const f of frames) {
-    const small = jpg?.ok ? jpg.data.get(f.id) : undefined, original = png.data.get(f.id);
-    if (small && small.byteLength <= CLAUDE_MAX_BYTES) out.push({ name: f.name, mime: 'image/jpeg', bytes: small });
-    else if (original && original.byteLength <= MAX_BYTES) out.push({ name: f.name, mime: 'image/png', bytes: original });
+    const tall = !!f.tall, small = jpg?.ok ? jpg.data.get(f.id) : undefined, original = png.data.get(f.id);
+    if (small && small.byteLength <= CLAUDE_MAX_BYTES) out.push({ name: f.name, mime: 'image/jpeg', bytes: small, tall });
+    else if (original && original.byteLength <= MAX_BYTES) out.push({ name: f.name, mime: 'image/png', bytes: original, tall });
   }
   return { ok: true, data: out };
 }

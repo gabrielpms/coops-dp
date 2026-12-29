@@ -1,15 +1,14 @@
 import { CLAUDE_MAX_BYTES } from '@/lib/material';
 
-const SHRINKS = ['image/png', 'image/jpeg', 'image/webp'];
-const MAX_AREA = 16_000_000; // acima disto o Safari do iPhone devolve um canvas vazio
+const PICTURES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 const LONG_MIN = 1600; // o lado maior nunca fica abaixo disto
 const SHORT_MIN = 900; // numa captura muito alta, é a largura que decide se dá para ler
 
-const TALL = 5000; // acima disto o Claude encolhe a captura até o texto sumir, ou a recusa
-const PART = 2500, OVERLAP = 120, MAX_PARTS = 8;
+const SIDE = 2500; // o Claude reduz toda imagem a 2.576 px e, com muitas no pedido, recusa as maiores
+const OVERLAP = 120, MAX_PARTS = 8;
 
 /** Imagem que pode precisar de preparo; só abrindo dá para saber o tamanho em pixels. */
-export const isPicture = (f: File) => SHRINKS.includes(f.type);
+export const isPicture = (f: File) => PICTURES.includes(f.type);
 
 type Crop = { x: number; y: number; w: number; h: number };
 const paint = (img: CanvasImageSource, crop: Crop, w: number, h: number, matte?: string) => {
@@ -53,42 +52,45 @@ async function fit(img: ImageBitmap, crop: Crop, start: number, clear: boolean):
 
 /** Faixas iguais ao longo do lado maior, cada uma repetindo os últimos 120 px da anterior: nada que esteja no corte se perde. */
 export function slices(long: number): { from: number; size: number }[] {
-  const span = long - OVERLAP, n = Math.ceil(span / (PART - OVERLAP));
+  const span = long - OVERLAP, n = Math.ceil(span / (SIDE - OVERLAP));
   return Array.from({ length: n }, (_, i) => { const from = Math.round((i * span) / n); return { from, size: Math.round(((i + 1) * span) / n) + OVERLAP - from }; });
 }
 
-export type Prepared = { files: File[]; how: 'igual' | 'reduzida' | 'dividida' | 'falhou' };
+export type Prepared = { files: File[]; how: 'igual' | 'dividida' | 'falhou' } | { files: File[]; how: 'reduzida'; /** de quanto para quanto */ change: string };
+const mb = (n: number) => `${(n / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
+const px = (w: number, h: number) => `${w.toLocaleString('pt-BR')} × ${h.toLocaleString('pt-BR')} px`;
 
 /**
- * Deixa a imagem como o Claude consegue ler: a captura muito alta (ou larga) vira partes em ordem, e a que passa de 3 MB é reduzida.
- * Sai em JPEG; com transparência, em WebP, e sobre fundo branco no navegador que não grava WebP. Se não der, volta a original.
+ * Deixa a imagem como o Claude consegue ler, com até 2.500 px no lado maior e 3 MB: a captura comprida vira partes em ordem; o resto só diminui.
+ * Sai em JPEG; com transparência, em WebP, e sobre fundo branco no navegador que não grava WebP. Se não der, volta a original e avisa.
  */
 export async function prepareImage(file: File): Promise<Prepared> {
   let img: ImageBitmap | undefined;
-  let how: Prepared['how'] = file.size > CLAUDE_MAX_BYTES ? 'falhou' : 'igual';
   try {
     img = await createImageBitmap(file, { imageOrientation: 'from-image' }); // a foto do celular guarda o giro à parte
     const { width, height } = img;
     const long = Math.max(width, height), short = Math.min(width, height);
-    const strip = long > TALL && long >= short * 2; // foto grande ou tela 5K só diminui: cortada em faixas, perderia o sentido
-    if (long <= TALL && how === 'igual') return { files: [file], how };
-    how = 'falhou';
+    const strip = long > SIDE && long >= short * 2; // foto grande ou tela 5K só diminui: cortada em faixas, perderia o sentido
+    if (long <= SIDE && file.size <= CLAUDE_MAX_BYTES) return { files: [file], how: 'igual' };
     const clear = file.type !== 'image/jpeg' && hasTransparency(img);
     const base = file.name.replace(/\.[^.]+$/, '').slice(0, 150);
     const named = (blob: Blob, suffix = '') => new File([blob], `${base}${suffix}.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`, { type: blob.type });
     if (!strip) {
-      const blob = await fit(img, { x: 0, y: 0, w: width, h: height }, Math.min(1, TALL / long, Math.sqrt(MAX_AREA / (width * height))), clear);
-      return blob ? { files: [named(blob)], how: 'reduzida' } : { files: [file], how };
+      const blob = await fit(img, { x: 0, y: 0, w: width, h: height }, Math.min(1, SIDE / long), clear);
+      if (!blob) return { files: [file], how: 'falhou' };
+      const now = await createImageBitmap(blob), size = [now.width, now.height] as const;
+      now.close();
+      return { files: [named(blob)], how: 'reduzida', change: size[0] < width ? `de ${px(width, height)} para ${px(...size)}` : `de ${mb(file.size)} para ${mb(blob.size)}` };
     }
     // mais comprida do que 8 partes cobrem, ou larga demais para o Claude: a imagem inteira diminui antes de ser cortada
-    const scale = Math.min(1, (MAX_PARTS * (PART - OVERLAP) + OVERLAP) / long, TALL / short);
+    const scale = Math.min(1, (MAX_PARTS * (SIDE - OVERLAP) + OVERLAP) / long, SIDE / short);
     const cuts = slices(Math.floor(long * scale)), files: File[] = [];
     for (const [i, c] of cuts.entries()) {
       const from = c.from / scale, size = Math.min(c.size / scale, long - from);
       const blob = await fit(img, height >= width ? { x: 0, y: from, w: width, h: size } : { x: from, y: 0, w: size, h: height }, scale, clear);
-      if (!blob) return { files: [file], how };
+      if (!blob) return { files: [file], how: 'falhou' };
       files.push(named(blob, ` (${i + 1} de ${cuts.length})`));
     }
     return { files, how: 'dividida' };
-  } catch { return { files: [file], how }; } finally { img?.close(); }
+  } catch { return { files: [file], how: 'falhou' }; } finally { img?.close(); }
 }

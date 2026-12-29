@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { fullSummary } from '@/lib/agentStub';
-import { claudeReads, isText } from '@/lib/material';
+import { CLAUDE_MAX_FILES, claudePicks, isText } from '@/lib/material';
 import { CONTEXT_META, CONTEXT_KINDS } from '@/lib/validation';
 
 export type Material = 'tela' | 'documento' | 'planilha' | 'apresentacao' | 'video' | 'outro';
@@ -27,26 +27,14 @@ export type Via = 'API' | 'MCP';
 type Attached = RunInput['attachments'][number];
 /** Há telas (imagem, PDF ou apresentação) para as frentes de heurística e métricas? No conector, só contam as que o Claude consegue abrir. */
 export const hasScreens = (i: RunInput, via: Via = 'API') => (via === 'MCP' ? readable(i).some((a) => !isText(a.mime)) : i.attachments.some((a) => a.material === 'tela' || a.material === 'apresentacao'));
-const MAX_SENT = 20;
 /** Arquivos que vão para o container (vídeo fica de fora: a skill não analisa vídeo). */
-export const sendable = (i: RunInput) => i.attachments.filter((a) => a.material !== 'video' && a.material !== 'outro').slice(0, MAX_SENT);
+export const sendable = (i: RunInput) => i.attachments.filter((a) => a.material !== 'video' && a.material !== 'outro').slice(0, CLAUDE_MAX_FILES);
 
-/**
- * Arquivos que o conector entrega, com as telas antes dos textos. Decide pelo tipo e pelo tamanho da própria cópia do contexto, então
- * vale também para as análises abertas antes desta regra.
- */
-export function readable(i: RunInput): Attached[] {
-  const ok = i.attachments.filter((a) => claudeReads(a.mime, a.size).ok);
-  return [...ok.filter((a) => !isText(a.mime)), ...ok.filter((a) => isText(a.mime))].slice(0, MAX_SENT);
-}
+/** Arquivos que o conector entrega. Decide pela própria cópia do contexto, então vale também para as análises abertas antes desta regra. */
+export const readable = (i: RunInput): Attached[] => claudePicks(i.attachments).read;
+const WHY = { TIPO: 'o Claude não lê esse tipo de arquivo', TAMANHO: 'passa de 3 MB', LIMITE: `passa do limite de ${CLAUDE_MAX_FILES} arquivos por análise` };
 /** Os que ficam de fora no conector, com o motivo. */
-export function unread(i: RunInput): (Attached & { why: string })[] {
-  const sent = new Set(readable(i).map((a) => a.id));
-  return i.attachments.filter((a) => !sent.has(a.id)).map((a) => {
-    const r = claudeReads(a.mime, a.size);
-    return { ...a, why: r.ok ? `passa do limite de ${MAX_SENT} arquivos por análise` : r.reason === 'TIPO' ? 'o Claude não lê esse tipo de arquivo' : 'passa de 3 MB' };
-  });
-}
+export const unread = (i: RunInput): (Attached & { why: string })[] => claudePicks(i.attachments).left.map(({ file, reason }) => ({ ...file, why: WHY[reason] }));
 
 /** Retrato do que o usuário preencheu na plataforma: é a única fonte de contexto do agente (ele não faz perguntas). */
 export async function loadRunInput(initiativeId: string): Promise<RunInput | null> {

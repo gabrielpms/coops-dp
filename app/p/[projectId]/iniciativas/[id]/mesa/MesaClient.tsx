@@ -7,7 +7,8 @@ import { LongText } from '@/components/ds/LongText';
 import { retriggerAlerts } from '@/lib/alerts/client';
 import { ClaudeAnalysisSheet } from '@/components/initiative/ClaudeAnalysisSheet';
 import { MesaLigacoes, type MesaDelivery, type MesaPath } from '@/components/initiative/MesaLigacoes';
-import { UnreadMark, unreadBy } from '@/components/initiative/MaterialClaude';
+import { UnreadMark } from '@/components/initiative/MaterialClaude';
+import { CLAUDE_MAX_FILES, claudePicks } from '@/lib/material';
 import { useMaterialUpload } from '@/components/initiative/useMaterialUpload';
 import { useKeptDrafts } from '@/components/initiative/useKeptDrafts';
 import { InitiativeIcon } from '@/components/ds/icons/InitiativeIcon';
@@ -35,7 +36,7 @@ const OUTCOMES = { ENTREGUE: 'Entregue', PARCIAL: 'Entregue em parte', CANCELADA
 
 export function MesaClient({ user, projectId, initiative, cards, attachments, paths, deliveries, resolved, hasAnalysis, readiness }: {
   readiness: Readiness;
-  /** já existe uma análise concluída do agente para esta iniciativa */ hasAnalysis: boolean; isOwner: boolean;
+  /** já existe uma análise concluída do agente para esta iniciativa */ hasAnalysis: boolean;
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; projectId: string;
   initiative: { id: string; product: string; problem: string; need: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; momentReason: string; closeOutcome: string | null; closeNote: string };
   cards: Card[]; attachments: Att[]; paths: MesaPath[]; deliveries: MesaDelivery[]; resolved: { question: string; summary: string }[];
@@ -54,10 +55,13 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
   const [error, setError] = useState<string | null>(null);
   const api = `/api/initiatives/${initiative.id}`;
   const filesOf = (k: string) => attachments.filter((a) => a.kind === k);
+  const picks = claudePicks(attachments); // a mesma escolha do briefing
+  const left = new Map(picks.left.map((x) => [x.file.id, x.reason]));
   const onTable = (k: string): Card | undefined => cards.find((c) => c.kind === k) ?? (filesOf(k).length ? { kind: k, text: '', links: [] } : undefined);
   const [figmaUrl, setFigmaUrl] = useState('');
   const [importing, setImporting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [tall, setTall] = useState<string[]>([]); // telas do Figma que entraram pequenas demais para o Claude ler
 
   // Outra pessoa encerrou com esta tela aberta: a tela se atualiza, e a ficha de finalizar guarda o que estava escrito para depois de reabrir.
   const refused = useRef(false);
@@ -80,7 +84,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
   const [removing, setRemoving] = useState(false); // "Tirar da mesa" esperando confirmação
   const fill = (d: Draft) => { setText(d.text); setLinks(d.links); setLink(d.link); setFigmaUrl(d.figmaUrl); };
   const asOnTable = (k: Kind): Draft => { const c = onTable(k); return { text: c?.text ?? '', links: c?.links ?? [], link: '', figmaUrl: '' }; };
-  const open = (k: Kind, discard = false) => { const c = asOnTable(k); start.current = { text: c.text, links: c.links.join('\n') }; fill(discard ? c : drafts[k] ?? c); setError(null); setNotice(null); setRemoving(false); setEditing(k); };
+  const open = (k: Kind, discard = false) => { const c = asOnTable(k); start.current = { text: c.text, links: c.links.join('\n') }; fill(discard ? c : drafts[k] ?? c); setError(null); setNotice(null); setTall([]); setRemoving(false); setEditing(k); };
   const changed = text !== start.current.text || links.join('\n') !== start.current.links || !!link.trim() || !!figmaUrl.trim();
   useEffect(() => { if (editing && !closed && (changed || drafts[editing])) put(editing, changed ? { text, links, link, figmaUrl } : null); }, [text, links, link, figmaUrl]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (ready && editing && !changed && drafts[editing]) fill(drafts[editing]); }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps -- a folha foi aberta antes de o rascunho chegar
@@ -89,21 +93,25 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
   const addLink = () => { const v = link.trim(); if (v && !links.includes(v)) setLinks([...links, v]); setLink(''); };
   const saveCard = async () => { const pending = link.trim(); const all = pending && !links.includes(pending) ? [...links, pending] : links; if (!text.trim() && !all.length && filesOf(editing!).length) { put(editing!, null); setEditing(null); return; } if (await call(`${api}/context/${editing}`, 'PUT', { text, links: all })) { if (!onTable(editing!)) capture(); put(editing!, null); setEditing(null); refresh(); } };
   const remove = async () => { if (await call(`${api}/context/${editing}`, 'DELETE')) { put(editing!, null); setEditing(null); refresh(); } };
-  const { step: uploading, upload, stuck } = useMaterialUpload({ api, onStart: () => { setError(null); setNotice(null); }, onFail: fail, onNotice: setNotice, refresh });
+  const { step: uploading, upload, stuck } = useMaterialUpload({ api, onStart: () => { setError(null); setNotice(null); setTall([]); }, onFail: fail, onNotice: setNotice, refresh });
   /** Importa as telas de um link do Figma: o servidor baixa os frames como PNG e os anexa à carta. */
   const importFigma = async (url: string) => {
     if (!editing || !url.trim()) return;
-    setImporting(true); setError(null); setNotice(null);
+    setImporting(true); setError(null); setNotice(null); setTall([]);
     try {
       const res = await fetch(`${api}/figma`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: editing, url: url.trim() }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { fail(data, 'Não deu para importar do Figma. Tente de novo.'); return; }
-      setFigmaUrl('');
-      setNotice(data.imported ? `${data.imported} ${data.imported === 1 ? 'tela importada' : 'telas importadas'} do Figma${data.truncated ? ' (o limite é de 20 arquivos por mesa; o resto ficou de fora)' : ''}.` : 'Essas telas já estavam na mesa.');
+      setFigmaUrl(''); setTall(data.tall ?? []);
+      setNotice(data.imported ? `${data.imported} ${data.imported === 1 ? 'tela importada' : 'telas importadas'} do Figma${data.truncated ? ' (o limite é de ${CLAUDE_MAX_FILES} arquivos por mesa; o resto ficou de fora)' : ''}.` : 'Essas telas já estavam na mesa.');
       refresh();
     } catch { setError('Sem conexão. Tente de novo.'); } finally { setImporting(false); }
   };
-  const removeFile = async (id: string) => { if (await call(`/api/attachments/${id}`, 'DELETE')) refresh(); };
+  // As partes que chegam empurram a folha: o aviso do envio volta para a vista quando elas entram.
+  const feedback = useRef<HTMLDivElement>(null);
+  const told = !!notice || !!stuck;
+  useEffect(() => { if (told) feedback.current?.scrollIntoView({ block: 'nearest' }); }, [told, notice, tall, attachments.length]);
+  const removeFile = async (id: string) => { setNotice(null); setTall([]); if (await call(`/api/attachments/${id}`, 'DELETE')) refresh(); };
   // A análise roda sempre no Claude da pessoa (MCP): o painel mostra o pedido para copiar e acompanha os passos que o Claude envia.
   const [claude, setClaude] = useState<'off' | 'panel' | 'connect'>('off');
   const identify = () => { retriggerAlerts('run-analysis'); setError(null); setClaude('panel'); refresh(); }; // regra 04: tentar a ação afetada traz de volta o aviso dispensado
@@ -147,7 +155,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
               <Card as="div" key={k} data-card-id={k} size="free" className="" bg={m.bg}>
                 <span style={label(11, '0.08em')}>{m.title.toUpperCase()}</span>
                 {c.text && <span style={{ fontSize: 'var(--fs-15)', lineHeight: 1.4, whiteSpace: 'pre-wrap' }}>{c.text}</span>}
-                {filesOf(k).map((f) => <span key={f.id} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><a href={`/api/attachments/${f.id}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontSize: 'var(--fs-13)', wordBreak: 'break-all' }}>📎 {f.name} · {sizeLabel(f.size)}</a><UnreadMark file={f} /></span>)}
+                {filesOf(k).map((f) => <span key={f.id} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><a href={`/api/attachments/${f.id}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontSize: 'var(--fs-13)', wordBreak: 'break-all' }}>📎 {f.name} · {sizeLabel(f.size)}</a><UnreadMark mime={f.mime} reason={left.get(f.id)} /></span>)}
                 {c.links.map((l) => <a key={l} href={/^https?:\/\//i.test(l) ? l : `https://${l}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontSize: 'var(--fs-13)', wordBreak: 'break-all' }}>{l}</a>)}
                 {canEdit && <Button variant="dark" size="sm" onClick={() => open(k)} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Editar</Button>}
               </Card>
@@ -156,7 +164,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
             ) : null;
           })}
         </section>
-        <MesaLigacoes projectId={projectId} initiativeId={initiative.id} paths={paths} deliveries={deliveries} />
+        <MesaLigacoes projectId={projectId} initiativeId={initiative.id} paths={paths} deliveries={deliveries} own={user.role === 'IC'} />
       </div>
 
       {editing && (
@@ -174,7 +182,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
             {filesOf(editing).map((f) => (
               <div key={f.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', background: 'var(--ink-600)', borderRadius: 'var(--r-12)', padding: '4px 4px 4px 12px' }}>
-                <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', padding: '6px 0' }}><a href={`/api/attachments/${f.id}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 'var(--fs-14)', color: 'var(--paper)', overflowWrap: 'anywhere' }}>📎 {f.name} · {sizeLabel(f.size)}</a><UnreadMark file={f} /></span>
+                <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', padding: '6px 0' }}><a href={`/api/attachments/${f.id}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 'var(--fs-14)', color: 'var(--paper)', overflowWrap: 'anywhere' }}>📎 {f.name} · {sizeLabel(f.size)}</a><UnreadMark mime={f.mime} reason={left.get(f.id)} /></span>
                 {canEdit && <button type="button" aria-label={`Remover ${f.name}`} onClick={() => removeFile(f.id)} style={{ width: 44, height: 44, border: 0, background: 'transparent', color: 'var(--paper)', cursor: 'pointer' }}>✕</button>}
               </div>
             ))}
@@ -184,9 +192,13 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
               {uploading ?? '+ Subir PNG, PDF ou outro arquivo'}
               <input type="file" disabled={!!uploading || importing} style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void upload(editing, f); }} />
             </label>
-            <span style={{ fontSize: 'var(--fs-12)', color: 'var(--ink-300)' }}>Imagem, PDF, Office, texto ou vídeo, até 25 MB. O Claude lê texto, e imagem e PDF de até 3 MB; imagem maior é reduzida no envio, e captura muito alta é dividida em partes. PowerPoint, Word, Excel e vídeo ficam só para o time: para ele ler, exporte em PDF.</span>
+            <span style={{ fontSize: 'var(--fs-12)', color: 'var(--ink-300)' }}>Imagem, PDF, Office, texto ou vídeo, até 25 MB. O Claude lê texto, e imagem e PDF de até 3 MB; imagem maior é reduzida no envio, e captura comprida é dividida em partes. Cada análise leva até {CLAUDE_MAX_FILES} arquivos. PowerPoint, Word, Excel e vídeo ficam só para o time: para ele ler, exporte em PDF.</span>
             {uploading && <span role="status" style={{ fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--deck-agente)' }}>{uploading.startsWith('Preparando') ? 'Ajustando a imagem para o Claude conseguir ler. Pode levar alguns segundos.' : uploading}</span>}
-            {stuck?.kind === editing && !uploading && <InlineNotice action={{ label: 'Tentar de novo', onClick: () => void stuck.retry() }}>{stuck.text}</InlineNotice>}
+            <div ref={feedback} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', scrollMargin: '24px' }}>
+              {stuck?.kind === editing && !uploading && <InlineNotice action={{ label: 'Tentar de novo', onClick: () => void stuck.retry() }}>{stuck.text}</InlineNotice>}
+              {notice && <span role="status" style={{ fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--deck-agente)', overflowWrap: 'anywhere' }}>{notice}</span>}
+              {tall.length > 0 && <InlineNotice severity="warn">{tall.length === 1 ? `A tela “${tall[0]}” é comprida e entrou pequena` : `${tall.length} telas são compridas e entraram pequenas: ${tall.map((n) => `“${n}”`).join(', ')}`}. O Claude pode não ler o texto. Exporte do Figma em PNG e anexe aqui, no lugar da importada: a mesa divide em partes.</InlineNotice>}
+            </div>
             <form onSubmit={(e) => { e.preventDefault(); void importFigma(figmaUrl); }} style={{ display: 'flex', gap: 'var(--sp-8)', marginTop: 6 }}>
               <Input type="text" aria-label="Link do Figma" placeholder="Ou cole um link do Figma (arquivo, página ou frame)" value={figmaUrl} onChange={(e) => setFigmaUrl(e.target.value)} disabled={importing} style={{ flex: '1 1 auto' }} />
               <Button variant="dark" type="submit" disabled={importing || !figmaUrl.trim()} style={{ cursor: importing ? 'wait' : 'pointer', opacity: figmaUrl.trim() ? 1 : 0.5 }}>{importing ? 'Importando…' : 'Importar telas'}</Button>
@@ -194,7 +206,6 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
             {!figmaUrl.trim() && links.filter((l) => /figma\.com\//i.test(l)).slice(0, 2).map((l) => <Button variant="ghost" key={l} disabled={importing} onClick={() => void importFigma(l)} style={{ alignSelf: 'flex-start', overflowWrap: 'anywhere', textAlign: 'left', height: 'auto', minHeight: 44, padding: '10px 18px', lineHeight: 1.4, fontSize: 'var(--fs-13)' }}>Importar telas do link já adicionado · {l.replace(/^https?:\/\//, '').slice(0, 48)}</Button>)}
             {importing && <span style={{ fontSize: 'var(--fs-12)', color: 'var(--ink-300)' }}>Buscando os frames no Figma… pode levar até um minuto.</span>}
             </>)}
-            {notice && <span role="status" style={{ fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--deck-agente)' }}>{notice}</span>}
           </div>
           {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
           {removing && canEdit ? (
@@ -225,7 +236,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
           <Button variant="primary" size="md" disabled={busy} onClick={closed ? dismissClosing : finish} style={{ cursor: busy ? 'wait' : 'pointer', alignSelf: 'flex-start' }}>{closed ? 'Fechar' : busy ? 'Salvando…' : 'Finalizar e registrar no perfil'}</Button>
         </BottomSheet>
       )}
-      {claude === 'panel' && <ClaudeAnalysisSheet api={api} initiativeId={initiative.id} product={initiative.product} analyzed={hasAnalysis} files={attachments.length} unread={unreadBy(attachments).map((a) => a.name)} blocked={readiness.agent.ok ? null : readiness} onClose={() => { setClaude('off'); refresh(); }} onConnect={() => setClaude('connect')} onDone={() => go(`/p/${projectId}/iniciativas/${initiative.id}/analise`)} />}
+      {claude === 'panel' && <ClaudeAnalysisSheet api={api} initiativeId={initiative.id} product={initiative.product} analyzed={hasAnalysis} files={attachments.length} unread={picks.left.map((x) => ({ name: x.file.name, reason: x.reason }))} blocked={readiness.agent.ok ? null : readiness} onClose={() => { setClaude('off'); refresh(); }} onConnect={() => setClaude('connect')} onDone={() => go(`/p/${projectId}/iniciativas/${initiative.id}/analise`)} />}
       {claude === 'connect' && <McpDeck onClose={() => setClaude('panel')} />}
     </div>
   );

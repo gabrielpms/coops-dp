@@ -6,7 +6,6 @@ import { isPicture, prepareImage } from './prepareFile';
 type Failure = { error?: string; code?: string };
 /** Partes de uma captura que ainda não foram. O envio para na que falhou, para as partes ficarem em ordem na mesa. */
 type Rest = { kind: string; files: File[]; total: number; reason: string };
-const mb = (n: number) => `${(n / 1024 / 1024).toFixed(1)} MB`;
 
 /** Envio de arquivos da carta: prepara a imagem para o Claude ler e manda um arquivo por vez. */
 export function useMaterialUpload({ api, onStart, onFail, onNotice, refresh }: { api: string; onStart: () => void; onFail: (data: Failure, fallback: string) => void; onNotice: (text: string) => void; refresh: () => void }) {
@@ -54,9 +53,9 @@ export function useMaterialUpload({ api, onStart, onFail, onNotice, refresh }: {
       setStep('Preparando a imagem…');
       const p = await prepareImage(file);
       files = p.files;
-      if (p.how === 'reduzida') done = `${files[0].name}: a imagem foi reduzida de ${mb(file.size)} para ${mb(files[0].size)}, para o Claude conseguir ler.`;
+      if (p.how === 'reduzida') done = `${files[0].name}: a imagem foi reduzida ${p.change}, para o Claude conseguir ler.`;
       if (p.how === 'dividida') done = `${file.name}: a captura foi dividida em ${files.length} partes, em ordem, para o Claude conseguir ler o texto.`;
-      if (p.how === 'falhou') done = `${file.name} foi como está: não deu para ajustar a imagem. Para o Claude ler, suba uma versão menor ou em partes.`;
+      if (p.how === 'falhou') done = `${file.name} foi como está: não deu para ajustar a imagem, e o Claude pode não ler. Suba uma versão em PNG ou JPG, menor ou em partes.`;
     }
     await sendAll(kind, files, files.length, done);
     setStep(null);

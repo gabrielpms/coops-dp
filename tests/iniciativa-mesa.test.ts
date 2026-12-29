@@ -10,7 +10,7 @@ vi.mock('@/app/p/[projectId]/iniciativas/[id]/mesa/MesaClient', () => ({ MesaCli
 vi.mock('@/app/p/[projectId]/iniciativas/[id]/momento/MomentoClient', () => ({ MomentoClient: () => null }));
 vi.mock('@/lib/agent/readiness', () => ({ projectReadiness: async () => ({}) }));
 vi.mock('@/lib/storage', async (orig) => ({ ...(await orig<typeof import('@/lib/storage')>()), storageConfigured: () => true, removeObject: async () => { s.removed++; }, presignUpload: async (_: string, mime: string) => `http://up/${mime}`, putObject: async (key: string, mime: string) => { s.stored.push(`${mime} ${key.split('.').at(-1)}`); } }));
-vi.mock('@/lib/figma', async (orig) => ({ ...(await orig<typeof import('@/lib/figma')>()), listFrames: async () => ({ ok: true, data: [{ id: '1', name: 'Leve' }, { id: '2', name: 'Pesada' }, { id: '3', name: 'Antiga' }] }), renderFrames: async (_: string, __: string, frames: any[]) => ({ ok: true, data: frames.map((f) => ({ name: f.name, mime: f.name === 'Pesada' ? 'image/jpeg' : 'image/png', bytes: new Uint8Array([1]) })) }) }));
+vi.mock('@/lib/figma', async (orig) => ({ ...(await orig<typeof import('@/lib/figma')>()), listFrames: async () => ({ ok: true, data: [{ id: '1', name: 'Leve' }, { id: '2', name: 'Pesada' }, { id: '3', name: 'Antiga' }] }), renderFrames: async (_: string, __: string, frames: any[]) => ({ ok: true, data: frames.map((f) => ({ name: f.name, mime: f.name === 'Pesada' ? 'image/jpeg' : 'image/png', bytes: new Uint8Array([1]), tall: f.name === 'Pesada' })) }) }));
 vi.mock('@/lib/db', () => {
   const fits = (row: any, where: any): boolean => Object.entries(where).every(([k, v]) => (v && typeof v === 'object' ? fits(row[k], v) : row[k] === v));
   const pick = (row: any, select: any): any => Object.fromEntries(Object.keys(select).map((k) => [k, select[k] === true ? row[k] : pick(row[k], select[k].select)]));
@@ -34,6 +34,7 @@ import { POST as importFigma } from '@/app/api/initiatives/[id]/figma/route';
 import { POST as play } from '@/app/api/initiatives/[id]/plays/route';
 import * as anthropic from '@/app/api/me/integrations/anthropic/route';
 import { PATCH as toggle } from '@/app/api/me/integrations/anthropic/skills/route';
+import { contextCount } from '@/lib/initiativeLinks';
 import { sealSecret } from '@/lib/secret';
 
 const params = Promise.resolve({ projectId: 'p1', id: 'i1' });
@@ -49,19 +50,26 @@ describe('o que foi para a mesa', () => {
     expect((await mesa()).paths).toEqual([{ toolId: 'jtbd', tool: 'Jobs to be done', id: '1', title: 'T1', nextStep: 'passo', note: 'n' }]);
   });
   it('mostra as entregas ligadas só com os campos do contrato; apagada, de outra iniciativa ou de quem saiu do projeto não aparece', async () => {
+    s.user.role = 'MANAGER';
     const person = delivery('0').person;
     s.deliveries = [delivery('1'), delivery('2', { deletedAt: new Date() }), delivery('3', { initiativeId: 'outra' }), delivery('4', { person: { ...person, projectId: 'p2' } }), delivery('5', { person: { ...person, deletedAt: new Date() } })];
     const props = await mesa();
-    expect(props.deliveries).toEqual([{ id: '1', title: 'E1', status: 'ENTREGUE', personId: 'p9', person: 'Bia', canOpen: false }]);
+    expect(props.deliveries).toEqual([{ id: '1', title: 'E1', status: 'ENTREGUE', personId: 'p9', person: 'Bia' }]);
     expect(JSON.stringify(props)).not.toMatch(/segredo|papel|b@x\.com|u9/);
     expect(props.attachments[0].mime).toBe('text/markdown');
   });
-  it('só manager e a própria pessoa podem abrir as Entregas dela', async () => {
-    s.deliveries = [delivery('1'), delivery('2', { person: { ...delivery('0').person, id: 'p8', userId: 'u2' } }), delivery('3', { person: { ...delivery('0').person, id: 'p7', userId: null } })];
-    const open = async () => (await mesa()).deliveries.map((d: any) => d.canOpen);
-    expect(await open()).toEqual([false, true, false]); // u2, IC
+  it('o IC recebe só a própria entrega, e o manager, todas', async () => {
+    const by = (id: string, userId: string | null) => delivery(id, { person: { ...delivery('0').person, userId } });
+    s.deliveries = [by('1', 'u9'), by('2', 'u2'), by('3', null)];
+    const ids = async () => (await mesa()).deliveries.map((d: any) => d.id);
+    expect(await ids()).toEqual(['2']);
     s.user.role = 'MANAGER';
-    expect(await open()).toEqual([true, true, true]);
+    expect(await ids()).toEqual(['1', '2', '3']);
+  });
+  it('a contagem de contextos junta carta e arquivo do mesmo tipo e ignora tipo desconhecido', () => {
+    const k = (...kinds: string[]) => kinds.map((kind) => ({ kind }));
+    expect(contextCount(k('FLUXO', 'IMPACTO'), k('FLUXO', 'FLUXO', 'METRICAS', 'X'))).toBe(3);
+    expect(contextCount([], [])).toBe(0);
   });
   it('quem é de fora do projeto recebe 404', async () => {
     s.user.id = 'fora';
@@ -91,7 +99,7 @@ describe('anexos', () => {
   it('tela do Figma em JPG é guardada como JPG, e a já importada não repete', async () => {
     s.user.figmaToken = sealSecret('figd_x');
     const r = await importFigma(req({ kind: 'FLUXO', url: 'https://www.figma.com/design/AbC123xyz90/Nome' }), ctx);
-    expect(await r.json()).toMatchObject({ imported: 2, skipped: 1 });
+    expect(await r.json()).toMatchObject({ imported: 2, skipped: 1, tall: ['Pesada'] });
     expect(s.created.map((a) => [a.name, a.mime])).toEqual([['Leve.png', 'image/png'], ['Pesada.jpg', 'image/jpeg']]);
     expect(s.stored).toEqual(['image/png png', 'image/jpeg jpg']);
   });

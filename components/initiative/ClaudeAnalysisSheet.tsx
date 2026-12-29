@@ -1,6 +1,8 @@
 'use client';
 import { Button, ButtonLink } from '@/components/ds/Button';
 import { useEffect, useRef, useState } from 'react';
+import type { LeftReason } from './MaterialClaude';
+import { CLAUDE_MAX_FILES } from '@/lib/material';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { label } from '../ds/tokens';
 
@@ -9,7 +11,7 @@ const box = { background: 'var(--ink-800)', border: '1px solid var(--ink-600)', 
 const POLL_MS = 3000;
 
 /** A análise roda no Claude da pessoa (MCP): aqui ela copia o pedido e acompanha os passos que o Claude vai enviando. */
-export function ClaudeAnalysisSheet({ api, initiativeId, product, analyzed, files, unread, blocked, onClose, onConnect, onDone }: { api: string; initiativeId: string; product: string; /** já existe um parecer: o pedido precisa mandar recomeçar */ analyzed: boolean; /** quantos arquivos há na mesa */ files: number; /** os que o Claude não abre, pelo nome */ unread: string[]; /** todas as frentes desligadas: não há o que analisar */ blocked: { isOwner: boolean; ownerName: string } | null; onClose: () => void; onConnect: () => void; onDone: () => void }) {
+export function ClaudeAnalysisSheet({ api, initiativeId, product, analyzed, files, unread, blocked, onClose, onConnect, onDone }: { api: string; initiativeId: string; product: string; /** já existe um parecer: o pedido precisa mandar recomeçar */ analyzed: boolean; /** quantos arquivos há na mesa */ files: number; /** os que o Claude não abre, pelo nome */ unread: { name: string; reason: LeftReason }[]; /** todas as frentes desligadas: não há o que analisar */ blocked: { isOwner: boolean; ownerName: string } | null; onClose: () => void; onConnect: () => void; onDone: () => void }) {
   const opened = useRef(Date.now());
   const [tokens, setTokens] = useState<number | null>(null);
   const [run, setRun] = useState<Run | null>(null);
@@ -61,8 +63,9 @@ export function ClaudeAnalysisSheet({ api, initiativeId, product, analyzed, file
         {unread.length > 0 && (
           <div style={{ ...box, borderColor: 'var(--deck-skills)' }}>
             <b style={{ fontSize: 'var(--fs-16)' }}>{files === 1 ? 'O arquivo da mesa fica' : `${unread.length} de ${files} arquivos ${unread.length === 1 ? 'fica' : 'ficam'}`} de fora da análise</b>
-            <span style={{ fontSize: 'var(--fs-14)', overflowWrap: 'anywhere' }}>{unread.join(', ')}</span>
-            <span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>O Claude lê texto, e imagem e PDF de até 3 MB. Para incluir, exporte em PDF ou divida o PDF em partes menores e suba de novo na mesa.</span>
+            <span style={{ fontSize: 'var(--fs-14)', overflowWrap: 'anywhere' }}>{unread.map((f) => f.name).join(', ')}</span>
+            {unread.some((f) => f.reason !== 'LIMITE') && <span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>O Claude lê texto, e imagem e PDF de até 3 MB. Para incluir, exporte em PDF ou divida o PDF em partes menores e suba de novo na mesa.</span>}
+            {unread.some((f) => f.reason === 'LIMITE') && <span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>Cada análise leva até {CLAUDE_MAX_FILES} arquivos, e as telas entram antes dos textos. Para trocar os que vão, tire da mesa os que não precisam ir.</span>}
           </div>
         )}
         <div style={box}>

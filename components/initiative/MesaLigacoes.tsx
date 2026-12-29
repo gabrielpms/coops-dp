@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { CoopsLink } from '@/components/nav/useCoopsRouter';
 import { Card, CardFoot, CardKicker, CardTitle, CardTop } from '@/components/ds/Card';
 import { DeliveryCardIcon } from '@/components/ds/icons/BannerIcons';
 import { label } from '@/components/ds/tokens';
@@ -6,7 +7,19 @@ import { STATUS_LABEL } from '@/lib/format';
 import { toolById } from '@/lib/tools';
 
 export type MesaPath = { toolId: string; tool: string; id: string; title: string; nextStep: string; note: string };
-export type MesaDelivery = { id: string; title: string; status: string; personId: string; person: string; /** manager do projeto ou a própria pessoa */ canOpen: boolean };
+export type MesaDelivery = { id: string; title: string; status: string; personId: string; person: string };
+
+/** Várias pessoas registram a mesma entrega no próprio perfil: mesmo título e status viram uma carta só, com os nomes. */
+export function groupDeliveries(list: MesaDelivery[]) {
+  const groups = new Map<string, { id: string; title: string; status: string; people: { id: string; name: string }[] }>();
+  for (const d of list) {
+    const key = `${d.status}|${d.title.trim().toLowerCase()}`;
+    const g = groups.get(key) ?? { id: d.id, title: d.title, status: d.status, people: [] };
+    if (!g.people.some((p) => p.id === d.personId)) g.people.push({ id: d.personId, name: d.person });
+    groups.set(key, g);
+  }
+  return [...groups.values()];
+}
 
 const Section = ({ title, sub, children }: { title: string; sub: string; children: ReactNode }) => (
   <section aria-label={title} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
@@ -19,7 +32,8 @@ const Section = ({ title, sub, children }: { title: string; sub: string; childre
 );
 
 /** O que chega à mesa por outros caminhos: as cartas "Para a mesa" do deck de ferramentas e as entregas ligadas à iniciativa. */
-export function MesaLigacoes({ projectId, initiativeId, paths, deliveries }: { projectId: string; initiativeId: string; paths: MesaPath[]; deliveries: MesaDelivery[] }) {
+export function MesaLigacoes({ projectId, initiativeId, paths, deliveries, own }: { projectId: string; initiativeId: string; paths: MesaPath[]; deliveries: MesaDelivery[]; /** o IC só recebe as próprias entregas */ own: boolean }) {
+  const open = (personId: string) => `/p/${projectId}/pessoas/${personId}/entregas`;
   return (<>
     {paths.length > 0 && (
       <Section title="Caminhos escolhidos" sub="Vieram do deck de ferramentas. Ficam com o time: não entram na análise.">
@@ -34,13 +48,19 @@ export function MesaLigacoes({ projectId, initiativeId, paths, deliveries }: { p
       </Section>
     )}
     {deliveries.length > 0 && (
-      <Section title="Entregas ligadas" sub="O que as pessoas registraram para esta iniciativa.">
-        {deliveries.map((d) => (
-          <Card key={d.id} size="low" bg="var(--deck-agente)" {...(d.canOpen ? { href: `/p/${projectId}/pessoas/${d.personId}/entregas`, 'aria-label': `Abrir as entregas de ${d.person}: ${d.title}` } : { as: 'article' as const, className: 'coops-enter' })}>
+      <Section title="Entregas ligadas" sub={own ? 'O que você registrou para esta iniciativa.' : 'O que as pessoas registraram para esta iniciativa.'}>
+        {groupDeliveries(deliveries).map(({ people, ...d }) => (
+          <Card key={d.id} size={people.length > 1 ? 'free' : 'low'} bg="var(--deck-agente)" {...(people.length > 1 ? { as: 'article' as const, className: 'coops-enter', style: { minHeight: 260 } } : { href: open(people[0].id), 'aria-label': `Abrir as entregas de ${people[0].name}: ${d.title}` })}>
             <CardTop icon={<DeliveryCardIcon />} />
             <CardKicker>ENTREGA · {STATUS_LABEL[d.status as keyof typeof STATUS_LABEL] ?? d.status}</CardKicker>
             <CardTitle lines={2}>{d.title}</CardTitle>
-            <CardFoot lines={1}>{d.person}</CardFoot>
+            {people.length === 1 ? <CardFoot lines={1}>{people[0].name}</CardFoot> : (
+              <CardFoot lines={0}>
+                <span style={{ display: 'flex', flexWrap: 'wrap', columnGap: 'var(--sp-16)' }}>
+                  {people.map((p) => <CoopsLink key={p.id} href={open(p.id)} aria-label={`Abrir as entregas de ${p.name}: ${d.title}`} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, color: 'var(--ink-900)', textDecoration: 'underline', overflowWrap: 'anywhere' }}>{p.name}</CoopsLink>)}
+                </span>
+              </CardFoot>
+            )}
           </Card>
         ))}
       </Section>
