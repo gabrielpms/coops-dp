@@ -1,7 +1,7 @@
 # Editar e excluir uma iniciativa
 
-Status: teste
-Pedido em: 29/12/2026 · Branch: claude/project-thread-yjkghi · PR:
+Status: pronto para merge
+Pedido em: 29/12/2026 · Branch: claude/project-thread-yjkghi · PR: https://github.com/gabrielpms/coops-dp/pull/190
 
 ## Pedido
 

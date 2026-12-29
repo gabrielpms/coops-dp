@@ -22,6 +22,8 @@ Ideias do PM para a Coops, à espera da decisão do Gabriel. O que ele aceita vi
 | 24 | **Aprendizado da iniciativa no Ecossistema** | Manager e IC | O aprendizado fica guardado só na iniciativa. A iniciativa guarda o produto como texto livre, sem ligação com o produto do Ecossistema, e por isso ele não chega a quem vai começar a próxima. | Médio | `docs/iniciativas/fechar-o-ciclo/especificacao.md`, "O que fica de fora" |
 | 26 | **Limite de itens do check-in em português** | Manager | Mais de 20 itens novos em uma lista do check-in dão erro em inglês. | Pequeno | `docs/iniciativas/fechar-o-ciclo/qa.md` |
 | 28 | **Teclas ← e → somem na aba "Conversa"** | IC e manager | Ali as setas não decidem a carta, de propósito, mas os botões ainda mostram as teclas. | Pequeno | `docs/iniciativas/decidir-em-conjunto/qa.md`, rodada 2 |
+| 29 | **Mensagem certa ao agir no instante da exclusão** | IC e manager | Abrir a mesa, reabrir uma dúvida, salvar uma carta ou enviar um arquivo no mesmo instante em que outra pessoa exclui a iniciativa às vezes dá um erro genérico, e um rascunho sem dono pode ficar no banco. Nada se perde. | Pequeno | `docs/iniciativas/editar-excluir-iniciativa/qa.md`, problemas 1 e 2 |
+| 30 | **Dizer que a dúvida já foi respondida** | IC e manager | Se alguém preenche o problema em "Editar" enquanto outra pessoa responde a essa dúvida, ela recebe "Dúvida não encontrada", sem saber o motivo. | Pequeno | `docs/iniciativas/editar-excluir-iniciativa/qa.md`, problema 3 |
 
 O que já entrou na fila ou foi entregue saiu desta tabela.
 

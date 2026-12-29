@@ -13,12 +13,12 @@ export const PPTX = 'application/vnd.openxmlformats-officedocument.presentationm
 export const { confere, fim } = placar(), db = new PrismaClient(), b = await chromium.launch(), errors = [];
 
 // ---------- armazenamento falso ----------
-export const objetos = new Map(), s3falha = { em: 0 }; // em: quantos envios ainda passam antes de um falhar
+export const objetos = new Map(), s3falha = { em: 0, apagar: false }; // em: quantos envios ainda passam antes de um falhar; apagar: recusa apagar
 const s3 = createServer(async (req, res) => {
   const k = new URL(req.url, 'http://x').pathname; for (const n of ['Origin', 'Methods', 'Headers']) res.setHeader(`Access-Control-Allow-${n}`, '*');
   if (req.method === 'OPTIONS') return res.writeHead(204).end();
   if (req.method === 'PUT') { const p = []; for await (const c of req) p.push(c); if (s3falha.em && --s3falha.em === 0) return res.writeHead(500).end(); objetos.set(k, { body: Buffer.concat(p), type: req.headers['content-type'] }); return res.writeHead(200).end(); }
-  if (req.method === 'DELETE') { objetos.delete(k); return res.writeHead(204).end(); }
+  if (req.method === 'DELETE') { if (s3falha.apagar) return res.writeHead(500).end(); objetos.delete(k); return res.writeHead(204).end(); }
   const o = objetos.get(k); if (!o) return res.writeHead(404).end();
   res.writeHead(200, { 'Content-Type': o.type, 'Content-Length': o.body.length }); res.end(req.method === 'HEAD' ? undefined : o.body);
 });
