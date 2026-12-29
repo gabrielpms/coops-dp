@@ -188,7 +188,7 @@ try {
     const url = `${BASE}/p/${pid}/iniciativas${path}`; const html = await (await u.ctx.request.get(url)).text(); await u.p.goto(url); await u.p.waitForLoadState('networkidle'); const seen = html + await u.p.locator('body').innerText();
     const leak = ['Abertura de conta', 'Nimbo Pay', 'abandona o cadastro', 'cadastro.png', 'cadastro pede demais'].filter((x) => seen.includes(x)); const blocked = /could not be found|não encontrad/i.test(await u.p.locator('body').innerText());
     ok(`10 · tela ${path.replace(iid, 'id') || '/'} fechada para ${u === out ? 'manager' : 'IC'} de fora`, !leak.length && blocked, { leak, texto: (await u.p.locator('body').innerText()).slice(0, 120) }); }
-  await anon.p.goto(mesa); ok('10 · sem sessão, a tela leva ao acesso', /\/(cadastro|entrar)/.test(anon.p.url()), anon.p.url()); ok('10 · sem sessão, tokens: 401', (await anon.api('/api/me/integrations/mcp')).status === 401);
+  await anon.p.goto(mesa); await anon.p.waitForURL(/\/(cadastro|entrar)/, { timeout: 10_000 }).catch(() => {}); ok('10 · sem sessão, a tela leva ao acesso', /\/(cadastro|entrar)/.test(anon.p.url()), anon.p.url()); ok('10 · sem sessão, tokens: 401', (await anon.api('/api/me/integrations/mcp')).status === 401);
   const t2 = (await ic2.api('/api/me/integrations/mcp', 'POST', { name: 'de fora' })).data.token;
   ok('10 · MCP de fora: lista vazia, sem falar em manager', await tool(t2, 'listar_iniciativas').then((x) => /Nenhuma iniciativa/.test(x.text) && !/manager/i.test(x.text)));
   ok('10 · MCP de fora: iniciativa e anexo não encontrados', await Promise.all([tool(t2, 'obter_briefing', { iniciativaId: iid }), tool(t2, 'enviar_resultado', { iniciativaId: iid, passo: 'rotear', resultado: RESULTS.rotear }), tool(t2, 'obter_anexo', { anexoId: attId })]).then((x) => x.every((y) => y.isError && /não encontrad/i.test(y.text))));
@@ -222,7 +222,7 @@ try {
   // ---------- 8 · revogação pela tela e OAuth ----------
   await p.click('button[aria-label="Revogar o token Token da Joana"]'); await p.waitForSelector('text=Nenhum token ativo.'); ok('8 · token revogado pela tela não vale mais', (await ping(token)) === 401);
   await p.setViewportSize({ width: 1280, height: 900 });
-  const redirect = 'http://127.0.0.1:3199/callback', verifier = randomBytes(32).toString('base64url');
+  const redirect = `http://127.0.0.1:${process.env.S3_PORT ?? 3199}/callback`, verifier = randomBytes(32).toString('base64url');
   const client = await (await fetch(`${BASE}/api/oauth/register`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ client_name: 'Claude', redirect_uris: [redirect] }) })).json();
   await p.goto(`${BASE}/oauth/authorize?${new URLSearchParams({ response_type: 'code', client_id: client.client_id, redirect_uri: redirect, code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256', state: 'abc' })}`); await p.waitForLoadState('networkidle');
   ok('8 · a autorização diz ao IC onde revogar', await p.locator('text=Meus dados › Seu Claude').isVisible()); await shot(p, 'ic-oauth');

@@ -17,17 +17,16 @@ Ordem revista com a [lente estratégica do PM](../.claude/skills/produto/estrate
 
 | Ordem | Atividade | O que muda | Tamanho | Depende de | Evidência |
 |---|---|---|---|---|---|
-| 1 | **Travar a iniciativa encerrada** | Uma aba antiga ainda grava cartas depois que outra pessoa finaliza. A trava passa a valer no servidor. | Pequeno | | Nas rotas de `app/api/initiatives` a trava está só na tela |
-| 2 | **Rodar os testes a cada pull request** | Tipos, testes e build passam a rodar sozinhos no GitHub. Hoje dependem de alguém lembrar. | Pequeno | | Não existe `.github/workflows` |
-| 3 | **Dizer se o indicador melhora subindo ou caindo** | Indicadores que devem cair, como churn, passam a mostrar progresso. | Pequeno | | QA do Ecossistema |
-| 4 | **Acertos em perfil e registros** | "Sugerir conteúdo" leva a uma tela sem ação, "Quem pode editar" aparece onde nada se edita e "Decks da" ignora o nome. | Pequeno | | Revisão de gestão de pessoas, "Ajustes pequenos" |
-| 5 | **Check-in que retoma os combinados** | O novo check-in abre com os combinados do último, para marcar o que foi feito. Hoje abre em branco. | Médio | | Revisão de gestão de pessoas, prioridade 3 |
-| 6 | **Sinais no Time** | A carta de cada pessoa em Time mostra quem precisa de atenção e por quê, como saúde baixa ou muito tempo sem check-in. A saúde só aparece para quem pode vê-la. | Médio | | Revisão de gestão de pessoas, prioridade 3 |
-| 7 | **Pessoa ligada a posição e nível** | Cada pessoa ganha uma posição e um nível, e o perfil mostra o que falta para o próximo. O IC e o manager veem a mesma coisa. | Médio | | Decisão do Gabriel em 27/12/2026; `docs/iniciativas/posicoes-e-niveis/especificacao.md`, que deixou isso de fora |
-| 8 | **O ano da pessoa em uma linha do tempo** | Saúde, power ups, estudos e promoções da pessoa em uma linha só, como a landing já mostra. Hoje é preciso abrir um deck por vez. A saúde só aparece para quem pode vê-la. | Médio | Sinais no Time | Decisão do Gabriel em 27/12/2026; bloco "O que mudou desde a última conversa?" da landing |
-| 9 | **Iniciativas no padrão dos decks** | O banner já é um componente só, mas a lista de iniciativas ainda não o usa: volta ao banner e às cartas do protótipo. | Pequeno | | `IniciativasClient.tsx` não usa `OpenDeckBanner`; `docs/referencia/Coops08-Iniciativa.dc.html` |
-| 10 | **Toque e leitura no celular** | Botões com no mínimo 44 px e textos com no mínimo 11 px, como pede o PRD. Inclui o botão da direita, que passa da borda nos decks com mais cartas. | Pequeno | | Revisão de consistência do design |
-| 11 | **Avatares animados na plataforma** | Estudo, pedido pelo Gabriel: levar para os avatares da plataforma a animação da hero da landing quando o mouse passa por cima (olhar, sorriso, leve movimento da cabeça). O estudo mostra onde ela ajuda e onde atrapalha (cabeçalho, cartas do Time, banner do perfil, listas com muita gente), como fica no celular e com movimento reduzido, e o peso em telas cheias. Sai com um protótipo para ele escolher. | Médio | | Pedido do Gabriel em 26/12/2026; `docs/iniciativas/landing-refino/prototipo.html`; `components/avatar/avatarSvg.ts` precisa ter cabeça, olhos e boca em camadas |
+| 1 | **Rodar os testes a cada pull request** | Tipos, testes e build passam a rodar sozinhos no GitHub. Hoje dependem de alguém lembrar. | Pequeno | | Não existe `.github/workflows` |
+| 2 | **Dizer se o indicador melhora subindo ou caindo** | Indicadores que devem cair, como churn, passam a mostrar progresso. | Pequeno | | QA do Ecossistema |
+| 3 | **Acertos em perfil e registros** | "Sugerir conteúdo" leva a uma tela sem ação, "Quem pode editar" aparece onde nada se edita e "Decks da" ignora o nome. | Pequeno | | Revisão de gestão de pessoas, "Ajustes pequenos" |
+| 4 | **Check-in que retoma os combinados** | O novo check-in abre com os combinados do último, para marcar o que foi feito. Hoje abre em branco. | Médio | | Revisão de gestão de pessoas, prioridade 3 |
+| 5 | **Sinais no Time** | A carta de cada pessoa em Time mostra quem precisa de atenção e por quê, como saúde baixa ou muito tempo sem check-in. A saúde só aparece para quem pode vê-la. | Médio | | Revisão de gestão de pessoas, prioridade 3 |
+| 6 | **Pessoa ligada a posição e nível** | Cada pessoa ganha uma posição e um nível, e o perfil mostra o que falta para o próximo. O IC e o manager veem a mesma coisa. | Médio | | Decisão do Gabriel em 27/12/2026; `docs/iniciativas/posicoes-e-niveis/especificacao.md`, que deixou isso de fora |
+| 7 | **O ano da pessoa em uma linha do tempo** | Saúde, power ups, estudos e promoções da pessoa em uma linha só, como a landing já mostra. Hoje é preciso abrir um deck por vez. A saúde só aparece para quem pode vê-la. | Médio | Sinais no Time | Decisão do Gabriel em 27/12/2026; bloco "O que mudou desde a última conversa?" da landing |
+| 8 | **Iniciativas no padrão dos decks** | O banner já é um componente só, mas a lista de iniciativas ainda não o usa: volta ao banner e às cartas do protótipo. | Pequeno | | `IniciativasClient.tsx` não usa `OpenDeckBanner`; `docs/referencia/Coops08-Iniciativa.dc.html` |
+| 9 | **Toque e leitura no celular** | Botões com no mínimo 44 px e textos com no mínimo 11 px, como pede o PRD. Inclui o botão da direita, que passa da borda nos decks com mais cartas. | Pequeno | | Revisão de consistência do design |
+| 10 | **Avatares animados na plataforma** | Estudo, pedido pelo Gabriel: levar para os avatares da plataforma a animação da hero da landing quando o mouse passa por cima (olhar, sorriso, leve movimento da cabeça). O estudo mostra onde ela ajuda e onde atrapalha (cabeçalho, cartas do Time, banner do perfil, listas com muita gente), como fica no celular e com movimento reduzido, e o peso em telas cheias. Sai com um protótipo para ele escolher. | Médio | | Pedido do Gabriel em 26/12/2026; `docs/iniciativas/landing-refino/prototipo.html`; `components/avatar/avatarSvg.ts` precisa ter cabeça, olhos e boca em camadas |
 
 ## Esperam uma decisão do Gabriel
 
@@ -38,6 +37,7 @@ Ordem revista com a [lente estratégica do PM](../.claude/skills/produto/estrate
 
 ## Feitas
 
+- **Travar a iniciativa encerrada**, junto com as respostas cortadas e as notas que se perdiam: [Especificação](iniciativas/textos-e-trava-iniciativas/especificacao.md).
 - **Abrir a Jornada pelo próprio perfil**: a carta Jornada vazia abre a tela, e a pessoa cria o primeiro objetivo. [Especificação](iniciativas/jornada-vazia/especificacao.md).
 - **Renomear uma skill sem perder as notas**: o nome muda em "Ajustar o projeto" e em "Editar categoria", e tirar uma skill com notas pede confirmação. [Especificação](iniciativas/renomear-skill/especificacao.md).
 - **Atualizar os testes de fluxo**: os 23 roteiros de `e2e/` rodam até o fim com `node e2e/rodar.mjs`. [Especificação](iniciativas/testes-de-fluxo/especificacao.md).
