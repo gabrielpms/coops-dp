@@ -1,6 +1,6 @@
 # Testes a cada pull request
 
-Status: pronto para merge
+Status: no ar
 Pedido em: 29/12/2026 (fila de atividades) · Branch: claude/project-thread-flxdi4 · PR: https://github.com/gabrielpms/coops-dp/pull/184
 
 ## Pedido
