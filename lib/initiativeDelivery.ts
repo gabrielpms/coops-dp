@@ -155,16 +155,22 @@ export async function pararEntregas(tx: Tx, id: string, antes: Gravado, linhas: 
   const saem = com('SAI'), pausam = com('PAUSA');
   await tirarEntregas(tx, saem);
   if (saem.length) await tx.initiativeParticipant.updateMany({ where: { initiativeId: id, deliveryId: { in: saem } }, data: { deliveryId: null, deliveryDate: null } });
-  // `updatedById` nulo diz que quem pausou foi a Coops: só essas voltam ao reabrir
-  if (pausam.length) await tx.delivery.updateMany({ where: { id: { in: pausam } }, data: { status: 'PAUSADA', updatedById: null } });
+  // a marca fica na linha, e não na entrega, para valer mesmo se a pessoa editar a entrega pausada: só as marcadas voltam ao reabrir
+  if (pausam.length) {
+    await tx.delivery.updateMany({ where: { id: { in: pausam } }, data: { status: 'PAUSADA', updatedById: null } });
+    await tx.initiativeParticipant.updateMany({ where: { initiativeId: id, deliveryId: { in: pausam } }, data: { deliveryPaused: true } });
+  }
   return saem;
 }
 
 /** Ao reabrir uma cancelada: volta a andar o que a Coops pausou, e quem ficou sem entrega ganha a sua. */
 export async function retomarEntregas(tx: Tx, actorId: string, i: { id: string; product: string }): Promise<void> {
-  const linhas = await tx.initiativeParticipant.findMany({ where: { initiativeId: i.id, person: { deletedAt: null } }, select: { personId: true, deliveryId: true } });
-  const ids = linhas.flatMap((l) => l.deliveryId ?? []);
-  if (ids.length) await tx.delivery.updateMany({ where: { id: { in: ids }, initiativeId: i.id, status: 'PAUSADA', deletedAt: null, updatedById: null }, data: { status: 'EM_ANDAMENTO', updatedById: actorId } });
+  const pausadas = await tx.initiativeParticipant.findMany({ where: { initiativeId: i.id, deliveryPaused: true }, select: { deliveryId: true } });
+  if (pausadas.length) {
+    await tx.delivery.updateMany({ where: { id: { in: pausadas.flatMap((l) => l.deliveryId ?? []) }, initiativeId: i.id, status: 'PAUSADA', deletedAt: null }, data: { status: 'EM_ANDAMENTO', updatedById: actorId } });
+    await tx.initiativeParticipant.updateMany({ where: { initiativeId: i.id, deliveryPaused: true }, data: { deliveryPaused: false } });
+  }
+  const linhas = await tx.initiativeParticipant.findMany({ where: { initiativeId: i.id, person: { deletedAt: null } }, select: { personId: true } });
   await iniciarEntregas(tx, actorId, i, linhas.map((l) => l.personId));
 }
 

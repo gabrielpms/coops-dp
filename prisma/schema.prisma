@@ -352,6 +352,7 @@ model InitiativeParticipant {
   person       Person     @relation(fields: [personId], references: [id], onDelete: Cascade)
   deliveryId   String? // entrega criada pela iniciativa; nulo enquanto não há, ou se a pessoa já tinha a sua. Sem relação
   deliveryDate DateTime? // última data que a Coops gravou nessa entrega; nulo se ela nasceu no encerramento (lib/initiativeDelivery.ts)
+  deliveryPaused Boolean @default(false) // a Coops pausou a entrega ao cancelar; volta a andar ao reabrir
   createdAt    DateTime   @default(now())
 
   @@id([initiativeId, personId])

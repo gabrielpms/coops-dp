@@ -57,7 +57,7 @@ export default async function PessoaCiclos({ params, searchParams }: { params: P
     { id: 'eventos', title: 'Registros', kicker: 'REGISTRO', bg: 'var(--lilac-300)', href: `${base}/eventos`, empty: 'Nenhum registro neste ciclo.',
       items: events.map((e) => ({ title: e.title, big: day(e.date), bigLabel: EVENT_TYPE_LABEL[e.type as keyof typeof EVENT_TYPE_LABEL]?.toUpperCase() })) },
     { id: 'entregas', title: 'Entregas', kicker: 'ENTREGA', bg: 'var(--deck-agente)', href: `${base}/entregas`, empty: 'Nenhuma entrega neste ciclo.',
-      items: deliveries.map((d) => ({ title: d.title, big: day(d.date), bigLabel: STATUS[d.status as keyof typeof STATUS]?.toUpperCase(), meta: d.description ?? undefined, foot: d.impact ? `Impacto: ${d.impact}` : 'Impacto pendente' })) },
+      items: deliveries.map((d) => ({ title: d.title, big: day(d.date), bigLabel: STATUS[d.status as keyof typeof STATUS]?.toUpperCase(), meta: d.description ?? undefined, foot: d.impact ? `Impacto: ${d.impact}` : d.status === 'EM_ANDAMENTO' ? 'Ainda em andamento' : 'Impacto pendente' })) },
     { id: 'brain', title: 'Brain gym', kicker: 'BRAIN GYM', bg: 'var(--deck-brain)', href: `${base}/brain-gym`, empty: 'Nada estudado neste ciclo.',
       items: study.map((s) => ({ title: s.title, big: `${Math.round((s.progress / s.total) * 100)}%`, bigLabel: s.type, foot: s.skill?.name ? `Ligado a ${s.skill.name}` : undefined })) },
   ];

@@ -41,6 +41,8 @@ Base: *UX Estratégico*, cap. 4 (a experiência é contínua); *Estratégia Jung
 
 - **Deck da entrega aberto durante o encerramento:** se a pessoa salvar depois, vale o estado que ela tinha na tela, "Em andamento". Ela corrige na própria entrega.
 
+- **Finalizar, reabrir, cancelar, reabrir e finalizar com outro nome:** cancelar apaga o nome anterior, então quem completou a entrega fica com o primeiro nome. É raro, e a pessoa pode editar.
+
 ## Riscos e próximos passos
 
 | O que pode dar errado | Sinal que avisa cedo | O que faríamos |
@@ -60,7 +62,7 @@ Abre depois: "Sinais no Time" pode mostrar em que cada pessoa está trabalhando.
 6. Dado Entregue ou Entregue em parte, ao finalizar a mesma entrega (mesmo registro) passa a "ENTREGUE", com a data do dia, o nome confirmado e o impacto, e o perfil segue com uma só.
 7. Dado que Ana mudou título, impacto ou data da entrega em andamento, ao finalizar só o que ela não mudou é preenchido, e o estado passa a "ENTREGUE". Se ela marcou "Pausada" ou "Entregue", o estado e a data dela ficam.
 8. Dado Cancelada, a entrega intocada sai do perfil. A que a pessoa completou e estava em andamento fica "PAUSADA". A própria, registrada à mão, não muda.
-9. Reabrir uma cancelada devolve a entrega em andamento aos participantes, sem repetir e sem devolver a quem tirou. A que ficou "Pausada" pelo cancelamento volta a "Em andamento"; a que a própria pessoa pausou, não. Reabrir uma finalizada não muda nenhum perfil, e finalizar de novo não repete.
+9. Reabrir uma cancelada devolve a entrega em andamento aos participantes, sem repetir e sem devolver a quem tirou. A que ficou "Pausada" pelo cancelamento volta a "Em andamento"; a que a própria pessoa pausou, não. Vale também se ela editou a entrega enquanto a iniciativa estava cancelada, como ao registrar o impacto. Reabrir uma finalizada não muda nenhum perfil, e finalizar de novo não repete.
 10. Ao finalizar, cada participante com a entrega concluída, menos quem finalizou, recebe "Bruno concluiu uma entrega do seu perfil", que abre as Entregas. Quem recebe uma entrega nova ali segue recebendo a Novidade de hoje. Ao criar ou ser marcado, há só a Novidade de participante.
 11. A carta Entregas do perfil mostra "2 em andamento" junto do total e das pausadas. Sem nenhuma, não mostra.
 12. A entrega em andamento não aparece em Registros. Na tela de ciclos, aparece no ciclo em que começou e, depois de concluída, no ciclo em que terminou.
@@ -75,6 +77,8 @@ Telas existentes, sem protótipo.
 
 - `ProfileClient.tsx`, carta Entregas: rodapé "3 entregas · 2 em andamento · 1 pausada". Vem de `deliverySummary.ongoing`.
 - `EntregasClient.tsx`: descrição do banner "O que você faz e entrega nas iniciativas do squad, com o impacto de cada entrega." (para outros, "O que {nome} faz e entrega…"). Bloco IMPACTO conforme o critério 14, sem o rótulo "PENDENTE".
+- `ciclos/page.tsx`: na entrega em andamento, "Ainda em andamento" no lugar de "Impacto pendente".
+- `InitiativeDeck.tsx`: quando o servidor falha sem mensagem, "Não deu para criar. Tente de novo."; "Sem conexão" fica só para a falta de conexão.
 - `CloseDeck.tsx`, carta "Quem participou?": apoio "A entrega de cada pessoa marcada é concluída no perfil. Ela pode ajustar ou tirar." Cancelada, na carta final: "Nada vai para o perfil de ninguém. As entregas em andamento saem, e a que a pessoa já completou fica pausada."
 - `InitiativeDeck.tsx`, "Quem participa?": apoio "Opcional. Quem você marcar é avisado, entra na conversa e ganha esta entrega em andamento no perfil."
 - `MesaLigacoes.tsx`, "Entregas ligadas": apoio "O que esta iniciativa leva para o perfil de cada pessoa." Para o IC, "O que esta iniciativa leva para o seu perfil."
@@ -90,6 +94,7 @@ Nenhuma rota nova, e nenhuma muda de entrada, saída ou erro. `PATCH /api/people
 model InitiativeParticipant {
   // …
   deliveryDate DateTime? // última data que a Coops gravou na entrega; nulo: a entrega nasceu já entregue, no encerramento
+  deliveryPaused Boolean @default(false) // a Coops pausou a entrega ao cancelar; volta a andar ao reabrir
 }
 ```
 
@@ -110,8 +115,8 @@ export function soltarEntregas(tx, id: string): Promise<string[]>;
 - **Título:** o nome da iniciativa, cortado em 160 caracteres.
 - **`iniciarEntregas`** usa a mesma escolha do encerramento: própria ativa, só a linha; tirada pela pessoa (`updatedById` dela), a linha com o id tirado; senão, cria. Com linha e `deliveryId` nulo, segue a mesma escolha e atualiza a linha.
 - **`decidir`, ao finalizar:** com entrega ativa em andamento, `ATUALIZAR` também com `status: 'ENTREGUE'` e, se a data não foi mudada, `date` de hoje, gravada em `deliveryDate`.
-- **Cancelar:** as linhas ficam. Intocada: `deletedAt`, `updatedById` nulo e `deliveryId` nulo. Mexida e em andamento: `PAUSADA` com `updatedById` nulo, que diz que foi a Coops, e a linha fica.
-- **Reabrir (`DELETE …/close`)** passa a ser transação com a trava. Só se o encerramento foi `CANCELADA`: `iniciarEntregas` para os participantes ativos, e `PAUSADA` com `updatedById` nulo volta a `EM_ANDAMENTO` nas entregas da linha. A que a própria pessoa pausou continua pausada.
+- **Cancelar:** as linhas ficam. Intocada: `deletedAt`, `updatedById` nulo e `deliveryId` nulo. Mexida e em andamento: `PAUSADA`, com `deliveryPaused` na linha, que fica.
+- **Reabrir (`DELETE …/close`)** passa a ser transação com a trava. Só se o encerramento foi `CANCELADA`: `iniciarEntregas` para os participantes ativos, e as entregas `PAUSADA` das linhas com `deliveryPaused` voltam a `EM_ANDAMENTO`; o sinal é apagado em todas. A que a própria pessoa pausou continua pausada.
 - **Peças de "Decidir em conjunto":** `tirarPessoas` segue como a única que tira uma pessoa. A `soltarEntregas` interna de `initiativeClose.ts` muda de nome, para não se confundir com a daqui. O que for comum aos dois arquivos fica em `initiativeDelivery.ts`, sem importação circular.
 - **Entrada:** `POST …/initiatives` cria iniciativa, linhas e entregas em uma transação; `editarParticipantes` chama `iniciarEntregas` com quem entrou.
 - **Novidade:** tipo `ENTREGA`, `meta.kind: 'CONCLUIDA'`, depois da transação, em grupos de 5.

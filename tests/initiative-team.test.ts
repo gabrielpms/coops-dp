@@ -228,6 +228,19 @@ describe('a entrega em andamento, do começo ao fim', () => {
     expect([ativas(ANA), ativas(BRUNO), ativas(CAIO)].map((l) => l.map((d) => d.status))).toEqual([['EM_ANDAMENTO'], ['EM_ANDAMENTO'], ['PAUSADA']]);
     await cancelar(); await reabrir(); expect(ativas(ANA)).toHaveLength(1);
   });
+  it('editar a entrega que o cancelamento pausou não a prende: reabrir devolve, e finalizar conclui', async () => {
+    await editar([BRUNO]); ativas(BRUNO)[0].role = 'Pesquisa'; await cancelar(); expect(linha(BRUNO).deliveryPaused).toBe(true);
+    Object.assign(ativas(BRUNO)[0], { impact: 'Aprendi', updatedById: 'bruno' }); await reabrir();
+    expect([ativas(BRUNO)[0], linha(BRUNO).deliveryPaused]).toMatchObject([{ status: 'EM_ANDAMENTO', impact: 'Aprendi', role: 'Pesquisa' }, false]);
+    await fechar([BRUNO]); expect(ativas(BRUNO)).toMatchObject([{ status: 'ENTREGUE', impact: 'Aprendi' }]);
+  });
+  it('a marca de pausada vale para um cancelamento só, e não muda o estado que a pessoa escolheu', async () => {
+    await editar([ANA, BRUNO]); for (const p of [ANA, BRUNO]) ativas(p)[0].role = 'Pesquisa';
+    await cancelar(); Object.assign(ativas(ANA)[0], { status: 'ENTREGUE', updatedById: 'ana' }); await reabrir();
+    expect([ativas(ANA)[0].status, linha(ANA).deliveryPaused, ativas(BRUNO)[0].status]).toEqual(['ENTREGUE', false, 'EM_ANDAMENTO']);
+    Object.assign(ativas(BRUNO)[0], { status: 'PAUSADA', updatedById: 'bruno' }); await cancelar(); await reabrir(); // agora quem pausou foi ele
+    expect(ativas(BRUNO)[0].status).toBe('PAUSADA');
+  });
   it('quem tirou do perfil não recebe de novo ao reabrir uma cancelada', async () => {
     await editar([ANA, BRUNO]); Object.assign(ativas(ANA)[0], { deletedAt: new Date(), updatedById: 'ana' });
     await cancelar(); await reabrir(); expect([ativas(ANA).length, ativas(BRUNO).length]).toEqual([0, 1]);

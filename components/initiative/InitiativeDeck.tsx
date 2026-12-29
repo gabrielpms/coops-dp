@@ -43,7 +43,7 @@ export function InitiativeDeck({ projectId, people, me, draft, onDraftChange, on
     setBusy(true); setServerError(null);
     try {
       const res = await fetch(`/api/projects/${projectId}/initiatives`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...form, participants: chosen.map((p) => p.id) }) });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({})); // o servidor pode falhar sem corpo, e isso não é falta de conexão
       if (!res.ok) {
         setServerError(data.error ?? 'Não deu para criar. Tente de novo.');
         if (res.status === 400 && chosen.length) { // alguém da lista saiu do projeto
