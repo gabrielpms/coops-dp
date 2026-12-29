@@ -17,6 +17,7 @@ Ideias do PM para a Coops, à espera da decisão do Gabriel. O que ele aceita vi
 | 16 | **Erro da lista de espera junto do campo** | Quem se inscreve | No celular, enviar sem e-mail leva ao campo certo, mas a mensagem fica no fim do formulário, fora da tela. | Pequeno | `docs/iniciativas/landing-escura/qa.md` |
 | 18 | **Nova liderança sem falar em convite** | Manager | O botão diz "Adicionar e enviar convite", e a primeira pergunta também fala em convite, mas nada é enviado: a pessoa entra com a senha provisória que o manager precisa passar a ela. | Pequeno | `docs/iniciativas/testes-de-fluxo/especificacao.md`, achado 2 |
 | 19 | **Nova posição sempre em branco** | Manager | Com a conexão lenta, criar uma posição e abrir "+ Posição" de novo pode trazer a posição recém-criada já preenchida, porque o rascunho atrasado chega depois de ela ser criada. Só foi visto com o atraso forçado. | Pequeno | `docs/iniciativas/testes-de-fluxo/qa.md`, rodada 3 |
+| 20 | **"Definir objetivo" já abre o objetivo** | IC e manager | Na Jornada vazia, o botão leva à tela, e ainda é preciso tocar em "+ Carta" e escolher "Objetivo". Abrir direto na primeira pergunta poupa dois toques. | Pequeno | QA da Jornada vazia |
 
 O que já entrou na fila ou foi entregue saiu desta tabela.
 

@@ -18,7 +18,6 @@ Ordem revista com a [lente estratégica do PM](../.claude/skills/produto/estrate
 | Ordem | Atividade | O que muda | Tamanho | Depende de | Evidência |
 |---|---|---|---|---|---|
 | 1 | **Renomear uma skill sem perder as notas** | Hoje, renomear uma skill do projeto apaga todas as notas dela, de todas as pessoas. As notas passam a acompanhar o novo nome. | Pequeno | | `updateProject`, em `lib/projects.ts`, remove a skill pelo nome e as notas vão junto; revisão de gestão de pessoas, "Ajustes pequenos" |
-| 2 | **Abrir a Jornada pelo próprio perfil** | Sem carta no ciclo, a Jornada do próprio perfil fica fechada, e a pessoa não consegue criar o primeiro objetivo por ali. A carta passa a abrir a tela, que já permite criar. | Pequeno | | Aprovado pelo Gabriel em 28/12/2026; `docs/iniciativas/testes-de-fluxo/especificacao.md`, achado 1 |
 | 3 | **Travar a iniciativa encerrada** | Uma aba antiga ainda grava cartas depois que outra pessoa finaliza. A trava passa a valer no servidor. | Pequeno | | Nas rotas de `app/api/initiatives` a trava está só na tela |
 | 4 | **Rodar os testes a cada pull request** | Tipos, testes e build passam a rodar sozinhos no GitHub. Hoje dependem de alguém lembrar. | Pequeno | | Não existe `.github/workflows` |
 | 5 | **Dizer se o indicador melhora subindo ou caindo** | Indicadores que devem cair, como churn, passam a mostrar progresso. | Pequeno | | QA do Ecossistema |
@@ -40,6 +39,7 @@ Ordem revista com a [lente estratégica do PM](../.claude/skills/produto/estrate
 
 ## Feitas
 
+- **Abrir a Jornada pelo próprio perfil**: a carta Jornada vazia abre a tela, e a pessoa cria o primeiro objetivo. [Especificação](iniciativas/jornada-vazia/especificacao.md).
 - **Atualizar os testes de fluxo**: os 23 roteiros de `e2e/` rodam até o fim com `node e2e/rodar.mjs`. [Especificação](iniciativas/testes-de-fluxo/especificacao.md).
 - **Filtros e chips compartilhados** (PR 164) e **Banner compartilhado** (PR 165), na unificação do design system. A tela Iniciativas ficou de fora e segue na fila.
 - **Mostrar quem abriu a iniciativa**, junto com a [caixa de Novidades](iniciativas/novidades/especificacao.md).
