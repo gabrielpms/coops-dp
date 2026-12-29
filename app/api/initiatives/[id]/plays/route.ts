@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { fail, isResponse, json } from '@/lib/api/http';
-import { initiativeAccess } from '@/lib/initiatives';
+import { closedFail, initiativeAccess, isClosed } from '@/lib/initiatives';
 import { responseFor, toolById } from '@/lib/tools';
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -15,6 +15,7 @@ export async function POST(req: Request, { params }: Ctx) {
   if (!tool) return fail(400, 'Ferramenta desconhecida.');
   const existing = await db.toolPlay.findUnique({ where: { initiativeId_toolId: { initiativeId: id, toolId: tool.id } } });
   if (existing) return json({ play: { id: existing.id } });
+  if (isClosed(ctx.initiative)) return closedFail(); // o deck já jogado continua abrindo para leitura
   const play = await db.toolPlay.create({ data: { initiativeId: id, toolId: tool.id, cards: { create: responseFor(tool, ctx.initiative.product).map((c, position) => ({ ...c, position })) } } });
   return json({ play: { id: play.id } }, 201);
 }

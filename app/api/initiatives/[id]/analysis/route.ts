@@ -1,5 +1,5 @@
 import { fail, isResponse, json } from '@/lib/api/http';
-import { initiativeAccess } from '@/lib/initiatives';
+import { initiativeAccess, openInitiativeAccess } from '@/lib/initiatives';
 import { engineFor, latestRun, publicRun, startRun } from '@/lib/agent/runs';
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -16,7 +16,7 @@ export async function GET(_: Request, { params }: Ctx) {
 /** Cria uma análise com as skills. Sem chave, sem skills ligadas ou sem frente ligada (409 com `code`), a tela cai no agente fixo de antes. */
 export async function POST(_: Request, { params }: Ctx) {
   const { id } = await params;
-  const ctx = await initiativeAccess(id);
+  const ctx = await openInitiativeAccess(id);
   if (isResponse(ctx)) return ctx;
   if (!ctx.initiative.tableOpenedAt) return fail(409, 'Abra a mesa antes de analisar.', { code: 'NO_TABLE' });
   const engine = await engineFor(ctx.initiative.projectId);

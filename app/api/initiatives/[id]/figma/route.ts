@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { fail, isResponse, json, parse } from '@/lib/api/http';
-import { initiativeAccess } from '@/lib/initiatives';
+import { openInitiativeAccess } from '@/lib/initiatives';
 import { figmaImportSchema } from '@/lib/validation';
 import { MAX_FRAMES, listFrames, parseFigmaUrl, renderFrames } from '@/lib/figma';
 import { objectKey, putObject, removeObject, safeName, storageConfigured } from '@/lib/storage';
@@ -13,7 +13,7 @@ const MAX_FILES = 20; // o motor envia no máximo 20 arquivos (lib/agent/context
 /** Importa as telas de um link do Figma como anexos PNG da carta: daí em diante seguem o mesmo caminho dos arquivos enviados à mão. */
 export async function POST(req: Request, { params }: Ctx) {
   const { id } = await params;
-  const ctx = await initiativeAccess(id);
+  const ctx = await openInitiativeAccess(id);
   if (isResponse(ctx)) return ctx;
   if (!storageConfigured()) return fail(503, 'O envio de arquivos ainda não está configurado neste ambiente.');
   if (!ctx.initiative.tableOpenedAt) return fail(409, 'Abra a mesa antes de anexar arquivos.');

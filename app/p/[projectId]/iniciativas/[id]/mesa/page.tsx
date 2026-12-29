@@ -3,6 +3,7 @@ import { currentUser } from '@/lib/session';
 import { db } from '@/lib/db';
 import { accessibleWhere } from '@/lib/projects';
 import { projectReadiness } from '@/lib/agent/readiness';
+import { fullSummary } from '@/lib/agentStub';
 import { MesaClient } from './MesaClient';
 
 export const dynamic = 'force-dynamic';
@@ -18,10 +19,10 @@ export default async function MesaPage({ params }: { params: Promise<{ projectId
   ]);
   const i = await db.initiative.findFirst({
     where: { id, projectId, project: accessibleWhere(u.id) },
-    include: { contextCards: true, attachments: { where: { uploaded: true }, orderBy: { createdAt: 'asc' } }, doubts: { where: { resolved: true }, orderBy: { position: 'asc' } } },
+    include: { contextCards: true, attachments: { where: { uploaded: true }, orderBy: { createdAt: 'asc' } }, doubts: { where: { resolved: true }, orderBy: { position: 'asc' }, include: { messages: { where: { role: 'USER' }, orderBy: { createdAt: 'asc' } } } } },
   });
   if (!i) notFound();
-  if (!i.tableOpenedAt) redirect(`/p/${projectId}/iniciativas/${id}`);
+  if (!i.tableOpenedAt && i.status !== 'ENCERRADA') redirect(`/p/${projectId}/iniciativas/${id}`);
   return (
     <MesaClient
       user={{ name: u.name, email: u.email, role: u.role, avatar: u.avatar as any }} projectId={projectId}
@@ -29,7 +30,7 @@ export default async function MesaPage({ params }: { params: Promise<{ projectId
       readiness={readiness} hasAnalysis={!!done} isOwner={project?.ownerId === u.id}
       cards={i.contextCards.map((c) => ({ kind: c.kind, text: c.text, links: c.links }))}
       attachments={i.attachments.map((a) => ({ id: a.id, kind: a.kind, name: a.name, size: a.size }))}
-      resolved={i.doubts.map((d) => ({ question: d.question, summary: d.summary ?? '' }))}
+      resolved={i.doubts.map((d) => ({ question: d.question, summary: fullSummary(d.summary, d.messages.map((m) => m.text)) }))}
     />
   );
 }

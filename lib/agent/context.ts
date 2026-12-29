@@ -1,4 +1,5 @@
 import { db } from '@/lib/db';
+import { fullSummary } from '@/lib/agentStub';
 import { CONTEXT_META, CONTEXT_KINDS } from '@/lib/validation';
 
 export type Material = 'tela' | 'documento' | 'planilha' | 'apresentacao' | 'video' | 'outro';
@@ -31,7 +32,7 @@ export async function loadRunInput(initiativeId: string): Promise<RunInput | nul
     where: { id: initiativeId },
     include: {
       project: { include: { indicators: { orderBy: { position: 'asc' } }, competitors: { orderBy: { position: 'asc' } } } },
-      contextCards: true, doubts: { where: { resolved: true }, orderBy: { position: 'asc' } }, attachments: { where: { uploaded: true }, orderBy: { createdAt: 'asc' } },
+      contextCards: true, doubts: { where: { resolved: true }, orderBy: { position: 'asc' }, include: { messages: { where: { role: 'USER' }, orderBy: { createdAt: 'asc' } } } }, attachments: { where: { uploaded: true }, orderBy: { createdAt: 'asc' } },
     },
   });
   if (!i) return null;
@@ -40,7 +41,7 @@ export async function loadRunInput(initiativeId: string): Promise<RunInput | nul
     initiative: { product: i.product, problem: i.problem ?? '', need: i.need || i.deducedNeed || '' },
     project: { name: i.project.name, segment: i.project.segment, strategy: i.project.strategy ?? '', indicators: i.project.indicators.map((x) => x.name), competitors: i.project.competitors.map((x) => x.name) },
     cards: [...i.contextCards].sort((a, b) => order(a.kind) - order(b.kind)).map((c) => ({ kind: c.kind, title: CONTEXT_META[c.kind as keyof typeof CONTEXT_META]?.title ?? c.kind, text: c.text, links: c.links })),
-    doubts: i.doubts.map((d) => ({ question: d.question, summary: d.summary ?? '' })),
+    doubts: i.doubts.map((d) => ({ question: d.question, summary: fullSummary(d.summary, d.messages.map((m) => m.text)) })),
     attachments: i.attachments.map((a) => ({ id: a.id, kind: a.kind, name: a.name, mime: a.mime, size: a.size, material: materialOf(a.mime) })),
   };
 }

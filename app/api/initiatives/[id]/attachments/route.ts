@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { fail, isResponse, json, parse } from '@/lib/api/http';
-import { initiativeAccess } from '@/lib/initiatives';
+import { openInitiativeAccess } from '@/lib/initiatives';
 import { ALLOWED_MIME, MAX_FILE_BYTES, objectKey, presignUpload, storageConfigured } from '@/lib/storage';
 import { attachmentRequestSchema } from '@/lib/validation';
 
@@ -9,7 +9,7 @@ type Ctx = { params: Promise<{ id: string }> };
 /** Passo 1: pede permissão de envio. Devolve a URL assinada; o navegador envia o arquivo direto ao bucket. */
 export async function POST(req: Request, { params }: Ctx) {
   const { id } = await params;
-  const ctx = await initiativeAccess(id);
+  const ctx = await openInitiativeAccess(id);
   if (isResponse(ctx)) return ctx;
   if (!storageConfigured()) return fail(503, 'O envio de arquivos ainda não está configurado neste ambiente.');
   if (!ctx.initiative.tableOpenedAt) return fail(409, 'Abra a mesa antes de anexar arquivos.');

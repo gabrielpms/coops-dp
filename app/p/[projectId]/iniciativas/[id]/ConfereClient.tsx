@@ -2,6 +2,7 @@
 import { Card } from '@/components/ds/Card';
 import { TextArea } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
+import { LongText } from '@/components/ds/LongText';
 import { useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
@@ -66,7 +67,7 @@ export function ConfereClient({ user, projectId, initiative, doubts }: {
               <AgentCardIcon kind="ctx" />
               <span style={label(11, '0.08em')}>{String(n + 1).padStart(2, '0')} CONTEXTO · RESOLVIDO COM O AGENTE</span>
               <span style={{ fontSize: 'var(--fs-15)', fontWeight: 700, lineHeight: 1.3 }}>{d.question}</span>
-              <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}>{d.summary}</span>
+              <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}><LongText about={d.question}>{d.summary}</LongText></span>
               {!initiative.tableOpened && <Button variant="dark" size="sm" disabled={busy} onClick={() => reopen(d.id)} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Reabrir dúvida</Button>}
             </Card>
           ) : (
@@ -95,7 +96,7 @@ export function ConfereClient({ user, projectId, initiative, doubts }: {
           <p style={{ margin: 0, fontSize: 'var(--fs-20)', fontWeight: 700, lineHeight: 1.3 }}>{current.question}</p>
           <div role="log" aria-live="polite" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
             {current.messages.map((m) => (
-              <div key={m.id} className="ag-msg" style={{ alignSelf: m.role === 'USER' ? 'flex-end' : 'flex-start', maxWidth: '85%', borderRadius: 'var(--r-14)', padding: '10px 14px', fontSize: 'var(--fs-15)', lineHeight: 1.45, background: m.role === 'USER' ? 'var(--ink-600)' : '#9BE3C3', color: m.role === 'USER' ? 'var(--paper)' : 'var(--ink-900)' }}>{m.text}</div>
+              <div key={m.id} className="ag-msg" style={{ alignSelf: m.role === 'USER' ? 'flex-end' : 'flex-start', maxWidth: '85%', overflowWrap: 'anywhere', whiteSpace: 'pre-line', borderRadius: 'var(--r-14)', padding: '10px 14px', fontSize: 'var(--fs-15)', lineHeight: 1.45, background: m.role === 'USER' ? 'var(--ink-600)' : '#9BE3C3', color: m.role === 'USER' ? 'var(--paper)' : 'var(--ink-900)' }}>{m.text}</div>
             ))}
           </div>
           {lastIsAgent ? (

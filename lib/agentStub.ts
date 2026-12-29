@@ -18,14 +18,18 @@ export function deduceNeed(i: InitiativeText): string {
   return `Melhorar "${i.product}" [CONFIRMAR qual resultado o negócio espera]`;
 }
 
-/** Resposta do agente: sempre fecha com "Entendi assim: … Entendi certo?". */
-export function agentReply(userText: string): string {
-  const t = userText.trim().replace(/\s+/g, ' ');
-  const short = t.length > 280 ? `${t.slice(0, 277)}…` : t;
-  return `Entendi assim: ${short.endsWith('.') ? short : `${short}.`} Entendi certo?`;
-}
+/** O que a pessoa explicou na dúvida: todas as mensagens dela, em ordem e sem corte. É o que vira o resumo da mesa e da análise. */
+export const understood = (userTexts: string[]) => userTexts.map((t) => t.trim()).filter(Boolean).map((t) => (/[.!?…]$/.test(t) ? t : `${t}.`)).join('\n\n');
 
-export const understoodSummary = (agentText: string) => agentText.replace(/^Entendi assim:\s*/, '').replace(/\s*Entendi certo\?$/, '');
+/** Resposta do agente: sempre fecha com "Entendi assim: … Entendi certo?". */
+export const agentReply = (userTexts: string[]) => `Entendi assim: ${understood(userTexts)} Entendi certo?`;
+
+/** Até 12/2026 o resumo guardava só 277 caracteres da última resposta. Quando é esse o caso, devolve a mensagem original inteira. */
+export function fullSummary(summary: string | null, userTexts: string[]): string {
+  const last = userTexts.at(-1) ?? '';
+  const flat = last.trim().replace(/\s+/g, ' ');
+  return flat.length > 280 && summary === `${flat.slice(0, 277)}….` ? last.trim() : summary ?? '';
+}
 
 /** Momento fixo do M8.3 (o M9 troca pela análise real): mais contexto na mesa avança o momento. */
 export function identifyMoment(cardCount: number, resolvedDoubts: number): { moment: number; reason: string } {
