@@ -6,6 +6,9 @@ import { Button, buttonClass } from '@/components/ds/Button';
 import { LongText } from '@/components/ds/LongText';
 import { retriggerAlerts } from '@/lib/alerts/client';
 import { ClaudeAnalysisSheet } from '@/components/initiative/ClaudeAnalysisSheet';
+import { MesaLigacoes, type MesaDelivery, type MesaPath } from '@/components/initiative/MesaLigacoes';
+import { UnreadMark, unreadBy } from '@/components/initiative/MaterialClaude';
+import { mimeOf, needsShrink, shrinkImage } from '@/components/initiative/prepareFile';
 import { McpDeck } from '@/components/admin/McpDeck';
 import type { Readiness } from '@/lib/agent/readiness';
 import { useEffect, useRef, useState } from 'react';
@@ -19,19 +22,19 @@ import { CONTEXT_KINDS, CONTEXT_META } from '@/lib/validation';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
 type Kind = (typeof CONTEXT_KINDS)[number];
-type Att = { id: string; kind: string; name: string; size: number };
+type Att = { id: string; kind: string; name: string; mime: string; size: number };
 const sizeLabel = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
 type Card = { kind: string; text: string; links: string[] };
 const MOMENTS = ['', 'Entendimento do desafio', 'Soft prepare', 'Explore the solutions', 'Risk mitigation', 'Articulando decisões'];
 const CLOSED_MSG = 'Esta iniciativa foi encerrada. Reabra para fazer mudanças.'; // a mesma da API
 const OUTCOMES = { ENTREGUE: 'Entregue', PARCIAL: 'Entregue em parte', CANCELADA: 'Cancelada' } as const;
 
-export function MesaClient({ user, projectId, initiative, cards, attachments, resolved, hasAnalysis, isOwner }: {
+export function MesaClient({ user, projectId, initiative, cards, attachments, paths, deliveries, resolved, hasAnalysis, isOwner }: {
   readiness: Readiness;
-  /** já existe uma análise concluída do agente para esta iniciativa */ hasAnalysis: boolean; /** quem vê é o dono do projeto (cuida da chave da Anthropic) */ isOwner: boolean;
+  /** já existe uma análise concluída do agente para esta iniciativa */ hasAnalysis: boolean; /** quem vê é o dono do projeto (cuida de Integrações) */ isOwner: boolean;
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; projectId: string;
   initiative: { id: string; product: string; problem: string; need: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; momentReason: string; closeOutcome: string | null; closeNote: string };
-  cards: Card[]; attachments: Att[]; resolved: { question: string; summary: string }[];
+  cards: Card[]; attachments: Att[]; paths: MesaPath[]; deliveries: MesaDelivery[]; resolved: { question: string; summary: string }[];
 }) {
   const { refresh, go } = useCoopsRouter();
   const closed = initiative.status === 'ENCERRADA';
@@ -49,6 +52,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
   const filesOf = (k: string) => attachments.filter((a) => a.kind === k);
   const onTable = (k: string): Card | undefined => cards.find((c) => c.kind === k) ?? (filesOf(k).length ? { kind: k, text: '', links: [] } : undefined);
   const [uploading, setUploading] = useState(false);
+  const [preparing, setPreparing] = useState(false); // a imagem grande sendo reduzida, antes do envio
   const [figmaUrl, setFigmaUrl] = useState('');
   const [importing, setImporting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -76,11 +80,13 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
   const saveCard = async () => { const pending = link.trim(); const all = pending && !links.includes(pending) ? [...links, pending] : links; if (!text.trim() && !all.length && filesOf(editing!).length) { setEditing(null); return; } if (await call(`${api}/context/${editing}`, 'PUT', { text, links: all })) { if (!onTable(editing!)) capture(); delete kept.current[editing!]; setEditing(null); refresh(); } };
   const remove = async () => { if (await call(`${api}/context/${editing}`, 'DELETE')) { delete kept.current[editing!]; setEditing(null); refresh(); } };
   /** Envio em 3 passos: pede a URL, envia direto ao armazenamento e confirma. */
-  const upload = async (file: File) => {
+  const upload = async (original: File) => {
     if (!editing) return;
-    setUploading(true); setError(null);
+    setUploading(true); setError(null); setNotice(null);
     try {
-      const mime = file.type || 'application/octet-stream';
+      let small: File | null = null;
+      if (needsShrink(original)) { setPreparing(true); small = await shrinkImage(original); setPreparing(false); }
+      const file = small ?? original, mime = mimeOf(file);
       const res = await fetch(`${api}/attachments`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: editing, name: file.name, mime, size: file.size }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { fail(data, 'Não deu para enviar. Tente de novo.'); return; }
@@ -88,6 +94,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
       if (!put.ok) { await fetch(`/api/attachments/${data.attachment.id}`, { method: 'DELETE' }).catch(() => {}); setError('O envio falhou. Tente de novo.'); return; }
       const ok = await fetch(`/api/attachments/${data.attachment.id}`, { method: 'PATCH' });
       if (!ok.ok) { fail(await ok.json().catch(() => ({})), 'O envio não foi confirmado.'); return; }
+      if (small) setNotice(`${file.name}: a imagem foi reduzida de ${sizeLabel(original.size)} para ${sizeLabel(file.size)}, para o Claude conseguir ler.`);
       refresh();
     } catch { setError('Sem conexão. Tente de novo.'); } finally { setUploading(false); }
   };
@@ -148,7 +155,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
               <Card as="div" key={k} data-card-id={k} size="free" className="" bg={m.bg}>
                 <span style={label(11, '0.08em')}>{m.title.toUpperCase()}</span>
                 {c.text && <span style={{ fontSize: 'var(--fs-15)', lineHeight: 1.4, whiteSpace: 'pre-wrap' }}>{c.text}</span>}
-                {filesOf(k).map((f) => <a key={f.id} href={`/api/attachments/${f.id}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontSize: 'var(--fs-13)', wordBreak: 'break-all' }}>📎 {f.name} · {sizeLabel(f.size)}</a>)}
+                {filesOf(k).map((f) => <span key={f.id} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><a href={`/api/attachments/${f.id}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontSize: 'var(--fs-13)', wordBreak: 'break-all' }}>📎 {f.name} · {sizeLabel(f.size)}</a><UnreadMark file={f} /></span>)}
                 {c.links.map((l) => <a key={l} href={/^https?:\/\//i.test(l) ? l : `https://${l}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontSize: 'var(--fs-13)', wordBreak: 'break-all' }}>{l}</a>)}
                 {canEdit && <Button variant="dark" size="sm" onClick={() => open(k)} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Editar</Button>}
               </Card>
@@ -157,6 +164,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
             ) : null;
           })}
         </section>
+        <MesaLigacoes projectId={projectId} initiativeId={initiative.id} paths={paths} deliveries={deliveries} />
       </div>
 
       {editing && (
@@ -173,17 +181,18 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
             {filesOf(editing).map((f) => (
               <div key={f.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', background: 'var(--ink-600)', borderRadius: 'var(--r-12)', padding: '4px 4px 4px 12px' }}>
-                <a href={`/api/attachments/${f.id}`} target="_blank" rel="noopener noreferrer" style={{ flex: '1 1 auto', minWidth: 0, fontSize: 'var(--fs-14)', color: 'var(--paper)', overflowWrap: 'anywhere' }}>📎 {f.name} · {sizeLabel(f.size)}</a>
+                <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', padding: '6px 0' }}><a href={`/api/attachments/${f.id}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 'var(--fs-14)', color: 'var(--paper)', overflowWrap: 'anywhere' }}>📎 {f.name} · {sizeLabel(f.size)}</a><UnreadMark file={f} /></span>
                 {canEdit && <button type="button" aria-label={`Remover ${f.name}`} onClick={() => removeFile(f.id)} style={{ width: 44, height: 44, border: 0, background: 'transparent', color: 'var(--paper)', cursor: 'pointer' }}>✕</button>}
               </div>
             ))}
             {canEdit && (<>
             <span style={{ fontSize: 'var(--fs-12)', color: 'var(--ink-300)', marginTop: 4 }}>TELAS DO MATERIAL · escolha como enviar</span>
             <label className={buttonClass('ghost', 'md')} style={{ alignSelf: 'flex-start', cursor: uploading ? 'wait' : 'pointer' }}>
-              {uploading ? 'Enviando…' : '+ Subir PNG, PDF ou outro arquivo'}
+              {preparing ? 'Preparando a imagem…' : uploading ? 'Enviando…' : '+ Subir PNG, PDF ou outro arquivo'}
               <input type="file" disabled={uploading || importing} style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void upload(f); }} />
             </label>
-            <span style={{ fontSize: 'var(--fs-12)', color: 'var(--ink-300)' }}>Imagem, PDF, Office, texto ou vídeo, até 25 MB.</span>
+            <span style={{ fontSize: 'var(--fs-12)', color: 'var(--ink-300)' }}>Imagem, PDF, Office, texto ou vídeo, até 25 MB. O Claude lê texto, e imagem e PDF de até 3 MB; imagem maior é reduzida no envio. PowerPoint, Word, Excel e vídeo ficam só para o time: para ele ler, exporte em PDF.</span>
+            {preparing && <span role="status" style={{ fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--deck-agente)' }}>Reduzindo a imagem para o Claude conseguir ler. Pode levar alguns segundos.</span>}
             <form onSubmit={(e) => { e.preventDefault(); void importFigma(figmaUrl); }} style={{ display: 'flex', gap: 'var(--sp-8)', marginTop: 6 }}>
               <Input type="text" aria-label="Link do Figma" placeholder="Ou cole um link do Figma (arquivo, página ou frame)" value={figmaUrl} onChange={(e) => setFigmaUrl(e.target.value)} disabled={importing} style={{ flex: '1 1 auto' }} />
               <Button variant="dark" type="submit" disabled={importing || !figmaUrl.trim()} style={{ cursor: importing ? 'wait' : 'pointer', opacity: figmaUrl.trim() ? 1 : 0.5 }}>{importing ? 'Importando…' : 'Importar telas'}</Button>
@@ -212,7 +221,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
           <Button variant="primary" size="md" disabled={busy} onClick={closed ? dismissClosing : finish} style={{ cursor: busy ? 'wait' : 'pointer', alignSelf: 'flex-start' }}>{closed ? 'Fechar' : busy ? 'Salvando…' : 'Finalizar e registrar no perfil'}</Button>
         </BottomSheet>
       )}
-      {claude === 'panel' && <ClaudeAnalysisSheet api={api} initiativeId={initiative.id} product={initiative.product} analyzed={hasAnalysis} onClose={() => { setClaude('off'); refresh(); }} onConnect={() => setClaude('connect')} onDone={() => go(`/p/${projectId}/iniciativas/${initiative.id}/analise`)} />}
+      {claude === 'panel' && <ClaudeAnalysisSheet api={api} initiativeId={initiative.id} product={initiative.product} analyzed={hasAnalysis} files={attachments.length} unread={unreadBy(attachments).map((a) => a.name)} onClose={() => { setClaude('off'); refresh(); }} onConnect={() => setClaude('connect')} onDone={() => go(`/p/${projectId}/iniciativas/${initiative.id}/analise`)} />}
       {claude === 'connect' && <McpDeck onClose={() => setClaude('panel')} />}
     </div>
   );

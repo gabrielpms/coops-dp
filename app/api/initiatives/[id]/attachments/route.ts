@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
 import { fail, isResponse, json, parse } from '@/lib/api/http';
 import { openInitiativeAccess } from '@/lib/initiatives';
+import { mimeOf } from '@/lib/material';
 import { ALLOWED_MIME, MAX_FILE_BYTES, objectKey, presignUpload, storageConfigured } from '@/lib/storage';
 import { attachmentRequestSchema } from '@/lib/validation';
 
@@ -15,9 +16,10 @@ export async function POST(req: Request, { params }: Ctx) {
   if (!ctx.initiative.tableOpenedAt) return fail(409, 'Abra a mesa antes de anexar arquivos.');
   const body = await parse(req, attachmentRequestSchema);
   if (isResponse(body)) return body;
-  if (!ALLOWED_MIME.includes(body.mime)) return fail(400, 'Esse tipo de arquivo não é aceito. Use imagem, PDF, Office, texto ou vídeo.');
+  const mime = mimeOf(body.name, body.mime);
+  if (!ALLOWED_MIME.includes(mime)) return fail(400, 'Esse tipo de arquivo não é aceito. Use imagem, PDF, Office, texto ou vídeo.');
   if (body.size > MAX_FILE_BYTES) return fail(400, 'O arquivo passa de 25 MB.');
   const key = objectKey(id, body.name);
-  const a = await db.attachment.create({ data: { initiativeId: id, kind: body.kind, name: body.name, mime: body.mime, size: body.size, key, uploadedById: ctx.user.id } });
-  return json({ attachment: { id: a.id }, uploadUrl: await presignUpload(key, body.mime) }, 201);
+  const a = await db.attachment.create({ data: { initiativeId: id, kind: body.kind, name: body.name, mime, size: body.size, key, uploadedById: ctx.user.id } });
+  return json({ attachment: { id: a.id }, uploadUrl: await presignUpload(key, mime) }, 201);
 }

@@ -3,6 +3,7 @@ import { currentUser } from '@/lib/session';
 import { db } from '@/lib/db';
 import { accessibleWhere } from '@/lib/projects';
 import { projectReadiness } from '@/lib/agent/readiness';
+import { tableLinks } from '@/lib/initiativeLinks';
 import { fullSummary } from '@/lib/agentStub';
 import { MesaClient } from './MesaClient';
 
@@ -23,13 +24,15 @@ export default async function MesaPage({ params }: { params: Promise<{ projectId
   });
   if (!i) notFound();
   if (!i.tableOpenedAt && i.status !== 'ENCERRADA') redirect(`/p/${projectId}/iniciativas/${id}`);
+  const { paths, deliveries } = await tableLinks(id, projectId);
   return (
     <MesaClient
       user={{ name: u.name, email: u.email, role: u.role, avatar: u.avatar as any }} projectId={projectId}
       initiative={{ id: i.id, product: i.product, problem: i.problem ?? '', need: i.need || i.deducedNeed || '', status: i.status, moment: i.moment, momentReason: i.momentReason ?? '', closeOutcome: i.closeOutcome, closeNote: i.closeNote ?? '' }}
       readiness={readiness} hasAnalysis={!!done} isOwner={project?.ownerId === u.id}
       cards={i.contextCards.map((c) => ({ kind: c.kind, text: c.text, links: c.links }))}
-      attachments={i.attachments.map((a) => ({ id: a.id, kind: a.kind, name: a.name, size: a.size }))}
+      attachments={i.attachments.map((a) => ({ id: a.id, kind: a.kind, name: a.name, mime: a.mime, size: a.size }))}
+      paths={paths} deliveries={deliveries}
       resolved={i.doubts.map((d) => ({ question: d.question, summary: fullSummary(d.summary, d.messages.map((m) => m.text)) }))}
     />
   );

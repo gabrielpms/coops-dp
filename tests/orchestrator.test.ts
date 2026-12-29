@@ -58,6 +58,9 @@ describe('material', () => {
     expect(sendable(i).map((a) => a.id)).toEqual(['1']);
     expect(hasScreens(i)).toBe(true);
     expect(hasScreens(base)).toBe(false);
+    // o motor pela chave converte apresentação no container; o conector, não
+    const deck: RunInput = { ...base, attachments: [{ id: '3', kind: 'FLUXO', name: 'p', mime: 'application/vnd.ms-powerpoint', size: 1, material: 'apresentacao' }] };
+    expect([hasScreens(deck), hasScreens(deck, 'MCP')]).toEqual([true, false]);
   });
 });
 

@@ -3,7 +3,8 @@ import { db } from '@/lib/db';
 import { accessibleWhere } from '@/lib/projects';
 import { readSkill } from '@/lib/agent/catalog.server';
 import { ENGINE_SKILLS, FRONT_KEYS, type EngineSkillKey } from '@/lib/agent/catalog';
-import { loadRunInput, sendable, type RunInput } from '@/lib/agent/context';
+import { hasScreens, loadRunInput, readable, unread, type RunInput } from '@/lib/agent/context';
+import { isText } from '@/lib/material';
 import { fallbackRouter, initialState, LABELS, planFronts, step, withTools, type RunState, type StepId } from '@/lib/agent/orchestrator';
 import { asMcpHint, consolidarPrompt, frontPrompt, referencesText, routerPrompt, systemMcp } from '@/lib/agent/prompts';
 import { OMISSIONS, omitSections } from '@/lib/agent/omissions';
@@ -52,13 +53,37 @@ type Next =
 
 const STEP_SKILL: Record<StepId, EngineSkillKey> = { rotear: 'integrada', heuristica: 'heuristica', metricas: 'metricas', estrategia: 'estrategia', consolidar: 'integrada' };
 
+/** Por que heurística e métricas não rodaram, quando nenhum arquivo é uma tela que o Claude consegue abrir. Vai para as suposições do parecer. */
+function whyNoScreens(input: RunInput, off: readonly EngineSkillKey[]): string[] {
+  const fronts = (['heuristica', 'metricas'] as const).filter((k) => !off.includes(k));
+  if (hasScreens(input, 'MCP') || !fronts.length) return [];
+  const out = unread(input), rest = out.length - 3;
+  const files = out.slice(0, 3).map((a) => `"${a.name}" (${a.why})`).join(', ') + (rest > 0 ? ` e mais ${rest}` : '');
+  const names = { heuristica: 'heurística', metricas: 'métricas' };
+  return [`Sem ${fronts.map((k) => names[k]).join(' e ')} nesta análise: não havia tela que o Claude conseguisse abrir${files ? `. Ficaram de fora: ${files}. Exporte em PDF ou imagem de até 3 MB e analise de novo` : ''}.`];
+}
+
+/** Guarda o roteamento e planeja as frentes que o conector consegue fazer com o material. */
+function route(state: RunState, router: NonNullable<Resultados['rotear']>, input: RunInput, off: readonly EngineSkillKey[]) {
+  state.results.rotear = { ...router, suposicoes: [...router.suposicoes, ...whyNoScreens(input, off)] };
+  state.steps.push(...planFronts(router, input, off, 'MCP').map(step), step('consolidar'));
+}
+
+/** Análise aberta antes da regra do que o Claude lê: sai a frente de telas que ainda não rodou e não tem tela para ver. */
+function openState(run: { state: unknown }, input: RunInput, off: readonly EngineSkillKey[]): RunState {
+  const state = structuredClone(run.state as RunState);
+  if (hasScreens(input, 'MCP')) return state;
+  const steps = state.steps.filter((s) => s.status === 'DONE' || (s.id !== 'heuristica' && s.id !== 'metricas'));
+  if (steps.length < state.steps.length && state.results.rotear) state.results.rotear.suposicoes = [...(state.results.rotear.suposicoes ?? []), ...whyNoScreens(input, off)];
+  return { ...state, steps };
+}
+
 /** Resolve o que não precisa do Claude: sem o orquestrador, o roteamento é por regra. */
 function settle(state: RunState, input: RunInput, off: readonly EngineSkillKey[]) {
   const cur = state.steps.find((s) => s.status !== 'DONE');
   if (cur?.id === 'rotear' && off.includes('integrada')) {
-    state.results.rotear = fallbackRouter(input);
     cur.status = 'DONE';
-    state.steps.push(...planFronts(state.results.rotear, input, off).map(step), step('consolidar'));
+    route(state, fallbackRouter(input, 'MCP'), input, off);
   }
 }
 
@@ -77,13 +102,29 @@ function promptFor(id: StepId, input: RunInput, results: Resultados): string {
   return frontPrompt(id, input, results);
 }
 
+/** Os arquivos que o conector entrega, com as telas numeradas como o método cita (Tela 1, Tela 2…). */
+function filesText(input: RunInput, id: StepId): string {
+  const files = readable(input);
+  if (id === 'consolidar' || !files.length) return '';
+  const row = (label: string, a: (typeof files)[number]) => `- ${label} · id ${a.id} · ${a.name} (${a.mime})`;
+  const screens = files.filter((a) => !isText(a.mime)), texts = files.filter((a) => isText(a.mime));
+  return [
+    // no roteamento, para propor a core action pelas telas e não pelo nome dos arquivos
+    `ARQUIVOS DO MATERIAL (${id === 'rotear' && screens.length ? 'veja as telas antes de propor a core action; ' : ''}use obter_anexo com o id${screens.length ? ', na ordem: Tela 1, Tela 2…' : ''}):`,
+    ...screens.map((a, n) => row(`Tela ${n + 1}`, a)), ...texts.map((a) => row('Texto', a)),
+  ].join('\n');
+}
+/** Os que ele não entrega, para a análise não supor o conteúdo pelo nome. */
+function unreadText(input: RunInput): string {
+  const out = unread(input);
+  return out.length ? `ARQUIVOS NÃO LIDOS (estão na mesa, mas o conector não entrega; não contam como tela):\n${out.map((a) => `- ${a.name}: ${a.why}`).join('\n')}\nNão suponha o conteúdo deles. Se fizerem falta para uma conclusão, diga que não foram lidos.` : '';
+}
+
 /** Texto do briefing do passo atual: instruções do ambiente, a skill (conteúdo do repositório), o contexto e o formato de saída. */
 async function briefing(run: { id: string; initiativeId: string }, state: RunState, input: RunInput, off: readonly EngineSkillKey[]): Promise<Next> {
   const cur = state.steps.find((s) => s.status !== 'DONE');
   const pub = publicRun(await db.agentRun.findUniqueOrThrow({ where: { id: run.id } }));
   if (!cur) return { done: true, run: pub };
-  const files = cur.id === 'consolidar' ? [] : sendable(input); // no roteamento, para propor a core action pelas telas e não pelo nome dos arquivos
-  const anexos = files.length ? `\n\nARQUIVOS DO MATERIAL (${cur.id === 'rotear' ? 'veja as telas antes de propor a core action; ' : ''}use obter_anexo com o id, na ordem: Tela 1, Tela 2…):\n${files.map((a, n) => `- Tela ${n + 1} · id ${a.id} · ${a.name} (${a.mime})`).join('\n')}` : '';
   const skill = await stepSkill(cur.id, off);
   const references = skill ? referencesText(run.initiativeId, skill.references, missingReferences(skill.content, skill.references)) : '';
   const text = [
@@ -91,7 +132,9 @@ async function briefing(run: { id: string; initiativeId: string }, state: RunSta
     systemMcp(!!references),
     skill ? `SKILL "${skill.dir}" (siga este método):\n\n${omitSections(skill.content, OMISSIONS[cur.id]).text}` : '',
     references,
-    asMcpHint(promptFor(cur.id, input, state.results)) + anexos,
+    asMcpHint(promptFor(cur.id, input, state.results)),
+    filesText(input, cur.id),
+    unreadText(input),
     `QUANDO TERMINAR: chame enviar_resultado com iniciativaId "${run.initiativeId}", passo "${cur.id}" e o objeto no argumento "resultado". A resposta traz o próximo passo.`,
   ].filter(Boolean).join('\n\n---\n\n');
   return { done: false, stepId: cur.id, run: pub, text };
@@ -113,8 +156,8 @@ export async function nextBriefing(user: SessionUser, initiativeId: string, rest
     settle(state, input, off);
     run = await db.agentRun.create({ data: { initiativeId, createdById: user.id, source: 'MCP', status: 'RUNNING', model: 'claude (usuário)', state: state as unknown as Prisma.InputJsonValue, input: input as unknown as Prisma.InputJsonValue } });
   }
-  const state = run.state as unknown as RunState;
-  return { ok: true, next: await briefing(run, state, run.input as unknown as RunInput, off) };
+  const input = run.input as unknown as RunInput;
+  return { ok: true, next: await briefing(run, openState(run, input, off), input, off) };
 }
 
 const MAX_ISSUES = 40;
@@ -135,9 +178,9 @@ export async function submitStep(user: SessionUser, initiativeId: string, stepId
   if (!a.ok) return a;
   const run = await currentRun(initiativeId);
   if (!run || !isOpen(run)) return bad('Não há análise em andamento para esta iniciativa. Chame obter_briefing para começar.');
-  const state = structuredClone(run.state as unknown as RunState);
   const input = run.input as unknown as RunInput;
   const off = await ownerOff(a.initiative.projectId);
+  const state = openState(run, input, off);
   const cur = state.steps.find((s) => s.status !== 'DONE');
   if (!cur) return bad('Esta análise já terminou.');
   if (cur.id !== stepId) return bad(`O passo atual é "${cur.id}", não "${stepId}". Envie o resultado do passo atual.`);
@@ -148,9 +191,8 @@ export async function submitStep(user: SessionUser, initiativeId: string, stepId
   if (!parsed.success) return bad(refusal(parsed.error.issues));
 
   if (cur.id === 'rotear') {
-    state.results.rotear = parsed.data as never;
     cur.status = 'DONE';
-    state.steps.push(...planFronts(state.results.rotear!, input, off).map(step), step('consolidar'));
+    route(state, parsed.data as NonNullable<Resultados['rotear']>, input, off);
   } else if (cur.id === 'consolidar') {
     state.results.consolidar = withTools(parsed.data as never);
     cur.status = 'DONE';
@@ -178,9 +220,10 @@ export async function referenceFor(user: SessionUser, initiativeId: string, file
   const a = await access(user, initiativeId);
   if (!a.ok) return a;
   const run = await currentRun(initiativeId);
-  const cur = run && isOpen(run) ? (run.state as unknown as RunState).steps.find((s) => s.status !== 'DONE') : null;
+  const off = await ownerOff(a.initiative.projectId);
+  const cur = run && isOpen(run) ? openState(run, run.input as unknown as RunInput, off).steps.find((s) => s.status !== 'DONE') : null;
   if (!cur) return bad('Não há análise em andamento para esta iniciativa. Chame obter_briefing para começar.');
-  const skill = await stepSkill(cur.id, await ownerOff(a.initiative.projectId));
+  const skill = await stepSkill(cur.id, off);
   if (!skill?.references.length) return bad(`O passo atual ("${cur.id}") não tem referências para ler. Siga o briefing.`);
   return readReference(skill.references, file, pick);
 }

@@ -5,6 +5,7 @@ import { Button, ButtonLink } from '@/components/ds/Button';
 import { InlineNotice } from '@/components/ds/InlineNotice';
 import { useCardSaves, type Decision } from '@/components/initiative/useCardSaves';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { BackLink } from '@/components/ds/BackLink';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
@@ -16,13 +17,17 @@ import { MOMENTS, type Tool } from '@/lib/tools';
 type RCard = { id: string; title: string; tag: string; description: string; impact: string; effort: string; metric: string; nextStep: string; decision: Decision | null; note: string };
 type Play = { id: string; toolId: string; cards: RCard[] };
 
-export function MomentoClient({ user, projectId, initiative, tools, plays }: {
+export function MomentoClient({ user, projectId, initiative, tools, plays, initialDeck }: {
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; projectId: string;
   initiative: { id: string; product: string; moment: number; reason: string; closed: boolean }; tools: Tool[]; plays: Play[];
+  /** ferramenta cujo deck já abre na chegada (`?deck=`, vindo da mesa) */ initialDeck: string | null;
 }) {
-  const { refresh } = useCoopsRouter();
+  const { refresh, go } = useCoopsRouter();
+  const router = useRouter(); // sem a cortina: a página é a mesma
+  const path = usePathname();
+  const fromMesa = useSearchParams().get('carta'); // a carta tocada na mesa
   const canPlay = !initiative.closed;
-  const [openPlay, setOpenPlay] = useState<string | null>(null);
+  const [openPlay, setOpenPlay] = useState<string | null>(() => plays.find((p) => p.toolId === initialDeck)?.id ?? null);
   const [grid, setGrid] = useState(false); // leque com todas as cartas
   const [facet, setFacet] = useState<'how' | 'notes'>('how');
   const [wait, setWait] = useState(false); // deck sendo montado
@@ -34,7 +39,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays }: {
   const cards = (play?.cards ?? []).map(saves.view);
   const pending = cards.filter((c) => !c.decision);
   const reviewed = cards.length - pending.length;
-  const [openCard, setOpenCard] = useState<string | null>(null);
+  const [openCard, setOpenCard] = useState<string | null>(() => (play?.cards.some((c) => c.id === fromMesa) ? fromMesa : null));
   const current = cards.find((c) => c.id === openCard) ?? pending[0] ?? null;
   const api = `/api/initiatives/${initiative.id}`;
 
@@ -58,6 +63,10 @@ export function MomentoClient({ user, projectId, initiative, tools, plays }: {
     // se falhar, a pessoa continua na carta em que está: a que voltou a pendente não pode tirar da frente a nota que ela escreve
     if (!(await saves.decide(id, decision))) setOpenCard((o) => o ?? showing.current ?? id);
   };
+  // a mesa abre depois de gravar a última decisão, que é otimista: sem esperar, o caminho recém-escolhido faltaria lá
+  const [leaving, setLeaving] = useState(false);
+  const mesa = `/p/${projectId}/iniciativas/${initiative.id}/mesa`;
+  const toMesa = async () => { setLeaving(true); if (await saves.settled()) go(mesa); else setLeaving(false); };
   const again = async () => {
     if (!play || busy) return;
     setBusy(true); setAgainError(null);
@@ -65,7 +74,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays }: {
     setBusy(false);
     if (r.ok) { setOpenCard(null); refresh(); } else if (!r.closed) setAgainError(r.reason);
   };
-  const close = () => { setOpenPlay(null); setOpenCard(null); setGrid(false); setWait(false); refresh(); };
+  const close = () => { setOpenPlay(null); setOpenCard(null); setGrid(false); setWait(false); if (window.location.search) router.replace(path, { scroll: false }); else refresh(); }; // sem o ?deck no endereço, recarregar não reabre
   useEffect(() => { if (!initiative.closed) setError(null); else setAgainError(null); }, [initiative.closed]); // reaberta: o aviso de encerrada sai
   useEffect(() => { if (play) setWait(false); }, [play]);
 
@@ -285,7 +294,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays }: {
                       </div>
                       <span style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 'var(--sp-10)' }}>
                         {canPlay && <Button variant="ghost" size="md" onClick={again} aria-disabled={busy} className="s11-btn">{busy ? 'Salvando…' : 'Revisar de novo'}</Button>}
-                        <ButtonLink variant="accent" color="var(--paper)" size="md" href={`/p/${projectId}/iniciativas/${initiative.id}/mesa`} className="s11-btn">Ver na mesa da iniciativa →</ButtonLink>
+                        <ButtonLink variant="accent" color="var(--paper)" size="md" href={mesa} aria-disabled={leaving || undefined} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (!leaving) void toMesa(); }} className="s11-btn">{leaving ? 'Salvando…' : 'Ver na mesa da iniciativa →'}</ButtonLink>
                       </span>
                     </div>
                   )}

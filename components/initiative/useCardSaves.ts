@@ -25,6 +25,7 @@ export function useCardSaves({ cards, closed, storageKey, onClosed }: { cards: S
   cardsNow.current = cards;
   const turn = useRef<Record<string, number>>({});
   const line = useRef<Promise<unknown>>(Promise.resolve());
+  const misses = useRef(0); // quantas decisões não gravaram até agora
   const closedNow = useRef(onClosed);
   closedNow.current = onClosed;
 
@@ -66,7 +67,7 @@ export function useCardSaves({ cards, closed, storageKey, onClosed }: { cards: S
     setFailed((f) => without(f, [id]));
     return inLine(async () => {
       const r = await send(`/api/response-cards/${id}`, 'PATCH', { decision });
-      if (r.ok) setDecided((d) => ({ ...d, [id]: decision }));
+      if (r.ok) setDecided((d) => ({ ...d, [id]: decision })); else misses.current++;
       if (turn.current[id] !== mine) return true; // já há outra decisão para esta carta: é ela que vale
       setTrying((t) => without(t, [id]));
       if (!r.ok && !r.closed) setFailed((f) => ({ ...f, [id]: { decision, reason: r.reason } }));
@@ -104,5 +105,12 @@ export function useCardSaves({ cards, closed, storageKey, onClosed }: { cards: S
   });
 
   const view = <C extends Saved>(c: C) => ({ ...c, decision: trying[c.id] ?? (c.id in decided ? decided[c.id] : c.decision), note: drafts[c.id]?.text ?? noted[c.id] ?? c.note });
-  return { view, decide, failed, drafts, noted, typeNote, saveNote, restart };
+  /** Espera o que ainda está gravando. `false` quando uma das decisões esperadas não gravou. */
+  const settled = async () => {
+    const before = misses.current;
+    for (let last: Promise<unknown> | null = null; last !== line.current;) { last = line.current; await last; }
+    return misses.current === before;
+  };
+
+  return { view, decide, failed, drafts, noted, typeNote, saveNote, restart, settled };
 }

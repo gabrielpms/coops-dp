@@ -2,7 +2,7 @@ import type { ZodType } from 'zod';
 import { toolsOf } from '@/lib/tools';
 import { converse, uploadFile, type SkillRef } from './anthropic';
 import type { EngineSkillKey } from './catalog';
-import { hasScreens, sendable, type RunInput } from './context';
+import { hasScreens, sendable, type RunInput, type Via } from './context';
 import { consolidarPrompt, frontPrompt, routerPrompt, SYSTEM } from './prompts';
 import { consolidadoSchema, extractJson, FRONT_SCHEMA, routerSchema, type Consolidado, type Frente, type Resultados, type Router } from './schemas';
 
@@ -19,10 +19,10 @@ export const initialState = (): RunState => ({ steps: [step('rotear')], files: {
 
 const FRENTES: Frente[] = ['heuristica', 'metricas', 'estrategia'];
 /** A estratégia roda sempre e por último; heurística e métricas só existem com telas. */
-export function planFronts(router: Router, input: RunInput, off: readonly string[] = []): Frente[] {
+export function planFronts(router: Router, input: RunInput, off: readonly string[] = [], via: Via = 'API'): Frente[] {
   const wanted = new Set<Frente>(router.frentes);
   wanted.add('estrategia');
-  return FRENTES.filter((f) => wanted.has(f) && !off.includes(f) && (f === 'estrategia' || hasScreens(input)));
+  return FRENTES.filter((f) => wanted.has(f) && !off.includes(f) && (f === 'estrategia' || hasScreens(input, via)));
 }
 
 export type Deps = {
@@ -76,7 +76,7 @@ async function ask<T>(deps: Deps, id: StepId, prompt: string, files: string[], s
 }
 
 /** Roteamento sem IA, usado se o agente não devolver um JSON válido: com telas as três frentes, sem telas só a estratégia. */
-export const fallbackRouter = (input: RunInput): Router => ({ tipoMaterial: hasScreens(input) ? 'telas' : 'texto', frentes: hasScreens(input) ? [...FRENTES] : ['estrategia'], coreAction: '', suposicoes: ['O roteamento automático não respondeu em formato válido; usei a regra padrão pelo tipo de material.'], justificativa: 'Regra padrão.' });
+export const fallbackRouter = (input: RunInput, via: Via = 'API'): Router => ({ tipoMaterial: hasScreens(input, via) ? 'telas' : 'texto', frentes: hasScreens(input, via) ? [...FRENTES] : ['estrategia'], coreAction: '', suposicoes: ['O roteamento automático não respondeu em formato válido; usei a regra padrão pelo tipo de material.'], justificativa: 'Regra padrão.' });
 
 /** Executa o próximo passo pendente (ou refaz o que falhou) e devolve o novo estado. Nunca lança: erros ficam no passo. */
 export async function advance(prev: RunState, input: RunInput, deps: Deps): Promise<{ state: RunState; finished: boolean; failed: boolean }> {

@@ -9,7 +9,7 @@ const box = { background: 'var(--ink-800)', border: '1px solid var(--ink-600)', 
 const POLL_MS = 3000;
 
 /** A análise roda no Claude da pessoa (MCP): aqui ela copia o pedido e acompanha os passos que o Claude vai enviando. */
-export function ClaudeAnalysisSheet({ api, initiativeId, product, analyzed, onClose, onConnect, onDone }: { api: string; initiativeId: string; product: string; /** já existe um parecer: o pedido precisa mandar recomeçar */ analyzed: boolean; onClose: () => void; onConnect: () => void; onDone: () => void }) {
+export function ClaudeAnalysisSheet({ api, initiativeId, product, analyzed, files, unread, onClose, onConnect, onDone }: { api: string; initiativeId: string; product: string; /** já existe um parecer: o pedido precisa mandar recomeçar */ analyzed: boolean; /** quantos arquivos há na mesa */ files: number; /** os que o Claude não abre, pelo nome */ unread: string[]; onClose: () => void; onConnect: () => void; onDone: () => void }) {
   const opened = useRef(Date.now());
   const [tokens, setTokens] = useState<number | null>(null);
   const [run, setRun] = useState<Run | null>(null);
@@ -48,6 +48,13 @@ export function ClaudeAnalysisSheet({ api, initiativeId, product, analyzed, onCl
             <b style={{ fontSize: 'var(--fs-16)' }}>O seu Claude ainda não está conectado à plataforma.</b>
             <span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>Gere um token pessoal e conecte uma vez; depois é só pedir a análise.</span>
             <Button variant="accent" onClick={onConnect} style={{ alignSelf: 'flex-start' }}>Conectar o meu Claude</Button>
+          </div>
+        )}
+        {unread.length > 0 && (
+          <div style={{ ...box, borderColor: 'var(--deck-skills)' }}>
+            <b style={{ fontSize: 'var(--fs-16)' }}>{files === 1 ? 'O arquivo da mesa fica' : `${unread.length} de ${files} arquivos ${unread.length === 1 ? 'fica' : 'ficam'}`} de fora da análise</b>
+            <span style={{ fontSize: 'var(--fs-14)', overflowWrap: 'anywhere' }}>{unread.join(', ')}</span>
+            <span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>O Claude lê texto, e imagem e PDF de até 3 MB. Para incluir, exporte em PDF ou divida o PDF em partes menores e suba de novo na mesa.</span>
           </div>
         )}
         <div style={box}>

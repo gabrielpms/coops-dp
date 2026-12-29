@@ -17,6 +17,7 @@ Quem conduz uma iniciativa precisa que a tela cumpra o que diz: o arquivo aceito
 
 - O Claude lê, pelo conector: imagem e PDF de até 3 MB, e texto (`text/plain`, `text/csv`, `text/markdown`, os que `ALLOWED_MIME` já aceita). Texto chega como texto, até 100 mil caracteres, com aviso no próprio conteúdo quando for cortado.
 - Imagem (PNG, JPEG, WebP) acima de 3 MB é reduzida no navegador antes do envio, até caber, sem passar de 3 MB e com lado maior de pelo menos 1.600 px. Se não couber ou falhar, o original é enviado e fica marcado como não lido.
+- O Claude recusa imagem com mais de 8.000 px de lado e reduz as grandes até o texto sumir ([limites](https://platform.claude.com/docs/en/build-with-claude/vision)). Captura com lado maior acima de 5.000 px é dividida no navegador em partes de até 2.500 px, com 120 px repetidos entre uma e outra, em no máximo 8 partes, com nomes como "tela (1 de 5).jpg". Tela do Figma com lado acima de 8.000 px é pedida em escala menor, para caber.
 - Tela do Figma acima de 3 MB em PNG é pedida de novo em JPG.
 - PowerPoint, Word, Excel, vídeo, e PDF ou imagem acima de 3 MB continuam aceitos como material do time, marcados com "O CLAUDE NÃO LÊ" e o motivo, com a saída: exportar em PDF, ou dividir o PDF.
 - A mesa diz isso antes de escolher o arquivo. O painel "Analisar com o seu Claude" diz quantos arquivos ficam de fora, antes de copiar o pedido.
@@ -48,6 +49,9 @@ Quem conduz uma iniciativa precisa que a tela cumpra o que diz: o arquivo aceito
 9. Aviso, ajuda e textos da plataforma não mandam mais cadastrar a chave da Anthropic.
 10. Em 390 px, tudo sem rolagem lateral e com alvos de 44 px nos controles novos.
 
+11. Uma captura de 1.440 × 12.000 vira partes em ordem, cada uma abrindo no conector com texto de 16 px legível, e a tela diz que dividiu.
+12. IC vê a entrega ligada de outra pessoa, mas a carta não é link. Manager e a própria pessoa abrem as Entregas.
+
 ## Entrega B · Acabamento
 
 Cada item traz o defeito do teste. Os itens valem para manager e IC.
@@ -68,6 +72,9 @@ Cada item traz o defeito do teste. Os itens valem para manager e IC.
 | B12 | O texto não passa por cima do título fixo da carta aberta (sugestão 15), em todas as cartas da plataforma | Rolar uma carta longa em 390 e 1280 px |
 | B13 | Lista de iniciativas com o banner compartilhado e as cartas do protótipo (atividade 11) | Igual às vizinhas; filtros e "Aberta por" continuam |
 
+| B14 | Restos do QA da entrega 1: notas não salvas são apagadas do navegador ao sair da conta; na conferência, a encerrada mostra "Ir para a mesa", onde dá para reabrir; a carta com "Ver tudo" aberto não inclina no hover | Como descrito, em 390 e 1280 px |
+| B15 | Importação do Figma já em andamento quando alguém finaliza não grava mais telas | Finalizar no meio da importação: nenhuma tela nova, e a resposta é o 409 da encerrada |
+
 Já entregue antes: cartas do deck revisado voltam a abrir. O aprendizado apagado ao reabrir é da iniciativa "Fechar o ciclo".
 
 ## O que fica de fora
@@ -81,13 +88,12 @@ Já entregue antes: cartas do deck revisado voltam a abrir. O aprendizado apagad
 | O que pode dar errado | Sinal | O que faríamos |
 |---|---|---|
 | Reduzir a imagem apaga detalhe que a heurística precisava | O parecer reclama de texto ilegível | Subir o tamanho mínimo |
-| O Gabriel prefere a análise também pela chave | Resposta dele ao cartão de decisão | Voltar A3 e pôr o botão na mesa; o motor continua no código |
 
 ## Contrato da Entrega A
 
 - `lib/material.ts`, puro, usado por tela, conector e briefing: `CLAUDE_MAX_BYTES = 3 * 1024 * 1024` e `claudeReads(mime: string, size: number): { ok: true } | { ok: false; reason: 'TIPO' | 'TAMANHO' }`. Texto sempre `ok`. A tela nunca importa `lib/storage` nem `lib/agent/*` com código de servidor.
 - `RunInput.attachments` não muda de formato. `hasScreens` passa a considerar o que o conector lê quando a análise é do conector; no motor pela chave, segue como hoje.
-- `mesa/page.tsx` passa a `MesaClient`: `attachments` com `mime` a mais; `paths: { toolId: string; tool: string; id: string; title: string; nextStep: string; note: string }[]`; `deliveries: { id: string; title: string; status: string; personId: string; person: string }[]`.
+- `mesa/page.tsx` passa a `MesaClient`: `attachments` com `mime` a mais; `paths: { toolId: string; tool: string; id: string; title: string; nextStep: string; note: string }[]`; `deliveries: { id: string; title: string; status: string; personId: string; person: string; canOpen: boolean }[]` (`canOpen`: manager do projeto ou a própria pessoa).
 - `momento/page.tsx` aceita `?deck=<toolId>` e passa `initialDeck: string | null` a `MomentoClient` (só se o deck existe).
 - Sem mudança no banco.
 
@@ -96,6 +102,6 @@ Já entregue antes: cartas do deck revisado voltam a abrir. O aprendizado apagad
 ## Decisões
 
 - 29/12/2026 (PM): "100%" é tudo o que o QA achou, entregue em partes, e um novo teste de ponta a ponta no fim.
-- 29/12/2026 (PM): seguir com a análise só pelo Claude de cada pessoa, enquanto o Gabriel não responde. Já funciona, não cobra por análise, e a chave nunca iniciou nada pela tela. Dá para voltar atrás.
+- 29/12/2026 (Gabriel): análise só pelo Claude de cada pessoa. A chave da Anthropic sai de Integrações.
 - 29/12/2026 (PM): os caminhos escolhidos aparecem na mesa, mas não vão ao Claude. São modelos prontos com "[CONFIRMAR]", e entrariam no parecer como se fossem fatos.
 - 29/12/2026 (PM): Office continua aceito, porque também é material do time.

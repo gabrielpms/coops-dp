@@ -1,0 +1,107 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+process.env.SESSION_SECRET = 'a'.repeat(40);
+
+// As páginas e rotas reais contra um banco em memória que aplica o `where` e o `select` da consulta.
+const s = vi.hoisted(() => ({ user: null as any, cards: [] as any[], deliveries: [] as any[], plays: [] as any[], created: [] as any[], stored: [] as string[], updates: [] as any[] }));
+vi.mock('@/lib/session', () => ({ sessionUser: async () => s.user, currentUser: async () => s.user }));
+vi.mock('next/navigation', () => ({ redirect: (to: string) => { throw new Error(`redirect ${to}`); }, notFound: () => { throw new Error('404'); } }));
+vi.mock('@/app/p/[projectId]/iniciativas/[id]/mesa/MesaClient', () => ({ MesaClient: () => null }));
+vi.mock('@/app/p/[projectId]/iniciativas/[id]/momento/MomentoClient', () => ({ MomentoClient: () => null }));
+vi.mock('@/lib/agent/readiness', () => ({ projectReadiness: async () => ({}) }));
+vi.mock('@/lib/storage', async (orig) => ({ ...(await orig<typeof import('@/lib/storage')>()), storageConfigured: () => true, presignUpload: async (_: string, mime: string) => `http://up/${mime}`, putObject: async (key: string, mime: string) => { s.stored.push(`${mime} ${key.split('.').at(-1)}`); } }));
+vi.mock('@/lib/figma', async (orig) => ({ ...(await orig<typeof import('@/lib/figma')>()), listFrames: async () => ({ ok: true, data: [{ id: '1', name: 'Leve' }, { id: '2', name: 'Pesada' }, { id: '3', name: 'Antiga' }] }), renderFrames: async (_: string, __: string, frames: any[]) => ({ ok: true, data: frames.map((f) => ({ name: f.name, mime: f.name === 'Pesada' ? 'image/jpeg' : 'image/png', bytes: new Uint8Array([1]) })) }) }));
+vi.mock('@/lib/db', () => {
+  const fits = (row: any, where: any): boolean => Object.entries(where).every(([k, v]) => (v && typeof v === 'object' ? fits(row[k], v) : row[k] === v));
+  const pick = (row: any, select: any): any => Object.fromEntries(Object.keys(select).map((k) => [k, select[k] === true ? row[k] : pick(row[k], select[k].select)]));
+  const find = (rows: () => any[]) => async ({ where, select }: any) => rows().filter((r) => fits(r, where)).map((r) => pick(r, select));
+  return { db: {
+    agentRun: { findFirst: async () => null },
+    project: { findUnique: async () => ({ ownerId: 'u1', owner: { figmaToken: s.user.figmaToken } }) },
+    initiative: { findFirst: async ({ where }: any) => (where.project.OR[0].ownerId === 'fora' ? null : { id: 'i1', projectId: 'p1', product: 'X', status: 'ABERTA', moment: 1, tableOpenedAt: new Date(), contextCards: [], doubts: [], attachments: [{ id: 'a', kind: 'FLUXO', name: 'n.md', mime: 'text/markdown', size: 3 }], plays: s.plays }) },
+    responseCard: { findMany: find(() => s.cards) }, delivery: { findMany: find(() => s.deliveries) },
+    attachment: { create: async ({ data }: any) => { s.created.push(data); return { id: 'n1' }; }, findMany: async () => [{ kind: 'FLUXO', name: 'Antiga.jpg' }] },
+    user: { update: async ({ data }: any) => { s.updates.push(data); return { ...s.user, ...data, anthropicSkills: null }; } },
+  } };
+});
+
+import MesaPage from '@/app/p/[projectId]/iniciativas/[id]/mesa/page';
+import MomentoPage from '@/app/p/[projectId]/iniciativas/[id]/momento/page';
+import { POST as attach } from '@/app/api/initiatives/[id]/attachments/route';
+import { POST as importFigma } from '@/app/api/initiatives/[id]/figma/route';
+import * as anthropic from '@/app/api/me/integrations/anthropic/route';
+import { PATCH as toggle } from '@/app/api/me/integrations/anthropic/skills/route';
+import { sealSecret } from '@/lib/secret';
+
+const params = Promise.resolve({ projectId: 'p1', id: 'i1' });
+const req = (body: unknown) => new Request('http://x/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+const mesa = async () => ((await MesaPage({ params })) as any).props;
+beforeEach(() => { s.user = { id: 'u2', role: 'IC', name: 'Ana', email: 'a@x.com' }; for (const k of ['cards', 'deliveries', 'plays', 'created', 'stored', 'updates'] as const) s[k] = []; });
+
+describe('o que foi para a mesa', () => {
+  const card = (id: string, over: object = {}) => ({ id, title: `T${id}`, nextStep: 'passo', note: null, decision: 'KEPT', description: 'não vai', play: { initiativeId: 'i1', toolId: 'jtbd' }, ...over });
+  const delivery = (id: string, over: object = {}) => ({ id, title: `E${id}`, status: 'ENTREGUE', impact: 'segredo', role: 'papel', links: ['l'], initiativeId: 'i1', deletedAt: null, person: { id: 'p9', name: 'Bia', email: 'b@x.com', projectId: 'p1', deletedAt: null }, ...over });
+  it('mostra só os caminhos com decisão "para a mesa" desta iniciativa', async () => {
+    s.cards = [card('1', { note: 'n' }), card('2', { decision: 'DISCARDED' }), card('3', { decision: null }), card('4', { play: { initiativeId: 'outra', toolId: 'jtbd' } }), card('5', { play: { initiativeId: 'i1', toolId: 'sumiu' } })];
+    expect((await mesa()).paths).toEqual([{ toolId: 'jtbd', tool: 'Jobs to be done', id: '1', title: 'T1', nextStep: 'passo', note: 'n' }]);
+  });
+  it('mostra as entregas ligadas só com os campos do contrato; apagada, de outra iniciativa ou de quem saiu do projeto não aparece', async () => {
+    const person = delivery('0').person;
+    s.deliveries = [delivery('1'), delivery('2', { deletedAt: new Date() }), delivery('3', { initiativeId: 'outra' }), delivery('4', { person: { ...person, projectId: 'p2' } }), delivery('5', { person: { ...person, deletedAt: new Date() } })];
+    const props = await mesa();
+    expect(props.deliveries).toEqual([{ id: '1', title: 'E1', status: 'ENTREGUE', personId: 'p9', person: 'Bia' }]);
+    expect(JSON.stringify(props)).not.toMatch(/segredo|papel|b@x\.com/);
+    expect(props.attachments[0].mime).toBe('text/markdown');
+  });
+  it('quem é de fora do projeto recebe 404', async () => {
+    s.user.id = 'fora';
+    await expect(mesa()).rejects.toThrow('404');
+  });
+});
+
+describe('abrir um deck pelo endereço', () => {
+  const deck = async (q: { deck?: string | string[] }) => ((await MomentoPage({ params, searchParams: Promise.resolve(q) })) as any).props.initialDeck;
+  it('só abre o deck que já foi jogado', async () => {
+    s.plays = [{ id: 'd1', toolId: 'jtbd', cards: [] }];
+    expect(await deck({ deck: 'jtbd' })).toBe('jtbd');
+    for (const q of [{}, { deck: 'dados' }, { deck: '<x>' }, { deck: ['jtbd', 'dados'] }]) expect(await deck(q)).toBeNull();
+  });
+});
+
+describe('anexos', () => {
+  const ctx = { params: Promise.resolve({ id: 'i1' }) };
+  it('texto que o navegador manda sem tipo é aceito e guardado com o tipo certo; tipo desconhecido é recusado', async () => {
+    const send = (name: string, mime: string) => attach(req({ kind: 'FLUXO', name, mime, size: 10 }), ctx);
+    expect((await send('notas.md', 'application/octet-stream')).status).toBe(201);
+    expect((await send('dados.csv', 'application/vnd.ms-excel')).status).toBe(201);
+    expect(s.created.map((a) => a.mime)).toEqual(['text/markdown', 'text/csv']);
+    expect((await send('a.zip', 'application/zip')).status).toBe(400);
+    expect(s.created).toHaveLength(2);
+  });
+  it('tela do Figma em JPG é guardada como JPG, e a já importada não repete', async () => {
+    s.user.figmaToken = sealSecret('figd_x');
+    const r = await importFigma(req({ kind: 'FLUXO', url: 'https://www.figma.com/design/AbC123xyz90/Nome' }), ctx);
+    expect(await r.json()).toMatchObject({ imported: 2, skipped: 1 });
+    expect(s.created.map((a) => [a.name, a.mime])).toEqual([['Leve.png', 'image/png'], ['Pesada.jpg', 'image/jpeg']]);
+    expect(s.stored).toEqual(['image/png png', 'image/jpeg jpg']);
+  });
+});
+
+describe('Integrações', () => {
+  beforeEach(() => { s.user = { ...s.user, role: 'MANAGER', anthropicKey: sealSecret(`sk-ant-api03-${'x'.repeat(30)}`), anthropicModel: null, anthropicSkills: null, anthropicSkillsOff: ['metricas'] }; });
+  it('remover a chave continua funcionando e não mexe nas frentes desligadas', async () => {
+    const r = await anthropic.DELETE();
+    expect(r.status).toBe(200);
+    const state = await r.json();
+    expect(state).toMatchObject({ configured: false, last4: null });
+    expect(state.skills.find((k: any) => k.key === 'metricas').enabled).toBe(false);
+    expect(s.updates).toHaveLength(1);
+    expect(s.updates[0]).toMatchObject({ anthropicKey: null });
+    expect(s.updates[0]).not.toHaveProperty('anthropicSkillsOff');
+  });
+  it('ligar e desligar frentes não depende de chave', async () => {
+    s.user.anthropicKey = null;
+    expect((await toggle(req({ key: 'metricas', enabled: true }))).status).toBe(200);
+    expect(s.updates).toEqual([{ anthropicSkillsOff: [] }]);
+  });
+});

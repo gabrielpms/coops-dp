@@ -1,4 +1,6 @@
-/** Importação de telas do Figma: lista os frames de um link e baixa cada um como PNG (API REST do Figma, token pessoal do dono do projeto). */
+import { CLAUDE_MAX_BYTES } from './material';
+
+/** Importação de telas do Figma: lista os frames de um link e baixa cada um como PNG, ou como JPG quando o PNG passa do que o Claude lê (API REST do Figma, token pessoal do dono do projeto). */
 const API = 'https://api.figma.com/v1';
 export const MAX_FRAMES = 20;
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -75,22 +77,37 @@ export async function listFrames(token: string, link: FigmaLink): Promise<Res<Fi
   return { ok: true, data: list.map((n) => ({ id: n.id, name: n.name })) };
 }
 
-export type Rendered = { name: string; bytes: Uint8Array };
-/** Renderiza os frames em PNG e baixa os arquivos; frames que o Figma não conseguiu renderizar ficam de fora. */
-export async function renderFrames(token: string, fileKey: string, frames: FigmaFrame[]): Promise<Res<Rendered[]>> {
-  const ids = frames.map((f) => f.id);
-  const r = await figma<{ images: Record<string, string | null>; err?: string | null }>(token, `/images/${fileKey}?ids=${encodeURIComponent(ids.join(','))}&format=png&scale=1`);
+export type Rendered = { name: string; mime: 'image/png' | 'image/jpeg'; bytes: Uint8Array };
+
+/** Pede as imagens ao Figma e baixa cada uma, pelo id do frame. As que o Figma não gerou ou que não baixaram ficam de fora. */
+async function exportFrames(token: string, fileKey: string, ids: string[], format: 'png' | 'jpg'): Promise<Res<Map<string, Uint8Array>>> {
+  const r = await figma<{ images: Record<string, string | null>; err?: string | null }>(token, `/images/${fileKey}?ids=${encodeURIComponent(ids.join(','))}&format=${format}&scale=1`);
   if (!r.ok) return r;
-  const out: Rendered[] = [];
-  for (const f of frames) {
-    const url = r.data.images[f.id];
+  const out = new Map<string, Uint8Array>();
+  for (const id of ids) {
+    const url = r.data.images[id];
     if (!url) continue;
     try {
       const img = await fetch(url, { signal: AbortSignal.timeout(45_000) });
       if (!img.ok) continue;
       const buf = new Uint8Array(await img.arrayBuffer());
-      if (buf.byteLength > 0 && buf.byteLength <= MAX_BYTES) out.push({ name: f.name, bytes: buf });
+      if (buf.byteLength > 0) out.set(id, buf);
     } catch { /* tela que não baixou fica de fora */ }
+  }
+  return { ok: true, data: out };
+}
+
+/** Renderiza os frames em PNG. O que passa de 3 MB é pedido de novo em JPG, que o Claude consegue abrir; se nem assim couber, fica o PNG. */
+export async function renderFrames(token: string, fileKey: string, frames: FigmaFrame[]): Promise<Res<Rendered[]>> {
+  const png = await exportFrames(token, fileKey, frames.map((f) => f.id), 'png');
+  if (!png.ok) return png;
+  const heavy = [...png.data].filter(([, b]) => b.byteLength > CLAUDE_MAX_BYTES).map(([id]) => id);
+  const jpg = heavy.length ? await exportFrames(token, fileKey, heavy, 'jpg') : null;
+  const out: Rendered[] = [];
+  for (const f of frames) {
+    const small = jpg?.ok ? jpg.data.get(f.id) : undefined, original = png.data.get(f.id);
+    if (small && small.byteLength <= CLAUDE_MAX_BYTES) out.push({ name: f.name, mime: 'image/jpeg', bytes: small });
+    else if (original && original.byteLength <= MAX_BYTES) out.push({ name: f.name, mime: 'image/png', bytes: original });
   }
   return { ok: true, data: out };
 }

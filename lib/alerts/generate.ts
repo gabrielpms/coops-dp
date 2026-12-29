@@ -32,7 +32,7 @@ export async function projectAlerts(projectId: string, viewer: { id: string; rol
     out.push({
       id: 'integration:claude', pages: ['iniciativas'], severity: 'warn', category: 'Integrações', icon: 'plug', groupKey: 'claude-connection',
       title: 'Conecte o seu Claude para analisar iniciativas',
-      body: 'A análise roda no seu Claude, sem chave da Anthropic. Até conectar, você ainda pode montar a mesa e anexar material.',
+      body: 'A análise roda no seu Claude. Até conectar, você ainda pode montar a mesa e anexar material.',
       action: { label: 'Conectar o meu Claude', key: 'open-integrations' }, resolver: 'self', triggers: ['run-analysis'], createdAt: p.createdAt.getTime(),
     });
   }
