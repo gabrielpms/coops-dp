@@ -261,8 +261,13 @@ export const SQUAD_DECK_SLUGS = { desafios: 'DESAFIO', frentes: 'FRENTE', estrat
 // ---------- Registros da pessoa (M6) ----------
 const items = z.array(text(300).min(1)).max(20).default([]);
 const evBase = { title: text(160).min(1, 'Dê um título ao registro para seguir.'), date: day.optional(), body: text(2000).optional().default('') };
+/** O que o manager marcou na carta de retomada. O texto não vem do navegador: o servidor lê do último check-in (lib/checkin.ts). */
+const retoma = z.object({
+  eventId: z.string().min(1).max(80),
+  itens: z.array(z.object({ lista: z.enum(['PEDIDO', 'COMBINADO']), i: z.number().int().min(0), estado: z.enum(['CONTINUA', 'FEITO', 'NAO_VALE']) }), { message: 'Dados inválidos' }).max(200, 'Dados inválidos'),
+}, { message: 'Dados inválidos' });
 export const eventSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('CHECKIN'), ...evBase, pedidos: items, radar: items, combinados: items, proximo: items }),
+  z.object({ type: z.literal('CHECKIN'), ...evBase, pedidos: items, radar: items, combinados: items, proximo: items, retoma: retoma.optional() }),
   z.object({ type: z.literal('FEEDBACK'), ...evBase, autor: text(120).optional().default(''), anexos: z.array(text(300).min(1)).max(10).default([]) }),
   z.object({ type: z.literal('PROMOCAO'), ...evBase, de: text(120).optional().default(''), para: text(120).optional().default(''), msg: text(1000).optional().default('') }),
   z.object({ type: z.literal('MERITO'), ...evBase, msg: text(1000).optional().default('') }),
@@ -295,7 +300,30 @@ export const CONTEXT_META: Record<(typeof CONTEXT_KINDS)[number], { title: strin
 };
 export const contextCardSchema = z.object({ text: text(2000).optional().default(''), links: z.array(urlText).max(10).default([]) })
   .refine((v) => v.text || v.links.length, 'Escreva algo ou adicione um link.');
-export const closeSchema = z.object({ outcome: z.enum(['ENTREGUE', 'PARCIAL', 'CANCELADA']), note: text(1000).optional().default('') });
+export const CLOSE_OUTCOMES = ['ENTREGUE', 'PARCIAL', 'CANCELADA'] as const;
+export const CLOSE_RESULTS = ['VEIO', 'PARTE', 'NAO', 'CEDO'] as const;
+export type CloseOutcome = (typeof CLOSE_OUTCOMES)[number];
+export type CloseResult = (typeof CLOSE_RESULTS)[number];
+const closeNote = text(1000).optional().default('');
+const closeResult = z.enum(CLOSE_RESULTS, { message: 'Diga se o resultado veio para seguir.' });
+const closeDone = {
+  note: closeNote,
+  participants: z.array(z.string().uuid()).max(100, 'Marque no máximo 100 pessoas.').refine((v) => new Set(v).size === v.length, 'A mesma pessoa foi marcada mais de uma vez.').default([]),
+  delivery: text(160).default(''),
+  result: closeResult,
+  impact: text(1000).optional().default(''),
+};
+/** Encerramento. Em "Cancelada" só valem o desfecho e o aprendizado: o resto é ignorado, mesmo se vier. */
+export const closeSchema = z.discriminatedUnion('outcome', [
+  z.object({ outcome: z.literal('ENTREGUE'), ...closeDone }),
+  z.object({ outcome: z.literal('PARCIAL'), ...closeDone }),
+  z.object({ outcome: z.literal('CANCELADA'), note: closeNote }),
+], { error: 'Escolha como a iniciativa terminou.' })
+  .refine((v) => v.outcome === 'CANCELADA' || !v.participants.length || !!v.delivery, { message: 'Dê um nome à entrega para seguir.', path: ['delivery'] })
+  .transform((v) => (v.outcome === 'CANCELADA' ? { ...v, participants: [] as string[], delivery: '', result: null, impact: '' } : v));
+export type CloseInput = z.infer<typeof closeSchema>;
+/** "Contar o resultado", com a iniciativa já encerrada. */
+export const closeResultSchema = z.object({ result: closeResult, impact: text(1000).optional().default('') });
 
 export const figmaTokenSchema = z.object({ token: z.string().trim().min(20, 'Cole o token inteiro').max(300).regex(/^[A-Za-z0-9_.-]+$/, 'Esse token tem caracteres que o Figma não usa') });
 export const figmaImportSchema = z.object({ kind: z.enum(CONTEXT_KINDS), url: z.string().trim().min(1, 'Cole o link do Figma').max(500) });

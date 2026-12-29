@@ -26,7 +26,7 @@ export default async function IniciativasPage({ params }: { params: Promise<{ pr
   return (
     <IniciativasClient
       user={{ name: u.name, email: u.email, role: u.role, avatar: u.avatar as any }} project={project}
-      items={items.map((i) => ({ id: i.id, product: i.product, problem: i.problem ?? '', status: i.status, moment: i.moment, createdAt: i.createdAt.toISOString(), createdBy: (i.createdById && authors.get(i.createdById)) || null }))}
+      items={items.map((i) => ({ id: i.id, product: i.product, problem: i.problem ?? '', status: i.status, moment: i.moment, createdAt: i.createdAt.toISOString(), createdBy: (i.createdById && authors.get(i.createdById)) || null, resultPending: i.status === 'ENCERRADA' && i.closeResult === 'CEDO' }))}
       draft={draft as InitiativeDraft | null} readiness={readiness}
     />
   );

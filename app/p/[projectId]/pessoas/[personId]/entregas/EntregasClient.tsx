@@ -42,13 +42,28 @@ export function EntregasClient({ user, person, projectId, isOwn, initiatives, de
   const shown = filter === 'todas' ? deliveries : deliveries.filter((d) => d.status === filter);
   const { gridRef, capture } = useDeckEntry(shown.map((d) => d.id));
   const done = () => { if (!deck?.editing) capture(); setDeck(null); refresh(); };
-  const open = (d: DeliveryView, el: HTMLElement) => { last.current = el; setImpOpen(false); setImpact(''); setImpactErr(false); setFocus({ d, rect: el.getBoundingClientRect() }); };
+  const open = (d: DeliveryView, el: HTMLElement) => { last.current = el; setImpOpen(false); setImpact(''); setImpactErr(false); setRemoving(null); setRemoveErr(''); setFocus({ d, rect: el.getBoundingClientRect() }); };
   const saveImpact = async () => {
     if (!focus) return;
     if (!impact.trim()) { setImpactErr(true); return; }
     const r = await fetch(`/api/people/${person.id}/deliveries/${focus.d.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ impact: impact.trim() }) });
     if (r.ok) { setFocus({ ...focus, d: { ...focus.d, impact: impact.trim() } }); setImpOpen(false); refresh(); }
   };
+  const [removing, setRemoving] = useState<'ask' | 'busy' | null>(null);
+  const [removeErr, setRemoveErr] = useState('');
+  const askRef = useRef<HTMLButtonElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const cancelRemove = () => { setRemoving(null); setRemoveErr(''); requestAnimationFrame(() => askRef.current?.focus()); };
+  const removeDelivery = async (d: DeliveryView) => {
+    setRemoving('busy'); setRemoveErr('');
+    try {
+      const r = await fetch(`/api/people/${person.id}/deliveries/${d.id}`, { method: 'DELETE' });
+      // 404: já tinha saído do perfil, em outra aba
+      if (!r.ok && r.status !== 404) { setRemoveErr((await r.json().catch(() => ({}))).error ?? 'Não deu para tirar. Tente de novo.'); setRemoving('ask'); return; }
+      setRemoving(null); setFocus(null); refresh();
+    } catch { setRemoveErr('Sem conexão. Tente de novo.'); setRemoving('ask'); }
+  };
+  useEffect(() => { if (removing === 'ask') { cancelRef.current?.focus(); cancelRef.current?.scrollIntoView({ block: 'nearest' }); } }, [removing]);
   const cur = focus?.d;
   const [, m, day] = (cur?.date ?? '0000-01-01').split('-');
 
@@ -107,9 +122,15 @@ export function EntregasClient({ user, person, projectId, isOwn, initiatives, de
           </div>
           <span style={{ fontSize: 'var(--fs-13)' }}>{cur.initiativeTitle ? `Ligada à iniciativa “${cur.initiativeTitle}”` : 'Sem iniciativa ligada'}</span>
           <div className="coops-fx-foot" style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap', borderTop: '1.5px solid color-mix(in srgb, var(--ink-900) 25%, transparent)', paddingTop: 16 }}>
-            {cur.initiativeId ? <ButtonLink size="md" href={`/p/${projectId}/iniciativas/${cur.initiativeId}/mesa`} className="mesa-cta" style={{ flex: '1 1 180px' }}><svg className="mesa-cd" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5" /><path d="M9 8h6M9 12h6" /></svg>Abrir mesa da iniciativa</ButtonLink> : <span style={{ flex: '1 1 180px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 48, fontSize: 'var(--fs-13)', color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>Sem iniciativa vinculada</span>}
-            {isOwn && <Button variant="outline" size="md" onClick={() => { const e = cur; setFocus(null); setDeck({ editing: e }); }} style={{ flex: '1 1 180px' }}>Editar entrega</Button>}
+            {cur.initiativeId ? <ButtonLink size="md" href={`/p/${projectId}/iniciativas/${cur.initiativeId}/mesa`} className="mesa-cta" style={{ flex: isOwn ? '1 1 100%' : '1 1 180px' }}><svg className="mesa-cd" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5" /><path d="M9 8h6M9 12h6" /></svg>Abrir mesa da iniciativa</ButtonLink> : <span style={{ flex: isOwn ? '1 1 100%' : '1 1 180px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 48, fontSize: 'var(--fs-13)', color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>Sem iniciativa vinculada</span>}
+            {isOwn && <Button variant="outline" size="md" onClick={() => { const e = cur; setFocus(null); setDeck({ editing: e }); }} style={{ flex: '1 1 130px' }}>Editar entrega</Button>}
+            {isOwn && !removing && <Button ref={askRef} variant="outline" size="md" onClick={() => setRemoving('ask')} style={{ flex: '1 1 130px' }}>Tirar do perfil</Button>}
           </div>
+          {removing && <div role="group" aria-labelledby="ent-tirar" style={{ borderRadius: 'var(--r-14)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: 'var(--sp-12)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
+            <b id="ent-tirar" style={{ fontSize: 'var(--fs-15)' }}>Tirar esta entrega do seu perfil?</b>
+            {removeErr && <span role="alert" style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>{removeErr}</span>}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}><Button variant="dark" size="compact" disabled={removing === 'busy'} onClick={() => removeDelivery(cur)}>Tirar</Button><Button ref={cancelRef} variant="outline" size="compact" disabled={removing === 'busy'} onClick={cancelRemove}>Cancelar</Button></div>
+          </div>}
           </div>
         </FocusCard>
       )}

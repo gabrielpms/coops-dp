@@ -1,6 +1,6 @@
 'use client';
 import { EmptyPanel } from '@/components/ds/EmptyState';
-import { AddCard, Card, CardFoot, CardTitle } from '@/components/ds/Card';
+import { AddCard, Card, CardFoot, CardTag, CardTitle } from '@/components/ds/Card';
 import { Button } from '@/components/ds/Button';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { useState } from 'react';
@@ -14,7 +14,7 @@ import type { Readiness } from '@/lib/agent/readiness';
 import { plural } from '@/lib/format';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
-export type InitiativeItem = { id: string; product: string; problem: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; createdAt: string; createdBy: string | null };
+export type InitiativeItem = { id: string; product: string; problem: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; createdAt: string; createdBy: string | null; /** encerrada com "Ainda é cedo" */ resultPending: boolean };
 const MOMENTS = ['', 'Entendimento do desafio', 'Soft prepare', 'Explore the solutions', 'Risk mitigation', 'Articulando decisões'];
 
 export function IniciativasClient({ user, project, items, draft: d0 }: {
@@ -54,6 +54,7 @@ export function IniciativasClient({ user, project, items, draft: d0 }: {
           {shown.map((i) => (
             <Card key={i.id} data-card-id={i.id} href={`/p/${project.id}/iniciativas/${i.id}`} size="low" bg={i.status === 'ENCERRADA' ? 'var(--ink-300)' : 'var(--lilac-300)'} className="coops-card coops-enter">
               <span style={label(11, '0.08em')}>{i.moment ? `MOMENTO ${i.moment} · ${MOMENTS[i.moment].toUpperCase()}` : 'MOMENTO · A IDENTIFICAR'}</span>
+              {i.resultPending && <CardTag>RESULTADO A CONFIRMAR</CardTag>}
               <span style={{ marginTop: 'auto' }}><CardTitle>{i.product}</CardTitle></span>
               <CardFoot lines={0}>
                 <span className="in-prob">{i.problem || 'Problema ainda não informado.'}</span>

@@ -64,6 +64,9 @@ await p.click('button:text-is("Fechar e continuar depois")'); await p.reload(); 
 ok('progresso do deck persiste', await aparece(p, 'text=2 de 3 revisadas'));
 // finalizar
 await p.goto(p.url().replace('/momento', '/mesa')); await p.click('button:text-is("Finalizar iniciativa")'); await p.waitForSelector('[role=dialog]');
+for (let i = 0; i < 2; i++) { await p.click('button:text-is("Próxima")'); await p.waitForTimeout(650); }
+await p.click('button:text-is("Próxima")'); ok('encerrar pede o resultado', await p.locator('text=Escolha uma opção para seguir.').isVisible());
+await p.click('[role=radio]:text-is("Veio")'); await p.click('button:text-is("Próxima")'); await p.waitForTimeout(650);
 await p.click('button:text-is("Finalizar e registrar no perfil")'); await p.waitForSelector('text=/ENCERRADA · ENTREGUE/'); ok('iniciativa encerrada', true);
 await p.goto(`${BASE}/p/${pid}/iniciativas`); await p.click('[role=tab]:has-text("Encerradas")'); ok('aparece em Encerradas', await p.locator('text=Abertura de conta').isVisible());
 await fim(b, errors);

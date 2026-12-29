@@ -7,7 +7,7 @@ export type NotificationMeta = {
   reserved?: boolean;
   /** EVENTO e COMENTARIO: tipo do registro. Nunca gravado quando é reservado. */
   eventType?: string;
-  /** JORNADA: OBJETIVO ou FOCO. */
+  /** JORNADA: OBJETIVO ou FOCO. ENTREGA: INICIATIVA quando veio do encerramento de uma. */
   kind?: string;
   /** PEDIDO: ação que resolve o aviso (`Alert.action.key`). */
   action?: string;

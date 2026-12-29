@@ -29,3 +29,12 @@ export async function PATCH(req: Request, { params }: Ctx) {
   ]);
   return json({ ok: true });
 }
+
+/** "Tirar do perfil": só a própria pessoa. A assinatura dela em `updatedById` impede o encerramento de devolver a entrega (lib/initiativeClose.ts). */
+export async function DELETE(_: Request, { params }: Ctx) {
+  const { personId, id } = await params;
+  const ctx = await ownerAccess(personId);
+  if (isResponse(ctx)) return ctx;
+  const { count } = await db.delivery.updateMany({ where: { id, personId, deletedAt: null }, data: { deletedAt: new Date(), updatedById: ctx.user.id } });
+  return count ? json({ ok: true }) : fail(404, 'Entrega não encontrada');
+}

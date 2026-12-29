@@ -1,0 +1,193 @@
+'use client';
+import { useState, type ReactNode } from 'react';
+import { BottomSheet } from '@/components/ds/BottomSheet';
+import { Button } from '@/components/ds/Button';
+import { Input, TextArea } from '@/components/ds/Field';
+import { FilterPill } from '@/components/ds/FilterPill';
+import { RadioPills } from '@/components/ds/RadioPills';
+import { label } from '@/components/ds/tokens';
+import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
+import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
+import { Err, Help, SummaryRow, Title } from '../wizard/parts';
+
+export const OUTCOMES = { ENTREGUE: 'Entregue', PARCIAL: 'Entregue em parte', CANCELADA: 'Cancelada' } as const;
+const RESULTS = { VEIO: 'Veio', PARTE: 'Veio em parte', NAO: 'Não veio', CEDO: 'Ainda é cedo' } as const;
+type Outcome = keyof typeof OUTCOMES;
+type Result = keyof typeof RESULTS;
+type Pessoa = { id: string; name: string };
+/** O último encerramento, como está gravado; continua valendo depois de reabrir. */
+export type Closing = { outcome: string | null; note: string; result: string | null; impact: string; delivery: string; participants: Pessoa[] };
+export type CloseForm = { outcome: Outcome; note: string; participants: string[]; result: Result | null; impact: string; delivery: string; /** de qual encerramento o rascunho partiu */ base: string };
+export type CloseDraft = Draft<CloseForm>;
+
+const TAG = 'INICIATIVA · FINALIZAR';
+const SEARCH_FROM = 13;
+const entries = <K extends string>(o: Record<K, string>) => Object.entries(o) as [K, string][];
+const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const baseOf = ({ outcome, note, result, impact, delivery }: Closing) => JSON.stringify([outcome, note, result, impact, delivery]);
+
+async function send(url: string, method: 'POST' | 'PATCH', body: object): Promise<{ status: number; error?: string }> {
+  try {
+    const r = await fetch(url, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    if (r.ok) return { status: r.status };
+    return { status: r.status, error: (await r.json().catch(() => ({}))).error ?? 'Não deu para salvar. Tente de novo.' };
+  } catch { return { status: 0, error: 'Sem conexão. Tente de novo.' }; }
+}
+
+/** "O resultado veio?": a mesma pergunta no deck e, depois, na mesa. */
+function ResultQuestion({ result, impact, error, onChange }: { result: Result | null; impact: string; error: boolean; onChange: (p: { result?: Result; impact?: string }) => void }) {
+  return (<>
+    <Title>O resultado veio?</Title><Help>Se ainda não dá para saber, você conta depois, na mesa.</Help>
+    <RadioPills aria="O resultado veio?" options={entries(RESULTS)} value={result} onChange={(v) => onChange({ result: v })} />
+    <Err show={error}>Escolha uma opção para seguir.</Err>
+    <label htmlFor="cd-impacto" style={label()}>O QUE MUDOU? · OPCIONAL</label>
+    <TextArea id="cd-impacto" maxLength={1000} placeholder="Um número ou um sinal concreto." value={impact} onChange={(e) => onChange({ impact: e.target.value })} style={{ minHeight: 120 }} />
+  </>);
+}
+
+/** Pessoas do projeto em caixas de marcar. A ordem é a da abertura: quem já vinha marcado primeiro, sem mudar de lugar ao tocar. */
+function PeoplePicker({ people, chosen, onToggle }: { people: Pessoa[]; chosen: string[]; onToggle: (id: string) => void }) {
+  const [first] = useState(() => new Set(chosen));
+  const [q, setQ] = useState('');
+  const shown = [...people.filter((p) => first.has(p.id)), ...people.filter((p) => !first.has(p.id))].filter((p) => plain(p.name).includes(plain(q.trim())));
+  return (<>
+    {people.length >= SEARCH_FROM && <Input type="search" aria-label="Buscar pessoa" placeholder="Buscar pessoa" value={q} onChange={(e) => setQ(e.target.value)} />}
+    <div role="group" aria-label="Quem participou?" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
+      {shown.map((p) => <FilterPill key={p.id} as="checkbox" tone="card" on={chosen.includes(p.id)} onClick={() => onToggle(p.id)}>{p.name}</FilterPill>)}
+    </div>
+    {q.trim() && shown.length === 0 && <span role="status" style={{ fontSize: 'var(--fs-14)' }}>Ninguém com esse nome no projeto.</span>}
+  </>);
+}
+
+/** Deck "Finalizar iniciativa": como terminou, quem participou, o resultado e o que vai para o perfil. */
+export function CloseDeck({ initiativeId, product, people, suggested, closing, draft, onDraftChange, onClose, onSaved, onStalePeople }: {
+  initiativeId: string; product: string; people: Pessoa[]; suggested: string[]; closing: Closing; draft: CloseDraft | null; onDraftChange: (d: CloseDraft | null) => void;
+  onClose: () => void; onSaved: () => void; /** alguém saiu do projeto: a página busca a lista atual */ onStalePeople: () => void;
+}) {
+  const base = baseOf(closing);
+  const empty: CloseForm = {
+    outcome: (closing.outcome as Outcome | null) ?? 'ENTREGUE', note: closing.note, result: closing.result as Result | null, impact: closing.impact, delivery: closing.delivery || product, base,
+    // sem resultado gravado, ninguém foi perguntado ainda (cancelada, ou encerrada antes desta pergunta existir)
+    participants: closing.result ? closing.participants.map((p) => p.id) : suggested,
+  };
+  // um rascunho começado antes do último encerramento não passa por cima dele
+  const [start] = useState(() => (draft?.form.base === base ? draft : null));
+  const d = useDeckDraft<CloseForm>({ scope: 'initiative-close', entityId: initiativeId, empty, draft: start, last: 3, onDraftChange });
+  const { form, set } = d;
+  const [err, setErr] = useState<'result' | 'delivery' | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const cancelled = form.outcome === 'CANCELADA';
+  const chosen = people.filter((p) => form.participants.includes(p.id));
+  const toProfile = !cancelled && chosen.length > 0;
+  const last = cancelled ? 1 : 3;
+  const step = Math.min(d.step, last);
+
+  const submit = async () => {
+    setBusy(true); setServerError(null);
+    const { status, error } = await send(`/api/initiatives/${initiativeId}/close`, 'POST', {
+      outcome: form.outcome, note: form.note.trim(), participants: cancelled ? [] : chosen.map((p) => p.id), delivery: form.delivery.trim(), result: cancelled ? null : form.result, impact: form.impact.trim(),
+    });
+    setBusy(false);
+    if (!error) { d.done(); onSaved(); return; }
+    setServerError(error);
+    if (status === 400 && toProfile) { d.goTo(1); onStalePeople(); }
+  };
+  const go = (k: number) => {
+    const to = Math.max(0, k);
+    setServerError(null);
+    if (!cancelled && to > 2 && !form.result) { setErr('result'); d.goTo(2); return; }
+    if (to > last && toProfile && !form.delivery.trim()) { setErr('delivery'); return; }
+    setErr(null);
+    if (to > last) { void submit(); return; }
+    d.goTo(to);
+  };
+  const toggle = (id: string) => set({ participants: form.participants.includes(id) ? form.participants.filter((x) => x !== id) : [...form.participants, id] });
+
+  const cards: DeckCard[] = [
+    { id: 'fim', size: 'md', bg: 'var(--lilac-300)', node: (<>
+      <Title>Como essa iniciativa terminou?</Title>
+      <RadioPills aria="Como essa iniciativa terminou?" options={entries(OUTCOMES)} value={form.outcome} onChange={(outcome) => set({ outcome })} />
+      <TextArea aria-label="O que ficou de aprendizado" maxLength={1000} placeholder="O que ficou de aprendizado? (opcional)" value={form.note} onChange={(e) => set({ note: e.target.value })} style={{ minHeight: 130 }} />
+    </>) },
+    ...(cancelled ? [] : [
+      { id: 'quem', size: 'md', bg: 'var(--deck-agente)', node: (<>
+        <Title>Quem participou?</Title><Help>Cada pessoa marcada recebe esta entrega no próprio perfil. Ela pode ajustar ou tirar.</Help>
+        <PeoplePicker people={people} chosen={form.participants} onToggle={toggle} />
+      </>) },
+      { id: 'resultado', size: 'md', bg: 'var(--deck-skills)', node: <ResultQuestion result={form.result} impact={form.impact} error={err === 'result'} onChange={(p) => { set(p); if (p.result) setErr(null); }} /> },
+    ] satisfies DeckCard[]),
+    { id: 'resumo', size: 'md', bg: 'var(--lilac-300)', summary: true, node: (<>
+      <Title>{toProfile ? 'O que vai para o perfil?' : 'Confere o encerramento?'}</Title>
+      {toProfile ? (<>
+        <label htmlFor="cd-entrega" style={label()}>NOME DA ENTREGA</label>
+        <Input id="cd-entrega" type="text" maxLength={160} value={form.delivery} aria-invalid={err === 'delivery'} onChange={(e) => { set({ delivery: e.target.value }); setErr(null); }} />
+        <Err show={err === 'delivery'}>Dê um nome à entrega para seguir.</Err>
+      </>) : <Help>Nada vai para o perfil de ninguém.</Help>}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', overflowWrap: 'anywhere' }}>
+        {toProfile && <SummaryRow k="QUEM RECEBE" v={chosen.map((p) => p.name).join(', ')} />}
+        <SummaryRow k="COMO TERMINOU" v={OUTCOMES[form.outcome]} />
+        {!cancelled && <SummaryRow k="RESULTADO" v={form.result ? RESULTS[form.result] : '—'} />}
+      </div>
+    </>) },
+  ];
+  return (
+    <BottomSheet tag={TAG} title="Finalizar iniciativa" onClose={onClose}>
+      <QuestionDeck tag={TAG} cards={cards} step={step} onGo={go} busy={busy} busyLabel="Finalizando…" error={serverError} nextLabel={step < last ? 'Próxima' : toProfile ? 'Finalizar e registrar no perfil' : 'Finalizar'} />
+    </BottomSheet>
+  );
+}
+
+/** Folha "Contar o resultado": só a pergunta do resultado, com a iniciativa já encerrada. */
+function ResultSheet({ initiativeId, value, onChange, onClose, onSaved }: {
+  initiativeId: string; value: { result: Result | null; impact: string }; onChange: (p: { result?: Result; impact?: string }) => void; onClose: () => void; onSaved: () => void;
+}) {
+  const [err, setErr] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const save = async () => {
+    if (!value.result) { setErr(true); return; }
+    setBusy(true); setServerError(null);
+    const { error } = await send(`/api/initiatives/${initiativeId}/close`, 'PATCH', { result: value.result, impact: value.impact.trim() });
+    setBusy(false);
+    if (error) setServerError(error); else onSaved();
+  };
+  return (
+    <BottomSheet tag="INICIATIVA · RESULTADO" title="Contar o resultado" onClose={onClose}>
+      <div className="coops-wz-card" style={{ boxSizing: 'border-box', borderRadius: 'var(--r-26)', background: 'var(--deck-skills)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-28)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
+        <ResultQuestion result={value.result} impact={value.impact} error={err} onChange={(p) => { onChange(p); if (p.result) setErr(false); }} />
+      </div>
+      {serverError && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{serverError}</span>}
+      <Button variant="primary" size="md" disabled={busy} onClick={save} style={{ alignSelf: 'flex-end', cursor: busy ? 'wait' : 'pointer' }}>{busy ? 'Salvando…' : 'Salvar resultado'}</Button>
+    </BottomSheet>
+  );
+}
+
+const Line = ({ k, children }: { k: string; children: ReactNode }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}>
+    <dt style={{ ...label(11, '0.08em'), color: 'var(--ink-300)' }}>{k}</dt>
+    <dd style={{ margin: 0, fontSize: 'var(--fs-15)', lineHeight: 1.45, overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}>{children}</dd>
+  </div>
+);
+
+/** A mesa encerrada: como terminou, quem participou, o resultado e o aprendizado. As encerradas antes dessas perguntas mostram só a primeira linha. */
+export function ClosedSummary({ initiativeId, closing, onSaved }: { initiativeId: string; closing: Closing; onSaved: () => void }) {
+  const [open, setOpen] = useState(false);
+  // o que foi escrito e não salvo volta ao reabrir a folha
+  const [typed, setTyped] = useState<{ result?: Result; impact?: string }>({});
+  const { outcome, note, participants, impact } = closing;
+  const result = closing.result as Result | null;
+  const pending = result === 'CEDO';
+  return (<>
+    <span style={{ ...label(12, '0.08em'), color: 'var(--deck-skills)' }}>ENCERRADA · {OUTCOMES[outcome as Outcome]?.toUpperCase()}{!result && note ? ` · ${note}` : ''}</span>
+    {result && <>
+      <dl style={{ margin: '8px 0 0', maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
+        {participants.length > 0 && <Line k="PARTICIPARAM">{participants.map((p) => p.name).join(', ')}</Line>}
+        <Line k="RESULTADO"><b>{RESULTS[result]}</b>{impact && `\n${impact}`}</Line>
+        {note && <Line k="APRENDIZADO">{note}</Line>}
+      </dl>
+      <Button variant="ghost" size="sm" onClick={() => setOpen(true)} style={{ alignSelf: 'flex-start' }}>{pending ? 'Contar o resultado' : 'Mudar o resultado'}</Button>
+    </>}
+    {open && <ResultSheet initiativeId={initiativeId} value={{ result: pending ? null : result, impact, ...typed }} onChange={(p) => setTyped((t) => ({ ...t, ...p }))} onClose={() => setOpen(false)} onSaved={() => { setOpen(false); setTyped({}); onSaved(); }} />}
+  </>);
+}

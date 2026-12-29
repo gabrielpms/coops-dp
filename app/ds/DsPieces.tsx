@@ -2,6 +2,7 @@
 import { AddCard, CardFoot, CardKicker, CardTitle, CardTop, DeckPile } from '@/components/ds/Card';
 import { EmptyBox, EmptyPanel } from '@/components/ds/EmptyState';
 import { FilterPill } from '@/components/ds/FilterPill';
+import { RadioPills } from '@/components/ds/RadioPills';
 import { useState } from 'react';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { AdminBanner, AdminCard } from '@/components/admin/AdminBanner';
@@ -128,4 +129,16 @@ export function AvatarEditorDemo() {
 export function FilterDemo() {
   const [tab, setTab] = useState('Todas');
   return <div role="tablist" aria-label="Exemplo de filtros" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>{['Todas', 'Ativas', 'Encerradas'].map((t) => <FilterPill key={t} on={tab === t} onClick={() => setTab(t)}>{t} · 4</FilterPill>)}</div>;
+}
+
+/** Sobre carta clara: escolha única (RadioPills) e caixas de marcar (FilterPill com tone="card"). */
+export function ChoiceDemo() {
+  const [one, setOne] = useState<'a' | 'b' | 'c'>('a');
+  const [many, setMany] = useState(['Ana']);
+  return (
+    <div style={{ background: 'var(--deck-agente)', borderRadius: 'var(--r-14)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
+      <RadioPills aria="Exemplo de escolha única" options={[['a', 'Continua'], ['b', 'Feito'], ['c', 'Não vale mais']]} value={one} onChange={setOne} />
+      <div role="group" aria-label="Exemplo de caixas de marcar" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>{['Ana', 'Bruno', 'Caio'].map((t) => <FilterPill key={t} as="checkbox" tone="card" on={many.includes(t)} onClick={() => setMany((m) => (m.includes(t) ? m.filter((x) => x !== t) : [...m, t]))}>{t}</FilterPill>)}</div>
+    </div>
+  );
 }

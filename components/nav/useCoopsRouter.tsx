@@ -33,7 +33,7 @@ export function useCoopsRouter() {
     window.setTimeout(() => document.documentElement.classList.remove('coops-leaving'), reduce ? 0 : 12000);
   }, [router]);
   const refresh = useCallback(() => start(() => router.refresh()), [router]);
-  return { go, refresh };
+  return { go, refresh, /** a página nova ainda está a caminho */ pending };
 }
 
 export function CoopsLink({ href, onClick, children, ...rest }: ComponentProps<typeof Link>) {

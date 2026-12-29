@@ -1,10 +1,10 @@
 'use client';
 import { AddCard, Card, CardTop } from '@/components/ds/Card';
-import { FilterPill } from '@/components/ds/FilterPill';
 import { Input, TextArea } from '@/components/ds/Field';
 import { Button, buttonClass } from '@/components/ds/Button';
 import { retriggerAlerts } from '@/lib/alerts/client';
 import { ClaudeAnalysisSheet } from '@/components/initiative/ClaudeAnalysisSheet';
+import { CloseDeck, ClosedSummary, type CloseDraft, type Closing } from '@/components/initiative/CloseDeck';
 import { McpDeck } from '@/components/admin/McpDeck';
 import type { Readiness } from '@/lib/agent/readiness';
 import { useState } from 'react';
@@ -22,14 +22,14 @@ type Att = { id: string; kind: string; name: string; size: number };
 const sizeLabel = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
 type Card = { kind: string; text: string; links: string[] };
 const MOMENTS = ['', 'Entendimento do desafio', 'Soft prepare', 'Explore the solutions', 'Risk mitigation', 'Articulando decisões'];
-const OUTCOMES = { ENTREGUE: 'Entregue', PARCIAL: 'Entregue em parte', CANCELADA: 'Cancelada' } as const;
 
-export function MesaClient({ user, projectId, initiative, cards, attachments, resolved, hasAnalysis, isOwner }: {
+export function MesaClient({ user, projectId, initiative, cards, attachments, resolved, hasAnalysis, isOwner, people, suggested, closing, closeDraft: draft0 }: {
   readiness: Readiness;
   /** já existe uma análise concluída do agente para esta iniciativa */ hasAnalysis: boolean; /** quem vê é o dono do projeto (cuida da chave da Anthropic) */ isOwner: boolean;
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; projectId: string;
-  initiative: { id: string; product: string; problem: string; need: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; momentReason: string; closeOutcome: string | null; closeNote: string };
+  initiative: { id: string; product: string; problem: string; need: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; momentReason: string };
   cards: Card[]; attachments: Att[]; resolved: { question: string; summary: string }[];
+  /** pessoas ativas do projeto */ people: { id: string; name: string }[]; /** quem abriu e quem está vendo */ suggested: string[]; closing: Closing; closeDraft: CloseDraft | null;
 }) {
   const { refresh, go } = useCoopsRouter();
   const closed = initiative.status === 'ENCERRADA';
@@ -38,9 +38,8 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
   const [text, setText] = useState('');
   const [links, setLinks] = useState<string[]>([]);
   const [link, setLink] = useState('');
-  const [closing, setClosing] = useState(false);
-  const [outcome, setOutcome] = useState<keyof typeof OUTCOMES>('ENTREGUE');
-  const [note, setNote] = useState('');
+  const [finishing, setFinishing] = useState(false);
+  const [closeDraft, setCloseDraft] = useState(draft0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const api = `/api/initiatives/${initiative.id}`;
@@ -98,7 +97,6 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
   // A análise roda sempre no Claude da pessoa (MCP): o painel mostra o pedido para copiar e acompanha os passos que o Claude envia.
   const [claude, setClaude] = useState<'off' | 'panel' | 'connect'>('off');
   const identify = () => { retriggerAlerts('run-analysis'); setClaude('panel'); }; // regra 04: tentar a ação afetada traz de volta o aviso dispensado
-  const finish = async () => { if (await call(`${api}/close`, 'POST', { outcome, note })) { setClosing(false); refresh(); } };
   const reopen = async () => { if (await call(`${api}/close`, 'DELETE')) refresh(); };
 
 
@@ -110,15 +108,15 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
         <section style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', borderRadius: 'var(--r-32)', background: 'var(--ink-800)', border: '1px solid var(--ink-600)', padding: 'clamp(20px, 4vw, 36px)' }}>
           <span style={{ ...label(12, '0.1em'), color: 'var(--lilac-300)' }}>{initiative.product.toUpperCase()} · MESA DA INICIATIVA</span>
           <h1 style={{ margin: 0, fontSize: 'clamp(32px, 5vw, 48px)', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1.05 }}>Dê profundidade com cartas de contexto</h1>
-          {closed && <span style={{ ...label(12, '0.08em'), color: 'var(--deck-skills)' }}>ENCERRADA · {OUTCOMES[initiative.closeOutcome as keyof typeof OUTCOMES]?.toUpperCase()}{initiative.closeNote ? ` · ${initiative.closeNote}` : ''}</span>}
+          {closed && <ClosedSummary initiativeId={initiative.id} closing={closing} onSaved={refresh} />}
           <div style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap', marginTop: 8 }}>
             {canEdit && <Button variant="primary" size="md" disabled={busy} onClick={identify} style={{ cursor: busy ? 'wait' : 'pointer' }}>{initiative.moment ? 'Analisar de novo com o meu Claude' : 'Analisar com o meu Claude'}</Button>}
-            {closed ? <Button variant="ghost" size="md" disabled={busy} onClick={reopen}>Reabrir</Button> : <Button variant="ghost" size="md" onClick={() => { setNote(''); setError(null); setClosing(true); }}>Finalizar iniciativa</Button>}
+            {closed ? <Button variant="ghost" size="md" disabled={busy} onClick={reopen}>Reabrir</Button> : <Button variant="ghost" size="md" onClick={() => { setError(null); setFinishing(true); }}>Finalizar iniciativa</Button>}
           </div>
           {hasAnalysis && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/analise`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ver a análise do agente →</CoopsLink>}
           {initiative.moment && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/momento`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ver ferramentas do momento →</CoopsLink>}
           {initiative.moment && <p style={{ margin: '8px 0 0', fontSize: 'var(--fs-15)', lineHeight: 1.45 }}><b>Momento {initiative.moment} · {MOMENTS[initiative.moment]}.</b> <span style={{ color: 'var(--ink-300)' }}>{initiative.momentReason}</span></p>}
-          {error && !editing && !closing && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
+          {error && !editing && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
         </section>
 
         <section ref={gridRef} aria-label="Cartas da mesa" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>
@@ -187,17 +185,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, re
         </BottomSheet>
       )}
 
-      {closing && (
-        <BottomSheet tag="INICIATIVA · FINALIZAR" title="Como essa iniciativa terminou?" onClose={() => setClosing(false)}>
-          <p style={{ margin: 0, fontSize: 'var(--fs-20)', fontWeight: 700 }}>Como essa iniciativa terminou?</p>
-          <div role="radiogroup" aria-label="Resultado" style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
-            {(Object.keys(OUTCOMES) as (keyof typeof OUTCOMES)[]).map((o) => <FilterPill key={o} on={outcome === o} as="radio" onClick={() => setOutcome(o)}>{OUTCOMES[o]}</FilterPill>)}
-          </div>
-          <TextArea tone="desk" aria-label="O que ficou de aprendizado" maxLength={1000} placeholder="O que ficou de aprendizado? (opcional)" value={note} onChange={(e) => setNote(e.target.value)} style={{ minHeight: 100 }} />
-          {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
-          <Button variant="primary" size="md" disabled={busy} onClick={finish} style={{ cursor: busy ? 'wait' : 'pointer', alignSelf: 'flex-start' }}>{busy ? 'Salvando…' : 'Finalizar e registrar no perfil'}</Button>
-        </BottomSheet>
-      )}
+      {finishing && <CloseDeck initiativeId={initiative.id} product={initiative.product} people={people} suggested={suggested} closing={closing} draft={closeDraft} onDraftChange={setCloseDraft} onClose={() => setFinishing(false)} onSaved={() => { setFinishing(false); refresh(); }} onStalePeople={refresh} />}
       {claude === 'panel' && <ClaudeAnalysisSheet api={api} initiativeId={initiative.id} product={initiative.product} analyzed={hasAnalysis} onClose={() => { setClaude('off'); refresh(); }} onConnect={() => setClaude('connect')} onDone={() => go(`/p/${projectId}/iniciativas/${initiative.id}/analise`)} />}
       {claude === 'connect' && <McpDeck onClose={() => setClaude('panel')} />}
     </div>

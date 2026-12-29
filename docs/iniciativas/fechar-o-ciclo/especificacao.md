@@ -1,6 +1,6 @@
 # Fechar o ciclo
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 28/12/2026 · Branch: claude/project-thread-knc771 · PR: a abrir
 
 ## Pedido
@@ -233,3 +233,6 @@ closing: { outcome: string | null; note: string; result: string | null; impact: 
 - 28/12/2026 (PM): "Ainda é cedo" existe porque o resultado quase nunca se sabe no dia do encerramento. Sem ela, a pergunta receberia respostas inventadas.
 - 28/12/2026 (PM): nada vem marcado no resultado, para a resposta ser de fato uma escolha.
 - 28/12/2026 (PM): a trava da iniciativa encerrada nas outras rotas é de outra entrega, em andamento. Aqui só mudam o encerramento e o resultado, que é a única coisa que se edita com a iniciativa encerrada.
+- 29/12/2026 (PM): se o deck de check-in abriu sem nada a retomar e outro manager registra um check-in nesse meio-tempo, não há aviso (C9 cobre só quem tinha itens na tela). Nada se perde: o que ficou aberto continua no novo registro.
+- 29/12/2026 (PM): quem tirou a entrega do perfil não a recebe de novo, nem se for desmarcado e marcado outra vez. Cancelar zera resultado, impacto e nome da entrega.
+- 29/12/2026 (PM): um rascunho de encerramento começado antes do último encerramento é descartado, para não desmarcar alguém sem querer.
