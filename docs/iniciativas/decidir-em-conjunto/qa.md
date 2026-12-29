@@ -61,3 +61,42 @@ Dois critérios falham em casos alcançáveis pela tela: o 10, em 390 px, e o 19
 - Importação do Figma: o simulado não estava ligado.
 - Mais de 100 participantes.
 - Quem tem conta saindo do projeto pela tela: a plataforma não oferece isso.
+
+## Rodada 2 · 29/12/2026 · APROVADO
+
+Os achados da rodada 1 foram corrigidos, menos o corte do texto colado, que fica por decisão do PM. Nenhum critério falha. Restam três detalhes.
+
+**Base** (commit d38fb13, build de produção, banco descartável): tipos sem erro, 708 testes de unidade, build e os 30 roteiros de `e2e/`. O Figma simulado continuou desligado. Os roteiros próprios da rodada 1 foram repetidos, menos dois: o de teclado foi refeito nas três abas, e o da cortina, ampliado.
+
+### Achados da rodada 1
+
+| # | Resultado | Como foi verificado |
+|---|---|---|
+| 1 · Chegada pela Novidade em 390 px | Corrigido | 30 chegadas: 1 comentário, 12 curtos e 30 longos, em 390 × 844, 390 × 600, 320 × 568, 1280 × 900 e 1280 × 620, partindo do hub e da própria tela. O comentário mais novo está à vista em todas |
+| 2 · Carta tirada da mesa | Corrigido | Pela tela, na aberta e na encerrada: "FORA DA MESA", botão com a contagem e conversa legível; na encerrada, sem campo, "Apagar" nem "Adicionar". Comentar soma, a carta volta com a conversa, apagar o último comentário devolve a carta de adicionar. Não entra na contagem de contextos. Cabe em 390 px. A Novidade abre a conversa dela |
+| 3 · Setas | Corrigido | Na aba "Conversa" não decidem, com o foco na aba ou fora dela, inclusive com texto não enviado. Em "Como seguir" e "Suas notas" seguem decidindo, conforme "Decisões" |
+| 4 · Contagem ao fechar no meio do envio | Corrigido | Envio de 1,5 s: o botão passa a contar. Reabrir antes do fim mostra o comentário uma vez, e ele é gravado uma vez |
+| 5 · Nomes na lista | Corrigido | "Na mesa: Ana R. e Ana S."; com a mesma inicial, nome inteiro; uma pessoa, três pessoas e ninguém |
+| 6 · Campo escuro | Corrigido | Imagem |
+| 7 · Texto colado | Fica como está | Decisão do PM |
+| 8 · Só quem saiu na mesa | Corrigido | Vêm quem abriu e quem finaliza. Com alguém ativo junto, vem só quem está ativo |
+| Cortina de 12 s | Corrigido | Logo no hub: 168 a 181 ms. Própria carta em `/time`: 261 ms (IC) e 427 ms (manager) |
+
+### Navegação geral
+
+120 caminhos, 60 como manager e 60 como IC: a cortina sai em até 363 ms. Com o servidor 2,5 s mais lento, ela fica até a página nova chegar. Toque duplo, dois destinos seguidos, voltar e avançar também passam. Sem rede, o navegador mostra a própria página de erro.
+
+### O que estava visto só no código
+
+- **Critério 7:** "Revisar de novo", pela tela, volta as três cartas a pendentes, apaga quem decidiu e mantém os três comentários, que se leem no deck.
+- **Critério 3:** marcar de novo quem já está, pela API, e editar outra pessoa, pela tela, não criam nem mudam a Novidade de quem já participa.
+
+### Detalhes que ficam
+
+1. `designer` e `dev-frontend` · Na aba "Conversa", os botões "Descartar" e "Para a mesa" ainda mostram as teclas ← e →, que ali não funcionam. Depois de decidir pelo botão, a próxima carta abre na mesma aba, e as setas continuam paradas sem explicação.
+2. `dev-frontend` · Se o envio falha com a folha já fechada, nada avisa. O texto continua no campo ao reabrir.
+3. `designer` · Em 1280 px, "Adicionar" e "2 comentários" quebram em duas linhas na carta fora da mesa. Nada é cortado.
+
+### Não testado
+
+Leitor de tela real, Safari e Firefox; importação do Figma; mais de 100 participantes.

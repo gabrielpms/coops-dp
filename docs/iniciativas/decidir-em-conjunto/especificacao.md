@@ -1,6 +1,6 @@
 # Decidir em conjunto
 
-Status: teste
+Status: pronto para merge
 Pedido em: 29/12/2026 · Branch: claude/project-thread-fvrpig · PR:
 
 ## Pedido
