@@ -5,6 +5,8 @@ name: Testes
 on:
   pull_request:
     branches: [main]
+    # `edited` cobre o pull request aberto para outra branch que depois troca o destino para a main. Editar o título também roda de novo.
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read

@@ -20,6 +20,7 @@ if (!parte || parte[0] > parte[1]) { console.error(`PARTE inválida: "${process.
 const nomes = (pedidos.length ? pedidos : existem).filter((_, i) => i % parte[1] === parte[0] - 1);
 const estranhos = pedidos.filter((n) => !existem.includes(n));
 if (estranhos.length) { console.error(`Não existe em e2e/: ${estranhos.join(', ')}`); process.exit(1); }
+if (!nomes.length) { console.error('Nenhum roteiro para rodar nesta parte.'); process.exit(1); }
 mkdirSync(SAIDA, { recursive: true });
 
 const falhas = [];
