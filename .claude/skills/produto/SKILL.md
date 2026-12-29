@@ -73,19 +73,23 @@ O campo `Status` da especificação segue a etapa: `discovery`, `especificação
 
 ## Registrar no painel dos agentes
 
-O Gabriel acompanha o time no [Painel dos agentes](https://claude.ai/artifact/XVnCzY6ME7Jjyt7vL4dH83): quem trabalha, em quê, e quem está livre. O painel muda na hora, mas só mostra o que você registra. Registre **antes de acionar um agente, quando ele volta, ao mudar de etapa, ao passar a esperar o Gabriel ou a fila, e na publicação**.
+O Gabriel acompanha o time no [Painel dos agentes](https://claude.ai/artifact/XVnCzY6ME7Jjyt7vL4dH83): quem trabalha, em quê, quem está livre, e um quadro kanban do backlog até o ar. O painel muda na hora, mas só mostra o que você registra. Registre **antes de acionar um agente, quando ele volta, ao mudar de etapa, ao passar a esperar o Gabriel ou a fila, e na publicação**.
 
-Use `mcp__claude-artifacts__db_write` com o slug `f6f6d852-dfbd-40f1-a506-0db9729a40c8`. Cada iniciativa é um documento, `trabalhos/<nome-curto>`: crie com `set`; depois leia com `db_get` e atualize com `merge` e a versão lida em `ifVersion`.
+Use `mcp__claude-artifacts__db_write` com o slug `f6f6d852-dfbd-40f1-a506-0db9729a40c8`. Cada iniciativa é um documento, `trabalhos/<nome-curto>`: crie com `set` só se `db_list` não mostrar um dela; senão, leia com `db_get` e atualize com `merge` e a versão lida em `ifVersion`.
 
 | Campo | Valor |
 |---|---|
 | `titulo`, `link` | Nome para o Gabriel e o endereço da conversa |
-| `etapa` | O mesmo `Status` da especificação |
+| `etapa` | `backlog` ou o mesmo `Status` da especificação |
 | `espera` | `gabriel`, `fila` ou vazio |
 | `nota` | Uma frase para o Gabriel. Se espera por ele, o que ele precisa fazer |
 | `pr` | Endereço do pull request ou vazio |
 | `atualizadoEm` | Hora do registro, em ISO UTC |
 | `agentes` | `pm`, `designer`, `frontend`, `backend` e `qa`, cada um com `estado` (`trabalhando`, `esperando` ou `livre`), `tarefa` e `desde` (ISO UTC) |
+
+O quadro sai dos mesmos documentos, e o cartão muda de coluna quando a etapa muda. `espera: gabriel` põe o cartão em "Com você", em qualquer etapa: esvazie o campo quando ele responder.
+
+O backlog do quadro é a fila de `docs/ATIVIDADES.md`. Ao mudar a fila, mude também os documentos com `etapa: backlog`: `ordem` (número), `fase` ("Antes do beta" ou "Durante o beta"), `tamanho` e `nota`. Ao começar uma atividade, atualize o documento que ela já tem, com o `link` da conversa e a nova etapa.
 
 Quem termina vira `livre` e mantém a `tarefa`, que aparece como a última. Com a iniciativa no ar, todos ficam `livre`. Se a ferramenta não estiver disponível, siga o trabalho e diga ao Gabriel que o painel não foi atualizado.
 
