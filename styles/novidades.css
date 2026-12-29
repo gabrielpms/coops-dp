@@ -49,6 +49,7 @@
 /* linha "Aberta por" na carta da iniciativa */
 .in-prob{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .in-by,.in-team{font-size:var(--fs-12);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.in-team{font-weight:400}
 @media (prefers-reduced-motion:reduce){
   .coops-nvb,.coops-nvb *,.coops-nvc,.coops-nvc *{animation:none!important;transition:none!important}
   .coops-card.coops-nvc:is(:hover,:focus-visible),.coops-nvc:hover .coops-nvc__ft svg{transform:none!important}

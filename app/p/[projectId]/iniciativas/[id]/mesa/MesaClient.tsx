@@ -1,5 +1,5 @@
 'use client';
-import { AddCard, Card, CardTop } from '@/components/ds/Card';
+import { AddCard, Card, CardTag, CardTop } from '@/components/ds/Card';
 import { Input, TextArea } from '@/components/ds/Field';
 import { Button, buttonClass } from '@/components/ds/Button';
 import { LongText } from '@/components/ds/LongText';
@@ -163,6 +163,17 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
                 {c.links.map((l) => <a key={l} href={/^https?:\/\//i.test(l) ? l : `https://${l}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontSize: 'var(--fs-13)', wordBreak: 'break-all' }}>{l}</a>)}
                 <span style={{ marginTop: 'auto', display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
                   {canEdit && <Button variant="dark" size="sm" onClick={() => open(k)}>Editar</Button>}
+                  <CommentButton thread={conversaDoContexto(k)} title={m.title} talks={talks} closed={closed} onOpen={openTalk} />
+                </span>
+              </Card>
+            ) : talks.count(conversaDoContexto(k)) > 0 ? (
+              // tirada da mesa, mas com conversa: o que o time disse continua à mão
+              <Card as="article" key={k} size="free" className="" bg="var(--ink-300)">
+                <span style={label(11, '0.08em')}>{m.title.toUpperCase()}</span>
+                <CardTag>FORA DA MESA</CardTag>
+                {canEdit && drafts[k] && <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}>Rascunho salvo: continue de onde parou</span>}
+                <span style={{ marginTop: 'auto', display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
+                  {canEdit && <Button variant="dark" size="sm" aria-label={`Adicionar ${m.title}`} onClick={() => open(k)}>Adicionar</Button>}
                   <CommentButton thread={conversaDoContexto(k)} title={m.title} talks={talks} closed={closed} onOpen={openTalk} />
                 </span>
               </Card>

@@ -11,14 +11,12 @@ import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { InitiativeDeck, type InitiativeDraft } from '@/components/initiative/InitiativeDeck';
 import type { Readiness } from '@/lib/agent/readiness';
-import { firstName, plural } from '@/lib/format';
+import { teamLine } from '@/components/initiative/teamLine';
+import { plural } from '@/lib/format';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
 export type InitiativeItem = { id: string; product: string; problem: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; createdAt: string; createdBy: string | null; /** nomes de quem participa */ team: string[]; /** cartas de contexto na mesa */ cards?: number; /** encerrada com "Ainda é cedo" */ resultPending: boolean };
 const MOMENTS = ['', 'Entendimento do desafio', 'Soft prepare', 'Explore the solutions', 'Risk mitigation', 'Articulando decisões'];
-
-/** "Ana", "Ana e Bruno", "Ana, Bruno e mais 2". */
-const teamLine = (names: string[]) => { const [a, b, ...rest] = names.map(firstName); return rest.length ? `${a}, ${b} e mais ${rest.length}` : [a, b].filter(Boolean).join(' e '); };
 
 export function IniciativasClient({ user, project, items, people, me, draft: d0 }: {
   /** pessoas ativas do projeto */ people: { id: string; name: string }[]; /** a pessoa de quem vê neste projeto, se houver */ me: string | null;
@@ -60,7 +58,7 @@ export function IniciativasClient({ user, project, items, people, me, draft: d0 
               <CardTitle>{i.product}</CardTitle>
               <CardFoot lines={0}>
                 <span className="in-prob">{i.problem || 'Problema ainda não informado.'}</span>
-                {i.team.length > 0 && <span className="in-team" title={i.team.join(', ')}>{teamLine(i.team)}</span>}
+                {i.team.length > 0 && <span className="in-team" title={i.team.join(', ')}>Na mesa: {teamLine(i.team)}</span>}
                 {i.createdBy && <span className="in-by" title={`Aberta por ${i.createdBy}`}>Aberta por {i.createdBy}</span>}
               </CardFoot>
             </Card>

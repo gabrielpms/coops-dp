@@ -66,12 +66,12 @@ Abre depois: partir de um desafio do Ecossistema, e sugerir quem já passou por 
 11. A pessoa apaga o próprio comentário, com confirmação. Não vê essa opção nos outros, e a tentativa direta recebe 403.
 12. Comentário vazio não é enviado e diz por quê. Até 1.000 caracteres. Com erro ou sem conexão, a mensagem aparece e o texto não se perde. Fechar a folha com texto não enviado e reabrir mantém o texto.
 13. O caminho na mesa diz "Escolhido por Bruno", e a carta decidida no deck diz quem escolheu ou descartou. Decisões anteriores a esta entrega não mostram nada.
-14. Na lista, a carta mostra os participantes em uma linha, como "Ana, Bruno e mais 2". Sem participantes, a linha não aparece.
+14. Na lista, a carta mostra os participantes em uma linha, como "Na mesa: Ana, Bruno e mais 2". Primeiros nomes iguais ganham a inicial do sobrenome. Sem participantes, a linha não aparece.
 15. Com participantes marcados, "Quem participou?" no encerramento vem com eles e com mais ninguém. Sem nenhum, vale a sugestão de hoje: quem abriu e quem finaliza. Um rascunho aberto antes de alguém entrar ou sair da mesa mostra a mudança, sem perder o resto.
 16. Participantes marcados desde o começo recebem a entrega ao finalizar, com as regras de "Fechar o ciclo": não repete para quem já tem a sua nem devolve a quem tirou.
 17. Finalizar como Cancelada mantém os participantes, não cria entrega e tira a de um encerramento anterior só se intocada. Ao reabrir, eles continuam na faixa.
 18. Tirar da faixa alguém que recebeu a entrega em um encerramento anterior tira a entrega do perfil só se ela está intocada.
-19. Com a iniciativa encerrada, a faixa diz "PARTICIPARAM" e não se edita, e as conversas com comentários se leem, sem campo nem "Apagar". Tentar gravar por uma aba aberta antes mostra "Esta iniciativa foi encerrada. Reabra para fazer mudanças." e mantém o texto. Os nomes não aparecem duas vezes na mesa.
+19. Com a iniciativa encerrada, a faixa diz "PARTICIPARAM" e não se edita, e as conversas com comentários se leem, sem campo nem "Apagar". Tentar gravar por uma aba aberta antes mostra "Esta iniciativa foi encerrada. Reabra para fazer mudanças." e mantém o texto. Os nomes não aparecem duas vezes na mesa. Uma carta de contexto tirada da mesa que tem comentários continua à vista, com "FORA DA MESA" e o botão da conversa, na aberta e na encerrada.
 20. IC e manager do projeto fazem tudo isso. Quem é de outro projeto recebe 404; sem sessão, 401; marcar alguém de outro projeto, 400 sem gravar nada; comentar em carta de outra iniciativa, 400.
 21. A folha da conversa diz "A conversa fica com o time. Não vai para a análise do Claude.", e o pedido de análise de fato não a leva.
 22. Em 390 px, com 30 pessoas, nomes longos e 50 comentários de 1.000 caracteres, tudo se lê sem rolagem lateral, com alvos de 44 px. Por teclado, o foco é visível, entra na folha e volta ao botão que a abriu.
@@ -170,3 +170,5 @@ O back-end cuida do banco, `lib/`, `app/api/` e dos `page.tsx`; o front-end, de 
 - 29/12/2026 (PM): se alguém entra na mesa enquanto outra pessoa já está com o encerramento aberto, vale a lista que quem finaliza viu no resumo. Tocar em "Finalizar" busca a situação atual, e reabrir corrige.
 - 29/12/2026 (PM): "e mais N" abre a lista toda, para os nomes se lerem também na encerrada.
 - 29/12/2026 (Gabriel): editar e excluir iniciativas, e a entrega no perfil desde a criação, vêm logo depois, em entregas próprias que partem desta.
+- 29/12/2026 (PM), depois da rodada 1 do QA: a conversa de uma carta tirada da mesa não some da tela. Com a aba "Conversa" aberta, as setas não decidem a carta. Se na mesa só há quem saiu do projeto, vale a sugestão de quem abriu e quem finaliza. O limite de 1.000 caracteres corta o texto colado, como em todos os campos da plataforma.
+- 29/12/2026 (PM): a cortina que ficava 12 s ao tocar em um link para a própria tela já existia; entra aqui porque o mesmo arquivo mudou e o ajuste é pequeno.
