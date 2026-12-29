@@ -24,7 +24,7 @@ export default async function MesaPage({ params }: { params: Promise<{ projectId
   });
   if (!i) notFound();
   if (!i.tableOpenedAt && i.status !== 'ENCERRADA') redirect(`/p/${projectId}/iniciativas/${id}`);
-  const { paths, deliveries } = await tableLinks(id, projectId);
+  const { paths, deliveries } = await tableLinks(id, projectId, u);
   return (
     <MesaClient
       user={{ name: u.name, email: u.email, role: u.role, avatar: u.avatar as any }} projectId={projectId}

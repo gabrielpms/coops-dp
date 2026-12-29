@@ -17,7 +17,7 @@ Quem conduz uma iniciativa precisa que a tela cumpra o que diz: o arquivo aceito
 
 - O Claude lê, pelo conector: imagem e PDF de até 3 MB, e texto (`text/plain`, `text/csv`, `text/markdown`, os que `ALLOWED_MIME` já aceita). Texto chega como texto, até 100 mil caracteres, com aviso no próprio conteúdo quando for cortado.
 - Imagem (PNG, JPEG, WebP) acima de 3 MB é reduzida no navegador antes do envio, até caber, sem passar de 3 MB e com lado maior de pelo menos 1.600 px. Se não couber ou falhar, o original é enviado e fica marcado como não lido.
-- O Claude recusa imagem com mais de 8.000 px de lado e reduz as grandes até o texto sumir ([limites](https://platform.claude.com/docs/en/build-with-claude/vision)). Captura com lado maior acima de 5.000 px é dividida no navegador em partes de até 2.500 px, com 120 px repetidos entre uma e outra, em no máximo 8 partes, com nomes como "tela (1 de 5).jpg". Tela do Figma com lado acima de 8.000 px é pedida em escala menor, para caber.
+- O Claude recusa imagem com mais de 8.000 px de lado e reduz as grandes até o texto sumir ([limites](https://platform.claude.com/docs/en/build-with-claude/vision)). Captura com lado maior acima de 5.000 px, e de pelo menos o dobro do menor, é dividida no navegador em partes de até 2.500 px, com 120 px repetidos entre uma e outra, em no máximo 8 partes, com nomes como "tela (1 de 5).jpg". As demais acima de 5.000 px só diminuem. Tela do Figma com lado acima de 8.000 px é pedida em escala menor, para caber.
 - Tela do Figma acima de 3 MB em PNG é pedida de novo em JPG.
 - PowerPoint, Word, Excel, vídeo, e PDF ou imagem acima de 3 MB continuam aceitos como material do time, marcados com "O CLAUDE NÃO LÊ" e o motivo, com a saída: exportar em PDF, ou dividir o PDF.
 - A mesa diz isso antes de escolher o arquivo. O painel "Analisar com o seu Claude" diz quantos arquivos ficam de fora, antes de copiar o pedido.
@@ -104,4 +104,5 @@ Já entregue antes: cartas do deck revisado voltam a abrir. O aprendizado apagad
 - 29/12/2026 (PM): "100%" é tudo o que o QA achou, entregue em partes, e um novo teste de ponta a ponta no fim.
 - 29/12/2026 (Gabriel): análise só pelo Claude de cada pessoa. A chave da Anthropic sai de Integrações.
 - 29/12/2026 (PM): os caminhos escolhidos aparecem na mesa, mas não vão ao Claude. São modelos prontos com "[CONFIRMAR]", e entrariam no parecer como se fossem fatos.
+- 29/12/2026 (PM): foto grande e tela 5K são reduzidas, não divididas: em faixas, perderiam o sentido.
 - 29/12/2026 (PM): Office continua aceito, porque também é material do time.

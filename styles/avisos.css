@@ -141,4 +141,4 @@
 .coops-anotice[data-sev="block"] { background: var(--coops-alert-block); }
 .coops-anotice[data-sev="warn"]  { background: var(--coops-alert-warn); }
 .coops-anotice[data-sev="info"]  { background: var(--coops-alert-info); }
-.coops-anotice .coops-abtn { min-height: 36px; }
+.coops-anotice .coops-abtn { min-height: 44px; }

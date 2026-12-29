@@ -40,7 +40,7 @@ beforeEach(() => { s.user = { id: 'u2', role: 'IC', name: 'Ana', email: 'a@x.com
 
 describe('o que foi para a mesa', () => {
   const card = (id: string, over: object = {}) => ({ id, title: `T${id}`, nextStep: 'passo', note: null, decision: 'KEPT', description: 'não vai', play: { initiativeId: 'i1', toolId: 'jtbd' }, ...over });
-  const delivery = (id: string, over: object = {}) => ({ id, title: `E${id}`, status: 'ENTREGUE', impact: 'segredo', role: 'papel', links: ['l'], initiativeId: 'i1', deletedAt: null, person: { id: 'p9', name: 'Bia', email: 'b@x.com', projectId: 'p1', deletedAt: null }, ...over });
+  const delivery = (id: string, over: object = {}) => ({ id, title: `E${id}`, status: 'ENTREGUE', impact: 'segredo', role: 'papel', links: ['l'], initiativeId: 'i1', deletedAt: null, person: { id: 'p9', name: 'Bia', email: 'b@x.com', userId: 'u9', projectId: 'p1', deletedAt: null }, ...over });
   it('mostra só os caminhos com decisão "para a mesa" desta iniciativa', async () => {
     s.cards = [card('1', { note: 'n' }), card('2', { decision: 'DISCARDED' }), card('3', { decision: null }), card('4', { play: { initiativeId: 'outra', toolId: 'jtbd' } }), card('5', { play: { initiativeId: 'i1', toolId: 'sumiu' } })];
     expect((await mesa()).paths).toEqual([{ toolId: 'jtbd', tool: 'Jobs to be done', id: '1', title: 'T1', nextStep: 'passo', note: 'n' }]);
@@ -49,9 +49,16 @@ describe('o que foi para a mesa', () => {
     const person = delivery('0').person;
     s.deliveries = [delivery('1'), delivery('2', { deletedAt: new Date() }), delivery('3', { initiativeId: 'outra' }), delivery('4', { person: { ...person, projectId: 'p2' } }), delivery('5', { person: { ...person, deletedAt: new Date() } })];
     const props = await mesa();
-    expect(props.deliveries).toEqual([{ id: '1', title: 'E1', status: 'ENTREGUE', personId: 'p9', person: 'Bia' }]);
-    expect(JSON.stringify(props)).not.toMatch(/segredo|papel|b@x\.com/);
+    expect(props.deliveries).toEqual([{ id: '1', title: 'E1', status: 'ENTREGUE', personId: 'p9', person: 'Bia', canOpen: false }]);
+    expect(JSON.stringify(props)).not.toMatch(/segredo|papel|b@x\.com|u9/);
     expect(props.attachments[0].mime).toBe('text/markdown');
+  });
+  it('só manager e a própria pessoa podem abrir as Entregas dela', async () => {
+    s.deliveries = [delivery('1'), delivery('2', { person: { ...delivery('0').person, id: 'p8', userId: 'u2' } }), delivery('3', { person: { ...delivery('0').person, id: 'p7', userId: null } })];
+    const open = async () => (await mesa()).deliveries.map((d: any) => d.canOpen);
+    expect(await open()).toEqual([false, true, false]); // u2, IC
+    s.user.role = 'MANAGER';
+    expect(await open()).toEqual([true, true, true]);
   });
   it('quem é de fora do projeto recebe 404', async () => {
     s.user.id = 'fora';

@@ -6,7 +6,7 @@ import { STATUS_LABEL } from '@/lib/format';
 import { toolById } from '@/lib/tools';
 
 export type MesaPath = { toolId: string; tool: string; id: string; title: string; nextStep: string; note: string };
-export type MesaDelivery = { id: string; title: string; status: string; personId: string; person: string };
+export type MesaDelivery = { id: string; title: string; status: string; personId: string; person: string; /** manager do projeto ou a própria pessoa */ canOpen: boolean };
 
 const Section = ({ title, sub, children }: { title: string; sub: string; children: ReactNode }) => (
   <section aria-label={title} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
@@ -36,7 +36,7 @@ export function MesaLigacoes({ projectId, initiativeId, paths, deliveries }: { p
     {deliveries.length > 0 && (
       <Section title="Entregas ligadas" sub="O que as pessoas registraram para esta iniciativa.">
         {deliveries.map((d) => (
-          <Card key={d.id} size="low" bg="var(--deck-agente)" href={`/p/${projectId}/pessoas/${d.personId}/entregas`} aria-label={`Abrir as entregas de ${d.person}: ${d.title}`}>
+          <Card key={d.id} size="low" bg="var(--deck-agente)" {...(d.canOpen ? { href: `/p/${projectId}/pessoas/${d.personId}/entregas`, 'aria-label': `Abrir as entregas de ${d.person}: ${d.title}` } : { as: 'article' as const, className: 'coops-enter' })}>
             <CardTop icon={<DeliveryCardIcon />} />
             <CardKicker>ENTREGA · {STATUS_LABEL[d.status as keyof typeof STATUS_LABEL] ?? d.status}</CardKicker>
             <CardTitle lines={2}>{d.title}</CardTitle>

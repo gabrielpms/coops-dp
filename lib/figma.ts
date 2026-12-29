@@ -4,9 +4,10 @@ import { CLAUDE_MAX_BYTES } from './material';
 const API = 'https://api.figma.com/v1';
 export const MAX_FRAMES = 20;
 const MAX_BYTES = 20 * 1024 * 1024;
+const MAX_SIDE = 8000; // o Claude recusa imagem com lado maior que isto
 
 export type FigmaLink = { fileKey: string; nodeId: string | null };
-export type FigmaFrame = { id: string; name: string };
+export type FigmaFrame = { id: string; name: string; /** lado maior em px, na escala 1; ausente quando o Figma não informa */ side?: number };
 export type Res<T> = { ok: true; data: T } | { ok: false; status: number; message: string };
 
 /** Aceita links de arquivo, página ou frame (design/file/proto/board…); o node-id vem com "-" na URL e com ":" na API. */
@@ -47,7 +48,8 @@ export async function checkFigmaToken(token: string): Promise<Res<{ handle: stri
   } catch { return { ok: false, status: 504, message: 'Sem resposta do Figma. Tente de novo.' }; }
 }
 
-type Node = { id: string; name: string; type: string; visible?: boolean; children?: Node[] };
+type Box = { width: number; height: number } | null;
+type Node = { id: string; name: string; type: string; visible?: boolean; children?: Node[]; absoluteBoundingBox?: Box; absoluteRenderBounds?: Box };
 const SCREEN = new Set(['FRAME', 'COMPONENT', 'COMPONENT_SET', 'INSTANCE']);
 
 /** Telas do link: um frame vira uma tela; página ou seção viram os frames de primeiro nível; sem node-id, o primeiro nível de todas as páginas. */
@@ -62,6 +64,12 @@ function screensOf(root: Node, pickChildren: boolean): Node[] {
   return out;
 }
 
+/** O maior entre o frame e o que ele desenha: sombra que passa da borda também entra na imagem. */
+const toFrame = (n: Node): FigmaFrame => {
+  const side = Math.max(0, ...[n.absoluteBoundingBox, n.absoluteRenderBounds].flatMap((b) => (b ? [b.width, b.height] : [])));
+  return { id: n.id, name: n.name, ...(side ? { side } : {}) };
+};
+
 export async function listFrames(token: string, link: FigmaLink): Promise<Res<FigmaFrame[]>> {
   if (link.nodeId) {
     const r = await figma<{ nodes: Record<string, { document: Node } | null> }>(token, `/files/${link.fileKey}/nodes?ids=${encodeURIComponent(link.nodeId)}&depth=3`);
@@ -69,19 +77,19 @@ export async function listFrames(token: string, link: FigmaLink): Promise<Res<Fi
     const doc = r.data.nodes[link.nodeId]?.document;
     if (!doc) return { ok: false, status: 404, message: msg(404) };
     const list = screensOf(doc, doc.type === 'CANVAS' || doc.type === 'SECTION');
-    return { ok: true, data: list.map((n) => ({ id: n.id, name: n.name })) };
+    return { ok: true, data: list.map(toFrame) };
   }
   const r = await figma<{ document: Node }>(token, `/files/${link.fileKey}?depth=3`);
   if (!r.ok) return r;
   const list = (r.data.document.children ?? []).flatMap((page) => screensOf(page, true));
-  return { ok: true, data: list.map((n) => ({ id: n.id, name: n.name })) };
+  return { ok: true, data: list.map(toFrame) };
 }
 
 export type Rendered = { name: string; mime: 'image/png' | 'image/jpeg'; bytes: Uint8Array };
 
 /** Pede as imagens ao Figma e baixa cada uma, pelo id do frame. As que o Figma não gerou ou que não baixaram ficam de fora. */
-async function exportFrames(token: string, fileKey: string, ids: string[], format: 'png' | 'jpg'): Promise<Res<Map<string, Uint8Array>>> {
-  const r = await figma<{ images: Record<string, string | null>; err?: string | null }>(token, `/images/${fileKey}?ids=${encodeURIComponent(ids.join(','))}&format=${format}&scale=1`);
+async function exportFrames(token: string, fileKey: string, ids: string[], format: 'png' | 'jpg', scale: number): Promise<Res<Map<string, Uint8Array>>> {
+  const r = await figma<{ images: Record<string, string | null>; err?: string | null }>(token, `/images/${fileKey}?ids=${encodeURIComponent(ids.join(','))}&format=${format}&scale=${scale}`);
   if (!r.ok) return r;
   const out = new Map<string, Uint8Array>();
   for (const id of ids) {
@@ -97,12 +105,26 @@ async function exportFrames(token: string, fileKey: string, ids: string[], forma
   return { ok: true, data: out };
 }
 
-/** Renderiza os frames em PNG. O que passa de 3 MB é pedido de novo em JPG, que o Claude consegue abrir; se nem assim couber, fica o PNG. */
+/** Escala em que o lado maior cabe em 8.000 px, para baixo em centésimos (o mínimo do Figma é 0,01). */
+const scaleOf = (f: FigmaFrame) => (f.side && f.side > MAX_SIDE ? Math.max(0.01, Math.floor((MAX_SIDE / f.side) * 100) / 100) : 1);
+
+/** Um pedido por escala, porque o Figma aceita uma só por vez. Só é erro quando nenhuma tela veio. */
+async function exportAll(token: string, fileKey: string, frames: FigmaFrame[], format: 'png' | 'jpg'): Promise<Res<Map<string, Uint8Array>>> {
+  const out = new Map<string, Uint8Array>();
+  let failed: Res<never> | null = null;
+  for (const scale of new Set(frames.map(scaleOf))) {
+    const r = await exportFrames(token, fileKey, frames.filter((f) => scaleOf(f) === scale).map((f) => f.id), format, scale);
+    if (r.ok) r.data.forEach((bytes, id) => out.set(id, bytes)); else failed = r;
+  }
+  return failed && !out.size ? failed : { ok: true, data: out };
+}
+
+/** Renderiza os frames em PNG, menores quando o lado passa do que o Claude aceita. O que passa de 3 MB é pedido de novo em JPG, que o Claude consegue abrir; se nem assim couber, fica o PNG. */
 export async function renderFrames(token: string, fileKey: string, frames: FigmaFrame[]): Promise<Res<Rendered[]>> {
-  const png = await exportFrames(token, fileKey, frames.map((f) => f.id), 'png');
+  const png = await exportAll(token, fileKey, frames, 'png');
   if (!png.ok) return png;
-  const heavy = [...png.data].filter(([, b]) => b.byteLength > CLAUDE_MAX_BYTES).map(([id]) => id);
-  const jpg = heavy.length ? await exportFrames(token, fileKey, heavy, 'jpg') : null;
+  const heavy = frames.filter((f) => (png.data.get(f.id)?.byteLength ?? 0) > CLAUDE_MAX_BYTES);
+  const jpg = heavy.length ? await exportAll(token, fileKey, heavy, 'jpg') : null;
   const out: Rendered[] = [];
   for (const f of frames) {
     const small = jpg?.ok ? jpg.data.get(f.id) : undefined, original = png.data.get(f.id);

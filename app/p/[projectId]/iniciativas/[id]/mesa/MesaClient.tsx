@@ -8,7 +8,8 @@ import { retriggerAlerts } from '@/lib/alerts/client';
 import { ClaudeAnalysisSheet } from '@/components/initiative/ClaudeAnalysisSheet';
 import { MesaLigacoes, type MesaDelivery, type MesaPath } from '@/components/initiative/MesaLigacoes';
 import { UnreadMark, unreadBy } from '@/components/initiative/MaterialClaude';
-import { mimeOf, needsShrink, shrinkImage } from '@/components/initiative/prepareFile';
+import { useMaterialUpload } from '@/components/initiative/useMaterialUpload';
+import { InlineNotice } from '@/components/ds/InlineNotice';
 import { McpDeck } from '@/components/admin/McpDeck';
 import type { Readiness } from '@/lib/agent/readiness';
 import { useEffect, useRef, useState } from 'react';
@@ -51,8 +52,6 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
   const api = `/api/initiatives/${initiative.id}`;
   const filesOf = (k: string) => attachments.filter((a) => a.kind === k);
   const onTable = (k: string): Card | undefined => cards.find((c) => c.kind === k) ?? (filesOf(k).length ? { kind: k, text: '', links: [] } : undefined);
-  const [uploading, setUploading] = useState(false);
-  const [preparing, setPreparing] = useState(false); // a imagem grande sendo reduzida, antes do envio
   const [figmaUrl, setFigmaUrl] = useState('');
   const [importing, setImporting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -79,25 +78,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
   const addLink = () => { const v = link.trim(); if (v && !links.includes(v)) setLinks([...links, v]); setLink(''); };
   const saveCard = async () => { const pending = link.trim(); const all = pending && !links.includes(pending) ? [...links, pending] : links; if (!text.trim() && !all.length && filesOf(editing!).length) { setEditing(null); return; } if (await call(`${api}/context/${editing}`, 'PUT', { text, links: all })) { if (!onTable(editing!)) capture(); delete kept.current[editing!]; setEditing(null); refresh(); } };
   const remove = async () => { if (await call(`${api}/context/${editing}`, 'DELETE')) { delete kept.current[editing!]; setEditing(null); refresh(); } };
-  /** Envio em 3 passos: pede a URL, envia direto ao armazenamento e confirma. */
-  const upload = async (original: File) => {
-    if (!editing) return;
-    setUploading(true); setError(null); setNotice(null);
-    try {
-      let small: File | null = null;
-      if (needsShrink(original)) { setPreparing(true); small = await shrinkImage(original); setPreparing(false); }
-      const file = small ?? original, mime = mimeOf(file);
-      const res = await fetch(`${api}/attachments`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: editing, name: file.name, mime, size: file.size }) });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) { fail(data, 'Não deu para enviar. Tente de novo.'); return; }
-      const put = await fetch(data.uploadUrl, { method: 'PUT', headers: { 'content-type': mime }, body: file });
-      if (!put.ok) { await fetch(`/api/attachments/${data.attachment.id}`, { method: 'DELETE' }).catch(() => {}); setError('O envio falhou. Tente de novo.'); return; }
-      const ok = await fetch(`/api/attachments/${data.attachment.id}`, { method: 'PATCH' });
-      if (!ok.ok) { fail(await ok.json().catch(() => ({})), 'O envio não foi confirmado.'); return; }
-      if (small) setNotice(`${file.name}: a imagem foi reduzida de ${sizeLabel(original.size)} para ${sizeLabel(file.size)}, para o Claude conseguir ler.`);
-      refresh();
-    } catch { setError('Sem conexão. Tente de novo.'); } finally { setUploading(false); }
-  };
+  const { step: uploading, upload, stuck } = useMaterialUpload({ api, onStart: () => { setError(null); setNotice(null); }, onFail: fail, onNotice: setNotice, refresh });
   /** Importa as telas de um link do Figma: o servidor baixa os frames como PNG e os anexa à carta. */
   const importFigma = async (url: string) => {
     if (!editing || !url.trim()) return;
@@ -188,11 +169,12 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
             {canEdit && (<>
             <span style={{ fontSize: 'var(--fs-12)', color: 'var(--ink-300)', marginTop: 4 }}>TELAS DO MATERIAL · escolha como enviar</span>
             <label className={buttonClass('ghost', 'md')} style={{ alignSelf: 'flex-start', cursor: uploading ? 'wait' : 'pointer' }}>
-              {preparing ? 'Preparando a imagem…' : uploading ? 'Enviando…' : '+ Subir PNG, PDF ou outro arquivo'}
-              <input type="file" disabled={uploading || importing} style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void upload(f); }} />
+              {uploading ?? '+ Subir PNG, PDF ou outro arquivo'}
+              <input type="file" disabled={!!uploading || importing} style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void upload(editing, f); }} />
             </label>
-            <span style={{ fontSize: 'var(--fs-12)', color: 'var(--ink-300)' }}>Imagem, PDF, Office, texto ou vídeo, até 25 MB. O Claude lê texto, e imagem e PDF de até 3 MB; imagem maior é reduzida no envio. PowerPoint, Word, Excel e vídeo ficam só para o time: para ele ler, exporte em PDF.</span>
-            {preparing && <span role="status" style={{ fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--deck-agente)' }}>Reduzindo a imagem para o Claude conseguir ler. Pode levar alguns segundos.</span>}
+            <span style={{ fontSize: 'var(--fs-12)', color: 'var(--ink-300)' }}>Imagem, PDF, Office, texto ou vídeo, até 25 MB. O Claude lê texto, e imagem e PDF de até 3 MB; imagem maior é reduzida no envio, e captura muito alta é dividida em partes. PowerPoint, Word, Excel e vídeo ficam só para o time: para ele ler, exporte em PDF.</span>
+            {uploading && <span role="status" style={{ fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--deck-agente)' }}>{uploading.startsWith('Preparando') ? 'Ajustando a imagem para o Claude conseguir ler. Pode levar alguns segundos.' : uploading}</span>}
+            {stuck?.kind === editing && !uploading && <InlineNotice action={{ label: 'Tentar de novo', onClick: () => void stuck.retry() }}>{stuck.text}</InlineNotice>}
             <form onSubmit={(e) => { e.preventDefault(); void importFigma(figmaUrl); }} style={{ display: 'flex', gap: 'var(--sp-8)', marginTop: 6 }}>
               <Input type="text" aria-label="Link do Figma" placeholder="Ou cole um link do Figma (arquivo, página ou frame)" value={figmaUrl} onChange={(e) => setFigmaUrl(e.target.value)} disabled={importing} style={{ flex: '1 1 auto' }} />
               <Button variant="dark" type="submit" disabled={importing || !figmaUrl.trim()} style={{ cursor: importing ? 'wait' : 'pointer', opacity: figmaUrl.trim() ? 1 : 0.5 }}>{importing ? 'Importando…' : 'Importar telas'}</Button>
