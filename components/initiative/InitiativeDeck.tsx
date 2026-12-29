@@ -43,7 +43,7 @@ export function InitiativeDeck({ projectId, people, me, draft, onDraftChange, on
     setBusy(true); setServerError(null);
     try {
       const res = await fetch(`/api/projects/${projectId}/initiatives`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...form, participants: chosen.map((p) => p.id) }) });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({})); // o servidor pode falhar sem corpo, e isso não é falta de conexão
       if (!res.ok) {
         setServerError(data.error ?? 'Não deu para criar. Tente de novo.');
         if (res.status === 400 && chosen.length) { // alguém da lista saiu do projeto
@@ -78,7 +78,7 @@ export function InitiativeDeck({ projectId, people, me, draft, onDraftChange, on
       <TextArea aria-label="Necessidade" maxLength={1000} placeholder="Ex.: Aumentar a conclusão do cadastro sem piorar a segurança." value={form.need} onChange={(e) => set({ need: e.target.value })} style={{ minHeight: 130 }} />
     </>) },
     { id: 'quem', size: 'md', bg: 'var(--deck-agente)', optional: true, node: (<>
-      <Title>Quem participa?</Title><Help>Opcional. Quem você marcar é avisado e entra na conversa.</Help>
+      <Title>Quem participa?</Title><Help>Opcional. Quem você marcar é avisado, entra na conversa e ganha esta entrega em andamento no perfil.</Help>
       <PeoplePicker label="Quem participa?" people={people} chosen={chosen.map((p) => p.id)} onToggle={(id) => set({ participants: toggled(chosen.map((p) => p.id), id) })} />
     </>) },
     { id: 'resumo', size: 'md', bg: 'var(--lilac-300)', summary: true, node: (<>

@@ -55,7 +55,7 @@ export function MesaLigacoes({ projectId, initiativeId, paths, deliveries, own, 
       </Section>
     )}
     {deliveries.length > 0 && (
-      <Section title="Entregas ligadas" sub={own ? 'O que você registrou para esta iniciativa.' : 'O que as pessoas registraram para esta iniciativa.'}>
+      <Section title="Entregas ligadas" sub={own ? 'O que esta iniciativa leva para o seu perfil.' : 'O que esta iniciativa leva para o perfil de cada pessoa.'}>
         {groupDeliveries(deliveries).map(({ people, ...d }) => (
           <Card key={d.id} size={people.length > 1 ? 'free' : 'low'} bg="var(--deck-agente)" {...(people.length > 1 ? { as: 'article' as const, className: 'coops-enter', style: { minHeight: 260 } } : { href: open(people[0].id), 'aria-label': `Abrir as entregas de ${people[0].name}: ${d.title}` })}>
             <CardTop icon={<DeliveryCardIcon />} />

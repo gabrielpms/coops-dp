@@ -20,7 +20,7 @@ const pessoaDe = (nome) => db.person.findFirstOrThrow({ where: { projectId: pr, 
 async function principal() {
   // ---------- criar com participante ----------
   const p = await joana.aba(); await p.goto(`${BASE}/p/${pr}/iniciativas`); await p.click('button:text-is("Nova iniciativa")'); await p.fill('input[aria-label="Produto da iniciativa"]', 'Abertura de conta'); await prox(p); await prox(p); await prox(p);
-  confere('(1) a pergunta "Quem participa?", opcional', await p.locator(ATIVA).innerText(), /OPCIONAL[\s\S]*Quem participa\?[\s\S]*Quem você marcar é avisado e entra na conversa/);
+  confere('(1) a pergunta "Quem participa?", opcional', await p.locator(ATIVA).innerText(), /OPCIONAL[\s\S]*Quem participa\?[\s\S]*Quem você marcar é avisado, entra na conversa e ganha esta entrega em andamento no perfil\./);
   confere('(1) quem cria já vem marcado', await marcados(p, ATIVA), 'Joana Reis'); await p.click(`${ATIVA} [role=checkbox]:text-is("Téo Martins")`); await foto(p, 'criar-quem-1280', false); await prox(p);
   confere('(1) o resumo mostra os nomes', await p.locator(ATIVA).innerText(), /QUEM PARTICIPA\s+Joana Reis, Téo Martins/); await foto(p, 'criar-resumo-1280', false);
   await p.click(`${D} button:text-is("Criar iniciativa")`); await p.waitForURL(/iniciativas\/[0-9a-f-]{36}$/); await faixa(p).waitFor(); const id = p.url().split('/').pop(), i = `/api/initiatives/${id}`;

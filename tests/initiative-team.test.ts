@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Participantes, conversa e encerramento: as rotas reais contra um banco em memória, com uma transação por vez.
 const s = vi.hoisted(() => ({ user: null as any, t: {} as Record<string, any[]>, seq: 0, notas: [] as any[] }));
@@ -39,7 +39,7 @@ vi.mock('@/lib/db', () => {
     if (k === '$transaction') return (f: any) => (last = last.catch(() => {}).then(() => f(db)));
     if (k === '$queryRaw') return async () => [];
     // a única gravação direta: a entrega entra na linha que já existia
-    if (k === '$executeRaw') return async (_sql: any, people: string[], ids: string[], initiativeId: string) => people.forEach((p, n) => { s.t.initiativeParticipant.find((l) => l.initiativeId === initiativeId && l.personId === p)!.deliveryId = ids[n]; });
+    if (k === '$executeRaw') return async (_sql: any, people: string[], ids: string[], initiativeId: string) => people.forEach((p, n) => { Object.assign(s.t.initiativeParticipant.find((l) => l.initiativeId === initiativeId && l.personId === p)!, { deliveryId: ids[n], deliveryDate: null }); });
     return model(k);
   } });
   return { db };
@@ -50,6 +50,8 @@ import * as close from '@/app/api/initiatives/[id]/close/route';
 import { PATCH as participantes } from '@/app/api/initiatives/[id]/participants/route';
 import * as comments from '@/app/api/initiatives/[id]/comments/route';
 import { DELETE as apagar } from '@/app/api/initiatives/[id]/comments/[commentId]/route';
+import { renomearEntregas, soltarEntregas } from '@/lib/initiativeDelivery';
+import { db } from '@/lib/db';
 import { conversaDoCaminho, conversaDoContexto, lerConversa } from '@/lib/initiativeThreads';
 
 const uid = (n: number) => `3f2b8c1e-6d4a-4b7e-9c55-0a1b2c3d4e0${n}`;
@@ -58,15 +60,19 @@ const req = (body: unknown = {}, url = 'http://x/api') => new Request(url, { met
 const at = <T extends object>(v: T) => ({ params: Promise.resolve(v) });
 const como = (id: string, name = id) => { s.user = { id, name, role: 'IC' }; };
 const i1 = at({ id: 'i1' });
-const editar = async (add: string[], remove: string[] = []) => { const r = await participantes(req({ add, remove }), i1); return [r.status, (await r.json()).error]; };
-const fechar = async (participants: string[], x: object = {}) => (await close.POST(req({ outcome: 'ENTREGUE', participants, delivery: 'Cadastro', result: 'VEIO', impact: '+10%', ...x }), i1)).status;
-const reabrir = () => close.DELETE(req(), i1);
+/** Cada pedido acontece em um instante próprio, como na vida real. */
+const passa = (ms = 1000) => vi.setSystemTime(Date.now() + ms);
+const editar = async (add: string[], remove: string[] = []) => { passa(); const r = await participantes(req({ add, remove }), i1); return [r.status, (await r.json()).error]; };
+const fechar = async (participants: string[], x: object = {}) => { passa(); return (await close.POST(req({ outcome: 'ENTREGUE', participants, delivery: 'Cadastro', result: 'VEIO', impact: '+10%', ...x }), i1)).status; };
+const reabrir = () => { passa(); return close.DELETE(req(), i1); };
 const linhas = (id = 'i1') => s.t.initiativeParticipant.filter((l) => l.initiativeId === id).map((l) => l.personId).sort();
 const ativas = (personId: string) => s.t.delivery.filter((d) => d.personId === personId && !d.deletedAt);
 const comentar = async (text: string, thread = 'INICIATIVA', id = 'i1') => { const r = await comments.POST(req({ thread, text }), at({ id })); return { status: r.status, ...(await r.json()) }; };
 const recebeu = (kind: string) => s.notas.filter((n) => n.meta?.kind === kind).map((n) => n.userId).sort();
 
+afterEach(() => { vi.useRealTimers(); });
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-29T12:00:00Z') });
   const pessoa = (id: string, userId: string | null, projectId = 'p1', deletedAt: Date | null = null) => ({ id, userId, projectId, deletedAt, name: userId ?? id, avatar: null });
   Object.assign(s, { seq: 0, notas: [], t: {
     person: [pessoa(ANA, 'ana'), pessoa(BRUNO, 'bruno'), pessoa(CAIO, null), pessoa(FORA, 'fora', 'p2'), pessoa(SAIU, 'saiu', 'p1', new Date())],
@@ -144,8 +150,8 @@ describe('encerrar com participantes desde o começo', () => {
     expect([ativas(ANA).length, ativas(BRUNO).length]).toEqual([1, 1]);
   });
   it('quem já tem a sua não recebe outra', async () => {
-    s.t.delivery.push({ id: 'minha', personId: ANA, initiativeId: 'i1', title: 'Minha', deletedAt: null });
-    await fechar([ANA, BRUNO]);
+    await editar([], [ANA]); s.t.delivery.push({ id: 'minha', personId: ANA, initiativeId: 'i1', title: 'Minha', deletedAt: null });
+    await editar([ANA]); await fechar([ANA, BRUNO]);
     expect([ativas(ANA).map((d) => d.title), ativas(BRUNO).length]).toEqual([['Minha'], 1]);
   });
   it('cancelar mantém os participantes, tira a entrega intocada e deixa a mexida; finalizar de novo devolve uma só', async () => {
@@ -159,9 +165,9 @@ describe('encerrar com participantes desde o começo', () => {
     expect(ativas(ANA)).toMatchObject([{ title: 'Outro' }]);
     expect(ativas(BRUNO)).toMatchObject([{ role: 'Prototipei', title: 'Cadastro', impact: '+10%' }]);
   });
-  it('cancelar de primeira não cria nada nem tira ninguém', async () => {
+  it('cancelar de primeira tira as entregas em andamento e ninguém da iniciativa', async () => {
     expect(await fechar([], { outcome: 'CANCELADA' })).toBe(200);
-    expect([linhas(), s.t.delivery]).toEqual([[ANA, BRUNO], []]);
+    expect([linhas(), ativas(ANA), ativas(BRUNO)]).toEqual([[ANA, BRUNO], [], []]);
   });
   it('quem tirou do perfil não recebe de novo: nem cancelando, nem saindo e voltando à mesa', async () => {
     await fechar([ANA, BRUNO]); Object.assign(ativas(ANA)[0], { deletedAt: new Date(), updatedById: 'ana' });
@@ -181,6 +187,76 @@ describe('encerrar com participantes desde o começo', () => {
     s.t.person.find((p) => p.id === BRUNO).deletedAt = new Date();
     await fechar([]);
     expect(linhas()).toEqual([BRUNO]);
+  });
+});
+
+describe('a entrega em andamento, do começo ao fim', () => {
+  const linha = (personId: string) => s.t.initiativeParticipant.find((l) => l.personId === personId);
+  const DIA = 86_400_000, nota = (kind: string) => s.notas.filter((n) => n.type === 'ENTREGA' && n.meta?.kind === kind).map((n) => [n.userId, n.title]);
+  const cancelar = () => fechar([], { outcome: 'CANCELADA' });
+  it('nasce ao criar e ao ser marcado, com o nome da iniciativa e sem Novidade de entrega; marcar de novo não repete', async () => {
+    const r = await criar(req({ product: 'Z', participants: [ANA, BRUNO] }), at({ id: 'p1' })), { initiative } = await r.json();
+    for (const p of [ANA, BRUNO]) expect(ativas(p)).toMatchObject([{ title: 'Z', status: 'EM_ANDAMENTO', initiativeId: initiative.id }]);
+    expect([ativas(CAIO), s.notas.filter((n) => n.type === 'ENTREGA')]).toEqual([[], []]);
+    await Promise.all([editar([CAIO]), editar([CAIO]), editar([CAIO])]);
+    expect(ativas(CAIO)).toMatchObject([{ title: 'X', status: 'EM_ANDAMENTO' }]);
+  });
+  it('se a entrega não pode ser criada, a rota falha dentro da transação da iniciativa', async () => {
+    const antes = s.t.initiative.length; s.t.delivery = new Proxy([], { get: () => { throw new Error('banco fora'); } });
+    await expect(criar(req({ product: 'Z', participants: [ANA] }), at({ id: 'p1' }))).rejects.toThrow('banco fora');
+    expect([s.t.initiative.length - antes, s.notas]).toEqual([1, []]); // a volta atrás é do banco: e2e/iniciativa-como-entrega.mjs
+  });
+  it('finalizar completa a mesma entrega, com a data do dia, e avisa quem não finalizou, uma vez só', async () => {
+    await editar([ANA, BRUNO]); const id = ativas(BRUNO)[0].id; passa(3 * DIA); await fechar([ANA, BRUNO, CAIO]);
+    expect(ativas(BRUNO)).toMatchObject([{ id, status: 'ENTREGUE', title: 'Cadastro', impact: '+10%', date: new Date() }]);
+    expect(linha(BRUNO).deliveryDate).toEqual(new Date()); expect(linha(CAIO).deliveryDate ?? null).toBeNull();
+    expect([nota('CONCLUIDA'), nota('INICIATIVA'), ativas(CAIO).length]).toEqual([[['bruno', 'Cadastro']], [], 1]);
+    await reabrir(); expect(ativas(BRUNO)[0].status).toBe('ENTREGUE'); await fechar([ANA, BRUNO, CAIO]);
+    expect([nota('CONCLUIDA').length, ativas(BRUNO).length]).toEqual([1, 1]);
+    await reabrir(); await editar([], [BRUNO]); expect(ativas(BRUNO)).toEqual([]); // depois de concluída, a data gravada pela Coops não conta como mexida
+  });
+  it('iniciativa aberta antes disto: participante sem entrega recebe a dela ao finalizar; encerrada antes disto, a intocada sai ao cancelar', async () => {
+    s.t.initiativeParticipant.push({ initiativeId: 'i1', personId: BRUNO, deliveryId: null, deliveryDate: null });
+    await editar([BRUNO]); expect(ativas(BRUNO)).toEqual([]);
+    await fechar([BRUNO]); expect([ativas(BRUNO).length, nota('INICIATIVA')]).toEqual([1, [['bruno', 'Cadastro']]]);
+    await reabrir(); await cancelar(); expect(ativas(BRUNO)).toEqual([]);
+  });
+  it('cancelar pausa a completada, e reabrir devolve as duas; a que a própria pessoa pausou segue pausada', async () => {
+    await editar([ANA, BRUNO, CAIO]); ativas(BRUNO)[0].role = 'Pesquisa'; Object.assign(ativas(CAIO)[0], { status: 'PAUSADA', updatedById: 'caio' });
+    await cancelar(); expect([ativas(ANA).length, ativas(BRUNO)[0].status, ativas(CAIO)[0].status]).toEqual([0, 'PAUSADA', 'PAUSADA']);
+    await Promise.all([reabrir(), reabrir()]);
+    expect([ativas(ANA), ativas(BRUNO), ativas(CAIO)].map((l) => l.map((d) => d.status))).toEqual([['EM_ANDAMENTO'], ['EM_ANDAMENTO'], ['PAUSADA']]);
+    await cancelar(); await reabrir(); expect(ativas(ANA)).toHaveLength(1);
+  });
+  it('editar a entrega que o cancelamento pausou não a prende: reabrir devolve, e finalizar conclui', async () => {
+    await editar([BRUNO]); ativas(BRUNO)[0].role = 'Pesquisa'; await cancelar(); expect(linha(BRUNO).deliveryPaused).toBe(true);
+    Object.assign(ativas(BRUNO)[0], { impact: 'Aprendi', updatedById: 'bruno' }); await reabrir();
+    expect([ativas(BRUNO)[0], linha(BRUNO).deliveryPaused]).toMatchObject([{ status: 'EM_ANDAMENTO', impact: 'Aprendi', role: 'Pesquisa' }, false]);
+    await fechar([BRUNO]); expect(ativas(BRUNO)).toMatchObject([{ status: 'ENTREGUE', impact: 'Aprendi' }]);
+  });
+  it('a marca de pausada vale para um cancelamento só, e não muda o estado que a pessoa escolheu', async () => {
+    await editar([ANA, BRUNO]); for (const p of [ANA, BRUNO]) ativas(p)[0].role = 'Pesquisa';
+    await cancelar(); Object.assign(ativas(ANA)[0], { status: 'ENTREGUE', updatedById: 'ana' }); await reabrir();
+    expect([ativas(ANA)[0].status, linha(ANA).deliveryPaused, ativas(BRUNO)[0].status]).toEqual(['ENTREGUE', false, 'EM_ANDAMENTO']);
+    Object.assign(ativas(BRUNO)[0], { status: 'PAUSADA', updatedById: 'bruno' }); await cancelar(); await reabrir(); // agora quem pausou foi ele
+    expect(ativas(BRUNO)[0].status).toBe('PAUSADA');
+  });
+  it('quem tirou do perfil não recebe de novo ao reabrir uma cancelada', async () => {
+    await editar([ANA, BRUNO]); Object.assign(ativas(ANA)[0], { deletedAt: new Date(), updatedById: 'ana' });
+    await cancelar(); await reabrir(); expect([ativas(ANA).length, ativas(BRUNO).length]).toEqual([0, 1]);
+  });
+  it('renomearEntregas: só o título que ainda é o da iniciativa, e só em andamento', async () => {
+    await editar([ANA, BRUNO, CAIO]); ativas(BRUNO)[0].title = 'Meu'; ativas(CAIO)[0].status = 'ENTREGUE'; s.t.delivery.push({ id: 'minha', personId: ANA, initiativeId: 'i1', title: 'X', status: 'EM_ANDAMENTO', deletedAt: null });
+    await renomearEntregas(db as never, 'i1', 'X', 'N'.repeat(200));
+    expect([ANA, BRUNO, CAIO].map((p) => ativas(p).map((d) => d.title))).toEqual([['N'.repeat(160), 'X'], ['Meu'], ['X']]);
+    s.t.initiative[0].product = 'N'.repeat(200); await fechar([ANA, BRUNO, CAIO]); expect(ativas(ANA)[0].title).toBe('Cadastro'); // o nome novo segue sendo o da Coops
+  });
+  it('soltarEntregas: a intocada sai e volta na lista, a completada pausa, a concluída e a própria ficam', async () => {
+    await editar([ANA]); await fechar([ANA]); await reabrir(); await editar([BRUNO, CAIO]); ativas(CAIO)[0].impact = 'Meu'; s.t.delivery.push({ id: 'minha', personId: BRUNO, initiativeId: 'i1', title: 'Minha', status: 'EM_ANDAMENTO', deletedAt: null });
+    const id = ativas(BRUNO)[0].id;
+    expect(await soltarEntregas(db as never, 'i1')).toEqual([id]);
+    expect([ANA, BRUNO, CAIO].map((p) => ativas(p).map((d) => d.status))).toEqual([['ENTREGUE'], ['EM_ANDAMENTO'], ['PAUSADA']]);
+    expect([ativas(BRUNO)[0].id, await soltarEntregas(db as never, 'nao-existe')]).toEqual(['minha', []]);
   });
 });
 

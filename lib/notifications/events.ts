@@ -40,6 +40,11 @@ export const notifyInitiativeDelivery = (actor: Actor, person: Person, d: { id: 
   ...base(person, actor), type: 'ENTREGA', userId: person.userId, targetId: d.id, title: d.title, meta: { kind: 'INICIATIVA' }, groupKey: `entrega:${d.id}`,
 }));
 
+/** O encerramento concluiu a entrega em andamento da pessoa: avisa a própria pessoa. */
+export const notifyDeliveryDone = (actor: Actor, person: Person, d: { id: string; title: string }) => notify(() => ({
+  ...base(person, actor), type: 'ENTREGA', userId: person.userId, targetId: d.id, title: d.title, meta: { kind: 'CONCLUIDA' }, groupKey: `entrega:${d.id}`,
+}));
+
 /** Avisa várias pessoas em grupos de 5: cada novidade abre uma transação, e em produção há uma conexão por função. */
 export async function notifyEach<T>(list: T[], send: (x: T) => Promise<void>) {
   for (let k = 0; k < list.length; k += 5) await Promise.all(list.slice(k, k + 5).map(send));

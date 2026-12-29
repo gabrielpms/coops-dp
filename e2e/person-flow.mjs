@@ -36,7 +36,7 @@ await p.fill('input[aria-label="Link"]', 'x'); await p.keyboard.press('Enter'); 
 await p.fill('input[aria-label="Link"]', 'https://figma.com/file/abc'); await p.keyboard.press('Enter'); await next(p);
 await p.click('button:text-is("Criar entrega")'); await p.waitForSelector('button[aria-label="Abrir a entrega Captura guiada na câmera"]'); await p.waitForTimeout(400);
 confere('filtros contam a entrega nova', (await p.locator('[aria-label="Filtrar entregas"] [role=tab]').allInnerTexts()).join(' | ').replace(/\s+/g, ' '), /^Todas · 1 .*Em andamento · 1/i);
-await p.click('button[aria-label="Abrir a entrega Captura guiada na câmera"]'); await p.click('.imp-cta'); await p.waitForSelector('[role=dialog]:has-text("Impacto pendente")'); await p.waitForTimeout(500);
+await p.click('button[aria-label="Abrir a entrega Captura guiada na câmera"]'); await p.click('.imp-cta'); await p.waitForSelector('[role=dialog]:has-text("Se já dá para ver algum sinal, registre aqui.")'); await p.waitForTimeout(500);
 await p.screenshot({ path: S + '2-foco.png' });
 await p.click('button:text-is("Salvar impacto")'); confere('impacto vazio barra', await p.locator('span[role=alert]').innerText(), /impacto/i);
 await p.fill('textarea[aria-label="Impacto da entrega"]', 'Menos abandono no envio do documento.'); await gravando(p, '/deliveries/', () => p.click('button:text-is("Salvar impacto")')); confere('impacto salvo, com o campo fechado', await aparece(p, '[role=dialog] span:text-is("Menos abandono no envio do documento.")'));

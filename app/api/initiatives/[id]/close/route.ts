@@ -1,7 +1,6 @@
-import { db } from '@/lib/db';
 import { fail, isResponse, json, parse } from '@/lib/api/http';
 import { closedFail, initiativeAccess } from '@/lib/initiatives';
-import { contarResultado, finalizar } from '@/lib/initiativeClose';
+import { contarResultado, finalizar, reabrir } from '@/lib/initiativeClose';
 import { closeResultSchema, closeSchema } from '@/lib/validation';
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -29,11 +28,11 @@ export async function PATCH(req: Request, { params }: Ctx) {
   return r.ok ? json({ ok: true }) : fail(r.status, r.error);
 }
 
-/** "Reabrir". O que foi escrito fica, para preencher o deck; nenhum perfil muda. */
+/** "Reabrir". */
 export async function DELETE(_: Request, { params }: Ctx) {
   const { id } = await params;
   const ctx = await initiativeAccess(id);
   if (isResponse(ctx)) return ctx;
-  await db.initiative.update({ where: { id }, data: { status: 'ABERTA', closedAt: null } });
-  return json({ ok: true });
+  const r = await reabrir(ctx.user, id);
+  return r.ok ? json({ ok: true }) : fail(r.status, r.error);
 }
