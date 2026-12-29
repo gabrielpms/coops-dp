@@ -16,7 +16,14 @@ describe('decidir · pessoa marcada', () => {
     expect(d({ linha, entrega: e({ deletedAt: hoje }) })).toEqual({ acao: 'NADA' });
     expect(d({ tirada: 'd1' })).toEqual({ acao: 'SO_LINHA', deliveryId: 'd1' });
   });
-  it('com linha sem entrega do encerramento, a da pessoa não muda', () => { expect(d({ linha: { deliveryId: null }, temPropria: true })).toEqual({ acao: 'NADA' }); });
+  it('participante desde o começo, sem entrega do encerramento: a mesma escolha de quem não tem linha', () => {
+    const cedo = { deliveryId: null };
+    expect(d({ linha: cedo })).toEqual({ acao: 'CRIAR' });
+    expect(d({ linha: cedo, temPropria: true })).toEqual({ acao: 'NADA' });
+    expect(d({ linha: cedo, tirada: 'd1' })).toEqual({ acao: 'SO_LINHA', deliveryId: 'd1' });
+    expect(d({ linha: cedo, temPropria: true, tirada: 'd1' })).toEqual({ acao: 'NADA' });
+    expect(d({ linha: cedo, marcada: false })).toEqual({ acao: 'DESMARCAR', tirar: false });
+  });
   it('atualiza o título e o impacto que ainda são os do encerramento', () => { expect(d({ linha, entrega: e() })).toEqual({ acao: 'ATUALIZAR', title: 'Cadastro novo', impact: '+20%' }); });
   it('não passa por cima do que a pessoa escreveu', () => {
     expect(d({ linha, entrega: e({ title: 'Meu título' }) })).toEqual({ acao: 'ATUALIZAR', impact: '+20%' });

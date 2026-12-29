@@ -1,15 +1,17 @@
 'use client';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useCallback, useEffect, useReducer, useTransition, type ComponentProps, type MouseEvent } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useCallback, useEffect, useReducer, useTransition, type ComponentProps, type MouseEvent } from 'react';
 
 /** Fica no layout raiz: tira a cortina quando a rota muda de fato, em vez de por tempo fixo (que revelava a página antiga em esperas longas). */
-export function CurtainGuard() {
+export const CurtainGuard = () => <Suspense><Guard /></Suspense>;
+function Guard() {
   const path = usePathname();
+  const search = useSearchParams().toString(); // uma Novidade pode levar à mesma tela, só com outra conversa no endereço
   useEffect(() => {
     const t = window.setTimeout(() => document.documentElement.classList.remove('coops-leaving'), 120);
     return () => window.clearTimeout(t);
-  }, [path]);
+  }, [path, search]);
   return null;
 }
 

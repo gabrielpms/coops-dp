@@ -1,4 +1,5 @@
 import { db } from './db';
+import { nomesDasContas } from './initiativeTeam';
 import { toolById } from './tools';
 import type { SessionUser } from './session';
 import { CONTEXT_KINDS } from './validation';
@@ -15,15 +16,16 @@ export async function tableLinks(initiativeId: string, projectId: string, viewer
   const [cards, deliveries] = await Promise.all([
     db.responseCard.findMany({
       where: { decision: 'KEPT', play: { initiativeId } }, orderBy: [{ play: { createdAt: 'asc' } }, { position: 'asc' }],
-      select: { id: true, title: true, nextStep: true, note: true, play: { select: { toolId: true } } },
+      select: { id: true, title: true, nextStep: true, note: true, decidedById: true, play: { select: { toolId: true } } },
     }),
     db.delivery.findMany({
       where: { initiativeId, deletedAt: null, person: { projectId, deletedAt: null, ...(viewer.role === 'MANAGER' ? {} : { userId: viewer.id }) } }, orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
       select: { id: true, title: true, status: true, person: { select: { id: true, name: true } } },
     }),
   ]);
+  const names = await nomesDasContas(cards.map((c) => c.decidedById));
   return {
-    paths: cards.flatMap((c) => { const t = toolById(c.play.toolId); return t ? [{ toolId: t.id, tool: t.title, id: c.id, title: c.title, nextStep: c.nextStep, note: c.note ?? '' }] : []; }),
+    paths: cards.flatMap((c) => { const t = toolById(c.play.toolId); return t ? [{ toolId: t.id, tool: t.title, id: c.id, title: c.title, nextStep: c.nextStep, note: c.note ?? '', decidedBy: (c.decidedById && names.get(c.decidedById)) || null }] : []; }),
     deliveries: deliveries.map((d) => ({ id: d.id, title: d.title, status: d.status as string, personId: d.person.id, person: d.person.name })),
   };
 }

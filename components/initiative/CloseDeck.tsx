@@ -1,29 +1,28 @@
 'use client';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { Button } from '@/components/ds/Button';
 import { Input, TextArea } from '@/components/ds/Field';
-import { FilterPill } from '@/components/ds/FilterPill';
 import { RadioPills } from '@/components/ds/RadioPills';
 import { label } from '@/components/ds/tokens';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
+import { PeoplePicker, toggled, type Pessoa } from './PeoplePicker';
 
 export const OUTCOMES = { ENTREGUE: 'Entregue', PARCIAL: 'Entregue em parte', CANCELADA: 'Cancelada' } as const;
 const RESULTS = { VEIO: 'Veio', PARTE: 'Veio em parte', NAO: 'Não veio', CEDO: 'Ainda é cedo' } as const;
 type Outcome = keyof typeof OUTCOMES;
 type Result = keyof typeof RESULTS;
-type Pessoa = { id: string; name: string };
-/** O último encerramento, como está gravado; continua valendo depois de reabrir. */
+/** O último encerramento, como está gravado; continua valendo depois de reabrir. `participants` é quem está na mesa hoje. */
 export type Closing = { outcome: string | null; note: string; result: string | null; impact: string; delivery: string; participants: Pessoa[] };
-export type CloseForm = { outcome: Outcome; note: string; participants: string[]; result: Result | null; impact: string; delivery: string; /** de qual encerramento o rascunho partiu */ base: string };
+export type CloseForm = { outcome: Outcome; note: string; participants: string[]; /** quem vinha marcado quando o rascunho foi gravado */ start?: string[]; result: Result | null; impact: string; delivery: string; /** de qual encerramento o rascunho partiu */ base: string };
 export type CloseDraft = Draft<CloseForm>;
 
 const TAG = 'INICIATIVA · FINALIZAR';
-const SEARCH_FROM = 13;
 const entries = <K extends string>(o: Record<K, string>) => Object.entries(o) as [K, string][];
-const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+/** Quem vem marcado mudou desde o rascunho: entra quem entrou, sai quem saiu, e fica o que a pessoa marcou ou desmarcou por conta própria. */
+export const mergePeople = (now: string[], start: string[], chosen: string[]) => [...now.filter((id) => chosen.includes(id) || !start.includes(id)), ...chosen.filter((id) => !now.includes(id) && !start.includes(id))];
 const baseOf = ({ outcome, note, result, impact, delivery }: Closing) => JSON.stringify([outcome, note, result, impact, delivery]);
 
 async function send(url: string, method: 'POST' | 'PATCH', body: object): Promise<{ status: number; error?: string }> {
@@ -45,35 +44,28 @@ function ResultQuestion({ result, impact, error, onChange }: { result: Result | 
   </>);
 }
 
-/** Pessoas do projeto em caixas de marcar. A ordem é a da abertura: quem já vinha marcado primeiro, sem mudar de lugar ao tocar. */
-function PeoplePicker({ people, chosen, onToggle }: { people: Pessoa[]; chosen: string[]; onToggle: (id: string) => void }) {
-  const [first] = useState(() => new Set(chosen));
-  const [q, setQ] = useState('');
-  const shown = [...people.filter((p) => first.has(p.id)), ...people.filter((p) => !first.has(p.id))].filter((p) => plain(p.name).includes(plain(q.trim())));
-  return (<>
-    {people.length >= SEARCH_FROM && <Input type="search" aria-label="Buscar pessoa" placeholder="Buscar pessoa" value={q} onChange={(e) => setQ(e.target.value)} />}
-    <div role="group" aria-label="Quem participou?" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
-      {shown.map((p) => <FilterPill key={p.id} as="checkbox" tone="card" on={chosen.includes(p.id)} onClick={() => onToggle(p.id)}>{p.name}</FilterPill>)}
-    </div>
-    {q.trim() && shown.length === 0 && <span role="status" style={{ fontSize: 'var(--fs-14)' }}>Ninguém com esse nome no projeto.</span>}
-  </>);
-}
-
 /** Deck "Finalizar iniciativa": como terminou, quem participou, o resultado e o que vai para o perfil. */
 export function CloseDeck({ initiativeId, product, people, suggested, closing, draft, onDraftChange, onClose, onSaved, onStale }: {
   initiativeId: string; product: string; people: Pessoa[]; suggested: string[]; closing: Closing; draft: CloseDraft | null; onDraftChange: (d: CloseDraft | null) => void;
   onClose: () => void; onSaved: () => void; /** alguém saiu do projeto, ou a iniciativa já foi encerrada: a página busca a situação atual */ onStale: () => void;
 }) {
   const base = baseOf(closing);
+  // com alguém na mesa, vem quem está nela e mais ninguém; sem ninguém, quem abriu e quem finaliza, a não ser que o último encerramento já tenha ficado sem ninguém
+  const suggestion = closing.result ? [] : suggested;
+  const now = closing.participants.length ? closing.participants.map((p) => p.id) : suggestion;
   const empty: CloseForm = {
-    outcome: (closing.outcome as Outcome | null) ?? 'ENTREGUE', note: closing.note, result: closing.result as Result | null, impact: closing.impact, delivery: closing.delivery || product, base,
-    // sem resultado gravado, ninguém foi perguntado ainda (cancelada, ou encerrada antes desta pergunta existir)
-    participants: closing.result ? closing.participants.map((p) => p.id) : suggested,
+    outcome: (closing.outcome as Outcome | null) ?? 'ENTREGUE', note: closing.note, result: closing.result as Result | null, impact: closing.impact, delivery: closing.delivery || product, base, participants: now, start: now,
   };
   // um rascunho começado antes do último encerramento não passa por cima dele
-  const [start] = useState(() => (draft?.form.base === base ? draft : null));
+  const [start] = useState(() => {
+    if (draft?.form.base !== base) return null;
+    return { ...draft, form: { ...draft.form, participants: mergePeople(now, draft.form.start ?? suggestion, draft.form.participants), start: now } };
+  });
   const d = useDeckDraft<CloseForm>({ scope: 'initiative-close', entityId: initiativeId, empty, draft: start, last: 3, onDraftChange });
   const { form, set } = d;
+  // alguém entrou ou saiu da mesa com o deck aberto
+  const inNow = now.join();
+  useEffect(() => { if (form.base === base && inNow !== (form.start ?? []).join()) set({ participants: mergePeople(now, form.start ?? [], form.participants), start: now }); }, [inNow]); // eslint-disable-line react-hooks/exhaustive-deps
   const [err, setErr] = useState<'result' | 'delivery' | null>(null);
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -103,7 +95,7 @@ export function CloseDeck({ initiativeId, product, people, suggested, closing, d
     if (to > last) { void submit(); return; }
     d.goTo(to);
   };
-  const toggle = (id: string) => set({ participants: form.participants.includes(id) ? form.participants.filter((x) => x !== id) : [...form.participants, id] });
+  const toggle = (id: string) => set({ participants: toggled(form.participants, id) });
 
   const cards: DeckCard[] = [
     { id: 'fim', size: 'md', bg: 'var(--lilac-300)', node: (<>
@@ -114,7 +106,7 @@ export function CloseDeck({ initiativeId, product, people, suggested, closing, d
     ...(cancelled ? [] : [
       { id: 'quem', size: 'md', bg: 'var(--deck-agente)', node: (<>
         <Title>Quem participou?</Title><Help>Cada pessoa marcada recebe esta entrega no próprio perfil. Ela pode ajustar ou tirar.</Help>
-        <PeoplePicker people={people} chosen={form.participants} onToggle={toggle} />
+        <PeoplePicker label="Quem participou?" people={people} chosen={form.participants} onToggle={toggle} />
       </>) },
       { id: 'resultado', size: 'md', bg: 'var(--deck-skills)', node: <ResultQuestion result={form.result} impact={form.impact} error={err === 'result'} onChange={(p) => { set(p); if (p.result) setErr(null); }} /> },
     ] satisfies DeckCard[]),
@@ -171,19 +163,18 @@ const Line = ({ k, children }: { k: string; children: ReactNode }) => (
   </div>
 );
 
-/** A mesa encerrada: como terminou, quem participou, o resultado e o aprendizado. As encerradas antes dessas perguntas mostram só a primeira linha. */
+/** A mesa encerrada: como terminou, o resultado e o aprendizado. Quem participou está na faixa (InitiativeTeam). As encerradas antes dessas perguntas mostram só a primeira linha. */
 export function ClosedSummary({ initiativeId, closing, onSaved }: { initiativeId: string; closing: Closing; onSaved: () => void }) {
   const [open, setOpen] = useState(false);
   // o que foi escrito e não salvo volta ao reabrir a folha
   const [typed, setTyped] = useState<{ result?: Result; impact?: string }>({});
-  const { outcome, note, participants, impact } = closing;
+  const { outcome, note, impact } = closing;
   const result = closing.result as Result | null;
   const pending = result === 'CEDO', action = pending ? 'Contar o resultado' : 'Mudar o resultado';
   return (<>
     <span style={{ ...label(12, '0.08em'), color: 'var(--deck-skills)' }}>ENCERRADA · {OUTCOMES[outcome as Outcome]?.toUpperCase()}{!result && note ? ` · ${note}` : ''}</span>
     {result && <>
       <dl style={{ margin: '8px 0 0', maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
-        {participants.length > 0 && <Line k="PARTICIPARAM">{participants.map((p) => p.name).join(', ')}</Line>}
         <Line k="RESULTADO"><b>{RESULTS[result]}</b>{impact && `\n${impact}`}</Line>
         {note && <Line k="APRENDIZADO">{note}</Line>}
       </dl>

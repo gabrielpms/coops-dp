@@ -1,6 +1,6 @@
 # Decidir em conjunto
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 29/12/2026 · Branch: claude/project-thread-fvrpig · PR:
 
 ## Pedido
@@ -143,12 +143,17 @@ Em `lib/initiativeTeam.ts` (servidor) e tipos em `lib/initiativeThreads.ts` (sem
 ```ts
 export type Participante = { id: string; name: string; avatar: AvatarConfig | null }; // id de Person
 export type Contagens = Record<string, number>; // thread → comentários
+export type Comentario = { id: string; author: string; mine: boolean; text: string; createdAt: string }; // o da API
+export const CONVERSA_GERAL = 'INICIATIVA';
+export const conversaDoContexto = (kind: string) => string; // CONTEXTO:<kind>
+export const conversaDoCaminho = (cardId: string) => string; // CAMINHO:<id>
+export function lerConversa(thread: unknown): Conversa | null; // { tipo, kind? , cardId? }
 export function participantesDe(initiativeId: string): Promise<Participante[]>; // por nome; inclui quem saiu do projeto
 export function contagensDe(initiativeId: string): Promise<Contagens>;
 ```
 
 - `ConfereClient` e `MesaClient`: `team: Participante[]`, `people: { id; name }[]`, `counts: Contagens`, `openThread: string | null`; `ConfereClient` também `closed: boolean`.
-- `MomentoClient`: `counts`, `initialFacet`, e em cada carta `decidedBy: string | null` (nome). `MesaPath` também ganha `decidedBy`.
+- `MomentoClient`: `counts`, `initialFacet: 'how' | 'notes' | 'talk'` ("Como seguir", "Suas notas", "Conversa"), e em cada carta `decidedBy: string | null` (nome). `MesaPath` também ganha `decidedBy`.
 - `IniciativasClient`: `people`, `me: string | null` (Person de quem vê) e, por item, `team: string[]` (nomes).
 
 O back-end cuida do banco, `lib/`, `app/api/` e dos `page.tsx`; o front-end, de `components/` e dos `*Client.tsx`.
@@ -162,3 +167,6 @@ O back-end cuida do banco, `lib/`, `app/api/` e dos `page.tsx`; o front-end, de 
 - 29/12/2026 (PM): com participantes marcados, quem finaliza não entra mais sozinho em "Quem participou?". Muda o critério E1 de "Fechar o ciclo", para ninguém receber no perfil o que não fez.
 - 29/12/2026 (PM): comentar não torna ninguém participante. Quem comenta passa a receber as respostas daquela conversa.
 - 29/12/2026 (PM): apagar o comentário não deixa marca. Editar fica de fora.
+- 29/12/2026 (PM): se alguém entra na mesa enquanto outra pessoa já está com o encerramento aberto, vale a lista que quem finaliza viu no resumo. Tocar em "Finalizar" busca a situação atual, e reabrir corrige.
+- 29/12/2026 (PM): "e mais N" abre a lista toda, para os nomes se lerem também na encerrada.
+- 29/12/2026 (Gabriel): editar e excluir iniciativas, e a entrega no perfil desde a criação, vêm logo depois, em entregas próprias que partem desta.
