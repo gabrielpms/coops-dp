@@ -16,6 +16,7 @@ vi.mock('@/lib/db', () => {
   const pick = (row: any, select: any): any => Object.fromEntries(Object.keys(select).map((k) => [k, select[k] === true ? row[k] : pick(row[k], select[k].select)]));
   const find = (rows: () => any[]) => async ({ where, select }: any) => rows().filter((r) => fits(r, where)).map((r) => pick(r, select));
   return { db: {
+    agentMessage: { findFirst: async () => (s.done ? { id: 'm1' } : null) },
     agentRun: { findFirst: async () => (s.done ? { id: 'r1' } : null) }, contextCard: { findMany: async () => [{ kind: 'FLUXO' }, { kind: 'METRICAS' }] },
     person: { findMany: async () => [{ id: 'p9', name: 'Bia', userId: 'u9' }] }, draft: { findMany: async () => s.drafts },
     project: { findUnique: async () => ({ ownerId: 'u1', owner: { figmaToken: s.user.figmaToken } }) },

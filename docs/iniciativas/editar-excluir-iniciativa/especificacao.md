@@ -1,6 +1,6 @@
 # Editar e excluir uma iniciativa
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 29/12/2026 · Branch: claude/project-thread-yjkghi · PR:
 
 ## Pedido
@@ -117,3 +117,5 @@ O back-end cuida de `lib/`, `app/api/` e dos `page.tsx`; o front-end, de `compon
 - 29/12/2026 (PM): excluir apaga de verdade, sem lixeira.
 - 29/12/2026 (PM): dá para excluir também a encerrada, senão um engano finalizado ficaria na lista para sempre.
 - 29/12/2026 (PM, com "Mostrar iniciativas como entregas"): a entrega acompanha o nome novo só se a pessoa não mudou o título, e o que é da trajetória dela fica no perfil.
+- 29/12/2026 (PM): a confirmação conta também as respostas dadas ao agente, para não chamar de vazia uma iniciativa em que alguém já escreveu.
+- 29/12/2026 (PM): a mesa confere o acesso antes de ler qualquer dado do projeto. Veio de uma falha que os testes acusaram uma vez e não se repetiu.

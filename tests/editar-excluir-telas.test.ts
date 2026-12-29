@@ -3,7 +3,7 @@ import { holdsText } from '@/components/initiative/DeleteInitiative';
 import { changedTexts } from '@/components/initiative/InitiativeDeck';
 import { draftsSettled, trackDraft } from '@/components/wizard/draftWrites';
 
-const nada = { cards: 0, files: 0, paths: 0, comments: 0, analysis: false };
+const nada = { cards: 0, files: 0, paths: 0, comments: 0, answers: false, analysis: false };
 
 describe('confirmação de excluir: conta só o que existe', () => {
   it.each([
@@ -12,7 +12,7 @@ describe('confirmação de excluir: conta só o que existe', () => {
     [{ ...nada, analysis: true }, 'a análise'],
     [{ ...nada, files: 1, paths: 1 }, '1 arquivo e 1 caminho'],
     [{ ...nada, cards: 3, files: 2, analysis: true }, '3 cartas de contexto, 2 arquivos e a análise'],
-    [{ cards: 3, files: 2, paths: 1, comments: 4, analysis: true }, '3 cartas de contexto, 2 arquivos, 1 caminho, 4 comentários e a análise'],
+    [{ cards: 3, files: 2, paths: 1, comments: 4, answers: true, analysis: true }, '3 cartas de contexto, 2 arquivos, 1 caminho, 4 comentários, as respostas ao agente e a análise'],
     [{ ...nada, paths: 2, comments: 1 }, '2 caminhos e 1 comentário'],
   ])('%j', (holds, texto) => expect(holdsText(holds)).toBe(texto));
 });
