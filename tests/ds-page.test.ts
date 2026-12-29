@@ -10,6 +10,6 @@ describe('página do design system', () => {
     for (const c of ['coops-mban', 'coops-x', 'coops-pile', 'coops-front']) expect(src, `${c}: use o componente da plataforma`).not.toMatch(new RegExp(`className=["{\`'][^>]*\\b${c}\\b`));
   });
   it('mostra as peças centrais das telas', () => {
-    for (const c of ['AppHeader', 'BottomSheet', 'FocusClose', 'AdminBanner', 'OpenDeckBanner', 'AdminCard', 'AddCard', 'DeckPile', 'EcoEmpty', 'EmptyPanel', 'EmptyBox', 'EmptyDeckCard', 'SummaryRow', 'AddRow', 'ChipList', 'Choices', 'PasswordField', 'AvatarEditor', 'Button', 'Input', 'TextArea']) expect(src, c).toMatch(new RegExp(`<${c}[\\s>]`));
+    for (const c of ['AppHeader', 'BottomSheet', 'FocusClose', 'AdminBanner', 'OpenDeckBanner', 'AdminCard', 'AddCard', 'DeckPile', 'EcoEmpty', 'EmptyPanel', 'EmptyBox', 'EmptyDeckCard', 'SummaryRow', 'AddRow', 'ChipList', 'SkillChips', 'Choices', 'PasswordField', 'AvatarEditor', 'Button', 'Input', 'TextArea']) expect(src, c).toMatch(new RegExp(`<${c}[\\s>]`));
   });
 });

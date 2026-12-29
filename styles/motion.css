@@ -41,6 +41,14 @@
 @media (prefers-reduced-motion:reduce){.hb-av,.hb-item{transition:none}}
 
 /* Coops · cadastro de projeto (deck de perguntas) */
+/* skill salva: o nome (abre a edição) e o × são dois botões no mesmo chip, com 44 px cada */
+.wz-skill{display:inline-flex;align-items:stretch;max-width:100%;box-sizing:border-box;background:var(--ink-900);color:var(--paper);border-radius:var(--r-pill);font-weight:600;font-size:var(--fs-14)}
+.wz-skill button{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer;border-radius:var(--r-pill);transition:background .2s ease}
+.wz-skill button:hover{background:var(--ink-600)}.wz-skill button:focus-visible{outline:3px solid var(--lilac-300);outline-offset:-3px}
+.wz-skill .wz-skill-name{display:flex;align-items:center;min-width:44px;min-height:44px;box-sizing:border-box;padding:6px 8px 6px 16px;text-align:left;overflow-wrap:anywhere}
+button.wz-skill-name{text-decoration:underline dotted;text-underline-offset:4px}
+.wz-skill-x{flex:none;width:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center}
+@media (prefers-reduced-motion:reduce){.wz-skill button{transition:none}}
 .hb-new{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}.hb-new:hover{transform:translateY(-2px)}.hb-new:active{transform:scale(.96)}.hb-new:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
 .hb-add{transition:border-color .2s ease,transform .3s cubic-bezier(.34,1.56,.64,1)}.hb-add:hover{border-color:var(--lilac-300)!important;transform:translateY(-6px)}.hb-add:focus-visible{outline:3px solid var(--lilac-300);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.hb-new,.hb-add{transition:none}}

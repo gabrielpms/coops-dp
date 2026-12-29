@@ -1,11 +1,12 @@
 import { db } from './db';
-import { hostOf, type ProjectInput } from './validation';
+import { applySkillChanges, countPeople, ratedWhere, syncProjectSkills } from './skills';
+import { hostOf, type ProjectInput, type ProjectPatchInput } from './validation';
 
 export const projectInclude = {
   indicators: { orderBy: { position: 'asc' as const } },
   competitors: { orderBy: { position: 'asc' as const } },
   referenceLinks: { orderBy: { position: 'asc' as const } },
-  skills: { orderBy: { position: 'asc' as const } },
+  skills: { orderBy: { position: 'asc' as const }, include: { ratings: { where: ratedWhere, select: { personId: true } } } },
   invites: true,
   persons: { where: { deletedAt: null }, select: { email: true } },
   _count: { select: { squads: { where: { deletedAt: null } }, persons: { where: { deletedAt: null } }, initiatives: true } },
@@ -16,6 +17,7 @@ export function serializeProject(p: any) {
     id: p.id, name: p.name, segment: p.segment, tagline: p.tagline ?? '', strategy: p.strategy ?? '',
     indicators: p.indicators.map((x: any) => x.name), competitors: p.competitors.map((x: any) => x.name),
     links: p.referenceLinks.map((x: any) => x.url), skills: p.skills.map((x: any) => x.name),
+    skillItems: p.skills.map((x: any) => ({ id: x.id, name: x.name, ratedPeople: countPeople(x.ratings) })) as { id: string; name: string; ratedPeople: number }[],
     invites: p.invites.map((x: any) => ({ name: x.name, email: x.email, position: x.position, status: x.status })),
     counts: { squads: p._count.squads, people: p._count.persons + p.invites.filter((i: any) => i.status === 'PENDING' && !p.persons.some((x: any) => x.email === i.email)).length, initiatives: p._count.initiatives },
     pendingInvites: p.invites.filter((i: any) => i.status === 'PENDING').length,
@@ -44,20 +46,16 @@ export async function createProject(ownerId: string, ownerName: string, input: P
   });
 }
 
-export async function updateProject(id: string, input: ProjectInput) {
+/** Lança SkillConflict (lib/skills.ts) sem salvar nada se o pedido sobre as skills não vale mais. */
+export async function updateProject(id: string, input: ProjectPatchInput) {
   await db.$transaction(async (tx) => {
+    const skills = await applySkillChanges(tx, id, { renames: input.skillRenames, removals: input.skillRemovals });
+    await syncProjectSkills(tx, id, skills, input.skills);
     await tx.project.update({ where: { id }, data: { name: input.name, segment: input.segment, tagline: input.tagline || null, strategy: input.strategy || null } });
     await Promise.all([tx.keyIndicator.deleteMany({ where: { projectId: id } }), tx.competitor.deleteMany({ where: { projectId: id } }), tx.referenceLink.deleteMany({ where: { projectId: id } })]);
     await tx.keyIndicator.createMany({ data: rows(input.indicators, (name) => ({ name, projectId: id })) });
     await tx.competitor.createMany({ data: rows(input.competitors, (name) => ({ name, projectId: id })) });
     await tx.referenceLink.createMany({ data: rows(input.links, (url) => ({ url, host: hostOf(url), projectId: id })) });
-    // skills: mantém as existentes (podem ter categoria) e só adiciona/remove por nome
-    const current = await tx.skill.findMany({ where: { projectId: id } });
-    const keep = new Set(input.skills);
-    await tx.skill.deleteMany({ where: { projectId: id, name: { notIn: [...keep] } } });
-    const have = new Set(current.map((s) => s.name));
-    await tx.skill.createMany({ data: input.skills.map((name, position) => ({ name, position, projectId: id })).filter((s) => !have.has(s.name)) });
-    for (const [position, name] of input.skills.entries()) await tx.skill.updateMany({ where: { projectId: id, name }, data: { position } });
     // convites: acrescenta novos; remove pendentes que saíram da lista; nunca mexe em aceitos
     const emails = input.invites.map((i) => i.email);
     // convite removido da lista: some também a carta, se a pessoa ainda não entrou

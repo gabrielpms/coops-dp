@@ -19,10 +19,13 @@ import { ECO_PILE } from '@/components/ecosystem/meta';
 import { Choices, EcoEmpty, Meter, RemoveLink, SectionHead } from '@/components/ecosystem/parts';
 import { AccessFields } from '@/components/team/AccessFields';
 import { SquadChoice } from '@/components/team/SquadChoice';
-import { AddRow, ChipList, SummaryRow } from '@/components/wizard/parts';
+import { AddRow, ChipList, SkillChips, SummaryRow } from '@/components/wizard/parts';
+import { noSkillEdits } from '@/components/wizard/skillEdits';
+import { useSkillEditor } from '@/components/wizard/useSkillEditor';
 
 const noop = () => {};
 const col = { display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' } as const;
+const SKILLS = [{ id: 'ds-1', name: 'Pesquisa com usuários', ratedPeople: 2 }, { id: 'ds-2', name: 'Facilitação' }];
 const grid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-28)', alignItems: 'start' } as const;
 const lightCard = { ...col, background: 'var(--deck-skills)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', borderRadius: 'var(--r-22)', padding: 'var(--sp-20)', minWidth: 0 } as const;
 const Name = ({ children }: { children: string }) => <span style={label(11, '0')}>{children}</span>;
@@ -83,6 +86,8 @@ export const CloseDemo = () => <div style={{ ...lightCard, padding: 'var(--sp-16
 export function FormPiecesDemo() {
   const [text, setText] = useState('');
   const [items, setItems] = useState(['Pesquisa', 'Prototipação']);
+  const [edits, setEdits] = useState({ ...noSkillEdits(), added: ['Escrita (ainda não salva)'] });
+  const skills = useSkillEditor({ base: SKILLS, edits, onChange: setEdits, confirmRatings: true });
   const [pick, setPick] = useState<string | null>('Crescimento');
   const [squad, setSquad] = useState<string | null>('s1');
   const [pass, setPass] = useState('');
@@ -92,6 +97,10 @@ export function FormPiecesDemo() {
       <div style={lightCard}><Name>AddRow e ChipList</Name>
         <AddRow value={text} onChange={setText} placeholder="Ex.: Estratégia" aria="Nova skill de exemplo" onAdd={() => { const t = text.trim(); if (t && !items.includes(t)) setItems([...items, t]); setText(''); }} />
         <ChipList items={items} onRemove={(i) => setItems(items.filter((_, k) => k !== i))} />
+      </div>
+      <div style={lightCard}><Name>SkillChips</Name>
+        <SkillChips {...skills.chips} />
+        <span style={{ fontSize: 'var(--fs-14)' }}>Tocar no nome muda o nome; o × tira. Skill com notas pede confirmação.</span>
       </div>
       <div style={lightCard}><Name>Choices e SquadChoice</Name>
         <Choices title="MOMENTO" items={['Descoberta', 'Crescimento', 'Maturidade']} value={pick} onPick={setPick} />
