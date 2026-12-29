@@ -17,7 +17,7 @@ export function tenureLong(iso: string | null | undefined, now = new Date()): st
 /** Tempo de uma novidade: "agora", "há 5 min", "há 3 h", "ontem", "há 3 dias", "12 dez". */
 export function ago(iso: string, now = new Date()): string {
   const d = new Date(iso), min = Math.floor((now.getTime() - d.getTime()) / 60_000);
-  if (min < 1) return 'agorinha';
+  if (min < 1) return 'agora';
   if (min < 60) return `há ${min} min`;
   if (min < 1440) return `há ${Math.floor(min / 60)} h`;
   const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
