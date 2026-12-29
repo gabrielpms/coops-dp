@@ -182,6 +182,9 @@ CREATE TABLE "Initiative" (
     "momentReason" TEXT,
     "closeOutcome" TEXT,
     "closeNote" TEXT,
+    "closeResult" TEXT,
+    "closeImpact" TEXT,
+    "closeDelivery" TEXT,
     "closedAt" TIMESTAMP(3),
     "createdById" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -561,3 +564,22 @@ CREATE INDEX "JourneyGoal_personId_idx" ON "JourneyGoal"("personId");
 
 -- AddForeignKey
 ALTER TABLE "JourneyGoal" ADD CONSTRAINT "JourneyGoal_personId_fkey" FOREIGN KEY ("personId") REFERENCES "Person"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- CreateTable
+CREATE TABLE "InitiativeParticipant" (
+    "initiativeId" TEXT NOT NULL,
+    "personId" TEXT NOT NULL,
+    "deliveryId" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "InitiativeParticipant_pkey" PRIMARY KEY ("initiativeId","personId")
+);
+
+-- CreateIndex
+CREATE INDEX "InitiativeParticipant_personId_idx" ON "InitiativeParticipant"("personId");
+
+-- AddForeignKey
+ALTER TABLE "InitiativeParticipant" ADD CONSTRAINT "InitiativeParticipant_initiativeId_fkey" FOREIGN KEY ("initiativeId") REFERENCES "Initiative"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "InitiativeParticipant" ADD CONSTRAINT "InitiativeParticipant_personId_fkey" FOREIGN KEY ("personId") REFERENCES "Person"("id") ON DELETE CASCADE ON UPDATE CASCADE;

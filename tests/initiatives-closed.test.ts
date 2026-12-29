@@ -18,7 +18,7 @@ vi.mock('@/lib/db', () => {
   const said = async () => s.messages.filter((m) => m.role === 'USER');
   const reads: Record<string, any> = {
     'initiative.findFirst': async ({ where }: any) => (sees(where.project) ? { id: 'i1', projectId: 'p1', product: 'X', status: s.status, tableOpenedAt: new Date() } : null),
-    'initiative.findUnique': async () => ({ product: 'X', project: { name: 'P', segment: 'S', indicators: [], competitors: [] }, contextCards: [], attachments: [], doubts: [{ question: 'Q?', summary: s.summary, messages: await said() }] }),
+    'initiative.findUnique': async () => ({ projectId: 'p1', status: s.status, product: 'X', project: { name: 'P', segment: 'S', indicators: [], competitors: [] }, contextCards: [], attachments: [], doubts: [{ question: 'Q?', summary: s.summary, messages: await said() }] }),
     'initiative.updateMany': async ({ where, data }: any) => { if (where.status && where.status !== s.status) return { count: 0 }; s.status = data.status; s.writes.push({ name: 'initiative.updateMany', data }); return { count: 1 }; },
     'initiative.update': async ({ data }: any) => { if (data.status) s.status = data.status; s.writes.push({ name: 'initiative.update', data }); return {}; },
     'attachment.findFirst': async ({ where }: any) => (sees(where.initiative.project) ? { id: 'a1', key: 'k', name: 'n', uploaded: true, initiative: { status: s.status } } : null),
@@ -30,7 +30,11 @@ vi.mock('@/lib/db', () => {
     'agentMessage.create': async ({ data }: any) => { s.writes.push({ name: 'agentMessage.create', data }); s.messages.push(data); return data; },
   };
   const model = (m: string) => new Proxy({}, { get: (_, op: string) => reads[`${m}.${op}`] ?? (op === 'count' ? async () => 0 : op.startsWith('find') ? async () => (op === 'findMany' ? [] : null) : async (a: any) => { s.writes.push({ name: `${m}.${op}`, data: a?.data }); return { id: 'n1', count: 1 }; }) });
-  return { db: new Proxy({}, { get: (_, m: string) => (m === '$transaction' ? (ops: Promise<unknown>[]) => Promise.all(ops) : model(m)) }) };
+  // transação com função: uma por vez, como a trava da linha no banco de verdade
+  let last: Promise<unknown> = Promise.resolve();
+  const transaction = (ops: Promise<unknown>[] | ((tx: unknown) => Promise<unknown>)) => (typeof ops === 'function' ? (last = last.catch(() => {}).then(() => ops(db))) : Promise.all(ops));
+  const db: object = new Proxy({}, { get: (_, m: string) => (m === '$transaction' ? transaction : m === '$queryRaw' ? async () => [] : model(m)) });
+  return { db };
 });
 
 import * as context from '@/app/api/initiatives/[id]/context/[kind]/route';
@@ -53,7 +57,7 @@ import { contextText, loadRunInput } from '@/lib/agent/context';
 const req = (body: unknown = {}) => new Request('http://x/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 const p = <T extends object>(v: T) => ({ params: Promise.resolve(v) });
 const i1 = p({ id: 'i1' }), doubt = p({ id: 'i1', doubtId: 'q1' });
-const finish = () => close.POST(req({ outcome: 'ENTREGUE' }), i1);
+const finish = () => close.POST(req({ outcome: 'ENTREGUE', result: 'CEDO' }), i1);
 const newDeck = () => plays.POST(req({ toolId: TOOLS[0].id }), i1);
 const locked: [string, () => Promise<Response>][] = [
   ['PUT context', () => context.PUT(req({ text: 'a' }), p({ id: 'i1', kind: 'FLUXO' }))],
@@ -108,7 +112,7 @@ describe('iniciativa encerrada', () => {
   it('duas pessoas finalizando ao mesmo tempo: só a primeira vale', async () => {
     s.status = 'ABERTA';
     expect((await Promise.all([finish(), finish()])).map((r) => r.status).sort()).toEqual([200, 409]);
-    expect(names()).toEqual(['initiative.updateMany']);
+    expect(names().filter((n) => n.startsWith('initiative.'))).toEqual(['initiative.update']);
   });
   it('reabrir funciona e libera as mudanças', async () => {
     expect((await close.DELETE(req(), i1)).status).toBe(200);

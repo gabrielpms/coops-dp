@@ -166,7 +166,7 @@ try {
   await p.click('button:text-is("Analisar de novo com o meu Claude")'); ok('analisar de novo pede para recomeçar', await p.locator('text=com recomecar=true').isVisible());
 
   // ---------- iniciativa encerrada e revogação ----------
-  await api(`/api/initiatives/${iid}/close`, 'POST', { outcome: 'ENTREGUE', note: '' });
+  await api(`/api/initiatives/${iid}/close`, 'POST', { outcome: 'ENTREGUE', note: '', participants: [], delivery: '', result: 'CEDO' });
   ok('iniciativa encerrada não abre análise nova', (await tool(token, 'obter_briefing', { iniciativaId: iid })).isError);
   await api(`/api/initiatives/${iid}/close`, 'DELETE');
   const row = (await api('/api/me/integrations/mcp')).data.tokens[0];

@@ -1,6 +1,6 @@
 'use client';
 import { EmptyPanel } from '@/components/ds/EmptyState';
-import { AddCard, Card, CardFoot, CardKicker, CardTitle, CardTop } from '@/components/ds/Card';
+import { AddCard, Card, CardFoot, CardKicker, CardTag, CardTitle, CardTop } from '@/components/ds/Card';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { useState } from 'react';
 import { AppHeader, DEFAULT_AVATAR } from '@/components/ds/AppHeader';
@@ -14,7 +14,7 @@ import type { Readiness } from '@/lib/agent/readiness';
 import { plural } from '@/lib/format';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
-export type InitiativeItem = { id: string; product: string; problem: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; createdAt: string; createdBy: string | null; /** cartas de contexto na mesa */ cards?: number };
+export type InitiativeItem = { id: string; product: string; problem: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; createdAt: string; createdBy: string | null; /** cartas de contexto na mesa */ cards?: number; /** encerrada com "Ainda é cedo" */ resultPending: boolean };
 const MOMENTS = ['', 'Entendimento do desafio', 'Soft prepare', 'Explore the solutions', 'Risk mitigation', 'Articulando decisões'];
 
 export function IniciativasClient({ user, project, items, draft: d0 }: {
@@ -51,6 +51,7 @@ export function IniciativasClient({ user, project, items, draft: d0 }: {
           {shown.map((i) => (
             <Card key={i.id} data-card-id={i.id} href={`/p/${project.id}/iniciativas/${i.id}`} bg={i.status === 'ENCERRADA' ? 'var(--ink-300)' : 'var(--lilac-300)'} className="coops-card coops-enter">
               <CardTop icon={<InitiativeIcon />} big={i.cards === undefined ? undefined : String(i.cards).padStart(2, '0')} bigLabel={i.cards === 1 ? 'CARTA' : 'CARTAS'} />
+              {i.resultPending && <CardTag>RESULTADO A CONFIRMAR</CardTag>}
               <CardKicker>{i.status === 'ENCERRADA' ? 'ENCERRADA' : i.moment ? `MOMENTO ${i.moment} · ${MOMENTS[i.moment].toUpperCase()}` : 'MOMENTO · A IDENTIFICAR'}</CardKicker>
               <CardTitle>{i.product}</CardTitle>
               <CardFoot lines={0}>

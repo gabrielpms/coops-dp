@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
 import { loadPersonPage } from '@/lib/person';
 import { readDraft } from '@/lib/drafts';
+import { retomadaDe } from '@/lib/checkin';
 import { EventosClient, type EventView } from './EventosClient';
 
 export const dynamic = 'force-dynamic';
@@ -26,7 +27,7 @@ export default async function EventosPage({ params }: { params: Promise<{ projec
   return (
     <EventosClient
       user={{ name: user.name, email: user.email, role: user.role, avatar: user.avatar as any }}
-      person={{ id: person.id, name: person.name, avatar: (person.avatar as any) ?? null }} leaderAvatar={(leaderRow?.avatar as any) ?? null} projectId={projectId} isOwn={isOwn} isManager={isManager} events={list}
+      person={{ id: person.id, name: person.name, avatar: (person.avatar as any) ?? null }} leaderAvatar={(leaderRow?.avatar as any) ?? null} projectId={projectId} isOwn={isOwn} isManager={isManager} events={list} retomada={isManager ? retomadaDe(events) : null}
       drafts={Object.fromEntries(KINDS.map((k, i) => [k, (drafts as any[])[i] ?? null]))}
     />
   );

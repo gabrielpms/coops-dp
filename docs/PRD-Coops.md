@@ -389,7 +389,7 @@ Carta encerrada ou descontinuada fica `#A3A1AD`, com a tag "DESCONTINUADA EM {m�
 - Cada carta aceita texto, "+ Link" e "+ Anexar arquivo". "Tirar da mesa".
 - A carta da iniciativa mostra também as **dúvidas resolvidas com o agente**.
 - "Identificar o momento" abre o **carregamento da análise** (10b): órbita e 4 etapas, depois navega para 8.4.
-- "Finalizar iniciativa": deck "Como essa iniciativa terminou?" e "Finalizar e registrar no perfil". Também é possível "Reabrir".
+- "Finalizar iniciativa": deck "Como essa iniciativa terminou?", quem participou, resultado e "Finalizar e registrar no perfil". Também é possível "Reabrir".
 
 **8.4 Momento e deck de ferramentas (11).**
 - "Sua iniciativa está em {momento}", com o porquê e as pills dos 5 momentos: 1 Entendimento do desafio · 2 Soft prepare · 3 Explore the solutions · 4 Risk mitigation · 5 Articulando decisões.
@@ -507,6 +507,7 @@ Draft(userId, scope, entityId?, payload JSON)     ← rascunhos de deck de pergu
 | Registrar eventos (check-in, feedback, promoção, mérito, mudança) | ✔ | — (vê os próprios) |
 | Nota do manager em skills | ✔ | — |
 | Autoavaliação, brain gym, entregas | vê | ✔ (os próprios) |
+| Entrega criada ao finalizar uma iniciativa | ✔ (para quem participou) | ✔ (para quem participou; cada pessoa ajusta ou tira a sua) |
 | Saúde | vê só a de quem lidera diretamente | ✔ (a própria) |
 | Jornada (criar, editar e remover cartas do ciclo) | ✔ (de qualquer pessoa) | ✔ (a própria) |
 | Criar iniciativa e usar o agente | ✔ | ✔ |

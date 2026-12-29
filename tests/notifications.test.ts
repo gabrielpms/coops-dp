@@ -19,12 +19,13 @@ vi.mock('@/lib/db', () => {
   };
   const db: any = {
     notification,
-    $executeRaw: vi.fn(async () => 1),
-    $transaction: vi.fn(async (f: any) => { if (s.broken) throw new Error('banco fora'); return f(db); }),
+    $executeRaw: vi.fn(async () => { if (s.broken) throw new Error('banco fora'); return 1; }), // só as novidades usam
+    $queryRaw: vi.fn(async () => [{ id: 'pe1' }]),
+    $transaction: vi.fn(async (f: any) => f(db)),
     project: { findFirst: vi.fn(async () => ({ id: 'p1', ownerId: 'dono' })) },
     user: { findFirst: vi.fn(async () => (s.active ? { id: 'x' } : null)) },
     person: { findFirst: vi.fn(async () => ({ id: 'pe1', projectId: 'p1', userId: 'designer', name: 'Bia', reportsTo: s.lead ? [{ leadership: { person: { userId: s.lead } } }] : [] })) },
-    personEvent: { create: vi.fn(async ({ data }: any) => ({ id: 'ev1', ...data })) },
+    personEvent: { findMany: vi.fn(async () => []), create: vi.fn(async ({ data }: any) => ({ id: 'ev1', ...data })) },
     delivery: { findMany: vi.fn(async () => []) },
     draft: { deleteMany: vi.fn(async () => ({})) },
   };

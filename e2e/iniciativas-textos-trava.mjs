@@ -49,7 +49,8 @@ async function comMesa(product) {
   const play = await db.toolPlay.findFirst({ where: { initiativeId: id }, include: { cards: { orderBy: { position: 'asc' } } } });
   return { id, i, play: play.id, cards: play.cards.map((c) => c.id) };
 }
-const finaliza = (x, note = '') => dona.api('POST', `${x.i}/close`, { outcome: 'ENTREGUE', note });
+const finaliza = (x, note = '') => dona.api('POST', `${x.i}/close`, { outcome: 'ENTREGUE', note, result: 'CEDO' });
+const proxima = async (p) => { await p.click('.coops-sheet button:text-is("Próxima")'); await p.waitForTimeout(600); };
 const reabre = (x) => dona.api('DELETE', `${x.i}/close`);
 const carta = (id) => db.responseCard.findUnique({ where: { id } });
 const ate = async (f, ms = 8000) => { const t = Date.now(); let v; do { v = await f(); if (v) return v; await new Promise((r) => setTimeout(r, 80)); } while (Date.now() - t < ms); return v; };
@@ -138,7 +139,7 @@ async function trava() {
   const anexo = await db.attachment.create({ data: { initiativeId: x.id, kind: 'FLUXO', name: 'tela.png', mime: 'image/png', size: 10, key: `t/${st}`, uploaded: true, uploadedById: 'x' } });
   const run = await db.agentRun.create({ data: { initiativeId: x.id, status: 'QUEUED', state: { steps: [], files: {}, results: {} }, createdById: 'x' } });
   await dona.api('PATCH', `/api/response-cards/${x.cards[0]}`, { decision: 'KEPT', note: 'nota antiga' });
-  const juntas = await Promise.all([dona.api('POST', `${x.i}/close`, { outcome: 'ENTREGUE', note: 'da Marina' }), joana.api('POST', `${x.i}/close`, { outcome: 'CANCELADA', note: 'da Joana' })]);
+  const juntas = await Promise.all([dona.api('POST', `${x.i}/close`, { outcome: 'ENTREGUE', note: 'da Marina', result: 'CEDO' }), joana.api('POST', `${x.i}/close`, { outcome: 'CANCELADA', note: 'da Joana' })]);
   const fechada = await db.initiative.findUnique({ where: { id: x.id } }), venceu = juntas[0].status === 200 ? 'da Marina' : 'da Joana';
   confere('12 · duas finalizando juntas: uma vale e a outra recebe 409', juntas.map((r) => r.status).sort().join() === '200,409' && fechada.closeNote === venceu && juntas.find((r) => r.status === 409).d.code === 'CLOSED');
   const rotas = [
@@ -158,7 +159,7 @@ async function trava() {
   // encerrada antes de abrir a mesa: a conferência leva à mesa, que é onde se reabre
   const cedo = await nova('Sem mesa'); await dona.api('POST', `/api/initiatives/${cedo}/close`, { outcome: 'CANCELADA', note: '' }); await p.goto(url(cedo)); await p.waitForURL('**/mesa');
   confere('9 · encerrada sem mesa abre com "Reabrir"', await aparece(p, 'button:text-is("Reabrir")')); await foto(p, 'trava-sem-mesa', true); await gravando(p, '/close', () => p.click('button:text-is("Reabrir")')); await p.waitForURL((u) => u.pathname.endsWith(cedo)); confere('9 · e, reaberta, volta às dúvidas', await aparece(p, 'button:text-is("Responder")'));
-  await reabre(x); const ok = [['PUT', `${x.i}/context/METRICAS`, { text: 'mudou', links: [] }], ['POST', `${x.i}/doubts/${d.id}/messages`, { text: 'mais uma' }], ['POST', `${x.i}/doubts/${d.id}/resolve`], ['POST', `${x.i}/table`], ['POST', `${x.i}/moment`], ['POST', `${x.i}/plays`, { toolId: 'dados' }], ['PATCH', `/api/response-cards/${x.cards[0]}`, { decision: 'DISCARDED' }], ['DELETE', `/api/plays/${x.play}`], ['POST', `${x.i}/close`, { outcome: 'PARCIAL', note: '' }]];
+  await reabre(x); const ok = [['PUT', `${x.i}/context/METRICAS`, { text: 'mudou', links: [] }], ['POST', `${x.i}/doubts/${d.id}/messages`, { text: 'mais uma' }], ['POST', `${x.i}/doubts/${d.id}/resolve`], ['POST', `${x.i}/table`], ['POST', `${x.i}/moment`], ['POST', `${x.i}/plays`, { toolId: 'dados' }], ['PATCH', `/api/response-cards/${x.cards[0]}`, { decision: 'DISCARDED' }], ['DELETE', `/api/plays/${x.play}`], ['POST', `${x.i}/close`, { outcome: 'PARCIAL', note: '', result: 'CEDO' }]];
   const volta = []; for (const [m, u, body] of ok) { const r = await joana.api(m, u, body); if (r.status >= 300) volta.push(`${m} ${u} ${r.status} ${JSON.stringify(r.d)}`); } confere('9 · depois de reabrir, tudo volta a gravar', volta.join('; '), ''); await p.close();
 }
 
@@ -170,7 +171,7 @@ async function abas() {
   await p.click('button:text-is("Colocar na mesa")'); confere('10 · mesa: avisa e passa a encerrada', await aparece(p, `text=${AVISO}`) && await encerrada()); confere('10 · mesa: o texto digitado continua no campo', await texto.inputValue(), 'Texto que eu estava escrevendo'); await foto(p, 'abas-mesa-aviso');
   await p.locator('.coops-sheet button:text-is("Fechar")').click(); await p.locator('.coops-sheet').waitFor({ state: 'detached' }); await gravando(p, '/close', () => p.click('button:text-is("Reabrir")')); await p.waitForSelector('button:text-is("Finalizar iniciativa")');
   await p.locator('[data-card-id="METRICAS"] button:text-is("Editar")').click(); confere('10 · mesa: depois de reabrir, o texto está lá e grava', await texto.inputValue(), 'Texto que eu estava escrevendo'); await gravando(p, '/context/', () => p.click('button:text-is("Colocar na mesa")')); await p.locator('.coops-sheet').waitFor({ state: 'detached' });
-  await p.click('button:text-is("Finalizar iniciativa")'); await p.fill('textarea[aria-label="O que ficou de aprendizado"]', 'Aprendi algo'); await finaliza(x, 'da Marina'); await p.click('button:text-is("Finalizar e registrar no perfil")'); confere('10 · finalizar uma já encerrada avisa e guarda o que foi escrito', await aparece(p, `text=${AVISO}`) && await encerrada() && (await p.inputValue('textarea[aria-label="O que ficou de aprendizado"]')) === 'Aprendi algo' && (await db.initiative.findUnique({ where: { id: x.id } })).closeNote === 'da Marina');
+  await p.click('button:text-is("Finalizar iniciativa")'); await p.fill('textarea[aria-label="O que ficou de aprendizado"]', 'Aprendi algo'); await proxima(p); await proxima(p); await p.click('.coops-sheet [role=radio]:text-is("Ainda é cedo")'); await proxima(p); await finaliza(x, 'da Marina'); await p.click('button:text-is("Finalizar")'); confere('10 · finalizar uma já encerrada avisa e guarda o que foi escrito', await aparece(p, `text=${AVISO}`) && await encerrada() && (await p.inputValue('textarea[aria-label="O que ficou de aprendizado"]')) === 'Aprendi algo' && (await db.initiative.findUnique({ where: { id: x.id } })).closeNote === 'da Marina');
   await reabre(x); await p.goto(url(x.id, 'mesa')); await finaliza(x); await p.click('button:text-is("Analisar com o meu Claude"), button:text-is("Analisar de novo com o meu Claude")'); confere('10 · pedir a análise numa aba antiga avisa', await encerrada() && await aparece(p, `text=${AVISO}`) && !(await p.locator('.coops-sheet').count()));
 
   await reabre(x); await p.goto(url(x.id, 'momento')); await p.click('button[aria-label="Abrir Jobs to be done"]'); await p.click('button[role=tab]:text-is("Suas notas")'); await p.fill(NOTA, 'Nota no meio do caminho'); await finaliza(x); await p.locator(NOTA).blur();

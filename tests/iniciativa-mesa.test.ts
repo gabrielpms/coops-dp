@@ -17,8 +17,9 @@ vi.mock('@/lib/db', () => {
   const find = (rows: () => any[]) => async ({ where, select }: any) => rows().filter((r) => fits(r, where)).map((r) => pick(r, select));
   return { db: {
     agentRun: { findFirst: async () => null },
+    person: { findMany: async () => [{ id: 'p9', name: 'Bia', userId: 'u9' }] }, draft: { findUnique: async () => null },
     project: { findUnique: async () => ({ ownerId: 'u1', owner: { figmaToken: s.user.figmaToken } }) },
-    initiative: { findFirst: async ({ where }: any) => (where.project.OR[0].ownerId === 'fora' ? null : { id: 'i1', projectId: 'p1', product: 'X', status: 'ABERTA', moment: 1, tableOpenedAt: new Date(), contextCards: [], doubts: [], attachments: [{ id: 'a', kind: 'FLUXO', name: 'n.md', mime: 'text/markdown', size: 3 }], plays: s.plays }) },
+    initiative: { findFirst: async ({ where }: any) => (where.project.OR[0].ownerId === 'fora' ? null : { id: 'i1', projectId: 'p1', product: 'X', status: 'ABERTA', moment: 1, tableOpenedAt: new Date(), contextCards: [], doubts: [], participants: [], attachments: [{ id: 'a', kind: 'FLUXO', name: 'n.md', mime: 'text/markdown', size: 3 }], plays: s.plays }) },
     responseCard: { findMany: find(() => s.cards) }, delivery: { findMany: find(() => s.deliveries) },
     toolPlay: { findUnique: async () => s.plays[0] ?? null, create: async ({ data }: any) => { if (s.race || s.plays.length) { s.plays = [{ id: 'dela' }]; throw Object.assign(new Error('unique'), { code: 'P2002' }); } s.plays = [{ id: 'd1', ...data }]; return s.plays[0]; } },
     $transaction: async (fn: any) => fn({ initiative: { updateMany: async () => ({ count: s.closed ? 0 : 1 }) }, attachment: { createMany: async ({ data }: any) => { if (s.dbDown) throw new Error('fora'); s.created.push(...data); } } }),

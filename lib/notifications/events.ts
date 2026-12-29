@@ -35,6 +35,11 @@ export const notifyDelivery = (actor: Actor, person: Person, d: { id: string; ti
   ...base(person, actor), type: 'ENTREGA', userId: await managerUserOf(person.projectId, { personId: person.id }), targetId: d.id, title: d.title, groupKey: `entrega:${d.id}`,
 }));
 
+/** O encerramento de uma iniciativa colocou a entrega no perfil da pessoa: avisa a própria pessoa, que pode ajustar ou tirar. */
+export const notifyInitiativeDelivery = (actor: Actor, person: Person, d: { id: string; title: string }) => notify(() => ({
+  ...base(person, actor), type: 'ENTREGA', userId: person.userId, targetId: d.id, title: d.title, meta: { kind: 'INICIATIVA' }, groupKey: `entrega:${d.id}`,
+}));
+
 export const notifyInitiative = (actor: Actor, projectId: string, i: { id: string; product: string }) => notify(async () => ({
   type: 'INICIATIVA', projectId, actor: { id: actor.id, name: actor.name }, userId: await managerUserOf(projectId, { userId: actor.id }), targetId: i.id, title: i.product, groupKey: `iniciativa:${i.id}`,
 }));

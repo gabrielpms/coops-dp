@@ -41,6 +41,7 @@
 @media (prefers-reduced-motion:reduce){.hb-av,.hb-item{transition:none}}
 
 /* Coops · cadastro de projeto (deck de perguntas) */
+@media (max-width:520px){.wz-nav[data-wide]{flex-wrap:wrap}.wz-nav[data-wide] .wz-dots{order:-1;flex:1 0 100%;justify-content:center}}
 /* skill salva: o nome (abre a edição) e o × são dois botões no mesmo chip, com 44 px cada */
 .wz-skill{display:inline-flex;align-items:stretch;max-width:100%;box-sizing:border-box;background:var(--ink-900);color:var(--paper);border-radius:var(--r-pill);font-weight:600;font-size:var(--fs-14)}
 .wz-skill button{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer;border-radius:var(--r-pill);transition:background .2s ease}
