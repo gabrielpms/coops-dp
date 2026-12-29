@@ -19,10 +19,9 @@ const ids = await p.evaluate(async (ic) => {
   return { pr, joana };
 }, icEmail);
 await p.goto(`${BASE}/p/${ids.pr}/time`); await p.click('a[aria-label="Abrir Marina Gestora"]'); await p.waitForURL(/pessoas\//); const me = p.url().split('/pessoas/')[1];
-// hoje a Jornada vazia fica fechada no próprio perfil (sugestão 17 em docs/SUGESTOES.md): quando ela abrir, esta linha muda
 confere('perfil: carta Saúde abre e Jornada aparece vazia', await aparece(p, 'article[aria-label="Deck de jornada vazio"]') && await aparece(p, 'a[aria-label="Abrir o deck de Saúde"]'));
 // ---- jornada
-await p.goto(`${BASE}/p/${ids.pr}/pessoas/${me}/jornada`); await p.waitForSelector('h1:text-is("Jornada")');
+await p.click('article[aria-label="Deck de jornada vazio"] a:text-is("Definir objetivo")'); await p.waitForURL(`**/pessoas/${me}/jornada`); await p.waitForSelector('h1:text-is("Jornada")');
 await p.click('button:text-is("+ Carta")'); await p.click('[role=dialog] button.coops-card:has-text("Objetivo")'); await p.waitForSelector('textarea[aria-label="Objetivo"]');
 await next(p); confere('objetivo obrigatório', await p.locator('span[role=alert]').first().innerText(), /objetivo para seguir/);
 await p.fill('textarea[aria-label="Objetivo"]', 'Liderar a pesquisa de onboarding'); await next(p, 2);
