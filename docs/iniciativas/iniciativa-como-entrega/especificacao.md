@@ -77,7 +77,7 @@ Telas existentes, sem protótipo.
 - `EntregasClient.tsx`: descrição do banner "O que você faz e entrega nas iniciativas do squad, com o impacto de cada entrega." (para outros, "O que {nome} faz e entrega…"). Bloco IMPACTO conforme o critério 14, sem o rótulo "PENDENTE".
 - `CloseDeck.tsx`, carta "Quem participou?": apoio "A entrega de cada pessoa marcada é concluída no perfil. Ela pode ajustar ou tirar." Cancelada, na carta final: "Nada vai para o perfil de ninguém. As entregas em andamento saem, e a que a pessoa já completou fica pausada."
 - `InitiativeDeck.tsx`, "Quem participa?": apoio "Opcional. Quem você marcar é avisado, entra na conversa e ganha esta entrega em andamento no perfil."
-- `MesaLigacoes.tsx`, "Entregas ligadas": apoio "O que esta iniciativa leva para o perfil de cada pessoa."
+- `MesaLigacoes.tsx`, "Entregas ligadas": apoio "O que esta iniciativa leva para o perfil de cada pessoa." Para o IC, "O que esta iniciativa leva para o seu perfil."
 - Novidade nova em `lib/notifications/present.ts`.
 
 ## Contrato
