@@ -1,6 +1,6 @@
 # Abrir a Jornada pelo próprio perfil
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 28/12/2026 (fila de atividades) · Branch: claude/project-thread-8d82fd · PR:
 
 ## Pedido
