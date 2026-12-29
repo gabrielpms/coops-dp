@@ -19,6 +19,7 @@ const abre = async (opcoes = {}, antes) => {
 const vai = async (p, onde = '/') => { await p.goto(BASE + onde); if (onde === '/') { await p.waitForSelector('.lp .pessoa'); await p.waitForTimeout(500); } };
 const CLARO = 'rgb(183, 166, 255)', ESCURO = 'rgb(48, 28, 98)';
 const tela = (p) => p.evaluate(() => ({
+  foco: document.activeElement?.className, listaAberta: !!document.querySelector('dialog[open]'),
   fundos: window.fundos, esquema: getComputedStyle(document.documentElement).colorScheme, tema: document.documentElement.dataset.tema ?? null,
   topo: document.querySelector('meta[name=theme-color]')?.content.toUpperCase(), aceita: document.querySelector('meta[name=color-scheme]')?.content ?? null,
   botoes: [...document.querySelectorAll('.luz')].map((x) => x.getAttribute('aria-label')), icone: [...document.querySelectorAll('.topo .luz svg')].filter((x) => getComputedStyle(x).display !== 'none').map((x) => x.classList[0]).join(),
@@ -37,6 +38,7 @@ try {
   const p = await abre({ colorScheme: 'dark' });
   await confereTema('aparelho escuro: abre na escura, sem piscar', p, true, true);
   confere('a lista de espera acompanha', await (async () => { await p.click('.promessa .btn >> nth=0'); const c = await p.locator('dialog[open]').evaluate((e) => getComputedStyle(e).backgroundColor); await p.keyboard.press('Escape'); return c === 'rgb(28, 23, 48)'; })());
+  await p.waitForSelector('dialog[open]', { state: 'detached' }); // com a lista aberta, o botão não recebe o foco
   await p.focus(luz); await p.keyboard.press('Enter'); await p.waitForTimeout(100);
   await confereTema('o botão troca com o teclado', p, false);
   await p.reload(); await p.waitForSelector('.lp .pessoa'); await p.waitForTimeout(500);
