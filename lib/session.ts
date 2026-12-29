@@ -25,7 +25,7 @@ export async function destroySession() {
   const claims = await jwtVerify(token, key()).catch(() => null);
   if (!claims?.payload.exp) return;
   const tokenHash = hashToken(token), expiresAt = new Date(claims.payload.exp * 1000);
-  await db.revokedSession.upsert({ where: { tokenHash }, create: { tokenHash, expiresAt }, update: {} });
+  await db.revokedSession.createMany({ data: { tokenHash, expiresAt }, skipDuplicates: true }); // sair duas vezes ao mesmo tempo dá no mesmo
   await db.revokedSession.deleteMany({ where: { expiresAt: { lt: new Date() } } });
 }
 

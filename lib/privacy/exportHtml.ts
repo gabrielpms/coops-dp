@@ -42,7 +42,7 @@ export function toHtml(d: MyData): string {
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>Meus dados na Coops</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:0 auto;padding:1.5rem;color-scheme:light dark}section{border-top:2px solid;margin-top:2rem}dl{margin:0}dt{font-weight:700;margin-top:.6rem}dd{margin:0 0 0 1rem;white-space:pre-wrap;overflow-wrap:anywhere}ul{margin:0;padding-left:1.2rem;white-space:normal}li{margin:.6rem 0}</style></head>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:0 auto;padding:1.5rem;overflow-wrap:anywhere;color-scheme:light dark}section{border-top:2px solid;margin-top:2rem}dl{margin:0}dt{font-weight:700;margin-top:.6rem}dd{margin:0 0 0 1rem;white-space:pre-wrap;overflow-wrap:anywhere}ul{margin:0;padding-left:1.2rem;white-space:normal}li{margin:.6rem 0}</style></head>
 <body><h1>Meus dados na Coops</h1>
 <p>Arquivo gerado em ${when(d.geradoEm)}. Tem o que a plataforma guarda sobre você, em todos os projetos, inclusive os de que você saiu. De outras pessoas, traz só o nome de quem registrou ou comentou. O que você registrou no perfil de outra pessoa é dela e não está aqui.</p>
 <section><h2>Conta</h2>${render(withoutAvatar(d.conta))}</section>${projects}</body></html>`;

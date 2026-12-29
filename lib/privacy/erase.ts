@@ -65,16 +65,16 @@ export async function eraseAccount(tx: Tx, userId: string, keepIn: Set<string>):
   return files.map((f) => f.key);
 }
 
-/** Convites aceitos dela. Quem trocou de e-mail depois de entrar tem o convite com o antigo: vale o nome, se o e-mail não é de mais ninguém do projeto. */
-async function dropInvites(tx: Tx, user: { name: string; email: string }, cards: { projectId: string; name: string; email: string | null }[]) {
+/** Convites aceitos dela. Quem trocou de e-mail depois de entrar tem o convite com o antigo: vale o nome, se nem o e-mail nem o nome são de mais alguém do projeto. */
+async function dropInvites(tx: Tx, user: { name: string; email: string }, cards: { id: string; projectId: string; name: string; email: string | null }[]) {
   const key = (s: string) => s.trim().toLowerCase();
   const emails = new Set([user.email, ...cards.flatMap((c) => c.email ?? [])].map(key)), projectId = { in: [...new Set(cards.map((c) => c.projectId))] };
   const invites = await tx.invite.findMany({ where: { projectId, status: 'ACCEPTED' }, select: { id: true, projectId: true, email: true, name: true } });
   if (!invites.length) return;
-  const people = await tx.person.findMany({ where: { projectId, email: { not: null } }, select: { projectId: true, email: true } });
-  const taken = new Set(people.map((p) => `${p.projectId}|${key(p.email!)}`));
+  const people = await tx.person.findMany({ where: { projectId, id: { notIn: cards.map((c) => c.id) } }, select: { projectId: true, email: true, name: true } });
+  const taken = new Set(people.flatMap((p) => [p.email, p.name].flatMap((v) => (v ? `${p.projectId}|${key(v)}` : []))));
   const hers = invites.filter((i) => emails.has(key(i.email))
-    || (!taken.has(`${i.projectId}|${key(i.email)}`) && [user.name, ...cards.filter((c) => c.projectId === i.projectId).map((c) => c.name)].some((n) => key(n) === key(i.name))));
+    || (!taken.has(`${i.projectId}|${key(i.email)}`) && !taken.has(`${i.projectId}|${key(i.name)}`) && [user.name, ...cards.filter((c) => c.projectId === i.projectId).map((c) => c.name)].some((n) => key(n) === key(i.name))));
   await tx.invite.deleteMany({ where: { id: { in: hers.map((i) => i.id) } } });
 }
 

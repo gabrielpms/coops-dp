@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { again } from '@/lib/privacy/retry';
 
 process.env.SESSION_SECRET = 'a'.repeat(40);
 const s = vi.hoisted(() => ({ user: null as any, consent: false, saved: [] as string[], exported: [] as string[], deleted: 0, person: { id: 'p1', projectId: 'pr1', userId: 'u1', name: 'Bia' } }));
@@ -133,5 +134,21 @@ describe('novidade CONTA', () => {
   });
   it('a novidade sobre o deck de uma conta excluída abre o time', () => {
     expect(present({ ...n, type: 'ENTREGA', actorName: 'Conta excluída', meta: null }).href).toBe('/p/pr1/time');
+  });
+});
+
+describe('impasse no banco', () => {
+  it('repete o que o banco desfez', async () => {
+    let n = 0;
+    expect(await again(async () => { if (++n < 3) throw { code: 'P2010', meta: { code: '40P01' } }; return 'ok'; })).toBe('ok');
+    expect(n).toBe(3);
+  });
+  it('desiste depois de quatro vezes, e outros erros sobem na hora', async () => {
+    let n = 0;
+    await expect(again(async () => { n++; throw { code: 'P2034' }; })).rejects.toEqual({ code: 'P2034' });
+    expect(n).toBe(4);
+    n = 0;
+    await expect(again(async () => { n++; throw new Error('x'); })).rejects.toThrow('x');
+    expect(n).toBe(1);
   });
 });

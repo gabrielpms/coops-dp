@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
 import { draftSchema } from '@/lib/validation';
 import { hasHealthConsent, NO_CONSENT_MSG } from '@/lib/privacy/consent';
+import { again } from '@/lib/privacy/retry';
 import { fail, isResponse, json, parse, requireUser } from '@/lib/api/http';
 import { Prisma } from '@prisma/client';
 
@@ -25,7 +26,7 @@ export async function PUT(req: Request) {
   });
   if (b.scope === 'health') {
     // o rascunho já traz as respostas: também depende do acordo
-    const saved = await db.$transaction(async (tx) => ((await hasHealthConsent(tx, b.entityId, u.id)) ? save(tx) : null));
+    const saved = await again(() => db.$transaction(async (tx) => ((await hasHealthConsent(tx, b.entityId, u.id)) ? save(tx) : null)));
     if (!saved) return fail(409, NO_CONSENT_MSG, { code: 'NO_CONSENT' });
   } else await save(db);
   return json({ ok: true });

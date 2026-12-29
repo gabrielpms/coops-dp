@@ -8,7 +8,7 @@ vi.mock('@/lib/db', () => {
     $queryRaw: async () => [], $executeRaw: async () => { if (s.broken) throw new Error('banco fora'); },
     $transaction: async (f: any) => f(db),
     person: { findFirst: async () => ({ id: 'pe1', projectId: 'p1', userId: 'bia', email: 'b@x.com', user: { id: 'bia', email: 'b@x.com' }, project: { ownerId: 'dono' } }), update: async () => ({}) },
-    user: { findUniqueOrThrow: async () => ({}), update: async ({ data }: any) => { s.order.push(data.passwordHash ? 'senha' : 'conta'); } },
+    user: { findUnique: async () => ({}), update: async ({ data }: any) => { s.order.push(data.passwordHash ? 'senha' : 'conta'); } },
     notification: { findFirst: async () => null, create: async ({ data }: any) => { s.order.push('novidade'); s.saved.push(data); } },
   };
   return { db };

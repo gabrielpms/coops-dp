@@ -7,6 +7,7 @@ import { watchHealthAccess } from '../notifications/healthChange';
 import { askApprovers, OPEN } from './ask';
 import { dropFiles, eraseAccount, GONE_NAME, lockOwned } from './erase';
 import { ownedWithOthers } from './owner';
+import { again } from './retry';
 import type { DeletionAnswerInput, DeletionReview, DeletionStatus, OwnedProject } from './types';
 
 // Pedido de exclusão da conta. Pedir, responder e desistir travam a conta de quem pediu: um de cada vez, com um só resultado.
@@ -62,7 +63,7 @@ async function afterErase(files: string[], tellHealth: () => Promise<void>) {
 
 export async function requestDeletion(userId: string): Promise<{ ok: true; deleted: boolean } | { ok: false; projects: OwnedProject[] }> {
   const tellHealth = await watchProjects(userId);
-  const r = await db.$transaction(async (tx) => {
+  const r = await again(() => db.$transaction(async (tx) => {
     if (!(await lock(tx, userId))) return { files: [] };
     await lockOwned(tx, userId); // ninguém entra em um projeto dela entre esta conferência e o fim do pedido
     const projects = await ownedWithOthers(tx, userId);
@@ -72,7 +73,7 @@ export async function requestDeletion(userId: string): Promise<{ ok: true; delet
       await tx.deletionRequest.create({ data: { userId } });
     }
     return { files: await eraseIfReady(tx, userId) };
-  }, TX);
+  }, TX));
   if (r.projects) return { ok: false, projects: r.projects };
   if (r.files) { await afterErase(r.files, tellHealth); return { ok: true, deleted: true }; }
   await askApprovers({ userId });
@@ -80,14 +81,14 @@ export async function requestDeletion(userId: string): Promise<{ ok: true; delet
 }
 
 export async function withdrawDeletion(user: Actor): Promise<{ ok: true } | No> {
-  const r = await db.$transaction(async (tx) => {
+  const r = await again(() => db.$transaction(async (tx) => {
     if (!(await lock(tx, user.id))) return no(409, 'A última aprovação chegou antes, e a conta já foi excluída.');
     const req = await tx.deletionRequest.findUnique({ where: { userId: user.id }, select: { id: true, answers: { where: { approved: false }, select: { id: true } } } });
     if (!req) return no(404, 'Você não tem um pedido aberto.');
     if (req.answers.length) return no(409, 'O pedido já foi recusado. Sua conta continua como está.');
     await tx.deletionRequest.delete({ where: { id: req.id } });
     return { ok: true as const, id: req.id, told: await tx.notification.findMany({ where: { type: 'CONTA', targetId: req.id }, distinct: ['userId'], select: { userId: true, projectId: true } }) };
-  }, TX);
+  }, TX));
   if (!r.ok) return r;
   await notifyEach(r.told, (to) => notifyDeletion('DESISTENCIA', user, r.id, to));
   // o pedido já lido não abre mais nada
@@ -111,7 +112,7 @@ export async function answerDeletion(actor: Actor, id: string, b: DeletionAnswer
   const found = await db.deletionRequest.findUnique({ where: { id }, select: { userId: true } });
   if (!found) return no(404, GONE);
   const { userId } = found, tellHealth = b.approve ? await watchProjects(userId) : null;
-  const r = await db.$transaction(async (tx) => {
+  const r = await again(() => db.$transaction(async (tx) => {
     if (!(await lock(tx, userId))) return no(404, GONE);
     const req = await tx.deletionRequest.findFirst({ where: { id, ...OPEN }, include: { answers: { select: { projectId: true } } } });
     if (!req) return no(404, GONE);
@@ -123,7 +124,7 @@ export async function answerDeletion(actor: Actor, id: string, b: DeletionAnswer
     if (b.approve) return { ok: true as const, files: await eraseIfReady(tx, userId) };
     await tx.notification.deleteMany({ where: { type: 'CONTA', targetId: id } }); // o pedido terminou: ninguém mais precisa responder
     return { ok: true as const, files: null };
-  }, TX);
+  }, TX));
   if (!r.ok) return r;
   if (r.files) await afterErase(r.files, tellHealth!);
   else if (!b.approve) await notifyDeletionRefused(actor, { userId, projectId: b.projectId }, id);

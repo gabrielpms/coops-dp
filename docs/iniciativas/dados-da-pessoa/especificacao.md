@@ -36,7 +36,8 @@ A pessoa coloca na Coops a própria trajetória e respostas de saúde, e hoje n�
 | Registros (check-in, feedback, promoção, mérito, mudança), os comentários neles e entregas | A liderança escolhe: apagar, ou guardar com o nome e o cargo, sem e-mail nem avatar |
 | Iniciativas que abriu, decisões, arquivos da mesa | Fica com o time |
 | Comentários em iniciativas e em registros de outras pessoas; novidades que outras pessoas receberam dela | Fica, como "Conta excluída" |
-| Projeto em que só ela tem conta | Apagado, com os arquivos |
+| Nome dela escrito à mão por outra pessoa, como em "Quem deu o feedback?" | Fica: é texto do registro de outra pessoa |
+| Projeto em que só ela tem conta | Apagado, com os arquivos e o histórico de quem já saiu |
 | Convite aceito dela | Apagado |
 
 Vale também para os projetos de que ela já saiu: ali, tudo o que a tabela manda apagar é apagado, registros e entregas incluídos.

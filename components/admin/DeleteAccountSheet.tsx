@@ -111,7 +111,7 @@ export function DeleteAccountSheet({ status, failed, isManager, onStatus, onRelo
             <p style={{ margin: 0 }}>{waits ? 'A sua liderança em cada projeto precisa aprovar. Até a última aprovação, a conta funciona e você pode desistir. Depois, não dá para desfazer.' : 'Ninguém precisa aprovar: a sua conta é excluída agora, e não dá para desfazer.'}</p>
             <div style={box}><span style={{ ...label(11), color: 'var(--deck-jornada)' }}>O QUE SOME</span>
               <span>A conta, as chaves e as conexões, a saúde, a jornada, as notas de skill, os estudos, os power ups e a sua participação em iniciativas.</span>
-              {isManager && <span>Projetos em que só você tem conta também somem, com os arquivos.</span>}
+              {isManager && <span>Projetos em que só você tem conta também somem, com os arquivos e o histórico de quem já saiu deles.</span>}
               {!waits && <span>Os seus registros e as suas entregas também são apagados{ready && open.projects.length ? ', menos onde a liderança escolheu guardar' : ''}.</span>}
             </div>
             <div style={box}><span style={{ ...label(11), color: 'var(--deck-agente)' }}>O QUE FICA</span>

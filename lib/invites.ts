@@ -1,3 +1,4 @@
+import { again } from './privacy/retry';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { Prisma } from '@prisma/client';
 import { db } from './db';
@@ -53,7 +54,7 @@ export const NEEDS_PASSWORD = 'Crie uma senha nova, diferente da que você receb
  */
 export async function acceptInvite(userId: string, invite: Invite, newPassword?: string): Promise<{ ok: true; user: { id: string; passwordHash: string | null } } | { ok: false; status: number; message: string }> {
   try {
-    return await db.$transaction(async (tx) => {
+    return await again(() => db.$transaction(async (tx) => {
       await lockUser(tx, userId);
       const u = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { id: true, name: true, email: true, role: true, passwordProvisional: true, passwordHash: true } });
       if (u.email !== invite.email) return { ok: false as const, status: 403, message: `Este convite é para ${invite.email}. Entre com a conta desse e-mail.` };
@@ -66,7 +67,7 @@ export async function acceptInvite(userId: string, invite: Invite, newPassword?:
       if (u.passwordProvisional) await changePassword(tx, userId, newPassword!);
       const user = await tx.user.update({ where: { id: userId }, data: { role: invite.position, onboardingStep: 3, managedLogin: false }, select: { id: true, passwordHash: true } });
       return { ok: true as const, user };
-    });
+    }));
   } catch (e) {
     if ((e as Error).message === 'INVITE_GONE') return { ok: false, status: 409, message: INVITE_GONE };
     throw e;

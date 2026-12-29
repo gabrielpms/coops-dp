@@ -375,7 +375,7 @@
 .lp .envia>span{margin-right:auto;font-size:var(--fs-15);color:var(--texto-apoio)}
 .lp .btn:disabled{opacity:.7;cursor:wait;transform:none}
 .lp .pronto .cara{width:148px;margin:var(--sp-16) 0 var(--sp-28)}
-.lp .pronto p{margin-top:var(--sp-16);line-height:1.5;color:var(--texto-apoio)}
+.lp .pronto p:not(.erro){margin-top:var(--sp-16);line-height:1.5;color:var(--texto-apoio)}
 .lp .pronto .reg{margin-top:var(--sp-28);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-16);padding:18px 20px;line-height:1.4;font-size:var(--fs-15)}
 .lp .pronto .reg b{display:block;font-size:var(--fs-18)}
 .lp .pronto .volta{margin-top:var(--sp-16);min-height:44px;font-size:var(--fs-15);font-weight:600;text-decoration:underline;text-underline-offset:5px}

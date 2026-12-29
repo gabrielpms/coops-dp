@@ -3,6 +3,7 @@ import { lockUser } from '../accounts';
 import { db } from '../db';
 import { watchHealthAccess } from '../notifications/healthChange';
 import { OPEN } from './ask';
+import { again } from './retry';
 import type { OwnedProject } from './types';
 
 type Client = Pick<Prisma.TransactionClient, 'project' | 'person'>;
@@ -29,7 +30,7 @@ export async function ownedWithOthers(client: Client, userId: string): Promise<O
 /** Passa o projeto para outro manager. Devolve a recusa, ou null se passou. */
 export async function transferProject(owner: { id: string; name: string }, projectId: string, toId: string): Promise<{ status: 404 | 409; message: string } | null> {
   const tellHealth = await watchHealthAccess(projectId);
-  const no = await db.$transaction(async (tx) => {
+  const no = await again(() => db.$transaction(async (tx) => {
     // as duas contas travadas, sempre na mesma ordem: nenhuma delas sai, muda de papel ou pede a exclusão no meio
     for (const id of [owner.id, toId].sort()) await lockUser(tx, id);
     if (!(await tx.person.findFirst({ where: { ...canOwn(projectId, owner.id), userId: toId }, select: { id: true } }))) {
@@ -37,7 +38,7 @@ export async function transferProject(owner: { id: string; name: string }, proje
     }
     const moved = await tx.project.updateMany({ where: { id: projectId, ownerId: owner.id, deletedAt: null }, data: { ownerId: toId } });
     return moved.count ? null : { status: 404 as const, message: 'Projeto não encontrado' };
-  });
+  }));
   if (!no) await tellHealth(owner);
   return no;
 }
