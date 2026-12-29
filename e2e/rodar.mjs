@@ -4,9 +4,10 @@
 // Em outro terminal, também depois de carregar scripts/ambiente-teste.sh:
 //   node e2e/rodar.mjs                      todos
 //   node e2e/rodar.mjs time-flow convites   só esses
+// PARTE=2/3 roda só a segunda de três partes, para dividir entre máquinas (é o que o GitHub faz em cada pull request).
 // JUNTOS=1 roda um por vez. A saída completa de cada um fica em /tmp/coops-e2e/<nome>.log.
 import { spawn } from 'node:child_process';
-import { createWriteStream, mkdirSync, readdirSync } from 'node:fs';
+import { createWriteStream, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 const PASTA = new URL('.', import.meta.url).pathname, SAIDA = '/tmp/coops-e2e';
 // Não podem rodar ao lado de outros: eles tiram uma tabela do banco por um instante.
 const SOZINHOS = ['aviso-saude', 'novidades'];
@@ -14,8 +15,10 @@ const SOZINHOS = ['aviso-saude', 'novidades'];
 const ANEXOS = ['mcp-flow', 'iniciativas-ic', 'iniciativas-arquivos-mesa', 'iniciativas-acabamento'];
 
 const existem = readdirSync(PASTA).filter((f) => f.endsWith('.mjs') && f !== 'rodar.mjs').map((f) => f.slice(0, -4));
-const pedidos = process.argv.slice(2), nomes = pedidos.length ? pedidos : existem;
-const estranhos = nomes.filter((n) => !existem.includes(n));
+const pedidos = process.argv.slice(2), parte = /^([1-9]\d*)\/([1-9]\d*)$/.exec(process.env.PARTE ?? '1/1')?.slice(1).map(Number);
+if (!parte || parte[0] > parte[1]) { console.error(`PARTE inválida: "${process.env.PARTE}". Use, por exemplo, PARTE=1/3`); process.exit(1); }
+const nomes = (pedidos.length ? pedidos : existem).filter((_, i) => i % parte[1] === parte[0] - 1);
+const estranhos = pedidos.filter((n) => !existem.includes(n));
 if (estranhos.length) { console.error(`Não existe em e2e/: ${estranhos.join(', ')}`); process.exit(1); }
 mkdirSync(SAIDA, { recursive: true });
 
@@ -24,8 +27,10 @@ const roda = (nome) => new Promise((fim) => {
   const inicio = Date.now(), log = createWriteStream(`${SAIDA}/${nome}.log`), filho = spawn(process.execPath, [`${PASTA}${nome}.mjs`], { timeout: 300_000 });
   filho.stdout.pipe(log, { end: false }); filho.stderr.pipe(log, { end: false });
   filho.on('close', (codigo) => {
-    const s = Math.round((Date.now() - inicio) / 1000); log.end(); if (codigo !== 0) falhas.push(nome);
-    console.log(`${codigo === 0 ? 'ok   ' : 'FALHA'} ${nome} (${s} s${filho.killed ? ', cortado pelo limite de tempo' : ''})`); fim();
+    const s = Math.round((Date.now() - inicio) / 1000); if (codigo !== 0) falhas.push(nome);
+    console.log(`${codigo === 0 ? 'ok   ' : 'FALHA'} ${nome} (${s} s${filho.killed ? ', cortado pelo limite de tempo' : ''})`);
+    // No GitHub não dá para abrir o arquivo da saída: mostra o fim dela aqui mesmo.
+    log.end(() => { if (codigo !== 0 && process.env.CI) console.log(readFileSync(`${SAIDA}/${nome}.log`, 'utf8').split('\n').slice(-40).join('\n')); fim(); });
   });
 });
 const fila = nomes.filter((n) => !SOZINHOS.includes(n) && !ANEXOS.includes(n));
