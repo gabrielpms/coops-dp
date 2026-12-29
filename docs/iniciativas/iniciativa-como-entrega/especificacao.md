@@ -1,6 +1,6 @@
 # Iniciativa como entrega desde a criação
 
-Status: especificação
+Status: desenvolvimento
 Pedido em: 29/12/2026 · Branch: claude/project-thread-crx21b · PR:
 
 Depende de [Decidir em conjunto](../decidir-em-conjunto/especificacao.md), que marca os participantes desde o começo. Entra depois dela.
@@ -58,7 +58,7 @@ Abre depois: "Sinais no Time" pode mostrar em que cada pessoa está trabalhando.
 6. Dado Entregue ou Entregue em parte, ao finalizar a mesma entrega (mesmo registro) passa a "ENTREGUE", com a data do dia, o nome confirmado e o impacto, e o perfil segue com uma só.
 7. Dado que Ana mudou título, impacto ou data da entrega em andamento, ao finalizar só o que ela não mudou é preenchido, e o estado passa a "ENTREGUE". Se ela marcou "Pausada" ou "Entregue", o estado e a data dela ficam.
 8. Dado Cancelada, a entrega intocada sai do perfil. A que a pessoa completou e estava em andamento fica "PAUSADA". A própria, registrada à mão, não muda.
-9. Reabrir uma cancelada devolve a entrega em andamento aos participantes, sem repetir e sem devolver a quem tirou. A que ficou "Pausada" pelo cancelamento volta a "Em andamento". Reabrir uma finalizada não muda nenhum perfil, e finalizar de novo não repete.
+9. Reabrir uma cancelada devolve a entrega em andamento aos participantes, sem repetir e sem devolver a quem tirou. A que ficou "Pausada" pelo cancelamento volta a "Em andamento"; a que a própria pessoa pausou, não. Reabrir uma finalizada não muda nenhum perfil, e finalizar de novo não repete.
 10. Ao finalizar, cada participante com a entrega concluída, menos quem finalizou, recebe "Bruno concluiu uma entrega do seu perfil", que abre as Entregas. Quem recebe uma entrega nova ali segue recebendo a Novidade de hoje. Ao criar ou ser marcado, há só a Novidade de participante.
 11. A carta Entregas do perfil mostra "2 em andamento" junto do total e das pausadas. Sem nenhuma, não mostra.
 12. A entrega em andamento não aparece em Registros. Na tela de ciclos, aparece no ciclo em que começou e, depois de concluída, no ciclo em que terminou.
@@ -107,8 +107,10 @@ export function soltarEntregas(tx, id: string): Promise<string[]>;
 - **Título:** o nome da iniciativa, cortado em 160 caracteres.
 - **`iniciarEntregas`** usa a mesma escolha do encerramento: própria ativa, só a linha; tirada pela pessoa (`updatedById` dela), a linha com o id tirado; senão, cria. Com linha e `deliveryId` nulo, segue a mesma escolha e atualiza a linha.
 - **`decidir`, ao finalizar:** com entrega ativa em andamento, `ATUALIZAR` também com `status: 'ENTREGUE'` e, se a data não foi mudada, `date` de hoje, gravada em `deliveryDate`.
-- **Cancelar:** as linhas ficam. Intocada: `deletedAt`, `updatedById` nulo e `deliveryId` nulo. Mexida e em andamento: `PAUSADA`, com a linha.
-- **Reabrir (`DELETE …/close`)** passa a ser transação com a trava. Só se o encerramento foi `CANCELADA`: `iniciarEntregas` para os participantes ativos, e `PAUSADA` volta a `EM_ANDAMENTO` nas entregas da linha.
+- **Cancelar:** as linhas ficam. Intocada: `deletedAt`, `updatedById` nulo e `deliveryId` nulo. Mexida e em andamento: `PAUSADA` com `updatedById` nulo, que diz que foi a Coops, e a linha fica.
+- **Reabrir (`DELETE …/close`)** passa a ser transação com a trava. Só se o encerramento foi `CANCELADA`: `iniciarEntregas` para os participantes ativos, e `PAUSADA` com `updatedById` nulo volta a `EM_ANDAMENTO` nas entregas da linha. A que a própria pessoa pausou continua pausada.
+- **Peças de "Decidir em conjunto":** `tirarPessoas` segue como a única que tira uma pessoa. A `soltarEntregas` interna de `initiativeClose.ts` muda de nome, para não se confundir com a daqui. O que for comum aos dois arquivos fica em `initiativeDelivery.ts`, sem importação circular.
+- **Entrada:** `POST …/initiatives` cria iniciativa, linhas e entregas em uma transação; `editarParticipantes` chama `iniciarEntregas` com quem entrou.
 - **Novidade:** tipo `ENTREGA`, `meta.kind: 'CONCLUIDA'`, depois da transação, em grupos de 5.
 - `page.tsx` do perfil: `deliverySummary.ongoing: number`.
 
