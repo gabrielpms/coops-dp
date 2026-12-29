@@ -48,11 +48,25 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
   const reviewed = cards.length - pending.length;
   const [openCard, setOpenCard] = useState<string | null>(() => (play?.cards.some((c) => c.id === fromMesa) ? fromMesa : null));
   const current = cards.find((c) => c.id === openCard) ?? pending[0] ?? null;
+  // Quem chega para ler a conversa a encontra à vista: as abas no topo, ou o comentário mais novo, se a conversa não cabe entre elas e a faixa das cartas.
+  const arriving = useRef(initialFacet === 'talk');
+  const showTalk = (root: HTMLElement) => {
+    const box = sheet.current;
+    if (!arriving.current || !box) return;
+    arriving.current = false;
+    // pela posição no layout: a folha e a carta ainda estão entrando, e a animação muda o que o getBoundingClientRect diz
+    const top = (el: HTMLElement) => { let y = 0; for (let e: HTMLElement | null = el; e && e !== box; e = e.offsetParent as HTMLElement | null) y += e.offsetTop; return y; };
+    const gap = 16, room = box.clientHeight - (box.querySelector<HTMLElement>('.s11-dock')?.offsetHeight ?? 0) - gap;
+    const last = [...root.querySelectorAll<HTMLElement>('.co-msg')].at(-1) ?? root, end = top(last) + last.offsetHeight;
+    if (end <= box.scrollTop + room) return;
+    const tabs = top(box.querySelector<HTMLElement>('[aria-label="Aprofundar"]') ?? root) - gap;
+    box.scrollTop = end - tabs <= room ? tabs : top(last) - gap;
+  };
   // a pessoa já estava nesta tela quando tocou em uma Novidade: o endereço muda, e o deck abre na carta certa
   useEffect(() => {
     const p = plays.find((x) => x.toolId === initialDeck);
     if (!p) return;
-    setOpenPlay(p.id); setGrid(false); setFacet(initialFacet); setOpenCard(p.cards.some((c) => c.id === fromMesa) ? fromMesa : null);
+    setOpenPlay(p.id); setGrid(false); setFacet(initialFacet); arriving.current = initialFacet === 'talk'; setOpenCard(p.cards.some((c) => c.id === fromMesa) ? fromMesa : null);
   }, [initialDeck, fromMesa, initialFacet]); // eslint-disable-line react-hooks/exhaustive-deps
   const api = `/api/initiatives/${initiative.id}`;
 
@@ -96,8 +110,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
   useEffect(() => {
     if (!play || !current || !canPlay || current.decision) return;
     const onKey = (e: KeyboardEvent) => {
-      const at = e.target as HTMLElement | null;
-      if (at?.tagName === 'TEXTAREA' || at?.closest?.('.co-talk')) return; // escrevendo a nota ou na conversa: a seta não decide
+      if (facet === 'talk' || (e.target as HTMLElement | null)?.tagName === 'TEXTAREA') return; // na conversa, ou escrevendo a nota: a seta não decide
       if (e.key === 'ArrowLeft') void decide(current.id, 'DISCARDED'); else if (e.key === 'ArrowRight') void decide(current.id, 'KEPT');
     };
     window.addEventListener('keydown', onKey);
@@ -299,7 +312,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
                           {([['how', 'Como seguir'], ['notes', 'Suas notas'], ['talk', `Conversa${talks.count(thread) ? ` · ${talks.count(thread)}` : ''}`]] as const).map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={facet === k} onClick={() => setFacet(k)} className="s11-facet">{t}</button>)}
                         </div>
                         <div id="s11-fbody" role="tabpanel" style={{ borderTop: '1.5px solid var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 45%, transparent)', padding: '20px 26px 24px', minHeight: 140 }}>
-                          {facet === 'how' ? <p style={{ margin: 0, fontSize: 'var(--fs-16)', lineHeight: 1.65 }}>{current.description} Se for para a mesa: <b>{current.nextStep}</b></p> : facet === 'talk' ? <Conversation key={thread} tone="card" initiativeId={initiative.id} thread={thread} closed={initiative.closed} talks={talks} onClosed={refresh} /> : (
+                          {facet === 'how' ? <p style={{ margin: 0, fontSize: 'var(--fs-16)', lineHeight: 1.65 }}>{current.description} Se for para a mesa: <b>{current.nextStep}</b></p> : facet === 'talk' ? <Conversation key={thread} tone="card" initiativeId={initiative.id} thread={thread} closed={initiative.closed} talks={talks} onClosed={refresh} onReady={showTalk} /> : (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
                               <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={{ ...mono, fontSize: 'var(--fs-10)' }}>SUAS NOTAS{draft && draft.error !== null && ' · NÃO SALVA'}</span>
                                 <TextArea key={current.id} aria-label="Nota sobre este caminho" aria-invalid={(draft && draft.error !== null) || undefined} maxLength={1000} readOnly={!canPlay} placeholder="Anote o que levar para o squad" value={current.note} onChange={(e) => saves.typeNote(current.id, e.target.value)} onBlur={() => { if (canPlay || draft?.error === null) saves.saveNote(current.id); }} style={{ minHeight: 90 }} /></label>

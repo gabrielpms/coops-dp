@@ -50,9 +50,10 @@ export function CloseDeck({ initiativeId, product, people, suggested, closing, d
   onClose: () => void; onSaved: () => void; /** alguém saiu do projeto, ou a iniciativa já foi encerrada: a página busca a situação atual */ onStale: () => void;
 }) {
   const base = baseOf(closing);
-  // com alguém na mesa, vem quem está nela e mais ninguém; sem ninguém, quem abriu e quem finaliza, a não ser que o último encerramento já tenha ficado sem ninguém
+  // com alguém na mesa, vem quem está nela e mais ninguém; sem ninguém, ou só com quem já saiu do projeto, quem abriu e quem finaliza, a não ser que o último encerramento já tenha ficado sem ninguém
   const suggestion = closing.result ? [] : suggested;
-  const now = closing.participants.length ? closing.participants.map((p) => p.id) : suggestion;
+  const active = closing.participants.filter((p) => people.some((x) => x.id === p.id));
+  const now = active.length ? active.map((p) => p.id) : closing.participants.length ? suggested : suggestion;
   const empty: CloseForm = {
     outcome: (closing.outcome as Outcome | null) ?? 'ENTREGUE', note: closing.note, result: closing.result as Result | null, impact: closing.impact, delivery: closing.delivery || product, base, participants: now, start: now,
   };

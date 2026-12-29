@@ -23,13 +23,14 @@ async function call(url: string, method: string, body?: object): Promise<Reply> 
  * A conversa de uma carta: os comentários, do mais antigo ao mais novo, e o campo para escrever. Usada na folha (`desk`, fundo escuro)
  * e na aba do deck de ferramentas (`card`, carta clara). Quem monta passa `key={thread}`: cada conversa é uma montagem.
  */
-export function Conversation({ initiativeId, thread, closed, talks, onClosed, tone = 'desk' }: {
-  initiativeId: string; thread: string; closed: boolean; talks: Conversations; /** a API disse que a iniciativa já foi encerrada */ onClosed: () => void; tone?: 'desk' | 'card';
+export function Conversation({ initiativeId, thread, closed, talks, onClosed, onReady, tone = 'desk' }: {
+  initiativeId: string; thread: string; closed: boolean; talks: Conversations; /** a API disse que a iniciativa já foi encerrada */ onClosed: () => void; /** a conversa apareceu, ou não deu para abri-la */ onReady?: (root: HTMLElement) => void; tone?: 'desk' | 'card';
 }) {
   const api = `/api/initiatives/${initiativeId}/comments`;
   const [list, setList] = useState<Comentario[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [working, setBusy] = useState(false);
+  const busy = working || talks.sending(thread);
   const [error, setError] = useState<string | null>(null); // do campo
   const [ended, setEnded] = useState<string | null>(null); // encerrada com a conversa aberta: diz por que não gravou, e o texto continua à vista
   const [asking, setAsking] = useState<string | null>(null); // comentário esperando a confirmação de "Apagar"
@@ -52,17 +53,27 @@ export function Conversation({ initiativeId, thread, closed, talks, onClosed, to
   // Na folha, uma conversa longa abre no fim: é onde estão o comentário mais novo e o campo.
   const loaded = list !== null;
   useEffect(() => { const sheet = desk && loaded && root.current?.closest('[role=dialog]'); if (sheet) sheet.scrollTop = sheet.scrollHeight; }, [loaded, desk]);
+  useEffect(() => { if ((loaded || loadFailed) && root.current) onReady?.(root.current); }, [loaded, loadFailed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const late = talks.late(thread);
+  const lateAtOpen = useRef(late);
+  useEffect(() => { if (late !== lateAtOpen.current) void load(true); }, [late]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!closed) setEnded(null); }, [closed]);
+  /** A folha fechou no meio de uma gravação: a contagem do botão vem do servidor. */
+  const settle = async () => {
+    const r = await call(`${api}?thread=${encodeURIComponent(thread)}`, 'GET');
+    if (r.data.comments) talks.setCount(thread, r.data.comments.length);
+    talks.settle(thread);
+  };
 
   const refused = (r: Reply) => { if (r.data.code !== 'CLOSED') return false; setEnded(r.data.error ?? null); onClosed(); return true; };
   const send = async () => {
-    if (sending.current) return;
+    if (sending.current || talks.sending(thread)) return;
     if (!text.trim()) { setError('Escreva um comentário para enviar.'); field.current?.focus(); return; }
-    sending.current = true; setBusy(true); setError(null); setEnded(null);
+    sending.current = true; setBusy(true); setError(null); setEnded(null); talks.setSending(thread, true);
     const r = await call(api, 'POST', { thread, text: text.trim() });
-    sending.current = false;
+    sending.current = false; talks.setSending(thread, false);
     if (r.ok && r.data.comment) { changes.current++; talks.write(thread, ''); } // mesmo com a folha já fechada, o que foi enviado sai do rascunho
-    if (!alive.current) return;
+    if (!alive.current) { void settle(); return; }
     setBusy(false);
     if (!r.ok || !r.data.comment) { if (!refused(r)) setError(r.data.error ?? 'Não deu para enviar. Tente de novo.'); return; }
     if (list) show([...list, r.data.comment]);
@@ -74,7 +85,7 @@ export function Conversation({ initiativeId, thread, closed, talks, onClosed, to
     sending.current = true; setBusy(true); setAskError(null);
     const r = await call(`${api}/${id}`, 'DELETE');
     sending.current = false;
-    if (!alive.current) return;
+    if (!alive.current) { void settle(); return; }
     setBusy(false);
     if (!r.ok && r.status !== 404) { if (refused(r)) setAsking(null); else setAskError(r.data.error ?? 'Não deu para apagar. Tente de novo.'); return; } // 404: já tinha sido apagado
     changes.current++; setAsking(null);
@@ -110,7 +121,7 @@ export function Conversation({ initiativeId, thread, closed, talks, onClosed, to
       <span className="co-talk-quiet">A conversa fica com o time. Não vai para a análise do Claude.</span>
       {(!closed || (ended && text)) && (
         <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="co-talk-form">
-          <TextArea ref={field} compact={!desk} aria-label="Escreva um comentário" placeholder="Escreva um comentário" maxLength={MAX} readOnly={closed || (busy && !asking)} aria-invalid={!!error || undefined} value={text} onChange={(e) => { talks.write(thread, e.target.value); setError(null); }} style={{ minHeight: 90 }} />
+          <TextArea ref={field} tone={tone} compact={!desk} aria-label="Escreva um comentário" placeholder="Escreva um comentário" maxLength={MAX} readOnly={closed || (busy && !asking)} aria-invalid={!!error || undefined} value={text} onChange={(e) => { talks.write(thread, e.target.value); setError(null); }} style={{ minHeight: 90 }} />
           {error && <span role="alert" style={{ color: alertColor }}>{error}</span>}
           {!closed && <Button variant={desk ? 'primary' : 'dark'} size="md" type="submit" aria-disabled={busy} style={{ alignSelf: 'flex-start', cursor: busy ? 'wait' : 'pointer' }}>{busy && !asking ? 'Enviando…' : 'Comentar'}</Button>}
         </form>
@@ -121,9 +132,10 @@ export function Conversation({ initiativeId, thread, closed, talks, onClosed, to
 }
 
 /** Folha "MESA · CONVERSA". Ao fechar, o foco vai ao botão da conversa, também quando ela abriu na chegada (`?conversa=`). */
-export function ConversationSheet({ title, onClose, ...talk }: { title: string; onClose: () => void } & Omit<Parameters<typeof Conversation>[0], 'tone'>) {
-  const back = useRef<HTMLElement | null>(null);
-  useEffect(() => { back.current = [...document.querySelectorAll<HTMLElement>('[data-talk]')].find((e) => e.dataset.talk === talk.thread) ?? null; }, [talk.thread]);
+export function ConversationSheet({ title, onClose, ...talk }: { title: string; onClose: () => void } & Omit<Parameters<typeof Conversation>[0], 'tone' | 'onReady'>) {
+  // procurado só ao fechar: a carta fora da mesa sai da tela quando perde o último comentário, e aí o foco vai à conversa da iniciativa
+  const { thread } = talk;
+  const [back] = useState(() => ({ get current() { const all = [...document.querySelectorAll<HTMLElement>('[data-talk]')]; return all.find((e) => e.dataset.talk === thread) ?? all[0] ?? null; } }));
   return (
     <BottomSheet tag="MESA · CONVERSA" title={title} sub={null} returnFocus={back} onClose={() => { talk.talks.flush(); onClose(); }}>
       <Conversation key={talk.thread} {...talk} />
