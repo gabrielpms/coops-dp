@@ -10,8 +10,7 @@ vi.mock('@/lib/notifications/events', () => ({ notifyInitiative: async () => {},
 vi.mock('@/lib/db', () => {
   const sees = (w: any) => s.members.includes(w.OR[0].ownerId); // w vem de accessibleWhere
   const write = (name: string, out: unknown = {}) => async () => { s.writes.push(name); return out; };
-  return {
-    db: {
+  const db: any = {
       project: { findFirst: async ({ where }: any) => (where.id === 'p1' && sees(where) ? { id: 'p1', name: 'Projeto' } : null) },
       initiative: { findFirst: async ({ where }: any) => (sees(where.project) ? { id: 'i1', projectId: 'p1', product: 'X', status: 'ABERTA', tableOpenedAt: new Date() } : null), create: write('initiative.create', { id: 'i9' }) },
       person: { findMany: async () => [] },
@@ -24,8 +23,9 @@ vi.mock('@/lib/db', () => {
       oAuthClient: { findUnique: async () => ({ id: CLIENT, name: 'Claude', redirectUris: [REDIRECT] }) },
       oAuthCode: { create: write('oAuthCode.create') },
       user: { update: write('user.update') },
-    },
+      $transaction: (f: any) => f(db),
   };
+  return { db };
 });
 const { CLIENT, REDIRECT } = vi.hoisted(() => ({ CLIENT: '00000000-0000-4000-8000-000000000001', REDIRECT: 'https://claude.ai/api/mcp/auth_callback' }));
 

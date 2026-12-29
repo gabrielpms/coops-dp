@@ -571,6 +571,7 @@ CREATE TABLE "InitiativeParticipant" (
     "initiativeId" TEXT NOT NULL,
     "personId" TEXT NOT NULL,
     "deliveryId" TEXT,
+    "deliveryDate" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "InitiativeParticipant_pkey" PRIMARY KEY ("initiativeId","personId")

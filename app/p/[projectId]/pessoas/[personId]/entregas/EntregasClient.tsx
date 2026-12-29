@@ -65,6 +65,7 @@ export function EntregasClient({ user, person, projectId, isOwn, initiatives, de
   };
   useEffect(() => { if (removing === 'ask') { cancelRef.current?.focus(); cancelRef.current?.scrollIntoView({ block: 'nearest' }); } }, [removing]);
   const cur = focus?.d;
+  const ongoing = cur?.status === 'EM_ANDAMENTO';
   const [, m, day] = (cur?.date ?? '0000-01-01').split('-');
 
   return (
@@ -72,7 +73,7 @@ export function EntregasClient({ user, person, projectId, isOwn, initiatives, de
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
         <OpenDeckBanner bg="var(--deck-agente)" icon={<BannerDelivery />} avatar={{ ...DEFAULT_AVATAR_CFG, ...(person.avatar ?? {}) }} tileBg="#5FC4A6" tileHref={`/p/${projectId}/pessoas/${person.id}`} back={{ href: `/p/${projectId}/pessoas/${person.id}`, label: `${isOwn ? 'Meu perfil' : person.name}` }}
-          title={isOwn ? 'Suas entregas' : `Entregas ${fn.endsWith('a') ? 'da' : 'do'} ${fn}`} desc={isOwn ? 'O que você entregou nas iniciativas do squad, com o impacto de cada entrega.' : `O que ${fn} entregou nas iniciativas do squad, com o impacto de cada entrega.`}
+          title={isOwn ? 'Suas entregas' : `Entregas ${fn.endsWith('a') ? 'da' : 'do'} ${fn}`} desc={isOwn ? 'O que você faz e entrega nas iniciativas do squad, com o impacto de cada entrega.' : `O que ${fn} faz e entrega nas iniciativas do squad, com o impacto de cada entrega.`}
           cta={isOwn ? { label: '+ Nova entrega', onClick: () => setDeck({ editing: null }) } : null} />
         <div role="tablist" aria-label="Filtrar entregas" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
           {FILTERS.map(([f, text]) => { const on = filter === f; return <FilterPill key={f} on={on} onClick={() => pick(f)}>{text} · {count(f)}</FilterPill>; })}
@@ -95,9 +96,9 @@ export function EntregasClient({ user, person, projectId, isOwn, initiatives, de
 
       {focus && cur && (
         <FocusCard origin={focus.rect} bg="var(--deck-agente)" ariaLabel={`Entrega ${cur.title}`} onClose={() => { setFocus(null); last.current?.focus?.(); }}>
-          <div className="coops-fx-body" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
+          <div className="coops-fx-body" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)', overflowWrap: 'anywhere' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--sp-12)' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)', minWidth: 0 }}>
               <span style={label(11, '0.08em')}>ENTREGAS {isOwn ? 'SUAS' : `DE ${fn.toUpperCase()}`} · {day} {MONTHS[Number(m) - 1]}</span>
               <h2 style={{ margin: 0, fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{cur.title}</h2>
             </div>
@@ -107,13 +108,13 @@ export function EntregasClient({ user, person, projectId, isOwn, initiatives, de
           <div style={{ borderRadius: 'var(--r-14)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: 'var(--sp-12)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
             <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--sp-8)' }}><span style={label(10)}>IMPACTO</span>{cur.impact && isOwn && !impOpen && <button type="button" onClick={() => { setImpact(cur.impact ?? ''); setImpactErr(false); setImpOpen(true); }} style={{ font: 'inherit', fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--ink-900)', background: 'none', border: 0, padding: '4px 0', textDecoration: 'underline', cursor: 'pointer' }}>Editar</button>}</span>
             {cur.impact && !impOpen ? <span style={{ fontSize: 'var(--fs-15)', lineHeight: 1.45, fontWeight: 600 }}>{cur.impact}</span> : isOwn && !impOpen ? (
-              <button type="button" className="imp-cta" onClick={() => setImpOpen(true)} style={{ fontFamily: 'inherit', textAlign: 'left', color: 'var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 70%, transparent)', border: '1.5px dashed var(--ink-900)', borderRadius: 'var(--r-12)', padding: 'var(--sp-12)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', cursor: 'pointer' }}><span style={label(10)}>IMPACTO · PENDENTE</span><span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}>Já dá para ver o que mudou? Registre o número ou o sinal concreto.</span><span style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)', fontSize: 'var(--fs-14)', fontWeight: 700, background: 'var(--ink-900)', color: 'var(--paper)', borderRadius: 'var(--r-10)', padding: '8px 12px' }}><svg className="imp-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--paper)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 18l6-6 4 4 6-8" /><path d="M15 8h5v5" /></svg>Inserir impacto</span></button>
+              <button type="button" className="imp-cta" onClick={() => setImpOpen(true)} style={{ fontFamily: 'inherit', textAlign: 'left', color: 'var(--ink-900)', background: 'color-mix(in srgb, var(--paper) 70%, transparent)', border: '1.5px dashed var(--ink-900)', borderRadius: 'var(--r-12)', padding: 'var(--sp-12)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', cursor: 'pointer' }}>{!ongoing && <span style={label(10)}>IMPACTO · PENDENTE</span>}<span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}>{ongoing ? 'Se já dá para ver algum sinal, registre aqui.' : 'Já dá para ver o que mudou? Registre o número ou o sinal concreto.'}</span><span style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)', fontSize: 'var(--fs-14)', fontWeight: 700, background: 'var(--ink-900)', color: 'var(--paper)', borderRadius: 'var(--r-10)', padding: '8px 12px' }}><svg className="imp-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--paper)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 18l6-6 4 4 6-8" /><path d="M15 8h5v5" /></svg>Inserir impacto</span></button>
             ) : isOwn ? (<>
-              <span style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>Impacto pendente</span>
+              <span style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>{ongoing ? 'Se já dá para ver algum sinal, registre aqui.' : 'Impacto pendente'}</span>
               <TextArea compact aria-label="Impacto da entrega" value={impact} onChange={(e) => { setImpact(e.target.value); setImpactErr(false); }} placeholder="O que mudou por causa dessa entrega?" style={{ minHeight: 80 }} />
               {impactErr && <span role="alert" style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>Escreva o impacto para salvar.</span>}
               <Button variant="dark" size="compact" onClick={saveImpact} style={{ alignSelf: 'flex-start' }}>Salvar impacto</Button>{impOpen && <Button variant="outline" size="compact" onClick={() => { setImpOpen(false); setImpact(''); setImpactErr(false); }} style={{ alignSelf: 'flex-start' }}>Cancelar</Button>}
-            </>) : <span style={{ fontSize: 'var(--fs-14)' }}>Impacto pendente</span>}
+            </>) : <span style={{ fontSize: 'var(--fs-14)' }}>{ongoing ? 'Ainda em andamento' : 'Impacto pendente'}</span>}
           </div>
           <div style={{ borderRadius: 'var(--r-14)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: 'var(--sp-12)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={label(10)}>{isOwn ? 'SEU PAPEL' : `PAPEL ${fn.endsWith('a') ? 'DA' : 'DO'} ${fn.toUpperCase()}`}</span><span style={{ fontSize: 'var(--fs-15)' }}>{cur.role || 'Sem descrição'}</span></div>
           {cur.links.length > 0 && <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={label(10)}>LINKS · {cur.links.length}</span>{cur.links.map((l) => <a key={l} href={/^https?:\/\//i.test(l) ? l : `https://${l}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontWeight: 600, fontSize: 'var(--fs-14)', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>{hostOf(l)} ↗</a>)}</div>}

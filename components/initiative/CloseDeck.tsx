@@ -105,7 +105,7 @@ export function CloseDeck({ initiativeId, product, people, suggested, closing, d
     </>) },
     ...(cancelled ? [] : [
       { id: 'quem', size: 'md', bg: 'var(--deck-agente)', node: (<>
-        <Title>Quem participou?</Title><Help>Cada pessoa marcada recebe esta entrega no próprio perfil. Ela pode ajustar ou tirar.</Help>
+        <Title>Quem participou?</Title><Help>A entrega de cada pessoa marcada é concluída no perfil. Ela pode ajustar ou tirar.</Help>
         <PeoplePicker label="Quem participou?" people={people} chosen={form.participants} onToggle={toggle} />
       </>) },
       { id: 'resultado', size: 'md', bg: 'var(--deck-skills)', node: <ResultQuestion result={form.result} impact={form.impact} error={err === 'result'} onChange={(p) => { set(p); if (p.result) setErr(null); }} /> },
@@ -116,7 +116,7 @@ export function CloseDeck({ initiativeId, product, people, suggested, closing, d
         <label htmlFor="cd-entrega" style={label()}>NOME DA ENTREGA</label>
         <Input id="cd-entrega" type="text" maxLength={160} value={form.delivery} aria-invalid={err === 'delivery'} onChange={(e) => { set({ delivery: e.target.value }); setErr(null); }} />
         <Err show={err === 'delivery'}>Dê um nome à entrega para seguir.</Err>
-      </>) : <Help>Nada vai para o perfil de ninguém.</Help>}
+      </>) : <Help>Nada vai para o perfil de ninguém. As entregas em andamento saem, e a que a pessoa já completou fica pausada.</Help>}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', overflowWrap: 'anywhere' }}>
         {toProfile && <SummaryRow k="QUEM RECEBE" v={chosen.map((p) => p.name).join(', ')} />}
         <SummaryRow k="COMO TERMINOU" v={OUTCOMES[form.outcome]} />

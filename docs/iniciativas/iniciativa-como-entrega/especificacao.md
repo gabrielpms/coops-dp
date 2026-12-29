@@ -1,6 +1,6 @@
 # Iniciativa como entrega desde a criação
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 29/12/2026 · Branch: claude/project-thread-crx21b · PR:
 
 Depende de [Decidir em conjunto](../decidir-em-conjunto/especificacao.md), que marca os participantes desde o começo. Entra depois dela.
@@ -39,6 +39,8 @@ Base: *UX Estratégico*, cap. 4 (a experiência é contínua); *Estratégia Jung
 - **Uma segunda Novidade ao entrar:** quem é chamado já recebe "chamou você para uma iniciativa".
 - **As telas de editar e excluir a iniciativa:** são de outra entrega. Aqui ficam só as regras do que acontece com o perfil.
 
+- **Deck da entrega aberto durante o encerramento:** se a pessoa salvar depois, vale o estado que ela tinha na tela, "Em andamento". Ela corrige na própria entrega.
+
 ## Riscos e próximos passos
 
 | O que pode dar errado | Sinal que avisa cedo | O que faríamos |
@@ -73,20 +75,21 @@ Telas existentes, sem protótipo.
 
 - `ProfileClient.tsx`, carta Entregas: rodapé "3 entregas · 2 em andamento · 1 pausada". Vem de `deliverySummary.ongoing`.
 - `EntregasClient.tsx`: descrição do banner "O que você faz e entrega nas iniciativas do squad, com o impacto de cada entrega." (para outros, "O que {nome} faz e entrega…"). Bloco IMPACTO conforme o critério 14, sem o rótulo "PENDENTE".
-- `CloseDeck.tsx`, carta "Quem participou?": apoio "A entrega de cada pessoa marcada é concluída no perfil. Ela pode ajustar ou tirar." Cancelada, na carta final: "Nada vai para o perfil de ninguém. As entregas em andamento saem."
+- `CloseDeck.tsx`, carta "Quem participou?": apoio "A entrega de cada pessoa marcada é concluída no perfil. Ela pode ajustar ou tirar." Cancelada, na carta final: "Nada vai para o perfil de ninguém. As entregas em andamento saem, e a que a pessoa já completou fica pausada."
 - `InitiativeDeck.tsx`, "Quem participa?": apoio "Opcional. Quem você marcar é avisado, entra na conversa e ganha esta entrega em andamento no perfil."
+- `MesaLigacoes.tsx`, "Entregas ligadas": apoio "O que esta iniciativa leva para o perfil de cada pessoa."
 - Novidade nova em `lib/notifications/present.ts`.
 
 ## Contrato
 
-Nenhuma rota nova, e nenhuma muda de entrada, saída ou erro.
+Nenhuma rota nova, e nenhuma muda de entrada, saída ou erro. `PATCH /api/people/[personId]/deliveries/[id]` passa a conferir de novo, ao gravar, se a entrega ainda está no perfil (404), para um cancelamento no mesmo instante não engolir o texto da pessoa.
 
 **Banco**, só acréscimo, também em `prisma/schema.sql`:
 
 ```prisma
 model InitiativeParticipant {
   // …
-  deliveryDate DateTime? // última data que a Coops gravou na entrega; nulo: a de criação
+  deliveryDate DateTime? // última data que a Coops gravou na entrega; nulo: a entrega nasceu já entregue, no encerramento
 }
 ```
 
@@ -103,7 +106,7 @@ export function renomearEntregas(tx, id: string, de: string, para: string): Prom
 export function soltarEntregas(tx, id: string): Promise<string[]>;
 ```
 
-- **O que a Coops escreveu por último** (`Gravado`): título = `closeDelivery`, ou `product` se nunca finalizou; impacto = `closeImpact`; data = `deliveryDate`, ou `createdAt`; estado = `EM_ANDAMENTO` ou `ENTREGUE`. `intocada` compara com isso.
+- **O que a Coops escreveu por último** (`Gravado`): depende de como a entrega está. Em andamento desde a criação (`deliveryDate` igual a `createdAt`): título = `product`, sem impacto. Concluída no encerramento: título = `closeDelivery`, impacto = `closeImpact`, data = `deliveryDate`, ou `createdAt`. `intocada` compara com isso.
 - **Título:** o nome da iniciativa, cortado em 160 caracteres.
 - **`iniciarEntregas`** usa a mesma escolha do encerramento: própria ativa, só a linha; tirada pela pessoa (`updatedById` dela), a linha com o id tirado; senão, cria. Com linha e `deliveryId` nulo, segue a mesma escolha e atualiza a linha.
 - **`decidir`, ao finalizar:** com entrega ativa em andamento, `ATUALIZAR` também com `status: 'ENTREGUE'` e, se a data não foi mudada, `date` de hoje, gravada em `deliveryDate`.

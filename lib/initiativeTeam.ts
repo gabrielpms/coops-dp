@@ -1,5 +1,6 @@
 import { db } from './db';
 import { travar, tirarPessoas } from './initiativeClose';
+import { gravado, iniciarEntregas } from './initiativeDelivery';
 import { lerConversa, type Comentario, type Contagens, type Conversa, type Participante } from './initiativeThreads';
 import { notifyInitiativeComment, notifyParticipants } from './notifications/events';
 
@@ -35,11 +36,11 @@ export async function editarParticipantes(actor: Actor, id: string, b: { add: st
     const i = await travar(tx, id);
     if (!i) return { ok: false as const, status: 404 as const, error: 'Iniciativa não encontrada' };
     if (i.status === 'ENCERRADA') return FECHADA;
-    const linhas = await tx.initiativeParticipant.findMany({ where: { initiativeId: id }, select: { personId: true, deliveryId: true } });
+    const linhas = await tx.initiativeParticipant.findMany({ where: { initiativeId: id }, select: { personId: true, deliveryId: true, deliveryDate: true } });
     const entram = await pessoasDoProjeto(i.projectId, b.add.filter((p) => !linhas.some((l) => l.personId === p)), tx);
     if (!entram) return { ok: false as const, status: 400 as const, error: NAO_ESTA_NO_PROJETO };
-    if (entram.length) await tx.initiativeParticipant.createMany({ data: entram.map((p) => ({ initiativeId: id, personId: p.id })) });
-    await tirarPessoas(tx, id, { delivery: i.closeDelivery, impact: i.closeImpact }, linhas.filter((l) => b.remove.includes(l.personId)));
+    await iniciarEntregas(tx, actor.id, { id, product: i.product }, entram.map((p) => p.id));
+    await tirarPessoas(tx, id, gravado(i), linhas.filter((l) => b.remove.includes(l.personId)));
     return { ok: true as const, projectId: i.projectId, product: i.product, entram };
   }, { maxWait: 5000, timeout: 15000 });
   if (!r.ok) return r;

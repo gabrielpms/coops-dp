@@ -78,7 +78,7 @@ export function InitiativeDeck({ projectId, people, me, draft, onDraftChange, on
       <TextArea aria-label="Necessidade" maxLength={1000} placeholder="Ex.: Aumentar a conclusão do cadastro sem piorar a segurança." value={form.need} onChange={(e) => set({ need: e.target.value })} style={{ minHeight: 130 }} />
     </>) },
     { id: 'quem', size: 'md', bg: 'var(--deck-agente)', optional: true, node: (<>
-      <Title>Quem participa?</Title><Help>Opcional. Quem você marcar é avisado e entra na conversa.</Help>
+      <Title>Quem participa?</Title><Help>Opcional. Quem você marcar é avisado, entra na conversa e ganha esta entrega em andamento no perfil.</Help>
       <PeoplePicker label="Quem participa?" people={people} chosen={chosen.map((p) => p.id)} onToggle={(id) => set({ participants: toggled(chosen.map((p) => p.id), id) })} />
     </>) },
     { id: 'resumo', size: 'md', bg: 'var(--lilac-300)', summary: true, node: (<>

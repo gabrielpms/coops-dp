@@ -44,7 +44,7 @@ export function present(n: PresentInput): { title: string; detail: string | null
       };
       return { title: `${who} abriu uma iniciativa`, detail, href: `${project}/iniciativas/${n.targetId}` };
     case 'ENTREGA':
-      return { title: meta.kind === 'INICIATIVA' ? `${who} colocou uma entrega no seu perfil` : `${who} registrou uma entrega`, detail, href: `${person}/entregas` };
+      return { title: meta.kind === 'INICIATIVA' ? `${who} colocou uma entrega no seu perfil` : meta.kind === 'CONCLUIDA' ? `${who} concluiu uma entrega do seu perfil` : `${who} registrou uma entrega`, detail, href: `${person}/entregas` };
     case 'PEDIDO':
       return { title: many ? `${n.count} pedidos de ajuda com o mesmo aviso` : `${who} pediu a sua ajuda com um aviso`, detail: many ? latest('O') : detail, href: RESOLVE[meta.action ?? '']?.(n.projectId) ?? project + '/time' };
     case 'SAUDE':
