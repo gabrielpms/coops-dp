@@ -13,6 +13,7 @@ import type { AbreLista, Diz } from './pecas';
 import { Pessoas } from './Pessoas';
 import { ScriptTema, useTemaDaPagina } from './tema';
 import { Barra, Elos, Marca } from './Topo';
+import { Video } from './Video';
 import { WishlistSheet, type Pedido } from './WishlistSheet';
 
 /** Página pública. Desenho e comportamento em docs/iniciativas/landing-refino/ (especificacao.md e prototipo.html). */
@@ -36,6 +37,7 @@ export function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
         <Dor diz={diz} />
         <Pessoas diz={diz} />
         <Acompanhamento />
+        <Video onLista={abre} />
         <Iniciativas diz={diz} />
         <Ecossistema />
         <Convite onLista={abre} />

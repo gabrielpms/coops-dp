@@ -245,6 +245,19 @@
 .lp .confete{position:absolute;top:0;width:12px;height:12px;border-radius:var(--r-3);background:var(--cor);pointer-events:none;opacity:0;z-index:4;animation:lp-cai 1.9s cubic-bezier(.25,.5,.5,1) var(--d) 1}
 @keyframes lp-cai{0%{opacity:0;transform:translateY(10px)}12%{opacity:1;transform:translateY(-50px) rotate(40deg)}75%{opacity:1}100%{opacity:0;transform:translateY(250px) rotate(var(--g))}}
 
+/* ==== vídeo: a faixa entre as pessoas e as iniciativas. O tocador fica em styles/video.css ==== */
+.lp #video{text-align:center}
+.lp #video .apoio{margin-left:auto;margin-right:auto}
+/* recorte da capa, em px do original (1280 x 720): --x e --y são o canto, --l a largura, --f a proporção. Só a janela da plataforma, sem a legenda do vídeo */
+.lp .quadro{--x:66;--y:144;--l:1148;--f:2;display:block;position:relative;overflow:hidden;aspect-ratio:var(--f);width:min(1000px,100%);margin:var(--sp-56) auto 0;border-radius:var(--r-26);background:var(--ink-900);transition:transform .36s var(--mola)}
+.lp .quadro img{position:absolute;height:auto;width:calc(1280/var(--l)*100%);left:calc(var(--x)/var(--l)*-100%);top:calc(var(--y)*var(--f)/var(--l)*-100%);max-width:none;display:block}
+.lp .quadro:hover{transform:translateY(-6px)}
+.lp .disco{position:absolute;inset:0;margin:auto;width:96px;height:96px;border-radius:50%;background:var(--paper);color:var(--ink-900);display:grid;place-items:center;transition:transform .36s var(--mola)}
+.lp .disco svg{width:34px;height:34px;transform:translateX(3px)}
+.lp .quadro:hover .disco{transform:scale(1.08)}
+/* no fim do vídeo, a turma do convite ocupa o pé da carta */
+.lp .final .turma{width:min(56%,560px);margin:auto auto -3%;padding-top:var(--sp-20)}
+
 /* ==== 5 iniciativas: uma carta que se completa, com o Theo dentro dela: o cabelo preto precisa do fundo claro ==== */
 .lp #iniciativas .lados{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}
 .lp .pedido{position:relative;--cor:var(--deck-agente)}
@@ -389,6 +402,7 @@
   .lp .plan b{padding:9px 16px}
   .lp .cad{padding-top:22px;line-height:34px;background:repeating-linear-gradient(var(--cad) 0 33px,var(--cad-linha) 33px 34px);font-size:var(--fs-18)}.lp .cad svg{top:-6px;height:36px}
   .lp .junto .folha,.lp .junto .folha:hover{transform:translateY(var(--jy))}
+  .lp .quadro{margin-top:var(--sp-40);border-radius:var(--r-18)}.lp .disco{width:72px;height:72px}.lp .disco svg{width:26px;height:26px}
   .lp .licao{margin-top:var(--sp-48)}
   /* a cena do Davi vem depois do texto e da escolha */
   .lp #pessoas .texto{order:-1}
@@ -401,6 +415,9 @@
   .lp .lista .dentro{grid-template-columns:minmax(0,1fr);padding:0 16px 40px}.lp .fecha{padding:10px 8px 0}
 }
 @media (min-width:601px) and (max-width:980px){.lp .deck{min-height:72px}}
+@media (max-width:640px){.lp .quadro{--x:642;--y:326;--l:554;--f:1.45}}
+@media (max-width:760px) and (orientation:portrait){.lp .final .turma{width:min(100%,380px)}}
+@media (max-height:500px) and (orientation:landscape){.lp .final .turma{padding-top:var(--sp-10)}}
 @media (max-width:600px){
   .lp .licao{font-size:var(--fs-22)}.lp .licao span{display:inline}
   .lp .bloco .apoio{font-size:var(--fs-16)}.lp .bloco .apoio span{display:inline}

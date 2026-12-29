@@ -10,10 +10,10 @@
 :root[data-filtro] .lp .luz{display:none}
 
 /* ==== superfícies. :where não pesa: quem já é absolute ou sticky continua sendo. A .lista fica de fora: o fixed dela vem do navegador (dialog) e perderia ==== */
-:where(:root[data-filtro] .lp) :where(.abertura,.papel,.lilas,.carta,.btn,.rosto,.cara,.msg,.balao,.plan b,.plan .cel,.face,.reg,.escolha label,.ficha,.linha .a,.opcao,.larga,.papel7 label,.fecha,.fecha button,.campo,.chip,.erro){position:relative;isolation:isolate}
-:root[data-filtro] .lp :is(.abertura,.papel,.lilas,.carta,.btn,.rosto,.cara,.msg,.balao,.plan,.plan b,.plan .cel,.cad,.verso,.reg,.escolha label,.ficha,.linha .a,.opcao,.deck,.larga,.papel7 label,.lista,.fecha,.fecha button,.campo input,.chip,.erro){background:none!important}
+:where(:root[data-filtro] .lp) :where(.abertura,.papel,.lilas,.carta,.btn,.rosto,.cara,.msg,.balao,.plan b,.plan .cel,.face,.reg,.escolha label,.ficha,.linha .a,.opcao,.larga,.papel7 label,.fecha,.fecha button,.campo,.chip,.erro,.disco,.mesa-video,.barra-video,.tec,.recado,.falhou,.final,.texto-video,.texto-video button){position:relative;isolation:isolate}
+:root[data-filtro] .lp :is(.abertura,.papel,.lilas,.carta,.btn,.rosto,.cara,.msg,.balao,.plan,.plan b,.plan .cel,.cad,.verso,.reg,.escolha label,.ficha,.linha .a,.opcao,.deck,.larga,.papel7 label,.lista,.fecha,.fecha button,.campo input,.chip,.erro,.disco,.mesa-video,.barra-video,.tec,.recado,.recado i,.falhou,.final,.texto-video,.texto-video button){background:none!important}
 :root[data-filtro] .lp .campo select{background-color:transparent!important}
-:root[data-filtro] .lp :where(.abertura,.papel,.lilas,.carta,.btn,.rosto,.cara,.msg,.balao,.plan,.plan b,.plan .cel,.cad,.verso,.reg,.escolha label,.ficha,.linha .a,.opcao,.larga,.papel7 label,.lista,.fecha,.fecha button:hover,.campo:has(>:is(input,select)),.chip,.erro)::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--ink-900);filter:var(--sup)}
+:root[data-filtro] .lp :where(.abertura,.papel,.lilas,.carta,.btn,.rosto,.cara,.msg,.balao,.plan,.plan b,.plan .cel,.cad,.verso,.reg,.escolha label,.ficha,.linha .a,.opcao,.larga,.papel7 label,.lista,.fecha,.fecha button:hover,.campo:has(>:is(input,select)),.chip,.erro,.disco,.mesa-video,.mesa-video:fullscreen .barra-video,.tec:hover,.tec[aria-expanded=true],.recado,.falhou,.final,.texto-video,.texto-video button:hover)::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--ink-900);filter:var(--sup)}
 
 :root[data-filtro] .lp :is(.abertura,.lilas){--sup:url(#f-noite-lilas)}
 :root[data-filtro] .lp :is(.papel,.lista,.fecha){--sup:url(#f-noite-papel)}
@@ -33,6 +33,17 @@
 :root[data-filtro] .lp .plan .cel{--sup:url(#f-noite-plan-cel)}
 :root[data-filtro] .lp .cad{--sup:url(#f-noite-cad)}
 
+/* vídeo: o disco da chamada e o tocador */
+:root[data-filtro] .lp .disco{--sup:url(#f-paper)}
+:root[data-filtro] .lp :is(.mesa-video,.barra-video){--sup:url(#f-ink-800)}
+:root[data-filtro] .lp .mesa-video:fullscreen{--sup:none}
+:root[data-filtro] .lp .tec{--sup:url(#f-ink-600)}
+:root[data-filtro] .lp :is(.recado,.falhou .btn.sec){--sup:url(#f-noite-carta)}
+:root[data-filtro] .lp .falhou{--sup:url(#f-noite-registro)}
+:root[data-filtro] .lp .final{--sup:url(#f-noite-lilas)}
+:root[data-filtro] .lp .texto-video{--sup:url(#f-noite-papel)}
+:root[data-filtro] .lp .texto-video button{--sup:url(#f-noite-sobre)}
+
 /* o que acende */
 :root[data-filtro] .lp :is(.rosto,.cara,.on .carta,.escolha label:has(:checked),.recursos .novo,.larga,.papel7 label:has(:checked)){--sup:var(--f-cor)}
 :root[data-filtro] .lp :is(.junto .verso,.davi .reg:hover){--sup:url(#f-deck-saude)}
@@ -41,7 +52,7 @@
 :root[data-filtro] .lp .erro{--sup:url(#f-deck-jornada)}
 
 /* ==== texto e ícones escuros sobre o que acende ==== */
-:root[data-filtro] .lp :is(.btn:not(.sec)>span,.on .carta>.cab,.on .carta>.txt,.junto .verso :is(.nome,.txt),.davi .reg:hover :is(.nome,.txt),.escolha label:has(:checked)>span:not(.cara),.recursos .novo>*,.linha .a>span,.opcao:hover>span,.opcao:focus-visible>span,.deck[aria-selected=true]>*,.larga>:not(.regua),.papel7 label:has(:checked)>span,.chip[aria-pressed=true]>span,.erro>span){filter:url(#f-ink-900)}
+:root[data-filtro] .lp :is(.btn:not(.sec)>span,.on .carta>.cab,.on .carta>.txt,.junto .verso :is(.nome,.txt),.davi .reg:hover :is(.nome,.txt),.escolha label:has(:checked)>span:not(.cara),.recursos .novo>*,.linha .a>span,.opcao:hover>span,.opcao:focus-visible>span,.deck[aria-selected=true]>*,.larga>:not(.regua),.papel7 label:has(:checked)>span,.chip[aria-pressed=true]>span,.erro>span,.disco>svg){filter:url(#f-ink-900)}
 :root[data-filtro] .lp :is(.junto .verso,.davi .reg:hover) .tipo{filter:url(#f-ink-500)}
 
 /* ==== casos à parte ==== */
@@ -66,6 +77,16 @@
 :root[data-filtro] .lp .confete{filter:var(--f-cor)}
 :root[data-filtro] .lp .aberta>i{filter:var(--f-cor2)}
 :root[data-filtro] .lp .aberta>i+i{filter:var(--f-cor1)}
+/* barra de avanço do vídeo e aviso de carregando */
+:root[data-filtro] .lp .avanco i{background:var(--ink-900);filter:url(#f-ink-400)}
+:root[data-filtro] .lp .avanco .baixado{filter:url(#f-ink-300)}
+:root[data-filtro] .lp .avanco .feito{filter:url(#f-lilac-300)}
+:root[data-filtro] .lp .avanco .pega{filter:url(#f-paper)}
+:root[data-filtro] .lp .recado i{position:relative;isolation:isolate}
+:root[data-filtro] .lp .recado i::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--ink-900);filter:url(#f-noite-registro)}
+:root[data-filtro] .lp .recado i::before{background:var(--ink-900);filter:url(#f-lilac-300)}
+/* deitado, o fechar fica sobre a página: precisa de fundo próprio */
+@media (max-height:500px) and (orientation:landscape){:root[data-filtro] .lp .cabo .tec{--sup:url(#f-ink-700)}:root[data-filtro] .lp .cabo .tec::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--ink-900);filter:var(--sup)}}
 /* deck: o ::before já é a carta de baixo, então a de cima é o ::after, logo depois na mesma camada */
 :root[data-filtro] .lp .deck::before{filter:url(#f-ink-600)}
 :root[data-filtro] .lp .deck::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--ink-900);filter:url(#f-ink-700)}
