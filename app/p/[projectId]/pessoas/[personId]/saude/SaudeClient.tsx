@@ -6,6 +6,7 @@ import { AppHeader } from '@/components/ds/AppHeader';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { DimIcon, BannerHeart } from '@/components/ds/icons/HealthIcons';
 import { Spinner } from '@/components/ds/ScreenLoader';
+import { HealthConsent, WithdrawConsent } from '@/components/person/HealthConsent';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { label } from '@/components/ds/tokens';
@@ -26,7 +27,7 @@ const MGR_TIPS: Record<Dim, (fn: string) => string> = {
 
 const mono = "'JetBrains Mono', ui-monospace, monospace";
 const TAG: Record<Dim, string> = { saude: 'BEM-ESTAR', design: 'CLAREZA', produto: 'CLAREZA', negocio: 'CLAREZA' };
-export function SaudeClient({ user, person, projectId, isOwn, leader, history, draft, cycle }: { /** quem, além da própria pessoa, vê as respostas */ leader: string | null; cycle: string; draft: { v: Record<string, number>; note: string } | null; user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null }; projectId: string; isOwn: boolean; history: H[] }) {
+export function SaudeClient({ user, person, projectId, isOwn, leader, consentAt, history, draft, cycle }: { /** quem, além da própria pessoa, vê as respostas */ leader: string | null; /** quando a pessoa concordou em registrar a saúde neste projeto */ consentAt: string | null; cycle: string; draft: { v: Record<string, number>; note: string } | null; user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null }; projectId: string; isOwn: boolean; history: H[] }) {
   const { refresh } = useCoopsRouter();
   const cur = cycle;
   const last = history[0] ?? null;
@@ -35,6 +36,11 @@ export function SaudeClient({ user, person, projectId, isOwn, leader, history, d
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [sent, setSent] = useState(() => !draft && isOwn && !!last && last.cycle === cur);
+  const [agreed, setAgreed] = useState(!!consentAt), [leaving, setLeaving] = useState(false);
+  const main = useRef<HTMLDivElement>(null);
+  // a tela troca inteira ao concordar e ao retirar: o foco vai para o que entrou no lugar
+  const swap = (on: boolean) => { setAgreed(on); setErr(null); requestAnimationFrame(() => main.current?.focus()); refresh(); };
+  const withdrawn = () => { dirty.current = false; clearTimeout(timer.current); setLeaving(false); setV({ saude: 0, design: 0, produto: 0, negocio: 0 }); setNote(''); setSent(false); swap(false); };
   const dirty = useRef(false), timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // Rascunho: cada nota/comentário é salvo no banco (debounce) até o envio.
   useEffect(() => {
@@ -68,6 +74,7 @@ export function SaudeClient({ user, person, projectId, isOwn, leader, history, d
     try {
       const r = await fetch(`/api/people/${person.id}/health`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...v, note }) });
       const j = await r.json();
+      if (j.code === 'NO_CONSENT') { swap(false); return; } // retirado em outra aba: o que foi marcado continua aqui
       if (!r.ok) { setErr(j.error ?? 'Não deu para enviar. Tente de novo.'); return; }
       dirty.current = false; clearTimeout(timer.current); await fetch(`/api/drafts?scope=health&entityId=${person.id}`, { method: 'DELETE' }).catch(() => {}); setSent(true); refresh();
     } catch { setErr('Sem conexão. Tente de novo.'); } finally { setBusy(false); }
@@ -82,8 +89,8 @@ export function SaudeClient({ user, person, projectId, isOwn, leader, history, d
           title={isOwn ? 'Check-in de saúde' : `Saúde de ${fn}`}
           desc={isOwn ? `Dê sua nota de 1 a 5 em cada carta. ${leader ? `Só você e ${leader} veem` : 'Só você vê'} as respostas.` : `O que ${fn} respondeu no período. Use como ponto de partida do próximo 1:1, não como avaliação.`}
           chip={isOwn ? (leader ? `Só você e ${leader} veem` : 'Só você vê') : `Só ${fn} e você veem`} />
-        {!isOwn && !last ? <p style={{ margin: 0, color: 'var(--ink-300)', fontSize: 'var(--fs-16)' }}>{fn} ainda não fez nenhum check-in de saúde.</p> : (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-28)', alignItems: 'flex-start' }}>
+        {isOwn && !agreed ? <HealthConsent boxRef={main} personId={person.id} leader={leader} answered={history.length > 0} onAgreed={() => swap(true)} onErase={() => setLeaving(true)} /> : !isOwn && !last ? <p style={{ margin: 0, color: 'var(--ink-300)', fontSize: 'var(--fs-16)' }}>{fn} ainda não fez nenhum check-in de saúde.</p> : (
+          <div ref={main} tabIndex={-1} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-28)', alignItems: 'flex-start', outline: 'none' }}>
             <div style={{ flex: '999 1 560px', minWidth: 0 }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: 'var(--sp-16)' }}>
                 {HEALTH_DIMS.map((q) => {
@@ -141,6 +148,7 @@ export function SaudeClient({ user, person, projectId, isOwn, leader, history, d
                 </div>
                 {err && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{err}</span>}
                 <Button variant="accent" color={sent ? 'var(--paper)' : undefined} disabled={busy} onClick={send} style={{ cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1 }}>{busy && <Spinner />}{busy ? 'Enviando…' : sent ? 'Check-in enviado ✓' : 'Enviar check-in de saúde'}</Button>
+                <Button variant="ghost" size="md" aria-haspopup="dialog" onClick={() => setLeaving(true)}>Retirar o acordo</Button>
               </> : <>
                 {last?.note && <div style={{ borderRadius: 'var(--r-18)', background: 'var(--ink-800)', border: '1px solid var(--ink-600)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={{ fontFamily: mono, fontSize: 'var(--fs-11)', color: 'var(--ink-300)' }}>COMENTÁRIO DE {fn.toUpperCase()}</span><span style={{ fontSize: 'var(--fs-15)', lineHeight: 1.5 }}>“{last.note}”</span></div>}
                 <ButtonLink variant="accent" href={`/p/${projectId}/pessoas/${person.id}/eventos`}>Levar para o próximo 1:1</ButtonLink>
@@ -149,6 +157,7 @@ export function SaudeClient({ user, person, projectId, isOwn, leader, history, d
           </div>
         )}
       </div>
+      {leaving && <WithdrawConsent personId={person.id} agreed={agreed} onClose={() => setLeaving(false)} onDone={withdrawn} />}
     </div>
   );
 }

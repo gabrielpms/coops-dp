@@ -53,7 +53,7 @@ await o.fill('#uw-senha', SENHA); await next(o); ok('5 a atual já preenchida na
 // 9 e 10: saúde
 await a.goto(`${B}/p/${pr}/time`); await a.waitForURL('**/pessoas/*'); const ana = a.url().split('/').pop();
 await a.goto(`${B}/p/${pr}/pessoas/${ana}/saude`); ok('9 a pessoa lê quem vê', await a.locator('text=Só você e Olga Dona veem').count() >= 1); await shot(a, 'saude-propria');
-await j(a, 'POST', `/api/people/${ana}/health`, { saude: 2, design: 3, produto: 4, negocio: 5, note: 'nota-reservada' });
+await j(a, 'POST', `/api/people/${ana}/health/consent`); await j(a, 'POST', `/api/people/${ana}/health`, { saude: 2, design: 3, produto: 4, negocio: 5, note: 'nota-reservada' });
 const lider = async (nome, memberIds) => { const r = await j(o, 'POST', `/api/projects/${pr}/leaderships`, { name: nome, email: em(nome), password: PASS, squadIds: [], memberIds }); const p = await mk(); await p.goto(B + '/entrar'); await j(p, 'POST', '/api/auth/login', { email: em(nome), password: PASS }); await j(p, 'POST', '/api/me/password', { newPassword: 'da-lideranca-1' }); return p; };
 const bia = await lider('Bia', [ana]), caio = await lider('Caio', []), perfil = `${B}/p/${pr}/pessoas/${ana}`;
 const ve = async (p) => { await p.goto(perfil + '/saude'); await p.waitForLoadState('networkidle'); const deck = (await p.content()).includes('nota-reservada'); await p.goto(perfil); await p.waitForSelector('a[aria-label="Abrir o deck de Saúde"]'); return [deck, await p.locator('text=Respostas reservadas').count() === 0]; };

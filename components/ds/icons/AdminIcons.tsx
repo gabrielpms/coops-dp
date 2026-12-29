@@ -66,3 +66,11 @@ export const IconUsers = ({ bg }: { bg: string }) => {
 export const IconPlug = ({ bg }: { bg: string }) => (
   <svg className="ad-ic" {...base}><path d="M22 8v14M38 8v14" /><rect x="12" y="22" width="36" height="18" rx="6" fill={bg} /><path d="M30 40v6c0 6 5 8 10 8h8" /><path className="ad-tr" d="M52 10l-5 8h8l-5 8" /></svg>
 );
+/** Baixar: a seta se move sobre a bandeja. */
+export const IconDownload = ({ bg }: { bg: string }) => (
+  <svg className="ad-ic" {...base}><path d="M10 40v12h44V40" fill={bg} /><path className="ad-bh" d="M32 10v30M21 30l11 11 11-11" /></svg>
+);
+/** Crachá: a conta da pessoa. */
+export const IconIdCard = ({ bg }: { bg: string }) => (
+  <svg className="ad-ic" {...base}><path className="ad-bh" d="M26 14v-5h12v5" /><rect x="10" y="14" width="44" height="38" rx="5" fill={bg} /><circle cx="23" cy="29" r="5" /><path d="M15 43c1.5-4 4.5-6 8-6s6.5 2 8 6M38 28h9M38 36h6" /></svg>
+);

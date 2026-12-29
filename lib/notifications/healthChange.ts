@@ -1,4 +1,5 @@
 import { healthViewers } from '../healthAccess';
+import { askApprovers } from '../privacy/ask';
 import { notifyHealthAccess } from './events';
 
 /**
@@ -17,5 +18,7 @@ export async function watchHealthAccess(projectId: string): Promise<(actor: { id
       return old && old.userId === now.userId && old.viewer?.id !== now.viewer?.id;
     });
     await Promise.all(changed.map(([id, now]) => notifyHealthAccess(actor, { id, projectId, userId: now.userId }, now.viewer)));
+    // quem passou a ser a liderança também passa a responder ao pedido de exclusão que estiver aberto
+    if (changed.length) await askApprovers({ userId: { in: changed.map(([, now]) => now.userId) } });
   };
 }

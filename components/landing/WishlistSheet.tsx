@@ -12,6 +12,7 @@ export type Pedido = { papel: WishRole | null };
 const SEM_PAPEL = 'Escolha o seu papel para entrar na lista.', SEM_ACEITE = 'Marque o aceite de comunicações para entrar na lista.', SEM_EMAIL = 'Precisamos de um e-mail válido.';
 const ETAPAS = [['Beta fechado', 'Primeiras mesas, com times escolhidos a dedo.'], ['Beta aberto', 'Novas ondas a cada mês, por ordem da lista.'], ['Lançamento', 'Quem está na lista entra antes e com power up.']];
 
+const VAZIO: Form = { name: '', email: '', role: null, teamSize: WISH_TEAM_SIZES[0], focus: 0, pains: [], channels: [0], beta: true, consent: false };
 const toggle = (arr: number[], i: number) => (arr.includes(i) ? arr.filter((x) => x !== i) : [...arr, i]);
 const guardado = (): { email?: string; token?: string } => { try { return JSON.parse(localStorage.getItem(LS) ?? '{}') ?? {}; } catch { return {}; } };
 const useAntesDePintar = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -30,11 +31,12 @@ const Aceite = ({ on, muda, obrigatorio, children }: { on: boolean; muda: () => 
 
 /** Lista de espera. Fica montada com a página, para o que a pessoa digitou continuar ali se ela fechar e abrir de novo. */
 export function WishlistSheet({ pedido, onClose }: { pedido: Pedido | null; onClose: () => void }) {
-  const [f, setF] = useState<Form>({ name: '', email: '', role: null, teamSize: WISH_TEAM_SIZES[0], focus: 0, pains: [], channels: [0], beta: true, consent: false });
+  const [f, setF] = useState<Form>(VAZIO);
   const [sent, setSent] = useState(false);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  /** saída da lista: a pergunta na tela, ou já fora */ const [saida, setSaida] = useState<'pergunta' | 'fora' | null>(null);
   const ref = useRef<HTMLDialogElement>(null), buscou = useRef(false);
   /** depois de desenhar: para onde vai o foco */ const foco = useRef<string | null>(null);
   const cena = useCena(ref);
@@ -45,14 +47,14 @@ export function WishlistSheet({ pedido, onClose }: { pedido: Pedido | null; onCl
     const el = ref.current!;
     if (!pedido) return;
     if (!sent && pedido.papel && pedido.papel !== f.role) { set({ role: pedido.papel, focus: 0, pains: [] }); }
-    setErr('');
+    setErr(''); setSaida(null);
     const ov = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
     if (!el.open) el.showModal();
     el.scrollTop = 0;
     return () => { document.documentElement.style.overflow = ov; };
     // só quando a lista abre: depois disso, quem manda no papel é a pessoa
   }, [pedido]);
-  useAntesDePintar(() => { if (foco.current) { ref.current?.querySelector<HTMLElement>(foco.current)?.focus(); foco.current = null; } }, [sent]);
+  useAntesDePintar(() => { if (foco.current) { ref.current?.querySelector<HTMLElement>(foco.current)?.focus(); foco.current = null; } }, [sent, saida]);
 
   // Reabrir no mesmo navegador traz as respostas de volta (e-mail + token guardados).
   useEffect(() => {
@@ -90,6 +92,18 @@ export function WishlistSheet({ pedido, onClose }: { pedido: Pedido | null; onCl
     } catch { setErr('Sem conexão. Tente de novo.'); } finally { setBusy(false); }
   };
   const copy = () => { try { navigator.clipboard?.writeText(`${location.origin}/?convite=time`); } catch {} setCopied(true); };
+  const trocaSaida = (para: typeof saida, alvo: string) => { setErr(''); foco.current = alvo; setSaida(para); };
+  const sair = async () => {
+    const saved = guardado();
+    setBusy(true); setErr('');
+    try {
+      const r = await fetch('/api/wishlist', { method: 'DELETE', headers: { 'x-wishlist-token': saved.token ?? '' } });
+      if (!r.ok) { setErr((await r.json().catch(() => ({}))).error ?? 'Não deu para sair da lista. Tente de novo.'); return; }
+      try { localStorage.removeItem(LS); } catch {}
+      setF(VAZIO); setSent(false); setCopied(false); trocaSaida('fora', '#wl-fora');
+      if (ref.current) ref.current.scrollTop = 0;
+    } catch { setErr('Sem conexão. Tente de novo.'); } finally { setBusy(false); }
+  };
   const fecha = () => ref.current?.close();
   const canais = f.channels.length ? f.channels.map((i) => (i ? WISH_CHANNELS[i] : 'e-mail')).join(' e ') : 'e-mail';
 
@@ -97,13 +111,25 @@ export function WishlistSheet({ pedido, onClose }: { pedido: Pedido | null; onCl
     <dialog ref={ref} className="lista" id="lista" aria-label="Lista de espera" onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) fecha(); }}>
       {aberta && <>
         <div className="fecha"><button type="button" aria-label="Fechar" onClick={fecha}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
-        {sent ? (
+        {saida === 'fora' ? (
+          <div className="dentro">
+            <div className="pronto"><h2 id="wl-fora" tabIndex={-1}>Você saiu da lista.</h2><p>Apagamos a sua inscrição e as suas respostas.</p></div>
+            <div className="pronto"><button className="btn" type="button" onClick={fecha}><span>Fechar</span></button><div><button className="volta" type="button" onClick={() => trocaSaida(null, '#wl-nome')}>Entrar de novo</button></div></div>
+          </div>
+        ) : sent ? (
           <div className="dentro">
             <div className="pronto" role="status"><Cara p={f.role ? PESSOA_DO_PAPEL[f.role] : NINA} cena={cena} reacao="Oi" /><h2>Cadeira reservada{f.name.trim() ? `, ${f.name.trim().split(' ')[0]}` : ''}.</h2></div>
             <div className="pronto">
               <p>Vamos mandar o andamento por {canais}. Quando a sua onda abrir, você recebe o convite primeiro.</p>
               <div className="reg"><span><b>Suba na fila</b>Cada pessoa do seu time que entrar adianta sua onda.</span><button className="btn" type="button" id="wl-copia" onClick={copy}><span>{copied ? 'Link copiado' : 'Copiar convite'}</span></button></div>
-              <button className="volta" type="button" onClick={() => { foco.current = '#wl-nome'; setSent(false); setCopied(false); }}>Editar minhas respostas</button>
+              <button className="volta" type="button" onClick={() => { foco.current = '#wl-nome'; setSent(false); setCopied(false); setSaida(null); setErr(''); }}>Editar minhas respostas</button>
+              {saida !== 'pergunta' ? <div><button className="volta" type="button" id="wl-sair" onClick={() => trocaSaida('pergunta', '#wl-fico')}>Sair da lista</button></div> : (
+                <div role="group" aria-labelledby="wl-saida">
+                  <p id="wl-saida">Sair da lista? A sua inscrição e as suas respostas são apagadas. Para voltar, é preciso se inscrever de novo.</p>
+                  {err && <p className="erro" role="alert"><span>{err}</span></p>}
+                  <div className="envia"><button className="btn sec" type="button" id="wl-fico" onClick={() => trocaSaida(null, '#wl-sair')}>Continuar na lista</button><button className="btn" type="button" disabled={busy} onClick={sair}><span>{busy ? 'Saindo…' : 'Sair da lista'}</span></button></div>
+                </div>
+              )}
             </div>
           </div>
         ) : (

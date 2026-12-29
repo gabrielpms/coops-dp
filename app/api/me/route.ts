@@ -1,8 +1,7 @@
 import { db } from '@/lib/db';
 import { userPatchSchema } from '@/lib/validation';
 import { changePassword } from '@/lib/accounts';
-import { clearThrottle, throttled } from '@/lib/throttle';
-import { verifyPassword } from '@/lib/password';
+import { confirmPassword } from '@/lib/privacy/password';
 import { createSession } from '@/lib/session';
 import { fail, isResponse, json, parse, requireUser } from '@/lib/api/http';
 
@@ -23,11 +22,8 @@ export async function PATCH(req: Request) {
   const newEmail = !!email && email !== u.email;
   if (newEmail || newPassword) {
     const what = newPassword ? 'a senha' : 'o e-mail';
-    if (!currentPassword) return fail(403, `Para trocar ${what}, confirme sua senha atual.`);
-    const wait = await throttled([['password', u.id]]);
-    if (wait) return wait;
-    if (!verifyPassword(currentPassword, u.passwordHash)) return fail(403, `Para trocar ${what}, confirme sua senha atual. A que você escreveu não confere.`);
-    await clearThrottle('password', u.id);
+    const no = await confirmPassword(u, currentPassword, `trocar ${what}`);
+    if (no) return no;
     if (newPassword && newPassword === currentPassword) return fail(400, 'A nova senha é igual à atual. Escolha outra.');
   }
   if (newEmail) {

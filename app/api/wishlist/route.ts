@@ -24,6 +24,13 @@ export async function POST(req: Request) {
   return json({ ok: true, token }, existing ? 200 : 201);
 }
 
+// Sair da lista: apaga a inscrição de quem tem o token dela.
+export async function DELETE(req: Request) {
+  const token = req.headers.get('x-wishlist-token') ?? '';
+  const { count } = token ? await db.wishlistEntry.deleteMany({ where: { editToken: hash(token) } }) : { count: 0 };
+  return count ? json({ ok: true }) : fail(404, 'Não encontramos essa inscrição. Abra a lista no navegador em que você se inscreveu.');
+}
+
 // Reabrir com o mesmo e-mail traz as respostas, desde que o token confira.
 export async function GET(req: Request) {
   const url = new URL(req.url);

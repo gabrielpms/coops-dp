@@ -5,6 +5,7 @@ import { requireManagerOfProject } from '@/lib/team';
 import { deniedAccountChange, dropConnections, lockUser, provisionalLogin, usedElsewhere } from '@/lib/accounts';
 import { placeInSquad, squadInProject } from '@/lib/squadMembership';
 import { notifyProvisionalPassword } from '@/lib/notifications/events';
+import { hasOpenRequest } from '@/lib/privacy/deletion';
 import { watchHealthAccess } from '@/lib/notifications/healthChange';
 
 type Ctx = { params: Promise<{ id: string; userId: string }> };
@@ -76,7 +77,8 @@ export async function DELETE(_req: Request, { params }: Ctx) {
     // o convite antigo sai junto: se a pessoa for convidada de novo, ganha um link novo
     if (t.person.email) await tx.invite.deleteMany({ where: { projectId: id, email: t.person.email } });
     const { managedLogin } = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { managedLogin: true } });
-    if (!elsewhere && managedLogin) { await tx.user.delete({ where: { id: userId } }); return true; }
+    // com um pedido de exclusão aberto, sair do projeto não apaga nada: quem conclui a exclusão é a própria pessoa
+    if (!elsewhere && managedLogin && !(await hasOpenRequest(tx, userId))) { await tx.user.delete({ where: { id: userId } }); return true; }
     // a conta segue sem este projeto: a liderança de outro não herda o poder de redefinir a senha
     // e, sem outro projeto, ninguém mais poderia desbloquear a conta
     await tx.user.update({ where: { id: userId }, data: { managedLogin: false, ...(elsewhere ? {} : { blockedAt: null }) } });

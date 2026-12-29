@@ -17,11 +17,12 @@ A pessoa coloca na Coops a própria trajetória e respostas de saúde, e hoje n�
 ## O que entra
 
 1. **Baixar meus dados.** Carta em Meus dados, com um arquivo para ler (HTML, em português, por projeto) e um para levar a outro sistema (JSON).
-2. **Acordo da saúde.** Antes da primeira resposta em cada projeto, a tela diz o que é guardado e quem vê, pelo nome, e a pessoa concorda. Quem já respondeu também concorda antes da próxima resposta. "Retirar o acordo" apaga as respostas daquele projeto, com confirmação.
+2. **Acordo da saúde.** Antes da primeira resposta em cada projeto, a tela diz o que é guardado e quem vê, pelo nome, e a pessoa concorda. Quem já respondeu também concorda antes da próxima resposta. "Retirar o acordo" apaga as respostas daquele projeto, com confirmação. Quem respondeu antes do acordo pode apagar as respostas sem concordar.
 3. **Pedir a exclusão da conta.** Carta em Meus dados. A confirmação diz o que some e o que fica, e pede a senha.
    - Quem aprova é a liderança direta em cada projeto, pela mesma regra de quem vê a saúde. Depois de 15 dias sem resposta, quem criou o projeto também pode responder.
    - Até a última aprovação a conta funciona, a carta mostra a situação de cada projeto e a pessoa pode desistir.
-   - Num projeto em que não há outra pessoa que possa aprovar, ou sem nenhum projeto, não há o que esperar: conta como aprovado, sem guardar nada.
+   - Num projeto em que não há outra pessoa que possa aprovar, ou sem nenhum projeto, não há o que esperar: conta como aprovado, sem guardar nada. Se quem deveria responder não tem conta ou está bloqueado, quem criou o projeto responde desde o primeiro dia.
+   - Se a pessoa sai de um projeto com o pedido aberto, nada é apagado por isso. Se não faltar outra resposta, ela mesma conclui em Meus dados, com a senha.
 4. **Responder ao pedido.** A liderança recebe uma novidade que abre o pedido. Ela aprova e escolhe entre apagar tudo ou guardar registros e entregas, ou recusa com o motivo. Recusado em um projeto, o pedido termina, e a pessoa lê o motivo.
 5. **Passar o projeto adiante.** Quem criou um projeto com mais contas escolhe outro manager do projeto como dono antes de pedir.
 6. **Sair da lista de espera.** Quem se inscreveu apaga a inscrição pela própria lista, no navegador em que se inscreveu.
@@ -45,6 +46,7 @@ Vale também para os projetos de que ela já saiu: ali, tudo o que a tabela mand
 - Termos, política e aceite no cadastro: terceira parte.
 - Prazo para apagar dados de quem saiu de um projeto: espera a decisão do Gabriel.
 - Ver, na plataforma, os registros guardados de quem excluiu a conta: ficam no banco, sem tela.
+- Inscrição na lista de espera no arquivo e na exclusão da conta: o e-mail da conta não é confirmado, então uma pessoa poderia mexer na inscrição de outra.
 - Aviso por e-mail: espera o serviço de e-mail.
 
 ## Riscos
@@ -88,5 +90,6 @@ Sem área nova: cartas `AdminCard` em Meus dados, `BottomSheet` como em "Excluir
 ## Decisões
 
 - 29/12/2026: a liderança aprova antes de a conta ser excluída (Gabriel).
+- 29/12/2026: sair de um projeto não conclui uma exclusão pedida, porque não tem volta (PM).
 - 29/12/2026: a liderança pode recusar, com motivo; depois de 15 dias, quem criou o projeto também responde. Proposta do PM, a confirmar.
 - 29/12/2026: o acordo da saúde é por projeto, porque quem vê muda de um para outro (PM).

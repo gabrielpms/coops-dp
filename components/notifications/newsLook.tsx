@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { NotificationType } from '@/lib/notifications/types';
 import { DiFlag, DiHeart, DiPeople, DiRocket, DiStar } from '../ds/icons/PersonDeckIcons';
 import { EventTypeIcon } from '../ds/icons/EventTypeIcon';
-import { AccessKey, HelpBuoy } from '../ds/icons/NewsIcons';
+import { AccessKey, AccountCard, HelpBuoy } from '../ds/icons/NewsIcons';
 import { TOOL_ICON_PARTS } from '../ds/icons/ToolIcons';
 
 const Bubble = () => <svg className="di" width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{TOOL_ICON_PARTS.bubble.map(([c, , d]) => <path key={d} className={c || undefined} d={d} />)}</svg>;
@@ -18,4 +18,5 @@ export const NEWS_LOOK: Record<NotificationType, { kicker: string; color: string
   PEDIDO: { kicker: 'PEDIDO', color: 'var(--lilac-100)', icon: <HelpBuoy /> },
   SAUDE: { kicker: 'SAÚDE', color: 'var(--deck-saude)', icon: <DiHeart /> },
   ACESSO: { kicker: 'ACESSO', color: 'var(--lilac-100)', icon: <AccessKey /> },
+  CONTA: { kicker: 'CONTA', color: 'var(--deck-agente)', icon: <AccountCard /> },
 };

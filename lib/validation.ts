@@ -144,6 +144,16 @@ export const userPatchSchema = z.object({
   currentPassword: z.string().max(128).optional(), // exigida quando o e-mail ou a senha muda
   newPassword: z.string().min(8, 'A nova senha precisa ter pelo menos 8 caracteres').max(128, 'A senha pode ter no máximo 128 caracteres').optional(),
 });
+// ---------- Dados da pessoa ----------
+const currentPassword = z.string({ message: 'Confirme sua senha atual.' }).min(1, 'Confirme sua senha atual.').max(128);
+export const deletionSchema = z.object({ currentPassword });
+export const ownerSchema = z.object({ userId: z.string({ message: 'Escolha quem recebe o projeto.' }).uuid('Escolha quem recebe o projeto.'), currentPassword });
+const NO_REASON = 'Escreva o motivo da recusa.';
+export const deletionAnswerSchema = z.discriminatedUnion('approve', [
+  z.object({ approve: z.literal(true), projectId: z.string().uuid(), keepRecords: z.boolean({ message: 'Escolha o que fazer com os registros e as entregas.' }) }),
+  z.object({ approve: z.literal(false), projectId: z.string().uuid(), reason: z.string({ message: NO_REASON }).trim().min(1, NO_REASON).max(1000, upTo('O motivo', 1000)) }),
+], { error: 'Escolha se aprova ou recusa o pedido.' });
+
 export const projectDataSchema = z.object({
   name: text(120).min(1, 'Escreva o nome da empresa'),
   segment: text(60).min(1, 'Escolha ou escreva o segmento'),

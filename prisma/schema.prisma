@@ -53,6 +53,7 @@ model User {
   mcpTokens     McpToken[]
   oauthCodes    OAuthCode[]
   notifications Notification[]
+  deletion      DeletionRequest?
 }
 
 // Token pessoal para conectar o Claude do usuário ao MCP da plataforma. Só o hash fica guardado; o valor aparece uma vez, ao criar.
@@ -124,6 +125,30 @@ model Throttle {
   resetAt DateTime
 
   @@index([resetAt])
+}
+
+// Pedido de exclusão da conta (lib/privacy/deletion.ts). Aberto até a última aprovação, que apaga a conta e o pedido, ou até uma recusa.
+// O recusado fica, para a pessoa ler o motivo, até ela pedir de novo.
+model DeletionRequest {
+  id        String           @id @default(uuid())
+  userId    String           @unique
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime         @default(now())
+  answers   DeletionAnswer[]
+}
+
+model DeletionAnswer {
+  id           String          @id @default(uuid())
+  requestId    String
+  request      DeletionRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  projectId    String
+  approved     Boolean
+  keepRecords  Boolean         @default(false) // guardar registros e entregas, com o nome e o cargo
+  reason       String? // motivo da recusa
+  answeredById String?
+  answeredAt   DateTime        @default(now())
+
+  @@unique([requestId, projectId])
 }
 
 model WishlistEntry {
@@ -289,6 +314,7 @@ model Person {
   createdAt    DateTime           @default(now())
   updatedAt    DateTime           @updatedAt
   deletedAt    DateTime?
+  healthConsentAt DateTime? // quando a pessoa concordou em guardar as respostas de saúde neste projeto; nulo: a API recusa a resposta
   squads       SquadMembership[]
   leads        Leadership?        @relation("LeaderPerson")
   powerUps     PowerUp[]
@@ -781,7 +807,7 @@ model Notification {
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   projectId String
   project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  type      String // EVENTO | COMENTARIO | NOTA_SKILL | JORNADA | INICIATIVA | ENTREGA | PEDIDO | SAUDE
+  type      String // EVENTO | COMENTARIO | NOTA_SKILL | JORNADA | INICIATIVA | ENTREGA | PEDIDO | SAUDE | ACESSO | CONTA
   actorId   String? // quem agiu por último no grupo
   actorName String
   personId  String? // de quem é o deck que a carta abre
