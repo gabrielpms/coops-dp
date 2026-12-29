@@ -99,8 +99,8 @@ model InitiativeParticipant {
 export function iniciarEntregas(tx, actorId: string, i: { id: string; product: string }, personIds: string[]): Promise<void>;
 /** Título novo só onde ainda é o antigo, nas entregas em andamento criadas pela iniciativa. */
 export function renomearEntregas(tx, id: string, de: string, para: string): Promise<void>;
-/** Antes de excluir a iniciativa. Intocada em andamento sai; completada em andamento vira Pausada; concluída fica. */
-export function soltarEntregas(tx, id: string): Promise<void>;
+/** Antes de excluir a iniciativa. Intocada em andamento sai; completada em andamento vira Pausada; concluída fica. Devolve os ids das que saíram do perfil, para apagar as Novidades delas. */
+export function soltarEntregas(tx, id: string): Promise<string[]>;
 ```
 
 - **O que a Coops escreveu por último** (`Gravado`): título = `closeDelivery`, ou `product` se nunca finalizou; impacto = `closeImpact`; data = `deliveryDate`, ou `createdAt`; estado = `EM_ANDAMENTO` ou `ENTREGUE`. `intocada` compara com isso.
