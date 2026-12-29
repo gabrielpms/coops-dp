@@ -1,6 +1,8 @@
 'use client';
-import { Button } from '@/components/ds/Button';
+import { Button, ButtonLink } from '@/components/ds/Button';
 import { useEffect, useRef, useState } from 'react';
+import type { LeftReason } from './MaterialClaude';
+import { CLAUDE_MAX_FILES } from '@/lib/material';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { label } from '../ds/tokens';
 
@@ -9,7 +11,7 @@ const box = { background: 'var(--ink-800)', border: '1px solid var(--ink-600)', 
 const POLL_MS = 3000;
 
 /** A análise roda no Claude da pessoa (MCP): aqui ela copia o pedido e acompanha os passos que o Claude vai enviando. */
-export function ClaudeAnalysisSheet({ api, initiativeId, product, analyzed, onClose, onConnect, onDone }: { api: string; initiativeId: string; product: string; /** já existe um parecer: o pedido precisa mandar recomeçar */ analyzed: boolean; onClose: () => void; onConnect: () => void; onDone: () => void }) {
+export function ClaudeAnalysisSheet({ api, initiativeId, product, analyzed, files, unread, blocked, onClose, onConnect, onDone }: { api: string; initiativeId: string; product: string; /** já existe um parecer: o pedido precisa mandar recomeçar */ analyzed: boolean; /** quantos arquivos há na mesa */ files: number; /** os que o Claude não abre, pelo nome */ unread: { name: string; reason: LeftReason }[]; /** todas as frentes desligadas: não há o que analisar */ blocked: { isOwner: boolean; ownerName: string } | null; onClose: () => void; onConnect: () => void; onDone: () => void }) {
   const opened = useRef(Date.now());
   const [tokens, setTokens] = useState<number | null>(null);
   const [run, setRun] = useState<Run | null>(null);
@@ -43,11 +45,27 @@ export function ClaudeAnalysisSheet({ api, initiativeId, product, analyzed, onCl
   return (
     <BottomSheet tag="ANÁLISE · SEU CLAUDE" title="Analisar com o seu Claude" sub="As skills da plataforma rodam no seu Claude. O parecer aparece aqui, na mesa." onClose={onClose}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
+        {blocked && !run && (
+          <div style={{ ...box, borderColor: 'var(--deck-jornada)' }} role="status">
+            <b style={{ fontSize: 'var(--fs-16)' }}>A análise está bloqueada: todas as frentes estão desligadas.</b>
+            <span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>{blocked.isOwner ? 'Ligue ao menos uma frente (heurística, métricas ou estratégia) em Integrações e volte aqui.' : `Peça a ${blocked.ownerName}, que cuida do projeto, para ligar ao menos uma frente em Integrações.`} Até lá, dá para montar a mesa e anexar material.</span>
+            {blocked.isOwner && <ButtonLink variant="accent" href="/admin/integracoes" style={{ alignSelf: 'flex-start' }}>Abrir Integrações</ButtonLink>}
+          </div>
+        )}
+        {(!blocked || run) && (<>
         {tokens === 0 && (
           <div style={{ ...box, borderColor: 'var(--deck-jornada)' }} role="status">
             <b style={{ fontSize: 'var(--fs-16)' }}>O seu Claude ainda não está conectado à plataforma.</b>
             <span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>Gere um token pessoal e conecte uma vez; depois é só pedir a análise.</span>
             <Button variant="accent" onClick={onConnect} style={{ alignSelf: 'flex-start' }}>Conectar o meu Claude</Button>
+          </div>
+        )}
+        {unread.length > 0 && (
+          <div style={{ ...box, borderColor: 'var(--deck-skills)' }}>
+            <b style={{ fontSize: 'var(--fs-16)' }}>{files === 1 ? 'O arquivo da mesa fica' : `${unread.length} de ${files} arquivos ${unread.length === 1 ? 'fica' : 'ficam'}`} de fora da análise</b>
+            <span style={{ fontSize: 'var(--fs-14)', overflowWrap: 'anywhere' }}>{unread.map((f) => f.name).join(', ')}</span>
+            {unread.some((f) => f.reason !== 'LIMITE') && <span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>O Claude lê texto, e imagem e PDF de até 3 MB. Para incluir, exporte em PDF ou divida o PDF em partes menores e suba de novo na mesa.</span>}
+            {unread.some((f) => f.reason === 'LIMITE') && <span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>Cada análise leva até {CLAUDE_MAX_FILES} arquivos, e as telas entram antes dos textos. Para trocar os que vão, tire da mesa os que não precisam ir.</span>}
           </div>
         )}
         <div style={box}>
@@ -75,9 +93,10 @@ export function ClaudeAnalysisSheet({ api, initiativeId, product, analyzed, onCl
           </>)}
           {!done && <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>Pode fechar e voltar depois: a análise continua de onde parou. Para recomeçar do zero, peça ao Claude com “recomeçar”.</span>}
         </div>
+        </>)}
         <div style={{ display: 'flex', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
           {done && <Button variant="accent" color="var(--deck-agente)" onClick={onDone}>Ver o parecer</Button>}
-          <Button variant="ghost" onClick={onClose}>{done ? 'Fechar' : 'Fechar e continuar depois'}</Button>
+          <Button variant="ghost" onClick={onClose}>{done || (blocked && !run) ? 'Fechar' : 'Fechar e continuar depois'}</Button>
         </div>
       </div>
     </BottomSheet>

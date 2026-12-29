@@ -2,8 +2,8 @@ import { notFound, redirect } from 'next/navigation';
 import { currentUser } from '@/lib/session';
 import { db } from '@/lib/db';
 import { accessibleWhere } from '@/lib/projects';
-import type { Resultados } from '@/lib/agent/schemas';
-import type { RunState } from '@/lib/agent/orchestrator';
+import type { RunInput } from '@/lib/agent/context';
+import { withSkipped, type RunState } from '@/lib/agent/orchestrator';
 import { AnaliseClient } from './AnaliseClient';
 
 export const dynamic = 'force-dynamic';
@@ -16,7 +16,7 @@ export default async function AnalisePage({ params }: { params: Promise<{ projec
   if (!i) notFound();
   const run = await db.agentRun.findFirst({ where: { initiativeId: id, status: 'DONE' }, orderBy: { createdAt: 'desc' } });
   if (!run) redirect(`/p/${projectId}/iniciativas/${id}/mesa`);
-  const results = (run.state as unknown as RunState).results as Resultados;
+  const results = withSkipped((run.state as unknown as RunState).results, run.input as unknown as RunInput | null);
   return (
     <AnaliseClient
       user={{ name: u.name, email: u.email, role: u.role, avatar: u.avatar as any }} projectId={projectId}

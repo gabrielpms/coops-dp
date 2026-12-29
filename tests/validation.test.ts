@@ -95,15 +95,34 @@ describe('initiativeSchema (M8.1)', () => {
   it('limita o problema a 1000 caracteres', () => expect(() => initiativeSchema.parse({ product: 'x', problem: 'x'.repeat(1001) })).toThrow());
 });
 
-import { agentReply, deduceNeed, initialDoubts, understoodSummary } from '@/lib/agentStub';
+import { agentReply, deduceNeed, fullSummary, initialDoubts, understood } from '@/lib/agentStub';
 describe('agente de respostas fixas (M8.2)', () => {
   it('nunca passa de 3 dúvidas', () => expect(initialDoubts({ product: 'X' }).length).toBeLessThanOrEqual(3));
   it('pergunta pelo problema quando ele falta', () => expect(initialDoubts({ product: 'X' })[0]).toMatch(/problema/));
   it('com problema e necessidade claros sobram 2 dúvidas', () => expect(initialDoubts({ product: 'X', problem: 'a', need: 'b' })).toHaveLength(2));
   it('a necessidade deduzida marca o que falta confirmar', () => expect(deduceNeed({ product: 'X' })).toContain('[CONFIRMAR'));
   it('mantém a necessidade escrita pela pessoa', () => expect(deduceNeed({ product: 'X', need: ' mais conversão ' })).toBe('mais conversão'));
-  it('sempre fecha com "Entendi certo?"', () => expect(agentReply('as pessoas abandonam')).toBe('Entendi assim: as pessoas abandonam. Entendi certo?'));
-  it('o resumo confirmado tira a moldura da resposta', () => expect(understoodSummary(agentReply('x'))).toBe('x.'));
+  it('sempre fecha com "Entendi certo?"', () => expect(agentReply(['as pessoas abandonam'])).toBe('Entendi assim: as pessoas abandonam. Entendi certo?'));
+  const long = `${'palavra '.repeat(249)}fimtexto`; // 2.000 caracteres
+  it('guarda a resposta de 2.000 caracteres até a última palavra', () => { expect(long).toHaveLength(2000); expect(understood([long])).toBe(`${long}.`); expect(agentReply([long])).toContain(long); });
+  it('junta todas as explicações em ordem, com as quebras de linha', () => expect(understood([' um\ndois ', 'três?', ''])).toBe('um\ndois.\n\ntrês?'));
+  it('não perde "Entendi assim:" nem "Entendi certo?" escritos pela pessoa', () => expect(understood(['Entendi assim: é isso. Entendi certo?'])).toBe('Entendi assim: é isso. Entendi certo?'));
+  // o que a regra antiga gravava
+  const old = (t: string) => `${t.trim().replace(/\s+/g, ' ').slice(0, 277)}….`;
+  it('troca o resumo cortado antigo pela última mensagem inteira', () => {
+    expect(fullSummary(old(long), ['antes', long])).toBe(long);
+    const lines = `linha um\n\n${long}`;
+    expect(fullSummary(old(lines), [lines])).toBe(lines);
+  });
+  it('não mexe em resumo que não foi cortado', () => {
+    const own = `${'a'.repeat(277)}…`; // reticências da própria pessoa, dentro do limite antigo
+    expect(fullSummary(`${own}.`, [own])).toBe(`${own}.`);
+    expect(fullSummary('e assim por diante….', ['e assim por diante…'])).toBe('e assim por diante….');
+    expect(fullSummary(old(long), [long, 'curta'])).toBe(old(long));
+    expect(fullSummary(understood(['antes', long]), ['antes', long])).toBe(`antes.\n\n${long}.`);
+    expect(fullSummary('b'.repeat(277) + '….', [long])).toBe('b'.repeat(277) + '….');
+    expect(fullSummary(null, [])).toBe('');
+  });
 });
 
 import { contextCardSchema, closeSchema } from '@/lib/validation';

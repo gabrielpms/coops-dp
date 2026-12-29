@@ -1,4 +1,5 @@
 'use client';
+import { forgetSession } from '@/components/nav/forgetSession';
 import { useState } from 'react';
 import { Button } from '@/components/ds/Button';
 import { PasswordField } from '@/components/ds/PasswordField';
@@ -38,7 +39,7 @@ export function NovaSenhaClient({ email, next }: { email: string; next?: string 
         {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
         <div style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap' }}>
           <Button variant="accent" type="submit" disabled={busy}>{busy ? 'Salvando…' : 'Criar senha e entrar'}</Button>
-          <Button variant="ghost" disabled={busy} onClick={() => void post('/api/auth/logout', {}, () => window.location.assign('/entrar'))}>Sair</Button>
+          <Button variant="ghost" disabled={busy} onClick={() => void post('/api/auth/logout', {}, () => { forgetSession(); window.location.assign('/entrar'); })}>Sair</Button>
         </div>
       </form>
     </main>

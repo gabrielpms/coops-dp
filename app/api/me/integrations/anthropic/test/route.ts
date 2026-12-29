@@ -11,7 +11,7 @@ export async function POST() {
   if (isResponse(u)) return u;
   if (u.role !== 'MANAGER') return fail(403, 'Só managers configuram a integração.');
   const key = openSecret(u.anthropicKey);
-  if (!key) return fail(409, 'Cadastre a chave da Anthropic antes de testar.');
+  if (!key) return fail(409, 'Nada a fazer aqui: cada pessoa analisa com o próprio Claude, sem chave da Anthropic.');
   const stored = (u.anthropicSkills as StoredSkills | null) ?? {};
   const on = ENGINE_SKILLS.filter((s) => !u.anthropicSkillsOff.includes(s.key));
   const missing = on.filter((s) => !stored[s.key]);

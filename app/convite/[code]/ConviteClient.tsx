@@ -1,4 +1,5 @@
 'use client';
+import { forgetSession } from '@/components/nav/forgetSession';
 import { useState } from 'react';
 import { Button, ButtonLink } from '@/components/ds/Button';
 import { PasswordField } from '@/components/ds/PasswordField';
@@ -25,7 +26,7 @@ export function ConviteClient({ invite, me }: { invite?: InviteView; me?: { emai
   const roleName = invite?.position === 'MANAGER' ? 'manager' : 'IC';
   const accept = async () => { if (me?.needsPassword && password.length < 8) { setError('A senha precisa ter pelo menos 8 caracteres'); return; } const d = await post('/api/invites/accept', { code: invite!.code, ...(me?.needsPassword ? { newPassword: password } : {}) }); if (d) go(d.next ?? '/hub'); };
   // recarrega a página inteira para o convite abrir sem a conta anterior
-  const leave = async () => { if (await post('/api/auth/logout')) window.location.reload(); };
+  const leave = async () => { if (await post('/api/auth/logout')) { forgetSession(); window.location.reload(); } };
   const text = { margin: 0, fontSize: 'var(--fs-16)', lineHeight: 1.5, color: 'var(--ink-300)' };
   return (
     <main style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'var(--sp-20)', boxSizing: 'border-box' }}>

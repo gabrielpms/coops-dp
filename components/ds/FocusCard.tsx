@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { inAnotherDialog, trapTab } from './trapTab';
 
 /**
  * Carta em foco: abre a partir da posição da carta clicada (`coopsFocusIn`/`coopsFocusOut` com --fdx, --fdy, --fs)
@@ -27,7 +28,7 @@ export function FocusCard({ origin, bg, ariaLabel, onClose, children, extraClass
     const prev = document.activeElement as HTMLElement | null;
     const ov = document.body.style.overflow; document.body.style.overflow = 'hidden';
     ref.current?.focus();
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && ref.current && !inAnotherDialog(ref.current)) close(); trapTab(e, ref.current); };
     window.addEventListener('keydown', esc);
     return () => { document.body.style.overflow = ov; window.removeEventListener('keydown', esc); prev?.focus?.(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps

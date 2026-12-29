@@ -97,7 +97,9 @@ export const consolidadoSchema = cut.consolidar;
 export type Router = z.infer<typeof routerSchema>;
 export type Consolidado = z.infer<typeof consolidadoSchema>;
 
-export type Resultados = Partial<{ rotear: Router; heuristica: z.infer<typeof heuristicaSchema>; metricas: z.infer<typeof metricasSchema>; estrategia: z.infer<typeof estrategiaSchema>; consolidar: Consolidado }>;
+/** Por que a frente não rodou. Pareceres antigos podem não ter o motivo; também não tem a frente que o roteamento preferiu não pedir. */
+export type Skipped = Partial<Record<Frente, 'DESLIGADA' | 'SEM_TELAS'>>;
+export type Resultados = Partial<{ rotear: Router; heuristica: z.infer<typeof heuristicaSchema>; metricas: z.infer<typeof metricasSchema>; estrategia: z.infer<typeof estrategiaSchema>; consolidar: Consolidado; skipped: Skipped }>;
 export const FRONT_SCHEMA = { heuristica: heuristicaSchema, metricas: metricasSchema, estrategia: estrategiaSchema } as const;
 /** Os mesmos formatos, para o conector: recusam o que passa do limite em vez de cortar. */
 export const STRICT_SCHEMA = build(true);

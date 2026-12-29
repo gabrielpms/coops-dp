@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
+import { ptMessage } from '../validation';
 import { sessionUser, type SessionUser } from '../session';
 
 export const json = (data: unknown, status = 200) => NextResponse.json(data, { status });
@@ -13,8 +14,8 @@ export async function requireUser({ provisional = false } = {}): Promise<Session
 }
 export const isResponse = (v: unknown): v is NextResponse => v instanceof NextResponse;
 
-export async function parse<T>(req: Request, schema: { parse: (v: unknown) => T }): Promise<T | NextResponse> {
-  try { return schema.parse(await req.json()); }
+export async function parse<T>(req: Request, schema: { parse: (v: unknown, params?: { error: typeof ptMessage }) => T }): Promise<T | NextResponse> {
+  try { return schema.parse(await req.json(), { error: ptMessage }); }
   catch (e) {
     if (e instanceof ZodError) return fail(400, e.issues[0]?.message ?? 'Dados inválidos', { issues: e.issues });
     return fail(400, 'Corpo inválido');

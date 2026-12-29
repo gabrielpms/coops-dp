@@ -10,7 +10,8 @@ import { CoopsLink } from '@/components/nav/useCoopsRouter';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { label } from '@/components/ds/tokens';
 import { MOMENTS } from '@/lib/tools';
-import type { Resultados } from '@/lib/agent/schemas';
+import { dayLong } from '@/lib/format';
+import type { Frente, Resultados } from '@/lib/agent/schemas';
 
 type Key = 'resumo' | 'heuristica' | 'metricas' | 'estrategia';
 const SEV: Record<string, [string, string]> = { CRITICO: ['CRÍTICO', 'var(--deck-jornada)'], ALTO: ['ALTO', 'var(--deck-skills)'], MEDIO: ['MÉDIO', 'var(--paper)'], BAIXO: ['BAIXO', 'var(--deck-agente)'] };
@@ -45,7 +46,11 @@ export function AnaliseClient({ user, projectId, initiative, results, when, mode
   const close = () => { setFocus(null); lastEl.current?.focus?.(); };
   const back = `/p/${projectId}/iniciativas/${initiative.id}/mesa`;
   const empty = (txt: string) => <EmptyBox card>{txt}</EmptyBox>;
-  const date = new Date(when).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+  // pareceres antigos não têm o motivo, e o roteamento também pode ter preferido não pedir a frente
+  const missed = (key: Frente, name: string) => {
+    const why = results.skipped?.[key];
+    return empty(`${name} · ${why === 'DESLIGADA' ? 'Não analisada: a frente estava desligada em Integrações, pelo manager do projeto.' : why === 'SEM_TELAS' ? 'Não analisada: não havia telas que o Claude conseguisse abrir.' : 'Não fez parte desta análise.'}`);
+  };
 
   const body: Record<Key, { bg: string; title: string; kicker: string; node: ReactNode }> = {
     resumo: { bg: 'var(--lilac-300)', title: 'Resumo e prioridades', kicker: 'RESUMO', node: c && (<>
@@ -97,14 +102,14 @@ export function AnaliseClient({ user, projectId, initiative, results, when, mode
           {results.rotear?.suposicoes?.length ? <details style={{ maxWidth: 760, borderRadius: 'var(--r-14)', border: '1.5px solid var(--ink-400)', padding: '12px 16px' }}><summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: 'var(--fs-14)', minHeight: 28 }}>Suposições do agente · {results.rotear.suposicoes.length}</summary><ul style={{ margin: '10px 0 0', paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', fontSize: 'var(--fs-14)', lineHeight: 1.5, color: '#C9C7D1' }}>{results.rotear.suposicoes.map((t, i) => <li key={i}>{t}</li>)}</ul></details> : null}
           <div style={{ display: 'flex', gap: 'var(--sp-16)', flexWrap: 'wrap', alignItems: 'center' }}>
             <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/momento`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>Ver ferramentas do momento →</CoopsLink>
-            <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>Gerada em {date}{model ? ` · ${model === MCP_MODEL ? 'feita no Claude de quem pediu' : model}` : ''}</span>
+            <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>Gerada em {dayLong(when)}{model ? ` · ${model === MCP_MODEL ? 'feita no Claude de quem pediu' : model}` : ''}</span>
           </div>
         </section>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>
           {c && <AdminCard bg="var(--lilac-300)" icon={<IconDeck bg="var(--lilac-300)" />} big={String(c.prioridades.length).padStart(2, '0')} bigLabel={c.prioridades.length === 1 ? 'PRIORIDADE' : 'PRIORIDADES'} kicker="PARECER" title="Resumo e prioridades" foot={c.recomendacao || c.maiorRisco || 'Próximos passos e maior risco'} aria="Abrir o resumo e as prioridades" onClick={open('resumo')} />}
-          {h ? <AdminCard bg="var(--deck-skills)" icon={<IconBino bg="var(--deck-skills)" />} big={String(h.score)} bigLabel="SCORE" kicker="HEURÍSTICA" title="Usabilidade" foot={`${h.achados.length} ${h.achados.length === 1 ? 'achado' : 'achados'} · ${h.resumo}`} aria="Abrir a heurística de usabilidade" onClick={open('heuristica')} /> : empty('Heurística não analisada: não havia telas anexadas.')}
-          {m ? <AdminCard bg="var(--deck-agente)" icon={<IconBars />} big={String(m.pontos.length).padStart(2, '0')} bigLabel="PONTOS" kicker="MÉTRICAS" title="Tagueamento" foot={`Core action: ${m.coreAction}`} aria="Abrir as métricas e o tagueamento" onClick={open('metricas')} /> : empty('Métricas não analisadas: não havia telas anexadas.')}
-          {e ? <AdminCard bg="var(--deck-brain)" icon={<IconCycle bg="var(--deck-brain)" />} big={String(e.score)} bigLabel="MATURIDADE" kicker="ESTRATÉGIA" title="Leitura estratégica" foot={`Problema ${e.problema.veredito.toLowerCase()} · ${e.problema.justificativa}`} aria="Abrir a leitura estratégica" onClick={open('estrategia')} /> : empty('Estratégia não analisada.')}
+          {h ? <AdminCard bg="var(--deck-skills)" icon={<IconBino bg="var(--deck-skills)" />} big={String(h.score)} bigLabel="SCORE" kicker="HEURÍSTICA" title="Usabilidade" foot={`${h.achados.length} ${h.achados.length === 1 ? 'achado' : 'achados'} · ${h.resumo}`} aria="Abrir a heurística de usabilidade" onClick={open('heuristica')} /> : missed('heuristica', 'Heurística')}
+          {m ? <AdminCard bg="var(--deck-agente)" icon={<IconBars />} big={String(m.pontos.length).padStart(2, '0')} bigLabel="PONTOS" kicker="MÉTRICAS" title="Tagueamento" foot={`Core action: ${m.coreAction}`} aria="Abrir as métricas e o tagueamento" onClick={open('metricas')} /> : missed('metricas', 'Métricas')}
+          {e ? <AdminCard bg="var(--deck-brain)" icon={<IconCycle bg="var(--deck-brain)" />} big={String(e.score)} bigLabel="MATURIDADE" kicker="ESTRATÉGIA" title="Leitura estratégica" foot={`Problema ${e.problema.veredito.toLowerCase()} · ${e.problema.justificativa}`} aria="Abrir a leitura estratégica" onClick={open('estrategia')} /> : missed('estrategia', 'Estratégia')}
         </div>
       </div>
       {cur && focus && (

@@ -87,7 +87,7 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
       </div>
 
       {sheet?.k === 'pick' && (
-        <BottomSheet tag="DECK DE REGISTROS · NOVO REGISTRO" title="Que tipo de registro você quer fazer?" onClose={() => setSheet(null)}>
+        <BottomSheet tag="DECK DE REGISTROS · NOVO REGISTRO" title="Que tipo de registro você quer fazer?" sub={null} onClose={() => setSheet(null)}>
           <p style={{ margin: 0, fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>Escolha uma carta. Depois vêm as perguntas, uma por carta.</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 'var(--sp-12)' }}>
             {(['CHECKIN', 'FEEDBACK', 'PROMOCAO', 'MERITO', 'MUDANCA_TIME'] as EventKind[]).map((k) => <button key={k} type="button" onClick={() => setSheet({ k: 'new', kind: k })} className="coops-card ev-opt" style={{ fontFamily: 'inherit', textAlign: 'left', minHeight: 140, borderRadius: 'var(--r-18)', background: COLOR[k], color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)', cursor: 'pointer' }}><EventTypeIcon type={k} /><span style={{ fontSize: 'var(--fs-20)', fontWeight: 700 }}>{EVENT_TYPE_LABEL[k]}</span><span style={{ fontSize: 'var(--fs-13)', lineHeight: 1.4 }}>{HINT[k]}</span></button>)}

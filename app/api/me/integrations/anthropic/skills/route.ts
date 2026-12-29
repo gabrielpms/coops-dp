@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   if (isResponse(u)) return u;
   if (u.role !== 'MANAGER') return fail(403, 'Só managers configuram a integração.');
   const key = openSecret(u.anthropicKey);
-  if (!key) return fail(409, 'Cadastre a chave da Anthropic antes de enviar as skills.');
+  if (!key) return fail(409, 'Nada a fazer aqui: cada pessoa analisa com o próprio Claude, sem chave da Anthropic.');
   // opcional: { keys: ['estrategia'] } envia só algumas; sem corpo, envia as 4
   const only = ((await req.json().catch(() => ({})))?.keys ?? []) as unknown[];
   const wanted = only.filter((k): k is string => typeof k === 'string' && isSkillKey(k));

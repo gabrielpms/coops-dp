@@ -11,7 +11,7 @@ const PASTA = new URL('.', import.meta.url).pathname, SAIDA = '/tmp/coops-e2e';
 // Não podem rodar ao lado de outros: eles tiram uma tabela do banco por um instante.
 const SOZINHOS = ['aviso-saude', 'novidades'];
 // Usam a mesma porta de armazenamento falso: um depois do outro.
-const ANEXOS = ['mcp-flow', 'iniciativas-ic'];
+const ANEXOS = ['mcp-flow', 'iniciativas-ic', 'iniciativas-arquivos-mesa', 'iniciativas-acabamento'];
 
 const existem = readdirSync(PASTA).filter((f) => f.endsWith('.mjs') && f !== 'rodar.mjs').map((f) => f.slice(0, -4));
 const pedidos = process.argv.slice(2), nomes = pedidos.length ? pedidos : existem;

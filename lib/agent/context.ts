@@ -1,4 +1,6 @@
 import { db } from '@/lib/db';
+import { fullSummary } from '@/lib/agentStub';
+import { CLAUDE_MAX_FILES, claudePicks, isText } from '@/lib/material';
 import { CONTEXT_META, CONTEXT_KINDS } from '@/lib/validation';
 
 export type Material = 'tela' | 'documento' | 'planilha' | 'apresentacao' | 'video' | 'outro';
@@ -16,14 +18,23 @@ export function materialOf(mime: string): Material {
   if (mime === 'application/pdf') return 'apresentacao'; // PDF costuma ser deck ou fluxo exportado: o orquestrador trata como telas
   if (/presentationml|ms-powerpoint/.test(mime)) return 'apresentacao';
   if (/spreadsheetml|ms-excel|text\/csv/.test(mime)) return 'planilha';
-  if (/wordprocessingml|msword|text\/plain/.test(mime)) return 'documento';
+  if (/wordprocessingml|msword|text\/plain|text\/markdown/.test(mime)) return 'documento';
   if (mime.startsWith('video/')) return 'video';
   return 'outro';
 }
-/** Há telas (imagem, PDF ou apresentação) para as frentes de heurística e métricas? */
-export const hasScreens = (i: RunInput) => i.attachments.some((a) => a.material === 'tela' || a.material === 'apresentacao');
+/** Quem faz a análise: o servidor, com a chave do dono (API), ou o Claude da pessoa, pelo conector (MCP). */
+export type Via = 'API' | 'MCP';
+type Attached = RunInput['attachments'][number];
+/** Há telas (imagem, PDF ou apresentação) para as frentes de heurística e métricas? No conector, só contam as que o Claude consegue abrir. */
+export const hasScreens = (i: RunInput, via: Via = 'API') => (via === 'MCP' ? readable(i).some((a) => !isText(a.mime)) : i.attachments.some((a) => a.material === 'tela' || a.material === 'apresentacao'));
 /** Arquivos que vão para o container (vídeo fica de fora: a skill não analisa vídeo). */
-export const sendable = (i: RunInput) => i.attachments.filter((a) => a.material !== 'video' && a.material !== 'outro').slice(0, 20);
+export const sendable = (i: RunInput) => i.attachments.filter((a) => a.material !== 'video' && a.material !== 'outro').slice(0, CLAUDE_MAX_FILES);
+
+/** Arquivos que o conector entrega. Decide pela própria cópia do contexto, então vale também para as análises abertas antes desta regra. */
+export const readable = (i: RunInput): Attached[] => claudePicks(i.attachments).read;
+const WHY = { TIPO: 'o Claude não lê esse tipo de arquivo', TAMANHO: 'passa de 3 MB', LIMITE: `passa do limite de ${CLAUDE_MAX_FILES} arquivos por análise` };
+/** Os que ficam de fora no conector, com o motivo. */
+export const unread = (i: RunInput): (Attached & { why: string })[] => claudePicks(i.attachments).left.map(({ file, reason }) => ({ ...file, why: WHY[reason] }));
 
 /** Retrato do que o usuário preencheu na plataforma: é a única fonte de contexto do agente (ele não faz perguntas). */
 export async function loadRunInput(initiativeId: string): Promise<RunInput | null> {
@@ -31,7 +42,7 @@ export async function loadRunInput(initiativeId: string): Promise<RunInput | nul
     where: { id: initiativeId },
     include: {
       project: { include: { indicators: { orderBy: { position: 'asc' } }, competitors: { orderBy: { position: 'asc' } } } },
-      contextCards: true, doubts: { where: { resolved: true }, orderBy: { position: 'asc' } }, attachments: { where: { uploaded: true }, orderBy: { createdAt: 'asc' } },
+      contextCards: true, doubts: { where: { resolved: true }, orderBy: { position: 'asc' }, include: { messages: { where: { role: 'USER' }, orderBy: { createdAt: 'asc' } } } }, attachments: { where: { uploaded: true }, orderBy: { createdAt: 'asc' } },
     },
   });
   if (!i) return null;
@@ -40,7 +51,7 @@ export async function loadRunInput(initiativeId: string): Promise<RunInput | nul
     initiative: { product: i.product, problem: i.problem ?? '', need: i.need || i.deducedNeed || '' },
     project: { name: i.project.name, segment: i.project.segment, strategy: i.project.strategy ?? '', indicators: i.project.indicators.map((x) => x.name), competitors: i.project.competitors.map((x) => x.name) },
     cards: [...i.contextCards].sort((a, b) => order(a.kind) - order(b.kind)).map((c) => ({ kind: c.kind, title: CONTEXT_META[c.kind as keyof typeof CONTEXT_META]?.title ?? c.kind, text: c.text, links: c.links })),
-    doubts: i.doubts.map((d) => ({ question: d.question, summary: d.summary ?? '' })),
+    doubts: i.doubts.map((d) => ({ question: d.question, summary: fullSummary(d.summary, d.messages.map((m) => m.text)) })),
     attachments: i.attachments.map((a) => ({ id: a.id, kind: a.kind, name: a.name, mime: a.mime, size: a.size, material: materialOf(a.mime) })),
   };
 }

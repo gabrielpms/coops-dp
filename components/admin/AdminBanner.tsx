@@ -19,10 +19,10 @@ export function AdminBanner({ view, title, desc, back, meAvatar, onMe, cta }: {
 /** Carta do deck aberto (340 px): ícone, número grande, rótulo mono, kicker, título e rodapé. */
 export function AdminCard({ bg, icon, big, bigLabel, tag, kicker, title, foot, onClick, aria, cardId }: {
   cardId?: string;
-  bg: string; icon: ReactNode; big: string; bigLabel: string; tag?: string; kicker: string; title: string; foot: string; onClick: (e: MouseEvent<HTMLButtonElement>) => void; aria: string;
+  bg: string; icon: ReactNode; big: string; bigLabel: string; tag?: string; kicker: string; title: string; foot: string; /** sem ação, a carta só informa e não é um botão */ onClick?: (e: MouseEvent<HTMLButtonElement>) => void; aria?: string;
 }) {
   return (
-    <Card bg={bg} onClick={onClick as (e: MouseEvent<HTMLElement>) => void} aria-label={aria} data-card-id={cardId} className="coops-card coops-enter ad-hv">
+    <Card bg={bg} as={onClick ? undefined : 'article'} onClick={onClick as ((e: MouseEvent<HTMLElement>) => void) | undefined} aria-label={aria} data-card-id={cardId} className={onClick ? 'coops-card coops-enter ad-hv' : 'coops-enter ad-hv'}>
       <CardTop icon={icon} big={big} bigLabel={bigLabel} />
       {tag && <CardTag>{tag}</CardTag>}
       <CardKicker>{kicker}</CardKicker>

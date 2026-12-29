@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { advance, initialState, planFronts, progress, type Deps, type RunState } from '@/lib/agent/orchestrator';
+import { advance, initialState, planFronts, progress, withSkipped, type Deps, type RunState } from '@/lib/agent/orchestrator';
 import { extractJson, consolidadoSchema, routerSchema } from '@/lib/agent/schemas';
 import { hasScreens, materialOf, sendable, type RunInput } from '@/lib/agent/context';
 
@@ -58,6 +58,9 @@ describe('material', () => {
     expect(sendable(i).map((a) => a.id)).toEqual(['1']);
     expect(hasScreens(i)).toBe(true);
     expect(hasScreens(base)).toBe(false);
+    // o motor pela chave converte apresentação no container; o conector, não
+    const deck: RunInput = { ...base, attachments: [{ id: '3', kind: 'FLUXO', name: 'p', mime: 'application/vnd.ms-powerpoint', size: 1, material: 'apresentacao' }] };
+    expect([hasScreens(deck), hasScreens(deck, 'MCP')]).toEqual([true, false]);
   });
 });
 
@@ -91,6 +94,27 @@ describe('skills desligadas', () => {
     expect(calls).toHaveLength(2);
     expect(calls[0].body.container.skills[0].skill_id).toBe('s_e'); // a frente continua com a skill dela
     expect(calls[1].body.container).toBeUndefined(); // consolidação sem skill
+  });
+});
+
+describe('por que a frente não rodou', () => {
+  const planned = async (input: RunInput, frentes: string[], off: Deps['off'] = []) => {
+    mockAnthropic([{ frentes }]);
+    return (await advance(initialState(), input, deps({ off }))).state.results.skipped;
+  };
+  const all = ['heuristica', 'metricas', 'estrategia'];
+  it('desligada, sem telas, ou nada a dizer', async () => {
+    expect(await planned(withScreens, all)).toEqual({});
+    expect(await planned(withScreens, all, ['heuristica'])).toEqual({ heuristica: 'DESLIGADA' });
+    expect(await planned(base, all, ['metricas'])).toEqual({ heuristica: 'SEM_TELAS', metricas: 'DESLIGADA' });
+    expect(await planned(withScreens, ['estrategia'])).toEqual({}); // havia telas: foi escolha do roteamento
+    expect(await planned(withScreens, all, ['integrada', 'estrategia'])).toEqual({ estrategia: 'DESLIGADA' });
+  });
+  it('parecer antigo: só diz "sem telas" quando a cópia do contexto mostra isso', () => {
+    expect(withSkipped({}, base).skipped).toEqual({ heuristica: 'SEM_TELAS', metricas: 'SEM_TELAS' });
+    expect(withSkipped({ heuristica: heur as never }, withScreens).skipped).toEqual({});
+    expect(withSkipped({}, null).skipped).toBeUndefined();
+    expect(withSkipped({ skipped: { metricas: 'DESLIGADA' } }, base).skipped).toEqual({ metricas: 'DESLIGADA' });
   });
 });
 

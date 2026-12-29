@@ -1,5 +1,5 @@
 'use client';
-import { AddCard, CardFoot, CardKicker, CardTitle, CardTop, DeckPile } from '@/components/ds/Card';
+import { AddCard, Card, CardFoot, CardKicker, CardTitle, CardTop, DeckPile } from '@/components/ds/Card';
 import { EmptyBox, EmptyPanel } from '@/components/ds/EmptyState';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { useState } from 'react';
@@ -9,6 +9,7 @@ import { AvatarEditor, DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEdit
 import { AppHeader } from '@/components/ds/AppHeader';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { Button } from '@/components/ds/Button';
+import { LongText } from '@/components/ds/LongText';
 import { FocusClose } from '@/components/ds/FocusCard';
 import { PasswordField } from '@/components/ds/PasswordField';
 import { ProjectProvider } from '@/components/ds/ProjectContext';
@@ -60,6 +61,7 @@ export function PileDemo() {
       <AdminCard bg="var(--deck-skills)" icon={<IconUsers bg="var(--deck-skills)" />} big="12" bigLabel="NÚMERO" kicker="CARTA" title="Carta comum" foot="Levanta e inclina no hover" onClick={noop} aria="Exemplo de carta comum" />
       <DeckPile id="ds-pilha" href="#cartas-e-pilha" aria="Exemplo de pilha de cartas" {...eco}><CardTop icon={<EcoIcon name="eco" />} big="04" bigLabel="CARTAS" /><CardKicker>PILHA</CardKicker><CardTitle>Pilha de cartas</CardTitle><CardFoot>Abre em leque no hover</CardFoot></DeckPile>
       <AdminCard bg="var(--ink-300)" icon={<IconUsers bg="var(--ink-300)" />} big="03" bigLabel="NÚMERO" kicker="ENCERRADA" title="Carta encerrada" foot="Mesma carta, em cinza" onClick={noop} aria="Exemplo de carta encerrada" />
+      <Card as="div" size="free" bg="var(--paper)"><CardKicker>TEXTO LONGO</CardKicker><LongText lines={4}>{'Um texto que a pessoa escreveu aparece recolhido quando não cabe, e o botão mostra o resto. Nada é cortado: o texto inteiro está sempre na página, também para o leitor de tela. Quando ele é curto, o botão não aparece, e a carta fica do tamanho do que foi escrito.'}</LongText></Card>
       <AddCard title="Nova carta" sub="A mesma em todas as telas" onClick={noop} />
       <AddCard title="Este deck ainda não tem cartas" cta="Cadastrar a primeira carta" onClick={noop} />
     </div>

@@ -32,9 +32,8 @@ describe('carta compartilhada', () => {
     expect(html(createElement(AddCard, { title: 'Nova carta', cta: 'Cadastrar', onClick: () => {} }))).toContain('ds-add-cta');
   });
   it('o CSS é carregado no layout', () => expect(read('app/layout.tsx')).toContain("'@/styles/card.css'"));
-  // Fora da regra: em Integrações, "Testar conexão" é uma ação que vira a carta do resultado no mesmo elemento.
-  it('nenhuma tela desenha a própria carta', () => expect(using(/0 16px 36px/), 'Use <Card> de components/ds/Card').toEqual(['app/admin/integracoes/IntegracoesClient.tsx']));
+  it('nenhuma tela desenha a própria carta', () => expect(using(/0 16px 36px/), 'Use <Card> de components/ds/Card').toEqual([]));
   it('nenhuma tela desenha a própria pilha', () => expect(using(/className=[^>]*coops-(pile|front)\b/), 'Use <DeckPile> de components/ds/Card').toEqual([]));
-  // Também fora: "+ Power up", uma barra baixa na linha de chips do perfil.
-  it('nenhuma tela desenha a própria carta de criar', () => expect(using(/className=[^>]*\btw-add\b/), 'Use <AddCard> de components/ds/Card').toEqual(['app/admin/integracoes/IntegracoesClient.tsx', 'app/p/[projectId]/pessoas/[personId]/ProfileClient.tsx']));
+  // Fora da regra: "+ Power up", uma barra baixa na linha de chips do perfil.
+  it('nenhuma tela desenha a própria carta de criar', () => expect(using(/className=[^>]*\btw-add\b/), 'Use <AddCard> de components/ds/Card').toEqual(['app/p/[projectId]/pessoas/[personId]/ProfileClient.tsx']));
 });
