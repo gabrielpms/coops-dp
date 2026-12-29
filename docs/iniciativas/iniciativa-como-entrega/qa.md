@@ -1,5 +1,23 @@
 # QA: iniciativa como entrega desde a criação
 
+## Rodada 2 · 29/12/2026 · APROVADO
+
+Testado: commit `3009100`, build de produção e banco descartável. Reteste do que mudou desde a rodada 1. Os 16 critérios passam.
+
+| Item | Resultado | Como foi verificado |
+|---|---|---|
+| P1, critério 9 | Corrigido | Tela: com a iniciativa cancelada, a pessoa edita o impacto da entrega pausada. Ao reabrir, a entrega volta a "Em andamento" com o texto dela. API: finalizar depois passa a "Entregue". A que a própria pessoa pausou continua pausada |
+| P2, histórico de ciclos | Corrigido | Tela: "Ainda em andamento" no lugar de "Impacto pendente" |
+| P3, erro ao criar | Corrigido | Tela, com falha provocada no banco: "Não deu para criar. Tente de novo.". Sem conexão: "Sem conexão. Tente de novo.". Nos dois casos o deck fica preenchido |
+| P4, nome antigo | Limite conhecido | Decisão do PM, registrada em "O que fica de fora" |
+
+- **Roteiros, inteiros:** `iniciativa-como-entrega`, `iniciativa-como-entrega-telas`, `fechar-o-ciclo` e `decidir-em-conjunto` passaram. Tipos, 723 testes de unidade e build também.
+- **Banco:** `deliveryPaused` é só acréscimo, com valor padrão, igual em `schema.prisma` e `schema.sql`.
+- **Roteiro de tela:** passou a cobrir P1 pela interface e as duas mensagens de P3.
+- **Sem problemas novos.**
+
+**Não testado:** a rodada completa de `e2e/` não foi repetida depois das correções, a pedido do PM. O restante é o mesmo da rodada 1.
+
 ## Rodada 1 · 29/12/2026 · REPROVADO
 
 Testado: branch `claude/project-thread-crx21b`, commit `2ad48f2`, com o diff desde `6248dcc`. Build de produção (`next build` + `next start`) e banco descartável.
@@ -8,7 +26,7 @@ O fluxo principal funciona de ponta a ponta. Reprova por um caso do critério 9:
 
 **Base:** tipos ok, 721 testes de unidade ok, build ok. Rodada completa de `e2e/`, uma vez: os 31 roteiros passaram, inclusive E14 de `fechar-o-ciclo`.
 
-Depois dessa rodada, criei `e2e/iniciativa-como-entrega-telas.mjs` e acrescentei um caso a `e2e/iniciativa-como-entrega.mjs`. **Os dois falham de propósito até P1 e P2 serem corrigidos**, e o CI também falhará.
+Depois dessa rodada, criei `e2e/iniciativa-como-entrega-telas.mjs` e acrescentei um caso a `e2e/iniciativa-como-entrega.mjs`. Nesta rodada os dois falhavam, por P1 e P2.
 
 ### Critérios
 
