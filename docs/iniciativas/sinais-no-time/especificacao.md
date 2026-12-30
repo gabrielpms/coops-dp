@@ -1,6 +1,6 @@
 # Sinais no Time
 
-Status: teste
+Status: pronto para merge
 Pedido em: 30/12/2026 · Branch: claude/project-thread-k21i8o · PR: https://github.com/gabrielpms/coops-dp/pull/193
 
 ## Pedido
@@ -23,7 +23,7 @@ Hoje a carta em Time mostra cargo e skill. Para saber que alguém está mal ou f
 1. **Sinal de check-in.** "Sem check-in há 42 dias", com 30 dias ou mais desde o último não arquivado. Quem nunca teve um, e está na Coops há 30 dias ou mais, mostra "Nenhum check-in ainda". Todo manager do projeto vê, como já vê os registros.
 2. **Sinal de saúde.** O mesmo texto da carta Saúde do perfil ("Saúde em baixa", "Clareza de design em baixa"), com o ciclo da resposta e "Só você vê". Vale a última resposta, se for do ciclo atual ou do anterior e tiver alguma nota 1 ou 2; com várias, mostra a mais baixa. Só a liderança direta recebe.
 3. **Filtro "Precisam de atenção · N"**, ao lado de "Todos". Dentro dele, primeiro quem tem sinal de saúde, depois quem está há mais tempo sem check-in. Sem sinal nenhum, o filtro não aparece.
-4. **Ícones na carta.** Cada sinal é um ícone abaixo dos anos da pessoa, sem texto na carta. O texto completo aparece em um hint, que sobe a partir do ícone, ao passar o mouse, tocar ou focar com o teclado.
+4. **Ícones na carta.** Cada sinal é um ícone abaixo dos anos da pessoa, sem texto na carta. O texto completo aparece em um hint, que sobe a partir do ícone (desce se ele estiver no topo da tela), ao passar o mouse, tocar ou focar com o teclado.
 5. **Explicação** em um "i" ao lado dos filtros: o que vira sinal e quem vê a saúde.
 6. **Aviso à pessoa.** O acordo da saúde e, para quem já concordou, o topo do próprio check-in de saúde dizem que uma nota baixa aparece em Time só para a liderança direta.
 

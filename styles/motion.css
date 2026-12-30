@@ -303,10 +303,11 @@ button.wz-skill-name{text-decoration:underline dotted;text-underline-offset:4px}
 .coops-info:hover::before,.coops-info[aria-expanded="true"]::before{border-color:var(--lilac-300);background:color-mix(in srgb, var(--lilac-300) 12%, transparent)}
 .coops-info:focus-visible{outline:3px solid var(--lilac-300);outline-offset:-2px}
 .coops-info-pop{animation:hbPop 200ms cubic-bezier(.34,1.4,.64,1) both;transform-origin:top left}
-.coops-info-pop[data-up]{animation:hintUp 200ms cubic-bezier(.22,1,.36,1) both}
-@keyframes hintUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (hover:hover){.coops-info-pop[data-up]{pointer-events:none}} /* não cobre o ícone de cima */
-@media (prefers-reduced-motion:reduce){.coops-info,.coops-info::before{transition:none}.coops-info-pop,.coops-info-pop[data-up]{animation:none}}
+.coops-info-pop[data-hint]{--de:8px;animation:hintUp 200ms cubic-bezier(.22,1,.36,1) both}
+.coops-info-pop[data-hint=desce]{--de:-8px}
+@keyframes hintUp{from{opacity:0;transform:translateY(var(--de))}to{opacity:1;transform:none}}
+@media (hover:hover){.coops-info-pop[data-hint]{pointer-events:none}} /* não cobre o ícone de cima */
+@media (prefers-reduced-motion:reduce){.coops-info,.coops-info::before{transition:none}.coops-info-pop,.coops-info-pop[data-hint]{animation:none}}
 
 /* Carta de pessoa com sinais (PersonCard): quem sobe e inclina é o invólucro, para os ícones irem junto e a carta não tremer entre o link e eles. */
 .coops-sig{position:relative;display:grid;transition:transform .35s cubic-bezier(.2,.8,.2,1)}

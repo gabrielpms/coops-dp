@@ -1,11 +1,14 @@
 'use client';
-import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+
+/** Altura do maior hint, com folga (px). */
+const HINT_ROOM = 104;
 
 /**
  * Ícone de "mais informação" do DS: botão redondo com "i" que abre um balão com o texto de apoio.
  * Abre ao clicar, tocar ou focar com o teclado (e ao passar o mouse); fecha com Esc, clique fora ou novo clique.
  * Use ao lado do título de uma área em vez de deixar texto explicativo solto na tela.
- * Com `icon` vira o hint de um ícone: o balão sobe a partir dele, abre também no foco e fecha ao sair.
+ * Com `icon` vira o hint de um ícone: o balão sobe a partir dele (desce se não houver espaço acima), abre também no foco e fecha ao sair.
  */
 export function InfoTip({ label, children, align = 'left', icon }: { label: string; children: ReactNode; align?: 'left' | 'right'; icon?: ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -21,6 +24,8 @@ export function InfoTip({ label, children, align = 'left', icon }: { label: stri
     document.addEventListener('mousedown', away); document.addEventListener('touchstart', away); document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('mousedown', away); document.removeEventListener('touchstart', away); document.removeEventListener('keydown', esc); };
   }, [shown]);
+  const [below, setBelow] = useState(false);
+  useLayoutEffect(() => { if (shown && hint) setBelow(box.current!.getBoundingClientRect().top < HINT_ROOM); }, [shown, hint]);
   // no hint, só o mouse conta como "passar por cima": no toque, o navegador simula uma saída logo depois do clique
   const over = (on: boolean) => (e: PointerEvent) => { if (e.pointerType === 'mouse') { setHover(on); if (!on) setOpen(false); } };
   const events = hint
@@ -32,7 +37,7 @@ export function InfoTip({ label, children, align = 'left', icon }: { label: stri
         {icon ?? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M12 11v5.5" /><path d="M12 7.6v.01" /></svg>}
       </button>
       {shown && (
-        <span id={id} role="tooltip" className="coops-info-pop" data-up={hint || undefined} style={{ position: 'absolute', [hint ? 'bottom' : 'top']: hint ? 'calc(100% + 8px)' : 'calc(100% + 4px)', [align === 'left' ? 'left' : 'right']: 0, zIndex: 20, width: hint ? 'max-content' : 300, maxWidth: hint ? 180 : 'calc(100vw - 48px)', boxSizing: 'border-box', borderRadius: 'var(--r-14)', background: 'var(--ink-800)', border: '1.5px solid var(--ink-600)', boxShadow: '0 24px 50px rgba(0,0,0,0.55)', padding: hint ? '10px 12px' : '12px 14px', fontSize: hint ? 'var(--fs-13)' : 'var(--fs-14)', textWrap: hint ? 'balance' : undefined, fontWeight: 400, lineHeight: 1.45, color: 'var(--paper)', textAlign: 'left', letterSpacing: 0 }}>{children}</span>
+        <span id={id} role="tooltip" className="coops-info-pop" data-hint={hint ? (below ? 'desce' : 'sobe') : undefined} style={{ position: 'absolute', [hint && !below ? 'bottom' : 'top']: hint ? 'calc(100% + 8px)' : 'calc(100% + 4px)', [align === 'left' ? 'left' : 'right']: 0, zIndex: 20, width: hint ? 'max-content' : 300, maxWidth: hint ? 180 : 'calc(100vw - 48px)', boxSizing: 'border-box', borderRadius: 'var(--r-14)', background: 'var(--ink-800)', border: '1.5px solid var(--ink-600)', boxShadow: '0 24px 50px rgba(0,0,0,0.55)', padding: hint ? '10px 12px' : '12px 14px', fontSize: hint ? 'var(--fs-13)' : 'var(--fs-14)', textWrap: hint ? 'balance' : undefined, fontWeight: 400, lineHeight: 1.45, color: 'var(--paper)', textAlign: 'left', letterSpacing: 0 }}>{children}</span>
       )}
     </span>
   );

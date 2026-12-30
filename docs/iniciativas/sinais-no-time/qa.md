@@ -31,3 +31,36 @@ Rodada completa dos roteiros (fica para o GitHub, no pull request), leitor de te
 ### Depois do parecer · 30/12/2026 (PM)
 
 O problema importante foi corrigido: quem já concordou lê, no topo do próprio check-in de saúde, que uma nota 1 ou 2 aparece em Time só para a liderança direta. Vale também para quem ganhar uma liderança depois. O roteiro novo confere o texto. Tipos, testes, build e os roteiros sinais-no-time, senhas-e-saude-telas, dados-da-pessoa e jornada-saude passaram de novo. O QA não fez uma segunda rodada, porque só um texto mudou.
+
+## Rodada 2 · 30/12/2026 · REPROVADO
+
+Ícones com hint no lugar do texto. Tipos, 828 testes, build e os roteiros sinais-no-time, time-flow, person-flow, squad-flow e senhas-e-saude-telas passaram. Um ponto do critério 11 falhou.
+
+| Critério | Resultado | Como foi verificado |
+|---|---|---|
+| 1 a 3, 5 a 7 e 10 | Passou | `e2e/sinais-no-time.mjs` |
+| 4. Sigilo | Passou | No `next start`, quem criou o projeto e outro manager recebem o mesmo antes e depois da nota baixa. No `next dev`, as três comparações falham também sem mudar dado nenhum: mudam horários, durações e códigos de depuração. A lista de pessoas é igual nas duas leituras |
+| 8. Filtro | Passou | Roteiro. A carta com sinais também entra animada em um squad, com os ícones, e fica clicável |
+| 9. Abrir o perfil | Passou | Mouse, toque e Enter na carta; nome acessível conferido |
+| 11. Ícones e hint | **Falhou** | Falha perto do topo da tela (abaixo). Passaram: posição igual sem data de entrada; mouse, toque e foco sem abrir o perfil; Esc, sair e tocar fora; hint inteiro em todas as colunas, de 320 a 1440 px, com espaço acima |
+| 12. Telas e teclado | Passou | Nome e cargo longos com os dois sinais em 390 px; um Tab por ícone |
+
+Também conferidos: o "i" de Power ups e o dos filtros seguem como antes, o AddToSquadSheet não mostra sinais, e o aviso no topo do check-in de saúde aparece para quem já concordou.
+
+### Problemas
+
+- **Importante, `dev-frontend`:** o hint sai da tela quando o ícone está perto do topo. Passos: em 390 px, rolar Time até um ícone ficar a cerca de 10 px do topo e tocar nele. Esperado: hint inteiro. Obtido: ele abre de -62 px a 0 px, todo fora da tela, e o toque parece não fazer nada. O hint sempre sobe, em qualquer largura. Sugestão: abrir para baixo quando não houver espaço acima.
+- **Detalhe da rodada 1 ainda aberto, designer:** em 390 px, o "i" fica longe de "Precisam de atenção".
+
+### Não testado
+
+Leitor de tela real, aparelho físico (o toque foi simulado no Chromium), outros navegadores e a rodada completa, que fica para o GitHub.
+
+## Rodada 3 · 30/12/2026 · APROVADO
+
+Só reteste do ponto reprovado. Build, `sinais-no-time` e `person-flow` passaram. Tipos e testes de unidade foram rodados antes, fora desta rodada.
+
+- **Critério 11 passou.** Com o ícone de -10 a 112 px do topo, em 390 e 1280 px, o hint sobe ou desce e fica sempre inteiro, no toque e no mouse. A virada, perto dos 104 px, não corta nada. No teclado, também inteiro, com o ícone perto do topo.
+- **Ícone de baixo:** com o hint aberto para baixo, mouse e teclado chegam direto a ele.
+- **Detalhe, `dev-frontend`:** no toque, o hint que desce cobre o ícone de baixo. O primeiro toque ali fecha o hint e o segundo abre o do ícone. Não reprova.
+- **Detalhe da rodada 1 ainda aberto, designer:** em 390 px, o "i" fica longe de "Precisam de atenção".

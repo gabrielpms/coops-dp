@@ -1,5 +1,5 @@
 // Sinais no Time: quem precisa de atenção, por quê, e quem recebe a saúde (docs/iniciativas/sinais-no-time).
-// Uso: source scripts/ambiente-teste.sh && npx next start -p 3000; node e2e/sinais-no-time.mjs. Só no banco descartável: envelhece datas e ciclos direto nele.
+// Uso: source scripts/ambiente-teste.sh && npx next start -p 3000; node e2e/sinais-no-time.mjs. No `next dev` a parte do sigilo falha: a resposta traz horários de depuração. Só no banco descartável: envelhece datas e ciclos direto nele.
 import { createRequire } from 'node:module';
 import { PrismaClient } from '@prisma/client';
 import { placar } from './apoio/placar.mjs';
@@ -32,7 +32,7 @@ const checkin = async (id, d) => (await j(dona, 'POST', `/api/people/${id}/event
 const criada = (id, d) => db.person.update({ where: { id }, data: { createdAt: dia(d) } });
 
 const time = async (p) => { await p.goto(`${B}/p/${pr}/time`); await p.waitForSelector('[role=tab]'); };
-const nomes = (p) => p.locator('[data-card-id^="person-"]').evaluateAll((l) => l.map((e) => (e.closest('[aria-label]') ?? e.querySelector('[aria-label^="Abrir"]')).getAttribute('aria-label')));
+const nomes = (p) => p.locator('[data-card-id^="person-"]').evaluateAll((l) => l.map((e) => (e.querySelector('[data-card-face]') ?? e).getAttribute('aria-label')));
 const nome = async (p, quem) => (await nomes(p)).find((n) => n.startsWith(`Abrir ${quem}`));
 const aba = (p) => p.locator('[role=tab]:has-text("Precisam de atenção")');
 /** O que cada um vê: abre Time e lê a carta. */
@@ -67,12 +67,21 @@ await responde(pl, leo, 5, 5, 2); confere('sem liderança, vê quem criou o proj
 console.log('\n— Filtro, ordem e teclado');
 await time(dona); await aba(dona).click(); confere('dona: saúde primeiro, depois nenhum check-in e mais dias', (await nomes(dona)).map((n) => n.split(' ')[1]).join(), 'Leo,Bia,Nina,Ana'); confere('N é o de cartas', (await aba(dona).innerText()).trim(), 'Precisam de atenção · 4');
 await time(caio); await aba(caio).click(); confere('outro manager: a ordem não entrega a saúde', (await nomes(caio)).map((n) => n.split(' ')[1]).join(), 'Rui,Bia,Nina,Ana');
-await time(bia); const ordem = (await nomes(bia)).map((n) => n.split(' ')[1]).join(); confere('em Todos segue a ordem de entrada', ordem, 'Bia,Nina,Leo,Dona,Ana,Rui,Gil,Caio');
+await time(bia); const SAUDE = A.split('. ')[1], hint = async (p) => (await p.locator('[role=tooltip]').allInnerTexts()).join(' + ').trim(), inteiro = (p) => p.locator('[role=tooltip]').evaluate((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; });
+const ordem = (await nomes(bia)).map((n) => n.split(' ')[1]).join(); confere('em Todos segue a ordem de entrada', ordem, 'Bia,Nina,Leo,Dona,Ana,Rui,Gil,Caio');
 const foco = () => bia.evaluate(() => (document.activeElement.getAttribute('aria-label') ?? document.activeElement.textContent).trim()), tab = async () => { await bia.keyboard.press('Tab'); return foco(); };
 await bia.locator('[role=tab]').first().focus(); confere('Tab: filtro', await tab(), 'Precisam de atenção · 2'); await bia.keyboard.press('Enter'); await bia.waitForSelector('[role=tab][aria-selected=true]:has-text("Precisam")');
 confere('Tab: squad e "i"', [await tab(), await tab()].join(), 'Pagamentos · 1,Quem precisa de atenção'); await bia.keyboard.press('Enter'); confere('o "i" explica', await aparece(bia, '[role=tooltip]:has-text("30 dias ou mais")')); await bia.keyboard.press('Escape'); confere('Esc fecha', await bia.locator('[role=tooltip]').count(), 0);
-confere('Tab: cartas, na ordem do filtro', [await tab(), await tab()].join(), `${A},Abrir Nina Sá. Nenhum check-in ainda`); await bia.screenshot({ path: S + '1280.png' });
-await bia.keyboard.press('Shift+Tab'); await bia.keyboard.press('Enter'); await bia.waitForURL(`**/pessoas/${ana}`); confere('Enter abre o perfil', true); confere('perfil com o mesmo texto', await aparece(bia, 'text=Saúde em baixa'));
+confere('Tab: carta, um passo por ícone e a próxima carta', [await tab(), await tab(), await tab(), await tab()].join('|'), `${A}|${SAUDE}|Sem check-in há 42 dias|Abrir Nina Sá. Nenhum check-in ainda`);
+await bia.keyboard.press('Shift+Tab'); confere('foco no ícone abre o hint', await hint(bia), 'Sem check-in há 42 dias'); await bia.keyboard.press('Enter'); confere('Enter no ícone não abre o perfil', bia.url().endsWith('/time') && await hint(bia) === 'Sem check-in há 42 dias');
+await bia.keyboard.press('Shift+Tab'); confere('no foco seguinte, só o hint dele', await hint(bia), /^Saúde em baixa/); await bia.keyboard.press('Escape'); confere('Esc fecha o hint', await hint(bia), '');
+
+console.log('\n— Hint no mouse');
+const icone = (p, quem, t) => p.locator(`[data-card-id="person-${quem}"] .coops-info[aria-label^="${t}"]`);
+await icone(bia, ana, 'Saúde').hover(); confere('mouse abre o hint da saúde, com ciclo e "Só você vê"', (await hint(bia)).replace(/\s+/g, ' '), SAUDE.replace(' · ', ' ')); confere('inteiro na tela', await inteiro(bia)); await bia.screenshot({ path: S + '1280.png' });
+await icone(bia, ana, 'Saúde').click(); confere('clicar no ícone não abre o perfil', bia.url().endsWith('/time') && /^Saúde/.test(await hint(bia))); await bia.mouse.move(5, 5); await bia.locator('[role=tooltip]').waitFor({ state: 'detached' }); confere('sair com o mouse fecha', true);
+await icone(bia, ana, 'Sem').hover(); confere('do check-in, só um hint', await hint(bia), 'Sem check-in há 42 dias'); await icone(bia, ana, 'Saúde').hover(); confere('o hint não cobre o ícone de cima', await hint(bia), /^Saúde/); await bia.mouse.move(5, 5);
+await bia.locator(`[data-card-id="person-${ana}"] [data-card-face]`).focus(); await bia.keyboard.press('Enter'); await bia.waitForURL(`**/pessoas/${ana}`); confere('Enter abre o perfil', true); confere('perfil com o mesmo texto', await aparece(bia, 'text=Saúde em baixa'));
 await dona.goto(`${B}/p/${pr}/pessoas/${ana}`); confere('perfil da Ana não conta a quem criou o projeto', /em baixa/.test(await dona.content()), false);
 
 console.log('\n— Trocar a liderança');
@@ -93,8 +102,12 @@ await pa.goto(`${B}/p/${pr}/time`); await pa.waitForURL(`**/pessoas/${ana}`); co
 console.log('\n— 390 px, textos longos e o fim dos sinais');
 await db.person.update({ where: { id: rui }, data: { name: 'Maximiliano Albuquerque de Vasconcelos Figueiredo', title: 'Especialista em Conteúdo, Acessibilidade e Experiência Internacional', createdAt: dia(300) } });
 await bia.setViewportSize({ width: 390, height: 844 }); await time(bia); await aba(bia).click(); await bia.waitForTimeout(500); confere('sem rolagem lateral', await bia.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-confere('nada cortado na carta', await bia.locator('[data-card-id^="person-"]').evaluateAll((l) => l.every((c) => [c, ...c.querySelectorAll('span')].every((e) => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === 'inline'))));
+confere('nada cortado na carta', await bia.locator('[data-card-id^="person-"]').evaluateAll((l) => l.map((c) => c.querySelector('[data-card-face]') ?? c).every((c) => [c, ...c.querySelectorAll('span')].every((e) => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === 'inline'))));
 await bia.click('button[aria-label="Quem precisa de atenção"]'); confere('balão inteiro na tela', await bia.locator('[role=tooltip]').evaluate((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })); await bia.screenshot({ path: S + '390.png', fullPage: true }); await bia.keyboard.press('Escape');
+const cel = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce', storageState: await bia.context().storageState() }), t = esperaPronta(await cel.newPage()); await time(t);
+await icone(t, rui, 'Clareza').tap(); confere('toque abre o hint sem abrir o perfil', /^Clareza de design/.test(await hint(t)) && t.url().endsWith('/time')); await t.waitForTimeout(400); confere('fica aberto e inteiro na tela', await inteiro(t)); await t.screenshot({ path: S + 'toque.png' });
+await t.tap('h1'); await icone(t, rui, 'Clareza').evaluate((e) => scrollTo(0, scrollY + e.getBoundingClientRect().top - 10)); await icone(t, rui, 'Clareza').tap(); await t.waitForTimeout(400); confere('perto do topo, o hint desce e fica inteiro', await inteiro(t) && await t.locator('[data-hint=desce]').count() === 1);
+await t.tap('h1'); await icone(t, rui, 'Nenhum').tap(); confere('tocar no outro troca o hint', await hint(t), 'Nenhum check-in ainda'); await t.tap('h1'); confere('tocar fora fecha', await hint(t), ''); await t.locator(`[data-card-id="person-${rui}"] [data-card-face]`).tap(); await t.waitForURL(`**/pessoas/${rui}`); confere('tocar no resto da carta abre o perfil', true); await cel.close();
 await bia.click('button:text-is("+ Membro")'); await bia.fill('input[aria-label="Nome da pessoa"]', 'Eva Nova'); const segue = async () => { await bia.click('button:text-is("Próxima")'); await bia.waitForTimeout(700); }; for (let i = 0; i < 5; i++) await segue();
 await bia.fill('input[aria-label="E-mail da pessoa"]', em('eva')); await bia.fill('input[aria-label="Senha provisória"]', PASS); await segue(); await bia.click('button:text-is("Criar e liberar acesso")');
 confere('"+ Membro" no filtro cria, e a carta nova aparece em Todos', await aparece(bia, 'a[aria-label="Abrir Eva Nova"]') && /^Todos · 9/.test(await bia.locator('[role=tab][aria-selected=true]').innerText()));
