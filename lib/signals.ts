@@ -42,5 +42,7 @@ export function byAttention(a: { signals: Signal[] }, b: { signals: Signal[] }):
 export const signalText = (s: Signal) => (s.kind === 'SAUDE' ? s.text : s.days === null ? 'Nenhum check-in ainda' : `Sem check-in há ${s.days} dias`);
 /** Segunda linha da saúde: de quando é a resposta e quem vê. */
 export const signalNote = (s: Signal) => (s.kind === 'SAUDE' ? `${cycleLabel(s.cycle)} · Só você vê` : null);
+/** Texto completo de um sinal, em uma linha. */
+export const signalLabel = (s: Signal) => [signalText(s), signalNote(s)].filter(Boolean).join(' · ');
 /** Nome acessível da carta: substitui o conteúdo para o leitor de tela, então leva os sinais. */
-export const cardName = (name: string, signals: Signal[]) => [`Abrir ${name}`, ...signals.map((s) => [signalText(s), signalNote(s)].filter(Boolean).join(' · '))].join('. ');
+export const cardName = (name: string, signals: Signal[]) => [`Abrir ${name}`, ...signals.map(signalLabel)].join('. ');

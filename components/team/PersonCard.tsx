@@ -4,9 +4,10 @@ import { Avatar, type AvatarConfig } from '../avatar/Avatar';
 import { DEFAULT_AVATAR_CFG } from '../avatar/AvatarEditor';
 import { CoopsLink } from '../nav/useCoopsRouter';
 import { label } from '../ds/tokens';
+import { InfoTip } from '../ds/InfoTip';
 import { Lock } from '../ds/OpenDeckBanner';
 import { SIGNAL_ICONS } from '../ds/icons/SignalIcons';
-import { signalNote, signalText, type Signal } from '@/lib/signals';
+import { signalLabel, signalNote, signalText, type Signal } from '@/lib/signals';
 
 export type PersonCardData = { id: string; name: string; title: string; avatar: AvatarConfig | null; mainSkill: string; invited?: boolean };
 
@@ -26,15 +27,25 @@ export function PersonCard({ person, top, topRight, href, onSelect, selected, ar
       <span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>{person.title || 'Sem cargo ainda'}</span>
       {person.mainSkill && <span style={{ marginTop: 10, fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--ink-900)', background: 'var(--deck-skills)', borderRadius: 'var(--r-pill)', padding: '5px 10px' }}>{person.mainSkill}</span>}
       {person.invited && <span style={{ marginTop: 8, ...label(10, '0.06em'), color: '#FFC2A6', border: '1.5px dashed #FFC2A6', borderRadius: 'var(--r-pill)', padding: '4px 8px' }}>CONVITE PENDENTE</span>}
-      {signals.map((s) => (
-        <span key={s.kind} style={{ marginTop: 'var(--sp-8)', display: 'flex', flexDirection: 'column', alignItems: 'center', fontSize: 'var(--fs-13)', lineHeight: 1.3, color: s.kind === 'SAUDE' ? 'var(--deck-saude)' : 'var(--lilac-300)' }}>
-          <span style={{ fontWeight: 600, textWrap: 'balance' }}>{SIGNAL_ICONS[s.kind]}{signalText(s)}</span>
-          {s.kind === 'SAUDE' && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-4)', fontSize: 'var(--fs-12)' }}><Lock size={11} />{signalNote(s)}</span>}
-        </span>
-      ))}
       <span role="img" aria-label="4 decks" style={{ marginTop: 'auto', paddingTop: 14, display: 'flex', gap: 'var(--sp-4)' }}>{['var(--lilac-300)', 'var(--deck-skills)', 'var(--deck-brain)', 'var(--deck-jornada)'].map((c) => <span key={c} style={{ width: 10, height: 14, borderRadius: 'var(--r-3)', background: c }} />)}</span>
     </div>
   </>);
+  // com sinais, o link e os ícones são irmãos: botão dentro de link é inválido, e a carta corta o que sai dela
+  if (href && signals.length) return (
+    <div className="coops-sig coops-enter" data-card-id={cardId}>
+      <CoopsLink className="coops-m" data-card-face href={href} aria-label={ariaLabel} style={style}>{body}</CoopsLink>
+      <div className="coops-sig-icons">
+        {signals.map((s) => (
+          <span key={s.kind} style={{ color: s.kind === 'SAUDE' ? 'var(--deck-saude)' : 'var(--lilac-300)' }}>
+            <InfoTip align="right" icon={SIGNAL_ICONS[s.kind]} label={signalLabel(s)}>
+              {signalText(s)}
+              {s.kind === 'SAUDE' && <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-4)', fontSize: 'var(--fs-12)', color: 'var(--ink-300)' }}><Lock size={11} />{signalNote(s)}</span>}
+            </InfoTip>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
   if (href) return <CoopsLink className="coops-m coops-enter" data-card-id={cardId} href={href} aria-label={ariaLabel} style={style}>{body}</CoopsLink>;
   return <button type="button" className="coops-m coops-enter" data-card-id={cardId} onClick={onSelect} aria-pressed={!!selected} aria-label={ariaLabel} style={style}>{body}</button>;
 }

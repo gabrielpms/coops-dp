@@ -1,11 +1,13 @@
 # Sinais no Time
 
-Status: pronto para merge
+Status: teste
 Pedido em: 30/12/2026 · Branch: claude/project-thread-k21i8o · PR: https://github.com/gabrielpms/coops-dp/pull/193
 
 ## Pedido
 
 Da fila do PM: a carta de cada pessoa em Time mostra quem precisa de atenção e por quê, como saúde baixa ou muito tempo sem check-in. A saúde só aparece para quem pode vê-la.
+
+Ajuste do Gabriel em 30/12/2026, depois de ver a primeira versão: "se a informação vir no card, essas coisas fossem ícones que, quando o usuário passa o mouse, aparece um hint [que] sobe. Os ícones poderiam vir abaixo da quantidade de anos da pessoa".
 
 ## Problema e objetivo
 
@@ -21,8 +23,9 @@ Hoje a carta em Time mostra cargo e skill. Para saber que alguém está mal ou f
 1. **Sinal de check-in.** "Sem check-in há 42 dias", com 30 dias ou mais desde o último não arquivado. Quem nunca teve um, e está na Coops há 30 dias ou mais, mostra "Nenhum check-in ainda". Todo manager do projeto vê, como já vê os registros.
 2. **Sinal de saúde.** O mesmo texto da carta Saúde do perfil ("Saúde em baixa", "Clareza de design em baixa"), com o ciclo da resposta e "Só você vê". Vale a última resposta, se for do ciclo atual ou do anterior e tiver alguma nota 1 ou 2; com várias, mostra a mais baixa. Só a liderança direta recebe.
 3. **Filtro "Precisam de atenção · N"**, ao lado de "Todos". Dentro dele, primeiro quem tem sinal de saúde, depois quem está há mais tempo sem check-in. Sem sinal nenhum, o filtro não aparece.
-4. **Explicação** em um "i" ao lado dos filtros: o que vira sinal e quem vê a saúde.
-5. **Aviso à pessoa.** O acordo da saúde e, para quem já concordou, o topo do próprio check-in de saúde dizem que uma nota baixa aparece em Time só para a liderança direta.
+4. **Ícones na carta.** Cada sinal é um ícone abaixo dos anos da pessoa, sem texto na carta. O texto completo aparece em um hint, que sobe a partir do ícone, ao passar o mouse, tocar ou focar com o teclado.
+5. **Explicação** em um "i" ao lado dos filtros: o que vira sinal e quem vê a saúde.
+6. **Aviso à pessoa.** O acordo da saúde e, para quem já concordou, o topo do próprio check-in de saúde dizem que uma nota baixa aparece em Time só para a liderança direta.
 
 ## O que fica de fora
 
@@ -35,7 +38,7 @@ Hoje a carta em Time mostra cargo e skill. Para saber que alguém está mal ou f
 
 | O que pode dar errado | Sinal que avisa cedo | O que faríamos |
 |---|---|---|
-| O manager abre Time numa reunião e a saúde de alguém aparece para todos | Um manager relata, ou evita abrir a tela em reunião | Esconder o texto da saúde até tocar |
+| O manager abre Time numa reunião e o ícone da saúde aparece para todos, ainda que sem o texto | Um manager relata, ou evita abrir a tela em reunião | Usar um ícone só, igual para os dois sinais |
 | Quase todo mundo aparece no filtro, e ele perde sentido | N perto do total do time | Rever o prazo de 30 dias |
 | A pessoa passa a responder só notas altas | Médias sobem sem outra mudança | Rever o texto e o sinal com o time |
 
@@ -53,11 +56,12 @@ Abre a linha do tempo da pessoa, que usa a mesma regra de quem vê a saúde.
 8. O filtro mostra só quem tem sinal, com N certo, e volta para "Todos" se o último sinal some. Com ele ativo, "+ Membro" funciona como em "Todos".
 9. Com e sem sinal, a carta continua abrindo o perfil. O nome acessível começa com "Abrir <nome>" e inclui os sinais.
 10. IC continua indo de Time para o próprio perfil.
-11. Funciona em 1280 px e 390 px, por teclado, com nome e cargo longos e os dois sinais juntos.
+11. Cada sinal é um ícone abaixo dos anos, na mesma posição mesmo sem a data de entrada. O hint abre no mouse, no toque e no foco, sem abrir o perfil; fecha com Esc, ao sair e ao tocar fora; e aparece inteiro na tela, inclusive na primeira e na última coluna e em 390 px. O resto da carta abre o perfil.
+12. Funciona em 1280 px e 390 px, por teclado, com nome e cargo longos e os dois sinais juntos.
 
 ## Design
 
-Sem área nova. Em `PersonCard`, abaixo da skill, uma linha por sinal, com ícone e texto, na cor do deck de origem (`--deck-saude` e `--lilac-300`) sobre a carta escura. A saúde leva o cadeado que o perfil já usa e "Só você vê". Filtro com `FilterPill`; explicação com `InfoTip`, fora do `tablist`. Um exemplo com os dois sinais entra em `/ds`.
+Sem área nova. Em `PersonCard`, à direita da faixa colorida, abaixo dos anos, um botão redondo por sinal, empilhados, saúde primeiro. Fundo `--ink-900` e ícone na cor do deck de origem (`--deck-saude`, `--lilac-300`), para ter contraste sobre qualquer cor de avatar. Hint no visual do balão do `InfoTip`, acima do ícone; o da saúde tem o cadeado, o ciclo e "Só você vê". O link da carta e os botões são irmãos, nunca um dentro do outro. Filtro com `FilterPill`; explicação com `InfoTip`, fora do `tablist`. Um exemplo com os dois sinais entra em `/ds`.
 
 ## Contrato
 
@@ -74,5 +78,6 @@ Sem área nova. Em `PersonCard`, abaixo da skill, uma linha por sinal, com ícon
 - 30/12/2026: 30 dias sem check-in, porque a fila já trata o check-in como mensal (PM, a confirmar no PR).
 - 30/12/2026: sem o acordo não há sinal, mesmo que a liderança ainda veja as respostas antigas no perfil. É um uso novo do dado (PM).
 - 30/12/2026: quem já concordou não precisa concordar de novo, porque quem vê é a mesma pessoa. Lê o uso novo no topo do check-in de saúde (PM, depois do QA).
+- 30/12/2026: ícones com hint abaixo dos anos, no lugar do texto (Gabriel). O hint também abre no toque e no teclado (PM).
 - 30/12/2026: filtro em vez de reordenar as cartas (PM).
 - 30/12/2026: sem discovery nem protótipo, porque a mudança cabe em componentes que já existem (PM).
