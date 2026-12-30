@@ -318,13 +318,17 @@ button.wz-skill-name{text-decoration:underline dotted;text-underline-offset:4px}
 .coops-sig:is(:hover,:has(:focus-visible))>.coops-m:not(:active){box-shadow:8px 8px 0 var(--lilac-700)!important;border-color:var(--lilac-300)!important}
 .coops-sig>.coops-m.coops-go{animation:none}
 .coops-sig.coops-enter:has(>.coops-go){animation:coopsRise 460ms cubic-bezier(.22,1,.36,1) var(--ed,var(--enter-base)) backwards,coopsPress .5s cubic-bezier(.2,.8,.2,1) 1}
-/* abaixo dos anos; 28 px à vista e 44 px de toque, um encostado no outro */
-.coops-sig-icons{position:absolute;top:38px;right:8px;display:flex;flex-direction:column;gap:var(--sp-16)}
+/* só o traço, na tinta do avatar, alinhado ao fim dos anos; o primeiro alvo de 44 px cobre também os anos, para os ícones ficarem juntos */
+.coops-sig-icons{position:absolute;top:8px;right:0;display:flex;flex-direction:column;color:var(--ink-900)}
 .coops-sig-icons>span{display:flex}
-.coops-sig .coops-info.coops-info{color:inherit;scroll-margin-top:96px}
-.coops-sig .coops-info.coops-info::before{background:var(--ink-900);border-color:var(--ink-900)}
-.coops-sig .coops-info.coops-info:is(:hover,[aria-expanded="true"])::before{border-color:currentColor}
-.coops-sig .coops-info:focus-visible{outline-color:var(--ink-900)}
+.coops-sig .coops-info.coops-info{margin:0;color:inherit;border-radius:var(--r-14);scroll-margin-top:96px}
+.coops-sig .coops-info.coops-info svg{position:absolute;left:12px;top:28px}
+.coops-sig .coops-info.coops-info::before{width:24px;height:24px;left:8px;top:24px;border:0;background:transparent}
+.coops-sig-icons>span+span .coops-info.coops-info svg{top:8px}
+.coops-sig-icons>span+span .coops-info.coops-info::before{top:4px}
+.coops-sig .coops-info.coops-info:is(:hover,[aria-expanded="true"])::before{background:color-mix(in srgb,var(--ink-900) 14%,transparent)}
+.coops-sig .coops-info.coops-info:focus-visible{outline:none}
+.coops-sig .coops-info.coops-info:focus-visible::before{outline:2px solid var(--ink-900)}
 @media (prefers-reduced-motion:reduce){.coops-sig{transition:none}}
 
 /* Entrada de cartas novas: sobem com fade, em sequência (até a 8ª). `backwards` solta o estado final e deixa hover/active livres.

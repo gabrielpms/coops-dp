@@ -1,6 +1,6 @@
 # Sinais no Time
 
-Status: pronto para merge
+Status: teste
 Pedido em: 30/12/2026 · Branch: claude/project-thread-k21i8o · PR: https://github.com/gabrielpms/coops-dp/pull/193
 
 ## Pedido
@@ -56,12 +56,22 @@ Abre a linha do tempo da pessoa, que usa a mesma regra de quem vê a saúde.
 8. O filtro mostra só quem tem sinal, com N certo, e volta para "Todos" se o último sinal some. Com ele ativo, "+ Membro" funciona como em "Todos".
 9. Com e sem sinal, a carta continua abrindo o perfil. O nome acessível começa com "Abrir <nome>" e inclui os sinais.
 10. IC continua indo de Time para o próprio perfil.
-11. Cada sinal é um ícone abaixo dos anos, na mesma posição mesmo sem a data de entrada. O hint abre no mouse, no toque e no foco, sem abrir o perfil; fecha com Esc, ao sair e ao tocar fora; e aparece inteiro na tela, inclusive na primeira e na última coluna e em 390 px. O resto da carta abre o perfil.
+11. Cada sinal é um ícone abaixo dos anos, na mesma posição mesmo sem a data de entrada. O hint abre no mouse, no toque e no foco, sem abrir o perfil; fecha com Esc, ao sair e ao tocar fora; e aparece inteiro na tela, inclusive na primeira e na última coluna e em 390 px. O resto da carta abre o perfil; o alvo do primeiro ícone inclui os anos.
 12. Funciona em 1280 px e 390 px, por teclado, com nome e cargo longos e os dois sinais juntos.
 
 ## Design
 
-Sem área nova. Em `PersonCard`, à direita da faixa colorida, abaixo dos anos, um botão redondo por sinal, empilhados, saúde primeiro. Fundo `--ink-900` e ícone na cor do deck de origem (`--deck-saude`, `--lilac-300`), para ter contraste sobre qualquer cor de avatar. Hint no visual do balão do `InfoTip`, acima do ícone; o da saúde tem o cadeado, o ciclo e "Só você vê". O link da carta e os botões são irmãos, nunca um dentro do outro. Filtro com `FilterPill`; explicação com `InfoTip`, fora do `tablist`. Um exemplo com os dois sinais entra em `/ds`.
+Protótipo: [prototipo.html](prototipo.html), com o estado anterior e três opções. Recomendada: **A · Traço em coluna**.
+
+Sem área nova. Em `components/team/PersonCard.tsx`, à direita da faixa colorida, abaixo dos anos, um ícone por sinal, empilhados, saúde primeiro.
+
+- **Ícone:** só o traço, sem disco, em `--ink-900`, a mesma tinta dos anos e do avatar (contraste de 8,3:1 no pior fundo, o coral). Continua com 16 px, de `SignalIcons.tsx`. O que distingue saúde de check-in é a forma, coração ou balão, não a cor.
+- **Posição:** o fim do ícone coincide com o fim dos anos, e o primeiro começa 5 px abaixo deles. Entre os dois ícones, 8 px. Sem data de entrada, nada muda de lugar.
+- **Toque:** dois alvos de 44 px encostados, sem sobreposição. O ícone fica fora do centro do alvo para o par ficar junto. O primeiro alvo cobre também os anos.
+- **Hover, hint aberto e foco:** disco de 24 px em `--ink-900` a 14%. No foco, soma um anel de 2 px em `--ink-900`.
+- **Hint:** visual do balão do `InfoTip`, com sombra menor. Nasce do grupo de ícones, para fora da carta, e não cobre os anos nem o outro ícone. Desce do grupo sem espaço acima. O da saúde tem o cadeado, o ciclo e "Só você vê".
+
+O link da carta e os botões são irmãos, nunca um dentro do outro. Filtro com `FilterPill`; explicação com `InfoTip`, fora do `tablist`. Um exemplo com os dois sinais entra em `/ds`. Nenhum componente ou token novo.
 
 ## Contrato
 
@@ -78,6 +88,7 @@ Sem área nova. Em `PersonCard`, à direita da faixa colorida, abaixo dos anos, 
 - 30/12/2026: 30 dias sem check-in, porque a fila já trata o check-in como mensal (PM, a confirmar no PR).
 - 30/12/2026: sem o acordo não há sinal, mesmo que a liderança ainda veja as respostas antigas no perfil. É um uso novo do dado (PM).
 - 30/12/2026: quem já concordou não precisa concordar de novo, porque quem vê é a mesma pessoa. Lê o uso novo no topo do check-in de saúde (PM, depois do QA).
+- 30/12/2026: ícones mais sutis e alinhados ao ano (Gabriel). Opção A do designer: só o traço, sem o disco escuro (PM).
 - 30/12/2026: ícones com hint abaixo dos anos, no lugar do texto (Gabriel). O hint também abre no toque e no teclado (PM).
 - 30/12/2026: filtro em vez de reordenar as cartas (PM).
 - 30/12/2026: sem discovery nem protótipo, porque a mudança cabe em componentes que já existem (PM).

@@ -36,7 +36,7 @@ export function PersonCard({ person, top, topRight, href, onSelect, selected, ar
       <CoopsLink className="coops-m" data-card-face href={href} aria-label={ariaLabel} style={style}>{body}</CoopsLink>
       <div className="coops-sig-icons">
         {signals.map((s) => (
-          <span key={s.kind} style={{ color: s.kind === 'SAUDE' ? 'var(--deck-saude)' : 'var(--lilac-300)' }}>
+          <span key={s.kind}>
             <InfoTip align="right" icon={SIGNAL_ICONS[s.kind]} label={signalLabel(s)}>
               {signalText(s)}
               {s.kind === 'SAUDE' && <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-4)', fontSize: 'var(--fs-12)', color: 'var(--ink-300)' }}><Lock size={11} />{signalNote(s)}</span>}

@@ -39,8 +39,15 @@ const aba = (p) => p.locator('[role=tab]:has-text("Precisam de atenção")');
 const ve = async (p, quem) => { await time(p); return nome(p, quem); };
 /** Tudo o que o servidor manda à página: o HTML e a resposta da navegação interna (RSC). */
 const mandado = (p) => p.evaluate(async (u) => (await Promise.all([{}, { RSC: '1' }].map(async (headers) => (await fetch(u, { headers, cache: 'no-store' })).text()))).join('\n'), `/p/${pr}/time`);
-/** O mesmo, sem o que muda a cada pedido: o código que o Next sorteia e o corte dos trechos em <script>, que repetem a resposta RSC. */
-const comparavel = async (p) => (await mandado(p)).replace(/<script.*?<\/script>/gs, '').replace(/\["\$","\$\w+","[\w-]{20,24}"/g, '').split('\n').sort().join('\n');
+/** Os dados do que foi mandado: as pessoas como o servidor as enviou, todos os textos da resposta RSC e tudo o que se lê no HTML.
+ * Compara dados, e não os bytes: a cada pedido o Next sorteia códigos e reparte os trechos de outro jeito, conforme o que fica pronto primeiro. */
+const comparavel = async (p) => {
+  const [html, rsc] = await p.evaluate((u) => Promise.all([{}, { RSC: '1' }].map(async (headers) => (await fetch(u, { headers, cache: 'no-store' })).text())), `/p/${pr}/time`);
+  const pessoas = /"persons":(\[.*?\]),"squads":/s.exec(rsc)?.[1]; if (!pessoas?.includes('Ana Prado')) throw new Error('A resposta RSC mudou de forma: não achei as pessoas');
+  const textos = [...rsc.replace(/\["\$","\$\w+","[\w-]{20,24}"/g, '').matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]).filter((t) => !t.startsWith('$')).sort();
+  const limpo = html.replace(/<(script|style)\b.*?<\/\1>/gs, ''), lido = [...limpo.matchAll(/>([^<]+)</g), ...limpo.matchAll(/ (?:aria-label|title|alt)="([^"]*)"/g)].map((m) => m[1]).sort();
+  return JSON.stringify([pessoas, textos, lido]);
+};
 const VAZOU = /SAUDE|em baixa|Só você vê/;
 
 console.log('\n— Check-in: 29 e 30 dias, arquivar e nenhum');
