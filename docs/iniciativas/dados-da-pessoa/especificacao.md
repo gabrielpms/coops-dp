@@ -1,6 +1,6 @@
 # Dados da pessoa: baixar, concordar e pedir exclusão
 
-Status: pronto para merge
+Status: no ar
 Pedido em: 29/12/2026 · Branch: claude/project-thread-rxdfhu · PR: https://github.com/gabrielpms/coops-dp/pull/192
 
 Segunda parte de "Segurança e privacidade antes do beta", da fila do PM. A primeira é `docs/iniciativas/limites-e-acesso/`. Os termos de uso e a política de privacidade são a terceira: dependem do texto aprovado pelo Gabriel.
