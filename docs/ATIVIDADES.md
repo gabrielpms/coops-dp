@@ -19,7 +19,7 @@ Ordem revista com a [lente estratégica do PM](../.claude/skills/produto/estrate
 
 | Ordem | Atividade | O que muda | Tamanho | Depende de | Evidência |
 |---|---|---|---|---|---|
-| 1 | **Segurança e privacidade antes do beta** | Termos de uso, a pessoa pode pedir e apagar os próprios dados, e as pendências da revisão de segurança ficam fechadas. Obrigatória antes de receber gente de fora. | Médio | | `docs/PRD-Coops.md`, item sobre LGPD, e a revisão de segurança, que não fica no repositório |
+| 1 | **Segurança e privacidade antes do beta** | Termos de uso, política de privacidade e aceite no cadastro. Obrigatória antes de receber gente de fora. Já entregues: os ajustes de segurança (`limites-e-acesso`) e baixar e excluir os próprios dados (`dados-da-pessoa`). | Pequeno | Dados do responsável e revisão de um advogado | `docs/PRD-Coops.md`, item sobre LGPD, e a revisão de segurança, que não fica no repositório |
 | 2 | **Sinais no Time** | A carta de cada pessoa em Time mostra quem precisa de atenção e por quê, como saúde baixa ou muito tempo sem check-in. A saúde só aparece para quem pode vê-la. | Médio | | Revisão de gestão de pessoas, prioridade 3 |
 | 3 | **Dizer se o indicador melhora subindo ou caindo** | Indicadores que devem cair, como churn, passam a mostrar progresso. | Pequeno | | QA do Ecossistema |
 | 4 | **Acertos em perfil e registros** | "Sugerir conteúdo" leva a uma tela sem ação, "Quem pode editar" aparece onde nada se edita e "Decks da" ignora o nome. | Pequeno | | Revisão de gestão de pessoas, "Ajustes pequenos" |

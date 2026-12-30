@@ -6,7 +6,7 @@ vi.mock('next/headers', () => ({ cookies: async () => ({ get: (k: string) => (s.
 vi.mock('next/navigation', () => ({ redirect: (to: string) => { throw new Error(`REDIRECT ${to}`); } }));
 vi.mock('@/lib/db', () => ({ db: {
   user: { findUnique: async () => s.user },
-  revokedSession: { findUnique: async ({ where }: any) => (s.revoked.has(where.tokenHash) ? {} : null), upsert: async ({ where }: any) => s.revoked.add(where.tokenHash), deleteMany: async () => ({}) },
+  revokedSession: { findUnique: async ({ where }: any) => (s.revoked.has(where.tokenHash) ? {} : null), createMany: async ({ data }: any) => s.revoked.add(data.tokenHash), deleteMany: async () => ({}) },
 } }));
 import { COOKIE, createSession, currentUser, destroySession, sessionUser } from '@/lib/session';
 import { requireUser, isResponse } from '@/lib/api/http';

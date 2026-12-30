@@ -39,6 +39,7 @@ await p.click('[role=radiogroup][aria-label="Meta no fim do ciclo"] button:text-
 confere('foco criado', true); await p.screenshot({ path: S + '1-jornada.png' });
 // ---- saúde
 await p.goto(`${BASE}/p/${ids.pr}/pessoas/${me}/saude`); await p.waitForSelector('h1:text-is("Check-in de saúde")');
+await p.click('button:text-is("Concordo e quero responder")'); // o acordo vem antes da primeira resposta (dados-da-pessoa.mjs)
 await p.click('button:text-is("Enviar check-in de saúde")'); confere('exige as 4 respostas', await p.locator('span[role=alert]').innerText(), /quatro cartas/);
 const rate = async (t, n) => p.click(`button[aria-label="${t}: nota ${n}"]`);
 await rate('Saúde no período', 2); await rate('Estratégia do time de design', 4); await rate('Estratégia do produto', 5); await rate('Estratégia de negócio', 4);
@@ -48,7 +49,7 @@ await p.reload(); await p.waitForTimeout(800); confere('notas do check-in contin
 await p.screenshot({ path: S + '2-saude.png' });
 // ---- manager vê o check-in da Joana, só leitura; IC não vê o da Marina
 const q = await mk(); await primeiraEntrada(q, BASE, icEmail, 'provisoria-123');
-const st = await q.evaluate(async (pid) => (await fetch(`/api/people/${pid}/health`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ saude: 1, design: 3, produto: 3, negocio: 3, note: 'Preciso de ajuda' }) })).status, ids.joana);
+const st = await q.evaluate(async (pid) => { await fetch(`/api/people/${pid}/health/consent`, { method: 'POST' }); return (await fetch(`/api/people/${pid}/health`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ saude: 1, design: 3, produto: 3, negocio: 3, note: 'Preciso de ajuda' }) })).status; }, ids.joana);
 confere('IC envia o próprio check-in', st, 201);
 // sem liderança definida, quem criou o projeto é a liderança direta e vê a saúde
 await p.goto(`${BASE}/p/${ids.pr}/pessoas/${ids.joana}/saude`); await p.waitForSelector('text=COMENTÁRIO DE JOANA'); confere('manager vê o check-in e o recado: true | sem botão de envio', await p.locator('button:text-is("Enviar check-in de saúde")').count() === 0);

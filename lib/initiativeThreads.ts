@@ -26,3 +26,11 @@ export function lerConversa(thread: unknown): Conversa | null {
   const kind = CONTEXT_KINDS.find((k) => k === id);
   return tipo === 'CONTEXTO' && kind ? { tipo, kind } : null;
 }
+
+/** Onde a conversa abre: na Conferência, se a mesa ainda não abriu; no deck, se é de um caminho que não foi para a mesa; nos outros casos, na mesa. */
+export function enderecoDaConversa(home: string, i: { status: string; tableOpenedAt: Date | null; moment: number | null }, thread: string | null, caminho: { cardId: string; toolId?: string; naMesa?: boolean } | null): string {
+  const conversa = thread ? `?conversa=${thread}` : '';
+  if (!i.tableOpenedAt && i.status !== 'ENCERRADA') return home + conversa;
+  if (caminho && !caminho.naMesa && i.tableOpenedAt && i.moment) return `${home}/momento?deck=${caminho.toolId}&carta=${caminho.cardId}&aba=conversa`;
+  return `${home}/mesa${conversa}`;
+}

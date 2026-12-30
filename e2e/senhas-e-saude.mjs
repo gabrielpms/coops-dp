@@ -61,7 +61,7 @@ const juntas = await Promise.all(Array.from({ length: 20 }, () => login('Ana', '
 ok('tentativas ao mesmo tempo também contam', juntas.filter((c) => c.res.s === 401).length === 10);
 
 // saúde: só a pessoa e a liderança direta
-await a2.r('POST', `/api/people/${ana}/health`, { saude: 2, design: 3, produto: 4, negocio: 5, note: 'nota-secreta-da-ana' });
+await a2.r('POST', `/api/people/${ana}/health/consent`); await a2.r('POST', `/api/people/${ana}/health`, { saude: 2, design: 3, produto: 4, negocio: 5, note: 'nota-secreta-da-ana' });
 const lead = async (n, memberIds) => { await own.r('POST', `/api/projects/${pr}/leaderships`, { name: n, email: em(n), password: PASS, squadIds: [], memberIds }); const c = await login(n); await c.r('POST', '/api/me/password', { newPassword: 'da-lideranca-1' }); return c; };
 const seen = async (c) => { const t = []; for (const p of ['saude', 'ciclos', '']) t.push(String((await c.r('GET', `/p/${pr}/pessoas/${ana}/${p}`.replace(/\/$/, ''))).j)); const q = new Date(), cur = String((await c.r('GET', `/p/${pr}/pessoas/${ana}/ciclos?c=${q.getFullYear()}-Q${Math.floor(q.getMonth() / 3) + 1}`)).j); return { deck: t[0].includes('nota-secreta-da-ana'), ciclos: cur.includes('nota-secreta-da-ana'), perfil: !t[2].includes('Respostas reservadas') && t[2].includes('3,5') }; };
 const all = (v) => v.deck && v.ciclos && v.perfil, none = (v) => !v.deck && !v.ciclos && !v.perfil;

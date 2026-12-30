@@ -8,11 +8,25 @@ const lift = () => document.documentElement.classList.remove('coops-leaving');
 let travel = (navigate: () => void) => navigate();
 
 /**
+ * Quando o servidor responde rápido, o React às vezes recebe a página nova e não a mostra até a próxima renderização: a tela fica com o dado antigo.
+ * Enquanto a troca estiver pendente, uma renderização leve a cada 200 ms faz o React retomá-la.
+ */
+function useNudge(pending: boolean) {
+  const [, nudge] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    if (!pending) return;
+    const t = window.setInterval(nudge, 200);
+    return () => window.clearInterval(t);
+  }, [pending]);
+}
+
+/**
  * Fica no layout raiz: tira a cortina quando a navegação termina, em vez de por tempo fixo (que revelava a página antiga em esperas longas).
  * Olha o fim da navegação, e não o endereço, que não muda quando o link leva à própria tela ou o destino redireciona de volta para ela.
  */
 export function CurtainGuard() {
   const [pending, start] = useTransition();
+  useNudge(pending); // quem pediu a troca pode já ter saído da tela, como a folha de Novidades
   useEffect(() => { travel = start; return () => { travel = (navigate) => navigate(); }; }, [start]);
   useEffect(() => {
     if (pending) return;
@@ -25,15 +39,8 @@ export function CurtainGuard() {
 /** Cortina entre páginas: escurece (html.coops-leaving, 260 ms) enquanto a navegação já começa em paralelo, então a espera do servidor e a animação não se somam. */
 export function useCoopsRouter() {
   const router = useRouter();
-  // Quando o servidor responde rápido, o React às vezes recebe a página nova e não a mostra até a próxima renderização: a tela fica com o dado antigo.
-  // Enquanto a troca estiver pendente, uma renderização leve a cada 200 ms faz o React retomá-la.
   const [pending, start] = useTransition();
-  const [, nudge] = useReducer((n: number) => n + 1, 0);
-  useEffect(() => {
-    if (!pending) return;
-    const t = window.setInterval(nudge, 200);
-    return () => window.clearInterval(t);
-  }, [pending]);
+  useNudge(pending);
   const go = useCallback((href: string, opts?: { replace?: boolean }) => {
     const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.documentElement.classList.add('coops-leaving');

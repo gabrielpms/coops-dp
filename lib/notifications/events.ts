@@ -83,6 +83,16 @@ export const notifyHealthAccess = (actor: Actor, person: Person, viewer: { id: s
   ...base(person, actor), type: 'SAUDE', userId: person.userId, title: viewer?.name ?? null, groupKey: `saude:${person.id}:${viewer?.id ?? 'ninguem'}`,
 }));
 
+/** Pedido de exclusão da conta: quem pode aprovar. A desistência usa a mesma chave, então toma o lugar do pedido ainda não lido. */
+export const notifyDeletion = (kind: 'PEDIDO' | 'DESISTENCIA', person: Actor, requestId: string, to: { userId: string; projectId: string }) => notify(() => ({
+  type: 'CONTA', actor: { id: person.id, name: person.name }, ...to, targetId: requestId, meta: { kind }, groupKey: `conta:${requestId}`,
+}));
+
+/** A liderança recusou: a própria pessoa. O motivo não entra na novidade. */
+export const notifyDeletionRefused = (actor: Actor, to: { userId: string; projectId: string }, requestId: string) => notify(() => ({
+  type: 'CONTA', actor: { id: actor.id, name: actor.name }, ...to, targetId: requestId, meta: { kind: 'RECUSA' }, groupKey: `conta-recusa:${requestId}`,
+}));
+
 /** A liderança criou uma senha provisória para a pessoa. A senha nunca entra na novidade. */
 export const notifyProvisionalPassword = (actor: Actor, person: Person) => notify(() => ({
   ...base(person, actor), type: 'ACESSO', userId: person.userId, groupKey: `acesso:${person.id}`,

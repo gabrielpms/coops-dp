@@ -20,6 +20,7 @@ export default async function SaudePage({ params }: { params: Promise<{ projectI
     <SaudeClient cycle={cycle} draft={draft?.form ?? null}
       user={{ name: user.name, email: user.email, role: user.role, avatar: user.avatar as any }}
       person={{ id: person.id, name: person.name, avatar: (person.avatar as any) ?? null }} projectId={projectId} isOwn={isOwn} leader={leader}
+      consentAt={person.healthConsentAt?.toISOString() ?? null}
       history={rows.map((r) => ({ id: r.id, cycle: r.cycle, saude: r.saude, design: r.design, produto: r.produto, negocio: r.negocio, note: r.note ?? '', at: r.createdAt.toISOString() }))}
     />
   );

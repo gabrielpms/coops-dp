@@ -23,19 +23,21 @@ export function present(n: PresentInput): { title: string; detail: string | null
   const detail = meta.reserved || !n.title ? null : cut(n.title);
   const latest = (article: string) => `${article} mais recente é de ${who}${detail ? ` · ${detail}` : ''}`;
   const event = meta.reserved ? undefined : EVENT[meta.eventType ?? ''];
-  const project = `/p/${n.projectId}`, person = `${project}/pessoas/${n.personId}`;
+  const project = `/p/${n.projectId}`;
+  // a conta de quem era o deck foi excluída: a carta abre o time
+  const deck = (d: string) => (n.personId ? `${project}/pessoas/${n.personId}/${d}` : `${project}/time`);
 
   switch (n.type as NotificationType) {
     case 'EVENTO':
-      return { title: `${who} registrou ${event ?? 'algo em Eventos'}`, detail: detail ?? 'Abra Eventos para ver o que é.', href: `${person}/eventos` };
+      return { title: `${who} registrou ${event ?? 'algo em Eventos'}`, detail: detail ?? 'Abra Eventos para ver o que é.', href: deck('eventos') };
     case 'COMENTARIO':
       return many
-        ? { title: `${n.count} comentários novos em ${event ?? 'Eventos'}`, detail: latest('O'), href: `${person}/eventos` }
-        : { title: `${who} comentou ${event ? `em ${event}` : 'algo em Eventos'}`, detail: detail ?? 'Abra Eventos para ler.', href: `${person}/eventos` };
+        ? { title: `${n.count} comentários novos em ${event ?? 'Eventos'}`, detail: latest('O'), href: deck('eventos') }
+        : { title: `${who} comentou ${event ? `em ${event}` : 'algo em Eventos'}`, detail: detail ?? 'Abra Eventos para ler.', href: deck('eventos') };
     case 'NOTA_SKILL':
-      return { title: many ? 'Suas skills têm notas novas' : `${who} deu nota em uma skill sua`, detail: many ? latest('A') : detail, href: `${person}/skills` };
+      return { title: many ? 'Suas skills têm notas novas' : `${who} deu nota em uma skill sua`, detail: many ? latest('A') : detail, href: deck('skills') };
     case 'JORNADA':
-      return { title: many ? `${n.count} cartas novas na sua jornada` : `${who} criou ${meta.kind === 'FOCO' ? 'um foco' : 'um objetivo'} na sua jornada`, detail: many ? latest('A') : detail, href: `${person}/jornada` };
+      return { title: many ? `${n.count} cartas novas na sua jornada` : `${who} criou ${meta.kind === 'FOCO' ? 'um foco' : 'um objetivo'} na sua jornada`, detail: many ? latest('A') : detail, href: deck('jornada') };
     case 'INICIATIVA':
       if (meta.kind === 'EXCLUIDA') return { title: `${who} excluiu uma iniciativa`, detail, href: `${project}/iniciativas` };
       if (meta.kind === 'PARTICIPANTE') return { title: `${who} chamou você para uma iniciativa`, detail, href: `${project}/iniciativas/${n.targetId}` };
@@ -45,15 +47,19 @@ export function present(n: PresentInput): { title: string; detail: string | null
       };
       return { title: `${who} abriu uma iniciativa`, detail, href: `${project}/iniciativas/${n.targetId}` };
     case 'ENTREGA':
-      return { title: meta.kind === 'INICIATIVA' ? `${who} colocou uma entrega no seu perfil` : meta.kind === 'CONCLUIDA' ? `${who} concluiu uma entrega do seu perfil` : `${who} registrou uma entrega`, detail, href: `${person}/entregas` };
+      return { title: meta.kind === 'INICIATIVA' ? `${who} colocou uma entrega no seu perfil` : meta.kind === 'CONCLUIDA' ? `${who} concluiu uma entrega do seu perfil` : `${who} registrou uma entrega`, detail, href: deck('entregas') };
     case 'PEDIDO':
       return { title: many ? `${n.count} pedidos de ajuda com o mesmo aviso` : `${who} pediu a sua ajuda com um aviso`, detail: many ? latest('O') : detail, href: RESOLVE[meta.action ?? '']?.(n.projectId) ?? project + '/time' };
     case 'SAUDE':
       return n.title
-        ? { title: `${n.title} passou a ver as suas respostas de saúde`, detail: `Inclui as que você já deu. Mudança feita por ${who}.`, href: `${person}/saude` }
-        : { title: 'As suas respostas de saúde ficaram só com você', detail: `Mudança feita por ${who}.`, href: `${person}/saude` };
+        ? { title: `${n.title} passou a ver as suas respostas de saúde`, detail: `Inclui as que você já deu. Mudança feita por ${who}.`, href: deck('saude') }
+        : { title: 'As suas respostas de saúde ficaram só com você', detail: `Mudança feita por ${who}.`, href: deck('saude') };
     case 'ACESSO':
       return { title: `${who} criou uma senha provisória para você`, detail: 'Suas sessões e as conexões do Claude foram encerradas. Se você não pediu, fale com a sua liderança.', href: '/admin' };
+    case 'CONTA':
+      if (meta.kind === 'RECUSA') return { title: `${who} recusou o pedido de exclusão da sua conta`, detail: 'Leia o motivo em Meus dados.', href: '/admin?dados=1' };
+      if (meta.kind === 'DESISTENCIA') return { title: `${who} desistiu de excluir a conta`, detail: 'Você não precisa fazer nada.', href: `${project}/time` };
+      return { title: `${who} pediu a exclusão da conta`, detail: 'Abra o pedido para aprovar ou recusar.', href: `/admin/exclusao/${n.targetId}` };
     default:
       return { title: `${who} fez algo no projeto`, detail: null, href: '/hub' };
   }

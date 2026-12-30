@@ -9,11 +9,12 @@ import type { UserDraft } from '@/components/admin/UserDeck';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ claude?: string }> }) {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ claude?: string; dados?: string }> }) {
   const u = await currentUser();
   if (!u) redirect('/cadastro');
   const isManager = u.role === 'MANAGER';
-  const claude = isManager ? null : { connected: await hasMcpConnection(u.id), open: (await searchParams).claude === '1' };
+  const q = await searchParams;
+  const claude = isManager ? null : { connected: await hasMcpConnection(u.id), open: q.claude === '1' };
   const [rows, projectDraft, userDraft] = await Promise.all([
     isManager ? db.project.findMany({ where: { ...accessibleWhere(u.id), ownerId: u.id }, include: { ...projectInclude, _count: { select: { ...projectInclude._count.select, leaderships: { where: { deletedAt: null } }, skillCategories: true, jobPositions: true } } }, orderBy: { createdAt: 'asc' } }) : [],
     isManager ? readProjectDraft(u.id) : null,
@@ -23,7 +24,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   return (
     <AdminClient
       user={{ id: u.id, name: u.name, email: u.email, title: u.title ?? '', phone: u.phone ?? '', avatar: u.avatar as any, role: u.role }}
-      claude={claude} projects={projects} projectDraft={projectDraft} userDraft={userDraft as UserDraft | null}
+      claude={claude} startOnMe={q.dados === '1'} projects={projects} projectDraft={projectDraft} userDraft={userDraft as UserDraft | null}
     />
   );
 }

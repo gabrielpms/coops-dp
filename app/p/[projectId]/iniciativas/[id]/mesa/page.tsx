@@ -6,6 +6,7 @@ import { projectReadiness } from '@/lib/agent/readiness';
 import { readDrafts } from '@/lib/drafts';
 import type { CloseDraft } from '@/components/initiative/CloseDeck';
 import { tableLinks } from '@/lib/initiativeLinks';
+import { enderecoDaConversa } from '@/lib/initiativeThreads';
 import { contagensDe, conversaDaIniciativa, participantesDe, totalDe } from '@/lib/initiativeTeam';
 import { oQueGuarda } from '@/lib/initiativeEdit';
 import { canDelete } from '@/lib/initiatives';
@@ -33,9 +34,8 @@ export default async function MesaPage({ params, searchParams }: { params: Promi
   const { conversa } = await searchParams;
   const found = typeof conversa === 'string' ? await conversaDaIniciativa(id, conversa) : null;
   const openThread = found ? (conversa as string) : null;
-  const home = `/p/${projectId}/iniciativas/${id}`;
-  if (!i.tableOpenedAt && i.status !== 'ENCERRADA') redirect(`${home}${openThread ? `?conversa=${openThread}` : ''}`);
-  if (found?.tipo === 'CAMINHO' && !found.naMesa && i.tableOpenedAt && i.moment) redirect(`${home}/momento?deck=${found.toolId}&carta=${found.cardId}&aba=conversa`);
+  const home = `/p/${projectId}/iniciativas/${id}`, to = enderecoDaConversa(home, i, openThread, found?.tipo === 'CAMINHO' ? found : null);
+  if (!to.startsWith(`${home}/mesa`)) redirect(to);
   const [{ paths, deliveries }, team, counts, stored] = await Promise.all([tableLinks(id, projectId, u), participantesDe(id), contagensDe(id), oQueGuarda(id)]);
   return (
     <MesaClient

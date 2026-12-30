@@ -19,3 +19,10 @@ export const HelpBuoy = () => (
     <g className="ic-bub"><circle cx="32" cy="32" r="22" /><circle cx="32" cy="32" r="9" /><path d="M25 26 16 17M39 26l9-9M25 38l-9 9M39 38l9 9" /></g>
   </svg>
 );
+
+/** Crachá: alguém pediu para excluir a conta, ou a resposta chegou. */
+export const AccountCard = () => (
+  <svg className="di" width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <g className="ic-bub"><rect x="10" y="14" width="44" height="36" rx="5" /><path d="M26 14v-4h12v4" /><circle cx="23" cy="28" r="5" /><path d="M15 42c1.5-4 4.5-6 8-6s6.5 2 8 6M38 28h10M38 36h7" /></g>
+  </svg>
+);

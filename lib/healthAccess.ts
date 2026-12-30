@@ -35,6 +35,35 @@ export async function healthAccess(personId: string, viewerId: string): Promise<
   return { canSee: p.userId === viewerId || viewer?.id === viewerId, leader: viewer?.name ?? null };
 }
 
+/** Depois destes dias sem resposta, quem criou o projeto também responde ao pedido de exclusão. */
+export const OWNER_DAYS = 15;
+const DAY = 86_400_000;
+export const daysSince = (d: Date, now = new Date()) => Math.max(0, Math.floor((now.getTime() - d.getTime()) / DAY));
+type AccountRef = { id: string; name: string };
+
+/** Quem aprova a exclusão: a liderança que vê a saúde e, depois do prazo, quem criou o projeto. Sem liderança que possa responder, quem criou o projeto responde desde o começo. */
+export function pickApprovers(leader: AccountRef | null, owner: AccountRef, days: number, able: (id: string) => boolean): AccountRef[] {
+  const l = leader && able(leader.id) ? leader : null, o = able(owner.id) ? owner : null;
+  if (!l) return o ? [o] : [];
+  return o && o.id !== l.id && days >= OWNER_DAYS ? [l, o] : [l];
+}
+
+export type ProjectApprovers = { projectId: string; projectName: string; approvers: AccountRef[] };
+/** Quem pode responder ao pedido de exclusão desta conta, em cada projeto de que ela participa. Lista vazia: não há a quem perguntar. */
+export async function deletionApprovers(client: Pick<Prisma.TransactionClient, 'person' | 'user'>, userId: string, since: Date): Promise<ProjectApprovers[]> {
+  const people = await client.person.findMany({ where: { userId, deletedAt: null, project: { deletedAt: null } }, orderBy: { createdAt: 'asc' }, select: { ...select, projectId: true, project: { select: { name: true, owner: { select: { id: true, name: true } } } } } });
+  const rows = people.map((p) => ({ p, leader: viewerOf(p) }));
+  const ids = [...new Set(rows.flatMap(({ p, leader }) => [p.project.owner.id, ...(leader ? [leader.id] : [])]))];
+  const active = new Set((await client.user.findMany({ where: { id: { in: ids }, blockedAt: null }, select: { id: true } })).map((u) => u.id));
+  const days = daysSince(since), out = new Map<string, ProjectApprovers>();
+  for (const { p, leader } of rows) {
+    const cur = out.get(p.projectId) ?? { projectId: p.projectId, projectName: p.project.name, approvers: [] };
+    const more = pickApprovers(leader, p.project.owner, days, (id) => id !== userId && active.has(id)).filter((a) => !cur.approvers.some((b) => b.id === a.id));
+    out.set(p.projectId, { ...cur, approvers: [...cur.approvers, ...more] });
+  }
+  return [...out.values()];
+}
+
 /** Quem vê as respostas de cada pessoa com conta no projeto. `viewer` nulo: ninguém além dela. */
 export type HealthViewers = Map<string, { userId: string; viewer: { id: string; name: string } | null }>;
 export async function healthViewers(projectId: string): Promise<HealthViewers> {

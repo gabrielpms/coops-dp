@@ -605,3 +605,41 @@ CREATE INDEX "InitiativeComment_initiativeId_thread_idx" ON "InitiativeComment"(
 
 -- AddForeignKey
 ALTER TABLE "InitiativeComment" ADD CONSTRAINT "InitiativeComment_initiativeId_fkey" FOREIGN KEY ("initiativeId") REFERENCES "Initiative"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AlterTable
+ALTER TABLE "Person" ADD COLUMN "healthConsentAt" TIMESTAMP(3);
+
+-- CreateTable
+CREATE TABLE "DeletionRequest" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "DeletionRequest_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "DeletionAnswer" (
+    "id" TEXT NOT NULL,
+    "requestId" TEXT NOT NULL,
+    "projectId" TEXT NOT NULL,
+    "approved" BOOLEAN NOT NULL,
+    "keepRecords" BOOLEAN NOT NULL DEFAULT false,
+    "reason" TEXT,
+    "answeredById" TEXT,
+    "answeredAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "DeletionAnswer_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "DeletionRequest_userId_key" ON "DeletionRequest"("userId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "DeletionAnswer_requestId_projectId_key" ON "DeletionAnswer"("requestId", "projectId");
+
+-- AddForeignKey
+ALTER TABLE "DeletionRequest" ADD CONSTRAINT "DeletionRequest_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "DeletionAnswer" ADD CONSTRAINT "DeletionAnswer_requestId_fkey" FOREIGN KEY ("requestId") REFERENCES "DeletionRequest"("id") ON DELETE CASCADE ON UPDATE CASCADE;

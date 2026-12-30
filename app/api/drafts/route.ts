@@ -1,6 +1,8 @@
 import { db } from '@/lib/db';
 import { draftSchema } from '@/lib/validation';
-import { isResponse, json, parse, requireUser } from '@/lib/api/http';
+import { hasHealthConsent, NO_CONSENT_MSG } from '@/lib/privacy/consent';
+import { again } from '@/lib/privacy/retry';
+import { fail, isResponse, json, parse, requireUser } from '@/lib/api/http';
 import { Prisma } from '@prisma/client';
 
 const key = (u: string, url: URL) => ({ userId_scope_entityId: { userId: u, scope: url.searchParams.get('scope') ?? '', entityId: url.searchParams.get('entityId') ?? '' } });
@@ -18,10 +20,15 @@ export async function PUT(req: Request) {
   const b = await parse(req, draftSchema);
   if (isResponse(b)) return b;
   const payload = b.payload as Prisma.InputJsonValue;
-  await db.draft.upsert({
+  const save = (tx: Pick<typeof db, 'draft'>) => tx.draft.upsert({
     where: { userId_scope_entityId: { userId: u.id, scope: b.scope, entityId: b.entityId } },
     create: { userId: u.id, scope: b.scope, entityId: b.entityId, payload }, update: { payload },
   });
+  if (b.scope === 'health') {
+    // o rascunho já traz as respostas: também depende do acordo
+    const saved = await again(() => db.$transaction(async (tx) => ((await hasHealthConsent(tx, b.entityId, u.id)) ? save(tx) : null)));
+    if (!saved) return fail(409, NO_CONSENT_MSG, { code: 'NO_CONSENT' });
+  } else await save(db);
   return json({ ok: true });
 }
 
