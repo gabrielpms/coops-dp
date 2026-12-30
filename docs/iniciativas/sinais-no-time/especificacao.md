@@ -1,6 +1,6 @@
 # Sinais no Time
 
-Status: teste
+Status: pronto para merge
 Pedido em: 30/12/2026 · Branch: claude/project-thread-k21i8o · PR: https://github.com/gabrielpms/coops-dp/pull/193
 
 ## Pedido
@@ -89,6 +89,7 @@ O link da carta e os botões são irmãos, nunca um dentro do outro. Filtro com 
 - 30/12/2026: sem o acordo não há sinal, mesmo que a liderança ainda veja as respostas antigas no perfil. É um uso novo do dado (PM).
 - 30/12/2026: quem já concordou não precisa concordar de novo, porque quem vê é a mesma pessoa. Lê o uso novo no topo do check-in de saúde (PM, depois do QA).
 - 30/12/2026: ícones mais sutis e alinhados ao ano (Gabriel). Opção A do designer: só o traço, sem o disco escuro (PM).
+- 30/12/2026: no hover, a carta com sinais sobe 2 px e não inclina. Com o movimento das outras cartas, os ícones fugiam do mouse (PM, depois do QA).
 - 30/12/2026: ícones com hint abaixo dos anos, no lugar do texto (Gabriel). O hint também abre no toque e no teclado (PM).
 - 30/12/2026: filtro em vez de reordenar as cartas (PM).
 - 30/12/2026: sem discovery nem protótipo, porque a mudança cabe em componentes que já existem (PM).

@@ -64,3 +64,29 @@ Só reteste do ponto reprovado. Build, `sinais-no-time` e `person-flow` passaram
 - **Ícone de baixo:** com o hint aberto para baixo, mouse e teclado chegam direto a ele.
 - **Detalhe, `dev-frontend`:** no toque, o hint que desce cobre o ícone de baixo. O primeiro toque ali fecha o hint e o segundo abre o do ícone. Não reprova.
 - **Detalhe da rodada 1 ainda aberto, designer:** em 390 px, o "i" fica longe de "Precisam de atenção".
+
+## Rodada 4 · 30/12/2026 · REPROVADO
+
+Ícones só no traço, alinhados aos anos (opção A). `sinais-no-time`, `time-flow` e `person-flow` passaram. Tipos, testes de unidade e build foram rodados antes, fora desta rodada. Um ponto do critério 11 falhou.
+
+**Sigilo (critério 4): passou.** Depois da nota baixa, 60 leituras de quem criou o projeto e 60 de outro manager, com mais de 700 leituras em paralelo, deram zero diferença nos dados, mesmo com a resposta chegando em até três formas. A comparação muda para a liderança direta e acusou os sete vazamentos simulados: sinal, nome acessível, lista de pessoas, contagem, número e sim/não fora das pessoas, e atributo no HTML. Números, sim/não e atributos estavam fora da comparação e entraram no roteiro. Ficam fora só os cabeçalhos e o conteúdo de `<script>`, que repete a resposta RSC e ainda passa pela busca de palavras da saúde.
+
+**Ícones: o que passou.** Cinco fundos, "11m", sem data (mesma posição), coroa em carta de 196 px sem encostar, foco visível, alvos de 44 px. O hint fica inteiro e não cobre os anos nem os ícones, perto do topo ou não, em 390 e 1280 px, com mouse, toque e teclado. No toque, o outro ícone abre com um toque só, o que resolve o detalhe da rodada 3. O `InfoTip` sem `icon` segue igual nos filtros e em Power ups.
+
+### Problemas
+
+- **Importante, `dev-frontend`:** mirar o coração com o mouse abre o hint errado. Passos: em 1280 px, carta com os dois sinais, levar o mouse de fora da carta até o centro do coração, ou abaixo dele, e parar. Esperado: hint da saúde. Obtido: "Sem check-in há 50 dias", em todas as 36 tentativas no centro e na base, de três direções e em três velocidades. No topo do coração, abre o certo. A carta sobe 8 px no hover, e o centro do coração está a 8 px do fim do alvo dele, então o ponteiro cai no alvo do check-in. Com um sinal só, a base do coração não abre hint nenhum.
+- **Importante, designer:** o alinhamento com o ano ainda não é exato. O traço do coração termina 2 px antes do fim do ano, e o do balão, 2,5 px. A caixa do ícone está quase no lugar (1 px), mas o desenho tem folga dentro dela. Foi o ponto que o Gabriel apontou.
+- **Detalhe da rodada 1 ainda aberto, designer:** em 390 px, o "i" fica longe de "Precisam de atenção".
+
+O roteiro ainda não cobre o hint errado: ele espera a carta parar antes de apontar. Vale incluir junto com a correção.
+
+## Rodada 5 · 30/12/2026 · APROVADO
+
+Só reteste dos dois pontos da rodada 4. Tipos, testes de unidade, build e `sinais-no-time` foram rodados antes, fora desta rodada.
+
+- **Alinhamento: passou.** Medido na captura, com "2a", "11m" e "<1m": o traço dos dois ícones termina de 0,25 a 0,75 px do fim do traço do ano, em 1280 e 390 px. O `left` de 14 px ficou como estava.
+- **Mouse nos ícones: passou.** Com os dois sinais, 72 de 72 tentativas no coração e 72 de 72 no balão abriram o hint certo, no topo, no centro e na base, de três direções e em três velocidades, com e sem movimento reduzido. Com um sinal só, 54 de 54 em cada ícone.
+- **Detalhe, `dev-frontend`:** no último pixel da ponta do coração (6 px abaixo do centro), com os dois sinais, ainda abre o hint do check-in.
+- **Detalhe, `dev-frontend`:** com o mouse mexendo no último pixel da borda de baixo, a carta treme. As cartas sem sinal já tremem ali e também na borda direita. Nas outras bordas da carta com sinais, não há tremor.
+- **Detalhe da rodada 1 ainda aberto, designer:** em 390 px, o "i" fica longe de "Precisam de atenção".

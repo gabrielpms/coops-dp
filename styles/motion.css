@@ -309,10 +309,11 @@ button.wz-skill-name{text-decoration:underline dotted;text-underline-offset:4px}
 @media (hover:hover){.coops-info-pop[data-hint]{pointer-events:none}} /* não cobre o ícone de cima */
 @media (prefers-reduced-motion:reduce){.coops-info,.coops-info::before{transition:none}.coops-info-pop,.coops-info-pop[data-hint]{animation:none}}
 
-/* Carta de pessoa com sinais (PersonCard): quem sobe e inclina é o invólucro, para os ícones irem junto e a carta não tremer entre o link e eles. */
+/* Carta de pessoa com sinais (PersonCard): quem sobe é o invólucro, para os ícones irem junto e a carta não tremer entre o link e eles. */
 .coops-sig{position:relative;display:grid;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .coops-sig:is(:hover,:focus-within){z-index:5}
-.coops-sig:is(:hover,:has(:focus-visible)){transform:translateY(-8px) rotate(-1.5deg)}
+/* sobe só 2 px, sem inclinar: com os 8 px das outras cartas, os ícones fugiriam do mouse e abriria o hint do vizinho */
+.coops-sig:is(:hover,:has(:focus-visible)){transform:translate(-2px,-2px)}
 .coops-sig:has(>.coops-m:active){transform:translateY(-2px) scale(.97);transition-duration:80ms}
 .coops-sig>.coops-m.coops-m{transform:none!important}
 .coops-sig:is(:hover,:has(:focus-visible))>.coops-m:not(:active){box-shadow:8px 8px 0 var(--lilac-700)!important;border-color:var(--lilac-300)!important}
@@ -322,8 +323,8 @@ button.wz-skill-name{text-decoration:underline dotted;text-underline-offset:4px}
 .coops-sig-icons{position:absolute;top:8px;right:0;display:flex;flex-direction:column;color:var(--ink-900)}
 .coops-sig-icons>span{display:flex}
 .coops-sig .coops-info.coops-info{margin:0;color:inherit;border-radius:var(--r-14);scroll-margin-top:96px}
-.coops-sig .coops-info.coops-info svg{position:absolute;left:12px;top:28px}
-.coops-sig .coops-info.coops-info::before{width:24px;height:24px;left:8px;top:24px;border:0;background:transparent}
+.coops-sig .coops-info.coops-info svg{position:absolute;left:14px;top:28px}
+.coops-sig .coops-info.coops-info::before{width:24px;height:24px;left:10px;top:24px;border:0;background:transparent}
 .coops-sig-icons>span+span .coops-info.coops-info svg{top:8px}
 .coops-sig-icons>span+span .coops-info.coops-info::before{top:4px}
 .coops-sig .coops-info.coops-info:is(:hover,[aria-expanded="true"])::before{background:color-mix(in srgb,var(--ink-900) 14%,transparent)}

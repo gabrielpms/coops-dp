@@ -39,14 +39,15 @@ const aba = (p) => p.locator('[role=tab]:has-text("Precisam de atenção")');
 const ve = async (p, quem) => { await time(p); return nome(p, quem); };
 /** Tudo o que o servidor manda à página: o HTML e a resposta da navegação interna (RSC). */
 const mandado = (p) => p.evaluate(async (u) => (await Promise.all([{}, { RSC: '1' }].map(async (headers) => (await fetch(u, { headers, cache: 'no-store' })).text()))).join('\n'), `/p/${pr}/time`);
-/** Os dados do que foi mandado: as pessoas como o servidor as enviou, todos os textos da resposta RSC e tudo o que se lê no HTML.
+/** Os dados do que foi mandado: as pessoas como o servidor as enviou, todos os textos, números e sim/não da resposta RSC e tudo o que se lê no HTML, com os atributos.
  * Compara dados, e não os bytes: a cada pedido o Next sorteia códigos e reparte os trechos de outro jeito, conforme o que fica pronto primeiro. */
 const comparavel = async (p) => {
   const [html, rsc] = await p.evaluate((u) => Promise.all([{}, { RSC: '1' }].map(async (headers) => (await fetch(u, { headers, cache: 'no-store' })).text())), `/p/${pr}/time`);
   const pessoas = /"persons":(\[.*?\]),"squads":/s.exec(rsc)?.[1]; if (!pessoas?.includes('Ana Prado')) throw new Error('A resposta RSC mudou de forma: não achei as pessoas');
   const textos = [...rsc.replace(/\["\$","\$\w+","[\w-]{20,24}"/g, '').matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]).filter((t) => !t.startsWith('$')).sort();
-  const limpo = html.replace(/<(script|style)\b.*?<\/\1>/gs, ''), lido = [...limpo.matchAll(/>([^<]+)</g), ...limpo.matchAll(/ (?:aria-label|title|alt)="([^"]*)"/g)].map((m) => m[1]).sort();
-  return JSON.stringify([pessoas, textos, lido]);
+  const valores = [...rsc.matchAll(/"[\w-]+":(?:-?[\d.]+|true|false|null)(?=[,}\]])/g)].map((m) => m[0]).sort();
+  const limpo = html.replace(/<(script|style)\b.*?<\/\1>/gs, ''), lido = [...limpo.matchAll(/>([^<]+)</g), ...limpo.matchAll(/ ((?:aria-[\w-]+|data-[\w-]+|title|alt|href|style|class)="[^"]*")/g)].map((m) => m[1]).sort();
+  return JSON.stringify([pessoas, textos, valores, lido]);
 };
 const VAZOU = /SAUDE|em baixa|Só você vê/;
 
@@ -85,6 +86,7 @@ await bia.keyboard.press('Shift+Tab'); confere('no foco seguinte, só o hint del
 
 console.log('\n— Hint no mouse');
 const icone = (p, quem, t) => p.locator(`[data-card-id="person-${quem}"] .coops-info[aria-label^="${t}"]`);
+await bia.waitForTimeout(500); const alvo = await icone(bia, ana, 'Saúde').locator('svg').boundingBox(); await bia.mouse.move(alvo.x + 120, alvo.y - 90); await bia.mouse.move(alvo.x + alvo.width / 2, alvo.y + alvo.height - 2, { steps: 8 }); await bia.waitForTimeout(500); confere('mirar a base do coração, com a carta ainda subindo, abre o hint dele', await hint(bia), /^Saúde/); await bia.mouse.move(5, 5);
 await icone(bia, ana, 'Saúde').hover(); confere('mouse abre o hint da saúde, com ciclo e "Só você vê"', (await hint(bia)).replace(/\s+/g, ' '), SAUDE.replace(' · ', ' ')); confere('inteiro na tela', await inteiro(bia)); await bia.screenshot({ path: S + '1280.png' });
 await icone(bia, ana, 'Saúde').click(); confere('clicar no ícone não abre o perfil', bia.url().endsWith('/time') && /^Saúde/.test(await hint(bia))); await bia.mouse.move(5, 5); await bia.locator('[role=tooltip]').waitFor({ state: 'detached' }); confere('sair com o mouse fecha', true);
 await icone(bia, ana, 'Sem').hover(); confere('do check-in, só um hint', await hint(bia), 'Sem check-in há 42 dias'); await icone(bia, ana, 'Saúde').hover(); confere('o hint não cobre o ícone de cima', await hint(bia), /^Saúde/); await bia.mouse.move(5, 5);
