@@ -1,6 +1,6 @@
 # Sinais no Time
 
-Status: desenvolvimento
+Status: pronto para merge
 Pedido em: 30/12/2026 · Branch: claude/project-thread-k21i8o · PR:
 
 ## Pedido
@@ -22,7 +22,7 @@ Hoje a carta em Time mostra cargo e skill. Para saber que alguém está mal ou f
 2. **Sinal de saúde.** O mesmo texto da carta Saúde do perfil ("Saúde em baixa", "Clareza de design em baixa"), com o ciclo da resposta e "Só você vê". Vale a última resposta, se for do ciclo atual ou do anterior e tiver alguma nota 1 ou 2; com várias, mostra a mais baixa. Só a liderança direta recebe.
 3. **Filtro "Precisam de atenção · N"**, ao lado de "Todos". Dentro dele, primeiro quem tem sinal de saúde, depois quem está há mais tempo sem check-in. Sem sinal nenhum, o filtro não aparece.
 4. **Explicação** em um "i" ao lado dos filtros: o que vira sinal e quem vê a saúde.
-5. **Acordo da saúde** passa a dizer que uma nota baixa aparece em Time só para a liderança direta.
+5. **Aviso à pessoa.** O acordo da saúde e, para quem já concordou, o topo do próprio check-in de saúde dizem que uma nota baixa aparece em Time só para a liderança direta.
 
 ## O que fica de fora
 
@@ -73,5 +73,6 @@ Sem área nova. Em `PersonCard`, abaixo da skill, uma linha por sinal, com ícon
 - 26/12/2026: só a pessoa e a liderança direta veem a saúde (Gabriel).
 - 30/12/2026: 30 dias sem check-in, porque a fila já trata o check-in como mensal (PM, a confirmar no PR).
 - 30/12/2026: sem o acordo não há sinal, mesmo que a liderança ainda veja as respostas antigas no perfil. É um uso novo do dado (PM).
+- 30/12/2026: quem já concordou não precisa concordar de novo, porque quem vê é a mesma pessoa. Lê o uso novo no topo do check-in de saúde (PM, depois do QA).
 - 30/12/2026: filtro em vez de reordenar as cartas (PM).
 - 30/12/2026: sem discovery nem protótipo, porque a mudança cabe em componentes que já existem (PM).

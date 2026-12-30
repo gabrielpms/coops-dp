@@ -87,7 +87,7 @@ export function SaudeClient({ user, person, projectId, isOwn, leader, consentAt,
         <OpenDeckBanner bg="var(--deck-saude)" icon={<BannerHeart />} avatar={{ ...DEFAULT_AVATAR_CFG, ...(person.avatar ?? {}) }} tileBg="#7FB8DD" tileHref={`/p/${projectId}/pessoas/${person.id}`}
           back={{ href: `/p/${projectId}/pessoas/${person.id}`, label: `${isOwn ? 'Meu perfil' : person.name}` }}
           title={isOwn ? 'Check-in de saúde' : `Saúde de ${fn}`}
-          desc={isOwn ? `Dê sua nota de 1 a 5 em cada carta. ${leader ? `Só você e ${leader} veem` : 'Só você vê'} as respostas.` : `O que ${fn} respondeu no período. Use como ponto de partida do próximo 1:1, não como avaliação.`}
+          desc={isOwn ? `Dê sua nota de 1 a 5 em cada carta. ${leader ? `Só você e ${leader} veem as respostas.${agreed ? ' Uma nota 1 ou 2 também aparece na sua carta em Time, só para a liderança direta.' : ''}` : 'Só você vê as respostas.'}` : `O que ${fn} respondeu no período. Use como ponto de partida do próximo 1:1, não como avaliação.`}
           chip={isOwn ? (leader ? `Só você e ${leader} veem` : 'Só você vê') : `Só ${fn} e você veem`} />
         {isOwn && !agreed ? <HealthConsent boxRef={main} personId={person.id} leader={leader} answered={history.length > 0} onAgreed={() => swap(true)} onErase={() => setLeaving(true)} /> : !isOwn && !last ? <p style={{ margin: 0, color: 'var(--ink-300)', fontSize: 'var(--fs-16)' }}>{fn} ainda não fez nenhum check-in de saúde.</p> : (
           <div ref={main} tabIndex={-1} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-28)', alignItems: 'flex-start', outline: 'none' }}>
