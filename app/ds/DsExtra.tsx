@@ -6,6 +6,7 @@ import { AdminCard } from '@/components/admin/AdminBanner';
 import { IconBrief, IconUsers } from '@/components/ds/icons/AdminIcons';
 import { ProjectCard } from '@/components/ds/ProjectCard';
 import { PersonCard } from '@/components/team/PersonCard';
+import { cardName, type Signal } from '@/lib/signals';
 import { SquadTableCard } from '@/components/team/SquadTableCard';
 import { InlineNotice } from '@/components/ds/InlineNotice';
 import { NewsButton } from '@/components/ds/NewsButton';
@@ -23,6 +24,7 @@ import { SKINS } from '@/components/avatar/Avatar';
 
 const row = { display: 'flex', flexWrap: 'wrap', gap: 16 } as const;
 const noop = () => {};
+const signals: Signal[] = [{ kind: 'SAUDE', text: 'Saúde em baixa', cycle: '2026-Q4' }, { kind: 'CHECKIN', days: 42 }];
 
 /** Cartas reais do app (Administração, Hub e Time), com dados de exemplo. */
 export function CardsDemo() {
@@ -40,6 +42,7 @@ export function CardsDemo() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(196px, 1fr))', gap: 20 }}>
         <PersonCard href="#" ariaLabel="Abrir Mariana" person={{ id: 'p1', name: 'Mariana Costa', title: 'Product Designer', mainSkill: 'Pesquisa', avatar: av }} top="PAGAMENTOS" topRight="2 ANOS" />
         <PersonCard href="#" ariaLabel="Abrir Ana" person={{ id: 'p2', name: 'Ana Lima', title: 'Design Lead', mainSkill: 'Estratégia', invited: true, avatar: av }} top="SEM SQUAD" topRight="NOVA" />
+        <PersonCard href="#" ariaLabel={cardName('Rui', signals)} person={{ id: 'p3', name: 'Rui Prado', title: 'UX Writer', mainSkill: 'Conteúdo', avatar: av }} top="PAGAMENTOS" topRight="8M" signals={signals} />
         <SquadTableCard href="#" squad={{ id: 's1', name: 'Pagamentos', description: 'Cuida da jornada de pagamentos' }} seats={[{ avatar: av, crown: true }, { avatar: av, crown: false }, { avatar: av, crown: false }]} />
       </div>
     </div>

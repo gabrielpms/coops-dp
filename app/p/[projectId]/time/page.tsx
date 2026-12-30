@@ -3,6 +3,7 @@ import { currentUser } from '@/lib/session';
 import { db } from '@/lib/db';
 import { accessibleWhere } from '@/lib/projects';
 import { readDraft } from '@/lib/drafts';
+import { teamSignals } from '@/lib/teamSignals';
 import { TimeClient, type TimePerson, type TimeSquad } from './TimeClient';
 import type { MemberDraft } from '@/components/team/MemberDeck';
 import type { SquadDraft } from '@/components/team/SquadDeck';
@@ -21,17 +22,19 @@ export default async function TimePage({ params }: { params: Promise<{ projectId
   const project = await db.project.findFirst({ where: { id: projectId, ...accessibleWhere(u.id) }, include: { skills: { orderBy: { position: 'asc' } } } });
   if (!project) notFound();
 
-  const [persons, squads, memberDraft, squadDraft] = await Promise.all([
+  const [persons, squads, memberDraft, squadDraft, signals] = await Promise.all([
     db.person.findMany({ where: { projectId, deletedAt: null }, orderBy: { createdAt: 'asc' }, include: { squads: { include: { squad: { select: { id: true, name: true, color: true, deletedAt: true } } } } } }),
     db.squad.findMany({ where: { projectId, deletedAt: null }, orderBy: { createdAt: 'asc' }, include: { members: { include: { person: true } } } }),
     readDraft<any>(u.id, 'member', projectId),
     readDraft<any>(u.id, 'squad', projectId),
+    teamSignals(projectId, u.id),
   ]);
 
   const people: TimePerson[] = persons.map((p) => ({
     id: p.id, name: p.name, title: p.title ?? '', avatar: (p.avatar as any) ?? null, mainSkill: p.mainSkill ?? '', joinedAt: p.joinedAt ? p.joinedAt.toISOString() : null,
     isMe: p.userId === u.id, invited: !p.userId && !!p.email,
     squadIds: p.squads.filter((m) => !m.squad.deletedAt).map((m) => m.squad.id),
+    signals: signals.get(p.id) ?? [],
   }));
   const squadList: TimeSquad[] = squads.map((s) => ({
     id: s.id, name: s.name, color: s.color, description: s.description ?? '',
