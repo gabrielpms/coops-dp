@@ -93,6 +93,7 @@ export function NewsDemo() {
     ['INICIATIVA', 'Téo Martins abriu uma iniciativa', 'Onboarding do cartão adicional', false],
     ['PEDIDO', 'Dani Rocha pediu a sua ajuda com um aviso', 'Não dá para importar telas por link do Figma', false],
     ['SAUDE', 'Marina Alves passou a ver as suas respostas de saúde', 'Inclui as que você já deu. Mudança feita por Dani Rocha.', true],
+    ['ACESSO', 'Dani Rocha criou uma senha provisória para você', 'Suas sessões e as conexões do Claude foram encerradas. Se você não pediu, fale com a sua liderança.', true],
     ['EVENTO', 'Marina Alves registrou algo em Eventos', 'Abra Eventos para ver o que é.', true],
     ['NOTA_SKILL', 'Suas skills têm notas novas', 'A mais recente é de Marina Alves · Pesquisa com usuários', true],
     ['JORNADA', 'Marina Alves criou um objetivo na sua jornada', 'Conduzir uma descoberta do começo ao fim', true],

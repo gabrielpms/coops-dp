@@ -52,6 +52,8 @@ export function present(n: PresentInput): { title: string; detail: string | null
       return n.title
         ? { title: `${n.title} passou a ver as suas respostas de saúde`, detail: `Inclui as que você já deu. Mudança feita por ${who}.`, href: `${person}/saude` }
         : { title: 'As suas respostas de saúde ficaram só com você', detail: `Mudança feita por ${who}.`, href: `${person}/saude` };
+    case 'ACESSO':
+      return { title: `${who} criou uma senha provisória para você`, detail: 'Suas sessões e as conexões do Claude foram encerradas. Se você não pediu, fale com a sua liderança.', href: '/admin' };
     default:
       return { title: `${who} fez algo no projeto`, detail: null, href: '/hub' };
   }

@@ -12,7 +12,7 @@ const PASTA = new URL('.', import.meta.url).pathname, SAIDA = '/tmp/coops-e2e';
 // Não podem rodar ao lado de outros: eles tiram uma tabela do banco por um instante.
 const SOZINHOS = ['aviso-saude', 'novidades'];
 // Usam a mesma porta de armazenamento falso: um depois do outro.
-const ANEXOS = ['mcp-flow', 'iniciativas-ic', 'iniciativas-arquivos-mesa', 'iniciativas-acabamento', 'decidir-em-conjunto', 'iniciativa-como-entrega', 'iniciativa-como-entrega-telas', 'editar-excluir-iniciativa', 'editar-excluir-bordas'];
+const ANEXOS = ['mcp-flow', 'iniciativas-ic', 'iniciativas-arquivos-mesa', 'iniciativas-acabamento', 'decidir-em-conjunto', 'iniciativa-como-entrega', 'iniciativa-como-entrega-telas', 'editar-excluir-iniciativa', 'editar-excluir-bordas', 'limites-e-acesso'];
 
 const existem = readdirSync(PASTA).filter((f) => f.endsWith('.mjs') && f !== 'rodar.mjs').map((f) => f.slice(0, -4));
 const pedidos = process.argv.slice(2), parte = /^([1-9]\d*)\/([1-9]\d*)$/.exec(process.env.PARTE ?? '1/1')?.slice(1).map(Number);

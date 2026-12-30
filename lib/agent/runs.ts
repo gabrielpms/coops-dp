@@ -1,9 +1,10 @@
 import { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
-import { travar } from '@/lib/initiativeClose';
+import { travar, TX } from '@/lib/initiativeClose';
 import { NAO_ENCONTRADA } from '@/lib/initiatives';
 import { openSecret } from '@/lib/secret';
 import { presignDownload, storageConfigured } from '@/lib/storage';
+import { throttled } from '@/lib/throttle';
 import { DEFAULT_MODEL, ENGINE_SKILLS, FRONT_KEYS, type EngineSkillKey, type StoredSkills } from './catalog';
 import { loadRunInput, type RunInput } from './context';
 import { advance, initialState, progress, tokensOf, type Deps, type RunState } from './orchestrator';
@@ -54,18 +55,31 @@ export type PublicRun = ReturnType<typeof publicRun>;
 
 export const latestRun = (initiativeId: string) => db.agentRun.findFirst({ where: { initiativeId }, orderBy: { createdAt: 'desc' } });
 
-export async function startRun(initiativeId: string, userId: string, model: string): Promise<{ id: string } | null> {
+type Limited = { limited: NonNullable<Awaited<ReturnType<typeof throttled>>> };
+
+/** Uma análise da API aberta por iniciativa: se já há uma, devolve ela. Só a análise nova conta no limite do projeto. */
+export async function startRun(initiativeId: string, userId: string, model: string): Promise<{ id: string; created: boolean } | Limited | null> {
   const input = await loadRunInput(initiativeId);
   if (!input) return null;
-  const run = await db.agentRun.create({ data: { initiativeId, createdById: userId, model, state: initialState() as unknown as Prisma.InputJsonValue, input: input as unknown as Prisma.InputJsonValue } });
-  return { id: run.id };
+  return db.$transaction(async (tx) => {
+    const i = await travar(tx, initiativeId); // quem chega junto espera aqui e encontra a análise que o primeiro criou
+    if (!i) return null;
+    const open = await tx.agentRun.findFirst({ where: { initiativeId, source: 'API', status: { in: ['QUEUED', 'RUNNING'] } }, orderBy: { createdAt: 'desc' }, select: { id: true } });
+    if (open) return { id: open.id, created: false };
+    const limited = await throttled([['analysis', i.projectId]], tx);
+    if (limited) return { limited };
+    const run = await tx.agentRun.create({ data: { initiativeId, createdById: userId, model, state: initialState() as unknown as Prisma.InputJsonValue, input: input as unknown as Prisma.InputJsonValue } });
+    return { id: run.id, created: true };
+  }, TX);
 }
 
 /** Roda o próximo passo da execução. Só um passo por vez por execução (trava com prazo); devolve o estado atual se outro já está rodando. */
-export async function advanceRun(runId: string, initiativeId: string): Promise<{ run: PublicRun } | { error: string; status: number }> {
+export async function advanceRun(runId: string, initiativeId: string): Promise<{ run: PublicRun } | Limited | { error: string; status: number }> {
   const found = await db.agentRun.findFirst({ where: { id: runId, initiativeId }, include: { initiative: { select: { projectId: true } } } });
   if (!found) return { error: 'Execução não encontrada.', status: 404 };
   if (found.status === 'DONE' || found.source === 'MCP') return { run: publicRun(found) }; // análise do MCP: quem avança é o Claude do usuário
+  // retomar uma que falhou só vale enquanto não há outra aberta na mesma iniciativa
+  if (found.status === 'FAILED' && (await db.agentRun.findFirst({ where: { initiativeId, source: 'API', status: { in: ['QUEUED', 'RUNNING'] }, id: { not: runId } }, select: { id: true } }))) return { error: 'Já há outra análise em andamento nesta iniciativa.', status: 409 };
   const now = new Date();
   const locked = await db.agentRun.updateMany({ where: { id: runId, OR: [{ lockedAt: null }, { lockedAt: { lt: new Date(now.getTime() - STEP_LOCK_MS) } }] }, data: { lockedAt: now, status: 'RUNNING', error: null } });
   if (locked.count === 0) return { run: publicRun(found) }; // outro passo em andamento
@@ -73,6 +87,11 @@ export async function advanceRun(runId: string, initiativeId: string): Promise<{
   if (!engine.ok) {
     const failed = await db.agentRun.update({ where: { id: runId }, data: { status: 'FAILED', error: engine.message, lockedAt: null } });
     return { run: publicRun(failed) };
+  }
+  const limited = await throttled([['analysisStep', found.initiative.projectId]]);
+  if (limited) { // o passo não roda: a análise volta a ficar como estava
+    await db.agentRun.update({ where: { id: runId }, data: { status: found.status, error: found.error, lockedAt: null } });
+    return { limited };
   }
   const result = await advance(found.state as unknown as RunState, found.input as unknown as RunInput, { ...engine.deps, deadline: Date.now() + STEP_BUDGET_MS });
   const tk = tokensOf(result.state);

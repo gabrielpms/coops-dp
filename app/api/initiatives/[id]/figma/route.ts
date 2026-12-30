@@ -6,6 +6,7 @@ import { CLAUDE_MAX_FILES } from '@/lib/material';
 import { MAX_FRAMES, listFrames, parseFigmaUrl, renderFrames } from '@/lib/figma';
 import { objectKey, putObject, removeObject, safeName, storageConfigured } from '@/lib/storage';
 import { openSecret } from '@/lib/secret';
+import { throttled } from '@/lib/throttle';
 
 export const maxDuration = 120;
 type Ctx = { params: Promise<{ id: string }> };
@@ -29,6 +30,8 @@ export async function POST(req: Request, { params }: Ctx) {
   const room = CLAUDE_MAX_FILES - existing.length;
   if (room <= 0) return fail(400, `A mesa já tem ${CLAUDE_MAX_FILES} arquivos, que é o máximo que o agente lê. Remova algum para importar.`);
 
+  const wait = await throttled([['figma', ctx.initiative.projectId]]);
+  if (wait) return wait;
   const frames = await listFrames(token, link);
   if (!frames.ok) return fail(frames.status === 403 || frames.status === 404 ? 422 : 502, frames.message);
   if (!frames.data.length) return fail(422, 'Não encontrei telas nesse link. Cole o link de um arquivo, página ou frame que tenha frames.');

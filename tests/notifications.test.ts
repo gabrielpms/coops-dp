@@ -76,6 +76,9 @@ describe('novidades · textos e destino', () => {
   ])('texto de %s %j × %i', (type, meta, count, title, detail) => {
     expect(present({ ...card, type, meta, count })).toMatchObject({ title, detail });
   });
+  it('ACESSO diz quem criou a senha e o que mudou, e leva a Meus dados', () => {
+    expect(present({ ...card, type: 'ACESSO', title: null })).toEqual({ title: 'Ana criou uma senha provisória para você', detail: 'Suas sessões e as conexões do Claude foram encerradas. Se você não pediu, fale com a sua liderança.', href: '/admin' });
+  });
   it('comentário em iniciativa abre a conversa; o convite, a iniciativa', () => {
     const n = { ...card, type: 'INICIATIVA' };
     expect(present({ ...n, meta: { kind: 'COMENTARIO', thread: 'CAMINHO:c1' } }).href).toBe('/p/p1/iniciativas/t1/mesa?conversa=CAMINHO:c1');

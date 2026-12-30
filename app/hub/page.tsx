@@ -17,5 +17,5 @@ export default async function HubPage() {
   ]);
   if (!rows.length && u.role === 'MANAGER' && u.onboardingStep < 3) redirect('/primeiro-acesso');
   const managers = await Promise.all(rows.map((r) => resolveProjectManager(r, u.id)));
-  return <HubClient user={{ name: u.name, email: u.email, role: u.role, avatar: u.avatar as any }} projects={rows.map((r, i) => ({ ...serializeProject(r), manager: managers[i] }))} draft={draft} />;
+  return <HubClient user={{ name: u.name, email: u.email, role: u.role, avatar: u.avatar as any }} projects={rows.map((r, i) => ({ ...serializeProject(r, u), manager: managers[i] }))} draft={draft} />;
 }

@@ -6,6 +6,13 @@ export const NewsBell = ({ size = 24, dashed = false }: { size?: number; dashed?
   </svg>
 );
 
+/** Chave: mudou o acesso da pessoa. */
+export const AccessKey = () => (
+  <svg className="di" width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <g className="ic-bub"><circle cx="20" cy="32" r="12" /><circle cx="20" cy="32" r="4" /><path d="M32 32h24v9M46 32v7" /></g>
+  </svg>
+);
+
 /** Boia: alguém pediu ajuda. */
 export const HelpBuoy = () => (
   <svg className="di" width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

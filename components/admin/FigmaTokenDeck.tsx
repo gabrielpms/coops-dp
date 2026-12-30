@@ -40,6 +40,7 @@ export function FigmaTokenDeck({ configured, last4, onClose, onSaved }: { config
     { id: 'token', size: 'lg', bg: 'var(--deck-brain)', node: (<>
       <Title>{configured ? 'Trocar o token do Figma?' : 'Cole o token pessoal do Figma'}</Title>
       <Help>{configured ? `Hoje o token termina em ${last4}. Deixe em branco para manter.` : 'Ele é cifrado e só os 4 últimos caracteres aparecem aqui. ' + GUIDES.figma.why}</Help>
+      <Help>Quem participa do projeto importa telas com este token. Prefira uma conta que alcance só os arquivos do time.</Help>
       <GuideSteps guide="figma" />
       <Input type="password" aria-label="Token pessoal do Figma" autoComplete="off" spellCheck={false} placeholder="figd_…" value={token} onChange={(e) => { setToken(e.target.value); setErrToken(null); }} />
       <Err show={!!errToken}>{errToken}</Err>

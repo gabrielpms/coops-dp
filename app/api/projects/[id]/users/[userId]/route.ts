@@ -4,6 +4,7 @@ import { adminUserPatchSchema } from '@/lib/validation';
 import { requireManagerOfProject } from '@/lib/team';
 import { deniedAccountChange, dropConnections, lockUser, provisionalLogin, usedElsewhere } from '@/lib/accounts';
 import { placeInSquad, squadInProject } from '@/lib/squadMembership';
+import { notifyProvisionalPassword } from '@/lib/notifications/events';
 import { watchHealthAccess } from '@/lib/notifications/healthChange';
 
 type Ctx = { params: Promise<{ id: string; userId: string }> };
@@ -50,6 +51,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
     return null;
   });
   if (denied) return fail(403, denied);
+  if (body.password) await notifyProvisionalPassword(ctx.user, t.person);
   if (body.squadId !== undefined) {
     const tellHealth = await watchHealthAccess(id);
     await db.$transaction((tx) => placeInSquad(tx, id, t.person.id, body.squadId ?? null));

@@ -12,5 +12,6 @@ export async function POST(_: Request, { params }: Ctx) {
   const ctx = await openInitiativeAccess(id);
   if (isResponse(ctx)) return ctx;
   const r = await advanceRun(runId, id);
+  if ('limited' in r) return r.limited;
   return 'error' in r ? fail(r.status, r.error) : json({ run: r.run });
 }
