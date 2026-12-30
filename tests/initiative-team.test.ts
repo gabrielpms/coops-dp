@@ -59,7 +59,7 @@ import * as iniciativa from '@/app/api/initiatives/[id]/route';
 import { comentar as gravarComentario, editarParticipantes } from '@/lib/initiativeTeam';
 import { renomearEntregas, soltarEntregas } from '@/lib/initiativeDelivery';
 import { db } from '@/lib/db';
-import { conversaDoCaminho, conversaDoContexto, lerConversa } from '@/lib/initiativeThreads';
+import { conversaDoCaminho, conversaDoContexto, enderecoDaConversa, lerConversa } from '@/lib/initiativeThreads';
 
 const uid = (n: number) => `3f2b8c1e-6d4a-4b7e-9c55-0a1b2c3d4e0${n}`;
 const ANA = uid(1), BRUNO = uid(2), CAIO = uid(3), FORA = uid(4), SAIU = uid(5);
@@ -393,5 +393,18 @@ describe('excluir a iniciativa', () => {
     expect(await gravarComentario(s.user, { id: 'i1', projectId: 'p1', product: 'X' }, { thread: 'INICIATIVA', text: 'oi' })).toEqual({ ok: false, status: 404, error: SUMIU });
     expect(await editarParticipantes(s.user, 'i1', { add: [ANA], remove: [] })).toEqual({ ok: false, status: 404, error: SUMIU });
     expect([s.t.initiativeComment, s.notas]).toEqual([[], []]);
+  });
+});
+
+describe('endereço da conversa', () => {
+  const home = '/p/p1/iniciativas/i1', aberta = { status: 'ABERTA', tableOpenedAt: new Date(), moment: 2 }, caminho = { cardId: 'c1', toolId: 'jtbd', naMesa: false };
+  it('caminho fora da mesa abre no deck; na mesa, na mesa', () => {
+    expect(enderecoDaConversa(home, aberta, 'CAMINHO:c1', caminho)).toBe(`${home}/momento?deck=jtbd&carta=c1&aba=conversa`);
+    expect(enderecoDaConversa(home, aberta, 'CAMINHO:c1', { ...caminho, naMesa: true })).toBe(`${home}/mesa?conversa=CAMINHO:c1`);
+  });
+  it('antes de a mesa abrir, na Conferência; encerrada sem mesa, na mesa', () => {
+    const semMesa = { ...aberta, tableOpenedAt: null };
+    expect(enderecoDaConversa(home, semMesa, 'INICIATIVA', null)).toBe(`${home}?conversa=INICIATIVA`);
+    expect(enderecoDaConversa(home, { ...semMesa, status: 'ENCERRADA' }, null, null)).toBe(`${home}/mesa`);
   });
 });
