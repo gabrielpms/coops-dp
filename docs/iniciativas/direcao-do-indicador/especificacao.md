@@ -1,6 +1,6 @@
 # Direção do indicador
 
-Status: teste
+Status: pronto para merge
 Pedido em: 31/12/2026 (fila do PM) · Branch: claude/project-thread-xfqmnp · PR:
 
 ## Pedido
@@ -91,3 +91,4 @@ Sem protótipo: cabe no que já existe. Reaproveitar `Choices` e `Err` em `EcoCa
 - 31/12 (PM): os indicadores já cadastrados ficam como "sem direção" e não mudam de leitura. Marcar todos como "Subindo" confirmaria em silêncio a suposição que causou o erro.
 - 31/12 (PM): na queda, o progresso é meta ÷ valor, o espelho da conta de subida, sem pedir campo novo. O texto diz de quanto para quanto, porque a porcentagem sozinha não mostra o ponto de partida.
 - 31/12 (PM): sem discovery nem protótipo; a resposta é conhecida e usa componentes existentes.
+- 31/12 (PM, achado do QA): o convite também aparece quando valor e meta não dão para comparar ("3 dias" e "5%"). Fica assim: a direção aparece na ficha mesmo sem progresso.
