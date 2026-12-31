@@ -1,6 +1,6 @@
 # Sinais no Time
 
-Status: pronto para merge
+Status: no ar
 Pedido em: 30/12/2026 · Branch: claude/project-thread-k21i8o · PR: https://github.com/gabrielpms/coops-dp/pull/193
 
 ## Pedido

@@ -40,10 +40,10 @@ export const SectionHead = ({ id, title, hint }: { id: string; title: string; hi
 export const RemoveLink = ({ children, busy, onClick }: { children: ReactNode; busy: boolean; onClick: () => void }) => (
   <button type="button" className="eco-link" disabled={busy} onClick={onClick} style={{ alignSelf: 'flex-start', fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--ink-900)', background: 'transparent', border: 0, minHeight: 44, padding: '6px 0', textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer' }}>{children}</button>
 );
-export const Choices = <T extends string | number>({ title, items, value, onPick, text }: { title: string; items: readonly T[]; value: T | null; onPick: (v: T) => void; text?: (v: T) => string }) => (
+export const Choices = <T extends string | number>({ title, items, value, onPick, text, invalid }: { title: string; items: readonly T[]; value: T | null; onPick: (v: T) => void; text?: (v: T) => string; invalid?: boolean }) => (
   <>
     <span style={label()}>{title}</span>
-    <div role="radiogroup" aria-label={title} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>
+    <div role="radiogroup" aria-label={title} aria-invalid={invalid} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>
       {items.map((v) => <button key={v} type="button" role="radio" aria-checked={value === v} className="tw-chip" onClick={() => onPick(v)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-13)', color: value === v ? 'var(--paper)' : 'var(--ink-900)', background: value === v ? 'var(--ink-900)' : 'transparent', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 40, minWidth: 40, padding: '6px 12px', cursor: 'pointer' }}>{text ? text(v) : v}</button>)}
     </div>
   </>
