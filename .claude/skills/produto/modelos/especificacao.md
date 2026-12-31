@@ -39,7 +39,7 @@ Pedido em: <data> · Branch: <branch> · PR: <link, quando houver>
 
 ## Design
 
-<Área nova: o que o protótipo precisa mostrar, e depois o link para prototipo.html. Área existente: tela e componentes a reaproveitar.>
+<Obrigatória sempre que envolver tela. O PM escreve o que precisa ser resolvido; o designer completa com o que muda e onde, os componentes e o link para prototipo.html, se houver. Se nada muda na tela, diga isso.>
 
 ## Contrato
 
