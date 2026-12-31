@@ -2,6 +2,7 @@ import { db } from '@/lib/db';
 import { loadPersonPage } from '@/lib/person';
 import { healthAccess } from '@/lib/healthAccess';
 import { readDraft } from '@/lib/drafts';
+import { lowHealth } from '@/lib/signals';
 import { projectCycle } from '@/lib/projectCycle';
 import { ProfileClient } from './ProfileClient';
 import { carryTitle, pendingCarry } from '@/lib/journeyCarry';
@@ -39,8 +40,6 @@ export default async function PessoaPage({ params }: { params: Promise<{ project
   const avgH = (h: { saude: number; design: number; produto: number; negocio: number }) => (h.saude + h.design + h.produto + h.negocio) / 4;
   const healthLast = healthRows[0] ?? null;
   const healthPrev = healthLast ? healthRows.find((h) => h.cycle !== healthLast.cycle) ?? null : null;
-  const DIM_LOW: Record<string, string> = { saude: 'Saúde em baixa', design: 'Clareza de design em baixa', produto: 'Clareza de produto em baixa', negocio: 'Clareza de negócio em baixa' };
-  const lowDim = healthLast ? (['saude', 'design', 'produto', 'negocio'] as const).filter((d) => healthLast[d] <= 2).sort((a, b) => healthLast[a] - healthLast[b])[0] : null;
   const skills = project.skills.map((s) => ({ name: s.name, self: ratings.find((r) => r.skillId === s.id)?.selfScore ?? 0 }));
   const rated = skills.filter((s) => s.self > 0);
   return (
@@ -56,7 +55,7 @@ export default async function PessoaPage({ params }: { params: Promise<{ project
       deliverySummary={{ total: deliveries.length, delivered: deliveries.filter((d) => d.status === 'ENTREGUE').length, ongoing: deliveries.filter((d) => d.status === 'EM_ANDAMENTO').length, paused: deliveries.filter((d) => d.status === 'PAUSADA').length, latest: deliveries[0] ? { title: deliveries[0].title } : null }}
       journeySummary={{ done: cycleProgress(objectivesOf(goalsAll)).reached, focos: focos.map((x) => x.title),  total: goalsAll.length, goals: objectivesOf(goalsAll).length, avg: cycleProgress(objectivesOf(goalsAll)).percent, first: goalsAll[0]?.title ?? null, carry: carry?.cycle && carry.goals.length ? carryTitle(carry.goals.length, carry.cycle) : null }}
       healthLocked={!healthSeen.canSee} healthLeader={healthSeen.leader}
-      healthSummary={healthLast ? { avg: avgH(healthLast), cycle: healthLast.cycle, current: healthLast.cycle === cycle, low: lowDim ? DIM_LOW[lowDim] : null, delta: healthPrev ? avgH(healthLast) - avgH(healthPrev) : null, prevCycle: healthPrev?.cycle ?? null } : null}
+      healthSummary={healthLast ? { avg: avgH(healthLast), cycle: healthLast.cycle, current: healthLast.cycle === cycle, low: lowHealth(healthLast), delta: healthPrev ? avgH(healthLast) - avgH(healthPrev) : null, prevCycle: healthPrev?.cycle ?? null } : null}
       eventSummary={{ total: eventCount + deliveries.filter((d) => d.status === 'ENTREGUE').length, last: lastEvent ? { title: lastEvent.title, type: lastEvent.type, date: lastEvent.date.toISOString().slice(0, 10) } : null, checkins: nEv('CHECKIN'), feedbacks: nEv('FEEDBACK') }}
       draft={draft}
     />

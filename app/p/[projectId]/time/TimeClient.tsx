@@ -14,11 +14,16 @@ import { MemberDeck, type MemberDraft } from '@/components/team/MemberDeck';
 import { SquadDeck, type SquadDraft } from '@/components/team/SquadDeck';
 import { label } from '@/components/ds/tokens';
 import { SquadTableCard } from '@/components/team/SquadTableCard';
+import { InfoTip } from '@/components/ds/InfoTip';
+import { byAttention, cardName, CHECKIN_DAYS, type Signal } from '@/lib/signals';
 import { PersonCard } from '@/components/team/PersonCard';
 import { AddToSquadSheet } from '@/components/team/AddToSquadSheet';
 
-export type TimePerson = { id: string; name: string; title: string; avatar: AvatarConfig | null; mainSkill: string; joinedAt: string | null; isMe: boolean; invited: boolean; squadIds: string[] };
+export type TimePerson = { id: string; name: string; title: string; avatar: AvatarConfig | null; mainSkill: string; joinedAt: string | null; isMe: boolean; invited: boolean; squadIds: string[]; signals: Signal[] };
 export type TimeSquad = { id: string; name: string; color: string; description?: string; members: { personId: string; crown: boolean }[] };
+
+/** Filtro de quem tem algum sinal. Os outros valores são 'todos' ou o id de um squad. */
+const ATTENTION = 'atencao';
 
 /** Tempo de casa: "3m" até 11 meses, "2a" depois. */
 function tenure(iso: string | null): string {
@@ -44,13 +49,17 @@ export function TimeClient({ user, project, persons, squads, memberDraft: md0, s
   const inSquad = !!curSquad;
   // com a aba de um squad aberta, adicionar pergunta primeiro: pessoa nova ou usuário já criado
   const openAdd = () => setDeck(inSquad ? 'pick' : 'member');
-  const shown = filter === 'todos' ? persons : persons.filter((p) => p.squadIds.includes(filter));
+  const attention = persons.filter((p) => p.signals.length).sort(byAttention);
+  if (filter === ATTENTION && !attention.length) setFilter('todos'); // o último sinal sumiu
+  const shown = filter === 'todos' ? persons : filter === ATTENTION ? attention : persons.filter((p) => p.squadIds.includes(filter));
   // Entrada de carta nova (membro/squad criado, pessoa adicionada ao squad): voa da carta de resumo e pousa no grid.
   const cardIds = [...squads.filter((x) => x.id === filter).map((x) => `squad-${x.id}`), ...shown.map((p) => `person-${p.id}`)];
-  const { gridRef, capture } = useDeckEntry(cardIds);
+  const { gridRef, capture } = useDeckEntry(cardIds, filter === ATTENTION ? persons.map((p) => `person-${p.id}`) : undefined);
   const squadName = (id: string) => squads.find((s) => s.id === id)?.name ?? '';
   // captura a carta de resumo ANTES de a sheet fechar; o hook anima quando a carta nova chega no grid
   const closeAndRefresh = () => { capture(); setDeck(null); refresh(); };
+  // quem acabou de entrar não tem sinal: sai do filtro de atenção para a carta nova aparecer
+  const memberSaved = () => { closeAndRefresh(); if (filter === ATTENTION) setFilter('todos'); };
   // squad novo: abre a visão dele, onde a carta da mesa do squad entra em destaque
   const squadIds = squads.map((x) => x.id).join('|');
   const knownSquads = useRef(squadIds);
@@ -96,15 +105,18 @@ export function TimeClient({ user, project, persons, squads, memberDraft: md0, s
           </section>
         )}
 
-        <div role="tablist" aria-label="Squads" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
-          {[{ id: 'todos', name: 'Todos', color: '', n: persons.length }, ...squads.map((s) => ({ id: s.id, name: s.name, color: s.color, n: s.members.length }))].map((t) => {
-            const on = filter === t.id;
-            return (
-              <FilterPill key={t.id} on={on} onClick={() => setFilter(t.id)}>
-                {t.color && <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: '50%', background: t.color, border: '1.5px solid var(--ink-900)' }} />}{t.name} · {t.n}
-              </FilterPill>
-            );
-          })}
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 'var(--sp-4)' }}>
+          <div role="tablist" aria-label="Filtrar pessoas" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
+            {[{ id: 'todos', name: 'Todos', color: '', n: persons.length }, ...(attention.length ? [{ id: ATTENTION, name: 'Precisam de atenção', color: '', n: attention.length }] : []), ...squads.map((s) => ({ id: s.id, name: s.name, color: s.color, n: s.members.length }))].map((t) => {
+              const on = filter === t.id;
+              return (
+                <FilterPill key={t.id} on={on} onClick={() => setFilter(t.id)}>
+                  {t.color && <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: '50%', background: t.color, border: '1.5px solid var(--ink-900)' }} />}{t.name} · {t.n}
+                </FilterPill>
+              );
+            })}
+          </div>
+          {attention.length > 0 && <span style={{ display: 'flex', paddingBottom: 'var(--sp-8)' }}><InfoTip align="right" label="Quem precisa de atenção">Entra aqui quem está há {CHECKIN_DAYS} dias ou mais sem check-in ou deu nota 1 ou 2 na última resposta de saúde, neste ciclo ou no anterior. A saúde só aparece para a liderança direta da pessoa.</InfoTip></span>}
         </div>
 
         <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(196px, 1fr))', gap: 'var(--sp-20)' }}>
@@ -113,7 +125,7 @@ export function TimeClient({ user, project, persons, squads, memberDraft: md0, s
               seats={[...s.members].sort((x, y) => Number(y.crown) - Number(x.crown)).map((m) => ({ avatar: persons.find((p) => p.id === m.personId)?.avatar ?? null, crown: m.crown }))} />
           ))}
           {shown.map((p) => (
-            <PersonCard key={p.id} cardId={`person-${p.id}`} href={`/p/${project.id}/pessoas/${p.id}`} ariaLabel={`Abrir ${p.name}`}
+            <PersonCard key={p.id} cardId={`person-${p.id}`} href={`/p/${project.id}/pessoas/${p.id}`} ariaLabel={cardName(p.name, p.signals)} signals={p.signals}
               person={{ id: p.id, name: p.name, title: p.title, mainSkill: p.mainSkill, invited: p.invited, avatar: p.isMe ? { ...DEFAULT_AVATAR_CFG, ...(user.avatar ?? DEFAULT_AVATAR) } : p.avatar }} // o dono usa o mesmo avatar do cabeçalho
               top={(p.squadIds[0] ? squadName(p.squadIds[0]) : 'SEM SQUAD').toUpperCase()} topRight={p.isMe ? 'VOCÊ' : tenure(p.joinedAt)} />
           ))}
@@ -123,7 +135,7 @@ export function TimeClient({ user, project, persons, squads, memberDraft: md0, s
       {deck === 'pick' && curSquad && <AddToSquadSheet projectId={project.id} squad={curSquad} onNew={() => setDeck('memberIn')} onClose={() => setDeck(null)} onSaved={closeAndRefresh}
         candidates={persons.filter((p) => !curSquad.members.some((m) => m.personId === p.id)).map((p) => ({ id: p.id, name: p.name, title: p.title, avatar: p.isMe ? { ...DEFAULT_AVATAR_CFG, ...(user.avatar ?? DEFAULT_AVATAR) } : p.avatar, mainSkill: p.mainSkill, invited: p.invited, squadName: p.squadIds[0] ? squadName(p.squadIds[0]) : null }))} />}
       {deck === 'memberIn' && curSquad && <MemberDeck projectId={project.id} skills={project.skills} lockedSquad={{ id: curSquad.id, name: curSquad.name }} draft={memberDraft} onDraftChange={setMemberDraft} onClose={() => setDeck(null)} onSaved={closeAndRefresh} />}
-      {deck === 'member' && <MemberDeck projectId={project.id} skills={project.skills} squads={squads.map((q) => ({ id: q.id, name: q.name, color: q.color }))} defaultSquadId={filter !== 'todos' ? filter : null} draft={memberDraft} onDraftChange={setMemberDraft} onClose={() => setDeck(null)} onSaved={closeAndRefresh} />}
+      {deck === 'member' && <MemberDeck projectId={project.id} skills={project.skills} squads={squads.map((q) => ({ id: q.id, name: q.name, color: q.color }))} defaultSquadId={curSquad?.id ?? null} draft={memberDraft} onDraftChange={setMemberDraft} onClose={() => setDeck(null)} onSaved={memberSaved} />}
       {deck === 'squad' && <SquadDeck projectId={project.id} persons={persons.map((p) => ({ id: p.id, name: p.name, title: p.title, avatar: p.avatar }))} draft={squadDraft} onDraftChange={setSquadDraft} onClose={() => setDeck(null)} onSaved={() => { wantSquad.current = true; closeAndRefresh(); }} />}
     </div>
   );

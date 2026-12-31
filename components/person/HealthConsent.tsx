@@ -25,7 +25,7 @@ export function HealthConsent({ personId, leader, answered, onAgreed, onErase, b
   };
   const items: [string, string][] = [
     ['O QUE É GUARDADO', 'As suas quatro notas, o comentário, se você escrever um, e a data de cada resposta.'],
-    ['QUEM VÊ', leader ? `Você e ${leader}, com o seu nome. Se a sua liderança mudar, quem passa a ver é a nova, e você recebe uma novidade.` : 'Só você, por enquanto. Se você passar a ter uma liderança com conta no projeto, ela também vê, e você recebe uma novidade.'],
+    ['QUEM VÊ', leader ? `Você e ${leader}, com o seu nome. Se a sua liderança mudar, quem passa a ver é a nova, e você recebe uma novidade. Uma nota 1 ou 2 também aparece na sua carta em Time, só para a liderança direta.` : 'Só você, por enquanto. Se você passar a ter uma liderança com conta no projeto, ela também vê, e você recebe uma novidade.'],
     ['NO SQUAD', 'As suas notas entram na média do squad, sem o seu nome.'],
     ['SE MUDAR DE IDEIA', 'Você pode retirar o acordo nesta tela. As suas respostas neste projeto são apagadas.'],
   ];

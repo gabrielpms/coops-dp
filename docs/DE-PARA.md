@@ -15,7 +15,7 @@ Legenda: ✅ alinhado · 🟡 parcial (lacunas listadas) · ⚪ não comparado e
 | 02b Primeiro acesso | `app/primeiro-acesso`, `components/wizard` | ✅ | Já era um porte fiel (classes `fa-*`, passos, cartas). Ajustados os subtítulos dos passos por estado e o aviso "Tudo isso fica na administração do projeto". |
 | 03 Hub de projetos | `app/hub` | 🟡 | Só mensagens de validação do deck "novo projeto" divergem. |
 | 04 Novo projeto | `components/wizard/ProjectDeck.tsx` | 🟡 | Mensagens de erro por carta divergem. |
-| 05 Time (manager) | `app/p/[projectId]/time`, `components/team` | ✅ | Calendário de data de entrada (`DateCalendar`, com seletores de mês/ano além do protótipo); estados vazios. |
+| 05 Time (manager) | `app/p/[projectId]/time`, `components/team` | ✅ | Calendário de data de entrada (`DateCalendar`, com seletores de mês/ano além do protótipo); estados vazios; sinais de atenção nas cartas e filtro (além do protótipo). |
 | 06 Membro (manager) | `pessoas/[personId]/ProfileClient.tsx` | ✅ | Pilhas, resumos por deck (saúde com delta e dimensão baixa, eventos por tipo, jornada atingidos/focos) e estados vazios. O botão "Ver como IC" do protótipo é só alternância de demonstração e não foi portado. |
 | 07 Meu perfil (IC) | idem | ✅ | Idem; "Autoavaliação do Qx aberta" no deck de Skills. |
 | 08 Iniciativas | `iniciativas/*`, `components/initiative` | ✅ | Deck de perguntas, carta "Nova iniciativa" animada (`in-new`/`in-plus`) e estado vazio. |

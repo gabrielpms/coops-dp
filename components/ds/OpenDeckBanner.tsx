@@ -6,7 +6,7 @@ import { BackLink } from '@/components/ds/BackLink';
 import { Button } from '@/components/ds/Button';
 import type { AlertPage } from '@/lib/alerts/rules';
 
-const Lock = ({ size }: { size: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>;
+export const Lock = ({ size }: { size: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>;
 
 /**
  * Banner único da plataforma: caixa de ícone, "Voltar", título, descrição, quadro à direita e ação.
