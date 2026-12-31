@@ -1,7 +1,7 @@
 # Direção do indicador
 
 Status: pronto para merge
-Pedido em: 31/12/2026 (fila do PM) · Branch: claude/project-thread-xfqmnp · PR:
+Pedido em: 31/12/2026 (fila do PM) · Branch: claude/project-thread-xfqmnp · PR: https://github.com/gabrielpms/coops-dp/pull/194
 
 ## Pedido
 
