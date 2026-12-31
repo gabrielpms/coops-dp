@@ -42,7 +42,7 @@ const DECKS = [
   ['apostas', 'Aposta', { tipo: 'Validando', titulo: 'Tutorial em 3 cartas', nivel: 'Alta' }, /CONFIANÇA ALTA APOSTA · VALIDANDO/, 'HIPÓTESE'],
   ['features', 'Recurso', { tipo: 'Em uso', titulo: 'Cartão virtual', valor: '64% usam' }, /64% USAM RECURSO · EM USO/, 'O QUE RESOLVE'],
   ['dims', 'Dimensão', { sugestao: 'Confiança', titulo: 'Confiança', notas: ['3', '5'] }, /DIMENSÃO Confiança .*Hoje 3 de 5 · alvo 5 de 5/, 'POR QUE IMPORTA'],
-  ['indicadores', 'Indicador', { tipo: 'Semanal', titulo: 'Ativação em 7 dias', valor: '42%', meta: '55%' }, /42% META 55% INDICADOR Ativação em 7 dias .*Semanal · meta 55%/, 'COMO É CALCULADO'],
+  ['indicadores', 'Indicador', { tipo: 'Semanal', titulo: 'Ativação em 7 dias', valor: '42%', meta: '55%', direcao: 'Subindo' }, /42% META 55% INDICADOR Ativação em 7 dias .*Semanal · meta 55%/, 'COMO É CALCULADO'],
   ['experimentos', 'Experimento', { tipo: 'Rodando', titulo: 'Selfie com guia de luz', valor: 'Conclusão do cadastro' }, /EXPERIMENTO · RODANDO .*Métrica: Conclusão do cadastro/, 'HIPÓTESE E RESULTADO'],
   ['insights', 'Insight', { tipo: 'Dados', titulo: 'Quem usa o cartão fica 2x mais' }, /INSIGHT · DADOS/, 'EVIDÊNCIA'],
 ];
@@ -54,20 +54,46 @@ for (const [id, add, f, face, rotulo] of DECKS) {
   if (f.nivel) await p.click(`${card} [role=radio]:text-is("${f.nivel}")`);
   if (f.valor) await p.fill('#eco-value', f.valor);
   if (f.meta) await p.fill('#eco-target', f.meta);
+  const opcoes = p.locator(`${card} [role=radiogroup][aria-label="ELE MELHORA"] [role=radio]`);
+  if (!f.direcao) ok(`${id}: não pergunta a direção`, await opcoes.count() === 0);
+  else {
+    const aviso = p.locator(`${card} >> text=Diga se ele melhora subindo ou caindo para seguir.`);
+    ok('direção: nada vem marcado', (await opcoes.allInnerTexts()).join() === 'Subindo,Caindo' && await opcoes.and(p.locator('[aria-checked=true]')).count() === 0 && await aviso.count() === 0);
+    await next(); ok('direção obrigatória pelo botão', await aviso.isVisible() && await p.locator('text=Escreva nome do indicador para seguir.').count() === 0);
+    await p.click(`button[aria-label="Ir para a pergunta 1"]`); await p.waitForTimeout(600); await p.click(`button[aria-label="Ir para a pergunta 3"]`); await p.waitForTimeout(600);
+    ok('direção obrigatória pelos traços', await aviso.isVisible() && await p.inputValue('#eco-value') === f.valor); await p.screenshot({ path: S + '4-direcao.png' });
+    await opcoes.filter({ hasText: f.direcao }).focus(); await p.keyboard.press('Space'); ok('direção escolhida pelo teclado', await aviso.count() === 0 && await opcoes.and(p.locator('[aria-checked=true]')).innerText() === f.direcao);
+  }
   if (f.notas) for (const i of [0, 1]) await p.locator(`${card} [role=radiogroup]`).nth(i).locator(`button:text-is("${f.notas[i]}")`).click();
   await next(); await p.click('button:text-is("Colocar no deck")');
   const c = p.locator(`[data-card-id][aria-label$="${f.titulo}"]`); await c.waitFor(); await p.waitForTimeout(1400); await p.reload(); await c.waitFor();
   const t = await txt(c); ok(`${id}: carta salva e mantida`, face.test(t), t);
   await c.click(); await p.waitForSelector(modal); const m = await txt(p.locator(modal));
-  ok(`${id}: carta em foco`, m.includes(rotulo) && m.includes(`Detalhe de ${id}.`) && m.includes('PRODUTO Nimbo Conta') && (id !== 'indicadores' || m.includes('76% da meta do ciclo')) && (id !== 'dims' || m.includes('Hoje 3 · alvo 5 · faltam 2 pontos')), m);
+  ok(`${id}: carta em foco`, m.includes(rotulo) && m.includes(`Detalhe de ${id}.`) && m.includes('PRODUTO Nimbo Conta') && (id !== 'indicadores' || m.includes('76% da meta do ciclo · falta subir de 42% para 55%') && m.includes('MELHORA Subindo')) && (id !== 'dims' || m.includes('Hoje 3 · alvo 5 · faltam 2 pontos')), m);
 }
+
+// ---- direção do indicador: o que cai, com rascunho retomado, e o que já existia sem direção
+const convite = 'Diga se ele melhora subindo ou caindo em Editar carta.', barra = (pg) => pg.locator(`${modal} .eco-prog`).evaluateAll((l) => l.map((e) => e.style.width).join());
+const abrir = async (pg, titulo) => { await pg.goto(`${eco}/${pid}/indicadores`); await pg.locator(`[data-card-id][aria-label$="${titulo}"]`).click(); await pg.waitForSelector(modal); await pg.waitForTimeout(600); return txt(pg.locator(modal)); };
+await p.goto(`${eco}/${pid}/indicadores`); await p.click('button:text-is("+ Indicador")'); await p.fill('#eco-titulo', 'Contas canceladas'); await next(); await p.fill('#eco-value', '8%'); await p.fill('#eco-target', '5%');
+const guardado = p.waitForResponse((r) => r.url().includes('/api/drafts') && (r.request().postData() ?? '').includes('"cai"')); await p.click(`${card} [role=radio]:text-is("Caindo")`); await guardado;
+await p.keyboard.press('Escape'); await p.waitForSelector(sheet, { state: 'detached' }); await p.waitForLoadState('networkidle'); await p.reload(); await p.waitForLoadState('networkidle'); await p.click('button:text-is("+ Indicador")');
+ok('direção volta no rascunho', await p.locator(`${card} [role=radio]:text-is("Caindo")`).getAttribute('aria-checked') === 'true');
+await next(); ok('resumo diz que melhora caindo', (await txt(p.locator(card))).includes('meta 5% · melhora caindo')); await p.click('button:text-is("Colocar no deck")'); await p.waitForSelector('[data-card-id][aria-label$="Contas canceladas"]'); await p.waitForTimeout(1400);
+let ind = await abrir(p, 'Contas canceladas'); ok('caindo: 8% com meta 5%', ind.includes('63% da meta do ciclo · falta cair de 8% para 5%') && ind.includes('MELHORA Caindo') && !ind.includes(convite) && await barra(p) === '63%', ind); await p.screenshot({ path: S + '5-caindo.png' });
+await p.click('button:text-is("Editar carta")'); await next(); await p.fill('#eco-value', '3%'); await next(); await p.click('button:text-is("Salvar carta")'); await p.waitForSelector(sheet, { state: 'detached' });
+ind = await abrir(p, 'Contas canceladas'); ok('caindo: 3% bate a meta, e a edição mantém a direção', ind.includes('Meta atingida') && ind.includes('MELHORA Caindo') && await barra(p) === '100%', ind);
+await call(p, 'POST', `/api/products/${pid}/cards`, { deck: 'indicadores', kind: 'Mensal', title: 'Indicador antigo', value: '3%', target: '5%' });
+ind = await abrir(p, 'Indicador antigo'); ok('sem direção: leitura de antes e convite ao manager', ind.includes('60% da meta do ciclo') && !ind.includes('falta') && !ind.includes('MELHORA') && ind.includes(convite) && await barra(p) === '60%', ind);
+await p.click('button:text-is("Editar carta")'); await next(2); await p.click('button:text-is("Salvar carta")'); await p.waitForSelector(sheet, { state: 'detached' });
+ind = await abrir(p, 'Indicador antigo'); ok('sem direção: editar sem escolher não perde nada', ind.includes('60% da meta do ciclo') && ind.includes(convite), ind);
 
 // ---- resumo das pilhas e totais nas três telas
 for (const x of [{ kind: 'Validando', title: 'Pix agendado' }, { kind: 'Em aberto', title: 'Cashback' }, { kind: 'Perdemos', title: 'Convite de amigos' }]) await call(p, 'POST', `/api/products/${pid}/cards`, { deck: 'apostas', level: 'Média', ...x });
 await p.goto(`${eco}/${pid}`); const pile = p.locator('[data-pile=apostas]');
 ok('pilha: total e tipos', /04 CARTAS .* 2 validando · 1 perdemos/.test(await txt(pile)), await txt(pile));
-ok('total no produto', (await txt(p.locator('section.coops-mban'))).includes('11 cartas 08 decks'));
-await p.goto(eco); ok('totais na lista', (await txt(p.locator('section.coops-mban'))).includes('01 produto 11 cartas 03 apostas em jogo')); await p.screenshot({ path: S + '1-produtos.png' });
+ok('total no produto', (await txt(p.locator('section.coops-mban'))).includes('13 cartas 08 decks'));
+await p.goto(eco); ok('totais na lista', (await txt(p.locator('section.coops-mban'))).includes('01 produto 13 cartas 03 apostas em jogo')); await p.screenshot({ path: S + '1-produtos.png' });
 
 // ---- filtro e passagem pelas cartas
 await p.goto(`${eco}/${pid}/apostas`); const filtros = p.locator('[aria-label="Filtrar cartas"] button');
@@ -88,7 +114,7 @@ aceitar = true; await remover(); await p.waitForSelector('[data-card-id][aria-la
 
 // ---- desligar e religar um deck
 await p.goto(`${eco}/${pid}`); await p.click('button:text-is("Editar produto")'); await next(2); await p.click(`${card} button:has-text("Apostas")`); await next(); await p.click('button:text-is("Salvar produto")'); await p.waitForSelector('[data-pile=apostas]', { state: 'detached' });
-ok('deck desligado sai e avisa', await p.locator('text=Desligados: Apostas').isVisible() && (await txt(p.locator('section.coops-mban'))).includes('07 cartas 07 decks'));
+ok('deck desligado sai e avisa', await p.locator('text=Desligados: Apostas').isVisible() && (await txt(p.locator('section.coops-mban'))).includes('09 cartas 07 decks'));
 ok('API recusa carta em deck desligado', (await call(p, 'POST', `/api/products/${pid}/cards`, { deck: 'apostas', kind: 'Validando', level: 'Alta', title: 'x' })).status === 400);
 await p.click('button:has-text("Ligar deck")'); await p.click(`${card} button:has-text("Apostas")`); await next(); await p.click('button:text-is("Salvar produto")'); await p.waitForSelector('[data-pile=apostas]'); ok('religar traz as cartas', (await txt(p.locator('[data-pile=apostas]'))).includes('03 CARTAS'));
 
@@ -98,6 +124,9 @@ await q.goto(eco); await q.waitForSelector('a[aria-label^="Abrir o produto"]'); 
 await q.goto(`${eco}/${pid}`); await q.waitForSelector('[data-pile]'); semAcao &&= await q.locator(acoes).count() === 0;
 for (const [id] of DECKS) { await q.goto(`${eco}/${pid}/${id}`); const vista = q.waitForResponse((r) => r.url().endsWith(`/${id}/seen`)).catch(() => null); await q.locator('[data-card-id]').first().click(); await q.waitForSelector(modal); semAcao &&= await q.locator(acoes).count() === 0 && await q.locator('text=Só o manager edita').isVisible(); await vista; }
 ok('IC vê as três telas e os 8 decks sem ações', semAcao);
+ind = await abrir(q, 'Indicador antigo'); ok('IC não vê o convite', ind.includes('60% da meta do ciclo') && !ind.includes(convite), ind);
+await abrir(p, 'Indicador antigo'); await p.click('button:text-is("Editar carta")'); await next(); await p.click(`${card} [role=radio]:text-is("Caindo")`); await next(); await p.click('button:text-is("Salvar carta")'); await p.waitForSelector(sheet, { state: 'detached' });
+await p.locator('[data-card-id][aria-label$="Indicador antigo"]').click(); await p.waitForSelector(modal); ind = await txt(p.locator(modal)); ok('escolher a direção troca o progresso na hora', ind.includes('Meta atingida') && !ind.includes(convite), ind);
 const insights = { deck: 'insights', kind: 'Pesquisa' }; const cid = (await call(p, 'POST', `/api/products/${pid}/cards`, { ...insights, title: 'Nova 1' })).data.card.id; await call(p, 'POST', `/api/products/${pid}/cards`, { ...insights, title: 'Nova 2' });
 const produto = { name: 'X', tagline: '', stage: 'Descoberta', color: 'azul', decks: ['visao'] }, carta = { ...insights, title: 'x' };
 const rotas = [['POST', `/api/projects/${pr}/products`, produto], ['PATCH', `/api/products/${pid}`, produto], ['DELETE', `/api/products/${pid}`], ['POST', `/api/products/${pid}/cards`, carta], ['PATCH', `/api/products/${pid}/cards/${cid}`, carta], ['DELETE', `/api/products/${pid}/cards/${cid}`]];
@@ -110,6 +139,10 @@ await q.click('[data-pile=insights] a'); await q.waitForSelector('.coops-newtag'
 // ---- 390 px e remoção do produto
 await p.setViewportSize({ width: 390, height: 844 }); const larg = [];
 for (const u of ['', `/${pid}`, `/${pid}/indicadores`]) { await p.goto(eco + u); await p.waitForSelector('h1'); larg.push(await p.evaluate(() => document.documentElement.scrollWidth)); }
+const medir = async (alvo) => larg.push(await p.evaluate(() => document.documentElement.scrollWidth), await p.locator(alvo).first().evaluate((e) => (e.scrollWidth > e.clientWidth ? 999 : 0)));
+await call(p, 'POST', `/api/products/${pid}/cards`, { deck: 'indicadores', kind: 'Mensal', title: 'Tempo de resposta', value: '8 dias', target: '5 dias', direction: 'cai' });
+await abrir(p, 'Tempo de resposta'); await medir(modal); await p.screenshot({ path: S + '6-caindo-390.png' }); await p.locator(`${modal} .eco-prog`).scrollIntoViewIfNeeded(); await p.screenshot({ path: S + '7-caindo-390-barra.png' });
+await p.goto(`${eco}/${pid}/indicadores`); await p.click('button:text-is("+ Indicador")'); await p.fill('#eco-titulo', 'Teste'); await next(2); await medir(card); await p.locator(`${card} [role=alert]`).scrollIntoViewIfNeeded(); await p.screenshot({ path: S + '8-direcao-390.png' }); await p.keyboard.press('Escape');
 ok('390 px sem rolagem horizontal', larg.every((w) => w <= 390), larg.join()); await p.screenshot({ path: S + '3-390.png' });
 await p.goto(`${eco}/${pid}`); await p.click('button:text-is("Editar produto")'); await next(3); await p.click('button:text-is("Remover este produto")'); await p.waitForURL('**/ecossistema'); await p.waitForSelector('text=O ecossistema ainda está vazio');
 ok('produto removido com confirmação', dialogs.at(-1) === 'Remover o produto Nimbo Conta? As cartas dele saem junto.');

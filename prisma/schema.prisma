@@ -857,6 +857,7 @@ model EcoCard {
   level       String     @default("") // impacto ou confiança
   value       String     @default("")
   target      String     @default("")
+  direction   String     @default("") // para que lado o indicador melhora: sobe, cai ou vazio (não informado)
   scoreNow    Int?
   scoreTarget Int?
   cycle       String // ciclo em que a carta nasceu; não muda ao editar

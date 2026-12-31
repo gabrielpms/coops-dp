@@ -28,7 +28,7 @@ import { DELETE as delCard, PATCH as editCard } from '@/app/api/products/[produc
 import { POST as seen } from '@/app/api/products/[productId]/decks/[deck]/seen/route';
 
 const prod = { name: 'Conta', tagline: 'Oi', stage: 'Descoberta', color: 'lilas', decks: ['dims', 'visao', 'visao'] };
-const full = { title: 'T', description: 'D', kind: '', level: '', value: '42%', target: '55%', scoreNow: 3, scoreTarget: 5 };
+const full = { title: 'T', description: 'D', kind: '', level: '', value: '42%', target: '55%', direction: 'cai', scoreNow: 3, scoreTarget: 5 };
 const cardOf = (deck: (typeof ECO_DECKS)[number], over = {}) => ({ ...full, deck, kind: ECO_RULES[deck].kinds?.[0] ?? 'x', level: ECO_RULES[deck].levels?.[0] ?? 'x', ...over });
 const req = (body: unknown) => new Request('http://x', { method: 'POST', body: JSON.stringify(body) });
 const ctx = (p: object) => ({ params: Promise.resolve(p) }) as any;
@@ -49,7 +49,12 @@ describe('validação do ecossistema', () => {
   });
   it.each(ECO_DECKS)('carta de %s guarda só os campos do deck', (deck) => {
     const r = ECO_RULES[deck], c = ecoCardSchema.parse(cardOf(deck));
-    expect(c).toEqual({ deck, title: 'T', description: 'D', kind: r.kinds?.[0] ?? '', level: r.levels?.[0] ?? '', value: r.value ? '42%' : '', target: r.target ? '55%' : '', scoreNow: r.score ? 3 : null, scoreTarget: r.score ? 5 : null });
+    expect(c).toEqual({ deck, title: 'T', description: 'D', kind: r.kinds?.[0] ?? '', level: r.levels?.[0] ?? '', value: r.value ? '42%' : '', target: r.target ? '55%' : '', direction: deck === 'indicadores' ? 'cai' : '', scoreNow: r.score ? 3 : null, scoreTarget: r.score ? 5 : null });
+  });
+  it('direção: aceita sobe, cai e vazio, recusa o resto, e ausente continua ausente', () => {
+    for (const direction of ['', 'sobe', 'cai']) expect(ecoCardSchema.parse(cardOf('indicadores', { direction })).direction).toBe(direction);
+    for (const direction of ['desce', 'CAI', null, 1]) expect(message(ecoCardSchema, cardOf('indicadores', { direction }))).toBe('Escolha se ele melhora subindo ou caindo.');
+    expect(ecoCardSchema.parse(cardOf('indicadores', { direction: undefined })).direction).toBeUndefined();
   });
   it('carta: recusa opção de outro deck, notas fora de 1 a 5 e textos longos', () => {
     expect(ecoCardSchema.safeParse(cardOf('visao', { kind: 'Gap' })).success).toBe(false);
@@ -99,6 +104,21 @@ describe('gravação', () => {
     expect((await editCard(req({ ...cardOf('visao'), cycle: '1999-Q1' }), ctx({ productId: 'e1', cardId: 'c1' }))).status).toBe(200);
     expect(db.ecoCard.update.mock.calls[0][0].data).not.toHaveProperty('cycle');
   });
+  it('direção: grava no indicador, recusa a inválida, zera em outro deck e, ausente, não toca no campo', async () => {
+    s.product.decks = ['visao', 'indicadores']; s.card = { deck: 'indicadores' };
+    const post = (b: unknown) => createCard(req(b), ctx({ productId: 'e1' })), patch = (b: unknown) => editCard(req(b), ctx({ productId: 'e1', cardId: 'c1' }));
+    for (const r of [await post(cardOf('indicadores', { direction: 'desce' })), await patch(cardOf('indicadores', { direction: 'desce' }))]) {
+      expect(r.status).toBe(400); expect((await r.json()).error).toBe('Escolha se ele melhora subindo ou caindo.');
+    }
+    expect(db.ecoCard.create).not.toHaveBeenCalled(); expect(db.ecoCard.update).not.toHaveBeenCalled();
+    expect((await post(cardOf('indicadores'))).status).toBe(201); expect((await post(cardOf('visao'))).status).toBe(201);
+    expect((await post(cardOf('indicadores', { direction: undefined }))).status).toBe(201);
+    expect(db.ecoCard.create.mock.calls.map((c: any) => c[0].data.direction)).toEqual(['cai', '', undefined]);
+    expect((await patch(cardOf('indicadores', { direction: 'sobe' }))).status).toBe(200);
+    expect((await patch(cardOf('indicadores', { direction: undefined }))).status).toBe(200);
+    // para o Prisma, undefined é "não mexa neste campo"
+    expect(db.ecoCard.update.mock.calls.map((c: any) => c[0].data.direction)).toEqual(['sobe', undefined]);
+  });
   it('recusa carta em deck desligado, troca de deck, carta e deck inexistentes', async () => {
     expect((await createCard(req(cardOf('insights')), ctx({ productId: 'e1' }))).status).toBe(400);
     expect((await editCard(req(cardOf('dims')), ctx({ productId: 'e1', cardId: 'c1' }))).status).toBe(400);
@@ -112,4 +132,9 @@ describe('gravação', () => {
 it('loadProduct deixa de fora as cartas de decks desligados', async () => {
   s.product = { ...s.product, name: 'Conta', cards: [{ id: 'a', deck: 'visao' }, { id: 'b', deck: 'insights' }] };
   expect((await loadProduct('p1', 'e1'))?.cards.map((c) => c.id)).toEqual(['a']);
+});
+
+it('loadProduct devolve a direção da carta', async () => {
+  s.product = { ...s.product, name: 'Conta', decks: ['indicadores'], cards: [{ id: 'a', deck: 'indicadores', direction: 'cai' }, { id: 'b', deck: 'indicadores', direction: '' }] };
+  expect((await loadProduct('p1', 'e1'))?.cards.map((c) => c.direction)).toEqual(['cai', '']);
 });

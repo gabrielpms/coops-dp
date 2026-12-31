@@ -1,6 +1,6 @@
 # Direção do indicador
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 31/12/2026 (fila do PM) · Branch: claude/project-thread-xfqmnp · PR:
 
 ## Pedido
@@ -63,7 +63,7 @@ Só há progresso quando valor e meta são números claros na mesma unidade, com
 3. Dado "Caindo", valor 3% (ou 5%) e meta 5%, mostra a barra cheia e "Meta atingida".
 4. Dado "Subindo", 42% de 55% mostra 76% e "falta subir de 42% para 55%"; 60% de 55% mostra "Meta atingida".
 5. Meta 0 caindo, unidades diferentes e texto que não é número não geram porcentagem nem erro.
-6. Dado um indicador que já existia, valor, meta, barra e textos ficam iguais aos de antes, para manager e IC. O manager vê também o convite "Diga se ele melhora subindo ou caindo em Editar carta."; o IC não vê. Sem meta, o convite não aparece.
+6. Dado um indicador que já existia, valor, meta, barra e textos ficam iguais aos de antes, para manager e IC. O manager vê também o convite "Diga se ele melhora subindo ou caindo em Editar carta."; o IC não vê. Sem valor ou sem meta, o convite não aparece, porque não há progresso a mostrar.
 7. Editar um indicador antigo sem escolher a direção continua possível e não perde dado. Escolher a direção troca o progresso na hora e some com o convite.
 8. A direção sobrevive a recarregar a página, ao rascunho e à edição. Os outros sete decks não mostram a pergunta.
 9. API: direção inválida é recusada (400); direção enviada em outro deck é descartada; um PATCH sem o campo mantém a direção gravada; IC recebe 403, outro projeto 404, sem sessão 401.

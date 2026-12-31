@@ -424,6 +424,7 @@ CREATE TABLE "EcoCard" (
     "level" TEXT NOT NULL DEFAULT '',
     "value" TEXT NOT NULL DEFAULT '',
     "target" TEXT NOT NULL DEFAULT '',
+    "direction" TEXT NOT NULL DEFAULT '',
     "scoreNow" INTEGER,
     "scoreTarget" INTEGER,
     "cycle" TEXT NOT NULL,
