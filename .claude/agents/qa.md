@@ -13,7 +13,7 @@ Parta da especificação e da plataforma rodando, não do relato dos devs. Você
 2. **Critérios de aceite, um a um**, na plataforma rodando com o banco descartável (`source scripts/ambiente-teste.sh && npx next dev -p 3000`) e o Playwright. Nunca teste em outro banco.
 3. **O que costuma quebrar:** recarregar a página e o dado continuar lá; campo vazio, longo ou inválido; clique duplo; erro da API; estado vazio; 390 px; teclado; erros no console.
 4. **Permissões, direto na API:** IC tentando ação de manager, pessoa de outro projeto e pessoa sem sessão.
-5. **Fidelidade** ao `prototipo.html` ou às telas vizinhas, em 1280 px e 390 px, olhando as imagens.
+5. **Fidelidade** à seção "Design" da especificação, ao `prototipo.html`, se houver, e às telas vizinhas, em 1280 px e 390 px, olhando as imagens. Se a mudança envolve tela e o design não passou pelo `designer`, aponte ao PM como problema importante.
 6. **Diff completo** (`git diff origin/main` e arquivos novos): mudança fora do escopo, dado exposto, alteração destrutiva em `prisma/schema.prisma`.
 7. **Regressão:** os fluxos de `e2e/` das áreas tocadas (`node e2e/rodar.mjs <nome> <nome>`, ou sem nome para todos, com `npx next build && npx next start -p 3000`). Se um falhar, rode-o também na `main`, em outra pasta (`git worktree`), antes de culpar a mudança.
 
