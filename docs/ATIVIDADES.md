@@ -20,10 +20,9 @@ Ordem revista com a [lente estratégica do PM](../.claude/skills/produto/estrate
 | Ordem | Atividade | O que muda | Tamanho | Depende de | Evidência |
 |---|---|---|---|---|---|
 | 1 | **Segurança e privacidade antes do beta** | Termos de uso, política de privacidade e aceite no cadastro. Obrigatória antes de receber gente de fora. Já entregues: os ajustes de segurança (`limites-e-acesso`) e baixar e excluir os próprios dados (`dados-da-pessoa`). | Pequeno | Dados do responsável e revisão de um advogado | `docs/PRD-Coops.md`, item sobre LGPD, e a revisão de segurança, que não fica no repositório |
-| 2 | **Dizer se o indicador melhora subindo ou caindo** | Indicadores que devem cair, como churn, passam a mostrar progresso. | Pequeno | | QA do Ecossistema |
-| 3 | **Acertos em perfil e registros** | "Sugerir conteúdo" leva a uma tela sem ação, "Quem pode editar" aparece onde nada se edita e "Decks da" ignora o nome. | Pequeno | | Revisão de gestão de pessoas, "Ajustes pequenos" |
-| 4 | **Toque e leitura no celular** | Botões com no mínimo 44 px e textos com no mínimo 11 px, como pede o PRD. Inclui o botão da direita, que passa da borda nos decks com mais cartas. | Pequeno | | Revisão de consistência do design |
-| 5 | **Contar os sinais de uso** | Quantas pessoas tiveram check-in no mês, quantos combinados foram retomados e quantas iniciativas têm mais de uma pessoa e resultado registrado. Sem esse ponto de partida, o beta não mostra se algo melhorou. | Médio | | Os dados já são gravados, mas nada os conta |
+| 2 | **Acertos em perfil e registros** | "Sugerir conteúdo" leva a uma tela sem ação, "Quem pode editar" aparece onde nada se edita e "Decks da" ignora o nome. | Pequeno | | Revisão de gestão de pessoas, "Ajustes pequenos" |
+| 3 | **Toque e leitura no celular** | Botões com no mínimo 44 px e textos com no mínimo 11 px, como pede o PRD. Inclui o botão da direita, que passa da borda nos decks com mais cartas. | Pequeno | | Revisão de consistência do design |
+| 4 | **Contar os sinais de uso** | Quantas pessoas tiveram check-in no mês, quantos combinados foram retomados e quantas iniciativas têm mais de uma pessoa e resultado registrado. Sem esse ponto de partida, o beta não mostra se algo melhorou. | Médio | | Os dados já são gravados, mas nada os conta |
 
 ### Durante o beta
 
@@ -31,11 +30,11 @@ Melhoram o uso, mas não impedem a abertura.
 
 | Ordem | Atividade | O que muda | Tamanho | Depende de | Evidência |
 |---|---|---|---|---|---|
-| 6 | **Pessoa ligada a posição e nível** | Cada pessoa ganha uma posição e um nível, e o perfil mostra o que falta para o próximo. O IC e o manager veem a mesma coisa. | Médio | | Decisão do Gabriel em 27/12/2026; `docs/iniciativas/posicoes-e-niveis/especificacao.md`, que deixou isso de fora |
-| 7 | **O ano da pessoa em uma linha do tempo** | Saúde, power ups, estudos e promoções da pessoa em uma linha só, como a landing já mostra. Hoje é preciso abrir um deck por vez. A saúde só aparece para quem pode vê-la. | Médio | | Decisão do Gabriel em 27/12/2026; bloco "O que mudou desde a última conversa?" da landing |
-| 8 | **Avatares animados na plataforma** | Estudo, pedido pelo Gabriel: levar para os avatares da plataforma a animação da hero da landing quando o mouse passa por cima (olhar, sorriso, leve movimento da cabeça). O estudo mostra onde ela ajuda e onde atrapalha (cabeçalho, cartas do Time, banner do perfil, listas com muita gente), como fica no celular e com movimento reduzido, e o peso em telas cheias. Sai com um protótipo para ele escolher. | Médio | | Pedido do Gabriel em 26/12/2026; `docs/iniciativas/landing-refino/prototipo.html`; `components/avatar/avatarSvg.ts` precisa ter cabeça, olhos e boca em camadas |
-| 9 | **Mostrar na lista quais iniciativas têm conversa** | A carta da lista mostra quem está na mesa, mas não onde há comentários. Hoje só se descobre pela Novidade ou abrindo a mesa. | Pequeno | | Aprovado pelo Gabriel em 29/12/2026; `docs/iniciativas/decidir-em-conjunto/qa.md` |
-| 10 | **Avisar quando um cancelamento tira ou pausa a entrega** | Ao cancelar uma iniciativa, a entrega em andamento sai do perfil de quem participa, ou fica pausada, sem aviso. A pessoa passa a receber uma Novidade. | Pequeno | | Aprovado pelo Gabriel em 29/12/2026; `docs/iniciativas/iniciativa-como-entrega/especificacao.md` |
+| 5 | **Pessoa ligada a posição e nível** | Cada pessoa ganha uma posição e um nível, e o perfil mostra o que falta para o próximo. O IC e o manager veem a mesma coisa. | Médio | | Decisão do Gabriel em 27/12/2026; `docs/iniciativas/posicoes-e-niveis/especificacao.md`, que deixou isso de fora |
+| 6 | **O ano da pessoa em uma linha do tempo** | Saúde, power ups, estudos e promoções da pessoa em uma linha só, como a landing já mostra. Hoje é preciso abrir um deck por vez. A saúde só aparece para quem pode vê-la. | Médio | | Decisão do Gabriel em 27/12/2026; bloco "O que mudou desde a última conversa?" da landing |
+| 7 | **Avatares animados na plataforma** | Estudo, pedido pelo Gabriel: levar para os avatares da plataforma a animação da hero da landing quando o mouse passa por cima (olhar, sorriso, leve movimento da cabeça). O estudo mostra onde ela ajuda e onde atrapalha (cabeçalho, cartas do Time, banner do perfil, listas com muita gente), como fica no celular e com movimento reduzido, e o peso em telas cheias. Sai com um protótipo para ele escolher. | Médio | | Pedido do Gabriel em 26/12/2026; `docs/iniciativas/landing-refino/prototipo.html`; `components/avatar/avatarSvg.ts` precisa ter cabeça, olhos e boca em camadas |
+| 8 | **Mostrar na lista quais iniciativas têm conversa** | A carta da lista mostra quem está na mesa, mas não onde há comentários. Hoje só se descobre pela Novidade ou abrindo a mesa. | Pequeno | | Aprovado pelo Gabriel em 29/12/2026; `docs/iniciativas/decidir-em-conjunto/qa.md` |
+| 9 | **Avisar quando um cancelamento tira ou pausa a entrega** | Ao cancelar uma iniciativa, a entrega em andamento sai do perfil de quem participa, ou fica pausada, sem aviso. A pessoa passa a receber uma Novidade. | Pequeno | | Aprovado pelo Gabriel em 29/12/2026; `docs/iniciativas/iniciativa-como-entrega/especificacao.md` |
 
 ## Esperam uma decisão do Gabriel
 
@@ -46,6 +45,7 @@ Melhoram o uso, mas não impedem a abertura.
 
 ## Feitas
 
+- **Dizer se o indicador melhora subindo ou caindo**: o progresso segue a direção de cada indicador, e os já cadastrados não mudam até alguém dizer a direção. [Especificação](iniciativas/direcao-do-indicador/especificacao.md).
 - **Sinais no Time**: a carta de cada pessoa mostra quem está há muito tempo sem check-in e, só para a liderança direta, quem está com a saúde em baixa. [Especificação](iniciativas/sinais-no-time/especificacao.md).
 - **Decidir em conjunto**: participantes desde o começo e conversa em cada carta da iniciativa. [Especificação](iniciativas/decidir-em-conjunto/especificacao.md).
 - **Iniciativa como entrega desde a criação**: aparece em andamento no perfil de quem participa, e finalizar completa a mesma entrega. [Especificação](iniciativas/iniciativa-como-entrega/especificacao.md).
