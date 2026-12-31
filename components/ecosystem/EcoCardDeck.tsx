@@ -72,7 +72,7 @@ export function EcoCardDeck({ productId, deck, editing, cycle, draft, onDraftCha
       <TextArea aria-label={m.q2} rows={4} placeholder={m.dPh} maxLength={ECO_LIMITS.description} value={form.description} onChange={(e) => set({ description: e.target.value })} style={{ minHeight: 120 }} />
       {rule.levels && <Choices title={m.xL ?? ''} items={rule.levels} value={form.level} onPick={(level) => set({ level })} />}
       {rule.value && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 'var(--sp-10)' }}>{short('value', m.s1L ?? '', m.s1Ph)}{rule.target && short('target', m.s2L ?? '', m.s2Ph)}</div>}
-      {rule.direction && <><Choices title="ELE MELHORA" items={ECO_DIRECTIONS} value={form.direction || null} text={(v) => DIRECTION_TEXT[v]} onPick={(direction) => { set({ direction }); setErr(null); }} />
+      {rule.direction && <><Choices title="ELE MELHORA" invalid={err === 'direction'} items={ECO_DIRECTIONS} value={form.direction || null} text={(v) => DIRECTION_TEXT[v]} onPick={(direction) => { set({ direction }); setErr(null); }} />
         <Err show={err === 'direction'}>Diga se ele melhora subindo ou caindo para seguir.</Err></>}
       {rule.score && <><Choices title="HOJE · DE 1 A 5" items={NOTES} value={form.scoreNow as (typeof NOTES)[number] | null} onPick={(scoreNow) => set({ scoreNow })} /><Choices title="ALVO NO CICLO" items={NOTES} value={form.scoreTarget as (typeof NOTES)[number] | null} onPick={(scoreTarget) => set({ scoreTarget })} /></>}
     </>) },

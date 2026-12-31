@@ -62,7 +62,7 @@ export const ECO_META: Record<EcoDeckId, EcoDeckMeta> = {
     add: 'Indicador', addSub: 'Registre o indicador, o valor de hoje e a meta',
     q1: 'Qual indicador?', h1: 'O nome e a frequência com que o time olha para ele.',
     kL: 'FREQUÊNCIA', tL: 'Nome do indicador', tPh: 'Ex.: Ativação em 7 dias',
-    q2: 'Como ele está?', h2: 'Como é calculado, o valor de hoje e a meta do ciclo.', dPh: 'Ex.: Pessoas que fazem 3 transações nos primeiros 7 dias.',
+    q2: 'Como ele está?', h2: 'Como é calculado, o valor de hoje, a meta do ciclo e se ele melhora subindo ou caindo.', dPh: 'Ex.: Pessoas que fazem 3 transações nos primeiros 7 dias.',
     s1L: 'VALOR DE HOJE', s1Ph: 'Ex.: 42%', s2L: 'META DO CICLO', s2Ph: 'Ex.: 55%',
     emptyTitle: 'Nenhum indicador ainda', emptyText: 'Registre os números que mostram se o produto vai bem. Valor de hoje e meta do ciclo, lado a lado.', emptyCta: 'Cadastrar o primeiro indicador',
   },
@@ -110,7 +110,7 @@ export function cardFace(c: CardLike, now: EcoCycle) {
   const foot = c.deck === 'dims' ? `Hoje ${c.scoreNow ?? 0} de 5 · alvo ${c.scoreTarget ?? 0} de 5`
     : c.deck === 'experimentos' ? (c.value ? `Métrica: ${c.value}` : 'Sem métrica definida')
     : c.deck === 'features' ? c.value || 'Sem dado de adoção'
-    : c.deck === 'indicadores' ? `${c.kind ? `${c.kind} · ` : ''}${c.target ? `meta ${c.target}` : 'sem meta'}${c.direction === 'cai' ? ' · melhora caindo' : ''}`
+    : c.deck === 'indicadores' ? `${c.kind ? `${c.kind} · ` : ''}${c.direction === 'cai' ? 'melhora caindo · ' : ''}${c.target ? `meta ${c.target}` : 'sem meta'}`
     : c.deck === 'desafios' ? (c.kind === 'Gap' ? 'Gap · falta cobrir' : 'Problema · já acontece')
     : `Ciclo ${cycleName(c.cycle, now)}`;
   return {
@@ -152,22 +152,25 @@ function readNumber(text: string): { n: number; unit: string } | null {
  * Quanto da meta já foi alcançado, na direção do indicador, e o texto que explica o número. Null quando não dá para
  * afirmar: texto que não é um número claro ou unidades diferentes. Sem direção (cartas antigas), valor acima da meta
  * também não mostra nada, porque não sabemos se maior é melhor. A porcentagem para em 99 até a meta ser atingida.
+ * Caindo não diz a porcentagem em texto: com 8% e meta 5%, "63% da meta" se lê como meta batida.
  */
-export function goalProgress(value: string, target: string, direction: EcoDirection): { /** null: não há barra */ pct: number | null; text: string } | null {
+export function goalProgress(value: string, target: string, direction: EcoDirection): { /** null: não há barra */ pct: number | null; /** linha principal */ text: string | null; /** linha de apoio */ note: string | null } | null {
   const v = readNumber(value), t = readNumber(target);
   if (!v || !t || v.unit !== t.unit) return null;
   const share = (part: number, whole: number) => Math.min(99, Math.round((part / whole) * 100));
   if (!direction) {
     if (t.n <= 0 || v.n > t.n) return null;
     const pct = v.n === t.n ? 100 : share(v.n, t.n);
-    return { pct, text: `${pct}% da meta do ciclo` };
+    return { pct, text: null, note: `${pct}% da meta do ciclo` };
   }
   const up = direction === 'sobe';
-  if (up ? v.n >= t.n : v.n <= t.n) return { pct: 100, text: 'Meta atingida' };
-  const path = `${up ? 'subir' : 'cair'} de ${value.trim()} para ${target.trim()}`;
-  if (!up && t.n === 0) return { pct: null, text: `Falta ${path}` };
-  const pct = up ? share(v.n, t.n) : share(t.n, v.n);
-  return { pct, text: `${pct}% da meta do ciclo · falta ${path}` };
+  if (up ? v.n >= t.n : v.n <= t.n) return { pct: 100, text: 'Meta atingida', note: null };
+  // espaço que não quebra: o "R$" não se separa do número
+  const whole = (s: string) => s.trim().replace(/\s+/g, '\u00a0');
+  const text = `Falta ${up ? 'subir' : 'cair'} de ${whole(value)} para ${whole(target)}`;
+  if (!up) return { pct: t.n === 0 ? null : share(t.n, v.n), text, note: null };
+  const pct = share(v.n, t.n);
+  return { pct, text, note: `${pct}% da meta do ciclo` };
 }
 export const betsInPlay = (cards: EcoCardView[]) => cards.filter((c) => c.deck === 'apostas' && (c.kind === 'Em aberto' || c.kind === 'Validando')).length;
 export const stat = (n: number, one: string, many: string): [string, string] => [pad2(n), plural(n, one, many)];

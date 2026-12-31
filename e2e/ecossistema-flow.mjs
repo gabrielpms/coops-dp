@@ -54,22 +54,22 @@ for (const [id, add, f, face, rotulo] of DECKS) {
   if (f.nivel) await p.click(`${card} [role=radio]:text-is("${f.nivel}")`);
   if (f.valor) await p.fill('#eco-value', f.valor);
   if (f.meta) await p.fill('#eco-target', f.meta);
-  const opcoes = p.locator(`${card} [role=radiogroup][aria-label="ELE MELHORA"] [role=radio]`);
+  const grupo = p.locator(`${card} [role=radiogroup][aria-label="ELE MELHORA"]`), opcoes = grupo.locator('[role=radio]');
   if (!f.direcao) ok(`${id}: não pergunta a direção`, await opcoes.count() === 0);
   else {
     const aviso = p.locator(`${card} >> text=Diga se ele melhora subindo ou caindo para seguir.`);
-    ok('direção: nada vem marcado', (await opcoes.allInnerTexts()).join() === 'Subindo,Caindo' && await opcoes.and(p.locator('[aria-checked=true]')).count() === 0 && await aviso.count() === 0);
-    await next(); ok('direção obrigatória pelo botão', await aviso.isVisible() && await p.locator('text=Escreva nome do indicador para seguir.').count() === 0);
+    ok('direção: nada vem marcado', (await opcoes.allInnerTexts()).join() === 'Subindo,Caindo' && await opcoes.and(p.locator('[aria-checked=true]')).count() === 0 && await aviso.count() === 0 && await grupo.getAttribute('aria-invalid') !== 'true');
+    await next(); ok('direção obrigatória pelo botão', await aviso.isVisible() && await grupo.getAttribute('aria-invalid') === 'true' && await p.locator('text=Escreva nome do indicador para seguir.').count() === 0);
     await p.click(`button[aria-label="Ir para a pergunta 1"]`); await p.waitForTimeout(600); await p.click(`button[aria-label="Ir para a pergunta 3"]`); await p.waitForTimeout(600);
     ok('direção obrigatória pelos traços', await aviso.isVisible() && await p.inputValue('#eco-value') === f.valor); await p.screenshot({ path: S + '4-direcao.png' });
-    await opcoes.filter({ hasText: f.direcao }).focus(); await p.keyboard.press('Space'); ok('direção escolhida pelo teclado', await aviso.count() === 0 && await opcoes.and(p.locator('[aria-checked=true]')).innerText() === f.direcao);
+    await opcoes.filter({ hasText: f.direcao }).focus(); await p.keyboard.press('Space'); ok('direção escolhida pelo teclado', await aviso.count() === 0 && await grupo.getAttribute('aria-invalid') !== 'true' && await opcoes.and(p.locator('[aria-checked=true]')).innerText() === f.direcao);
   }
   if (f.notas) for (const i of [0, 1]) await p.locator(`${card} [role=radiogroup]`).nth(i).locator(`button:text-is("${f.notas[i]}")`).click();
   await next(); await p.click('button:text-is("Colocar no deck")');
   const c = p.locator(`[data-card-id][aria-label$="${f.titulo}"]`); await c.waitFor(); await p.waitForTimeout(1400); await p.reload(); await c.waitFor();
   const t = await txt(c); ok(`${id}: carta salva e mantida`, face.test(t), t);
   await c.click(); await p.waitForSelector(modal); const m = await txt(p.locator(modal));
-  ok(`${id}: carta em foco`, m.includes(rotulo) && m.includes(`Detalhe de ${id}.`) && m.includes('PRODUTO Nimbo Conta') && (id !== 'indicadores' || m.includes('76% da meta do ciclo · falta subir de 42% para 55%') && m.includes('MELHORA Subindo')) && (id !== 'dims' || m.includes('Hoje 3 · alvo 5 · faltam 2 pontos')), m);
+  ok(`${id}: carta em foco`, m.includes(rotulo) && m.includes(`Detalhe de ${id}.`) && m.includes('PRODUTO Nimbo Conta') && (id !== 'indicadores' || m.includes('Falta subir de 42% para 55% 76% da meta do ciclo') && m.includes('MELHORA Subindo')) && (id !== 'dims' || m.includes('Hoje 3 · alvo 5 · faltam 2 pontos')), m);
 }
 
 // ---- direção do indicador: o que cai, com rascunho retomado, e o que já existia sem direção
@@ -79,12 +79,12 @@ await p.goto(`${eco}/${pid}/indicadores`); await p.click('button:text-is("+ Indi
 const guardado = p.waitForResponse((r) => r.url().includes('/api/drafts') && (r.request().postData() ?? '').includes('"cai"')); await p.click(`${card} [role=radio]:text-is("Caindo")`); await guardado;
 await p.keyboard.press('Escape'); await p.waitForSelector(sheet, { state: 'detached' }); await p.waitForLoadState('networkidle'); await p.reload(); await p.waitForLoadState('networkidle'); await p.click('button:text-is("+ Indicador")');
 ok('direção volta no rascunho', await p.locator(`${card} [role=radio]:text-is("Caindo")`).getAttribute('aria-checked') === 'true');
-await next(); ok('resumo diz que melhora caindo', (await txt(p.locator(card))).includes('meta 5% · melhora caindo')); await p.click('button:text-is("Colocar no deck")'); await p.waitForSelector('[data-card-id][aria-label$="Contas canceladas"]'); await p.waitForTimeout(1400);
-let ind = await abrir(p, 'Contas canceladas'); ok('caindo: 8% com meta 5%', ind.includes('63% da meta do ciclo · falta cair de 8% para 5%') && ind.includes('MELHORA Caindo') && !ind.includes(convite) && await barra(p) === '63%', ind); await p.screenshot({ path: S + '5-caindo.png' });
+await next(); ok('resumo diz que melhora caindo', (await txt(p.locator(card))).includes('Diário · melhora caindo · meta 5%')); await p.click('button:text-is("Colocar no deck")'); await p.waitForSelector('[data-card-id][aria-label$="Contas canceladas"]'); await p.waitForTimeout(1400);
+let ind = await abrir(p, 'Contas canceladas'); ok('caindo: 8% com meta 5%', ind.includes('Falta cair de 8% para 5%') && !ind.includes('da meta do ciclo') && ind.includes('MELHORA Caindo') && !ind.includes(convite) && await barra(p) === '63%', ind); await p.screenshot({ path: S + '5-caindo.png' });
 await p.click('button:text-is("Editar carta")'); await next(); await p.fill('#eco-value', '3%'); await next(); await p.click('button:text-is("Salvar carta")'); await p.waitForSelector(sheet, { state: 'detached' });
 ind = await abrir(p, 'Contas canceladas'); ok('caindo: 3% bate a meta, e a edição mantém a direção', ind.includes('Meta atingida') && ind.includes('MELHORA Caindo') && await barra(p) === '100%', ind);
 await call(p, 'POST', `/api/products/${pid}/cards`, { deck: 'indicadores', kind: 'Mensal', title: 'Indicador antigo', value: '3%', target: '5%' });
-ind = await abrir(p, 'Indicador antigo'); ok('sem direção: leitura de antes e convite ao manager', ind.includes('60% da meta do ciclo') && !ind.includes('falta') && !ind.includes('MELHORA') && ind.includes(convite) && await barra(p) === '60%', ind);
+ind = await abrir(p, 'Indicador antigo'); ok('sem direção: leitura de antes e convite ao manager', ind.includes('60% da meta do ciclo') && !ind.includes('Falta') && !ind.includes('MELHORA') && ind.includes(convite) && await barra(p) === '60%', ind);
 await p.click('button:text-is("Editar carta")'); await next(2); await p.click('button:text-is("Salvar carta")'); await p.waitForSelector(sheet, { state: 'detached' });
 ind = await abrir(p, 'Indicador antigo'); ok('sem direção: editar sem escolher não perde nada', ind.includes('60% da meta do ciclo') && ind.includes(convite), ind);
 

@@ -8,7 +8,7 @@ describe('goalProgress sem direção: igual ao que era antes', () => {
     ['4.8', '5', 96], ['4,8', '5', 96], ['42%', '55%', 76], ['42 %', '55%', 76], ['0.5', '2', 25], ['0.500', '1', 50],
     ['1.200', '2.400', 50], ['1.200,50', '2.401', 50], ['R$ 1.200', 'r$ 2.400', 50], ['1200', '2.400', 50], ['1.200.000', '2.400.000', 50],
     ['3 dias', '4 dias', 75], ['0', '5', 0],
-  ])('%s de %s é %i%%', (v, t, p) => expect(goalProgress(v, t, '')).toEqual({ pct: p, text: `${p}% da meta do ciclo` }));
+  ])('%s de %s é %i%%', (v, t, p) => expect(goalProgress(v, t, '')).toEqual({ pct: p, text: null, note: `${p}% da meta do ciclo` }));
   it('igual à meta é 100%, e quase lá não arredonda para 100%', () => {
     expect(pctOf('5%', '5%')).toBe(100);
     expect(pctOf('5,0', '5')).toBe(100);
@@ -20,18 +20,20 @@ describe('goalProgress sem direção: igual ao que era antes', () => {
 });
 
 describe('goalProgress com direção', () => {
-  const met = { pct: 100, text: 'Meta atingida' };
+  const met = { pct: 100, text: 'Meta atingida', note: null };
   it.each([['60%', '55%'], ['55%', '55%'], ['0', '0'], ['3', '0']])('subindo, %s de %s: meta atingida', (v, t) => expect(goalProgress(v, t, 'sobe')).toEqual(met));
   it.each([['3%', '5%'], ['5%', '5%'], ['5,0', '5'], ['0', '5'], ['0', '0']])('caindo, %s de %s: meta atingida', (v, t) => expect(goalProgress(v, t, 'cai')).toEqual(met));
-  it.each<[EcoDirection, string, string, number, string]>([
-    ['sobe', '42%', '55%', 76, 'falta subir de 42% para 55%'], ['sobe', '0', '5', 0, 'falta subir de 0 para 5'],
-    ['cai', '8%', '5%', 63, 'falta cair de 8% para 5%'], ['cai', ' R$ 2.400 ', 'R$ 1.200', 50, 'falta cair de R$ 2.400 para R$ 1.200'],
-  ])('%s, %s de %s: %i%% e quanto falta', (d, v, t, pct, falta) => expect(goalProgress(v, t, d)).toEqual({ pct, text: `${pct}% da meta do ciclo · ${falta}` }));
+  it.each([['42%', '55%', 76, 'Falta subir de 42% para 55%'], ['0', '5', 0, 'Falta subir de 0 para 5']])('subindo, %s de %s: quanto falta e, no apoio, %i%%', (v, t, pct, text) => expect(goalProgress(v, t, 'sobe')).toEqual({ pct, text, note: `${pct}% da meta do ciclo` }));
+  it.each([['8%', '5%', 63, 'Falta cair de 8% para 5%'], ['10 dias', '5 dias', 50, 'Falta cair de 10\u00a0dias para 5\u00a0dias']])('caindo, %s de %s: quanto falta, sem porcentagem da meta em texto', (v, t, pct, text) => expect(goalProgress(v, t, 'cai')).toEqual({ pct, text, note: null }));
+  it('valor e meta não se partem entre linhas', () => {
+    expect(goalProgress(' R$ 2.400 ', 'R$ 1.200', 'cai')?.text).toBe('Falta cair de R$\u00a02.400 para R$\u00a01.200');
+    expect(goalProgress('R$ 1.200', 'R$ 2.400', 'sobe')?.text).toBe('Falta subir de R$\u00a01.200 para R$\u00a02.400');
+  });
   it('para em 99 enquanto a meta não é atingida', () => {
     expect(goalProgress('99,9%', '100%', 'sobe')?.pct).toBe(99);
     expect(goalProgress('100,1', '100', 'cai')?.pct).toBe(99);
   });
-  it('caindo para zero: diz o que falta, sem barra', () => expect(goalProgress('3', '0', 'cai')).toEqual({ pct: null, text: 'Falta cair de 3 para 0' }));
+  it('caindo para zero: diz o que falta, sem barra', () => expect(goalProgress('3', '0', 'cai')).toEqual({ pct: null, text: 'Falta cair de 3 para 0', note: null }));
   it.each([['42', '55%'], ['3 dias', '1 semana'], ['alto', '5'], ['', '5'], ['4', '']])('sem números na mesma unidade não mostra: "%s" de "%s"', (v, t) => {
     expect(goalProgress(v, t, 'sobe')).toBeNull();
     expect(goalProgress(v, t, 'cai')).toBeNull();
@@ -40,9 +42,9 @@ describe('goalProgress com direção', () => {
 
 describe('cardFace do indicador', () => {
   const foot = (direction: EcoDirection, target = '5%') => cardFace({ deck: 'indicadores', kind: 'Semanal', title: 'x', description: '', level: '', value: '8%', target, direction, scoreNow: null, scoreTarget: null, cycle: '2026-Q4' }, { id: '2026-Q4', short: 'Q4', week: 1, total: 13 }).foot;
-  it('só avisa quando melhora caindo', () => {
-    expect(foot('cai')).toBe('Semanal · meta 5% · melhora caindo');
-    expect(foot('cai', '')).toBe('Semanal · sem meta · melhora caindo');
+  it('só avisa quando melhora caindo, e antes da meta', () => {
+    expect(foot('cai')).toBe('Semanal · melhora caindo · meta 5%');
+    expect(foot('cai', '')).toBe('Semanal · melhora caindo · sem meta');
     expect(foot('sobe')).toBe('Semanal · meta 5%');
     expect(foot('')).toBe('Semanal · meta 5%');
   });
