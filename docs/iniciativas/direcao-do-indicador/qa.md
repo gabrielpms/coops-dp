@@ -31,3 +31,29 @@ Nenhum bloqueante nem importante.
 ### Não testado
 
 Leitor de tela real, aparelho físico, navegadores além do Chromium e a rodada completa dos roteiros, que fica para o GitHub no pull request.
+
+## Rodada 2 · 31/12/2026 · APROVADO
+
+Reteste dos ajustes da [revisão de design](design.md). Tipos, 853 testes e build passaram. Regressão: `ecossistema-flow` passou, sem erro no console. Telas vistas em 1280 e 390 px, com 16 combinações de valor, meta e direção: como manager em 1280 e como IC em 390.
+
+| Critério | Resultado | Como foi verificado |
+|---|---|---|
+| 1. Direção obrigatória | Passou | Botão e traço não avançam; o aviso aparece e o grupo fica marcado como inválido até a escolha |
+| 2. Caindo, 8% com meta 5% | Passou | Barra em 63%, "Falta cair de 8% para 5%", sem porcentagem da meta em texto |
+| 3. Caindo, meta batida | Passou | 3% e 5% com meta 5%: barra cheia e "Meta atingida" |
+| 4. Subindo | Passou | 42% de 55%: barra em 76%, "Falta subir de 42% para 55%" e, abaixo, "76% da meta do ciclo". 60% de 55%: "Meta atingida" |
+| 5. Meta 0, unidades e texto | Passou | "Falta cair de 3 para 0" sem barra; "3 dias" com "5%" e "alto" com "baixo": sem progresso e sem erro |
+| 6. Indicadores sem direção | Passou | Cartas criadas sem direção, com cinco combinações de valor e meta: textos e barra de antes. Só o manager vê o convite, e só com valor e meta. A comparação com a `origin/main` é a da rodada 1 |
+| 7. Editar um sem direção | Passou | Sem escolher, nada muda. Escolhendo, o progresso troca sem recarregar e o convite some |
+| 8, 9 e 11 | Não retestados por inteiro | Banco, API e permissões não mudaram desde a rodada 1. O `ecossistema-flow` passou por rascunho, edição, os outros sete decks e 403, 404 e 401 |
+| 10. 390 px e teclado | Passou | Sem rolagem horizontal na carta em foco e na pergunta com erro; Tab e Enter escolhem |
+
+Fidelidade ao design.md, achados 1 a 5: conferem. Tamanhos e pesos das duas linhas, fio acima do convite, texto de apoio e `aria-invalid` como pedido. "R$" não se separa do número. No rodapé, "Semanal · melhora caindo · meta 5 dias" cabe em 1280 e 390; com meta em reais, em 1280, corta a meta e a direção fica.
+
+### Problemas
+
+Nenhum.
+
+### Não testado
+
+Leitor de tela real, aparelho físico, navegadores além do Chromium, manager em 390 px com o convite novo e a rodada completa dos roteiros, que fica para o GitHub no pull request.
