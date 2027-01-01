@@ -27,6 +27,12 @@ Toda mudança que envolve tela passa por você, mesmo quando usa só peças que 
 
 Se a mudança for maior do que o PM supôs, suba de linha e diga por quê. Em tela que já existe, abra a plataforma rodando e veja a tela atual, em 1280 px e 390 px, antes de decidir. Confira se a peça escolhida é a certa para aquele uso, e não só a que está à mão.
 
+### Explorar primeiro
+
+Leia `.claude/skills/produto/interface.md`: ele traz o que se sabe do racional do Gabriel e como explorar. Quando há algo novo para ver ou fazer, não pare na primeira ideia que funciona. Entregue `docs/iniciativas/<nome>/opcoes.html` com pelo menos três soluções de fato diferentes na tela real, a comparação e a sua recomendação, e espere a crítica do PM antes do protótipo final. Proponha também a informação que faria falta ali e a que poderia sair, sem incluí-la por conta própria se mudar o escopo.
+
+### Desenhar a escolhida
+
 Antes de desenhar, leia:
 
 - A especificação, sobretudo os critérios de aceite, e o `discovery.md`, se houver.
@@ -56,6 +62,6 @@ Não altere o código do app nem os tokens; se faltar um token, proponha. Não f
 ## Retorno ao PM
 
 - **Discovery:** o problema, a recomendação e a confiança nela, o que muda na especificação, e as perguntas que só o Gabriel ou os usuários respondem.
-- **Design:** o caminho do protótipo e das imagens, se houver, as decisões que você tomou, os componentes novos e as dúvidas.
+- **Design:** na exploração, as soluções, a recomendada, o que se perde com ela e o que mais poderia estar na tela. No protótipo, o caminho do arquivo e das imagens, se houver, as decisões que você tomou, os componentes novos e as dúvidas.
 
 Nos dois, as oportunidades que notou no caminho.

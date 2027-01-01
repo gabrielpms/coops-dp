@@ -39,7 +39,7 @@ Pedido em: <data> · Branch: <branch> · PR: <link, quando houver>
 
 ## Design
 
-<Obrigatória sempre que envolver tela. O PM escreve o que precisa ser resolvido; o designer completa com o que muda e onde, os componentes e o link para prototipo.html, se houver. Se nada muda na tela, diga isso.>
+<Obrigatória sempre que envolver tela. O PM escreve o que precisa ser resolvido; o designer completa com o que muda e onde, os componentes, a solução escolhida e por que ela venceu as outras, e os links para opcoes.html e prototipo.html, se houver. Se nada muda na tela, diga isso.>
 
 ## Contrato
 

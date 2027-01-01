@@ -41,13 +41,15 @@ O que muda é o tamanho da entrega:
 
 | Mudança | O que o designer entrega |
 |---|---|
-| **Área nova**: tela, deck, carta ou fluxo que ainda não existe | `prototipo.html` completo |
-| **Tela que já existe, com algo novo para ver ou fazer** | `prototipo.html` só do trecho que muda, dentro da tela atual |
+| **Área nova**: tela, deck, carta ou fluxo que ainda não existe | `opcoes.html` e `prototipo.html` completo |
+| **Tela que já existe, com algo novo para ver ou fazer** | `opcoes.html` e `prototipo.html` só do trecho que muda, dentro da tela atual |
 | **Ajuste pequeno**, como um texto, um espaço ou uma ordem | A seção "Design" da especificação: o que muda, onde e com qual componente |
 
 Na dúvida entre duas linhas, quem escolhe é o designer. Se uma tela entrar no escopo no meio do desenvolvimento, volte a ele antes de seguir. O desenvolvimento da tela só começa com a seção "Design" preenchida por ele.
 
-Confira o que voltou contra os critérios de aceite. Se houver protótipo, mostre ao Gabriel (o arquivo ou as imagens) e siga para o desenvolvimento sem esperar. Se ele pedir ajustes, atualize a especificação e reacione quem for afetado.
+Quando há algo novo para ver ou fazer, **explorem antes de propor**: pelo menos três soluções de fato diferentes, comparadas na tela real, com mais de uma rodada entre vocês. O caminho, e o que já se sabe do racional do Gabriel, estão em [interface.md](interface.md). Leia antes de acionar o designer e confira a lista do fim antes de levar a proposta a ele. Uma primeira ideia que atende aos critérios de aceite ainda não é uma proposta.
+
+Confira o que voltou contra os critérios de aceite. Se houver protótipo, mostre ao Gabriel a solução recomendada, com o motivo e as outras em uma linha cada, e siga para o desenvolvimento sem esperar. Se ele pedir ajustes, atualize a especificação e reacione quem for afetado.
 
 Se a iniciativa for uma aposta, faça agora a análise estratégica completa, sobre a especificação e o protótipo, e resolva os achados antes de desenvolver.
 
