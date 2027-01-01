@@ -9,6 +9,8 @@ import { Avatar, type AvatarConfig } from '@/components/avatar/Avatar';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { PowerUpDeck, type PowerUpDraft } from '@/components/person/PowerUpDeck';
+import { YearLine } from '@/components/person/YearLine';
+import type { YearLine as Year } from '@/lib/yearLine';
 import { EmptyDeckCard } from '@/components/ds/EmptyDeckCard';
 import { PiBrain, PiEntregas, PiEventos, PiJornada, PiSaude, PiSkills } from '@/components/ds/icons/ProfileIcons';
 import { label } from '@/components/ds/tokens';
@@ -23,7 +25,8 @@ type PU = { id: string; type: string; name: string; skill: string; frequency: st
 const TYPE_LABEL: Record<string, string> = { MENTORIA: 'MENTORIA', CURSO: 'CURSO', PROJETO: 'PROJETO PARALELO' };
 const STUDY_LABEL: Record<string, string> = { CURSO: 'CURSO', LIVRO: 'LIVRO', VIDEO: 'VÍDEO', ARTIGO: 'ARTIGO', PODCAST: 'PODCAST', LINK: 'LINK' };
 
-export function ProfileClient({ user, project, person, champions, isOwn, isManager, powerUps, skillsSummary, studySummary, deliverySummary, journeySummary, healthSummary, healthLocked, healthLeader, eventSummary, squadOptions, draft: d0 }: {
+export function ProfileClient({ user, project, person, champions, isOwn, isManager, powerUps, skillsSummary, studySummary, deliverySummary, journeySummary, healthSummary, healthLocked, healthLeader, eventSummary, squadOptions, year, draft: d0 }: {
+  /** os últimos 12 meses; já sem a saúde para quem não pode vê-la */ year: Year;
   /** quem está vendo não é a pessoa nem a liderança direta dela */ healthLocked: boolean; healthLeader: string | null;
   /** squads do projeto (só o manager recebe): alimenta o botão de colocar a pessoa em um squad */ squadOptions: SquadOpt[];
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; project: { id: string; name: string; skills: string[] };
@@ -121,7 +124,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
         </section>
 
 
-        <section aria-label="Power ups" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
+        <section id="power-ups" tabIndex={-1} aria-label="Power ups" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 'var(--sp-8)' }}><h2 style={{ margin: 0, fontSize: 'var(--fs-22)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-6)' }}>Power ups<InfoTip label="O que são power ups">Ações para acelerar o desenvolvimento: mentorias, cursos e projetos paralelos. Cursos aqui também entram no Brain gym, com o mesmo progresso.</InfoTip></h2></div>
           <div ref={gridRef} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-12)' }}>
             {powerUps.map((u) => (
@@ -150,6 +153,8 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
             <button type="button" onClick={() => setDeck(true)} className="tw-add" style={{ fontFamily: 'inherit', flex: '0 1 200px', minHeight: 76, borderRadius: 'var(--r-18)', background: 'transparent', border: '1.5px dashed var(--ink-400)', color: 'var(--paper)', fontSize: 'var(--fs-15)', fontWeight: 600, cursor: 'pointer' }}>+ Power up</button>
           </div>
         </section>
+
+        <YearLine year={year} name={person.name} isOwn={isOwn} base={base} />
 
         <section id="mb-decks" ref={decksRef} aria-label={`Decks de ${fn}`} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 'var(--sp-8)' }}><h2 style={{ margin: 0, minWidth: 0, fontSize: 'var(--fs-22)', fontWeight: 700 }}>{isOwn ? 'Meus decks' : `Decks de ${fn}`}</h2><span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-12)', flexWrap: 'wrap' }}>Toque num deck para abrir as cartas<CoopsLink href={`${base}/ciclos`} style={{ fontWeight: 600, color: 'var(--lilac-300)', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>Histórico de ciclos →</CoopsLink></span></div>
