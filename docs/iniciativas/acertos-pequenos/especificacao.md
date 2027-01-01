@@ -1,7 +1,7 @@
 # Acertos pequenos
 
-Status: teste
-Pedido em: 01/01/2027 · Branch: claude/project-thread-9q1bbl · PR: (a abrir)
+Status: pronto para merge
+Pedido em: 01/01/2027 · Branch: claude/project-thread-9q1bbl · PR: https://github.com/gabrielpms/coops-dp/pull/215
 
 ## Pedido
 

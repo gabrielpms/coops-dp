@@ -54,3 +54,25 @@ Numa das compilações do zero, o roteiro parou por "página fechada" na parte d
 - Os roteiros inteiros das outras áreas: lidos do GitHub.
 
 Imagens em `/tmp/qa-acertos/`, com o dobro da resolução.
+
+## Rodada 2 · 01/01/2027 · APROVADO
+
+Commit 88850f6, em servidor de produção local e banco descartável. Só o que mudou desde a rodada 1; o resto vale de lá.
+
+| Reteste | Resultado | Como foi verificado |
+|---|---|---|
+| Critério 5, caixa do limite (problema 1) | Passou | À parte: "Registrar" com 22 itens e o 20º item, em 1280 e 390 px, com a página travada de 0 a 1.500 ms, começando no toque ou no meio da animação. 36 de 36 com a caixa à vista e com o foco; na rodada 1, "Registrar" com trava falhou 24 de 24 |
+| Critério 11, conteúdo do mesmo grupo do número | Passou | Roteiro; à parte, tudo na fila, fila com concluído mais recente, em andamento mais antigo que o resto e só concluídos. Imagens em 1280 e 390 px |
+| "Copiar texto" com a cópia negada (problema 3) | Passou | À parte, com a permissão negada e com navegador sem essa função: o texto inteiro fica selecionado, e o botão não diz "Copiado" |
+
+**Roteiros, em produção:** `acertos-pequenos`, `jornada-vazia` e `fechar-o-ciclo` passaram 3 de 3 vezes cada.
+
+**"E14 · a página da mesa não traz nada do perfil":** passou nas três vezes. À parte, com a máquina sobrecarregada, 400 aberturas da mesa, 16 por vez, pela liderança e por outro IC: todas completas e nenhuma com dado do perfil. No código, a página manda só id e nome das pessoas. A falha que o dev viu não foi reproduzida, então a causa dela não está determinada. Se voltar, guardar o que a checagem imprime: ela diz qual dado apareceu.
+
+**GitHub, no 88850f6:** tudo passou: tipos, testes e build, e as três partes dos roteiros.
+
+**Em aberto, não reprova:** o problema 2 da rodada 1 (`dev-backend`, já existe na `main`): remover o mesmo anexo duas vezes ao mesmo tempo dá 500.
+
+**Não testado:** o mesmo da rodada 1 (leitor de tela real e filtro do Samsung em aparelho). O aviso de hidratação não apareceu nos roteiros desta rodada, todos em produção.
+
+Imagens novas: `/tmp/qa-acertos/K-r2-*.png`.
