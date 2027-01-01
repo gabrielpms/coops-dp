@@ -59,3 +59,27 @@ O teste procura só `<details>`, `<summary>` e `aria-expanded`. Um botão que mo
 - `/ds` no servidor de desenvolvimento: conferido pelo endereço longo, com o mesmo componente.
 - Permissões direto na API: a mudança não toca em rotas.
 - Cartas em foco dos decks de squad além de Desafios, e dos decks do Ecossistema além de Indicadores: usam o mesmo componente.
+
+## Rodada 2 · 01/01/2027 · commit aacfff0 · **REPROVADO**
+
+As três correções funcionam. Reprova por uma regressão que a correção da carta do squad trouxe: a etiqueta do tipo de evidência quebra letra por letra.
+
+### Problemas
+
+1. **Importante, regressão · `dev-frontend`** · `SquadDeckClient.tsx`, linha de EVIDÊNCIAS. Abrir um desafio com evidência de uma frase comum. Esperado: "PESQUISA" em uma linha, como antes. Obtido: em 390 px, com 60 letras, vira "PESQ/UISA"; com 130, "PE/SQ/UI/SA"; em 1280 px também quebra a partir de 60. Causa: a `FocusBody` usa `overflow-wrap: anywhere`, que deixa a etiqueta encolher ao lado do texto; sem ele, ela volta a 76 × 20 px. Falta `flex: none` nessa etiqueta, e vale pôr na "H1, H2, H3" da Estratégia, que tem o mesmo desenho: ela também quebra, 25 × 34 px.
+
+### O que foi conferido
+
+| Ponto | Resultado |
+|---|---|
+| Carta do squad, manager e time, 1280 e 390 px, ativa e encerrada | Cabe; Fechar de 44 px preso no topo ao rolar; Fechar, Esc e clique fora animam a volta e devolvem o foco; encerrada diz "ENCERRADA" no topo |
+| Ações da carta | Manager marca, grava, a carta continua aberta e o dado permanece ao recarregar; para o time, só leitura |
+| Frentes, Estratégia, Indicadores e Alavancas | Cabem, com Fechar, em 1280 e 390 px (manager) |
+| "Meu ano" em 390 px | Ao lado do tempo de casa; 46 px de toque; sinal de 14 px legível. Em 360 px continua em linha própria, como antes do sinal |
+| Etiqueta da conversa com três ícones de novidade, 360, 390 e 1280 px | Cabe em uma linha, 46 px de toque, sinal legível, sem rolagem lateral |
+| `/ds` pela rota longa | 1280 px: cinco sinais em uma linha e quatro exemplos em outra. 390 px: sem rolagem lateral. Os exemplos abrem e fecham |
+| Console | Limpo |
+
+- **Detalhe · `designer`**: no `/ds` em 1280 px, com as colunas mais estreitas, "Suposições do agente · 3" quebra em duas linhas dentro da etiqueta.
+- **GitHub, PR 214**: tipos, testes e build passaram. As três partes dos roteiros ainda rodavam na terceira e última consulta: **resultado não conferido**.
+- Impacto de Entregas: fica como está, por decisão do PM.

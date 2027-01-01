@@ -122,7 +122,7 @@ export function DetailDemo() {
       </div>
       {head('EXEMPLOS · TOQUE PARA ABRIR')}
       <div className="dd-ex">
-        <div>{head('OpenDetail look="tag"')}<div className="am"><OpenDetail look="tag" onClick={show('guesses')}>Suposições do agente · {GUESSES.length}</OpenDetail><OpenDetail look="tag" bg="var(--deck-skills)" onClick={show('tag')}>Designer II</OpenDetail></div></div>
+        <div>{head('OpenDetail look="tag"')}<div className="am"><OpenDetail look="tag" onClick={show('guesses')}>Suposições · {GUESSES.length}</OpenDetail><OpenDetail look="tag" bg="var(--deck-skills)" onClick={show('tag')}>Designer II</OpenDetail></div></div>
         <div>{head('OpenDetail look="text"')}<div className="am"><OpenDetail look="text" aria-label="e mais 3: ver todos os participantes" onClick={show('team')}>e mais 3</OpenDetail></div></div>
         <div>{head('LongText')}<Card as="div" size="free" bg="var(--paper)"><LongText lines={4} about="Quem abre a conta: a própria pessoa ou alguém por ela?" kicker="CONFERE SE ENTENDI? › RESOLVIDO COM O AGENTE">{LONG}</LongText></Card></div>
         <div>{head('Card')}<Card size="low" bg="var(--deck-skills)" aria-label="Exemplo de carta que abre inteira" onClick={show('card')}><CardTop icon={<IconBino bg="var(--deck-skills)" />} big="72" bigLabel="SCORE" /><CardKicker>HEURÍSTICA</CardKicker><CardTitle>Usabilidade</CardTitle><CardFoot>6 achados · O progresso some no passo 2</CardFoot></Card></div>
