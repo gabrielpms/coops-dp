@@ -93,6 +93,55 @@ Até 680 px, a ordem passa a ser título, valor (ou notas de 1 a 5), descrição
 
 Com título de 4 linhas, "R$ 1.250.000" e 900 caracteres de descrição, a caixa do valor termina em 514 px e o rodapé começa em 684. Antes, ela começava em 1020. Na dimensão, termina em 347. A descrição continua inteira, sem "ver mais".
 
+## Carta de indicador: caminhos comparados
+
+Montados sobre a página real, com a mesma carta (título de 3 linhas, "R$ 1.250.000", descrição longa). Imagens em `/mnt/project-files/toque-no-celular/`: `opcoes-carta.png` (390 px) e `opcoes-carta-1280.png`.
+
+| | A. Caixa antes da descrição (hoje) | B. Valor no topo, com o título | C. O valor abre a carta | D. Valor na pílula |
+|---|---|---|---|---|
+| Lê de relance | Sim, mas a caixa compete com o título | Sim: nome, número e barra numa leitura só | O número vem antes de dizer o que é | Não: a barra e quanto falta só ao toque |
+| Cabe em 390 × 844 | O valor sim; a carta rola 427 px | Tudo, sem rolar | Tudo, sem rolar | Não: rola 79 px |
+| Manager e IC | Serve aos dois | Serve aos dois; o IC só não vê "Editar carta" | Serve aos dois | Um toque a mais para os dois |
+| Irmã das outras cartas | Caixa dentro da carta, que a lista não tem | Sim: a lista também põe o número solto no topo | Perde o ícone e inverte a ordem das outras | A pílula hoje só informa, não abre nada |
+| Custo | Nenhum | Médio: só `EcoFocus` e o CSS dele | Médio | Médio, com um componente de abrir e fechar |
+
+**Recomendação: B.** O valor mora no topo que já existe, sem bloco à parte, e o detalhe vem ao toque, como o Gabriel pediu no Brain gym e no perfil. "Como é calculado" mostra 5 linhas e abre com "Ver tudo"; a ficha fica recolhida, porque repete a pílula e o produto em que a pessoa já está. D segue a ideia da pílula ao pé da letra, mas esconde o que a pessoa veio ver e não atende ao critério 5.
+
+B também valeu com valor e descrição curtos, sem direção, meta atingida, dimensão e a visão do IC. Em 360 × 740, o valor cabe sem rolar; o fim da descrição e a ficha, não.
+
+**Decisão do PM:** B muda também 1280, e o critério 6 pede telas iguais ali. Em 1280 o valor fica à direita do título, e some a coluna vazia que a descrição curta deixa hoje. Vale para os 8 decks, porque a peça é a mesma; nos que não têm valor nem notas, o título ocupa a linha toda (não montei esses).
+
+### Medidas de B (substituem a seção 6, se aprovado)
+
+Ordem dentro de `.coops-fx-body`, que ganha a classe `eco-fx`:
+
+1. **`eco-fx-top`**, a única parte que fica presa ao rolar: ícone de 44 × 44, a linha "INDICADORES › INDICADOR 4 DE 9" (`flex: 1; min-width: 0`) e o Fechar.
+2. **`eco-fx-hero`**: `eco-fx-t` (título e pílulas) e, se houver `face.big` ou `rule.score`, `eco-fx-v`.
+   - `eco-fx-v` tem o conteúdo de hoje da caixa, sem fundo, borda, respiro nem os rótulos "VALOR DE HOJE" e "HOJE E ALVO · DE 1 A 5". Os dois continuam em texto só para leitor de tela.
+   - Número, meta, barra, textos de `goalProgress` e `Meter` não mudam.
+   - "Diga se ele melhora subindo ou caindo em Editar carta." perde a linha de cima e o `paddingTop`.
+3. **`eco-fx-desc`**: o rótulo e `<LongText lines={5} about={face.title}>`, que já existe, em `--fs-16` e `lineHeight: 1.6`. Sem descrição, "Sem descrição ainda.".
+4. **`<details className="eco-fx-ficha">`**, fechado: `<summary>` "Ficha da carta" com a seta de 16 px; dentro, o `<dl>` de hoje sem fundo, borda nem respiro lateral.
+
+O rodapé não muda. Saem `eco-fx-cols`, `eco-fx-side`, `eco-fx-box`, `eco-fx-head` e as regras deles.
+
+```css
+.coops-focus .eco-fx{gap:var(--sp-20)!important}
+.coops-focus .eco-fx>.eco-fx-top{display:flex;align-items:center;gap:var(--sp-12);padding-bottom:8px;margin-bottom:0;border-bottom:0}
+.eco-fx-hero{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--sp-16) var(--sp-28)}
+.eco-fx-t{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:var(--sp-10)}
+.eco-fx-v{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:var(--sp-10)}
+.eco-fx-desc{display:flex;flex-direction:column;gap:var(--sp-8);padding-top:14px;border-top:1.5px solid color-mix(in srgb,var(--ink-900) 25%,transparent)}
+.eco-fx-ficha{border-top:1.5px solid color-mix(in srgb,var(--ink-900) 25%,transparent)}
+.eco-fx-ficha>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:var(--fs-14);font-weight:600;list-style:none;cursor:pointer}
+.eco-fx-ficha>summary::-webkit-details-marker{display:none}
+.eco-fx-ficha>summary:focus-visible{outline:3px solid var(--ink-900);outline-offset:2px}
+.eco-fx-ficha[open]>summary svg{transform:rotate(180deg)}
+@media (max-width:680px){.coops-focus .eco-fx{gap:var(--sp-12)!important}}
+```
+
+Em 1280 a carta continua com 760 px de largura: título e valor lado a lado, descrição na largura toda. Até 680 px as duas partes do topo se empilham sozinhas. Ao passar de carta, a descrição e a ficha voltam recolhidas (o `key={card.id}` já faz isso).
+
 ## 7. Outros controles
 
 | Peça | Medida |
