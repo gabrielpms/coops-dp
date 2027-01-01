@@ -1,0 +1,30 @@
+/* Sinais de uso (app/admin/uso) e as barras por mês (components/admin/UsageBars.tsx). */
+.us-pills{display:flex;flex-wrap:wrap;gap:var(--sp-8)}
+.us-pills .coops-filter{max-width:100%;padding-block:var(--sp-10);border-radius:var(--r-22);line-height:1.3;overflow-wrap:anywhere}
+.us-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:var(--sp-20)}
+.us-card .ds-card-kicker{margin-top:var(--sp-8)}
+.us-card .ds-card-foot{margin-top:auto}
+.us-card h2{margin:0;font:inherit}
+.us-head{display:flex;flex-direction:column;gap:var(--sp-10)}
+/* as barras das três cartas ficam na mesma linha: a altura reservada é a do título de duas linhas mais a comparação */
+@media (min-width:768px){.us-head{min-height:calc(2.4 * var(--fs-20) + var(--sp-10) + 1.4 * var(--fs-14))}}
+.us-before{font-size:var(--fs-14);font-weight:600;line-height:1.4}
+.us-empty{max-width:300px;font-size:var(--fs-14);line-height:1.5}
+.us-bars{list-style:none;margin:var(--sp-6) 0 var(--sp-4);padding:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--sp-6);font-family:var(--font-mono);font-size:var(--fs-11);line-height:1.3;text-align:center}
+.us-bars li{position:relative}
+.us-val{display:flex;flex-direction:column;justify-content:flex-end;min-height:36px;margin-bottom:var(--sp-4)}
+.us-val b{font-family:var(--font-text);font-size:var(--fs-16);font-weight:700;line-height:1.2}
+.us-track{position:relative;display:block;height:96px;box-sizing:border-box;overflow:hidden;border:2px solid var(--ink-900);border-radius:var(--r-5)}
+.us-fill{position:absolute;inset:auto 0 0;height:var(--part);min-height:4px;background:var(--ink-900)}
+.us-track[data-now]{border-style:dashed}
+.us-track[data-now] .us-fill{background:repeating-linear-gradient(135deg,var(--ink-900) 0 3px,transparent 3px 7px)}
+.us-track[data-none]{border:0;border-bottom:2px dashed var(--ink-900);border-radius:0}
+.us-month{display:flex;flex-direction:column;min-height:30px;margin-top:var(--sp-6)}
+/* como cada número é contado */
+.us-how{display:flex;flex-direction:column;gap:var(--sp-20);padding:var(--sp-28);background:var(--ink-800);border:1px solid var(--ink-600);border-radius:var(--r-26)}
+.us-how h2{margin:0;font-size:var(--fs-22);font-weight:700;letter-spacing:-.02em}
+.us-how dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:var(--sp-20) var(--sp-28)}
+.us-how dt{font-size:var(--fs-15);font-weight:600}
+.us-how dd{margin:var(--sp-6) 0 0;font-size:var(--fs-14);line-height:1.5;color:var(--ink-300)}
+.us-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:620px){.us-how{padding:var(--sp-20)}}
