@@ -1,6 +1,6 @@
 # Avisar quando um cancelamento tira ou pausa a entrega
 
-Status: teste
+Status: pronto para merge
 Pedido em: 01/01/2027 · Branch: claude/project-thread-z031ij · PR: (a abrir)
 
 ## Pedido
