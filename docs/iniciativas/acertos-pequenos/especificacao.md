@@ -1,6 +1,6 @@
 # Acertos pequenos
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 01/01/2027 · Branch: claude/project-thread-9q1bbl · PR: (a abrir)
 
 ## Pedido
@@ -24,7 +24,7 @@ Em onze pontos a plataforma diz algo que não é verdade, esconde a explicação
 | F (28) | Teclas ← e → na aba "Conversa" | As setas não decidem ali, mas os botões ainda mostram as teclas | `momento/MomentoClient.tsx`, `.s11-key` |
 | G (29) | Agir no instante da exclusão | Abrir a mesa, reabrir dúvida, salvar carta de contexto e enviar arquivo às vezes dão erro 500 genérico. Um rascunho de iniciativa já excluída pode ficar no banco | rotas `table`, `doubts/[doubtId]/resolve`, `context/[kind]`, `attachments`, `drafts` |
 | H (30) | Dúvida já respondida | Se alguém preenche o problema em "Editar" enquanto outra pessoa responde a essa dúvida, ela lê "Dúvida não encontrada" | rotas `doubts/[doubtId]/messages` e `resolve`, `ConfereClient.tsx` |
-| I (31) | Registro aberto sem espaço vazio | Para quem não pode arquivar, sobram uma sombra e um vão abaixo de Comentários | `eventos/EventosClient.tsx` |
+| I (31) | Registro aberto sem espaço vazio (**saiu**: vai no PR 209) | Para quem não pode arquivar, sobram uma sombra e um vão abaixo de Comentários | `eventos/EventosClient.tsx` |
 | J (32) | "1 skill", no singular | "1 skills do projeto", nas duas versões do texto (manager e própria pessoa) | `components/ds/EmptyDeckCard.tsx` |
 | K (34) | "Estudando" com o mesmo número | O perfil conta também o que está na fila (0%); o Brain gym separa os dois | `pessoas/[personId]/page.tsx`, `ProfileClient.tsx` |
 
@@ -45,7 +45,7 @@ Em onze pontos a plataforma diz algo que não é verdade, esconde a explicação
 6. (F) Com a aba "Conversa" aberta, as teclas ← e → não aparecem nos botões "Descartar" e "Para a mesa"; nas outras abas, aparecem. Os botões não mudam de tamanho nem de lugar.
 7. (G) Nas quatro rotas, com a exclusão acontecendo entre a leitura e a gravação, a resposta é 404 "Iniciativa não encontrada. Ela pode ter sido excluída.", nunca 500. Rascunho de iniciativa que não existe mais não é gravado, e excluir continua apagando os rascunhos dela. Os outros rascunhos seguem iguais.
 8. (H) Responder, resolver ou reabrir uma dúvida que já saiu, com a iniciativa ainda aberta, explica o que aconteceu, e a pessoa consegue seguir. Nada do que ela escreveu some sem aviso.
-9. (I) Quem não pode arquivar abre um registro e não vê sombra nem vão abaixo de Comentários. Com "Comentar" aberto, "Publicar" aparece como hoje. Quem pode arquivar não vê mudança.
+9. (I, fora desta entrega: ver "Decisões") Quem não pode arquivar abre um registro e não vê sombra nem vão abaixo de Comentários. Com "Comentar" aberto, "Publicar" aparece como hoje. Quem pode arquivar não vê mudança.
 10. (J) Com uma skill, os dois textos ficam no singular; com duas ou mais, no plural.
 11. (K) O número de "Estudando" no perfil é igual ao do filtro "Estudando" do Brain gym, com itens na fila, em andamento e concluídos. Com tudo na fila, a carta do perfil continua fazendo sentido.
 12. Em 390 e 1280 px nada é cortado, não há rolagem lateral, e o que for tocável tem ao menos 44 px.
@@ -168,6 +168,9 @@ O número grande da carta do Brain gym no perfil:
 
 ## Decisões
 
+- 01/01/2027 (PM): o item I saiu daqui. O PR 209 ("A novidade abre o registro certo") já traz a mesma correção, com a mesma condição.
+- 01/01/2027 (PM): no item H, um rascunho guardado e nunca enviado, de uma dúvida que saiu enquanto a pessoa estava fora, continua sem aparecer, como hoje. Os critérios cobrem o momento do envio.
+- 01/01/2027 (PM, com o dev): "Copiar texto" usa `ghost`, porque a folha é escura e `outline` é texto preto.
 - 01/01/2027 (PM): o item H ficou menor do que a proposta do designer, que levava o texto para a conversa da iniciativa e criava uma carta para guardá-lo. É um caso raro, e uma carta nova na tela pesaria mais do que o problema. A folha mostra o texto, oferece copiar e avisa que ele sai ao fechar.
 - 01/01/2027 (PM): `PATCH` e `DELETE` de `attachments/[id]` entram no item G: é o passo que confirma o envio do arquivo e tinha a mesma falha.
 - 01/01/2027 (PM): correções com causa conhecida: sem discovery nem protótipo. O designer define textos e comportamento antes do desenvolvimento e revê o resultado.

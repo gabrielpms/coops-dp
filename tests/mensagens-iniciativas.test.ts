@@ -7,7 +7,8 @@ vi.mock('@/lib/storage', async (orig) => ({ ...(await orig<typeof import('@/lib/
 vi.mock('@/lib/db', () => {
   const open = { id: 'x', projectId: 'p1', product: 'X', key: 'k', status: 'ABERTA', tableOpenedAt: new Date(), initiative: { status: 'ABERTA' }, play: { initiative: { status: 'ABERTA' } } };
   const model = new Proxy({}, { get: (_, op: string) => async () => { if (op.startsWith('find')) return open; s.writes++; return {}; } });
-  return { db: new Proxy({}, { get: () => model }) };
+  const db: object = new Proxy({}, { get: (_, k) => (k === '$transaction' ? (f: (tx: object) => unknown) => f(db) : k === '$queryRaw' ? async () => [] : model) });
+  return { db };
 });
 
 import { POST as create } from '@/app/api/projects/[id]/initiatives/route';

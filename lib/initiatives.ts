@@ -14,7 +14,7 @@ export const canDelete = (user: Pick<SessionUser, 'id' | 'role'>, i: { createdBy
 export const closedFail = () => fail(409, 'Esta iniciativa foi encerrada. Reabra para fazer mudanças.', { code: 'CLOSED' });
 
 /** A dúvida saiu com a iniciativa aberta: alguém preencheu o problema em "Editar". A tela reconhece o caso pelo `code`. */
-export const DUVIDA_RESPONDIDA = 'Essa dúvida já foi respondida por outra pessoa. Atualizamos a tela para você.';
+export const DUVIDA_RESPONDIDA = 'Esta dúvida já foi respondida: alguém preencheu o problema em “Editar”.';
 export const doubtGone = () => fail(404, DUVIDA_RESPONDIDA, { code: 'DOUBT_GONE' });
 
 /** Iniciativa de um projeto a que a pessoa tem acesso. Quem tem acesso ao projeto, IC ou manager, lê e conduz. */
