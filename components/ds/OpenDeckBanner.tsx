@@ -13,7 +13,7 @@ export const Lock = ({ size }: { size: number }) => <svg width={size} height={si
  * A aparência mora em styles/banner.css: ajuste lá, não na tela.
  * `layers` desenha a pilha atrás do ícone (deck de cartas): 1 camada com 1+ cartas, 2 com 3+. `empty` traceja a caixa.
  * O quadro mostra `avatar` ou `tile`; com `tileHref` vira link e com `onTile` vira botão.
- * A pessoa do `avatar` reage a quem aponta o banner. `parado` desliga: use onde um sorriso diria o contrário da tela (saúde) ou em tela de tarefa (Administração).
+ * A pessoa do `avatar` reage a quem aponta o banner. `parado` desliga: use onde um sorriso diria o contrário da tela (saúde, histórico de ciclos), em tela de tarefa (Administração) ou com o convite da pessoa pendente.
  */
 export function OpenDeckBanner({ bg, icon, title, desc, kicker, stats, chip, back, onBack, alertsPage, layers, empty, avatar, parado, tile, tileBg, tileHref, onTile, tileLabel, cta, locked, bannerRef }: {
   bg: string; icon: ReactNode; title: string; desc?: string; kicker?: string; stats?: [string, string][]; chip?: ReactNode;

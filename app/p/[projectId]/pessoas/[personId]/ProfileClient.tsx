@@ -27,7 +27,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
   /** quem está vendo não é a pessoa nem a liderança direta dela */ healthLocked: boolean; healthLeader: string | null;
   /** squads do projeto (só o manager recebe): alimenta o botão de colocar a pessoa em um squad */ squadOptions: SquadOpt[];
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; project: { id: string; name: string; skills: string[] };
-  person: { id: string; name: string; title: string; avatar: AvatarConfig | null; mainSkill: string; joinedAt: string | null; createdAt: string; squads: { id: string; name: string; color: string; crown: boolean }[] };
+  person: { id: string; name: string; title: string; avatar: AvatarConfig | null; invited: boolean; mainSkill: string; joinedAt: string | null; createdAt: string; squads: { id: string; name: string; color: string; crown: boolean }[] };
   champions: { id: string; title: string; pct: number; squadId: string; squadName: string }[];
   isOwn: boolean; isManager: boolean; powerUps: PU[];
   skillsSummary: { cycle: string; total: number; top: { name: string; self: number }[]; avg: number; rated: number };
@@ -96,13 +96,13 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
         <BackLink href={back.href} label={back.text} />
 
-        <section className="h06" data-reage="" aria-label={`Perfil de ${person.name}`} style={{ position: 'relative', overflow: 'hidden', borderRadius: 'var(--r-32)', background: 'var(--lilac-300)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: '44px 28px 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 'var(--sp-12)' }}>
+        <section className="h06" data-reage={person.invited ? undefined : ''} aria-label={`Perfil de ${person.name}`} style={{ position: 'relative', overflow: 'hidden', borderRadius: 'var(--r-32)', background: 'var(--lilac-300)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: '44px 28px 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 'var(--sp-12)' }}>
           <div className="h06-ring" aria-hidden="true" style={{ position: 'absolute', left: -60, top: -60, width: 220, height: 220, borderRadius: '50%', border: '1.5px solid color-mix(in srgb, var(--ink-900) 25%, transparent)' }} />
           <div className="h06-ring h06-ring2" aria-hidden="true" style={{ position: 'absolute', right: -80, bottom: -90, width: 280, height: 280, borderRadius: '50%', border: '1.5px solid color-mix(in srgb, var(--ink-900) 25%, transparent)' }} />
           <span style={{ position: 'relative', ...mono(12, '0.1em') }}>{(isOwn ? 'MEU PERFIL · ' : '') + (person.squads.length ? `SQUAD ${squadLine}` : squadLine) + (leads ? ' · LIDERADA' : '')}</span>
           <div className="h06-stage" style={{ position: 'relative' }}>
             {chips.map(([x, y, r, d, c, ad], i) => <span key={i} className="h06-chip" aria-hidden="true" style={{ '--x': x, '--y': y, '--r': r, '--d': d } as React.CSSProperties}><span className="h06-chipin" style={{ background: c, animationDelay: ad }} /></span>)}
-            <div className="h06-av" style={{ position: 'relative', zIndex: 1, borderRadius: '50%', border: '2px solid var(--ink-900)', boxShadow: '8px 8px 0 var(--ink-900)', lineHeight: 0 }}><Avatar {...cfg} bg="var(--paper)" size={168} label={person.name} reage /></div>
+            <div className="h06-av" style={{ position: 'relative', zIndex: 1, borderRadius: '50%', border: '2px solid var(--ink-900)', boxShadow: '8px 8px 0 var(--ink-900)', lineHeight: 0 }}><Avatar {...cfg} bg="var(--paper)" size={168} label={person.name} reage={!person.invited} /></div>
           </div>
           <h1 style={{ position: 'relative', margin: '10px 0 0', fontSize: 'clamp(36px, 6vw, 56px)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1 }}>{person.name}</h1>
           <span style={{ position: 'relative', fontSize: 'var(--fs-18)' }}>{person.title || 'Sem cargo ainda'}</span>

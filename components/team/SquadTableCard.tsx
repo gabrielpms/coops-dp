@@ -4,7 +4,7 @@ import { DEFAULT_AVATAR_CFG } from '../avatar/AvatarEditor';
 import { CoopsLink } from '../nav/useCoopsRouter';
 import { label } from '../ds/tokens';
 
-export type Seat = { avatar: AvatarConfig | null; crown: boolean };
+export type Seat = { avatar: AvatarConfig | null; crown: boolean; /** convite pendente: fica parada */ invited?: boolean };
 
 // Posições das cadeiras (esquerda, topo, tamanho do avatar), tiradas do protótipo Coops05-Time por número de lugares.
 type Pos = [number, number, number];
@@ -47,7 +47,7 @@ export function SquadTableCard({ href, squad, seats, cardId }: { cardId?: string
               const seat = filled[i];
               if (!seat) return null;
               if (big && i === 7) return <span key="rest" style={{ position: 'absolute', left: l, top: t, zIndex: 2, width: 38, height: 38, boxSizing: 'content-box', borderRadius: '50%', background: 'var(--ink-900)', color: 'var(--paper)', border: '2px solid var(--ink-900)', boxShadow: `0 ${sh}px 0 var(--lilac-700)`, display: 'flex', alignItems: 'center', justifyContent: 'center', ...label(14, '0') }}>+{n - 7}</span>;
-              return <div key={i} style={{ position: 'absolute', left: l, top: t, zIndex: 2, lineHeight: 0, borderRadius: '50%', border: '2px solid var(--ink-900)', boxShadow: `0 ${sh}px 0 var(--lilac-700)` }}><Avatar {...DEFAULT_AVATAR_CFG} {...(seat.avatar ?? {})} crown={seat.crown} size={sz} label="" reage /></div>;
+              return <div key={i} style={{ position: 'absolute', left: l, top: t, zIndex: 2, lineHeight: 0, borderRadius: '50%', border: '2px solid var(--ink-900)', boxShadow: `0 ${sh}px 0 var(--lilac-700)` }}><Avatar {...DEFAULT_AVATAR_CFG} {...(seat.avatar ?? {})} crown={seat.crown} size={sz} label="" reage={!seat.invited} /></div>;
             })}
             {cards.lefts.map((l, i) => <span key={l} style={{ position: 'absolute', left: l, top: cards.top, zIndex: 1, width: cards.w, height: cards.h, boxSizing: 'border-box', borderRadius: cards.r, background: CARDS[i], border: '2px solid var(--ink-900)', transform: `rotate(${[-14, -4, 6, 16][i]}deg)` }} />)}
           </div>
