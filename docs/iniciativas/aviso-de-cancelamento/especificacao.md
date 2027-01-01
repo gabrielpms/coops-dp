@@ -1,6 +1,6 @@
 # Avisar quando um cancelamento tira ou pausa a entrega
 
-Status: design
+Status: desenvolvimento
 Pedido em: 01/01/2027 · Branch: claude/project-thread-z031ij · PR: (a abrir)
 
 ## Pedido
@@ -49,7 +49,32 @@ Ao cancelar uma iniciativa, a entrega em andamento sai do perfil de quem partici
 
 ## Design
 
-(designer)
+Sem componente novo nem protótipo. Textos conferidos em `NewsCard` e `CloseDeck`, em 1280 e 390 px, com nome de pessoa de 52 caracteres e de iniciativa de 160.
+
+### Novidades (`lib/notifications/present.ts`)
+
+| `meta.kind` | Título | Detalhe |
+|---|---|---|
+| `ENTREGA_SAIU` | `<ator>` cancelou uma iniciativa | A entrega saiu do seu perfil · `<iniciativa>` |
+| `ENTREGA_PAUSADA` | `<ator>` cancelou uma iniciativa | A sua entrega ficou pausada · `<iniciativa>` |
+
+- O que aconteceu vem antes do nome, e o corte de 90 vale para o detalhe inteiro: `cut(fato + ' · ' + n.title)`. Assim só o nome perde o fim. Cortar só o nome passaria das três linhas da carta.
+- Sem `title`, o detalhe é só o que aconteceu, sem o " · ".
+- O título não é cortado: com o nome longo, ocupa três linhas nas duas larguras.
+- Não há texto agrupado: cada pessoa tem uma só não lida por iniciativa.
+
+### Aparência
+
+Mantém a do tipo `INICIATIVA` em `newsLook.tsx`: rótulo "INICIATIVA", placa `--lilac-300` e `DiRocket`. A cor diz a origem da carta, nunca o estado (PRD 4.1), e o que houve foi com a iniciativa. Cor ou ícone de alerta pareceria um Aviso. O detalhe já diz o que mudou na entrega.
+
+### Última carta do deck (`components/initiative/CloseDeck.tsx`)
+
+O título "Confere o encerramento?" não muda. Quando nada vai para o perfil, o texto depende de como terminou:
+
+- **Cancelada**, em dois `Help` seguidos: "Nada vai para o perfil de ninguém. As entregas em andamento saem, e a que a pessoa já completou fica pausada." e "Se isso mudar o perfil de outra pessoa com conta na Coops, ela recebe uma novidade."
+- **Entregue ou Entregue em parte, sem ninguém marcado:** "Nada vai para o perfil de ninguém. As entregas em andamento saem, e a que a pessoa já completou fica como está."
+
+O "se" mantém a frase certa sem participante, só com quem cancela ou com quem não tem conta. No segundo caso, a frase de hoje está errada: só o cancelamento pausa (`finalizar`, em `lib/initiativeClose.ts`).
 
 ## Contrato
 
@@ -65,3 +90,4 @@ Sem rota nova e sem mudança no banco.
 - 01/01/2027 (PM): sem discovery. O texto passa pelo designer, pela regra do Gabriel de 31/12/2026.
 - 01/01/2027 (PM): quem perdeu a entrega vai à mesa, porque nas Entregas não há mais nada para ver. Quem ficou com ela pausada vai às Entregas, onde pode decidir o que fazer.
 - 01/01/2027 (PM): `docs/ATIVIDADES.md` não muda neste PR. Outra conversa atualiza a lista depois de cada merge, para evitar conflito entre as sete atividades paralelas.
+- 01/01/2027 (PM): a frase final do encerramento sem ninguém marcado dizia que a entrega completada fica pausada, e isso só acontece ao cancelar. Corrigida aqui, na mesma linha que já muda.
