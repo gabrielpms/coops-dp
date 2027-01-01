@@ -2,6 +2,7 @@ import { db } from '@/lib/db';
 import { fail, isResponse, json, parse } from '@/lib/api/http';
 import { studyPatchSchema } from '@/lib/validation';
 import { ownerAccess } from '@/lib/person';
+import { saveStudy } from '@/lib/studyProgress';
 
 type Ctx = { params: Promise<{ personId: string; id: string }> };
 
@@ -10,16 +11,9 @@ export async function PATCH(req: Request, { params }: Ctx) {
   const { personId, id } = await params;
   const ctx = await ownerAccess(personId);
   if (isResponse(ctx)) return ctx;
-  const cur = await db.studyItem.findFirst({ where: { id, personId, deletedAt: null } });
-  if (!cur) return fail(404, 'Conteúdo não encontrado');
   const body = await parse(req, studyPatchSchema);
   if (isResponse(body)) return body;
-  const progress = body.progress !== undefined ? Math.min(body.progress, cur.total) : undefined;
-  await db.$transaction(async (tx) => {
-    await tx.studyItem.update({ where: { id }, data: { ...(progress !== undefined ? { progress } : {}), ...(body.notes !== undefined ? { notes: body.notes || null } : {}) } });
-    // conteúdo que veio de um power up: o power up acompanha o progresso (em %)
-    if (progress !== undefined && cur.powerUpId) await tx.powerUp.updateMany({ where: { id: cur.powerUpId, deletedAt: null }, data: { progress: Math.round((progress / cur.total) * 100) } });
-  });
+  if (!(await saveStudy(personId, id, body))) return fail(404, 'Conteúdo não encontrado');
   return json({ ok: true });
 }
 
