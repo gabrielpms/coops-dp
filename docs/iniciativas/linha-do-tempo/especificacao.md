@@ -138,3 +138,4 @@ Entrada e conclusão no mesmo mês: fica só a conclusão. Datas de registro (`P
 - 01/01/2027: sem o acordo, a liderança não vê saúde na linha, como nos sinais de Time (PM).
 - 01/01/2027: guardar a data de conclusão, porque sem ela a linha só mostraria começos (PM).
 - 01/01/2027: "Entrou em" no lugar de "Começou em", porque a data guardada é a de cadastro (PM).
+- 01/01/2027: o Gabriel pediu para explorar mais soluções antes de receber propostas de interface, e recusou uma seção nova no perfil para posição e nível. A seção construída aqui fica suspensa; as opções e a recomendada (etiqueta da conversa no hero) estão em [opcoes.md](opcoes.md). Falta a escolha dele, e depois esta especificação muda.
