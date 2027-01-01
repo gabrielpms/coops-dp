@@ -1,6 +1,6 @@
 # O ano da pessoa em uma linha do tempo
 
-Status: teste
+Status: pronto para merge
 Pedido em: 01/01/2027 · Branch: claude/project-thread-ojl5yx · PR:
 
 ## Pedido
@@ -74,7 +74,7 @@ Antes de uma conversa, o manager quer lembrar o que mudou com a pessoa. A histó
 **Etiqueta**
 
 - Ordem: skill principal, tempo de casa, **conversa**, "Mudar de squad". Primeiro o que informa, depois o que abre.
-- 36 px à vista e 44 px de toque, fundo `--paper`, borda 1,5 px, texto 14/600, ícones de 16 px sem cor. **Sem seta**: nada na plataforma abre como dropdown (Gabriel), e a seta para baixo prometia isso. Quem mostra que dá para tocar é o fundo claro com borda e o movimento no hover. Se o texto não couber, quebra em duas linhas; os ícones não quebram. Não gira com o hover do hero, porque é clicável.
+- 34 px à vista, como as vizinhas, e 44 px de toque, fundo `--paper`, borda 1,5 px, texto 14/600, ícones de 16 px sem cor. **Sem seta**: nada na plataforma abre como dropdown (Gabriel), e a seta para baixo prometia isso. Quem mostra que dá para tocar é a sombra sólida embaixo (3 px em `--ink-900`, 5 no hover, nenhuma ao apertar), sem ocupar largura. Se o texto não couber, quebra em duas linhas; os ícones não quebram. Não gira com o hover do hero, porque é clicável.
 - Até 620 px, a linha das etiquetas ganha `margin-inline: -20px`. Com isso, "Meu ano" fica ao lado do tempo de casa, sem linha nova. Para o manager, a etiqueta soma uma linha de 44 px.
 - Promoção é uma escada: as duas setas para cima da exploração pareciam um controle.
 - Nome para o leitor de tela: "Conversa há 56 dias. Desde então: promoção, power up e estudo". `aria-haspopup="dialog"`, sem `aria-expanded`.

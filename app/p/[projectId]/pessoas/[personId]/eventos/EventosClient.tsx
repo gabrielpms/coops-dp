@@ -58,7 +58,7 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
   const open = () => (isManager ? setSheet({ k: 'pick' }) : setSheet({ k: 'new', kind: 'FEEDBACK' }));
   // o perfil chega com ?novo=1 (escolher o tipo) ou ?novo=checkin (as perguntas); o endereço é limpo para não reabrir ao atualizar
   useEffect(() => {
-    const novo = new URLSearchParams(window.location.search).get('novo'); if (!novo) return;
+    const novo = new URLSearchParams(window.location.search).get('novo'); if (novo === null) return;
     window.history.replaceState(null, '', window.location.pathname);
     if (novo === '1' && canNew) open(); else if (novo === 'checkin' && isManager) setSheet({ k: 'new', kind: 'CHECKIN' });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
