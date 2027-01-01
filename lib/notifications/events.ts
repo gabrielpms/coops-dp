@@ -1,4 +1,4 @@
-import { notify } from './notify';
+import { notify, suggestionGroup } from './notify';
 import { activeAccounts, commentAudience, isActiveManager, managerUserOf } from './recipients';
 
 type Actor = { id: string; name: string };
@@ -44,6 +44,19 @@ export const notifyInitiativeDelivery = (actor: Actor, person: Person, d: { id: 
 export const notifyDeliveryDone = (actor: Actor, person: Person, d: { id: string; title: string }) => notify(() => ({
   ...base(person, actor), type: 'ENTREGA', userId: person.userId, targetId: d.id, title: d.title, meta: { kind: 'CONCLUIDA' }, groupKey: `entrega:${d.id}`,
 }));
+
+type Suggestion = { id: string; title: string };
+
+/** O manager sugeriu um conteúdo: a própria pessoa. O motivo não entra na novidade. */
+export const notifySuggestion = (actor: Actor, person: Person, s: Suggestion) => notify(() => ({
+  ...base(person, actor), type: 'SUGESTAO', userId: person.userId, targetId: s.id, title: s.title, item: s.id, groupKey: suggestionGroup(person.id),
+}));
+
+/** A pessoa pôs a sugestão na fila: quem sugeriu, se ainda acompanha o projeto. */
+export const notifySuggestionAccepted = (actor: Actor, person: Person, s: Suggestion & { createdById: string | null }) => notify(async () => {
+  if (!s.createdById || !(await isActiveManager(person.projectId, s.createdById))) return null;
+  return { ...base(person, actor), type: 'SUGESTAO', userId: s.createdById, targetId: s.id, title: s.title, meta: { kind: 'ACEITA' }, item: s.id, groupKey: `sugestao-aceita:${person.id}` };
+});
 
 /** Avisa várias pessoas em grupos de 5: cada novidade abre uma transação, e em produção há uma conexão por função. */
 export async function notifyEach<T>(list: T[], send: (x: T) => Promise<void>) {

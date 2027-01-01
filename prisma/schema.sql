@@ -644,3 +644,66 @@ ALTER TABLE "DeletionRequest" ADD CONSTRAINT "DeletionRequest_userId_fkey" FOREI
 
 -- AddForeignKey
 ALTER TABLE "DeletionAnswer" ADD CONSTRAINT "DeletionAnswer_requestId_fkey" FOREIGN KEY ("requestId") REFERENCES "DeletionRequest"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- CreateEnum
+CREATE TYPE "StudyType" AS ENUM ('CURSO', 'LIVRO', 'VIDEO', 'ARTIGO', 'PODCAST', 'LINK');
+
+-- CreateTable
+CREATE TABLE "StudyItem" (
+    "id" TEXT NOT NULL,
+    "personId" TEXT NOT NULL,
+    "type" "StudyType" NOT NULL,
+    "title" TEXT NOT NULL,
+    "url" TEXT,
+    "skillId" TEXT,
+    "progress" INTEGER NOT NULL DEFAULT 0,
+    "total" INTEGER NOT NULL DEFAULT 10,
+    "notes" TEXT,
+    "powerUpId" TEXT,
+    "suggestionId" TEXT,
+    "suggestedById" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    "deletedAt" TIMESTAMP(3),
+
+    CONSTRAINT "StudyItem_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "StudySuggestion" (
+    "id" TEXT NOT NULL,
+    "personId" TEXT NOT NULL,
+    "type" "StudyType" NOT NULL,
+    "title" TEXT NOT NULL,
+    "url" TEXT,
+    "skillId" TEXT,
+    "total" INTEGER NOT NULL DEFAULT 10,
+    "reason" TEXT,
+    "status" TEXT NOT NULL DEFAULT 'PENDENTE',
+    "createdById" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "answeredAt" TIMESTAMP(3),
+
+    CONSTRAINT "StudySuggestion_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE INDEX "StudyItem_personId_idx" ON "StudyItem"("personId");
+
+-- CreateIndex
+CREATE INDEX "StudyItem_powerUpId_idx" ON "StudyItem"("powerUpId");
+
+-- CreateIndex
+CREATE INDEX "StudySuggestion_personId_status_idx" ON "StudySuggestion"("personId", "status");
+
+-- AddForeignKey
+ALTER TABLE "StudyItem" ADD CONSTRAINT "StudyItem_personId_fkey" FOREIGN KEY ("personId") REFERENCES "Person"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "StudyItem" ADD CONSTRAINT "StudyItem_skillId_fkey" FOREIGN KEY ("skillId") REFERENCES "Skill"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "StudySuggestion" ADD CONSTRAINT "StudySuggestion_personId_fkey" FOREIGN KEY ("personId") REFERENCES "Person"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "StudySuggestion" ADD CONSTRAINT "StudySuggestion_skillId_fkey" FOREIGN KEY ("skillId") REFERENCES "Skill"("id") ON DELETE SET NULL ON UPDATE CASCADE;

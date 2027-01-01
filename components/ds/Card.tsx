@@ -16,7 +16,7 @@ export function Card({ bg, size, href, as, className = 'coops-card', style, ...r
 const clampStyle = (lines: number) => ({ ['--lines' as string]: lines }) as CSSProperties;
 
 /** Topo da carta: ícone à esquerda, número grande à direita. Textos longos no lugar do número encolhem. */
-export function CardTop({ icon, big, bigLabel, children }: { icon: ReactNode; big?: string; bigLabel?: string; children?: ReactNode }) {
+export function CardTop({ icon, big, bigLabel, children }: { icon: ReactNode; big?: string; bigLabel?: ReactNode; children?: ReactNode }) {
   return (
     <span className="ds-card-top">
       {icon}

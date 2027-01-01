@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { NotificationType } from '@/lib/notifications/types';
 import { DiFlag, DiHeart, DiPeople, DiRocket, DiStar } from '../ds/icons/PersonDeckIcons';
+import { PiBrain } from '../ds/icons/ProfileIcons';
 import { EventTypeIcon } from '../ds/icons/EventTypeIcon';
 import { AccessKey, AccountCard, HelpBuoy } from '../ds/icons/NewsIcons';
 import { TOOL_ICON_PARTS } from '../ds/icons/ToolIcons';
@@ -19,4 +20,5 @@ export const NEWS_LOOK: Record<NotificationType, { kicker: string; color: string
   SAUDE: { kicker: 'SAÚDE', color: 'var(--deck-saude)', icon: <DiHeart /> },
   ACESSO: { kicker: 'ACESSO', color: 'var(--lilac-100)', icon: <AccessKey /> },
   CONTA: { kicker: 'CONTA', color: 'var(--deck-agente)', icon: <AccountCard /> },
+  SUGESTAO: { kicker: 'BRAIN GYM', color: 'var(--deck-brain)', icon: <PiBrain /> },
 };
