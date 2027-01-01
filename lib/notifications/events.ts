@@ -76,6 +76,14 @@ export const notifyParticipants = (actor: Actor, projectId: string, i: { id: str
   ...mesa(actor, projectId, i), userId, meta: { kind: 'PARTICIPANTE' }, groupKey: `mesa:${i.id}`,
 })));
 
+/** As novidades de um cancelamento, que saem da caixa se a iniciativa é reaberta (lib/initiativeClose.ts, `reabrir`). */
+export const cancelledGroup = (initiativeId: string) => `iniciativa-cancelada:${initiativeId}`;
+
+/** Cancelou, e a entrega em andamento da pessoa saiu do perfil ou ficou pausada: avisa a própria pessoa. */
+export const notifyDeliveryStopped = (actor: Actor, person: Person, i: { id: string; product: string }, kind: 'ENTREGA_SAIU' | 'ENTREGA_PAUSADA') => notify(() => ({
+  ...mesa(actor, person.projectId, i), personId: person.id, userId: person.userId, meta: { kind }, groupKey: cancelledGroup(i.id),
+}));
+
 /** Comentou: participantes, quem abriu sem ser uma pessoa do projeto e quem já comentou na mesma conversa. O texto do comentário nunca entra na novidade. */
 export async function notifyInitiativeComment(actor: Actor, projectId: string, i: { id: string; product: string }, thread: string) {
   let userIds: string[] = [];

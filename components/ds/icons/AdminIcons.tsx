@@ -16,14 +16,15 @@ export const IconDeck = ({ bg }: { bg: string }) => (
 export const IconBuild = () => (
   <svg className="ad-ic" {...base}><path d="M16 54V12h22v42M38 26h12v28M10 54h44" />{[['21', '18', ''], ['29', '18', 'ad-w2'], ['21', '27', 'ad-w3'], ['29', '27', 'ad-w4'], ['21', '36', 'ad-w5'], ['29', '36', 'ad-w6']].map(([x, y, c]) => <rect key={x + y} className={`ad-w ${c}`} x={x} y={y} width="4" height="4" />)}<path d="M24 54v-8h6v8M42 32h4M42 40h4" /></svg>
 );
-export const IconBars = () => (
-  <svg className="ad-ic" {...base}><path d="M10 54h44" /><rect className="ad-bar" x="14" y="38" width="8" height="16" rx="1.5" /><rect className="ad-bar ad-bar2" x="28" y="30" width="8" height="24" rx="1.5" /><rect className="ad-bar ad-bar3" x="42" y="22" width="8" height="32" rx="1.5" /><path className="ad-tr" d="M12 26l12-8 8 5 18-13" /><path className="ad-tr ad-trh" d="M42 10h8v8" /></svg>
-);
+/** Barras com a linha que sobe: números do projeto e sinais de uso. */
+const barsParts = <><path d="M10 54h44" /><rect className="ad-bar" x="14" y="38" width="8" height="16" rx="1.5" /><rect className="ad-bar ad-bar2" x="28" y="30" width="8" height="24" rx="1.5" /><rect className="ad-bar ad-bar3" x="42" y="22" width="8" height="32" rx="1.5" /><path className="ad-tr" d="M12 26l12-8 8 5 18-13" /><path className="ad-tr ad-trh" d="M42 10h8v8" /></>;
+export const IconBars = ({ size = 56, stroke = base.stroke }: { size?: number; stroke?: string }) => <svg className="ad-ic" {...base} width={size} height={size} stroke={stroke}>{barsParts}</svg>;
 
 /** Ícone grande do banner. */
-export function BannerIcon({ kind, bg }: { kind: 'admin' | 'me' | 'lid' | 'hab' | 'dados' | 'usr' | 'int' | 'pos'; bg: string }) {
+export function BannerIcon({ kind, bg }: { kind: 'admin' | 'me' | 'lid' | 'hab' | 'dados' | 'usr' | 'int' | 'pos' | 'uso'; bg: string }) {
   const p = { width: 84, height: 84, viewBox: '0 0 64 64', fill: 'none', stroke: 'var(--ink-900)', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
   if (kind === 'admin') return <svg {...p}><path d="M10 18h44M10 32h44M10 46h44" /><g className="ad-k1"><circle cx="20" cy="18" r="5" fill={bg} /></g><g className="ad-k2"><circle cx="42" cy="32" r="5" fill={bg} /></g><g className="ad-k3"><circle cx="26" cy="46" r="5" fill={bg} /></g></svg>;
+  if (kind === 'uso') return <IconBars size={84} />;
   if (kind === 'pos') return <svg {...p}>{rankParts(bg)}</svg>;
   if (kind === 'me') return <svg {...p}><rect x="10" y="14" width="44" height="36" rx="5" fill={bg} /><path d="M26 14v-4h12v4" /><circle cx="23" cy="28" r="5" /><path d="M15 42c1.5-4 4.5-6 8-6s6.5 2 8 6" /><path className="ad-id" d="M36 26h12" /><path className="ad-id ad-id2" d="M36 34h8" /></svg>;
   if (kind === 'int') return <svg {...p}><path d="M24 8v14M40 8v14" /><rect x="14" y="22" width="36" height="18" rx="6" fill={bg} /><path d="M32 40v6c0 6 5 8 10 8h8" /><path className="ad-tr" d="M52 8l-5 8h8l-5 8" /></svg>;

@@ -10,7 +10,7 @@ export const Help = ({ children }: { children: ReactNode }) => <span style={{ fo
 export const Err = ({ show, children }: { show?: boolean; children: ReactNode }) => (show ? <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600 }}>{children}</span> : null);
 export const SummaryRow = ({ k, v }: { k: string; v: ReactNode }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', borderRadius: 'var(--r-12)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: '10px 12px' }}>
-    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 'var(--fs-10)', letterSpacing: '0.06em' }}>{k}</span><span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4, whiteSpace: 'pre-line' }}>{v}</span>
+    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 'var(--fs-11)', letterSpacing: '0.06em' }}>{k}</span><span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4, whiteSpace: 'pre-line' }}>{v}</span>
   </div>
 );
 

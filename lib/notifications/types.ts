@@ -7,7 +7,7 @@ export type NotificationMeta = {
   reserved?: boolean;
   /** EVENTO e COMENTARIO: tipo do registro. Nunca gravado quando é reservado. */
   eventType?: string;
-  /** JORNADA: OBJETIVO ou FOCO. ENTREGA: do encerramento de uma iniciativa, INICIATIVA quando a entrega é nova e CONCLUIDA quando já estava em andamento. INICIATIVA: PARTICIPANTE, COMENTARIO ou EXCLUIDA (sem `targetId`); sem nada, abriu uma. CONTA: PEDIDO, DESISTENCIA ou RECUSA. SUGESTAO: ACEITA quando a pessoa pôs na fila; sem nada, a sugestão chegou. */
+  /** JORNADA: OBJETIVO ou FOCO. ENTREGA: do encerramento de uma iniciativa, INICIATIVA quando a entrega é nova e CONCLUIDA quando já estava em andamento. INICIATIVA: PARTICIPANTE, COMENTARIO, EXCLUIDA (sem `targetId`) ou, no cancelamento, ENTREGA_SAIU e ENTREGA_PAUSADA, conforme o que houve com a entrega da pessoa; sem nada, abriu uma. CONTA: PEDIDO, DESISTENCIA ou RECUSA. SUGESTAO: ACEITA quando a pessoa pôs na fila; sem nada, a sugestão chegou. */
   kind?: string;
   /** Comentário em iniciativa: a conversa do mais recente (lib/initiativeThreads.ts). */
   thread?: string;

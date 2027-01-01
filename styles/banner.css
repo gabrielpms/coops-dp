@@ -25,7 +25,7 @@
 .coops-mban-me--avatar{justify-content:flex-end;line-height:0}
 button.coops-mban-me{cursor:pointer}
 .coops-mban:hover .coops-mban-me{transform:translateY(-3px) rotate(3deg)}
-.coops-mban-btn{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+.coops-mban-btn{max-width:100%;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
 .coops-mban-btn:hover{transform:translateY(-2px)}
 .coops-mban-btn:active{transform:scale(.96)}
 .coops-mban-lock{display:inline-flex;align-items:center;gap:var(--sp-8);min-height:48px;box-sizing:border-box;padding:0 14px;font-size:var(--fs-13);border:1.5px solid var(--ink-900);border-radius:var(--r-12);background:color-mix(in srgb,var(--paper) 55%,transparent)}
