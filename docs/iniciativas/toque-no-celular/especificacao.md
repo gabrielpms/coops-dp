@@ -1,7 +1,7 @@
 # Toque e leitura no celular
 
-Status: pronto para merge (ajuste da carta do Ecossistema; o resto está na `main` pelo PR 203)
-Pedido em: 01/01/2027 · Branch: claude/project-thread-m2eqbn · PR: https://github.com/gabrielpms/coops-dp/pull/203
+Status: no ar
+Pedido em: 01/01/2027 · Branch: claude/project-thread-m2eqbn · PR: https://github.com/gabrielpms/coops-dp/pull/203 · Ajuste da carta do Ecossistema: https://github.com/gabrielpms/coops-dp/pull/205
 
 ## Pedido
 

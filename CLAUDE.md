@@ -6,6 +6,8 @@ Plataforma para times de design (Next.js App Router, React, TypeScript, Prisma, 
 
 Quando o Gabriel mandar uma **iniciativa, funcionalidade ou mudança na plataforma**, ou pedir sugestões de produto, use a skill `produto`: a sessão que fala com ele assume o papel de PM e aciona os outros agentes de `.claude/agents/` (`designer`, `dev-backend`, `dev-frontend`, `qa`) com a ferramenta Agent. O Gabriel pediu esse fluxo, então não precisa de nova autorização para acionar esses agentes.
 
+Toda mudança que envolve tela passa pelo `designer` antes do desenvolvimento, mesmo em tela que já existe e com componentes prontos. Regra do Gabriel, sem exceção por tamanho: o que varia é a entrega dele.
+
 Não use a skill quando você já é um desses agentes, quando é só uma pergunta, ou quando a sessão já está no meio de uma tarefa técnica com escopo definido.
 
 ## Regras do repositório
