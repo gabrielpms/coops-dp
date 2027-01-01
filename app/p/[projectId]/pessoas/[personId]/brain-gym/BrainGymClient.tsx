@@ -86,7 +86,7 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
       const next = button(sugRef.current), from = [...(sugRef.current?.children ?? [])];
       (next.find((b) => from.indexOf(b.closest('[data-card-id]')!) >= place) ?? next.at(-1) ?? tabsRef.current?.querySelector<HTMLElement>('[aria-selected="true"]'))?.focus({ preventScroll: true });
     };
-    if (status === 409) setNotice({ severity: 'warn', text: action === 'RETIRAR' ? `${fn} já respondeu a esta sugestão.` : 'Esta sugestão não está mais à espera: foi retirada ou já teve resposta.' });
+    if (status === 409) setNotice({ severity: 'warn', text: 'Esta sugestão não está mais à espera: foi retirada ou já teve resposta.' });
     else if (action === 'ACEITAR') {
       entry.current(); // a carta entra quando a página nova chegar
       setFilter((f) => (f === 'todos' ? f : 'fila')); // sem gravar a preferência
