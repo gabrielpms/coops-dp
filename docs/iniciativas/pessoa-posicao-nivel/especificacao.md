@@ -72,8 +72,8 @@ A tag do nível fica ao lado do cargo e abre uma carta em foco, a mesma de Skill
 
 ### Decisões
 
-- **Tag na linha do cargo.** O cargo já diz "Product Designer"; a tag só acrescenta o nível. 36 px à vista e 44 de toque, com `::after`.
-- **Cheia e com seta para o lado: abre carta. Tracejada e sem seta: ação direta. Só texto: não há o que tocar.** A seta é a de `StudyTitle.tsx`, que já abre a carta em foco no Brain gym. A sombra dura é a do avatar, no mesmo banner.
+- **Tag na linha do cargo.** O cargo já diz "Product Designer"; a tag só acrescenta o nível. 34 px à vista e 44 de toque, com `::after`.
+- **Cheia e com a seta de ampliar (`DetailMark`): abre carta. Tracejada e sem seta: ação direta. Só texto: não há o que tocar.** Borda e sombra são as da etiqueta da conversa (`.yt`). O protótipo ainda mostra a seta para o lado.
 - **Escada em miniatura na tag**, de 2 a 6 níveis: um traço por nível, cheio até o atual. Fora disso, só o nome.
 - **O que falta vem primeiro**, na única área clara da carta. O nível atual já está no título, e o que ele entrega vem logo abaixo. Com um texto de 2000 caracteres no próximo nível, o que falta continua no topo.
 - **Nada abre dentro da carta.** Os textos aparecem inteiros, sem "Ver tudo", e a carta rola. O título e o pé ficam fixos.
@@ -216,3 +216,4 @@ Dados pessoais: `lib/privacy/export.ts` ganha `posicao` e `nivel` em cada carta 
 - 01/01/2027 (Gabriel): nada abre em drop down; informação adicional ou detalhada abre como no resto da plataforma. A carta dentro do banner sai, e a tag abre uma carta em foco. Ele não comentou o lugar da tag nem as informações a mais, que seguem como na proposta.
 - 01/01/2027 (PM): a pessoa passa a ler todos os níveis da própria posição, como dito ao Gabriel na proposta.
 - 01/01/2027 (designer e QA): telas prontas aprovadas sem ajuste obrigatório, e os 15 critérios aprovados na rodada 2. A etiqueta da conversa (PR 208) foi conferida junto com a tag de nível, em 1280 e 390 px.
+- 01/01/2027 (design system): quem abre carta em foco leva a seta de ampliar no fim, e a tag do nível segue o desenho da etiqueta da conversa. A seta para o lado fica para "vai para outra tela".

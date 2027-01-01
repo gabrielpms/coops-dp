@@ -3,13 +3,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ds/Button';
 import { FocusCard, FocusClose } from '@/components/ds/FocusCard';
+import { DetailMark } from '@/components/ds/icons/DetailMark';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { firstName, plural } from '@/lib/format';
 import { nameKey, personPosition, type PersonPosition, type PositionView } from '@/lib/positions';
 import { PersonPositionDeck } from './PersonPositionDeck';
 
 const BG = 'var(--deck-agente)';
-const Arrow = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>;
 const Lock = () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>;
 const textOf = (t: string) => t.trim() || 'Sem descrição ainda.';
 
@@ -101,7 +101,7 @@ export function PositionTag({ projectId, person, goals, position, positions, pro
       <span>{roleText(person.title, shown)}</span>
       {shown ? (
         <button ref={tag} type="button" className="pn-tag" aria-haspopup="dialog" aria-label={`${shown.level ? `Nível: ${shown.level.name}` : 'Falta o nível'}. Posição: ${shown.name}. Ver detalhes`} onClick={(e) => openCard(e.currentTarget)}>
-          <Ladder step={shown.step} total={shown.total} /><span>{shown.level ? shown.level.name : 'Falta o nível'}</span><Arrow />
+          <Ladder step={shown.step} total={shown.total} /><span>{shown.level ? shown.level.name : 'Falta o nível'}</span><DetailMark />
         </button>
       ) : positions && (positions.length
         ? <button ref={tag} type="button" className="pn-tag" data-todo="" aria-haspopup="dialog" onClick={() => openDeck(0)}>+ Definir posição</button>

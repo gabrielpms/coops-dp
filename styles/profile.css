@@ -112,16 +112,15 @@
 /* linha do cargo, com a tag do nível ao lado */
 .pn-role{position:relative;max-width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--sp-8) var(--sp-10);font-size:var(--fs-18);line-height:1.3}
 .pn-role>span{min-width:0;overflow-wrap:anywhere}
-/* 36 px à vista; o ::after leva o toque a 44. Cheia, com sombra dura e seta para o lado: abre uma carta */
-.pn-tag{position:relative;box-sizing:border-box;max-width:100%;min-height:36px;display:inline-flex;align-items:center;gap:var(--sp-6);padding:4px 8px 4px 12px;font-family:inherit;font-size:var(--fs-14);font-weight:700;line-height:1.25;text-align:left;text-decoration:none;color:var(--ink-900);background:var(--deck-agente);border:2px solid var(--ink-900);border-radius:var(--r-18);box-shadow:3px 3px 0 var(--ink-900);cursor:pointer;overflow-wrap:anywhere;transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s ease}
-.pn-tag::after{content:"";position:absolute;inset:-6px}
-.pn-tag:hover{color:var(--ink-900);transform:translate(-1px,-2px);box-shadow:5px 5px 0 var(--ink-900)}
-.pn-tag:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink-900)}
-.pn-tag:focus-visible{outline:3px solid var(--ink-900);outline-offset:4px}
-.pn-tag>svg{flex:none;width:16px;height:16px;transition:transform .25s ease}.pn-tag:hover>svg{transform:translateX(2px)}
+/* O desenho da etiqueta da conversa (.yt): 34 px à vista, 44 de toque e sombra só para baixo. O raio é de pílula em uma linha e segura o nome longo em duas */
+.pn-tag{position:relative;box-sizing:border-box;max-width:100%;min-height:34px;display:inline-flex;align-items:center;gap:var(--sp-8);padding:5px 12px 5px 14px;font-family:inherit;font-size:var(--fs-14);font-weight:600;line-height:1.3;text-align:left;text-decoration:none;color:var(--ink-900);background:var(--deck-agente);border:1.5px solid var(--ink-900);border-radius:var(--r-18);box-shadow:0 3px 0 var(--ink-900);cursor:pointer;overflow-wrap:anywhere;transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease}
+.pn-tag::after{content:"";position:absolute;inset:-7px 0}
+.pn-tag:hover{color:var(--ink-900);transform:translateY(-2px);box-shadow:0 5px 0 var(--ink-900)}.pn-tag:active{transform:translateY(3px);box-shadow:none}.pn-tag:focus-visible{outline:3px solid var(--ink-900);outline-offset:2px}
+.pn-tag>svg{flex:none;width:16px;height:16px;overflow:visible}.pn-tag>svg path{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.pn-tag:is(:hover,:focus-visible)>svg path:first-child{transform:translate(1.5px,-1.5px)}.pn-tag:is(:hover,:focus-visible)>svg path:last-child{transform:translate(-1.5px,1.5px)}
 .pn-tag>span:not(.pn-mini){min-width:0}
 /* ação direta, sem carta: tracejada e sem seta, como "+ Colocar em um squad" */
-.pn-tag[data-todo]{padding-inline:14px;background:transparent;border:1.5px dashed var(--ink-900);box-shadow:none;font-weight:600}
+.pn-tag[data-todo]{padding-inline:14px;background:transparent;border-style:dashed;box-shadow:none}
 /* escada em miniatura: um degrau por nível (de 2 a 6), cheios até o atual */
 .pn-mini{flex:none;display:inline-flex;align-items:flex-end;gap:2px;height:14px}
 .pn-mini i{width:4px;box-sizing:border-box;border:1px solid var(--ink-900);border-radius:2px}.pn-mini i[data-on]{background:var(--ink-900)}
@@ -152,7 +151,7 @@
 .pn-foot .coops-btn{margin-left:auto}
 .pn-see{flex:1 1 100%;display:flex;align-items:center;gap:var(--sp-6);font-size:var(--fs-13);line-height:1.4}.pn-see svg{flex:none}
 .pn-link{display:inline-flex;align-items:center;min-height:44px;font-size:var(--fs-14);font-weight:600;color:var(--ink-900);text-underline-offset:3px}.pn-link:hover{color:var(--ink-900)}
-@media (prefers-reduced-motion:reduce){.pn-tag,.pn-tag>svg{transition:none}.pn-tag:is(:hover,:active),.pn-tag:hover>svg{transform:none}}
+@media (prefers-reduced-motion:reduce){.pn-tag,.pn-tag>svg path{transition:none}.pn-tag:is(:hover,:active),.pn-tag:is(:hover,:focus-visible)>svg path{transform:none!important}}
 /* Deck de posição e nível (components/person/PersonPositionDeck.tsx) */
 .pos-kicker{font-family:var(--font-mono);font-size:var(--fs-11);letter-spacing:.08em;line-height:1.4}
 .pos-q{display:contents;overflow-wrap:anywhere}

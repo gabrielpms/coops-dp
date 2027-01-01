@@ -142,3 +142,8 @@ Testado no commit `3a2d2c7`, com a `origin/main` incluída, em `next build` + `n
 ### Depois da rodada 2: junto com "O ano da pessoa"
 
 Conferência do PM com a `main` que já traz os PRs 203, 205 e 208. A tag de nível e a etiqueta da conversa aparecem juntas no banner em 1280 e 390 px, sem se encostar nem rolar para o lado. O roteiro `toque-no-celular` passou a medir o deck de nível, o banner com as duas etiquetas e a carta do nível: 158 checagens, todas certas. Os rótulos de 10 px do resumo do deck agora têm 11. Typecheck e 974 testes passaram. Os roteiros restantes rodam no GitHub.
+
+### Depois da rodada 2: desenho da tag e endereço do deck
+
+- A tag do nível ganhou o desenho da etiqueta da conversa e a seta de ampliar (`DetailMark`), decisão do design system: 34 px à vista e 44 px ou mais de toque. `pessoa-posicao`, `pessoa-posicao-acesso` e `toque-no-celular` passaram com ela.
+- No GitHub, `iniciativas-arquivos-mesa` falhou uma vez: depois de fechar o deck do momento, o endereço continuou com `?deck=`, e recarregar reabriu o deck. O código já era assim na `main`. A falha não se repetiu sozinha em mais de 1.200 fechamentos aqui; com a resposta do servidor atrasada em 6 s, o mesmo sintoma apareceu em 2 de 2. O endereço esperava o servidor; agora muda na hora. Depois: 240 fechamentos certos, e 3 de 3 com o atraso. O que atrasou no GitHub não foi descoberto.

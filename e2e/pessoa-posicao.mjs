@@ -26,8 +26,8 @@ const ativo = (p) => p.evaluate(() => { const e = document.activeElement; return
 /** Onde cada parte do perfil está na tela: aberta a carta, nada pode mudar. */
 const perfilAtras = (p) => p.evaluate(() => JSON.stringify([scrollY, ...[...document.querySelectorAll('.h06, .h06 .pn-tag, .h06 h1, section[aria-label="Power ups"], #mb-decks')].flatMap((e) => { const { x, y, width, height } = e.getBoundingClientRect(); return [x, y, width, height].map(Math.round); })]));
 const cabe = (p, raiz) => p.evaluate((r) => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll(r)].every((d) => (d.getAttribute('role') !== 'dialog' || d.scrollWidth <= d.clientWidth) && [...d.querySelectorAll('*')].every((e) => e.closest('.pos-said') || (e.getBoundingClientRect().right <= innerWidth + 1 && e.getBoundingClientRect().left >= -1))), raiz);
-/** A tag tem 36 px à vista e responde em 44: toca 3,5 px acima e abaixo dela. */
-const toque = (p) => tag(p).evaluate((e) => { const r = e.getBoundingClientRect(), x = r.x + r.width / 2; return r.height >= 35.5 && [r.top - 3.5, r.bottom + 3.5].every((y) => document.elementFromPoint(x, y) === e); });
+/** A tag tem 34 px à vista e responde em 44: toca 4,5 px acima e abaixo dela. */
+const toque = (p) => tag(p).evaluate((e) => { const r = e.getBoundingClientRect(), x = r.x + r.width / 2; return r.height >= 33.5 && [r.top - 4.5, r.bottom + 4.5].every((y) => document.elementFromPoint(x, y) === e); });
 /** Está à vista na carta, entre o título e o pé fixos, sem rolar. */
 const aVista = (p, t) => foco(p).evaluate((d, alvo) => { const e = [...d.querySelectorAll('h3')].find((h) => h.textContent === alvo)?.getBoundingClientRect(); return !!e && d.scrollTop === 0 && e.top >= d.querySelector('.pn-head').getBoundingClientRect().bottom && e.bottom <= d.querySelector('.pn-foot').getBoundingClientRect().top; }, t);
 /** Botões com menos de 44 px e textos com menos de 11 px dentro do alvo. */

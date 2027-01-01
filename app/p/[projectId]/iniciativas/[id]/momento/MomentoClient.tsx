@@ -8,7 +8,7 @@ import { Conversation } from '@/components/initiative/Conversation';
 import { useConversations } from '@/components/initiative/useConversations';
 import { conversaDoCaminho, type Contagens } from '@/lib/initiativeThreads';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { BackLink } from '@/components/ds/BackLink';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
@@ -29,9 +29,8 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
   counts: Contagens; /** `talk` com `?aba=conversa`, vindo de uma Novidade */ initialFacet: Facet;
 }) {
   const { refresh, go } = useCoopsRouter();
-  const router = useRouter(); // sem a cortina: a página é a mesma
   const path = usePathname();
-  const fromMesa = useSearchParams().get('carta'); // a carta tocada na mesa
+  const search = useSearchParams(), deckAt = search.get('deck'), fromMesa = search.get('carta'); // o deck e a carta tocados na mesa
   const canPlay = !initiative.closed;
   const [openPlay, setOpenPlay] = useState<string | null>(() => plays.find((p) => p.toolId === initialDeck)?.id ?? null);
   const [grid, setGrid] = useState(false); // leque com todas as cartas
@@ -62,12 +61,13 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
     const tabs = top(box.querySelector<HTMLElement>('[aria-label="Aprofundar"]') ?? root) - gap;
     box.scrollTop = end - tabs <= room ? tabs : top(last) - gap;
   };
-  // a pessoa já estava nesta tela quando tocou em uma Novidade: o endereço muda, e o deck abre na carta certa
+  // a pessoa já estava nesta tela quando tocou em uma Novidade: o endereço muda, e o deck abre na carta certa.
+  // Olha o endereço, e não `initialDeck`: ao fechar, o endereço muda antes de o servidor responder, e o deck que acabou de fechar reabriria.
   useEffect(() => {
-    const p = plays.find((x) => x.toolId === initialDeck);
+    const p = plays.find((x) => x.toolId === deckAt);
     if (!p) return;
     setOpenPlay(p.id); setGrid(false); setFacet(initialFacet); arriving.current = initialFacet === 'talk'; setOpenCard(p.cards.some((c) => c.id === fromMesa) ? fromMesa : null);
-  }, [initialDeck, fromMesa, initialFacet]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [deckAt, fromMesa, initialFacet]); // eslint-disable-line react-hooks/exhaustive-deps
   const api = `/api/initiatives/${initiative.id}`;
 
   const jogar = async (toolId: string) => {
@@ -102,7 +102,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
     if (r.ok) { setOpenCard(null); refresh(); } else if (!r.closed) setAgainError(r.reason);
   };
   const [backTo, setBackTo] = useState<string | null>(null); // a ferramenta que recebe o foco quando o deck fecha
-  const close = () => { talks.flush(); setOpenPlay(null); setOpenCard(null); setGrid(false); setWait(false); if (window.location.search) router.replace(path, { scroll: false }); else refresh(); setBackTo(play?.toolId ?? null); }; // sem o ?deck no endereço, recarregar não reabre
+  const close = () => { talks.flush(); setOpenPlay(null); setOpenCard(null); setGrid(false); setWait(false); if (window.location.search) window.history.replaceState(null, '', path); refresh(); setBackTo(play?.toolId ?? null); }; // o ?deck sai do endereço na hora, sem esperar o servidor: recarregar não reabre
   useEffect(() => { if (!initiative.closed) setError(null); else setAgainError(null); }, [initiative.closed]); // reaberta: o aviso de encerrada sai
   useEffect(() => { if (play) setWait(false); }, [play]);
 
