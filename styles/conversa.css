@@ -4,7 +4,10 @@
 .co-team>ul>li{display:flex;align-items:center;gap:var(--sp-8);min-width:0;font-size:var(--fs-15);line-height:1.3;overflow-wrap:anywhere}
 .co-team>ul>li>span:last-child{min-width:0}
 .co-team-av{flex:none;box-sizing:content-box;line-height:0;border-radius:50%;border:1.5px solid var(--ink-400);overflow:hidden}
-.co-team-more{font:inherit;font-weight:600;color:var(--paper);background:transparent;border:0;min-height:44px;padding:0 var(--sp-4);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.co-team-all{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--sp-12) var(--sp-16)}
+.co-team-all>li{display:flex;align-items:center;gap:var(--sp-10);min-width:0;font-size:var(--fs-15);font-weight:600;line-height:1.25}
+.co-team-all .co-team-av{border-color:var(--ink-900)}
+.co-team-all>li>span:last-child{min-width:0;overflow-wrap:anywhere}
 .co-team-act{display:flex;flex-wrap:wrap;gap:var(--sp-8)}
 /* conversa: na folha escura (desk) e na aba da carta clara (card) */
 .co-talk{display:flex;flex-direction:column;gap:var(--sp-12);min-width:0;font-size:var(--fs-14);line-height:1.45}

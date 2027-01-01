@@ -153,14 +153,14 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
           {error && !editing && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
         </section>
 
-        <section ref={gridRef} aria-label="Cartas da mesa" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)' }}>
+        <section ref={gridRef} tabIndex={-1} aria-label="Cartas da mesa" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)', outline: 'none' }}>
           <Card as="div" size="free" bg="var(--lilac-300)" className="coops-ichov ms-ini" tabIndex={0} style={{ minHeight: 300, borderRadius: 'var(--r-32)', boxShadow: '12px 12px 0 var(--lilac-700)', margin: '0 12px 12px 0' }}>
             <CardTop big={String(CONTEXT_KINDS.filter((k) => onTable(k)).length).padStart(2, '0')} bigLabel="CONTEXTOS" icon={<InitiativeIcon size={60} />} />
             <span style={{ marginTop: 'auto', ...label(11, '0.08em') }}>A INICIATIVA</span>
             <span style={{ fontSize: 'var(--fs-22)', fontWeight: 800, lineHeight: 1.1 }}>{initiative.product}</span>
             {initiative.problem && <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}><b>Problema:</b> {initiative.problem}</span>}
             <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}><b>Necessidade:</b> {initiative.need}</span>
-            {resolved.length > 0 && <span style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 8, display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', fontSize: 'var(--fs-13)', lineHeight: 1.4 }}><span style={label(10)}>RESOLVIDO COM O AGENTE</span>{resolved.map((r) => <span key={r.question} style={{ display: 'flex', gap: 'var(--sp-6)' }}><span aria-hidden="true">•</span><LongText about={r.question}>{r.summary}</LongText></span>)}</span>}
+            {resolved.length > 0 && <span style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 8, display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', fontSize: 'var(--fs-13)', lineHeight: 1.4 }}><span style={label(10)}>RESOLVIDO COM O AGENTE</span>{resolved.map((r) => <span key={r.question} style={{ display: 'flex', gap: 'var(--sp-6)' }}><span aria-hidden="true">•</span><LongText about={r.question} kicker="MESA › RESOLVIDO COM O AGENTE">{r.summary}</LongText></span>)}</span>}
             {canEdit && <Button variant="dark" size="sm" aria-haspopup="dialog" onClick={() => { setError(null); setEditingTexts(true); }} style={{ alignSelf: 'flex-start' }}>Editar</Button>}
           </Card>
           {CONTEXT_KINDS.map((k) => {

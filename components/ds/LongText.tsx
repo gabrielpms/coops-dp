@@ -1,34 +1,46 @@
 'use client';
-import { useEffect, useId, useRef, useState } from 'react';
-import { Button } from './Button';
+import { useEffect, useRef, useState } from 'react';
+import { FocusBody, FocusCard } from './FocusCard';
+import { OpenDetail } from './OpenDetail';
 
 /**
- * Texto que pode ser longo dentro de uma carta clara: recolhido em `lines` linhas, com "Ver tudo" e "Ver menos".
- * O botão só existe quando o texto não cabe; `about` completa o nome dele para leitores de tela.
+ * Texto que pode ser longo dentro de uma carta clara: cortado em `lines` linhas, com "Ver tudo", que abre o texto inteiro na carta em foco.
+ * O botão só existe quando o texto não cabe, e a área dele cobre o trecho cortado. `about` é o título da carta aberta e completa o nome do botão.
  */
-export function LongText({ children, lines = 6, about }: { children: string; lines?: number; about?: string }) {
-  const id = useId();
+export function LongText({ children, lines = 6, about, kicker }: { children: string; lines?: number; about: string; /** de onde veio, no topo da carta aberta */ kicker: string }) {
   const text = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
+  const section = useRef<HTMLElement | null>(null);
+  const [open, setOpen] = useState<{ rect: DOMRect; bg: string } | null>(null);
   const [long, setLong] = useState(false);
   useEffect(() => {
     const el = text.current;
     if (!el) return;
-    // conta as linhas do texto inteiro: o resultado é o mesmo com ele aberto ou recolhido
     const measure = () => setLong(el.scrollHeight > lines * parseFloat(getComputedStyle(el).lineHeight) + 2);
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
   }, [children, lines]);
-  // ao recolher, a página encurta: o botão continua à vista
-  const toggle = () => { if (open) requestAnimationFrame(() => button.current?.scrollIntoView({ block: 'nearest' })); setOpen(!open); };
-  const name = open ? 'Ver menos' : 'Ver tudo';
+  // se o botão saiu da tela, o foco vai para a seção onde o texto estava (ela precisa de tabIndex)
+  const back = () => (button.current ?? section.current)?.focus({ preventScroll: true });
+  const show = (el: HTMLElement) => {
+    const card = el.closest<HTMLElement>('.ds-card');
+    section.current = el.closest('section');
+    setOpen({ rect: (card ?? el).getBoundingClientRect(), bg: (card && getComputedStyle(card).getPropertyValue('--card').trim()) || 'var(--paper)' });
+  };
+  // a carta de origem pode sumir com o texto aberto, se outra pessoa reabrir a dúvida
+  const isOpen = !!open;
+  useEffect(() => { if (isOpen) return () => { if (!text.current) back(); }; }, [isOpen]);
   return (
     <span className="ds-long">
-      <span ref={text} id={id} className={open ? 'ds-long-text' : 'ds-long-text ds-clamp'} style={{ ['--lines' as string]: lines }}>{children}</span>
-      {long && <Button ref={button} variant="outline" size="compact" aria-expanded={open} aria-controls={id} aria-label={about ? `${name}: ${about}` : undefined} onClick={toggle} style={{ alignSelf: 'flex-start' }}>{name}</Button>}
+      <span ref={text} className="ds-long-text ds-clamp" style={{ ['--lines' as string]: lines }}>{children}</span>
+      {long && <OpenDetail ref={button} look="text" aria-label={`Ver tudo: ${about}`} onClick={(e) => show(e.currentTarget)}>Ver tudo</OpenDetail>}
+      {open && (
+        <FocusCard origin={open.rect} bg={open.bg} ariaLabel={about} onClose={() => { setOpen(null); back(); }}>
+          {(close) => <FocusBody kicker={kicker} title={about} close={close}><p className="ds-long-full">{children}</p></FocusBody>}
+        </FocusCard>
+      )}
     </span>
   );
 }

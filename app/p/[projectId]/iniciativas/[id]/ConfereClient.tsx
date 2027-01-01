@@ -93,7 +93,7 @@ export function ConfereClient({ user, projectId, initiative, doubts, team, peopl
               <AgentCardIcon kind="ctx" />
               <span style={label(11, '0.08em')}>{String(n + 1).padStart(2, '0')} CONTEXTO · RESOLVIDO COM O AGENTE</span>
               <span style={{ fontSize: 'var(--fs-15)', fontWeight: 700, lineHeight: 1.3 }}>{d.question}</span>
-              <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}><LongText about={d.question}>{d.summary}</LongText></span>
+              <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}><LongText about={d.question} kicker="CONFERE SE ENTENDI? › RESOLVIDO COM O AGENTE">{d.summary}</LongText></span>
               {!initiative.tableOpened && !closed && <Button variant="dark" size="sm" disabled={busy} onClick={() => reopen(d.id)} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Reabrir dúvida</Button>}
             </Card>
           ) : (

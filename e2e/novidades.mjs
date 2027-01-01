@@ -208,7 +208,7 @@ async function corridas() {
   const { joana, lia, skills } = await scene(4); const ev = await checkin(lia, joana), T = '[aria-label="Abrir o registro Prioridades do trimestre"]';
   await lia.api('POST', `${joana.p}/events/${ev}/comments`, { text: 'Da Lia' }); const p = await open(joana); await p.goto(BASE + joana.page + '/eventos'); await lbl(p, /2 não/);
   const texts = async () => { if (!await p.locator('[role=dialog]').count()) await p.locator(T).click(); await p.getByText(/COMENTÁRIOS ·/).waitFor(); await p.waitForTimeout(500); return { n: (await p.getByText(/COMENTÁRIOS ·/).innerText()).match(/\d+/)[0], mine: await p.getByText('Meu comentário', { exact: true }).count(), lia: await p.getByText('Da Lia', { exact: true }).count() }; };
-  const write = async (t) => { await p.getByRole('button', { name: 'Comentar' }).click().catch(() => {}); await p.getByLabel('Adicionar comentário').fill(t); await p.getByRole('button', { name: 'Publicar' }).click(); };
+  const write = async (t) => { await p.getByLabel('Adicionar comentário').fill(t); await p.getByRole('button', { name: 'Publicar' }).click(); };
   const shut = async () => { await p.keyboard.press('Escape'); await until(async () => await p.locator('[role=dialog]').count() === 0); };
   await p.locator(T).click(); await write('Meu comentário'); await p.getByText('Meu comentário', { exact: true }).waitFor(); await shut();
   await sheet(p); await card(p, 'COMENTÁRIO').click(); await settled(p); await p.waitForTimeout(1500); let r = await texts(); ok('Eventos: comentário publicado e novidade aberta na mesma tela não duplica nem some', r.n === '2' && r.mine === 1 && r.lia === 1, r); await p.screenshot({ path: S + 'comentario-mesma-tela.png' }); await shut();

@@ -1,0 +1,19 @@
+/* Como os detalhes abrem: o botão que leva à carta em foco (components/ds/OpenDetail.tsx) e as listas de dentro dela. */
+.ds-mark{flex:none;width:16px;height:16px;overflow:visible}
+.ds-mark path{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.ds-open{position:relative;box-sizing:border-box;display:inline-flex;align-items:center;gap:var(--sp-6);max-width:100%;min-width:0;font:600 var(--fs-14)/1.3 var(--font-text);text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.ds-open[data-look="tag"]{min-height:34px;padding:7px 14px;color:var(--paper);background:transparent;border:1.5px solid var(--ink-400);border-radius:var(--r-pill)}
+.ds-open[data-look="tag"]:not([data-fill]):hover{border-color:var(--lilac-300)}
+.ds-open[data-fill]{color:var(--ink-900);background:var(--open);border-color:transparent}
+/* a tag tem 34 px à vista e 44 px de toque */
+.ds-open[data-look="tag"]::after{content:"";position:absolute;inset:-6.5px 0}
+.ds-open[data-look="text"]{min-height:44px;padding:0;color:inherit;background:transparent;border:0;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+:is(.ds-open:hover,.ds-open:focus-visible,.ds-long:hover) .ds-mark path:first-child{transform:translate(1.5px,-1.5px)}
+:is(.ds-open:hover,.ds-open:focus-visible,.ds-long:hover) .ds-mark path:last-child{transform:translate(-1.5px,1.5px)}
+.ds-card .ds-open:focus-visible{outline-color:var(--ink-900)}
+@media (prefers-reduced-motion:reduce){.ds-mark path{transition:none;transform:none!important}}
+/* lista numerada dentro da carta em foco */
+.ds-detail-list{list-style:none;margin:0;padding:0;font-size:var(--fs-15);line-height:1.5}
+.ds-detail-list>li{display:flex;gap:var(--sp-12);padding:12px 0;border-top:1.5px solid color-mix(in srgb,var(--ink-900) 20%,transparent)}
+.ds-detail-list>li>b{flex:none;min-width:18px;font-family:var(--font-mono);font-size:var(--fs-13);font-weight:700;line-height:1.75}
+.ds-detail-list>li>span{min-width:0;overflow-wrap:anywhere}

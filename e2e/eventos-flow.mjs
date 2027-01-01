@@ -27,7 +27,9 @@ await p.fill('input[aria-label="Título do registro"]', 'Espaço para pesquisa n
 for (const [aria, txt] of [['Pedido', 'Participar do planejamento'], ['Item de radar', 'Carga alta no fechamento'], ['Combinado', 'Testar bloco de pesquisa'], ['Item do próximo encontro', 'Joana traz o roteiro']]) { await p.fill(`input[aria-label="${aria}"]`, txt); await p.keyboard.press('Enter'); await next(p); }
 await p.click('button:text-is("Registrar")'); await p.waitForSelector('button[aria-label="Abrir o registro Espaço para pesquisa no squad"]'); await p.waitForTimeout(400);
 await p.click('button[aria-label="Abrir o registro Espaço para pesquisa no squad"]'); await p.waitForSelector('[role=dialog]:has-text("PEDIDOS")'); await p.waitForTimeout(500); await p.screenshot({ path: S + '1-foco.png' });
-await p.click('.ev-com-tg'); await p.click('button:text-is("Publicar")'); confere('comentário vazio', await p.locator('span[role=alert]').first().innerText(), /coment/i);
+const CAMPO = '[role=dialog] textarea[aria-label="Adicionar comentário"]'; confere('o campo de comentário já está à vista, sem roubar o foco', await p.locator(CAMPO).isVisible() && !(await p.locator(CAMPO).evaluate((e) => e === document.activeElement)));
+let gravou = 0; p.on('request', (r) => { if (r.method() === 'POST' && r.url().includes('/comments')) gravou++; });
+await p.click('button:text-is("Publicar")'); confere('comentário vazio', await p.locator('span[role=alert]').first().innerText(), /coment/i); confere('vazio não grava, e o foco volta ao campo com o erro ligado a ele', `${gravou} ${await p.locator(CAMPO).evaluate((e) => e === document.activeElement && e.getAttribute('aria-invalid') === 'true' && !!document.getElementById(e.getAttribute('aria-describedby')))}`, '0 true');
 await p.fill('textarea[aria-label="Adicionar comentário"]', 'Obrigada pelo espaço!'); await gravando(p, '/comments', () => p.click('button:text-is("Publicar")'));
 await p.reload(); await p.click('button[aria-label^="Abrir o registro Espaço"]'); confere('comentário persistiu', await aparece(p, 'text=Obrigada pelo espaço!'));
 await p.click('button:text-is("Arquivar")'); await aparece(p, '[role=tab]:has-text("Arquivados")');
@@ -45,6 +47,6 @@ await q.click('button:text-is("Registrar")'); await q.waitForSelector('button[ar
 const st = await q.evaluate(async (pid) => (await fetch(`/api/people/${pid}/events`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'PROMOCAO', title: 'x' }) })).status, ids.joana); confere('IC não registra promoção (esperado 403)', st, 403);
 await q.evaluate(async (pid) => { await fetch(`/api/people/${pid}/deliveries`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: 'Captura guiada', status: 'ENTREGUE' }) }); }, ids.joana);
 await q.reload(); await q.waitForSelector('button[aria-label="Abrir o registro Captura guiada"]'); confere('entrega aparece como evento', true);
-await q.click('button[aria-label="Abrir o registro Promovida a Senior"]'); await q.click('.ev-com-tg'); await q.fill('textarea[aria-label="Adicionar comentário"]', 'Obrigada!'); await gravando(q, '/comments', () => q.click('button:text-is("Publicar")'));
+await q.click('button[aria-label="Abrir o registro Promovida a Senior"]'); await q.fill('textarea[aria-label="Adicionar comentário"]', 'Obrigada!'); await gravando(q, '/comments', () => q.click('button:text-is("Publicar")'));
 await q.reload(); await q.click('button[aria-label="Abrir o registro Promovida a Senior"]'); confere('IC comenta no evento do manager', await aparece(q, 'text=Obrigada!'));
 await fim(b, errors);
