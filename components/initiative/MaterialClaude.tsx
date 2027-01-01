@@ -14,7 +14,7 @@ function why(mime: string, reason: LeftReason) {
 export function UnreadMark({ mime, reason }: { mime: string; reason?: LeftReason }) {
   return reason && (
     <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--sp-4)', fontSize: 'var(--fs-12)', lineHeight: 1.4 }}>
-      <span style={{ ...label(10), color: 'var(--ink-900)', background: 'var(--paper)', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '2px 8px' }}>{reason === 'LIMITE' ? 'FORA DA ANÁLISE' : 'O CLAUDE NÃO LÊ'}</span>
+      <span style={{ ...label(11), color: 'var(--ink-900)', background: 'var(--paper)', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '2px 8px' }}>{reason === 'LIMITE' ? 'FORA DA ANÁLISE' : 'O CLAUDE NÃO LÊ'}</span>
       {why(mime, reason)}
     </span>
   );

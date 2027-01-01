@@ -10,12 +10,12 @@ import { chipStyle, label } from '../ds/tokens';
 import { hostOf } from '@/lib/validation';
 import { MONTHS_LONG, STATUS_LONG } from '@/lib/format';
 import { request } from '@/components/net/request';
+import { todayIso } from './todayIso';
 
 export type DeliveryForm = { title: string; description: string; initiativeId: string; status: 'ENTREGUE' | 'EM_ANDAMENTO' | 'PAUSADA'; role: string; links: string[]; date: string; impact: string };
 export type DeliveryDraft = Draft<DeliveryForm>;
 export type DeliveryView = DeliveryForm & { id: string; initiativeTitle: string | null };
 const LAST = 4;
-const todayIso = () => new Date().toISOString().slice(0, 10);
 const longDate = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return `${d} de ${MONTHS_LONG[m - 1]} de ${y}`; };
 const isUrl = (v: string) => { try { new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`); return /\./.test(v); } catch { return false; } };
 

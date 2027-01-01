@@ -26,7 +26,7 @@ export function EntrarClient({ next }: { next?: string }) {
   return (
     <main style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'var(--sp-20)' }}>
       <form onSubmit={submit} style={{ width: '100%', maxWidth: 460, display: 'flex', flexDirection: 'column', gap: 'var(--sp-20)' }}>
-        <CoopsLink href="/" style={{ color: 'var(--paper)', textDecoration: 'none', fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.03em' }}>coops<span style={{ color: 'var(--lilac-300)' }}>.</span></CoopsLink>
+        <CoopsLink href="/" style={{ color: 'var(--paper)', textDecoration: 'none', fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.03em', display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>coops<span style={{ color: 'var(--lilac-300)' }}>.</span></CoopsLink>
         <span style={{ ...label(12, '0.1em'), color: 'var(--lilac-300)' }}>ENTRAR</span>
         <h1 style={{ margin: 0, fontSize: 'var(--fs-40)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.05 }}>Que bom ter você de volta</h1>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>

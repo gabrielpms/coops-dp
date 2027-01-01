@@ -45,7 +45,7 @@ export const Choices = <T extends string | number>({ title, items, value, onPick
   <>
     <span style={label()}>{title}</span>
     <div role="radiogroup" aria-label={title} aria-invalid={invalid} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>
-      {items.map((v) => <button key={v} type="button" role="radio" aria-checked={value === v} className="tw-chip" onClick={() => onPick(v)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-13)', color: value === v ? 'var(--paper)' : 'var(--ink-900)', background: value === v ? 'var(--ink-900)' : 'transparent', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 40, minWidth: 40, padding: '6px 12px', cursor: 'pointer' }}>{text ? text(v) : v}</button>)}
+      {items.map((v) => <button key={v} type="button" role="radio" aria-checked={value === v} className="tw-chip" onClick={() => onPick(v)} style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-13)', color: value === v ? 'var(--paper)' : 'var(--ink-900)', background: value === v ? 'var(--ink-900)' : 'transparent', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 44, minWidth: 44, padding: '6px 10px', cursor: 'pointer' }}>{text ? text(v) : v}</button>)}
     </div>
   </>
 );

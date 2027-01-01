@@ -32,7 +32,7 @@ export function CycleDeck({ projectId, current, onClose, onSaved }: { projectId:
           </button>); })}
       </div>
       <div style={{ borderRadius: 'var(--r-14)', border: '1.5px dashed var(--ink-400)', padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}>
-        <span style={label(10)}>CICLO ATUAL COM ESSA DURAÇÃO</span>
+        <span style={label(11)}>CICLO ATUAL COM ESSA DURAÇÃO</span>
         <span style={{ fontSize: 'var(--fs-16)' }}><b>{cycleLabel(next)}</b> · {cycleSpan(next)}</span>
         {months !== current && <span style={{ fontSize: 'var(--fs-13)', color: 'var(--deck-skills)', lineHeight: 1.4 }}>Ao mudar, o ciclo atual passa a ser o {cycleLabel(next)}. O que já foi respondido continua no histórico, no ciclo em que foi registrado.</span>}
       </div>

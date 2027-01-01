@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppHeader, DEFAULT_AVATAR } from '@/components/ds/AppHeader';
 import { AdminBanner, AdminCard } from '@/components/admin/AdminBanner';
-import { AvatarIcon, IconBrief, IconDownload, IconHeart, IconIdCard, IconPlug, isFinSegment } from '@/components/ds/icons/AdminIcons';
+import { AvatarIcon, IconBars, IconBrief, IconDownload, IconHeart, IconIdCard, IconPlug, isFinSegment } from '@/components/ds/icons/AdminIcons';
 import { UserDeck, type UserData, type UserDraft } from '@/components/admin/UserDeck';
 import { MyDataSheet } from '@/components/admin/MyDataSheet';
 import { DeleteAccountSheet } from '@/components/admin/DeleteAccountSheet';
@@ -22,7 +22,7 @@ type AdminProject = { id: string; name: string; segment: string; tagline: string
 const plural = (n: number, a: string, b: string) => (n === 1 ? a : b);
 const pad = (n: number) => String(n).padStart(2, '0');
 
-export function AdminClient({ user, projects, claude, startOnMe, projectDraft: pd0, userDraft: ud0 }: { user: UserData; projects: AdminProject[]; /** conexão do próprio Claude (só o IC; o manager usa Integrações) */ claude: { connected: boolean; open: boolean } | null; /** abre já em Meus dados */ startOnMe: boolean; projectDraft: ProjectDraft | null; userDraft: UserDraft | null }) {
+export function AdminClient({ user, projects, claude, startOnMe, coopsTeam, projectDraft: pd0, userDraft: ud0 }: { user: UserData; projects: AdminProject[]; /** conexão do próprio Claude (só o IC; o manager usa Integrações) */ claude: { connected: boolean; open: boolean } | null; /** abre já em Meus dados */ startOnMe: boolean; /** equipe da Coops: vê os sinais de uso mesmo sem projeto próprio */ coopsTeam: boolean; projectDraft: ProjectDraft | null; userDraft: UserDraft | null }) {
   const { go, refresh } = useCoopsRouter();
   const router = useRouter(); // sem a cortina: a página é a mesma
   const isManager = user.role === 'MANAGER';
@@ -70,6 +70,7 @@ export function AdminClient({ user, projects, claude, startOnMe, projectDraft: p
                 foot={`${p.leaderships} ${plural(p.leaderships, 'liderança', 'lideranças')} · ${p.positions} ${plural(p.positions, 'posição', 'posições')} · ${p.categories} ${plural(p.categories, 'categoria', 'categorias')} de skill · Gerenciar o projeto →`} aria={`Gerenciar o projeto ${p.name}`}
                 onClick={() => go(`/admin/${p.id}`)} />
             ))}
+            {(projects.length > 0 || coopsTeam) && <AdminCard bg="var(--paper)" icon={<IconBars />} big="3" bigLabel="SINAIS" kicker="MÊS A MÊS" title="Sinais de uso" foot="Check-ins, combinados retomados e iniciativas com resultado" aria="Abrir os sinais de uso" onClick={() => go('/admin/uso')} />}
             <AddCard title="Novo projeto" sub="Empresa, estratégia, skills e mercado em um só deck" onClick={() => setDeck('project')} />
           </> : (<>
             <AdminCard bg="var(--deck-agente)" icon={<AvatarIcon bg={meAvatar.bg ?? 'var(--lilac-300)'}><Avatar {...meAvatar} crown={false} size={52} label="" /></AvatarIcon>} big={pad(isManager ? projects.length : 1)} bigLabel={isManager ? (projects.length === 1 ? 'PROJETO' : 'PROJETOS') : 'PERFIL'}

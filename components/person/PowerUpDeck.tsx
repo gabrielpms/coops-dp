@@ -84,7 +84,7 @@ export function PowerUpDeck({ personId, personName, skills, draft, onDraftChange
     { id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere o power up?</Title><Help>É assim que ele vai aparecer na lista. Aparece no perfil de {personName} e no 1:1 com o manager.</Help>
       <div aria-hidden="true" style={{ alignSelf: 'flex-start', width: 260, borderRadius: 'var(--r-18)', background: 'var(--deck-agente)', border: '2px solid var(--ink-900)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
-        <span style={label(10)}>{tl.toUpperCase() || 'POWER UP'}</span><span style={{ fontSize: 'var(--fs-20)', fontWeight: 700 }}>{form.name || 'Nome do power up'}</span>
+        <span style={label(11)}>{tl.toUpperCase() || 'POWER UP'}</span><span style={{ fontSize: 'var(--fs-20)', fontWeight: 700 }}>{form.name || 'Nome do power up'}</span>
         <span style={{ fontSize: 'var(--fs-13)' }}>{t === 'MENTORIA' ? form.frequency || 'Sem frequência' : `${form.progress}% concluído`}</span>
         {form.skill && <span style={{ fontSize: 'var(--fs-12)', fontWeight: 600, background: 'var(--deck-skills)', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '3px 9px', alignSelf: 'flex-start' }}>Skill: {form.skill}</span>}
       </div>

@@ -77,7 +77,7 @@ export function LeadershipDeck({ projectId, editing, squads, people, draft, onDr
   };
   const toggleMember = (id: string) => set({ memberIds: form.memberIds.includes(id) ? form.memberIds.filter((x) => x !== id) : [...form.memberIds, id] });
   const rowStyle = (on: boolean) => ({ display: 'flex', alignItems: 'center', gap: 'var(--sp-10)', minHeight: 56, width: '100%', boxSizing: 'border-box', textAlign: 'left', fontFamily: 'inherit', color: 'var(--ink-900)', cursor: 'pointer', borderRadius: 'var(--r-14)', border: '1.5px solid var(--ink-900)', background: on ? 'var(--paper)' : 'color-mix(in srgb, var(--paper) 45%, transparent)', padding: '6px 10px' }) as const;
-  const pillOn = (on: boolean, t: string) => <span style={{ marginLeft: 'auto', ...label(10), border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '3px 8px', background: on ? 'var(--ink-900)' : 'transparent', color: on ? 'var(--paper)' : 'var(--ink-900)', whiteSpace: 'nowrap' }}>{t}</span>;
+  const pillOn = (on: boolean, t: string) => <span style={{ marginLeft: 'auto', ...label(11), border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '3px 8px', background: on ? 'var(--ink-900)' : 'transparent', color: on ? 'var(--paper)' : 'var(--ink-900)', whiteSpace: 'nowrap' }}>{t}</span>;
 
   const cards: DeckCard[] = [
     { id: 'quem', size: 'sm', bg: 'var(--deck-skills)', node: (<>

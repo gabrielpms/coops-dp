@@ -26,6 +26,10 @@ export function InfoTip({ label, children, align = 'left', icon }: { label: stri
   }, [shown]);
   const [below, setBelow] = useState(false);
   useLayoutEffect(() => { if (shown && hint) setBelow((box.current!.offsetParent ?? box.current!).getBoundingClientRect().top < HINT_ROOM); }, [shown, hint]);
+  // perto da borda, o balão recua para caber na tela
+  const pop = useRef<HTMLSpanElement>(null);
+  const [back, setBack] = useState(0);
+  useLayoutEffect(() => { if (shown && !hint && align === 'left') setBack(Math.max(0, box.current!.getBoundingClientRect().left + pop.current!.offsetWidth + 16 - document.documentElement.clientWidth)); }, [shown, hint, align]);
   // no hint, só o mouse conta como "passar por cima": no toque, o navegador simula uma saída logo depois do clique
   const over = (on: boolean) => (e: PointerEvent) => { if (e.pointerType === 'mouse') { setHover(on); if (!on) setOpen(false); } };
   const events = hint
@@ -37,7 +41,7 @@ export function InfoTip({ label, children, align = 'left', icon }: { label: stri
         {icon ?? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M12 11v5.5" /><path d="M12 7.6v.01" /></svg>}
       </button>
       {shown && (
-        <span id={id} role="tooltip" className="coops-info-pop" data-hint={hint ? (below ? 'desce' : 'sobe') : undefined} style={{ position: 'absolute', [hint && !below ? 'bottom' : 'top']: hint ? 'calc(100% + 8px)' : 'calc(100% + 4px)', [align === 'left' ? 'left' : 'right']: hint ? 8 : 0, zIndex: 20, width: hint ? 'max-content' : 300, maxWidth: hint ? 180 : 'calc(100vw - 48px)', boxSizing: 'border-box', borderRadius: 'var(--r-14)', background: 'var(--ink-800)', border: '1.5px solid var(--ink-600)', boxShadow: hint ? '0 8px 20px rgba(0,0,0,0.35)' : '0 24px 50px rgba(0,0,0,0.55)', padding: hint ? '10px 12px' : '12px 14px', fontSize: hint ? 'var(--fs-13)' : 'var(--fs-14)', textWrap: hint ? 'balance' : undefined, fontWeight: 400, lineHeight: 1.45, color: 'var(--paper)', textAlign: 'left', letterSpacing: 0 }}>{children}</span>
+        <span ref={pop} id={id} role="tooltip" className="coops-info-pop" data-hint={hint ? (below ? 'desce' : 'sobe') : undefined} style={{ position: 'absolute', [hint && !below ? 'bottom' : 'top']: hint ? 'calc(100% + 8px)' : 'calc(100% + 4px)', [align === 'left' ? 'left' : 'right']: hint ? 8 : -back, zIndex: 20, width: hint ? 'max-content' : 300, maxWidth: hint ? 180 : 'calc(100vw - 48px)', boxSizing: 'border-box', borderRadius: 'var(--r-14)', background: 'var(--ink-800)', border: '1.5px solid var(--ink-600)', boxShadow: hint ? '0 8px 20px rgba(0,0,0,0.35)' : '0 24px 50px rgba(0,0,0,0.55)', padding: hint ? '10px 12px' : '12px 14px', fontSize: hint ? 'var(--fs-13)' : 'var(--fs-14)', textWrap: hint ? 'balance' : undefined, fontWeight: 400, lineHeight: 1.45, color: 'var(--paper)', textAlign: 'left', letterSpacing: 0 }}>{children}</span>
       )}
     </span>
   );

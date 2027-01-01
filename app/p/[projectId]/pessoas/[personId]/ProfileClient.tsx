@@ -9,6 +9,8 @@ import { Avatar, type AvatarConfig } from '@/components/avatar/Avatar';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { PowerUpDeck, type PowerUpDraft } from '@/components/person/PowerUpDeck';
+import { YearTag } from '@/components/person/YearTag';
+import type { YearLine as Year } from '@/lib/yearLine';
 import { EmptyDeckCard } from '@/components/ds/EmptyDeckCard';
 import { PiBrain, PiEntregas, PiEventos, PiJornada, PiSaude, PiSkills } from '@/components/ds/icons/ProfileIcons';
 import { label } from '@/components/ds/tokens';
@@ -23,7 +25,8 @@ type PU = { id: string; type: string; name: string; skill: string; frequency: st
 const TYPE_LABEL: Record<string, string> = { MENTORIA: 'MENTORIA', CURSO: 'CURSO', PROJETO: 'PROJETO PARALELO' };
 const STUDY_LABEL: Record<string, string> = { CURSO: 'CURSO', LIVRO: 'LIVRO', VIDEO: 'VÍDEO', ARTIGO: 'ARTIGO', PODCAST: 'PODCAST', LINK: 'LINK' };
 
-export function ProfileClient({ user, project, person, champions, isOwn, isManager, powerUps, skillsSummary, studySummary, deliverySummary, journeySummary, healthSummary, healthLocked, healthLeader, eventSummary, squadOptions, draft: d0 }: {
+export function ProfileClient({ user, project, person, champions, isOwn, isManager, powerUps, skillsSummary, studySummary, deliverySummary, journeySummary, healthSummary, healthLocked, healthLeader, eventSummary, squadOptions, year, draft: d0 }: {
+  /** os últimos 12 meses; já sem a saúde para quem não pode vê-la */ year: Year;
   /** quem está vendo não é a pessoa nem a liderança direta dela */ healthLocked: boolean; healthLeader: string | null;
   /** squads do projeto (só o manager recebe): alimenta o botão de colocar a pessoa em um squad */ squadOptions: SquadOpt[];
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; project: { id: string; name: string; skills: string[] };
@@ -83,7 +86,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
       <div id="mb-bar" className={sticky ? 'on' : undefined} role="region" aria-label={`Resumo do perfil de ${person.name}`} aria-hidden={!sticky}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-12)', background: 'var(--lilac-300)', color: 'var(--ink-900)', borderBottom: '2px solid var(--ink-900)', padding: '10px max(16px, calc((100% - 1216px) / 2))', boxShadow: '0 14px 34px rgba(0,0,0,0.45)' }}>
           <span className="mb-av" style={{ flex: 'none', width: 48, height: 48, borderRadius: '50%', border: '2px solid var(--ink-900)', background: 'var(--paper)', overflow: 'hidden', lineHeight: 0, boxSizing: 'border-box' }}><Avatar {...cfg} bg="var(--paper)" size={44} label="" /></span>
-          <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}><span style={mono(10)}>{isOwn ? 'MEU PERFIL' : `SQUAD ${squadLine}`}</span><span style={{ fontSize: 'var(--fs-18)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.15 }}>{person.name}</span><span style={{ fontSize: 'var(--fs-12)' }}>{person.title || 'Sem cargo'}</span></span>
+          <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}><span style={mono(11)}>{isOwn ? 'MEU PERFIL' : `SQUAD ${squadLine}`}</span><span style={{ fontSize: 'var(--fs-18)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.15 }}>{person.name}</span><span style={{ fontSize: 'var(--fs-12)' }}>{person.title || 'Sem cargo'}</span></span>
           <span className="mb-hide" style={{ display: 'flex', gap: 'var(--sp-6)', flexWrap: 'wrap', marginLeft: 6 }}>
             {pillMain && <span style={{ fontSize: 'var(--fs-12)', fontWeight: 600, background: 'var(--deck-skills)', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '5px 10px' }}>{pillMain}</span>}
             {pillTenure && <span style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--paper)', background: 'var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '5px 10px' }}>{pillTenure}</span>}
@@ -106,9 +109,10 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
           </div>
           <h1 style={{ position: 'relative', margin: '10px 0 0', fontSize: 'clamp(36px, 6vw, 56px)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1 }}>{person.name}</h1>
           <span style={{ position: 'relative', fontSize: 'var(--fs-18)' }}>{person.title || 'Sem cargo ainda'}</span>
-          <div style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 'var(--sp-8)', marginTop: 4 }}>
+          <div className="yt-tags" style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 'var(--sp-8)', marginTop: 4 }}>
             {pillMain && <span className="h06-pill" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--ink-900)', background: 'var(--deck-skills)', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '7px 14px' }}>{pillMain}</span>}
             {pillTenure && <span className="h06-pill h06-pill2" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--paper)', background: 'var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '8px 14px' }}>{pillTenure}</span>}
+            <YearTag year={year} name={person.name} isOwn={isOwn} leader={healthLeader} base={base} />
             {asManager && <button type="button" onClick={() => setSquadDeck(true)} className="coops-card" style={{ fontFamily: 'inherit', fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--ink-900)', background: 'transparent', border: '1.5px dashed var(--ink-900)', borderRadius: 'var(--r-pill)', minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{person.squads.length ? 'Mudar de squad' : '+ Colocar em um squad'}</button>}
           </div>
           {champions.map((c) => (
@@ -121,7 +125,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
         </section>
 
 
-        <section aria-label="Power ups" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
+        <section id="power-ups" tabIndex={-1} aria-label="Power ups" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 'var(--sp-8)' }}><h2 style={{ margin: 0, fontSize: 'var(--fs-22)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-6)' }}>Power ups<InfoTip label="O que são power ups">Ações para acelerar o desenvolvimento: mentorias, cursos e projetos paralelos. Cursos aqui também entram no Brain gym, com o mesmo progresso.</InfoTip></h2></div>
           <div ref={gridRef} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-12)' }}>
             {powerUps.map((u) => (
@@ -130,7 +134,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path className="pu-spk" d="M3.5 5.5 6 7" /><path className="pu-spk pu-spk2" d="M20.5 3.5 18.5 6" /><path className="pu-spk pu-spk3" d="M21 17.5 18.5 16.5" /><path className="pu-spk pu-spk4" d="M3 18.5 5.5 17" /><path className="pu-bolt" d="M13 2 4 14h7l-1 8 9-12h-7z" /></svg>
                 </span>
                 <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
-                  <span style={{ ...mono(10), color: 'var(--deck-agente)' }}>{TYPE_LABEL[u.type] ?? u.type}{u.skill ? ` · ${u.skill.toUpperCase()}` : ''}</span>
+                  <span style={{ ...mono(11), color: 'var(--deck-agente)' }}>{TYPE_LABEL[u.type] ?? u.type}{u.skill ? ` · ${u.skill.toUpperCase()}` : ''}</span>
                   <span style={{ fontWeight: 600 }}>{u.name}</span>
                   {u.type === 'MENTORIA' ? <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>{u.frequency || 'Sem frequência'}</span> : <div aria-hidden="true" style={{ height: 6, borderRadius: 'var(--r-3)', background: 'var(--ink-600)' }}><div style={{ width: `${u.progress}%`, height: 6, borderRadius: 'var(--r-3)', background: 'var(--deck-agente)' }} /></div>}
                 </div>

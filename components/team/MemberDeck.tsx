@@ -100,7 +100,7 @@ export function MemberDeck({ projectId, skills, squads = [], defaultSquadId = nu
           <span style={{ fontSize: 'var(--fs-18)', fontWeight: 700 }}>{form.name || 'Nome da pessoa'}</span>
           <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>{form.title || 'Cargo'}</span>
           {form.mainSkill && <span style={{ marginTop: 6, fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--ink-900)', background: 'var(--deck-skills)', borderRadius: 'var(--r-pill)', padding: '4px 10px' }}>{form.mainSkill}</span>}
-          {(lockedSquad?.name ?? squads.find((q) => q.id === form.squadId)?.name) && <span style={{ marginTop: 6, ...label(10, '0.06em') }}>SQUAD · {(lockedSquad?.name ?? squads.find((q) => q.id === form.squadId)?.name ?? '').toUpperCase()}</span>}
+          {(lockedSquad?.name ?? squads.find((q) => q.id === form.squadId)?.name) && <span style={{ marginTop: 6, ...label(11, '0.06em') }}>SQUAD · {(lockedSquad?.name ?? squads.find((q) => q.id === form.squadId)?.name ?? '').toUpperCase()}</span>}
         </div>
       </div>
     </>) },

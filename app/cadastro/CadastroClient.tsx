@@ -55,7 +55,7 @@ function Carousel() {
             <div key={f.label} style={{ position: 'absolute', left: '50%', top: '50%', width: 230, height: 300, margin: '-150px 0 0 -150px', boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: f.bg, border: '2px solid var(--ink-900)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', zIndex: s.z, opacity: s.op, transform: s.t, boxShadow: s.sh, transition: 'transform 700ms cubic-bezier(.65,0,.25,1), opacity 500ms ease, box-shadow 500ms ease' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <svg width="44" height="44" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={f.icon} /></svg>
-                <span style={{ ...label(10), border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '4px 8px' }}>{f.label}</span>
+                <span style={{ ...label(11), border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '4px 8px' }}>{f.label}</span>
               </div>
               {f.avatar && <div style={{ alignSelf: 'center', lineHeight: 0, borderRadius: '50%', border: '2px solid var(--ink-900)', marginTop: 4 }}><Avatar skin="#8D5A3B" hairStyle="blackpower" shirtStyle="gola-alta" earrings lashes crown bg="var(--deck-skills)" size={96} label="" /></div>}
               {f.pips && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 'var(--sp-4)', marginTop: 8 }}>{[1, 2, 3, 4, 5].map((k) => <span key={k} style={{ height: 30, borderRadius: 'var(--r-10)', border: '2px solid var(--ink-900)', background: k <= f.pips! ? 'var(--ink-900)' : 'transparent' }} />)}</div>}
@@ -81,11 +81,11 @@ function Carousel() {
             </div>
           ))}
         </div>
-        <div role="tablist" aria-label="Recursos do Coops" style={{ display: 'flex', gap: 'var(--sp-6)' }}>
+        <div role="tablist" aria-label="Recursos do Coops" style={{ display: 'flex', gap: 'var(--sp-6)', margin: '-17px 0' }}>
           {F.map((f, i) => (
             <button key={f.label} type="button" role="tab" aria-selected={i === cur} aria-label={f.label} onClick={() => go(i)}
-              style={{ flex: i === cur ? '4 1 0' : '1 1 0', height: 10, minWidth: 10, padding: 0, borderRadius: 'var(--r-5)', border: '1.5px solid var(--ink-900)', background: 'color-mix(in srgb, var(--ink-900) 12%, transparent)', cursor: 'pointer', overflow: 'hidden', transition: 'flex 400ms cubic-bezier(.22,1,.36,1)' }}>
-              {i === cur && <span key={cur} style={{ display: 'block', height: '100%', background: 'var(--ink-900)', animation: 'coopsFill 3600ms linear both', animationPlayState: paused ? 'paused' : 'running' }} />}
+              style={{ flex: i === cur ? '4 1 0' : '1 1 0', height: 44, minWidth: 44, padding: 0, border: 0, background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', transition: 'flex 400ms cubic-bezier(.22,1,.36,1)' }}>
+              <span aria-hidden="true" style={{ display: 'block', width: i === cur ? '100%' : 'max(30px, 100% - 14px)', height: 10, boxSizing: 'border-box', borderRadius: 'var(--r-5)', border: '1.5px solid var(--ink-900)', background: 'color-mix(in srgb, var(--ink-900) 12%, transparent)', overflow: 'hidden' }}>{i === cur && <span key={cur} style={{ display: 'block', height: '100%', background: 'var(--ink-900)', animation: 'coopsFill 3600ms linear both', animationPlayState: paused ? 'paused' : 'running' }} />}</span>
             </button>
           ))}
         </div>

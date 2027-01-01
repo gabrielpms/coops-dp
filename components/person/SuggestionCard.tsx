@@ -48,7 +48,7 @@ export function SuggestionCard({ onOpen, ...actions }: Actions & { onOpen: (card
     <Card as="article" size="grow" className="coops-card bg-item" data-pending data-card-id={s.id} aria-label={`Sugestão: ${s.title}`} bg={refused ? 'var(--ink-300)' : 'var(--deck-brain)'}>
       <CardTop big={refused ? 'Agora não' : 'À espera'} bigLabel={refused ? 'SÓ VOCÊ VÊ' : <time dateTime={s.createdAt} suppressHydrationWarning>{ago(s.createdAt)}</time>}
         icon={<span className="sg-tile"><span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>{STUDY_META[s.type].label}</span><StudyTypeIcon type={s.type} /></span>} />
-      <button type="button" className="bg-open" aria-label={`Abrir a sugestão ${s.title}`} onClick={(e) => onOpen(e.currentTarget.closest('.coops-card') ?? e.currentTarget)}>
+      <button type="button" className="bg-open ds-card-open" aria-label={`Abrir a sugestão ${s.title}`} onClick={(e) => onOpen(e.currentTarget.closest('.coops-card') ?? e.currentTarget)}>
         <StudyTitle>{s.title}</StudyTitle>
         <span className="bg-sub">{STUDY_META[s.type].label}{s.skillName ? ` · ${s.skillName}` : ''}</span>
         <CardTag>SUGESTÃO</CardTag>
@@ -82,7 +82,7 @@ export function SuggestionDetail({ onClose, ...actions }: Actions & { onClose: (
         </div>
         <FocusClose onClick={onClose} />
       </div>
-      <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.5 }}><b>Skill </b>{s.skillName || 'nenhuma'} · {s.total}{'\u00a0'}{m.unit}{s.url && <>{' '}<span style={{ whiteSpace: 'nowrap' }}>· <a href={/^https?:\/\//i.test(s.url) ? s.url : `https://${s.url}`} target="_blank" rel="noopener noreferrer" aria-label={`Abrir conteúdo: ${s.title}, em outra aba`} style={{ color: 'var(--ink-900)', fontWeight: 600 }}>abrir conteúdo{'\u00a0'}↗</a></span></>}</span>
+      <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.5 }}><b>Skill </b>{s.skillName || 'nenhuma'} · {s.total}{'\u00a0'}{m.unit}{s.url && <>{' '}<span style={{ whiteSpace: 'nowrap' }}>· <a href={/^https?:\/\//i.test(s.url) ? s.url : `https://${s.url}`} target="_blank" rel="noopener noreferrer" aria-label={`Abrir conteúdo: ${s.title}, em outra aba`} style={{ color: 'var(--ink-900)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', minHeight: 44, minWidth: 44 }}>abrir conteúdo{'\u00a0'}↗</a></span></>}</span>
       <span style={{ fontSize: 'var(--fs-14)', overflowWrap: 'anywhere' }}>Sugerido por {author(s)} · {ago(s.createdAt)}{s.status === 'RECUSADA' && '. Ficou para “Agora não”, e só você vê.'}</span>
       {s.reason && <SuggestionReason by={author(s)}>{s.reason}</SuggestionReason>}
       {canAct(s, isOwn) && <SuggestionActions {...actions} light />}

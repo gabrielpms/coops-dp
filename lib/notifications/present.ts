@@ -45,6 +45,11 @@ export function present(n: PresentInput): { title: string; detail: string | null
         title: many ? `${n.count} comentários novos em uma iniciativa` : `${who} comentou em uma iniciativa`, detail: many ? latest('O') : detail,
         href: `${project}/iniciativas/${n.targetId}/mesa${meta.thread ? `?conversa=${meta.thread}` : ''}`,
       };
+      // o que houve com a entrega vem antes: no corte, só o nome da iniciativa perde o fim
+      if (meta.kind === 'ENTREGA_SAIU' || meta.kind === 'ENTREGA_PAUSADA') {
+        const saiu = meta.kind === 'ENTREGA_SAIU', fato = saiu ? 'A entrega saiu do seu perfil' : 'A sua entrega ficou pausada';
+        return { title: `${who} cancelou uma iniciativa`, detail: cut(n.title ? `${fato} · ${n.title}` : fato), href: saiu ? `${project}/iniciativas/${n.targetId}/mesa` : deck('entregas') };
+      }
       return { title: `${who} abriu uma iniciativa`, detail, href: `${project}/iniciativas/${n.targetId}` };
     case 'ENTREGA':
       return { title: meta.kind === 'INICIATIVA' ? `${who} colocou uma entrega no seu perfil` : meta.kind === 'CONCLUIDA' ? `${who} concluiu uma entrega do seu perfil` : `${who} registrou uma entrega`, detail, href: deck('entregas') };

@@ -124,9 +124,9 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
     const block = (on: boolean) => ({ boxSizing: 'border-box', height: it.total > 10 ? 14 : onCard ? 30 : 36, borderRadius: 'var(--r-10)', background: on ? 'var(--ink-900)' : 'transparent', border: '2px solid var(--ink-900)' }) as const; // mais de 10 blocos: linhas de 10
     return (
       <>
-        <div role="group" aria-label={`Progresso de ${it.title}`} style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(it.total, 10)}, minmax(0, 1fr))`, gap: 'var(--sp-4)' }}>
+        <div role="group" aria-label={`Progresso de ${it.title}`} style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(it.total, 10)}, minmax(0, 1fr))`, gap: isOwn ? '0 var(--sp-4)' : 'var(--sp-4)' }}>
           {Array.from({ length: it.total }, (_, k) => isOwn
-            ? <button key={k} type="button" className="bg-blk" aria-label={`Marcar ${k + 1} de ${it.total}`} onClick={(e) => { e.stopPropagation(); setTo(it, k + 1); }} style={{ ...block(k < it.progress), padding: 0, cursor: 'pointer' }} />
+            ? <button key={k} type="button" className="bg-blk" aria-label={`Marcar ${k + 1} de ${it.total}`} onClick={(e) => { e.stopPropagation(); setTo(it, k + 1); }} style={{ height: it.total > 10 ? 24 : 44, padding: 0, border: 0, borderRadius: 'var(--r-10)', background: 'transparent', display: 'flex', alignItems: 'center', cursor: 'pointer' }}><span aria-hidden="true" style={{ ...block(k < it.progress), width: '100%' }} /></button>
             : <span key={k} style={block(k < it.progress)} />)}
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--sp-8)', borderTop: '1.5px solid var(--ink-900)', paddingTop: 10 }}>
@@ -157,7 +157,7 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
             return (
               <Card key={it.id} as="article" size="grow" className="coops-card bg-item" data-card-id={it.id} bg={st === 'concluido' ? 'var(--ink-300)' : 'var(--deck-brain)'}>
                 <CardTop big={`${pct}%`} bigLabel={STATE_LABEL[st]} icon={<span className="bgi-wrap" style={{ flex: 'none', width: 56, height: 56, lineHeight: 0, ['--bgi' as string]: 'var(--card)' }}><span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>{STUDY_META[it.type].label}</span><StudyTypeIcon type={it.type} /></span>} />
-                <button type="button" className="bg-open" aria-label={`Abrir ${it.title}`} onClick={(e) => { setNotes(it.notes); openCard(it.id, e.currentTarget.closest('.coops-card') ?? e.currentTarget); }}>
+                <button type="button" className="bg-open ds-card-open" aria-label={`Abrir ${it.title}`} onClick={(e) => { setNotes(it.notes); openCard(it.id, e.currentTarget.closest('.coops-card') ?? e.currentTarget); }}>
                   <StudyTitle>{it.title}</StudyTitle>
                   <span className="bg-sub">{STUDY_META[it.type].label}{it.skillName ? ` · ${it.skillName}` : ''}</span>
                   {it.fromPowerUp && <CardTag>VEM DE UM POWER UP</CardTag>}
@@ -195,7 +195,7 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
               <div style={{ display: 'flex', justifyContent: 'space-between', ...mono, fontSize: 'var(--fs-11)' }}><span>PROGRESSO</span><span>{Math.round((cur.progress / cur.total) * 100)}%</span></div>
               {controls(cur)}
             </div>
-            <span style={{ fontSize: 'var(--fs-14)' }}><b>Skill </b>{cur.skillName || 'nenhuma'}{cur.url && <>{' '}<span style={{ whiteSpace: 'nowrap' }}>· <a href={/^https?:\/\//i.test(cur.url) ? cur.url : `https://${cur.url}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontWeight: 600 }}>abrir conteúdo{'\u00a0'}↗</a></span></>}</span>
+            <span style={{ fontSize: 'var(--fs-14)' }}><b>Skill </b>{cur.skillName || 'nenhuma'}{cur.url && <>{' '}<span style={{ whiteSpace: 'nowrap' }}>· <a href={/^https?:\/\//i.test(cur.url) ? cur.url : `https://${cur.url}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', minHeight: 44, minWidth: 44 }}>abrir conteúdo{'\u00a0'}↗</a></span></>}</span>
             {cur.suggestedReason && <SuggestionReason by={cur.suggestedBy}>{cur.suggestedReason}</SuggestionReason>}
             <label htmlFor="bg-notas" style={{ ...mono, fontSize: 'var(--fs-11)', color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>ANOTAÇÕES</label>
             <TextArea id="bg-notas" rows={4} readOnly={!isOwn} value={notes} onChange={(e) => setNotes(e.target.value)} />
