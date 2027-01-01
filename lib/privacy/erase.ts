@@ -1,9 +1,9 @@
 import { Prisma } from '@prisma/client';
 import { removeObject, storageConfigured } from '../storage';
+import { GONE_NAME } from '../format';
 
 type Tx = Prisma.TransactionClient;
-/** O nome que fica no que pertence ao time ou a outra pessoa. */
-export const GONE_NAME = 'Conta excluída';
+export { GONE_NAME };
 
 /** Trava os projetos que a pessoa criou, com convites e cartas, na ordem em que `joinProject` os usa: ninguém entra entre a conferência e a exclusão. */
 export async function lockOwned(tx: Tx, userId: string) {

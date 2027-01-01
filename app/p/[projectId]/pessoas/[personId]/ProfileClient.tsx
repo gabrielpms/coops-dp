@@ -61,9 +61,10 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
   const slot = { flex: '1 1 260px', minWidth: 0, maxWidth: 'max(260px, calc((100% - 224px) / 2))' } as const;
   const removePU = async (id: string) => { if (!window.confirm('Remover este power up?')) return; await fetch(`/api/people/${person.id}/powerups/${id}`, { method: 'DELETE' }); refresh(); };
   const mono = (size: number, ls = '0.08em') => ({ fontFamily: "'JetBrains Mono', monospace", fontSize: size, letterSpacing: ls }) as const;
-  const pile = (href: string, aria: string, bg: string, layers: { b2?: string; b1?: string }, icon: ReactNode, big: string, bigLabel: string, kids: ReactNode) => (
-    <DeckPile href={href} aria={aria} bg={bg} {...layers}><CardTop icon={icon} big={big} bigLabel={bigLabel} />{kids}</DeckPile>
+  const pile = (href: string, aria: string, bg: string, layers: { b2?: string; b1?: string }, icon: ReactNode, big: string, bigLabel: string, kids: ReactNode, badge?: string) => (
+    <DeckPile href={href} aria={aria} bg={bg} {...layers} badge={badge}><CardTop icon={icon} big={big} bigLabel={bigLabel} />{kids}</DeckPile>
   );
+  const waiting = studySummary.pendingSuggestions, waitingText = waiting ? `${waiting} ${plural(waiting, 'sugestão', 'sugestões')}` : '';
   const dec = (n: number) => n.toFixed(1).replace('.', ',');
   const squadLine = person.squads.length ? person.squads.map((q) => q.name.toUpperCase()).join(' · ') : project.name.toUpperCase();
   const chips = [['-156px', '-12px', '-16deg', '0ms', 'var(--deck-saude)', '0ms'], ['-128px', '48px', '-6deg', '50ms', 'var(--deck-skills)', '180ms'], ['-118px', '-72px', '-24deg', '100ms', 'var(--deck-agente)', '360ms'], ['128px', '-52px', '12deg', '150ms', 'var(--deck-brain)', '540ms'], ['126px', '62px', '20deg', '200ms', 'var(--deck-jornada)', '720ms'], ['172px', '22px', '8deg', '250ms', 'var(--lilac-200)', '900ms']];
@@ -167,11 +168,11 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
               {skillsSummary.top.length > 0 && <div aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)', fontSize: 'var(--fs-14)' }}>{skillsSummary.top.map((sk) => <span key={sk.name} style={{ display: 'flex', justifyContent: 'space-between' }}><span>{sk.name}</span><span style={{ fontFamily: "'JetBrains Mono', monospace" }}>{'●'.repeat(sk.self)}{'○'.repeat(5 - sk.self)}</span></span>)}</div>}
               <CardFoot>{isOwn && skillsSummary.rated < skillsSummary.total ? `Autoavaliação do ${qOf(skillsSummary.cycle)} aberta` : `${skillsSummary.total} ${plural(skillsSummary.total, 'skill do projeto', 'skills do projeto')} · ${isOwn ? 'autoavaliação' : asManager ? 'avaliar' : 'ver notas'}`}</CardFoot>
             </>)}
-            {studySummary.total === 0 ? <EmptyDeckCard kind="gym" asManager={asManager} skillCount={nSkills} href={`${base}/brain-gym`} /> : pile(`${base}/brain-gym`, 'Abrir o deck de Brain gym', 'var(--deck-brain)', { b1: '#D884B6' }, <PiBrain />, String(studySummary.active), 'ESTUDANDO', <>
+            {studySummary.total === 0 ? <EmptyDeckCard kind="gym" name={fn} suggestions={waiting} asManager={asManager} skillCount={nSkills} href={`${base}/brain-gym`} /> : pile(`${base}/brain-gym`, `Abrir o deck de Brain gym${waiting ? `, ${waitingText} à espera` : ''}`, 'var(--deck-brain)', { b1: '#D884B6' }, <PiBrain />, String(studySummary.active), 'ESTUDANDO', <>
               <CardKicker>{studySummary.latest ? `BRAIN GYM · ${STUDY_LABEL[studySummary.latest.type] ?? ''}` : 'BRAIN GYM'}</CardKicker><CardTitle>{studySummary.latest?.title ?? 'Nada no deck ainda'}</CardTitle>
               {studySummary.latest && <div aria-hidden="true" style={{ display: 'grid', gridTemplateColumns: 'repeat(10, minmax(0, 1fr))', gap: 'var(--sp-4)' }}>{Array.from({ length: 10 }, (_, i) => <span key={i} style={{ height: 14, borderRadius: 'var(--r-4)', border: '1.5px solid var(--ink-900)', ...(i < Math.round(studySummary.latest!.pct / 10) ? { background: 'var(--ink-900)' } : {}) }} />)}</div>}
               <CardFoot>{studySummary.latest ? `${studySummary.latest.pct}% · ${studySummary.total} ${plural(studySummary.total, 'conteúdo', 'conteúdos')}` : 'Livros, cursos e vídeos ligados às suas skills'}</CardFoot>
-            </>)}
+            </>, waitingText.toUpperCase())}
             {journeySummary.total === 0 ? <EmptyDeckCard kind="jornada" asManager={asManager} skillCount={nSkills} href={`${base}/jornada${journeySummary.carry ? '?virada=1' : ''}`} carry={journeySummary.carry} /> : pile(`${base}/jornada`, 'Abrir o deck de Jornada', 'var(--deck-jornada)', {}, <PiJornada />, journeySummary.goals ? `${journeySummary.avg}%` : String(journeySummary.total), journeySummary.goals ? 'DO CICLO' : plural(journeySummary.total, 'CARTA', 'CARTAS'), <>
               <CardKicker>JORNADA · OBJETIVOS</CardKicker><CardTitle>{journeySummary.first ? clip(journeySummary.first) : 'Jornada do ciclo vazia'}</CardTitle>
               {journeySummary.goals > 0 && <span style={{ fontSize: 'var(--fs-13)', lineHeight: 1.45 }}>{journeySummary.goals} {plural(journeySummary.goals, 'objetivo', 'objetivos')} no ciclo · {journeySummary.done} de {journeySummary.goals} {plural(journeySummary.done, 'atingido', 'atingidos')}</span>}

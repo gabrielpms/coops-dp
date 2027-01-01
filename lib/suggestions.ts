@@ -20,6 +20,13 @@ export async function authorNames(ids: (string | null)[]): Promise<Map<string, s
   return new Map((await db.user.findMany({ where: { id: { in: wanted } }, select: { id: true, name: true } })).map((u) => [u.id, u.name]));
 }
 
+/** O motivo de cada sugestão que virou conteúdo desta pessoa. Só para páginas que já conferiram quem está vendo. */
+export async function suggestionReasons(personId: string, ids: (string | null)[]): Promise<Map<string, string>> {
+  const wanted = ids.flatMap((id) => id ?? []);
+  if (!wanted.length) return new Map();
+  return new Map((await db.studySuggestion.findMany({ where: { personId, id: { in: wanted } }, select: { id: true, reason: true } })).map((s) => [s.id, s.reason ?? '']));
+}
+
 /** A pessoa e os managers veem o que espera resposta. O "Agora não" aparece só para quem sugeriu. */
 export async function loadSuggestions(personId: string, viewer: SuggestionViewer): Promise<SuggestionView[]> {
   if (!viewer.isOwn && !viewer.isManager) return [];

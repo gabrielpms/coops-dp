@@ -52,4 +52,16 @@ button.ds-card,a.ds-card{cursor:pointer}
 .ds-empty-kicker{font-family:'JetBrains Mono',monospace;font-size:var(--fs-11);letter-spacing:.06em;color:var(--lilac-300)}
 .ds-empty-panel h2{margin:0;font-size:var(--fs-28);font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .ds-empty-panel p{margin:0;font-size:var(--fs-15);line-height:1.5;color:var(--ink-300)}
+/* carta que ainda não é do deck: contorno tracejado na cor dele, como a carta vazia */
+.ds-card[data-pending]{color:var(--paper);background:color-mix(in srgb,var(--card) 6%,var(--ink-900));border:2px dashed var(--card);box-shadow:none}
+.ds-card[data-pending] .ds-card-foot{border-color:var(--card)}
+/* sugestão de conteúdo (components/person/SuggestionCard.tsx) */
+.sg-tile{flex:none;width:56px;height:56px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-14);background:var(--card);line-height:0}
+.sg-tile svg{width:38px;height:38px}
+.sg-acts{display:flex;flex-wrap:wrap;gap:var(--sp-8);width:100%}
+.sg-acts>.coops-btn{flex:1 1 auto;padding:0 12px}
+/* muitas sugestões: 4 à vista (uma linha em 1280 px) e 2 no celular; o resto abre no botão */
+.sg-grid[data-closed]>:nth-child(n+5){display:none}
+.sg-more[data-few]{display:none}
+@media (max-width:620px){.sg-grid[data-closed]>:nth-child(n+3){display:none}.sg-more[data-few]{display:inline-flex}}
 @media (prefers-reduced-motion:reduce){.ds-add{transition:none}}

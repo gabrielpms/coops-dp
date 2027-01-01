@@ -5,9 +5,9 @@ const SKILL = '6f1c1f0e-7b1e-4d0c-9a51-0d6c1c1f0e7b', OUTRA = '7f1c1f0e-7b1e-4d0
 type Row = Record<string, any>;
 const s = vi.hoisted(() => ({ me: null as any, project: true, active: true, seq: 0, locks: [] as string[], t: {} as Record<string, any[]> }));
 
-vi.mock('@/lib/session', () => ({ sessionUser: async () => s.me }));
+vi.mock('@/lib/session', () => ({ sessionUser: async () => s.me, currentUser: async () => s.me }));
 vi.mock('@/lib/db', () => {
-  const hit = (r: Row, w: Row = {}): boolean => Object.entries(w).every(([k, v]) => (k === 'OR' ? v.some((x: Row) => hit(r, x)) : k === 'project' ? s.project : v && typeof v === 'object' && 'in' in v ? v.in.includes(r[k]) : v && typeof v === 'object' ? true : v === undefined || (r[k] ?? null) === v));
+  const hit = (r: Row, w: Row = {}): boolean => Object.entries(w).every(([k, v]) => (k === 'OR' ? v.some((x: Row) => hit(r, x)) : k === 'project' ? s.project : v && typeof v === 'object' && 'in' in v ? v.in.includes(r[k]) : v && typeof v === 'object' && 'not' in v ? r[k] !== v.not : v && typeof v === 'object' ? true : v === undefined || (r[k] ?? null) === v));
   const first: Row = { studySuggestion: () => ({ status: 'PENDENTE', answeredAt: null }), notification: () => ({ readAt: null, count: 1 }) };
   const table = (n: string) => {
     const rows = () => (s.t[n] ??= []), find = (w: Row) => rows().filter((r) => hit(r, w));
@@ -15,7 +15,7 @@ vi.mock('@/lib/db', () => {
     return {
       findFirst: one, findUnique: one, findUniqueOrThrow: one, count: async ({ where }: Row) => find(where).length,
       // o mais novo primeiro, como nas consultas que pedem ordem
-      findMany: async ({ where }: Row = {}) => find(where).map((r) => ({ ...r })).reverse(),
+      findMany: async ({ where, include = {} }: Row = {}) => find(where).map((r) => ({ ...r, ...Object.fromEntries(Object.entries(include as Row).filter(([k, v]) => v?.where && Array.isArray(r[k])).map(([k, v]) => [k, r[k].filter((x: Row) => hit(x, v.where))])) })).reverse(),
       create: async ({ data }: Row) => { const r = { id: `${n}${++s.seq}`, createdAt: new Date(2027, 0, 1, 0, s.seq), ...first[n]?.(), ...data }; rows().push(r); return { ...r }; },
       updateMany: async ({ where, data }: Row) => { const l = find(where); l.forEach((r) => Object.assign(r, data)); return { count: l.length }; },
       deleteMany: async ({ where }: Row) => { const l = find(where); s.t[n] = rows().filter((r) => !l.includes(r)); return { count: l.length }; },
@@ -29,6 +29,7 @@ vi.mock('@/lib/db', () => {
 });
 vi.mock('@/lib/notifications/recipients', async (orig) => ({ ...(await orig<object>()), isActiveManager: async () => s.active }));
 
+import BrainGymPage from '@/app/p/[projectId]/pessoas/[personId]/brain-gym/page';
 import { POST } from '@/app/api/people/[personId]/suggestions/route';
 import { DELETE, PATCH } from '@/app/api/people/[personId]/suggestions/[id]/route';
 import { notifySuggestion } from '@/lib/notifications/events';
@@ -139,6 +140,23 @@ describe('ver', () => {
   });
 });
 
+describe('conteúdo aceito, na página', () => {
+  const open = async () => ((await BrainGymPage({ params: Promise.resolve({ projectId: 'p1', personId: 'pBia' }) })) as { props: Row }).props.items as Row[];
+  it('leva quem sugeriu e o motivo da sugestão de origem; sem motivo ou sem sugestão, vazio', async () => {
+    as(ana); const ids: string[] = [];
+    for (const body of [{ title: 'Com motivo', reason: 'Comece pelo capítulo 3' }, { title: 'Sem motivo' }]) ids.push((await (await suggest(body)).json()).suggestion.id);
+    as(bia); for (const id of ids) await answer(id, 'ACEITAR');
+    s.t.studyItem.push({ id: 'proprio', personId: 'pBia', type: 'LIVRO', title: 'Próprio', total: 10, progress: 0 });
+    const see = async () => Object.fromEntries((await open()).map((i) => [i.title, [i.suggestedBy, i.suggestedReason]]));
+    const all = { 'Com motivo': ['Ana', 'Comece pelo capítulo 3'], 'Sem motivo': ['Ana', ''], 'Próprio': [null, ''] };
+    expect(await see()).toEqual(all);
+    as(caio); expect(await see()).toEqual(all);
+    s.t.user = s.t.user.filter((u) => u.id !== 'ana'); as(bia);
+    expect((await see())['Com motivo']).toEqual(['Conta excluída', 'Comece pelo capítulo 3']);
+  });
+  it('outro IC não abre a página', async () => { as(teo); await expect(open()).rejects.toThrow('NEXT_REDIRECT'); });
+});
+
 describe('retirar', () => {
   it('só quem sugeriu, e só sem resposta; outro manager não descobre a recusa', async () => {
     const id = await create();
@@ -193,6 +211,12 @@ describe('dados da pessoa', () => {
     const [c] = (await loadMyData('bia')).projetos[0].cartas;
     expect(c.sugestoesDeConteudo).toMatchObject([{ titulo: 'A', motivo: 'Porque sim', situacao: 'PENDENTE', sugeridoPor: 'Ana' }, { titulo: 'B', sugeridoPor: 'Conta excluída' }]);
     expect(c.estudos.map((e) => e.sugeridoPor)).toEqual(['Conta excluída', null]);
+  });
+  it('a sugestão retirada não entra no arquivo; a recusada entra', async () => {
+    const at = { createdAt: new Date(), answeredAt: null, type: 'LIVRO', total: 10, skill: null, createdById: 'ana' };
+    s.t.user = [account, { ...ana }];
+    s.t.person = [{ ...card, studyItems: [], suggestions: ['PENDENTE', 'ACEITA', 'RECUSADA', 'RETIRADA'].map((status) => ({ ...at, title: status, status })) }];
+    expect((await loadMyData('bia')).projetos[0].cartas[0].sugestoesDeConteudo.map((x) => x.situacao)).toEqual(['PENDENTE', 'ACEITA', 'RECUSADA']);
   });
   it('o rascunho de uma sugestão sobre outra pessoa sai sem o conteúdo', async () => {
     const d = { payload: { form: { title: 'Segredo' } }, updatedAt: new Date() };

@@ -11,6 +11,8 @@ import { AppHeader } from '@/components/ds/AppHeader';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { Button } from '@/components/ds/Button';
 import { LongText } from '@/components/ds/LongText';
+import { SuggestionCard } from '@/components/person/SuggestionCard';
+import type { SuggestionView } from '@/lib/suggestions';
 import { FocusClose } from '@/components/ds/FocusCard';
 import { PasswordField } from '@/components/ds/PasswordField';
 import { ProjectProvider } from '@/components/ds/ProjectContext';
@@ -65,6 +67,21 @@ export function PileDemo() {
       <Card as="div" size="free" bg="var(--paper)"><CardKicker>TEXTO LONGO</CardKicker><LongText lines={4}>{'Um texto que a pessoa escreveu aparece recolhido quando não cabe, e o botão mostra o resto. Nada é cortado: o texto inteiro está sempre na página, também para o leitor de tela. Quando ele é curto, o botão não aparece, e a carta fica do tamanho do que foi escrito.'}</LongText></Card>
       <AddCard title="Nova carta" sub="A mesma em todas as telas" onClick={noop} />
       <AddCard title="Este deck ainda não tem cartas" cta="Cadastrar a primeira carta" onClick={noop} />
+    </div>
+  );
+}
+
+/** Sugestão de conteúdo no Brain gym: a da pessoa, com as respostas, e as do manager, à espera e recusada. */
+export function SuggestionDemo() {
+  const s: SuggestionView = { id: 'ds-sug', type: 'LIVRO', title: 'Continuous Discovery Habits', url: 'producttalk.org', skillName: 'Pesquisa com usuários', total: 10, status: 'PENDENTE', authorName: 'Marina Duarte', isMine: false, createdAt: '2026-12-12T12:00:00.000Z',
+    reason: 'O capítulo de árvore de oportunidades responde à dúvida que você trouxe no último check-in, sobre como escolher o que pesquisar primeiro. O resto pode ficar para depois, e no nosso próximo check-in a gente conversa sobre o que fez sentido para o seu dia a dia e o que não fez.' };
+  return (
+    <div style={col}><Name>SuggestionCard: para a própria pessoa; para quem sugeriu, à espera e “Agora não”</Name>
+      <div style={{ ...grid, gap: 'var(--sp-20)' }}>
+        <SuggestionCard s={s} isOwn onAct={noop} />
+        <SuggestionCard s={{ ...s, id: 'ds-sug-2', isMine: true, reason: null }} isOwn={false} onAct={noop} />
+        <SuggestionCard s={{ ...s, id: 'ds-sug-3', isMine: true, reason: null, url: null, status: 'RECUSADA' }} isOwn={false} onAct={noop} />
+      </div>
     </div>
   );
 }

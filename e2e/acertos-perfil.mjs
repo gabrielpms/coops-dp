@@ -24,22 +24,23 @@ const entra = async (x) => { const p = await mk(); await primeiraEntrada(p, BASE
 const [j, a] = await Promise.all([entra('j'), entra('a')]), anon = await mk(); await anon.goto(BASE + '/entrar');
 const perfil = (id) => `${BASE}/p/${pr}/pessoas/${id}`, GYM = 'article[aria-label="Deck de brain gym vazio"]', carta = (k) => `article[aria-label="Deck de ${k} vazio"]`;
 
-// ---- critério 1 e 3: manager no perfil de outra pessoa
-const gymSemBotao = async (onde) => {
+// ---- critério 1 e 3: manager no perfil de outra pessoa. Desde docs/iniciativas/sugerir-conteudo, a carta do Brain gym promete e cumpre "Sugerir conteúdo".
+const gymComSugestao = async (onde) => {
   const t = await m.locator(GYM).innerText();
-  confere(`${onde}: texto do Brain gym vazio`, t.includes('Nada em estudo') && t.includes('O que a pessoa estudar aparece aqui, com o progresso. Curso criado como power up também entra.') || t);
-  confere(`${onde}: sem botão, link ou foco na carta`, await m.locator(`${GYM} :is(a, button, [tabindex], [role=button])`).count() === 0 && await m.locator(`a:has(${GYM})`).count() === 0 && !t.includes('Sugerir'));
-  confere(`${onde}: o texto encosta na base, sem espaço reservado`, await m.locator(GYM).evaluate((e) => Math.round(e.getBoundingClientRect().bottom - e.lastElementChild.getBoundingClientRect().bottom)), 22);
+  confere(`${onde}: texto do Brain gym vazio`, t.includes('Nada em estudo') && t.includes('Indique um livro, curso ou vídeo. João escolhe se entra no deck.') || t);
+  confere(`${onde}: a única ação da carta é sugerir, e leva ao Brain gym da pessoa`, await m.locator(`${GYM} :is(a, button, [tabindex], [role=button])`).count() === 1 && await m.locator(`a:has(${GYM})`).count() === 0 && await botao(m, 'brain gym'), 'Sugerir conteúdo → brain-gym');
+  confere(`${onde}: o botão encosta na base, sem espaço reservado`, await m.locator(GYM).evaluate((e) => Math.round(e.getBoundingClientRect().bottom - e.lastElementChild.getBoundingClientRect().bottom)), 22);
 };
 const botao = (p, k) => p.locator(`${carta(k)} a.coops-btn`).evaluate((e) => `${e.textContent} → ${e.getAttribute('href').split('/').pop()}`);
 await m.goto(perfil(jo));
 for (const w of [1280, 390]) {
-  await larg(m, w); await gymSemBotao(`manager, ${w} px`); confere(`manager, ${w} px: perfil sem rolagem lateral`, await semRolagem(m));
-  const alturas = await m.evaluate(() => [...document.querySelectorAll('#mb-decks article a.coops-btn, #mb-decks a[href$="/ciclos"]')].map((e) => e.getBoundingClientRect().height)); confere(`manager, ${w} px: tocáveis com 44 px`, alturas.length === 4 && alturas.every((h) => h >= 44) || alturas);
+  await larg(m, w); await gymComSugestao(`manager, ${w} px`); confere(`manager, ${w} px: perfil sem rolagem lateral`, await semRolagem(m));
+  const alturas = await m.evaluate(() => [...document.querySelectorAll('#mb-decks article a.coops-btn, #mb-decks a[href$="/ciclos"]')].map((e) => e.getBoundingClientRect().height)); confere(`manager, ${w} px: tocáveis com 44 px`, alturas.length === 5 && alturas.every((h) => h >= 44) || alturas);
   const alvo = w === 390 ? m.locator(GYM) : m.locator('#mb-decks'); await alvo.scrollIntoViewIfNeeded(); await m.waitForTimeout(1200); await alvo.screenshot({ path: `${S}${w === 390 ? 'brain-gym-manager-390' : 'decks-manager-1280'}.png` });
 }
 confere('manager: as outras cartas vazias', [await botao(m, 'registros'), await botao(m, 'skills'), await botao(m, 'jornada')].join(' | '), '+ Primeiro check-in → eventos | Avaliar skills → skills | Definir objetivo → jornada');
-await m.goto(perfil(jo) + '/brain-gym'); confere('o Brain gym de outra pessoa não tem ação para o manager', await m.locator('button:text-is("+ Conteúdo")').count(), 0);
+await m.goto(perfil(jo) + '/brain-gym'); confere('no Brain gym de outra pessoa, o manager sugere e não adiciona', `${await m.locator('button:text-is("+ Sugerir conteúdo")').count()} ${await m.locator('button:text-is("+ Conteúdo")').count()}`, '1 0');
+await m.click('button:text-is("+ Sugerir conteúdo")'); confere('sugerir abre a escolha do tipo', await aparece(m, '[role=dialog][aria-label="O que você quer sugerir?"] button.coops-card:has-text("Livro")'));
 
 // ---- critério 6: título dos decks
 const titulo = (p) => p.locator('#mb-decks h2').innerText();

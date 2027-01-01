@@ -1,6 +1,6 @@
 # Manager sugere conteúdo no Brain gym
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 01/01/2027 · Branch: claude/project-thread-8t96y8 · PR: a abrir
 
 ## Pedido
@@ -116,7 +116,7 @@ Protótipo: [prototipo.html](prototipo.html). A barra no topo troca a tela e sim
 | Agora não | "“Título” saiu daqui. Só Marina vê que ficou para “Agora não”." Com a conta excluída, "Só quem sugeriu vê…" |
 | 409 ao responder | "Esta sugestão não está mais à espera: foi retirada ou já teve resposta." |
 | Confirmar e retirar | "Retirar “Título”? A sugestão some daqui e do Brain gym de Ana." · "Sugestão retirada." |
-| 409 ao retirar | "Ana já respondeu a esta sugestão." |
+| 409 ao retirar | "Esta sugestão não está mais à espera: foi retirada ou já teve resposta." |
 
 No `TypePicker`, quatro apoios ficam neutros, para valer a quem estuda e a quem sugere: Livro "Um livro, capítulo a capítulo."; Curso "Um curso com módulos."; Podcast "Episódios para ouvir aos poucos."; Link "Qualquer outro material que vale guardar."
 
@@ -164,8 +164,9 @@ Na carta aberta do conteúdo aceito, acima de "Anotações": o rótulo "POR QUE 
 - 01/01/2027: "Agora não" é discreto, sem Novidade e visível só a quem sugeriu, para a recusa não pesar (PM).
 - 01/01/2027: tabela própria em vez de um estado em `StudyItem`, para nenhuma contagem existente incluir sugestão por engano (PM).
 - 01/01/2027: sem discovery, porque o pedido e a lacuna são claros (PM).
-- 01/01/2027: parte do PR 196, que mexe na mesma carta vazia; ele entra na `main` antes deste (PM).
+- 01/01/2027: parte do PR 196, que mexe na mesma carta vazia e já está na `main` (PM).
 - 01/01/2027: o motivo continua visível na carta aberta do conteúdo aceito, para servir durante o estudo, e não só na hora da escolha (PM, apontado pelo designer).
 - 01/01/2027: "Agora não" não pede confirmação nem tem desfazer; o manager vê a recusa e pode sugerir de novo (PM).
 - 01/01/2027: sugestão retirada não entra em "Baixar meus dados", porque quem a enviou voltou atrás e ela já não aparece para ninguém (PM).
 - 01/01/2027: aceites não lidos da mesma pessoa viram uma Novidade só, como nos outros tipos (PM).
+- 01/01/2027: o 409 ao retirar usa o mesmo texto do 409 ao responder, porque a sugestão também pode ter sido retirada em outra aba (PM).

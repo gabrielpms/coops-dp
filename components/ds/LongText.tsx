@@ -3,10 +3,11 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from './Button';
 
 /**
- * Texto que pode ser longo dentro de uma carta clara: recolhido em `lines` linhas, com "Ver tudo" e "Ver menos".
+ * Texto que pode ser longo dentro de uma carta: recolhido em `lines` linhas, com "Ver tudo" e "Ver menos".
  * O botão só existe quando o texto não cabe; `about` completa o nome dele para leitores de tela.
+ * `tone`: card sobre carta clara, desk sobre fundo escuro.
  */
-export function LongText({ children, lines = 6, about }: { children: string; lines?: number; about?: string }) {
+export function LongText({ children, lines = 6, about, tone = 'card' }: { children: string; lines?: number; about?: string; tone?: 'card' | 'desk' }) {
   const id = useId();
   const text = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -28,7 +29,7 @@ export function LongText({ children, lines = 6, about }: { children: string; lin
   return (
     <span className="ds-long">
       <span ref={text} id={id} className={open ? 'ds-long-text' : 'ds-long-text ds-clamp'} style={{ ['--lines' as string]: lines }}>{children}</span>
-      {long && <Button ref={button} variant="outline" size="compact" aria-expanded={open} aria-controls={id} aria-label={about ? `${name}: ${about}` : undefined} onClick={toggle} style={{ alignSelf: 'flex-start' }}>{name}</Button>}
+      {long && <Button ref={button} variant={tone === 'desk' ? 'ghost' : 'outline'} size="compact" aria-expanded={open} aria-controls={id} aria-label={about ? `${name}: ${about}` : undefined} onClick={toggle} style={{ alignSelf: 'flex-start' }}>{name}</Button>}
     </span>
   );
 }

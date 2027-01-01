@@ -35,7 +35,8 @@ export async function loadMyData(userId: string) {
       project: { select: { id: true, name: true } }, leads: { select: { createdAt: true, deletedAt: true } }, squads: { select: { crown: true, squad: { select: { name: true } } } }, squadCards: { select: { title: true, squad: { select: { name: true } } } },
       health: { orderBy: { createdAt: 'asc' } }, journey: { orderBy: { createdAt: 'asc' } }, ratings: { orderBy: { createdAt: 'asc' }, include: { skill: { select: { name: true } } } },
       studyItems: { orderBy: { createdAt: 'asc' }, include: { skill: { select: { name: true } } } }, powerUps: { orderBy: { createdAt: 'asc' } },
-      suggestions: { orderBy: { createdAt: 'asc' }, include: { skill: { select: { name: true } } } },
+      // a retirada fica de fora: quem a enviou voltou atrás, e ela já não aparece para ninguém
+      suggestions: { where: { status: { not: 'RETIRADA' } }, orderBy: { createdAt: 'asc' }, include: { skill: { select: { name: true } } } },
       deliveries: { orderBy: { date: 'asc' }, include: { links: { select: { url: true } }, initiative: { select: { product: true } } } },
       personEvents: { orderBy: { date: 'asc' }, include: { comments: { orderBy: { createdAt: 'asc' } } } },
       initiatives: { orderBy: { createdAt: 'asc' }, select: { createdAt: true, initiative: { select: { product: true } } } },
