@@ -36,6 +36,7 @@ import { notifySuggestion } from '@/lib/notifications/events';
 import { present } from '@/lib/notifications/present';
 import { eraseAccount } from '@/lib/privacy/erase';
 import { loadMyData } from '@/lib/privacy/export';
+import { toHtml } from '@/lib/privacy/exportHtml';
 import { loadSuggestions } from '@/lib/suggestions';
 
 const ana = { id: 'ana', name: 'Ana', role: 'MANAGER' }, caio = { id: 'caio', name: 'Caio', role: 'MANAGER' }, bia = { id: 'bia', name: 'Bia', role: 'IC' }, teo = { id: 'teo', name: 'Téo', role: 'IC' };
@@ -211,6 +212,14 @@ describe('dados da pessoa', () => {
     const [c] = (await loadMyData('bia')).projetos[0].cartas;
     expect(c.sugestoesDeConteudo).toMatchObject([{ titulo: 'A', motivo: 'Porque sim', situacao: 'PENDENTE', sugeridoPor: 'Ana' }, { titulo: 'B', sugeridoPor: 'Conta excluída' }]);
     expect(c.estudos.map((e) => e.sugeridoPor)).toEqual(['Conta excluída', null]);
+  });
+  it('a data de conclusão de estudos e power ups entra no arquivo', async () => {
+    const fim = new Date('2026-11-20T15:00:00Z'), at = { createdAt: new Date(), completedAt: fim };
+    s.t.user = [account];
+    s.t.person = [{ ...card, suggestions: [], studyItems: [{ ...at, title: 'A', type: 'LIVRO', skill: null }], powerUps: [{ ...at, name: 'B', type: 'CURSO' }] }];
+    const data = await loadMyData('bia'), [c] = data.projetos[0].cartas;
+    expect([c.estudos[0].concluidoEm, c.powerUps[0].concluidoEm]).toEqual([fim, fim]);
+    expect(toHtml(data)).toContain('Concluído em');
   });
   it('a sugestão retirada não entra no arquivo; a recusada entra', async () => {
     const at = { createdAt: new Date(), answeredAt: null, type: 'LIVRO', total: 10, skill: null, createdById: 'ana' };
