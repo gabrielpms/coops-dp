@@ -47,7 +47,7 @@ Em onze pontos a plataforma diz algo que não é verdade, esconde a explicação
 8. (H) Responder, resolver ou reabrir uma dúvida que já saiu, com a iniciativa ainda aberta, explica o que aconteceu, e a pessoa consegue seguir. Nada do que ela escreveu some sem aviso.
 9. (I, fora desta entrega: ver "Decisões") Quem não pode arquivar abre um registro e não vê sombra nem vão abaixo de Comentários. Com "Comentar" aberto, "Publicar" aparece como hoje. Quem pode arquivar não vê mudança.
 10. (J) Com uma skill, os dois textos ficam no singular; com duas ou mais, no plural.
-11. (K) O número de "Estudando" no perfil é igual ao do filtro "Estudando" do Brain gym, com itens na fila, em andamento e concluídos. Com tudo na fila, a carta do perfil continua fazendo sentido.
+11. (K) O conteúdo mostrado na carta é do mesmo grupo do número. O número de "Estudando" no perfil é igual ao do filtro "Estudando" do Brain gym, com itens na fila, em andamento e concluídos. Com tudo na fila, a carta do perfil continua fazendo sentido.
 12. Em 390 e 1280 px nada é cortado, não há rolagem lateral, e o que for tocável tem ao menos 44 px.
 
 ## Design
@@ -125,7 +125,7 @@ Hoje só a dúvida do problema pode sair, e só quando alguém preenche o proble
   2. `InlineNotice severity="info"` com a frase do servidor.
   3. Rótulo "PROBLEMA, COMO FICOU" e o texto novo do problema.
   4. Rótulo "O QUE VOCÊ ESCREVEU", o mesmo `TextArea` só leitura, e abaixo: "Copie se quiser aproveitar. Ao fechar, este texto é descartado."
-  5. Botões: "Copiar texto" (`outline`, vira "Copiado ✓", como em `AccessFields.tsx`) e "Fechar" (`primary`). "Enviar" e "Sim, resolver dúvida" saem.
+  5. Botões: "Copiar texto" (`ghost`, vira "Copiado ✓", como em `AccessFields.tsx`; se o navegador negar a cópia, o texto fica selecionado) e "Fechar" (`primary`). "Enviar" e "Sim, resolver dúvida" saem.
 - **Fechar** pelo botão, X, Esc ou fora apaga o rascunho daquela dúvida.
 - **Resolver ou reabrir, sem texto escrito:** a folha fecha, a página se atualiza e a frase aparece onde a página já mostra erros.
 - **Foco:** vai ao aviso quando ele aparece. Ao fechar, volta às cartas.
@@ -155,7 +155,7 @@ O número grande da carta do Brain gym no perfil:
 | Tudo concluído | 0 · ESTUDANDO, como hoje |
 
 - Os dois primeiros batem com os filtros "Estudando" e "Na fila" do Brain gym. Precisa de `queued` em `studySummary` (`progress === 0`).
-- Título, barra e rodapé ("0% · 3 conteúdos") não mudam. Alternativa: mostrar "0 ESTUDANDO" com tudo na fila. É verdade, mas parece deck vazio e esconde o que a pessoa já separou.
+- O título, a barra e a porcentagem são do conteúdo mais recente **do grupo do número**: "2 NA FILA" nunca mostra embaixo um livro a 100%. O total do rodapé conta o deck inteiro, como hoje. Alternativa: mostrar "0 ESTUDANDO" com tudo na fila. É verdade, mas parece deck vazio e esconde o que a pessoa já separou.
 
 ## Contrato
 

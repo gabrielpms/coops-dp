@@ -74,7 +74,7 @@ export function ConfereClient({ user, projectId, initiative, doubts, team, peopl
     } catch { setError('Sem conexão. Tente de novo.'); return false; } finally { setBusy(false); }
   };
   const closeDoubt = () => { if (gone && openId) put(openId, null); else flush(); setGone(null); setOpenId(null); };
-  const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* sem permissão: o texto continua à vista */ } };
+  const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { const f = document.getElementById('conf-reply') as HTMLTextAreaElement | null; f?.focus(); f?.select(); /* sem permissão: o texto fica selecionado para copiar à mão */ } };
   const send = async () => { if (!text.trim()) return; if (await call(`${api}/doubts/${openId}/messages`, 'POST', { text })) { setText(''); refresh(); } };
   const resolve = async () => { if (await call(`${api}/doubts/${openId}/resolve`, 'POST')) { setOpenId(null); refresh(); } };
   const reopen = async (id: string) => { if (await call(`${api}/doubts/${id}/resolve`, 'DELETE')) refresh(); };

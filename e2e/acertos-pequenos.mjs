@@ -13,6 +13,10 @@ const larga = async (quem, w, h) => { const p = await quem.aba(); await p.setVie
 /** Critério 12: nada pequeno, cortado ou com rolagem lateral. `fora`: o que está na página atrás da janela. */
 const medidas = async (p, nome, fora = /^$/) => igual(`12 · ${nome}: medidas`, (await pequenos(p)).filter((x) => !fora.test(x)), []);
 const naTela = (l) => l.evaluate((e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; });
+/** Dá 6 s para aparecer e continuar à vista por 0,8 s; se não, diz onde ficou. Esperar só a tela parar não serve: com a máquina cheia, a caixa fica parada antes de a tela rolar até ela. */
+const onde = async (p, l) => { for (let k = 0, seguidas = 0; k < 60; k++) { seguidas = await naTela(l) ? seguidas + 1 : 0; if (seguidas === 8) return 'à vista'; await p.waitForTimeout(100); } return l.evaluate((e) => { const r = e.getBoundingClientRect(); return `fora da tela: de ${Math.round(r.top)} a ${Math.round(r.bottom)} px, em ${innerHeight}`; }); };
+/** Aparelho lento: a página trava 300 ms logo depois do próximo `evento`. */
+const trava = (p, evento) => p.evaluate((ev) => addEventListener(ev, () => setTimeout(() => { const t = performance.now(); while (performance.now() - t < 300); }), { capture: true, once: true }), evento);
 const focado = (l) => l.evaluate((e) => e === document.activeElement);
 const fechou = (p) => p.locator(D).waitFor({ state: 'detached' });
 const proxima = async (p, n = 1) => { for (let k = 0; k < n; k++) { await p.click(`${D} button:text-is("Próxima")`); await p.waitForTimeout(600); } };
@@ -106,15 +110,17 @@ async function limite() {
       const c = ativa(p), caixa = p.locator(`#ev-${id}-limite`), entrada = c.locator(`input[aria-label="${campo}"]`);
       confere(`5 · ${w} · ${k}: com 19, sem contador nem aviso`, await caixa.count() === 0 && !/limite| de 20/.test(await c.innerText()));
       await entrada.fill('O vigésimo'); await entrada.press('Enter'); await caixa.waitFor(); igual(`5 · ${w} · ${k}: ao chegar a 20, a caixa diz o limite e recebe o foco`, [await caixa.innerText(), await focado(caixa), await entrada.count(), /O vigésimo/.test(await c.innerText())], [CHEIA, true, 0, true]);
-      await p.waitForTimeout(600); confere(`5 · ${w} · ${k}: a caixa está à vista`, await naTela(caixa)); if (k === 'pedidos') { await foto(p, `e-cheia-${w}`, false); await medidas(p, `lista cheia em ${w}`); }
+      confere(`5 · ${w} · ${k}: a caixa está à vista`, await onde(p, caixa), 'à vista'); if (k === 'pedidos') { await foto(p, `e-cheia-${w}`, false); await medidas(p, `lista cheia em ${w}`); }
       await c.locator('button[aria-label^="Remover "]').last().click(); await entrada.waitFor(); confere(`5 · ${w} · ${k}: ao remover um, o campo volta com o foco`, await focado(entrada));
+      if (k === 'pedidos') { await trava(p, 'submit'); await entrada.fill('De novo'); await entrada.press('Enter'); await caixa.waitFor(); confere(`5 · ${w}: o 20º com a página travada, a caixa fica à vista`, await onde(p, caixa), 'à vista'); await c.locator('button[aria-label^="Remover "]').last().click(); await entrada.waitFor(); }
       await proxima(p);
     }
     // rascunho antigo, acima do limite
     await gravando(p, '/api/drafts', () => p.keyboard.press('Escape')); await fechou(p); await p.waitForLoadState('networkidle'); await guarda(alvo, { pedidos: itens(3, 'p'), radar: itens(22, 'r') }, 6); await abre(p, alvo);
     let pediu = 0; p.on('request', (r) => { if (r.method() === 'POST' && r.url().endsWith('/events')) pediu++; });
-    await p.click(`${D} button:text-is("Registrar")`); const caixa = p.locator('#ev-rad-limite'); await p.waitForTimeout(1000);
-    igual(`5 · ${w}: "Registrar" volta à lista acima do limite, sem chamar a API`, [await caixa.innerText(), await focado(caixa), await naTela(caixa), pediu, await ativa(p).locator('button[aria-label^="Remover "]').count()], ['Esta lista tem 22 itens, e o limite é 20. Remova 2 para registrar.', true, true, 0, 22]); await foto(p, `e-acima-${w}`, false);
+    await p.click(`${D} button:text-is("Registrar")`); const caixa = p.locator('#ev-rad-limite'); await caixa.waitFor(); const lugar = await onde(p, caixa);
+    igual(`5 · ${w}: "Registrar" volta à lista acima do limite, sem chamar a API`, [await caixa.innerText(), await focado(caixa), lugar, pediu, await ativa(p).locator('button[aria-label^="Remover "]').count()], ['Esta lista tem 22 itens, e o limite é 20. Remova 2 para registrar.', true, 'à vista', 0, 22]); await foto(p, `e-acima-${w}`, false);
+    await p.click(`${D} .wz-dots button >> nth=6`); await p.waitForTimeout(700); await trava(p, 'click'); await p.click(`${D} button:text-is("Registrar")`); confere(`5 · ${w}: "Registrar" com a página travada, a caixa fica à vista`, await onde(p, caixa), 'à vista'); confere(`5 · ${w}: e com o foco`, await focado(caixa)); await foto(p, `e-travada-${w}`, false);
     for (let k = 0; k < 2; k++) await ativa(p).locator('button[aria-label^="Remover "]').last().click(); confere(`5 · ${w}: com 20, a caixa muda a frase`, await caixa.innerText(), CHEIA);
     await proxima(p, 3); await gravando(p, '/events', () => p.click(`${D} button:text-is("Registrar")`)); await fechou(p);
     await dona.api('DELETE', `/api/drafts?scope=event:CHECKIN&entityId=${alvo.id}`); for (const e of await db.personEvent.findMany({ where: { personId: alvo.id } })) await db.personEvent.delete({ where: { id: e.id } });
@@ -153,6 +159,7 @@ async function duvida() {
     igual(`8 · ${w}: pergunta, texto só leitura e botões`, [await folha.getByText('Qual problema essa iniciativa resolve, e para quem?').count(), await p.inputValue('#conf-reply'), await p.locator('#conf-reply').evaluate((e) => e.readOnly), await folha.locator('button:text-is("Enviar"), button:text-is("Sim, resolver dúvida")').count()], [1, TEXTO, true, 0]);
     await p.waitForTimeout(500); await foto(p, `h-folha-${w}`, false); await medidas(p, `dúvida que saiu em ${w}`);
     await p.click('button:text-is("Copiar texto")'); confere(`8 · ${w}: copia o texto`, await aparece(p, 'button:text-is("Copiado ✓")') && await p.evaluate(() => navigator.clipboard.readText()) === TEXTO);
+    await p.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('negado')); }); await p.locator('button:text-is("Copiar texto")').click(); confere(`8 · ${w}: cópia negada seleciona o texto`, !!await ate(() => p.locator('#conf-reply').evaluate((e) => e === document.activeElement && e.selectionStart === 0 && e.selectionEnd === e.value.length && e.value.length > 0)));
     if (w === 390) await p.keyboard.press('Escape'); else await folha.locator('button:text-is("Fechar")').click(); await fechou(p);
     confere(`8 · ${w}: fechar devolve o foco às cartas`, await focado(cartas)); confere(`8 · ${w}: e descarta o rascunho`, !!await ate(async () => !(await rascunho(x)))); confere(`8 · ${w}: a pessoa segue: a próxima dúvida abre`, await (async () => { await responder.click(); await p.fill('#conf-reply', 'Quem tem celular antigo.'); await gravando(p, '/messages', () => p.click('button:text-is("Enviar")')); return true; })());
     // resolver, sem texto: a folha fecha e a página diz. Hoje "Editar" só tira a dúvida sem resposta; aqui ela sai direto do banco
@@ -170,17 +177,18 @@ async function duvida() {
 async function perfilDela() {
   const decks = '#mb-decks', estudos = async (lista) => { await db.studyItem.deleteMany({ where: { personId: jo.id } }); for (const [k, progress] of lista.entries()) await db.studyItem.create({ data: { personId: jo.id, type: 'LIVRO', title: `Livro ${k}`, total: 10, progress } }); };
   const uma = await db.skill.findMany({ where: { projectId: pr } }); confere('10 · (preparo: o projeto tem uma skill)', uma.length, 1);
-  const casos = [[[0, 0, 3, 5, 10], '2', 'ESTUDANDO', 'Estudando'], [[0, 0, 10], '2', 'NA FILA', 'Na fila'], [[10, 10], '0', 'ESTUDANDO', 'Estudando']];
+  // progresso de cada livro, do mais antigo ao mais recente → número, rótulo, filtro, e o livro da carta: o mais recente do grupo do número
+  const casos = [[[0, 0, 3, 5, 10], '2', 'ESTUDANDO', 'Estudando', 'Livro 3', 50], [[5, 3, 0, 10], '2', 'ESTUDANDO', 'Estudando', 'Livro 1', 30], [[5, 10, 0], '1', 'ESTUDANDO', 'Estudando', 'Livro 0', 50], [[0, 0, 10], '2', 'NA FILA', 'Na fila', 'Livro 1', 0], [[10, 10], '0', 'ESTUDANDO', 'Estudando', 'Livro 1', 100]];
   // a página abre uma vez por estado e muda de largura
   const p = await joana.aba(), m = await dona.aba(), vazio = (x) => x.locator('article[aria-label="Deck de skills vazio"]');
   const skills = async (caso, eu, ela) => { await Promise.all([p, m].map((x) => x.goto(perfil(jo)))); for (const [width, height] of LARGURAS) { for (const x of [p, m]) await x.setViewportSize({ width, height }); confere(`10 · ${width}: ${caso}, a própria pessoa`, await vazio(p).innerText(), eu); confere(`10 · ${width}: ${caso}, manager`, await vazio(m).innerText(), ela); } };
   await skills('uma skill', /Faça sua autoavaliação na skill do projeto\./, /(^|\n)1 skill do projeto esperando sua avaliação\./);
   const outra = await db.skill.create({ data: { projectId: pr, name: 'Pesquisa', position: 1 } }); await skills('duas', /nas 2 skills do projeto\./, /(^|\n)2 skills do projeto esperando sua avaliação\./); await db.skill.delete({ where: { id: outra.id } });
-  for (const [progresso, numero, rotulo, filtro] of casos) {
+  for (const [progresso, numero, rotulo, filtro, livro, pct] of casos) {
     await estudos(progresso); await Promise.all([p.goto(perfil(jo)), m.goto(perfil(jo, '/brain-gym'))]);
     for (const [width, height] of LARGURAS) {
       for (const x of [p, m]) await x.setViewportSize({ width, height }); const carta = p.locator('a[aria-label^="Abrir o deck de Brain gym"]').first();
-      confere(`11 · ${width}: [${progresso}] mostra ${numero} ${rotulo}`, (await carta.innerText()).replace(/\s+/g, ' ').includes(`${numero} ${rotulo}`)); confere(`11 · ${width}: igual ao filtro "${filtro}" do Brain gym`, (await m.locator(`[role=tab]:has-text("${filtro}")`).innerText()).replace(/\s+/g, ' '), `${filtro} · ${numero}`);
+      confere(`11 · ${width}: [${progresso}] mostra ${numero} ${rotulo}, com ${livro} em ${pct}%`, (await carta.innerText()).replace(/\s+/g, ' '), new RegExp(`${numero} ${rotulo} .*${livro} ${pct}% · ${progresso.length} conteúdos`)); confere(`11 · ${width}: igual ao filtro "${filtro}" do Brain gym`, (await m.locator(`[role=tab]:has-text("${filtro}")`).innerText()).replace(/\s+/g, ' '), `${filtro} · ${numero}`);
       if (rotulo === 'NA FILA') { await carta.scrollIntoViewIfNeeded(); await foto(p, `k-fila-${width}`, false); await medidas(p, `perfil em ${width}`); }
     }
   }

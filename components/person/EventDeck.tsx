@@ -49,8 +49,25 @@ function Continuam({ itens }: { itens: string[] }) {
   </>);
 }
 
-/** Foco na caixa do limite. A rolagem espera o deck terminar de mudar de altura (420 ms), senão a caixa fica abaixo da borda. */
-const focaLimite = (el: HTMLElement) => { el.focus({ preventScroll: true }); const t = setTimeout(() => el.scrollIntoView({ block: 'center' }), 460); return () => clearTimeout(t); };
+/**
+ * Foco na caixa do limite. O deck anima a altura até a carta caber: a rolagem espera ele chegar, senão a caixa termina abaixo da borda.
+ * Confere a altura a cada quadro, e não por tempo, para valer também com a página lenta. Se a pessoa rolar, tocar ou digitar antes, quem manda é ela.
+ */
+const focaLimite = (el: HTMLElement) => {
+  el.focus({ preventScroll: true });
+  const carta = el.closest('.coops-wz-card'), deck = carta?.parentElement, gestos = ['wheel', 'touchmove', 'pointerdown', 'keydown'];
+  let quadro = 0, antes = -1, total = 0;
+  const para = () => { cancelAnimationFrame(quadro); gestos.forEach((g) => window.removeEventListener(g, para, true)); };
+  const olha = () => {
+    const h = deck?.getBoundingClientRect().height ?? 0, cabe = !carta || carta.scrollHeight - carta.clientHeight <= 8; // a borda da carta sempre passa 4 px
+    if ((cabe && h === antes) || ++total > 90) { para(); el.scrollIntoView({ block: 'center' }); return; }
+    antes = h;
+    quadro = requestAnimationFrame(olha);
+  };
+  gestos.forEach((g) => window.addEventListener(g, para, { capture: true, passive: true }));
+  quadro = requestAnimationFrame(olha);
+  return para;
+};
 /** `from`: quantos itens já aparecem acima, para a numeração seguir. `max`: ao chegar nele, a caixa do limite (`limitId`) toma o lugar do campo. */
 function ListEditor({ items, onChange, aria, ph, from = 0, max = Infinity, limitId }: { items: string[]; onChange: (v: string[]) => void; aria: string; ph: string; from?: number; max?: number; limitId?: string }) {
   const [v, setV] = useState('');
