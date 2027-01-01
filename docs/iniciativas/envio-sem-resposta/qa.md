@@ -47,3 +47,7 @@ Vale para o commit `47eba30`. A `main` andou desde então e há conflito (proble
 
 - Nos outros decks (membro, entrega, registro), ainda dá para fechar durante o envio, e a falha não avisa em lugar nenhum. É o que já foi resolvido em finalizar, editar e resultado.
 - Enquanto a folha está presa, o X continua com aparência normal e não responde.
+
+## Depois da junção com a main (01/01/2027, conferido pelo PM)
+
+Conflitos do problema 1 resolvidos, com `ref={nav}` mantido, e o aviso do arquivo (problema 2) já não espera a limpeza. Typecheck, testes de unidade e build passam, e 9 roteiros de tela também: os dois desta iniciativa e os das áreas que a junção tocou. A rodada completa fica com o GitHub, no pull request.
