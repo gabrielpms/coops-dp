@@ -76,7 +76,7 @@ export function AlertsDemo() {
       </div>
       <div style={row}>{(Object.keys(ALERT_ICONS) as (keyof typeof ALERT_ICONS)[]).map((k) => (
         <div key={k} className="coops-card" tabIndex={0} style={{ width: 110, boxSizing: 'border-box', borderRadius: 18, background: 'var(--deck-skills)', border: '2px solid var(--ink-900)', color: 'var(--ink-900)', padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <svg viewBox="0 0 64 64" width="44" height="44" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ALERT_ICONS[k] }} /><span style={{ ...mono, fontSize: 10 }}>{k}</span>
+          <svg viewBox="0 0 64 64" width="44" height="44" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ALERT_ICONS[k] }} /><span style={{ ...mono, fontSize: 11 }}>{k}</span>
         </div>))}</div>
       <InlineNotice action={{ label: 'Tentar de novo', onClick: noop }}>Não deu para salvar a mudança.</InlineNotice>
       <InlineNotice severity="info" role="status">Iniciativa excluída.</InlineNotice>

@@ -18,7 +18,7 @@ export default async function IniciativasPage({ params }: { params: Promise<{ pr
   if (!project) notFound();
   const [readiness, items, draft, people] = await Promise.all([
     projectReadiness(projectId, u.id),
-    db.initiative.findMany({ where: { projectId }, orderBy: { createdAt: 'desc' }, include: { contextCards: { select: { kind: true } }, attachments: { where: { uploaded: true }, select: { kind: true } }, participants: { select: { person: { select: { name: true } } }, orderBy: { person: { name: 'asc' } } } } }),
+    db.initiative.findMany({ where: { projectId }, orderBy: { createdAt: 'desc' }, include: { contextCards: { select: { kind: true } }, attachments: { where: { uploaded: true }, select: { kind: true } }, participants: { select: { person: { select: { name: true } } }, orderBy: { person: { name: 'asc' } } }, _count: { select: { comments: true } } } }),
     readDraft<InitiativeDraft['form']>(u.id, 'initiative', projectId),
     db.person.findMany({ where: { projectId, deletedAt: null }, orderBy: { name: 'asc' }, select: { id: true, name: true, userId: true } }),
   ]);
@@ -28,7 +28,7 @@ export default async function IniciativasPage({ params }: { params: Promise<{ pr
   return (
     <IniciativasClient
       user={{ name: u.name, email: u.email, role: u.role, avatar: u.avatar as any }} project={project}
-      items={items.map((i) => ({ id: i.id, product: i.product, problem: i.problem ?? '', status: i.status, moment: i.moment, cards: contextCount(i.contextCards, i.attachments), createdAt: i.createdAt.toISOString(), createdBy: (i.createdById && authors.get(i.createdById)) || null, resultPending: i.status === 'ENCERRADA' && i.closeResult === 'CEDO', team: i.participants.map((p) => p.person.name) }))}
+      items={items.map((i) => ({ id: i.id, product: i.product, problem: i.problem ?? '', status: i.status, moment: i.moment, cards: contextCount(i.contextCards, i.attachments), createdAt: i.createdAt.toISOString(), createdBy: (i.createdById && authors.get(i.createdById)) || null, resultPending: i.status === 'ENCERRADA' && i.closeResult === 'CEDO', team: i.participants.map((p) => p.person.name), comments: i._count.comments }))}
       people={people.map(({ id, name }) => ({ id, name }))} me={people.find((p) => p.userId === u.id)?.id ?? null}
       draft={draft as InitiativeDraft | null} readiness={readiness}
     />

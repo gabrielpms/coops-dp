@@ -32,8 +32,7 @@ Melhoram o uso, mas não impedem a abertura.
 | 4 | **Pessoa ligada a posição e nível** | Cada pessoa ganha uma posição e um nível, e o perfil mostra o que falta para o próximo. O IC e o manager veem a mesma coisa. | Médio | | Decisão do Gabriel em 27/12/2026; `docs/iniciativas/posicoes-e-niveis/especificacao.md`, que deixou isso de fora |
 | 5 | **O ano da pessoa em uma linha do tempo** | Saúde, power ups, estudos e promoções da pessoa em uma linha só, como a landing já mostra. Hoje é preciso abrir um deck por vez. A saúde só aparece para quem pode vê-la. | Médio | | Decisão do Gabriel em 27/12/2026; bloco "O que mudou desde a última conversa?" da landing |
 | 6 | **Avatares animados na plataforma** | Estudo, pedido pelo Gabriel: levar para os avatares da plataforma a animação da hero da landing quando o mouse passa por cima (olhar, sorriso, leve movimento da cabeça). O estudo mostra onde ela ajuda e onde atrapalha (cabeçalho, cartas do Time, banner do perfil, listas com muita gente), como fica no celular e com movimento reduzido, e o peso em telas cheias. Sai com um protótipo para ele escolher. | Médio | | Pedido do Gabriel em 26/12/2026; `docs/iniciativas/landing-refino/prototipo.html`; `components/avatar/avatarSvg.ts` precisa ter cabeça, olhos e boca em camadas |
-| 7 | **Mostrar na lista quais iniciativas têm conversa** | A carta da lista mostra quem está na mesa, mas não onde há comentários. Hoje só se descobre pela Novidade ou abrindo a mesa. | Pequeno | | Aprovado pelo Gabriel em 29/12/2026; `docs/iniciativas/decidir-em-conjunto/qa.md` |
-| 8 | **Avisar quando um cancelamento tira ou pausa a entrega** | Ao cancelar uma iniciativa, a entrega em andamento sai do perfil de quem participa, ou fica pausada, sem aviso. A pessoa passa a receber uma Novidade. | Pequeno | | Aprovado pelo Gabriel em 29/12/2026; `docs/iniciativas/iniciativa-como-entrega/especificacao.md` |
+| 7 | **Avisar quando um cancelamento tira ou pausa a entrega** | Ao cancelar uma iniciativa, a entrega em andamento sai do perfil de quem participa, ou fica pausada, sem aviso. A pessoa passa a receber uma Novidade. | Pequeno | | Aprovado pelo Gabriel em 29/12/2026; `docs/iniciativas/iniciativa-como-entrega/especificacao.md` |
 
 ## Esperam uma decisão do Gabriel
 
@@ -44,6 +43,7 @@ Melhoram o uso, mas não impedem a abertura.
 
 ## Feitas
 
+- **Mostrar na lista quais iniciativas têm conversa**: a carta diz quantos comentários a iniciativa tem. [Especificação](iniciativas/conversa-na-lista/especificacao.md).
 - **Acertos em perfil e registros**: saíram um botão que levava a uma tela sem ação e um texto sobre editar o que não se edita, e o título dos decks serve a qualquer nome. [Especificação](iniciativas/acertos-perfil/especificacao.md).
 - **Dizer se o indicador melhora subindo ou caindo**: o progresso segue a direção de cada indicador, e os já cadastrados não mudam até alguém dizer a direção. [Especificação](iniciativas/direcao-do-indicador/especificacao.md).
 - **Sinais no Time**: a carta de cada pessoa mostra quem está há muito tempo sem check-in e, só para a liderança direta, quem está com a saúde em baixa. [Especificação](iniciativas/sinais-no-time/especificacao.md).
