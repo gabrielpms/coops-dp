@@ -7,7 +7,7 @@ export type Retomado = { lista: Lista; texto: string; desde: string; estado: Est
 export type Retomada = { eventId: string; date: string; itens: ItemAberto[]; proximo: string[] };
 export type Marca = { lista: Lista; i: number; estado: Estado };
 
-type CheckinRow = { id: string; type: string; date: Date; createdAt: Date; archivedAt: Date | null; data: unknown };
+export type CheckinRow = { id: string; type: string; date: Date; createdAt: Date; archivedAt: Date | null; data: unknown };
 
 const CAMPO = { PEDIDO: 'pedidos', COMBINADO: 'combinados' } as const;
 const dia = (d: Date) => d.toISOString().slice(0, 10);
@@ -15,12 +15,15 @@ const lista = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const temTexto = (v: unknown): v is string => typeof v === 'string' && !!v.trim();
 
 /**
- * Último check-in não arquivado (maior `date`; no empate, maior `createdAt`). Nulo se não há ou se não deixou nada.
+ * Último check-in não arquivado (maior `date`; no empate, maior `createdAt`).
  * Compara o dia, não a hora: um check-in com a data informada fica gravado à meia-noite e perderia para outro do mesmo dia.
  */
+export const ultimoCheckin = (events: CheckinRow[]): CheckinRow | undefined => events.filter((e) => e.type === 'CHECKIN' && !e.archivedAt)
+  .sort((a, b) => dia(b.date).localeCompare(dia(a.date)) || b.createdAt.getTime() - a.createdAt.getTime())[0];
+
+/** O que o último check-in deixou em aberto. Nulo se não há check-in ou se não deixou nada. */
 export function retomadaDe(events: CheckinRow[]): Retomada | null {
-  const ultimo = events.filter((e) => e.type === 'CHECKIN' && !e.archivedAt)
-    .sort((a, b) => dia(b.date).localeCompare(dia(a.date)) || b.createdAt.getTime() - a.createdAt.getTime())[0];
+  const ultimo = ultimoCheckin(events);
   if (!ultimo) return null;
   const data = (ultimo.data ?? {}) as Record<string, unknown>, date = dia(ultimo.date);
   const itens = (['PEDIDO', 'COMBINADO'] as const).flatMap((l) => {
