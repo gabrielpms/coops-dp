@@ -9,12 +9,14 @@ import '@/styles/field.css';
 import '@/styles/filter.css';
 import '@/styles/banner.css';
 import '@/styles/card.css';
+import '@/styles/usage.css';
 import '@/styles/profile.css';
 import '@/styles/prototype.css';
 import '@/styles/avisos.css';
 import '@/styles/novidades.css';
 import '@/styles/conversa.css';
 import '@/styles/ecosystem.css';
+import '@/styles/year-tag.css';
 import { CurtainGuard } from '@/components/nav/useCoopsRouter';
 
 export const metadata: Metadata = { title: 'Coops · your design companion', description: 'Gestão de time e iniciativas com agente, em cartas.' };

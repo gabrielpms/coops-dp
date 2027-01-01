@@ -11,6 +11,7 @@ import { RadioPills } from '../ds/RadioPills';
 import { CHECKIN_LIST_MAX, EVENT_TYPE_LABEL } from '@/lib/validation';
 import type { Estado, ItemAberto, Lista, Retomada } from '@/lib/checkin';
 import { MONTHS_LONG } from '@/lib/format';
+import { todayIso } from './todayIso';
 
 export type EventKind = 'CHECKIN' | 'FEEDBACK' | 'PROMOCAO' | 'MERITO' | 'MUDANCA_TIME';
 export type EventForm = { title: string; body: string; pedidos: string[]; radar: string[]; combinados: string[]; proximo: string[]; autor: string; anexos: string[]; de: string; para: string; msg: string;
@@ -24,7 +25,6 @@ const ESTADOS = (['CONTINUA', 'FEITO', 'NAO_VALE'] as const).map((e) => [e, ESTA
 /** As listas do check-in e a carta de cada uma, na ordem do deck. */
 const LISTAS = [['pedidos', 'ped'], ['radar', 'rad'], ['combinados', 'comb'], ['proximo', 'prox']] as const;
 const itemKey = (it: Pick<ItemAberto, 'lista' | 'i'>) => `${it.lista}:${it.i}`;
-const todayIso = () => new Date().toISOString().slice(0, 10);
 const longDate = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return `${d} de ${MONTHS_LONG[m - 1]} de ${y}`; };
 const dayMonth = (iso: string) => { const [, m, d] = iso.split('-').map(Number); return `${d} de ${MONTHS_LONG[m - 1]}`; };
 const row = { borderRadius: 'var(--r-12)', border: '1.5px solid var(--ink-900)', background: 'var(--paper)' } as const;

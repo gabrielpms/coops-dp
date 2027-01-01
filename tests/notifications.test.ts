@@ -79,6 +79,17 @@ describe('novidades · textos e destino', () => {
   it('ACESSO diz quem criou a senha e o que mudou, e leva a Meus dados', () => {
     expect(present({ ...card, type: 'ACESSO', title: null })).toEqual({ title: 'Ana criou uma senha provisória para você', detail: 'Suas sessões e as conexões do Claude foram encerradas. Se você não pediu, fale com a sua liderança.', href: '/admin' });
   });
+  it.each([
+    ['ENTREGA_SAIU', 'A entrega saiu do seu perfil', '/p/p1/iniciativas/t1/mesa'],
+    ['ENTREGA_PAUSADA', 'A sua entrega ficou pausada', '/p/p1/pessoas/pe1/entregas'],
+  ])('cancelamento, %s: diz o que houve com a entrega, e só o nome da iniciativa é cortado', (kind, fato, href) => {
+    const n = { ...card, type: 'INICIATIVA', meta: { kind } };
+    expect(present(n)).toEqual({ title: 'Ana cancelou uma iniciativa', detail: `${fato} · Conversa de março`, href });
+    expect(present({ ...n, title: null }).detail).toBe(fato);
+    const { detail } = present({ ...n, title: 'a'.repeat(160) });
+    expect(detail).toHaveLength(90);
+    expect(detail).toMatch(new RegExp(`^${fato} · a+…$`));
+  });
   it('comentário em iniciativa abre a conversa; o convite, a iniciativa', () => {
     const n = { ...card, type: 'INICIATIVA' };
     expect(present({ ...n, meta: { kind: 'COMENTARIO', thread: 'CAMINHO:c1' } }).href).toBe('/p/p1/iniciativas/t1/mesa?conversa=CAMINHO:c1');

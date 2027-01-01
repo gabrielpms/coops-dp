@@ -500,6 +500,7 @@ model PowerUp {
   skill       String?
   frequency   String?
   progress    Int       @default(0) // 0-100
+  completedAt DateTime? // quando chegou a 100%; nulo também no que já estava concluído antes de a data existir
   createdById String?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -565,6 +566,7 @@ model StudyItem {
   skill     Skill?    @relation(fields: [skillId], references: [id], onDelete: SetNull)
   progress  Int       @default(0) // blocos concluídos
   total     Int       @default(10)
+  completedAt DateTime? // quando chegou ao total; nulo também no que já estava concluído antes de a data existir
   notes     String?
   powerUpId String?   // power up do tipo CURSO que originou este conteúdo (os dois andam juntos: progresso e remoção)
   suggestionId  String? // sugestão aceita que originou este conteúdo; continua mesmo sem a conta de quem sugeriu
