@@ -1,6 +1,6 @@
 # Pessoa ligada a posição e nível
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 01/01/2027 (fila de atividades, antecipada pelo Gabriel) · Branch: claude/project-thread-maywov · PR:
 
 ## Pedido
