@@ -4,7 +4,7 @@
 import { gravando } from './apoio/pagina.mjs';
 import { ate, BASE, cabe, comMesa, confere, db, dona, foto, joana, pr, roda, url } from './apoio/iniciativas.mjs';
 
-const LISTA = `${BASE}/p/${pr}/iniciativas`, D = '.coops-sheet', CAMPO = 'textarea[aria-label="Escreva um comentário"]', ENVIAR = 'button:text-is("Comentar")[type=submit]';
+const LISTA = `${BASE}/p/${pr}/iniciativas`, TOTAIS = `${BASE}/api/projects/${pr}/initiatives/comments`, D = '.coops-sheet', CAMPO = 'textarea[aria-label="Escreva um comentário"]', ENVIAR = 'button:text-is("Comentar")[type=submit]';
 const carta = (p, x) => p.locator(`[data-card-id="${x.id}"]`);
 /** O que a carta diz da conversa; vazio quando não diz nada. */
 const total = async (p, x) => (await carta(p, x).locator('.in-talk').allInnerTexts()).join('|');
@@ -30,6 +30,9 @@ async function contagem() {
   await p.reload(); confere('(1) soma a geral, a carta fora da mesa, a da mesa, o caminho pendente e o descartado', await total(p, x), '5 comentários'); confere('(5) a conversa de uma não conta na outra', await total(p, vazia), '');
   const m = await dona.aba(); await m.goto(LISTA); confere('(5) a manager vê o mesmo número', await total(m, x), '5 comentários'); confere('(5) outro projeto não entra na lista', await m.locator('.in-talk').count(), 1); await m.close();
 
+  const rota = new URL(TOTAIS).pathname, igual = JSON.stringify({ counts: { [x.id]: 5 } }); for (const quem of [joana, dona]) { const r = await quem.api('GET', rota); confere(`(5) a rota dos totais dá o mesmo para ${quem.nome}, só deste projeto`, r.status === 200 && JSON.stringify(r.d), igual); }
+  confere('a rota recusa quem está sem sessão', (await fetch(TOTAIS)).status, 401); confere('e quem é de outro projeto', (await joana.api('GET', `/api/projects/${outro}/initiatives/comments`)).status, 404); confere('e projeto que não existe', (await joana.api('GET', '/api/projects/nao-existe/initiatives/comments')).status, 404);
+
   await dona.api('DELETE', `${x.i}/comments/${apagado.id}`); await dona.api('POST', `${x.i}/close`, { outcome: 'CANCELADA', note: '' }); await p.reload(); await encerradas(p);
   confere('(3) em "Encerradas", já sem o comentário apagado', await total(p, x), '4 comentários'); await p.close();
 }
@@ -37,7 +40,7 @@ async function contagem() {
 // ---------- voltar para a lista depois de mudar a conversa ----------
 async function voltar() {
   const x = await comMesa('Limite do cartão'); await caminhos(x);
-  const p = await joana.aba(); let buscas = 0; p.on('request', (r) => { if (r.headers().rsc && !r.headers()['next-router-prefetch'] && new URL(r.url()).pathname === new URL(LISTA).pathname) buscas++; });
+  const p = await joana.aba(); let buscas = 0; p.on('request', (r) => { if (r.url() === TOTAIS) buscas++; });
   const abre = async () => { await carta(p, x).click(); await p.waitForURL(`**/${x.id}`); await p.click('a[href$="/mesa"] >> nth=0'); await p.waitForURL('**/mesa'); await p.locator('[data-talk="INICIATIVA"]').waitFor(); };
   /** Pelo navegador, tela por tela, até a lista. */
   const volta = async () => { while (p.url() !== LISTA) { const antes = p.url(); await p.goBack(); await ate(() => p.url() !== antes); } };
@@ -47,7 +50,7 @@ async function voltar() {
   await p.goto(LISTA); confere('sem comentários no começo', await total(p, x), '');
   await abre(); await p.click('[data-talk="INICIATIVA"]'); await escreve('Começamos pelo limite?'); await fecha(); buscas = 0; await volta();
   confere('(4) comentar e voltar pelo navegador', await mostra(p, x, '1 comentário'), '1 comentário');
-  await p.waitForTimeout(2000); confere('(4) a volta busca a lista uma vez só, sem laço', buscas, 1);
+  await p.waitForTimeout(2000); confere('(4) a volta busca os totais uma vez só, sem laço', buscas, 1);
 
   await abre(); await p.click('[data-talk="INICIATIVA"]'); await escreve('Ou pela fatura?'); await fecha(); await p.click('a:has-text("Iniciativas")'); await p.waitForURL(LISTA);
   confere('(4) comentar e voltar pelo botão da tela', await mostra(p, x, '2 comentários'), '2 comentários');
@@ -62,15 +65,22 @@ async function voltar() {
   confere('(4) e pelos botões da tela', await mostra(p, x, '3 comentários'), '3 comentários');
 
   // a busca da volta chega com a pessoa já usando a lista
-  const atrasa = async (r) => { if (r.request().headers().rsc && new URL(r.request().url()).pathname === new URL(LISTA).pathname) await new Promise((f) => setTimeout(f, 2500)); await r.continue(); };
-  await abre(); await comenta(x, 'INICIATIVA'); await p.route(/\/iniciativas\?/, atrasa); await volta(); await p.click('button[aria-label="Nova iniciativa"]'); await p.fill('input[aria-label="Produto da iniciativa"]', 'Troca de senha');
+  const espera = () => new Promise((f) => setTimeout(f, 2500)), atrasa = async (r) => { await espera(); await r.continue(); };
+  await abre(); await comenta(x, 'INICIATIVA'); await p.route(TOTAIS, atrasa); await volta(); await p.click('button[aria-label="Nova iniciativa"]'); await p.fill('input[aria-label="Produto da iniciativa"]', 'Troca de senha');
   confere('a busca ainda não chegou', await total(p, x), '3 comentários'); confere('a lista se acerta com "Nova iniciativa" aberta', await mostra(p, x, '4 comentários'), '4 comentários');
   confere('e ela segue aberta, com o texto', await p.inputValue('input[aria-label="Produto da iniciativa"]'), 'Troca de senha'); await fecha();
-  await p.unroute(/\/iniciativas\?/, atrasa); await dona.api('POST', `${x.i}/close`, { outcome: 'CANCELADA', note: '' }); await p.goto(LISTA); await encerradas(p); await abre(); await p.route(/\/iniciativas\?/, atrasa); buscas = 0; await volta(); await encerradas(p); await ate(() => buscas === 1); await p.waitForTimeout(3200);
+  await p.unroute(TOTAIS, atrasa); await dona.api('POST', `${x.i}/close`, { outcome: 'CANCELADA', note: '' }); await p.goto(LISTA); await encerradas(p); await abre(); await p.route(TOTAIS, atrasa); buscas = 0; await volta(); await encerradas(p); await ate(() => buscas === 1); await p.waitForTimeout(3200);
   confere('a busca da volta não tira a pessoa de "Encerradas"', await p.locator('button:has-text("Encerradas ·")').getAttribute('aria-selected') === 'true' && await total(p, x) === '4 comentários');
 
-  // a busca é um extra: sem rede, a lista guardada continua na tela, como antes de ela existir
-  await p.unroute(/\/iniciativas\?/, atrasa); await p.goto(LISTA); await encerradas(p); await carta(p, x).click(); await p.waitForURL(`**/${x.id}`); await p.waitForTimeout(600); await p.context().setOffline(true); await p.goBack().catch(() => {}); await p.waitForTimeout(2500);
+  // a busca é um extra: se ela falha, a lista guardada continua na tela, e o que a pessoa começou também
+  await p.unroute(TOTAIS, atrasa);
+  for (const [nome, falha] of [['com erro 500', (r) => r.fulfill({ status: 500, contentType: 'application/json', body: '{}' })], ['com a conexão caindo', (r) => r.abort()]]) {
+    const lenta = async (r) => { await espera(); await falha(r); }; await p.goto(LISTA); await encerradas(p); await abre(); await p.route(TOTAIS, lenta); await p.evaluate(() => { window.mesmaPagina = true; }); buscas = 0; await volta();
+    await p.click('button[aria-label="Nova iniciativa"]'); await p.fill('input[aria-label="Produto da iniciativa"]', 'Segunda via'); await ate(() => buscas === 1); await p.waitForTimeout(3500);
+    confere(`a busca ${nome} não recarrega a página nem fecha "Nova iniciativa"`, buscas === 1 && await p.evaluate(() => window.mesmaPagina === true) && await p.inputValue('input[aria-label="Produto da iniciativa"]') === 'Segunda via'); await fecha();
+    await encerradas(p); confere(`a busca ${nome} mantém o número guardado`, await total(p, x), '4 comentários'); await p.unroute(TOTAIS, lenta);
+  }
+  await p.goto(LISTA); await encerradas(p); await carta(p, x).click(); await p.waitForURL(`**/${x.id}`); await p.waitForTimeout(600); await p.context().setOffline(true); await p.goBack().catch(() => {}); await p.waitForTimeout(2500);
   confere('voltar sem conexão mantém a lista', await p.locator('button:has-text("Encerradas ·")').count(), 1); await p.context().setOffline(false); await p.close();
 }
 

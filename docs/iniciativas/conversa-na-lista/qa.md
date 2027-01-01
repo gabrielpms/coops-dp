@@ -1,5 +1,30 @@
 # QA · Conversa na lista
 
+## Rodada 2 · 01/01/2027 · APROVADO
+
+O P1 está corrigido nos dois casos, os 7 critérios passam e não há regressão nos fluxos testados. Nenhum problema aberto.
+
+**Base:** tipos sem erro, 883 testes de unidade e build passaram. No build de produção passaram `conversa-na-lista` (41 conferências), `decidir-em-conjunto` e `editar-excluir-iniciativa`.
+
+| O que foi retestado | Resultado | Como foi verificado |
+|---|---|---|
+| P1, caso 1: voltar sem conexão | Passou | Roteiro: a lista guardada continua na tela |
+| P1, caso 2: busca com erro 500 ou conexão caindo, com "Nova iniciativa" aberta | Passou | Roteiro: a página não recarrega, a folha segue aberta com o texto e o número guardado fica |
+| Critérios 1, 2, 3, 5, 6 e 7 | Passou | Roteiro, de novo inteiro |
+| Critério 4, com a rota nova | Passou | Roteiro: mesa e deck do `/momento`, pelo navegador e pelo botão. Uma busca por volta, sem laço |
+| Aba "Encerradas" e "Nova iniciativa" com a busca lenta | Passou | Roteiro: nenhuma das duas se perde |
+| Permissões de `GET /api/projects/[id]/initiatives/comments` | Passou | Roteiro, direto na API: sem sessão, 401; IC pedindo outro projeto ou um que não existe, 404; IC e manager do projeto recebem o mesmo, só deste projeto. QA: manager de fora, 404 |
+| Criar a partir da lista guardada | Passou | QA: a carta nova entra, os totais passam a ser os da lista nova, e voltar de novo mantém tudo |
+| Excluir e voltar | Passou | `editar-excluir-iniciativa`. QA: aviso uma vez só, a carta excluída não volta, e os totais seguem certos nas voltas seguintes |
+
+**Roteiro:** passou a observar a rota dos totais e ganhou as permissões e os dois casos do P1. A prova com defeitos plantados é da rodada 1 e não foi repetida; as conferências do número são as mesmas.
+
+### Não testado
+
+- Os demais roteiros de `e2e/`: rodam no GitHub, no pull request.
+- Apagar e voltar pelo botão da tela (só pelo navegador), outros navegadores além do Chromium e leitor de tela real.
+- As capturas são da rodada 1: a aparência não mudou.
+
 ## Rodada 1 · 01/01/2027 · REPROVADO
 
 Os 7 critérios passam. Reprova por uma regressão: a busca nova da volta, quando falha, tira a pessoa da lista que na `main` continuava na tela (P1). Nenhuma perda de dado gravado nem falha de permissão.

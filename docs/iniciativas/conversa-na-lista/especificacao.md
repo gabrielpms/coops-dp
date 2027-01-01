@@ -1,6 +1,6 @@
 # Mostrar na lista quais iniciativas têm conversa
 
-Status: teste
+Status: pronto para merge
 Pedido em: 29/12/2026 (fila), antecipado pelo Gabriel em 01/01/2027 · Branch: claude/project-thread-29rmmo · PR:
 
 ## Pedido
