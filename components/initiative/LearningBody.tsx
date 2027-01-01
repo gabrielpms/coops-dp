@@ -25,11 +25,9 @@ export function LearningBody({ learning: l, crumb, cycle, note, onClose }: { lea
         <h2 style={{ margin: 0, fontSize: 'clamp(22px, 5vw, 34px)', fontWeight: 800, letterSpacing: '-0.025em', lineHeight: 1.1 }}>{l.name}</h2>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}><Pill dark>INICIATIVA</Pill><Pill>{OUTCOMES[l.outcome].toUpperCase()}</Pill></div>
       </div></div>
+      <dl className="eco-fx-dados"><div><dt>Ciclo</dt><dd>{cycle}</dd></div></dl>
       <Part k="APRENDIZADO">{l.text}</Part>
       {l.result && <Part k="RESULTADO"><b>{RESULTS[l.result]}</b>{l.impact && `\n${l.impact}`}</Part>}
-      <dl style={{ margin: 0, borderTop: '1.5px solid color-mix(in srgb, var(--ink-900) 25%, transparent)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 'var(--sp-12)', padding: '10px 0' }}><dt style={{ ...label(11, '0'), flex: 'none' }}>CICLO</dt><dd style={{ margin: 0, fontSize: 'var(--fs-15)', fontWeight: 600, textAlign: 'right' }}>{cycle}</dd></div>
-      </dl>
       {note && <span style={{ fontSize: 'var(--fs-13)', lineHeight: 1.45 }}>{note}</span>}
     </div>
   );

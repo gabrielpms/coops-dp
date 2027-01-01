@@ -1,6 +1,6 @@
 # Aprendizado da iniciativa no Ecossistema
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 01/01/2027 · Branch: claude/project-thread-rcpv1q · PR:
 
 ## Pedido
@@ -79,7 +79,7 @@ Protótipo: [`prototipo.html`](prototipo.html), navegável da criação até Ins
 | Finalizar, 1ª pergunta (`CloseDeck.tsx`) | A escolha do produto abaixo do aprendizado, com a frase do destino. No resumo, a linha ONDE O APRENDIZADO APARECE, só quando há texto e o projeto tem produtos. |
 | Mesa, aberta e encerrada (`MesaClient.tsx`) | "Produto: {nome}" na carta lilás, antes de "Problema", em link para o produto no Ecossistema. Sem produto, a linha não existe. |
 | Insights, face (`EcoDeckClient.tsx`) | Foguete, tag de como terminou, "INSIGHT · INICIATIVA", nome, até 3 linhas do aprendizado e, no pé, o resultado e o ciclo. Filtro "Iniciativa", por último. |
-| Insights, em foco (`EcoFocus.tsx`) | Pílulas INICIATIVA e como terminou, APRENDIZADO inteiro, RESULTADO (se houver) e CICLO. Sem Fonte e sem Produto. No lugar de "Editar carta", "Ver a mesa da iniciativa", para manager e IC. Linha de apoio: "Veio do encerramento da iniciativa. Para mudar o texto, reabra a iniciativa na mesa." |
+| Insights, em foco (`EcoFocus.tsx`) | Pílulas INICIATIVA e como terminou, Ciclo na linha de dados (como nas outras cartas do Ecossistema), APRENDIZADO inteiro e RESULTADO (se houver). Sem Fonte e sem Produto. No lugar de "Editar carta", "Ver a mesa da iniciativa", para manager e IC. Linha de apoio: "Veio do encerramento da iniciativa. Para mudar o texto, reabra a iniciativa na mesa." |
 | Excluir (`DeleteInitiative.tsx`) | Uma frase a mais, só quando há aprendizado ligado a um produto. |
 
 **Escolha do produto.** Rótulo "DE QUAL PRODUTO? · OPCIONAL", a frase e as pílulas (`RadioPills`). "Sem produto" é sempre a última, vem marcada quando nada foi escolhido e serve para desmarcar. Ao editar e finalizar, o produto já ligado vem primeiro; a ordem não muda ao tocar. Nome do grupo para leitor de tela: "De qual produto do Ecossistema?". Projeto sem produtos: nada disso aparece.
@@ -112,7 +112,7 @@ Protótipo: [`prototipo.html`](prototipo.html), navegável da criação até Ins
 - **Carta em foco sobre a folha.** Ela é irmã da `BottomSheet`, fora das cartas do deck, que têm `transform`. Como a folha e a `FocusCard` usam as mesmas camadas (90 e 100), envolva a carta em um elemento com `position: relative; z-index: 110`.
 - **Esc fecha só a de cima.** O Esc da `BottomSheet` precisa ignorar a tecla quando o foco está em outra janela, com `inAnotherDialog`, como a `FocusCard` já faz. O foco volta ao item tocado, e a folha, o texto e a rolagem ficam como estavam. As setas passam os aprendizados.
 - **Gatilhos:** `aria-haspopup="dialog"`, sem `aria-expanded` e sem seta para baixo.
-- **Produto removido com o deck aberto (400, `code: "PRODUCT"`).** Ao criar, editar ou finalizar, o deck volta à primeira pergunta, a lista é buscada de novo, "Sem produto" fica marcado e recebe o foco. A mensagem da API aparece no lugar da frase, com `role="alert"`, e some na próxima escolha. Nada do que foi escrito se perde. Um rascunho com produto que não existe mais abre do mesmo jeito. Hoje o 400 leva à pergunta das pessoas: teste o `code` antes.
+- **Produto removido com o deck aberto (400, `code: "PRODUCT"`).** Ao criar, editar ou finalizar, o deck volta à primeira pergunta, a lista é buscada de novo, fica marcado e em foco o produto que já estava ligado, ou "Sem produto". A mensagem da API aparece no lugar da frase, com `role="alert"`, e some na próxima escolha. Nada do que foi escrito se perde. Um rascunho com produto que não existe mais abre do mesmo jeito. Hoje o 400 leva à pergunta das pessoas: teste o `code` antes.
 - **IC:** igual ao manager em todas as telas desta entrega. Em Insights, continua sem "+ Insight".
 - **Insights desligado:** muda só a frase do encerramento, o resumo e a da exclusão. Quem cria continua vendo os aprendizados.
 - **Movimento:** o da plataforma. A carta em foco nasce do item tocado e volta para ele; com `prefers-reduced-motion`, aparece sem animação.
@@ -163,3 +163,4 @@ Carta de aprendizado: `id: 'iniciativa-<id>'`, `deck: 'insights'`, `kind: 'Inici
 - 01/01/2027 (PM): a primeira pergunta passa de "Qual é o produto?" para "Como se chama a iniciativa?", em todos os projetos. O campo sempre foi o nome, e com a escolha do produto haveria duas perguntas com a mesma palavra. O resumo do deck e a tela "Confere se entendi?" seguem o mesmo nome. Nada muda no banco.
 - 01/01/2027 (PM): em 390 px aparece um aprendizado, e não dois, para "Próxima" não sair da tela. O botão diz "Ler todos os N", que serve às duas larguras.
 - 01/01/2027 (PM): desafios abertos do produto na mesma pergunta e preencher "Tentativas anteriores" ficam como sugestão.
+- 01/01/2027 (PM): ao editar ou finalizar, se o produto escolhido foi removido, volta a valer o que já estava ligado, e não "Sem produto": senão a pessoa desligaria o atual sem querer.

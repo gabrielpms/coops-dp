@@ -136,8 +136,8 @@ export function InitiativeEditDeck({ initiativeId, current, analyzed, products, 
 }) {
   /** a escolha, se for diferente do que está ligado: só ela vai para o servidor */
   const picked = (id: string | null | undefined) => (id === undefined || id === current.ecoProductId ? {} : { ecoProductId: id });
-  const [lost] = useState(() => isGone(products, draft?.form.ecoProductId)); // o produto do rascunho foi removido
-  const [start] = useState(() => { const form = { ...changedTexts(draft?.form ?? {}, current), ...picked(lost ? null : draft?.form.ecoProductId) }; return draft && (lost || Object.keys(form).length) ? { form, step: lost ? 0 : draft.step } : null; });
+  const [lost] = useState(() => isGone(products, draft?.form.ecoProductId)); // o produto do rascunho foi removido: volta a valer o que está ligado
+  const [start] = useState(() => { const form = { ...changedTexts(draft?.form ?? {}, current), ...picked(lost ? undefined : draft?.form.ecoProductId) }; return draft && (lost || Object.keys(form).length) ? { form, step: lost ? 0 : draft.step } : null; });
   const d = useDeckDraft<Partial<InitiativeForm>>({ scope: 'initiative-edit', entityId: initiativeId, empty: {}, draft: start, last: EDIT_LAST, onDraftChange });
   const { step } = d;
   const [err, setErr] = useState(false);
@@ -165,7 +165,7 @@ export function InitiativeEditDeck({ initiativeId, current, analyzed, products, 
       const res = await fetch(`/api/initiatives/${initiativeId}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       if (res.ok) { d.done(); onSaved(); return; }
       const data = await res.json().catch(() => ({}));
-      if (data.code === 'PRODUCT') { pick(null); setGone(data.error ?? PRODUCT_GONE); d.goTo(0); onStale(); }
+      if (data.code === 'PRODUCT') { d.set({ ecoProductId: undefined }); setGone(data.error ?? PRODUCT_GONE); d.goTo(0); onStale(); }
       else setServerError(data.error ?? 'Não deu para salvar. Tente de novo.');
       if (data.code === 'CLOSED') onClosed();
       deleted = res.status === 404; // excluída por outra pessoa: o texto fica na tela, mas não há mais onde guardar o rascunho

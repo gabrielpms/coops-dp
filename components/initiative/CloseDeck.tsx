@@ -61,10 +61,10 @@ export function CloseDeck({ initiativeId, product, products, linkedId, people, s
   };
   // um rascunho começado antes do último encerramento não passa por cima dele
   const other = (id: string | null) => (id === linkedId ? undefined : id);
-  const [lost] = useState(() => draft?.form.base === base && isGone(products, draft.form.ecoProductId)); // o produto do rascunho foi removido
+  const [lost] = useState(() => draft?.form.base === base && isGone(products, draft.form.ecoProductId)); // o produto do rascunho foi removido: volta a valer o que está ligado
   const [start] = useState(() => {
     if (draft?.form.base !== base) return null;
-    return { ...draft, step: lost ? 0 : draft.step, form: { ...draft.form, ecoProductId: lost ? other(null) : draft.form.ecoProductId, participants: mergePeople(now, draft.form.start ?? suggestion, draft.form.participants), start: now } };
+    return { ...draft, step: lost ? 0 : draft.step, form: { ...draft.form, ecoProductId: lost ? undefined : draft.form.ecoProductId, participants: mergePeople(now, draft.form.start ?? suggestion, draft.form.participants), start: now } };
   });
   const d = useDeckDraft<CloseForm>({ scope: 'initiative-close', entityId: initiativeId, empty, draft: start, last: 3, onDraftChange });
   const { form, set } = d;
@@ -91,7 +91,7 @@ export function CloseDeck({ initiativeId, product, products, linkedId, people, s
     setBusy(false);
     if (!error) { d.done(); onSaved(); return; }
     d.release();
-    if (code === 'PRODUCT') { set({ ecoProductId: other(null) }); setGone(error); d.goTo(0); onStale(); return; }
+    if (code === 'PRODUCT') { set({ ecoProductId: undefined }); setGone(error); d.goTo(0); onStale(); return; }
     setServerError(error);
     if (status === 400 && toProfile) { d.goTo(1); onStale(); }
     if (status === 409) onStale(); // o que foi escrito fica no deck, com o aviso

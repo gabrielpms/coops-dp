@@ -45,7 +45,7 @@ await api(a, 'POST', `/api/people/${ana}/deliveries`, { title: 'Captura guiada',
 await api(a, 'POST', `/api/people/${ana}/powerups`, { type: 'CURSO', name: 'Curso de pesquisa', progress: 0 });
 
 const TELAS = {
-  manager: [m, ['/hub', '/admin', '/admin/integracoes', `/admin/${pr}`, `/admin/${pr}/usuarios`, `${P}/time`, `${P}/iniciativas`, `${P}/iniciativas/${ini}`, `${P}/iniciativas/${ini}/mesa`, `${P}/ecossistema`, `${P}/ecossistema/${prod}`, `${P}/ecossistema/${prod}/indicadores`, `${P}/ecossistema/${prod}/dims`, `${P}/ecossistema/${prod}/insights`,
+  manager: [m, ['/hub', '/admin', '/admin/uso', '/admin/integracoes', `/admin/${pr}`, `/admin/${pr}/usuarios`, `${P}/time`, `${P}/iniciativas`, `${P}/iniciativas/${ini}`, `${P}/iniciativas/${ini}/mesa`, `${P}/ecossistema`, `${P}/ecossistema/${prod}`, `${P}/ecossistema/${prod}/indicadores`, `${P}/ecossistema/${prod}/dims`, `${P}/ecossistema/${prod}/insights`,
     `${P}/squads/${sq}`, ...['desafios', 'frentes', 'estrategia', 'indicadores', 'alavancas', 'saude'].map((d) => `${P}/squads/${sq}/${d}`), `${P}/squads/${sq}/ciclos`, pes, ...['skills', 'brain-gym', 'jornada', 'entregas', 'eventos', 'ciclos'].map((d) => `${pes}/${d}`)]],
   pessoa: [a, ['/hub', pes, ...['skills', 'brain-gym', 'jornada', 'entregas', 'eventos', 'saude'].map((d) => `${pes}/${d}`), `${P}/iniciativas`, `${P}/ecossistema/${prod}/indicadores`]],
 };
@@ -60,6 +60,14 @@ for (const [deck, nome] of [['indicadores', 'Contas canceladas'], ['dims', 'Conf
 
 // ---------- o aprendizado em Insights
 await m.goto(`${BASE}${P}/ecossistema/${prod}/insights`); await m.click('[data-card-id][aria-label$="Selfie sem erro"]'); await m.waitForSelector(FOCO); await mede(m, 'carta aberta: aprendizado');
+
+// ---------- passar de carta com a descrição longa rolada: a seguinte abre do topo, e o foco fica na carta
+await api(m, 'POST', `/api/products/${prod}/cards`, { deck: 'indicadores', kind: 'Mensal', title: 'Contas abertas', description: LONGO, value: '4%', target: '9%', direction: 'sobe' });
+await m.goto(`${BASE}${P}/ecossistema/${prod}/indicadores`); await m.locator('[data-card-id]').first().click(); await m.waitForSelector(FOCO); await m.waitForTimeout(500);
+for (const [como, passa] of [['Próxima', () => m.click('[aria-label="Próxima carta"]')], ['seta, com o foco em Fechar', async () => { await m.focus(`${FOCO} [aria-label=Fechar]`); await m.keyboard.press('ArrowLeft'); }]]) {
+  const antes = await m.locator(`${FOCO} h2`).innerText(), rolou = await m.locator(FOCO).evaluate((e) => { e.scrollTop = 9999; return e.scrollTop > 0; }); await passa(); await m.waitForTimeout(300);
+  confere(`${como}: a carta rolava e a seguinte abre do topo, com o foco nela`, await m.evaluate(([f, h, r]) => { const e = document.querySelector(f); return r && e.scrollTop === 0 && e.querySelector('h2').innerText !== h && e.contains(document.activeElement); }, [FOCO, antes, rolou]));
+}
 
 // ---------- o que só aparece depois de um toque: entrega aberta, balão de informação e carta que se abre sob o dedo
 await a.goto(`${BASE}${pes}/entregas`); await a.click('[aria-label*="Captura guiada"]'); await a.waitForSelector(FOCO); await mede(a, 'entrega aberta');

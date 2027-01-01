@@ -45,6 +45,15 @@ function LearningFocus({ product, start, origin, cycle, onClose }: { product: Ec
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, []);
+  // ao passar, o seguinte abre do topo, como nas cartas do Ecossistema
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    const el = box.current?.querySelector<HTMLElement>('.coops-focus');
+    if (!el) return;
+    el.scrollTop = 0;
+    if (!el.contains(document.activeElement)) el.focus({ preventScroll: true });
+  }, [i]);
   if (!x) return null;
   // o ciclo sai da data em UTC, como no servidor, para ser o mesmo da carta em Insights
   const at = cycleOf(new Date(x.closedAt.slice(0, 19)), cycleRange(cycle.id)?.months);
