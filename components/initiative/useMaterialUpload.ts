@@ -28,7 +28,7 @@ export function useMaterialUpload({ api, onStart, onFail, onNotice, refresh }: {
       const ok = await request(`/api/attachments/${id}`, { method: 'PATCH' });
       if (!ok.ok) { const why = await ok.json().catch(() => ({})); await undo(); return { data: why, fallback: 'O envio não foi confirmado.' }; }
       return null;
-    } catch { await undo(); return { data: {}, fallback: 'Sem conexão. Tente de novo.' }; }
+    } catch { void undo(); return { data: {}, fallback: 'Sem conexão. Tente de novo.' }; }
   };
 
   const sendAll = async (kind: string, files: File[], total: number, done: string | null) => {
