@@ -46,6 +46,13 @@
 .wz-dots{gap:0;min-width:0}
 .wz-dots button{flex:0 1 44px;min-width:0}
 @media (max-width:680px){.wz-nav{flex-wrap:wrap}.wz-dots{order:-1;flex:1 0 100%;justify-content:center}}
+/* aprendizados do produto na pergunta do problema: dois, ou um em tela estreita, para "Próxima" caber na tela */
+.ini-learn{display:flex;flex-direction:column;gap:var(--sp-8);margin-top:var(--sp-4)}
+.ini-learn-item{display:flex;align-items:flex-start;gap:var(--sp-10);width:100%;min-height:44px;box-sizing:border-box;padding:10px 12px;border:1.5px solid var(--ink-900);border-radius:var(--r-12);background:color-mix(in srgb,var(--paper) 60%,transparent);color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+.ini-learn-item:hover{background:var(--paper)}
+.coops-field.ini-prob{min-height:130px}
+@media (min-width:681px){.ini-learn .ini-learn-both{display:none}}
+@media (max-width:680px){.coops-field.ini-prob--short{min-height:104px}.ini-learn-item~.ini-learn-item{display:none}}
 /* skill salva: o nome (abre a edição) e o × são dois botões no mesmo chip, com 44 px cada */
 .wz-skill{display:inline-flex;align-items:stretch;max-width:100%;box-sizing:border-box;background:var(--ink-900);color:var(--paper);border-radius:var(--r-pill);font-weight:600;font-size:var(--fs-14)}
 .wz-skill button{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer;border-radius:var(--r-pill);transition:background .2s ease}

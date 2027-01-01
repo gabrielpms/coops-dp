@@ -83,8 +83,8 @@ try {
   // ---------- 1 · estado vazio e criação pelo deck ----------
   await p.goto(`${BASE}/p/${pid}/iniciativas`); await p.waitForLoadState('networkidle'); await shot(p, 'ic-vazio');
   await p.click('button:text-is("Nova iniciativa")'); await p.waitForSelector('.coops-sheet');
-  await p.click('.coops-sheet button:text-is("Próxima")'); ok('1 · produto é obrigatório', await p.locator('text=Escreva o produto para seguir.').isVisible());
-  await p.fill('input[aria-label="Produto da iniciativa"]', 'Abertura de conta'); await next(p); await p.fill('textarea[aria-label="Problema"]', 'Muita gente abandona o cadastro.'); await next(p); await next(p); await next(p);
+  await p.click('.coops-sheet button:text-is("Próxima")'); ok('1 · produto é obrigatório', await p.locator('text=Dê um nome à iniciativa para seguir.').isVisible());
+  await p.fill('input[aria-label="Nome da iniciativa"]', 'Abertura de conta'); await next(p); await p.fill('textarea[aria-label="Problema"]', 'Muita gente abandona o cadastro.'); await next(p); await next(p); await next(p);
   await p.dblclick('.coops-sheet button:text-is("Criar iniciativa")'); await p.waitForURL(/iniciativas\/[0-9a-f-]{36}$/); await p.waitForSelector('h1:text-is("Confere se entendi?")');
   const iid = p.url().split('/').pop();
   ok('1 · o IC cria a primeira iniciativa pelo botão final do deck', true);
@@ -92,11 +92,11 @@ try {
   // ---------- 2 · carta tracejada e rascunho ----------
   await p.goto(`${BASE}/p/${pid}/iniciativas`); await p.waitForLoadState('networkidle');
   ok('1 · clique duplo não cria duas iniciativas', (await p.locator('text=1 iniciativa no projeto.').count()) === 1);
-  await p.click('button[aria-label="Nova iniciativa"]'); await p.fill('input[aria-label="Produto da iniciativa"]', 'Pix agendado'); await next(p); await p.fill('textarea[aria-label="Problema"]', 'Ninguém acha o agendamento.');
+  await p.click('button[aria-label="Nova iniciativa"]'); await p.fill('input[aria-label="Nome da iniciativa"]', 'Pix agendado'); await next(p); await p.fill('textarea[aria-label="Problema"]', 'Ninguém acha o agendamento.');
   await p.keyboard.press('Escape'); await sheetGone(p); ok('2 · a carta avisa que há rascunho', await p.locator('text=Rascunho salvo: continue de onde parou').isVisible()); await p.waitForTimeout(500);
   await p.click('button[aria-label="Nova iniciativa"]'); await p.waitForSelector('.coops-sheet'); ok('2 · reabrir traz o rascunho', (await p.inputValue('textarea[aria-label="Problema"]')) === 'Ninguém acha o agendamento.');
   await p.keyboard.press('Escape'); await p.reload(); await p.waitForLoadState('networkidle'); await p.click('button[aria-label="Nova iniciativa"]'); await p.waitForSelector('.coops-sheet');
-  ok('2 · o rascunho volta depois de recarregar', (await p.inputValue('input[aria-label="Produto da iniciativa"]')) === 'Pix agendado' && (await p.inputValue('textarea[aria-label="Problema"]')) === 'Ninguém acha o agendamento.');
+  ok('2 · o rascunho volta depois de recarregar', (await p.inputValue('input[aria-label="Nome da iniciativa"]')) === 'Pix agendado' && (await p.inputValue('textarea[aria-label="Problema"]')) === 'Ninguém acha o agendamento.');
   await p.keyboard.press('Escape'); await sheetGone(p);
 
   // ---------- 3 · dúvidas ----------
@@ -205,7 +205,7 @@ try {
   await reload(); await p.click('button:text-is("Reabrir")'); await p.waitForSelector('button:text-is("Finalizar iniciativa")'); ok('5 · o IC reabre', true);
   await p.click('button:text-is("Finalizar iniciativa")'); await p.click('button[role=radio]:text-is("Entregue em parte")'); await next(p); await next(p); await next(p); await p.click('button:text-is("Finalizar e registrar no perfil")'); await p.waitForSelector('text=/ENCERRADA · ENTREGUE EM PARTE/'); await p.goto(`${BASE}/p/${pid}/iniciativas`); await p.waitForLoadState('networkidle'); await p.click('[role=tab]:has-text("Encerradas")'); ok('5 · o IC finaliza', await p.locator('text=Abertura de conta').isVisible());
 
-  await m.goto(`${BASE}/p/${pid}/iniciativas`); await m.waitForLoadState('networkidle'); await m.click('button[aria-label="Nova iniciativa"]'); await m.fill('input[aria-label="Produto da iniciativa"]', 'Cartão virtual'); await next(m); await next(m); await next(m); await next(m); await m.click('button:text-is("Criar iniciativa")'); await m.waitForURL(/iniciativas\/[0-9a-f-]{36}$/);
+  await m.goto(`${BASE}/p/${pid}/iniciativas`); await m.waitForLoadState('networkidle'); await m.click('button[aria-label="Nova iniciativa"]'); await m.fill('input[aria-label="Nome da iniciativa"]', 'Cartão virtual'); await next(m); await next(m); await next(m); await next(m); await m.click('button:text-is("Criar iniciativa")'); await m.waitForURL(/iniciativas\/[0-9a-f-]{36}$/);
   const iid2 = m.url().split('/').pop(); ok('11 · o manager continua criando pelo deck', true);
   await p.goto(`${BASE}/p/${pid}/iniciativas/${iid2}`); await p.waitForLoadState('networkidle'); while (await p.locator('button:text-is("Responder")').count()) await answer(ic);
   await p.click('button:text-is("Isso mesmo, abrir a mesa")'); await p.waitForURL('**/mesa'); await p.waitForLoadState('networkidle'); await p.click('button[aria-label="Adicionar Métricas"]'); await p.fill('textarea[aria-label="Texto da carta"]', 'Ativação do cartão'); await p.click('button:text-is("Colocar na mesa")'); await sheetGone(p);

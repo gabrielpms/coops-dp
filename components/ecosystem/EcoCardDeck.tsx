@@ -10,7 +10,7 @@ import { ECO_DIRECTIONS, ECO_LIMITS, ECO_RULES, type EcoCardView, type EcoDeckId
 import { DIRECTION_TEXT, ECO_META, cardFace, type EcoCycle } from './meta';
 import { Choices, Meter, RemoveLink, ecoFetch } from './parts';
 
-export type EcoCardForm = Omit<EcoCardView, 'id' | 'deck' | 'cycle'>;
+export type EcoCardForm = Omit<EcoCardView, 'id' | 'deck' | 'cycle' | 'origin'>;
 export type EcoCardDraft = Draft<EcoCardForm>;
 const LAST = 2;
 const NOTES = [1, 2, 3, 4, 5] as const;
@@ -35,7 +35,7 @@ export function EcoCardDeck({ productId, deck, editing, cycle, draft, onDraftCha
     const r = await ecoFetch<{ card?: { id: string } }>(editing ? `${url}/${editing.id}` : url, editing ? 'PATCH' : 'POST', clean);
     setBusy(false);
     if ('error' in r) { setError(r.error); return; }
-    d.done(); onSaved({ ...clean, id: editing?.id ?? r.data.card!.id, cycle: editing?.cycle ?? cycle.id });
+    d.done(); onSaved({ ...clean, id: editing?.id ?? r.data.card!.id, cycle: editing?.cycle ?? cycle.id, origin: null });
   };
   const remove = async () => {
     if (!editing || !window.confirm(`Remover a carta "${editing.title}"?`)) return;
@@ -56,7 +56,7 @@ export function EcoCardDeck({ productId, deck, editing, cycle, draft, onDraftCha
   const short = (key: 'value' | 'target', text: string, ph?: string) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><label htmlFor={`eco-${key}`} style={label()}>{text}</label><Input id={`eco-${key}`} type="text" placeholder={ph} maxLength={ECO_LIMITS[key]} value={form[key]} onChange={(e) => set({ [key]: e.target.value })} /></div>
   );
-  const face = cardFace({ ...clean, cycle: editing?.cycle ?? cycle.id }, cycle);
+  const face = cardFace({ ...clean, cycle: editing?.cycle ?? cycle.id, origin: null }, cycle);
 
   const cards: DeckCard[] = [
     { id: 'titulo', bg: m.bg, node: (<>

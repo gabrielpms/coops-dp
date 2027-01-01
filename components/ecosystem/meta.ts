@@ -1,4 +1,5 @@
-import { ECO_DECKS, ECO_RULES, type EcoCardView, type EcoColor, type EcoDeckId, type EcoDirection } from '@/lib/ecosystem';
+import { OUTCOMES, RESULTS } from '@/components/initiative/outcomes';
+import { ECO_DECKS, ECO_RULES, LEARNING_KIND, type EcoCardView, type EcoColor, type EcoDeckId, type EcoDirection } from '@/lib/ecosystem';
 import { pad2, plural } from '@/lib/format';
 
 /** Textos e cores de cada deck. As regras de campos (tipos, níveis, notas) ficam em lib/ecosystem.ts. */
@@ -102,6 +103,8 @@ export const DIRECTION_TEXT: Record<Exclude<EcoDirection, ''>, string> = { sobe:
 export type EcoCycle = { id: string; short: string; week: number; total: number };
 /** "Q4", com o ano quando não é o do ciclo atual. */
 export const cycleName = (cycle: string, now: EcoCycle) => { const [y, q] = cycle.split('-'); return y === now.id.split('-')[0] ? q : `${q} ${y}`; };
+/** "Q4 · semana 12 de 13" no ciclo atual; nos outros, só o nome. */
+export const cycleLine = (cycle: string, now: EcoCycle) => (cycle === now.id ? `${now.short} · semana ${now.week} de ${now.total}` : cycleName(cycle, now));
 
 export type CardLike = Omit<EcoCardView, 'id'>;
 /** O que a carta mostra: a mesma leitura na mesa, no resumo do deck de perguntas e na carta em foco. */
@@ -112,10 +115,10 @@ export function cardFace(c: CardLike, now: EcoCycle) {
     : c.deck === 'features' ? c.value || 'Sem dado de adoção'
     : c.deck === 'indicadores' ? `${c.kind ? `${c.kind} · ` : ''}${c.direction === 'cai' ? 'melhora caindo · ' : ''}${c.target ? `meta ${c.target}` : 'sem meta'}`
     : c.deck === 'desafios' ? (c.kind === 'Gap' ? 'Gap · falta cobrir' : 'Problema · já acontece')
-    : `Ciclo ${cycleName(c.cycle, now)}`;
+    : `${c.origin?.result ? `${RESULTS[c.origin.result]} · ` : ''}Ciclo ${cycleName(c.cycle, now)}`;
   return {
     kicker: m.noun + (c.kind && c.deck !== 'indicadores' ? ` · ${c.kind.toUpperCase()}` : ''),
-    tag: m.xFmt && c.level ? m.xFmt + c.level.toUpperCase() : c.deck === 'features' ? c.value.toUpperCase() : '',
+    tag: c.origin ? OUTCOMES[c.origin.outcome].toUpperCase() : m.xFmt && c.level ? m.xFmt + c.level.toUpperCase() : c.deck === 'features' ? c.value.toUpperCase() : '',
     big: c.deck === 'indicadores' ? c.value : '', bigLabel: c.target ? `META ${c.target}` : 'HOJE',
     title: c.title || 'Sem título', foot,
   };
@@ -124,7 +127,7 @@ export function cardFace(c: CardLike, now: EcoCycle) {
 /** Plural dos tipos no resumo da pilha. O que não está aqui não muda ("2 validando", "2 em uso", "2 suporte"). */
 const KIND_MANY: Record<string, string> = {
   'Visão': 'visões', 'Estratégia': 'estratégias', 'Proposta de valor': 'propostas de valor', 'Diferencial': 'diferenciais', 'Problema': 'problemas', 'Gap': 'gaps',
-  'Planejado': 'planejados', 'Concluído': 'concluídos', 'Pesquisa': 'pesquisas', 'Experimento': 'experimentos',
+  'Planejado': 'planejados', 'Concluído': 'concluídos', 'Pesquisa': 'pesquisas', 'Experimento': 'experimentos', [LEARNING_KIND]: 'iniciativas',
 };
 /** Resumo do deck no rodapé da pilha. */
 export function deckFoot(deck: EcoDeckId, cards: EcoCardView[]): string {
@@ -136,8 +139,8 @@ export function deckFoot(deck: EcoDeckId, cards: EcoCardView[]): string {
   const top = kindCounts(deck, cards).sort((a, b) => b.n - a.n || first(a.kind) - first(b.kind)).slice(0, 2);
   return top.length ? top.map((k) => `${k.n} ${plural(k.n, k.kind.toLowerCase(), KIND_MANY[k.kind] ?? k.kind.toLowerCase())}`).join(' · ') : `${n} ${plural(n, 'carta', 'cartas')}`;
 }
-/** Só os tipos que têm carta, na ordem do deck. */
-export const kindCounts = (deck: EcoDeckId, cards: EcoCardView[]) => (ECO_RULES[deck].kinds ?? []).map((kind) => ({ kind, n: cards.filter((c) => c.kind === kind).length })).filter((k) => k.n > 0);
+/** Só os tipos que têm carta, na ordem do deck. Em Insights, o aprendizado das iniciativas vem por último. */
+export const kindCounts = (deck: EcoDeckId, cards: EcoCardView[]) => [...(ECO_RULES[deck].kinds ?? []), ...(deck === 'insights' ? [LEARNING_KIND] : [])].map((kind) => ({ kind, n: cards.filter((c) => c.kind === kind).length })).filter((k) => k.n > 0);
 
 /** Lê "42%", "4.8", "R$ 1.200,50" ou "3 dias". Ponto seguido de 3 algarismos é milhar; nos outros casos, decimal. */
 const NUMBER = /^([\p{L}\s$€£%/]*)(?:([1-9]\d{0,2}(?:\.\d{3})+)(,\d+)?|(\d+(?:[.,]\d+)?))([\p{L}\s$€£%/]*)$/u;

@@ -305,8 +305,10 @@ export const EVENT_TYPE_LABEL = { CHECKIN: 'Check-in', FEEDBACK: 'Feedback', ENT
 
 // ---------- Iniciativas (M8.1) ----------
 const mesaIds = z.array(z.string().uuid('Dados inválidos.')).max(100, 'Marque no máximo 100 pessoas.').refine((v) => new Set(v).size === v.length, 'A mesma pessoa foi marcada mais de uma vez.');
+/** Produto do Ecossistema ligado à iniciativa. Ausente (aba antiga) não muda a ligação; `null` desliga. */
+const ecoProductId = z.string('Dados inválidos.').uuid('Dados inválidos.').nullable().optional();
 const initiativeTexts = {
-  product: text(160, upTo('O produto', 160)).min(1, 'Diga qual é o produto da iniciativa para seguir.'),
+  product: text(160, upTo('O nome da iniciativa', 160)).min(1, 'Dê um nome à iniciativa para seguir.'),
   problem: text(1000, upTo('O problema', 1000)),
   need: text(1000, upTo('A necessidade', 1000)),
 };
@@ -316,11 +318,12 @@ export const initiativeSchema = z.object({
   need: initiativeTexts.need.optional().default(''),
   /** Ausente (aba antiga): vale quem cria. Lista vazia é respeitada. */
   participants: mesaIds.optional(),
+  ecoProductId,
 });
 export type InitiativeInput = z.infer<typeof initiativeSchema>;
-/** Editar: só os textos que a pessoa mudou. O ausente continua ausente, para duas edições ao mesmo tempo não se desfazerem. */
-export const initiativePatchSchema = z.object(initiativeTexts).partial()
-  .refine((v) => Object.values(v).some((x) => x !== undefined), 'Mude algum texto para salvar.');
+/** Editar: só os textos e o produto do Ecossistema que a pessoa mudou. O ausente continua ausente, para duas edições ao mesmo tempo não se desfazerem. */
+export const initiativePatchSchema = z.object({ ...initiativeTexts, ecoProductId }).partial()
+  .refine((v) => Object.values(v).some((x) => x !== undefined), 'Mude algo para salvar.');
 export type InitiativePatch = z.infer<typeof initiativePatchSchema>;
 /** "Editar participantes": só o que a pessoa marcou e desmarcou, para duas edições ao mesmo tempo não se desfazerem. */
 export const participantsPatchSchema = z.object({ add: mesaIds, remove: mesaIds })
@@ -352,16 +355,17 @@ const closeNote = text(1000, upTo('O aprendizado', 1000)).optional().default('')
 const closeResult = z.enum(CLOSE_RESULTS, { message: 'Diga se o resultado veio para seguir.' });
 const closeDone = {
   note: closeNote,
+  ecoProductId,
   participants: mesaIds.default([]),
   delivery: text(160, upTo('O nome da entrega', 160)).default(''),
   result: closeResult,
   impact: text(1000, upTo('O que mudou', 1000)).optional().default(''),
 };
-/** Encerramento. Em "Cancelada" só valem o desfecho e o aprendizado: o resto é ignorado, mesmo se vier. */
+/** Encerramento. Em "Cancelada" só valem o desfecho, o aprendizado e o produto que o recebe: o resto é ignorado, mesmo se vier. */
 export const closeSchema = z.discriminatedUnion('outcome', [
   z.object({ outcome: z.literal('ENTREGUE'), ...closeDone }),
   z.object({ outcome: z.literal('PARCIAL'), ...closeDone }),
-  z.object({ outcome: z.literal('CANCELADA'), note: closeNote }),
+  z.object({ outcome: z.literal('CANCELADA'), note: closeNote, ecoProductId }),
 ], { error: 'Escolha como a iniciativa terminou.' })
   .refine((v) => v.outcome === 'CANCELADA' || !v.participants.length || !!v.delivery, { message: 'Dê um nome à entrega para seguir.', path: ['delivery'] })
   .transform((v) => (v.outcome === 'CANCELADA' ? { ...v, participants: [] as string[], delivery: '', result: null, impact: '' } : v));

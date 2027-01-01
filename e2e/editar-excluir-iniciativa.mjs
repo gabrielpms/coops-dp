@@ -4,7 +4,7 @@ import { aparece, gravando } from './apoio/pagina.mjs';
 import { analisa, ate, BASE, cabe, comMesa, confere, db, dona, foto, joana, objetos, poe, pr, roda, teo, url } from './apoio/iniciativas.mjs';
 
 const D = '.coops-sheet', ATIVA = `${D} .coops-wz-card[aria-hidden=false]`, LISTA = `${BASE}/p/${pr}/iniciativas`;
-const PRODUTO = 'input[aria-label="Produto da iniciativa"]', PROBLEMA = 'textarea[aria-label="Problema"]', NECESSIDADE = 'textarea[aria-label="Necessidade"]';
+const PRODUTO = 'input[aria-label="Nome da iniciativa"]', PROBLEMA = 'textarea[aria-label="Problema"]', NECESSIDADE = 'textarea[aria-label="Necessidade"]';
 const NAO_ACHA = 'Iniciativa não encontrada. Ela pode ter sido excluída.', ENCERRADA = 'Esta iniciativa foi encerrada. Reabra para fazer mudanças.';
 const igual = (nome, veio, quer) => confere(nome, JSON.stringify(veio), JSON.stringify(quer));
 const pid = async (nome) => (await db.person.findFirstOrThrow({ where: { projectId: pr, name: nome } })).id;
@@ -25,9 +25,9 @@ const observa = (p) => { const envios = []; p.on('request', (r) => { if (r.metho
 async function editarTextos() {
   const id = await cria(dona, 'Cartão', { need: 'Vender mais' }), p = await joana.aba(), envios = observa(p);
   await p.goto(url(id)); await editar(p);
-  confere('(1) abre na primeira pergunta, com o texto atual', (await p.locator(ATIVA).innerText()).includes('Qual é o produto?') && (await p.inputValue(PRODUTO)) === 'Cartão'); confere('(22) uma folha só, com o foco dentro', (await p.locator(D).count()) === 1 && await p.evaluate(() => !!document.activeElement?.closest('[role=dialog]'))); await foto(p, 'editar-1280', false);
+  confere('(1) abre na primeira pergunta, com o texto atual', (await p.locator(ATIVA).innerText()).includes('Como se chama a iniciativa?') && (await p.inputValue(PRODUTO)) === 'Cartão'); confere('(22) uma folha só, com o foco dentro', (await p.locator(D).count()) === 1 && await p.evaluate(() => !!document.activeElement?.closest('[role=dialog]'))); await foto(p, 'editar-1280', false);
   confere('sem "Quem participa?"', !(await p.locator(D).innerText()).includes('Quem participa?'));
-  await p.fill(PRODUTO, '  '); await p.click(`${D} button:text-is("Próxima")`); confere('(3) produto vazio não passa', await aparece(p, `${ATIVA} [role=alert]:text-is("Escreva o produto para seguir.")`)); await p.fill(PRODUTO, 'Cartão'); await prox(p);
+  await p.fill(PRODUTO, '  '); await p.click(`${D} button:text-is("Próxima")`); confere('(3) produto vazio não passa', await aparece(p, `${ATIVA} [role=alert]:text-is("Dê um nome à iniciativa para seguir.")`)); await p.fill(PRODUTO, 'Cartão'); await prox(p);
   await p.fill(PROBLEMA, 'Pouca gente pede.'); await p.waitForTimeout(900);
   const guardado = await ate(() => db.draft.findFirst({ where: { scope: 'initiative-edit', entityId: id } })); igual('(7) o rascunho traz só o que mudou', guardado?.payload.form, { problem: 'Pouca gente pede.' });
   await p.keyboard.press('Escape'); await fechou(p); confere('(22) o foco volta ao "Editar"', await foco(p), 'Editar');
@@ -40,7 +40,7 @@ async function editarTextos() {
   await gravando(p, `/api/initiatives/${id}`, () => p.click(`${D} button:text-is("Salvar mudanças")`)); await fechou(p);
   igual('(6) só foi o que ela mudou', envios.at(-1), { problem: 'Pouca gente pede.', need: '' }); const i = await db.initiative.findUniqueOrThrow({ where: { id } }); igual('(6) e o produto da outra pessoa ficou', [i.product, i.problem, i.need ?? ''], ['Cartão novo', 'Pouca gente pede.', '']);
   confere('(4) o "Confere" mostra os textos novos e pede confirmação', await aparece(p, 'section[aria-label="O que o agente entendeu"] :text-is("PRECISA CONFIRMAR")') && await aparece(p, 'text=Pouca gente pede.')); await p.waitForTimeout(1200); confere('(7) salvar apaga o rascunho, e ele não volta', await rascunhos(id), 0);
-  await editar(p); confere('(7) reabrir começa do início', await p.locator(ATIVA).innerText(), /Qual é o produto\?/); for (let k = 0; k < 3; k++) await prox(p); const antes = envios.length; await p.click(`${D} button:text-is("Salvar mudanças")`); await fechou(p); confere('(6) salvar sem mudar nada fecha sem gravar', envios.length, antes);
+  await editar(p); confere('(7) reabrir começa do início', await p.locator(ATIVA).innerText(), /Como se chama a iniciativa\?/); for (let k = 0; k < 3; k++) await prox(p); const antes = envios.length; await p.click(`${D} button:text-is("Salvar mudanças")`); await fechou(p); confere('(6) salvar sem mudar nada fecha sem gravar', envios.length, antes);
 
   // na mesa, com uma análise pronta
   const x = await comMesa('Extrato'); await analisa(x.id); await p.goto(url(x.id, 'mesa')); await editar(p); confere('na mesa, a necessidade deduzida não vem como escrita', await p.inputValue(NECESSIDADE), ''); await p.fill(PRODUTO, 'Extrato do mês'); await prox(p); await prox(p); await prox(p);

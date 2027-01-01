@@ -19,6 +19,7 @@ vi.mock('@/lib/db', () => {
     agentMessage: { findFirst: async () => (s.done ? { id: 'm1' } : null) },
     agentRun: { findFirst: async () => (s.done ? { id: 'r1' } : null) }, contextCard: { findMany: async () => [{ kind: 'FLUXO' }, { kind: 'METRICAS' }] },
     person: { findMany: async () => [{ id: 'p9', name: 'Bia', userId: 'u9' }] }, draft: { findMany: async () => s.drafts },
+    ecoProduct: { findMany: async () => [] },
     project: { findUnique: async () => ({ ownerId: 'u1', owner: { figmaToken: s.user.figmaToken } }) },
     initiative: { findFirst: async ({ where }: any) => (where.project.OR[0].ownerId === 'fora' ? null : { id: 'i1', projectId: 'p1', product: 'X', need: s.need, deducedNeed: 'Deduzida', createdById: s.author, status: 'ABERTA', moment: 1, tableOpenedAt: s.tableOpen ? new Date() : null, contextCards: [], doubts: [], attachments: [{ id: 'a', kind: 'FLUXO', name: 'n.md', mime: 'text/markdown', size: 3 }], plays: s.plays }), findUnique: async () => (s.gone ? null : { id: 'i1' }) },
     responseCard: { findMany: find(() => s.cards), findFirst: async (q: any) => (await find(() => s.cards)(q))[0] ?? null, count: async ({ where }: any) => s.cards.filter((r) => fits(r, where)).length }, delivery: { findMany: find(() => s.deliveries) },

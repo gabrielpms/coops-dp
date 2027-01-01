@@ -66,9 +66,9 @@ async function voltar() {
 
   // a busca da volta chega com a pessoa já usando a lista
   const espera = () => new Promise((f) => setTimeout(f, 2500)), atrasa = async (r) => { await espera(); await r.continue(); };
-  await abre(); await comenta(x, 'INICIATIVA'); await p.route(TOTAIS, atrasa); await volta(); await p.click('button[aria-label="Nova iniciativa"]'); await p.fill('input[aria-label="Produto da iniciativa"]', 'Troca de senha');
+  await abre(); await comenta(x, 'INICIATIVA'); await p.route(TOTAIS, atrasa); await volta(); await p.click('button[aria-label="Nova iniciativa"]'); await p.fill('input[aria-label="Nome da iniciativa"]', 'Troca de senha');
   confere('a busca ainda não chegou', await total(p, x), '3 comentários'); confere('a lista se acerta com "Nova iniciativa" aberta', await mostra(p, x, '4 comentários'), '4 comentários');
-  confere('e ela segue aberta, com o texto', await p.inputValue('input[aria-label="Produto da iniciativa"]'), 'Troca de senha'); await fecha();
+  confere('e ela segue aberta, com o texto', await p.inputValue('input[aria-label="Nome da iniciativa"]'), 'Troca de senha'); await fecha();
   await p.unroute(TOTAIS, atrasa); await dona.api('POST', `${x.i}/close`, { outcome: 'CANCELADA', note: '' }); await p.goto(LISTA); await encerradas(p); await abre(); await p.route(TOTAIS, atrasa); buscas = 0; await volta(); await encerradas(p); await ate(() => buscas === 1); await p.waitForTimeout(3200);
   confere('a busca da volta não tira a pessoa de "Encerradas"', await p.locator('button:has-text("Encerradas ·")').getAttribute('aria-selected') === 'true' && await total(p, x) === '4 comentários');
 
@@ -76,8 +76,8 @@ async function voltar() {
   await p.unroute(TOTAIS, atrasa);
   for (const [nome, falha] of [['com erro 500', (r) => r.fulfill({ status: 500, contentType: 'application/json', body: '{}' })], ['com a conexão caindo', (r) => r.abort()]]) {
     const lenta = async (r) => { await espera(); await falha(r); }; await p.goto(LISTA); await encerradas(p); await abre(); await p.route(TOTAIS, lenta); await p.evaluate(() => { window.mesmaPagina = true; }); buscas = 0; await volta();
-    await p.click('button[aria-label="Nova iniciativa"]'); await p.fill('input[aria-label="Produto da iniciativa"]', 'Segunda via'); await ate(() => buscas === 1); await p.waitForTimeout(3500);
-    confere(`a busca ${nome} não recarrega a página nem fecha "Nova iniciativa"`, buscas === 1 && await p.evaluate(() => window.mesmaPagina === true) && await p.inputValue('input[aria-label="Produto da iniciativa"]') === 'Segunda via'); await fecha();
+    await p.click('button[aria-label="Nova iniciativa"]'); await p.fill('input[aria-label="Nome da iniciativa"]', 'Segunda via'); await ate(() => buscas === 1); await p.waitForTimeout(3500);
+    confere(`a busca ${nome} não recarrega a página nem fecha "Nova iniciativa"`, buscas === 1 && await p.evaluate(() => window.mesmaPagina === true) && await p.inputValue('input[aria-label="Nome da iniciativa"]') === 'Segunda via'); await fecha();
     await encerradas(p); confere(`a busca ${nome} mantém o número guardado`, await total(p, x), '4 comentários'); await p.unroute(TOTAIS, lenta);
   }
   await p.goto(LISTA); await encerradas(p); await carta(p, x).click(); await p.waitForURL(`**/${x.id}`); await p.waitForTimeout(600); await p.context().setOffline(true); await p.goBack().catch(() => {}); await p.waitForTimeout(2500);

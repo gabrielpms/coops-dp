@@ -191,7 +191,7 @@ async function telas() {
 async function ic() {
   const { pr, prFora, dona, joana, teo, lia, caio, fora } = await scene(3), p = await open(joana), list = `/p/${pr}/iniciativas`, next = async () => { await p.click('.coops-sheet button:text-is("Próxima")'); await p.waitForTimeout(600); };
   await p.goto(BASE + list); await p.getByRole('button', { name: 'Nova iniciativa' }).first().click();
-  await p.getByLabel('Produto da iniciativa').fill('Abertura de conta'); await next(); await p.getByLabel('Problema').fill('Muita gente abandona o cadastro.'); await next(); await next(); await next();
+  await p.getByLabel('Nome da iniciativa').fill('Abertura de conta'); await next(); await p.getByLabel('Problema').fill('Muita gente abandona o cadastro.'); await next(); await next(); await next();
   await p.dblclick('.coops-sheet button:text-is("Criar iniciativa")'); await p.waitForURL(/iniciativas\/[0-9a-f-]{36}$/); const id = p.url().split('/').pop();
   ok('2 a IC abre pela tela; clique duplo cria uma', await db.initiative.count({ where: { projectId: pr } }) === 1 && (await db.initiative.findUnique({ where: { id } })).createdById === joana.uid);
   const n = Object.fromEntries(await Promise.all(Object.entries({ caio, dona, lia, teo, joana, fora }).map(async ([k, w]) => [k, await unread(w)]))); ok('2/3/4 só a liderança dela recebe', JSON.stringify(n) === JSON.stringify({ caio: 1, dona: 0, lia: 0, teo: 0, joana: 0, fora: 0 }), n);

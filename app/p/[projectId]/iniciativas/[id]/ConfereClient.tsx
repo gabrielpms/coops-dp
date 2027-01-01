@@ -15,6 +15,9 @@ import { DeleteInitiative, type Holds } from '@/components/initiative/DeleteInit
 import { InitiativeEditDeck, type InitiativeEditDraft } from '@/components/initiative/InitiativeDeck';
 import { InitiativeTeam } from '@/components/initiative/InitiativeTeam';
 import type { Contagens, Participante } from '@/lib/initiativeThreads';
+import type { EcoCycle } from '@/components/ecosystem/meta';
+import { ProductLine, choiceOf } from '@/components/initiative/ProductField';
+import type { EcoChoice } from '@/lib/ecosystem';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { AgentCardIcon, BannerAgent, type AgentKind } from '@/components/ds/icons/AgentIcons';
@@ -24,10 +27,10 @@ import { plural } from '@/lib/format';
 type Msg = { id: string; role: 'USER' | 'AGENT'; text: string };
 type Doubt = { id: string; question: string; resolved: boolean; summary: string; messages: Msg[] };
 
-export function ConfereClient({ user, projectId, initiative, doubts, team, people, counts, openThread, closed: ended, canDelete, editDraft: editDraft0, holds }: {
+export function ConfereClient({ user, projectId, initiative, products, cycle, doubts, team, people, counts, openThread, closed: ended, canDelete, editDraft: editDraft0, holds }: {
   /** quem abriu ou manager do projeto */ canDelete: boolean; editDraft: InitiativeEditDraft | null; /** o que some junto ao excluir */ holds: Holds;
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; projectId: string;
-  initiative: { id: string; product: string; problem: string; need: string; deducedNeed: string; tableOpened: boolean }; doubts: Doubt[];
+  initiative: { id: string; product: string; problem: string; need: string; deducedNeed: string; tableOpened: boolean; /** produto do Ecossistema; nulo se foi removido */ ecoProductId: string | null; /** tem aprendizado do último encerramento */ learned: boolean }; products: EcoChoice[]; cycle: EcoCycle; doubts: Doubt[];
   team: Participante[]; /** pessoas ativas do projeto */ people: { id: string; name: string }[]; counts: Contagens; /** conversa que já abre na chegada (`?conversa=`) */ openThread: string | null; closed: boolean;
 }) {
   const { refresh, go: push } = useCoopsRouter();
@@ -35,6 +38,7 @@ export function ConfereClient({ user, projectId, initiative, doubts, team, peopl
   const { drafts, put, flush, hold, release } = useKeptDrafts<string>('initiative:doubts', initiative.id); // respostas ainda não enviadas, por dúvida
   const [closedNow, setClosed] = useState(false); // outra pessoa encerrou com esta tela aberta: reabrir é na mesa
   const closed = ended || closedNow;
+  const eco = choiceOf(products, initiative.ecoProductId);
   const talks = useConversations(initiative.id, counts);
   const { talk, openTalk, closeTalk } = useOpenThread(openThread);
   const [editingTexts, setEditingTexts] = useState(false);
@@ -83,9 +87,10 @@ export function ConfereClient({ user, projectId, initiative, doubts, team, peopl
         <InitiativeTeam initiativeId={initiative.id} team={team} people={people} closed={closed} talks={talks} onTalk={openTalk} onRefresh={refresh} />
 
         <section ref={own} tabIndex={-1} aria-label="O que o agente entendeu" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-20)', outline: 'none' }}>
-          {info('PRODUTO', 'var(--lilac-300)', initiative.product, 'prod', undefined, !closed && (
-            <Button variant="dark" size="sm" aria-haspopup="dialog" onClick={() => { setError(null); setEditingTexts(true); }} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Editar</Button>
-          ))}
+          {info('INICIATIVA', 'var(--lilac-300)', initiative.product, 'prod', undefined, <>
+            {eco && <ProductLine projectId={projectId} product={eco} />}
+            {!closed && <Button variant="dark" size="sm" aria-haspopup="dialog" onClick={() => { setError(null); setEditingTexts(true); }} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Editar</Button>}
+          </>)}
           {info('PROBLEMA', 'var(--deck-skills)', initiative.problem || 'Ainda não informado', 'prob')}
           {info('NECESSIDADE', 'var(--deck-saude)', initiative.need || initiative.deducedNeed, 'nec', initiative.need ? undefined : 'PRECISA CONFIRMAR')}
           {doubts.map((d, n) => d.resolved ? (
@@ -113,7 +118,7 @@ export function ConfereClient({ user, projectId, initiative, doubts, team, peopl
               {missing > 0 && <span style={{ ...label(12, '0.08em'), color: 'var(--deck-skills)' }}>FALTAM RESOLVER {missing} {plural(missing, 'DÚVIDA', 'DÚVIDAS')}</span>}
             </>
           )}
-          {canDelete && <DeleteInitiative projectId={projectId} initiativeId={initiative.id} product={initiative.product} holds={holds} canFinish={initiative.tableOpened && !closed} onOpen={refresh} hold={() => Promise.all([hold(), talks.hold()])} release={() => { release(); talks.release(); }} />}
+          {canDelete && <DeleteInitiative projectId={projectId} initiativeId={initiative.id} product={initiative.product} holds={holds} learnedIn={closed && initiative.learned ? eco : null} canFinish={initiative.tableOpened && !closed} onOpen={refresh} hold={() => Promise.all([hold(), talks.hold()])} release={() => { release(); talks.release(); }} />}
           {error && !current && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
         </div>
       </div>
@@ -140,7 +145,7 @@ export function ConfereClient({ user, projectId, initiative, doubts, team, peopl
           {closed && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/mesa`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ir para a mesa →</CoopsLink>}
         </BottomSheet>
       )}
-      {editingTexts && <InitiativeEditDeck initiativeId={initiative.id} current={{ product: initiative.product, problem: initiative.problem, need: initiative.need }} analyzed={holds.analysis} draft={editDraft} onDraftChange={setEditDraft} onClose={() => setEditingTexts(false)} onSaved={() => { setEditingTexts(false); refresh(); }} onClosed={() => setClosed(true)} />}
+      {editingTexts && <InitiativeEditDeck initiativeId={initiative.id} current={{ product: initiative.product, problem: initiative.problem, need: initiative.need, ecoProductId: initiative.ecoProductId }} analyzed={holds.analysis} products={products} cycle={cycle} onStale={refresh} draft={editDraft} onDraftChange={setEditDraft} onClose={() => setEditingTexts(false)} onSaved={() => { setEditingTexts(false); refresh(); }} onClosed={() => setClosed(true)} />}
       {talk && <ConversationSheet title={threadTitle(talk)} initiativeId={initiative.id} thread={talk} closed={closed} talks={talks} onClosed={() => { setClosed(true); refresh(); }} onClose={closeTalk} />}
     </div>
   );

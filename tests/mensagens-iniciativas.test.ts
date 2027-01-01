@@ -38,7 +38,7 @@ const cases: [string, (b: unknown) => Promise<Response>, unknown, string][] = [
   ['nome de arquivo longo', post(attach), { ...file, name: long(201) }, 'O nome do arquivo pode ter até 200 caracteres. Renomeie e envie de novo.'],
   ['anexo em carta desconhecida', post(attach), { ...file, kind: 'X' }, 'Carta de contexto desconhecida.'],
   ['link do Figma longo', post(figma), { kind: 'FLUXO', url: LINK + long(500) }, 'O link do Figma pode ter até 500 caracteres. Selecione a tela no Figma, copie o link dela e cole aqui.'],
-  ['produto longo', post(create), { product: long(161) }, 'O produto pode ter até 160 caracteres.'],
+  ['produto longo', post(create), { product: long(161) }, 'O nome da iniciativa pode ter até 160 caracteres.'],
   ['problema longo', post(create), { product: 'a', problem: long(1001) }, 'O problema pode ter até 1.000 caracteres.'],
   ['desfecho ausente', post(close), {}, 'Escolha como a iniciativa terminou.'],
   ['aprendizado longo', post(close), { outcome: 'ENTREGUE', note: long(1001) }, 'O aprendizado pode ter até 1.000 caracteres.'],

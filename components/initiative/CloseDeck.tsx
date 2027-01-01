@@ -8,15 +8,16 @@ import { label } from '@/components/ds/tokens';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
+import type { EcoChoice } from '@/lib/ecosystem';
+import { OUTCOMES, RESULTS } from './outcomes';
 import { PeoplePicker, toggled, type Pessoa } from './PeoplePicker';
+import { ProductField, choiceOf, destinyPhrase, destinyShort, goneText, isGone } from './ProductField';
 
-export const OUTCOMES = { ENTREGUE: 'Entregue', PARCIAL: 'Entregue em parte', CANCELADA: 'Cancelada' } as const;
-const RESULTS = { VEIO: 'Veio', PARTE: 'Veio em parte', NAO: 'Não veio', CEDO: 'Ainda é cedo' } as const;
 type Outcome = keyof typeof OUTCOMES;
 type Result = keyof typeof RESULTS;
 /** O último encerramento, como está gravado; continua valendo depois de reabrir. `participants` é quem está na mesa hoje. */
 export type Closing = { outcome: string | null; note: string; result: string | null; impact: string; delivery: string; participants: Pessoa[] };
-export type CloseForm = { outcome: Outcome; note: string; participants: string[]; /** quem vinha marcado quando o rascunho foi gravado */ start?: string[]; result: Result | null; impact: string; delivery: string; /** de qual encerramento o rascunho partiu */ base: string };
+export type CloseForm = { outcome: Outcome; note: string; participants: string[]; /** quem vinha marcado quando o rascunho foi gravado */ start?: string[]; result: Result | null; impact: string; delivery: string; /** de qual encerramento o rascunho partiu */ base: string; /** só quando a pessoa mudou o produto; sem ele, a ligação fica como está */ ecoProductId?: string | null };
 export type CloseDraft = Draft<CloseForm>;
 
 const TAG = 'INICIATIVA · FINALIZAR';
@@ -25,11 +26,12 @@ const entries = <K extends string>(o: Record<K, string>) => Object.entries(o) as
 export const mergePeople = (now: string[], start: string[], chosen: string[]) => [...now.filter((id) => chosen.includes(id) || !start.includes(id)), ...chosen.filter((id) => !now.includes(id) && !start.includes(id))];
 const baseOf = ({ outcome, note, result, impact, delivery }: Closing) => JSON.stringify([outcome, note, result, impact, delivery]);
 
-async function send(url: string, method: 'POST' | 'PATCH', body: object): Promise<{ status: number; error?: string }> {
+async function send(url: string, method: 'POST' | 'PATCH', body: object): Promise<{ status: number; error?: string; code?: string }> {
   try {
     const r = await fetch(url, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     if (r.ok) return { status: r.status };
-    return { status: r.status, error: (await r.json().catch(() => ({}))).error ?? 'Não deu para salvar. Tente de novo.' };
+    const data = await r.json().catch(() => ({}));
+    return { status: r.status, error: data.error ?? 'Não deu para salvar. Tente de novo.', code: data.code };
   } catch { return { status: 0, error: 'Sem conexão. Tente de novo.' }; }
 }
 
@@ -45,9 +47,9 @@ function ResultQuestion({ result, impact, error, onChange }: { result: Result | 
 }
 
 /** Deck "Finalizar iniciativa": como terminou, quem participou, o resultado e o que vai para o perfil. */
-export function CloseDeck({ initiativeId, product, people, suggested, closing, draft, onDraftChange, onClose, onSaved, onStale }: {
-  initiativeId: string; product: string; people: Pessoa[]; suggested: string[]; closing: Closing; draft: CloseDraft | null; onDraftChange: (d: CloseDraft | null) => void;
-  onClose: () => void; onSaved: () => void; /** alguém saiu do projeto, ou a iniciativa já foi encerrada: a página busca a situação atual */ onStale: () => void;
+export function CloseDeck({ initiativeId, product, products, linkedId, people, suggested, closing, draft, onDraftChange, onClose, onSaved, onStale }: {
+  initiativeId: string; product: string; /** produtos do Ecossistema */ products: EcoChoice[]; /** o produto ligado hoje */ linkedId: string | null; people: Pessoa[]; suggested: string[]; closing: Closing; draft: CloseDraft | null; onDraftChange: (d: CloseDraft | null) => void;
+  onClose: () => void; onSaved: () => void; /** alguém saiu do projeto, o produto foi removido ou a iniciativa já foi encerrada: a página busca a situação atual */ onStale: () => void;
 }) {
   const base = baseOf(closing);
   // com alguém na mesa, vem quem está nela e mais ninguém; sem ninguém, ou só com quem já saiu do projeto, quem abriu e quem finaliza, a não ser que o último encerramento já tenha ficado sem ninguém
@@ -58,9 +60,11 @@ export function CloseDeck({ initiativeId, product, people, suggested, closing, d
     outcome: (closing.outcome as Outcome | null) ?? 'ENTREGUE', note: closing.note, result: closing.result as Result | null, impact: closing.impact, delivery: closing.delivery || product, base, participants: now, start: now,
   };
   // um rascunho começado antes do último encerramento não passa por cima dele
+  const other = (id: string | null) => (id === linkedId ? undefined : id);
+  const [lost] = useState(() => draft?.form.base === base && isGone(products, draft.form.ecoProductId)); // o produto do rascunho foi removido: volta a valer o que está ligado
   const [start] = useState(() => {
     if (draft?.form.base !== base) return null;
-    return { ...draft, form: { ...draft.form, participants: mergePeople(now, draft.form.start ?? suggestion, draft.form.participants), start: now } };
+    return { ...draft, step: lost ? 0 : draft.step, form: { ...draft.form, ecoProductId: lost ? undefined : draft.form.ecoProductId, participants: mergePeople(now, draft.form.start ?? suggestion, draft.form.participants), start: now } };
   });
   const d = useDeckDraft<CloseForm>({ scope: 'initiative-close', entityId: initiativeId, empty, draft: start, last: 3, onDraftChange });
   const { form, set } = d;
@@ -70,6 +74,8 @@ export function CloseDeck({ initiativeId, product, people, suggested, closing, d
   const [err, setErr] = useState<'result' | 'delivery' | null>(null);
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [gone, setGone] = useState(lost);
+  const eco = choiceOf(products, form.ecoProductId === undefined ? linkedId : form.ecoProductId);
   const cancelled = form.outcome === 'CANCELADA';
   const chosen = people.filter((p) => form.participants.includes(p.id));
   const toProfile = !cancelled && chosen.length > 0;
@@ -79,12 +85,13 @@ export function CloseDeck({ initiativeId, product, people, suggested, closing, d
   const submit = async () => {
     setBusy(true); setServerError(null);
     await d.hold(); // o último texto digitado ainda ia para o rascunho, que o encerramento apaga
-    const { status, error } = await send(`/api/initiatives/${initiativeId}/close`, 'POST', {
-      outcome: form.outcome, note: form.note.trim(), participants: cancelled ? [] : chosen.map((p) => p.id), delivery: form.delivery.trim(), result: cancelled ? null : form.result, impact: form.impact.trim(),
+    const { status, error, code } = await send(`/api/initiatives/${initiativeId}/close`, 'POST', {
+      outcome: form.outcome, note: form.note.trim(), participants: cancelled ? [] : chosen.map((p) => p.id), delivery: form.delivery.trim(), result: cancelled ? null : form.result, impact: form.impact.trim(), ecoProductId: form.ecoProductId === linkedId ? undefined : form.ecoProductId,
     });
     setBusy(false);
     if (!error) { d.done(); onSaved(); return; }
     d.release();
+    if (code === 'PRODUCT') { set({ ecoProductId: undefined }); setGone(true); d.goTo(0); onStale(); return; }
     setServerError(error);
     if (status === 400 && toProfile) { d.goTo(1); onStale(); }
     if (status === 409) onStale(); // o que foi escrito fica no deck, com o aviso
@@ -105,6 +112,7 @@ export function CloseDeck({ initiativeId, product, people, suggested, closing, d
       <Title>Como essa iniciativa terminou?</Title>
       <RadioPills aria="Como essa iniciativa terminou?" options={entries(OUTCOMES)} value={form.outcome} onChange={(outcome) => set({ outcome })} />
       <TextArea aria-label="O que ficou de aprendizado" maxLength={1000} placeholder="O que ficou de aprendizado? (opcional)" value={form.note} onChange={(e) => set({ note: e.target.value })} style={{ minHeight: 130 }} />
+      <ProductField products={products} value={eco?.id ?? null} first={linkedId} phrase={destinyPhrase(eco, form.note, cancelled)} error={gone ? goneText(choiceOf(products, linkedId)) : null} onPick={(id) => { setGone(false); set({ ecoProductId: other(id) }); }} />
     </>) },
     ...(cancelled ? [] : [
       { id: 'quem', size: 'md', bg: 'var(--deck-agente)', node: (<>
@@ -127,6 +135,7 @@ export function CloseDeck({ initiativeId, product, people, suggested, closing, d
         {toProfile && <SummaryRow k="QUEM RECEBE" v={chosen.map((p) => p.name).join(', ')} />}
         <SummaryRow k="COMO TERMINOU" v={OUTCOMES[form.outcome]} />
         {!cancelled && <SummaryRow k="RESULTADO" v={form.result ? RESULTS[form.result] : '—'} />}
+        {products.length > 0 && form.note.trim() && <SummaryRow k="ONDE O APRENDIZADO APARECE" v={destinyShort(eco)} />}
       </div>
     </>) },
   ];
