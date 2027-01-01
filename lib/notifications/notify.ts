@@ -15,13 +15,21 @@ export type NotifyInput = {
   item?: string;
 };
 
+/** Um grupo por vez: quem chega depois espera aqui, até o fim da transação que está com ele. */
+export const lockGroup = (tx: Prisma.TransactionClient, userId: string, groupKey: string) => tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`novidade|${userId}|${groupKey}`}, 0))`;
+
+/** As sugestões de conteúdo que uma pessoa recebeu (lib/suggestions.ts, `withdrawSuggestion`). */
+export const suggestionGroup = (personId: string) => `sugestao:${personId}`;
+
 /** Grava a novidade, juntando-a à carta não lida do mesmo grupo. Lança se o banco falhar: fora de "Avisar o manager", use `notify`. */
 export async function saveNotification(n: NotifyInput): Promise<void> {
   const { userId, actor, groupKey } = n;
   if (!userId || userId === actor.id) return;
   await db.$transaction(async (tx) => {
-    // um grupo por vez: ações simultâneas esperam aqui e encontram a carta que a anterior criou
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`novidade|${userId}|${groupKey}`}, 0))`;
+    // ações simultâneas esperam aqui e encontram a carta que a anterior criou
+    await lockGroup(tx, userId, groupKey);
+    // retirada antes de a novidade entrar: quem retira usa a mesma trava, então a situação lida aqui é a final
+    if (n.type === 'SUGESTAO' && !n.meta?.kind && !(await tx.studySuggestion.findFirst({ where: { id: n.targetId, status: 'PENDENTE' }, select: { id: true } }))) return;
     // a iniciativa não some enquanto a carta que leva a ela entra; excluída antes, a carta não entra
     if (n.type === 'INICIATIVA' && n.targetId && !(await tx.$queryRaw<unknown[]>`SELECT "id" FROM "Initiative" WHERE "id" = ${n.targetId} FOR KEY SHARE`).length) return;
     const cur = await tx.notification.findFirst({ where: { userId, groupKey, readAt: null }, orderBy: { lastAt: 'desc' } });

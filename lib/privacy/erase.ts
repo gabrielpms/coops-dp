@@ -38,6 +38,9 @@ export async function eraseAccount(tx: Tx, userId: string, keepIn: Set<string>):
   await tx.notification.updateMany({ where: { type: 'SAUDE', groupKey: { endsWith: `:${userId}` } }, data: { title: GONE_NAME } });
   await tx.deletionAnswer.updateMany({ where: { answeredById: userId }, data: { answeredById: null } });
 
+  await tx.studySuggestion.updateMany({ where: { createdById: userId }, data: { createdById: null } });
+  await tx.studyItem.updateMany({ where: { suggestedById: userId }, data: { suggestedById: null } });
+
   // sem relação com a conta no banco: não sairiam em cascata
   await tx.alertDismissal.deleteMany({ where: { userId } });
   await tx.squadDeckSeen.deleteMany({ where: { userId } });
@@ -50,6 +53,7 @@ export async function eraseAccount(tx: Tx, userId: string, keepIn: Set<string>):
     await tx.journeyGoal.deleteMany(of);
     await tx.skillRating.deleteMany(of);
     await tx.studyItem.deleteMany(of);
+    await tx.studySuggestion.deleteMany(of);
     await tx.powerUp.deleteMany(of);
     await tx.initiativeParticipant.deleteMany(of);
     await tx.squadMembership.deleteMany(of);

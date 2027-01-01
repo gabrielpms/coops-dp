@@ -15,6 +15,7 @@ import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { label, mono } from '@/components/ds/tokens';
 import { firstName, plural } from '@/lib/format';
+import type { SuggestionView } from '@/lib/suggestions';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
@@ -26,7 +27,7 @@ const STATE_LABEL = { fila: 'NA FILA', estudando: 'ESTUDANDO', concluido: 'CONCL
 
 export function BrainGymClient({ user, person, projectId, isOwn, skills, items: initial, draft: d0 }: {
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null }; projectId: string; isOwn: boolean;
-  skills: { id: string; name: string }[]; items: StudyView[]; draft: StudyDraft | null;
+  skills: { id: string; name: string }[]; items: StudyView[]; suggestions: SuggestionView[]; draft: StudyDraft | null;
 }) {
   const { refresh } = useCoopsRouter();
   const [items, setItems] = useState(initial);

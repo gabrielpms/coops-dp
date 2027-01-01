@@ -1,4 +1,4 @@
-export const NOTIFICATION_TYPES = ['EVENTO', 'COMENTARIO', 'NOTA_SKILL', 'JORNADA', 'INICIATIVA', 'ENTREGA', 'PEDIDO', 'SAUDE', 'ACESSO', 'CONTA'] as const;
+export const NOTIFICATION_TYPES = ['EVENTO', 'COMENTARIO', 'NOTA_SKILL', 'JORNADA', 'INICIATIVA', 'ENTREGA', 'PEDIDO', 'SAUDE', 'ACESSO', 'CONTA', 'SUGESTAO'] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
 /** Guardado em `Notification.meta`. Serve para montar a carta no servidor; não sai na API. */
@@ -7,13 +7,13 @@ export type NotificationMeta = {
   reserved?: boolean;
   /** EVENTO e COMENTARIO: tipo do registro. Nunca gravado quando é reservado. */
   eventType?: string;
-  /** JORNADA: OBJETIVO ou FOCO. ENTREGA: do encerramento de uma iniciativa, INICIATIVA quando a entrega é nova e CONCLUIDA quando já estava em andamento. INICIATIVA: PARTICIPANTE, COMENTARIO ou EXCLUIDA (sem `targetId`); sem nada, abriu uma. CONTA: PEDIDO, DESISTENCIA ou RECUSA. */
+  /** JORNADA: OBJETIVO ou FOCO. ENTREGA: do encerramento de uma iniciativa, INICIATIVA quando a entrega é nova e CONCLUIDA quando já estava em andamento. INICIATIVA: PARTICIPANTE, COMENTARIO ou EXCLUIDA (sem `targetId`); sem nada, abriu uma. CONTA: PEDIDO, DESISTENCIA ou RECUSA. SUGESTAO: ACEITA quando a pessoa pôs na fila; sem nada, a sugestão chegou. */
   kind?: string;
   /** Comentário em iniciativa: a conversa do mais recente (lib/initiativeThreads.ts). */
   thread?: string;
   /** PEDIDO: ação que resolve o aviso (`Alert.action.key`). */
   action?: string;
-  /** Itens distintos do grupo (ex.: skills), para que repetir o mesmo não some de novo. */
+  /** Itens distintos do grupo (ex.: skills, sugestões), para que repetir o mesmo não some de novo. */
   items?: string[];
 };
 

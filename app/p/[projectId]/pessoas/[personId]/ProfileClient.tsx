@@ -31,7 +31,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
   champions: { id: string; title: string; pct: number; squadId: string; squadName: string }[];
   isOwn: boolean; isManager: boolean; powerUps: PU[];
   skillsSummary: { cycle: string; total: number; top: { name: string; self: number }[]; avg: number; rated: number };
-  studySummary: { total: number; active: number; latest: { title: string; type: string; pct: number } | null };
+  studySummary: { /** sugestões à espera de resposta; 0 para quem não é a própria pessoa */ pendingSuggestions: number; total: number; active: number; latest: { title: string; type: string; pct: number } | null };
   deliverySummary: { total: number; delivered: number; ongoing: number; paused: number; latest: { title: string } | null };
   journeySummary: { done: number; focos: string[]; total: number; goals: number; avg: number; first: string | null; /** "2 cartas ficaram do Q4 2026", quando há o que decidir */ carry: string | null }; healthSummary: { avg: number; cycle: string; current: boolean; low: string | null; delta: number | null; prevCycle: string | null } | null;
   eventSummary: { total: number; last: { title: string; type: string; date: string } | null; checkins: number; feedbacks: number };
