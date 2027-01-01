@@ -1,0 +1,51 @@
+/* Etiqueta da conversa no hero do perfil e a carta que ela abre (components/person/YearTag). */
+/* a linha das etiquetas, no ProfileClient */
+.yt-tags{align-items:center;max-width:100%}
+/* A etiqueta: 36 px à vista e 44 px de toque, como as pílulas vizinhas */
+.yt{position:relative;display:inline-flex;align-items:center;gap:var(--sp-8);max-width:100%;min-height:36px;box-sizing:border-box;padding:5px 12px 5px 14px;border:1.5px solid var(--ink-900);border-radius:var(--r-pill);background:var(--paper);color:var(--ink-900);font-family:inherit;font-size:var(--fs-14);font-weight:600;line-height:1.3;text-align:left;cursor:pointer;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.yt::after{content:"";position:absolute;inset:-6px 0}
+.yt:hover{transform:translateY(-2px)}.yt:focus-visible{outline:3px solid var(--ink-900);outline-offset:2px}
+.yt svg{flex:none;width:16px;height:16px}
+.yt-news{flex:none;display:inline-flex;align-items:center;gap:var(--sp-6);padding-left:var(--sp-8);border-left:1.5px solid color-mix(in srgb,var(--ink-900) 25%,transparent)}
+/* Topo da carta */
+.yt-top{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-12)}.yt-top>div{min-width:0;overflow-wrap:anywhere}
+.yt-top span{display:block;margin-bottom:var(--sp-6);font-family:var(--font-mono);font-size:var(--fs-11);line-height:1.4;letter-spacing:.08em}
+.yt-top h2{margin:0;font-size:var(--fs-28);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.yt-msg{margin:0;font-size:var(--fs-15);line-height:1.45;overflow-wrap:anywhere}
+/* A lista. Colunas: data, ícone, texto, seta */
+.yt-list{--d:52px;--g:var(--sp-12);list-style:none;margin:0;padding:0}
+.yt-row{position:relative;display:grid;grid-template-columns:var(--d) 32px minmax(0,1fr) 16px;column-gap:var(--g);align-items:start;box-sizing:border-box;min-height:44px;padding:var(--sp-10) 0;color:var(--ink-900);text-decoration:none;border-radius:var(--r-10)}
+.yt-row>span:first-child{font-size:var(--fs-13);line-height:32px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.yt-ic{position:relative;z-index:1;width:32px;height:32px;box-sizing:border-box;display:grid;place-items:center;border-radius:var(--r-10);border:1.5px solid var(--ink-900);background:var(--cor)}
+.yt-tx{min-width:0;padding-top:4px;overflow-wrap:anywhere}
+.yt-tx b{display:block;font-size:var(--fs-16);font-weight:700;line-height:1.35}
+.yt-tx small{display:block;font-size:var(--fs-13);line-height:1.45;color:color-mix(in srgb,var(--ink-900) 72%,var(--paper))}
+.yt-tx small svg{vertical-align:-1px;margin-right:5px}
+.yt-go{width:16px;height:16px;margin-top:8px;transition:transform .2s ease}.yt-row:hover .yt-go,.yt-talk:hover .yt-go{transform:translateX(3px)}
+/* o fio liga só o que é do mesmo trecho */
+.yt-row::before{content:"";position:absolute;left:calc(var(--d) + var(--g) + 15px);top:0;bottom:0;width:2px;background:color-mix(in srgb,var(--ink-900) 22%,var(--paper))}
+li:first-child>.yt-row::before,.yt-sep+li>.yt-row::before{top:12px}li:last-child>.yt-row::before,li:has(+.yt-sep)>.yt-row::before{bottom:calc(100% - 24px)}
+/* antes da conversa: sem cor, sem caixa, menor */
+.yt-row[data-antes]{padding:6px 0;--mudo:color-mix(in srgb,var(--ink-900) 66%,var(--paper));color:var(--mudo)}
+.yt-row[data-antes] .yt-ic{border-color:transparent;background:var(--paper)}
+.yt-row[data-antes] .yt-tx{display:flex;flex-wrap:wrap;column-gap:var(--sp-8);padding-top:6px}
+.yt-row[data-antes] .yt-tx b{font-size:var(--fs-14);font-weight:600;line-height:20px}.yt-row[data-antes] .yt-tx small{line-height:20px;color:inherit}
+.yt-row[data-antes]:is(:hover,:focus-visible){color:var(--ink-900)}
+.yt-row[data-antes]::before{width:1.5px;background:color-mix(in srgb,var(--ink-900) 14%,var(--paper))}
+li:first-child>.yt-row[data-antes]::before,.yt-sep+li>.yt-row[data-antes]::before{top:8px}li:last-child>.yt-row[data-antes]::before{bottom:calc(100% - 20px)}
+/* a última conversa: a divisa entre os dois trechos */
+.yt-sep{margin:var(--sp-10) -12px}.yt-sep:first-child{margin-top:0}.yt-sep:last-child{margin-bottom:0}
+.yt-talk{display:grid;grid-template-columns:var(--d) 32px minmax(0,1fr) 16px;column-gap:var(--g);align-items:center;box-sizing:border-box;min-height:56px;padding:var(--sp-8) 12px;border-radius:var(--r-14);background:var(--ink-900);color:var(--paper);text-decoration:none}
+.yt-talk>span:first-child{font-size:var(--fs-13);line-height:1.3;font-variant-numeric:tabular-nums}.yt-talk>svg:first-of-type{justify-self:center;width:18px;height:18px;color:var(--lilac-300)}.yt-talk .yt-go{margin:0}
+.yt-talk b{display:block;font-size:var(--fs-15);line-height:1.35}.yt-talk small{display:block;font-size:var(--fs-13);line-height:1.4;color:var(--lilac-200)}
+/* o topo e o pé cobrem também os 12 px que a barra da conversa avança de cada lado */
+.yt-top,.yt-foot{margin-inline:-12px;padding-inline:12px}
+.yt-foot{padding-top:var(--sp-12);margin-top:var(--sp-4)}.yt-foot .coops-btn{width:100%}
+@media (max-width:620px){
+  .yt-list{--d:44px;--g:var(--sp-8)}
+  .yt-top h2{font-size:var(--fs-22);line-height:1.15}
+  .yt-tags{margin-inline:-20px;max-width:none} /* as etiquetas ganham 40 px: "Meu ano" fica ao lado do tempo de casa */
+}
+@media (prefers-reduced-motion:reduce){.yt,.yt-go{transition:none}.yt:hover,.yt-row:hover .yt-go,.yt-talk:hover .yt-go{transform:none}}
+/* destino da linha de power up */
+#power-ups{scroll-margin-top:var(--sp-28)}#power-ups:focus{outline:none}

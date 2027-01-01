@@ -15,7 +15,7 @@ import '@/styles/avisos.css';
 import '@/styles/novidades.css';
 import '@/styles/conversa.css';
 import '@/styles/ecosystem.css';
-import '@/styles/year-line.css';
+import '@/styles/year-tag.css';
 import { CurtainGuard } from '@/components/nav/useCoopsRouter';
 
 export const metadata: Metadata = { title: 'Coops · your design companion', description: 'Gestão de time e iniciativas com agente, em cartas.' };

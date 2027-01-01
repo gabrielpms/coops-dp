@@ -12,9 +12,9 @@ import { BottomSheet } from '@/components/ds/BottomSheet';
 import { Button } from '@/components/ds/Button';
 import { LongText } from '@/components/ds/LongText';
 import { SuggestionCard } from '@/components/person/SuggestionCard';
-import { YearLine } from '@/components/person/YearLine';
+import { YearTag } from '@/components/person/YearTag';
 import type { SuggestionView } from '@/lib/suggestions';
-import type { YearItem } from '@/lib/yearLine';
+import type { YearItem, YearLine } from '@/lib/yearLine';
 import { FocusClose } from '@/components/ds/FocusCard';
 import { PasswordField } from '@/components/ds/PasswordField';
 import { ProjectProvider } from '@/components/ds/ProjectContext';
@@ -88,20 +88,16 @@ export function SuggestionDemo() {
   );
 }
 
-/** Linha do tempo do perfil: com fatos, um mês com três no mesmo assunto e sem fatos. */
-export function YearLineDemo() {
-  const months = ['2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12', '2027-01'];
+/** Etiqueta do ano da pessoa: com novidades, sem conversa e no perfil da própria pessoa. */
+export function YearTagDemo() {
   const items: YearItem[] = [
-    { id: 'y1', kind: 'SAUDE', day: '2026-03-10', step: null, title: 'Média 2,5 de 5', detail: 'Muita coisa ao mesmo tempo. Troco de contexto o dia todo.' },
-    { id: 'y2', kind: 'POWERUP', day: '2026-05-04', step: 'ENTRADA', title: 'Mentoria com a Bia Nunes', detail: 'Mentoria · a cada 15 dias' },
-    { id: 'y3', kind: 'ESTUDO', day: '2026-11-05', step: 'CONCLUSAO', title: 'Escrevendo para interfaces', detail: 'Livro' },
-    { id: 'y4', kind: 'ESTUDO', day: '2026-11-11', step: 'ENTRADA', title: 'Métricas para designers', detail: 'Vídeo · 60% hoje' },
-    { id: 'y5', kind: 'PROMOCAO', day: '2026-11-16', step: null, title: 'Promoção a sênior', detail: 'De Designer pleno para Designer sênior' },
-    { id: 'y6', kind: 'ESTUDO', day: '2026-11-27', step: 'ENTRADA', title: 'Conversas difíceis', detail: 'Livro · 10% hoje' },
-    { id: 'y7', kind: 'SAUDE', day: '2026-12-08', step: null, title: 'Média 4,3 de 5', detail: 'Consigo planejar a semana e ainda sobra tempo para estudar.' },
+    { id: 'y1', kind: 'POWERUP', day: '2026-11-24', step: 'ENTRADA', title: 'Guilda de acessibilidade', detail: 'Projeto paralelo · 20% hoje', isNew: true },
+    { id: 'y2', kind: 'PROMOCAO', day: '2026-11-16', step: null, title: 'Promoção a sênior', detail: 'De pleno para sênior', isNew: true },
+    { id: 'y3', kind: 'SAUDE', day: '2026-11-12', step: null, title: 'Check-in de saúde', detail: null, isNew: true },
+    { id: 'y4', kind: 'ESTUDO', day: '2026-06-22', step: 'CONCLUSAO', title: 'Escrita para interfaces', detail: 'Livro', isNew: false },
   ];
-  const year = { months, kinds: ['SAUDE', 'POWERUP', 'ESTUDO', 'PROMOCAO'] as YearItem['kind'][], items, lastCheckin: '2026-11-06' };
-  return <div style={col}><YearLine year={year} name="Davi Rocha" isOwn={false} base="#" /><YearLine year={{ ...year, items: [] }} name="Davi Rocha" isOwn={false} base="#" /></div>;
+  const year: YearLine = { items, talk: { day: '2026-11-06', days: 56, combinados: 2, pedidos: 0 }, news: ['PROMOCAO', 'POWERUP'] }, p = { name: 'Davi Rocha', leader: 'Helena Prado', base: '#' };
+  return <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--sp-8)', background: 'var(--lilac-300)', borderRadius: 'var(--r-22)', padding: 'var(--sp-20)' }}><YearTag {...p} isOwn={false} year={year} /><YearTag {...p} isOwn={false} year={{ items: items.map((x) => ({ ...x, isNew: false })), talk: null, news: [] }} /><YearTag {...p} isOwn year={year} /></div>;
 }
 
 /** O mesmo OpenDeckBanner nas outras telas; o de deck pessoal fica em BannerDemo. */

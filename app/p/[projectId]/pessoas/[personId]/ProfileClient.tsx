@@ -9,7 +9,7 @@ import { Avatar, type AvatarConfig } from '@/components/avatar/Avatar';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { PowerUpDeck, type PowerUpDraft } from '@/components/person/PowerUpDeck';
-import { YearLine } from '@/components/person/YearLine';
+import { YearTag } from '@/components/person/YearTag';
 import type { YearLine as Year } from '@/lib/yearLine';
 import { EmptyDeckCard } from '@/components/ds/EmptyDeckCard';
 import { PiBrain, PiEntregas, PiEventos, PiJornada, PiSaude, PiSkills } from '@/components/ds/icons/ProfileIcons';
@@ -109,9 +109,10 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
           </div>
           <h1 style={{ position: 'relative', margin: '10px 0 0', fontSize: 'clamp(36px, 6vw, 56px)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1 }}>{person.name}</h1>
           <span style={{ position: 'relative', fontSize: 'var(--fs-18)' }}>{person.title || 'Sem cargo ainda'}</span>
-          <div style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 'var(--sp-8)', marginTop: 4 }}>
+          <div className="yt-tags" style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 'var(--sp-8)', marginTop: 4 }}>
             {pillMain && <span className="h06-pill" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--ink-900)', background: 'var(--deck-skills)', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '7px 14px' }}>{pillMain}</span>}
             {pillTenure && <span className="h06-pill h06-pill2" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--paper)', background: 'var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '8px 14px' }}>{pillTenure}</span>}
+            <YearTag year={year} name={person.name} isOwn={isOwn} leader={healthLeader} base={base} />
             {asManager && <button type="button" onClick={() => setSquadDeck(true)} className="coops-card" style={{ fontFamily: 'inherit', fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--ink-900)', background: 'transparent', border: '1.5px dashed var(--ink-900)', borderRadius: 'var(--r-pill)', minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{person.squads.length ? 'Mudar de squad' : '+ Colocar em um squad'}</button>}
           </div>
           {champions.map((c) => (
@@ -153,8 +154,6 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
             <button type="button" onClick={() => setDeck(true)} className="tw-add" style={{ fontFamily: 'inherit', flex: '0 1 200px', minHeight: 76, borderRadius: 'var(--r-18)', background: 'transparent', border: '1.5px dashed var(--ink-400)', color: 'var(--paper)', fontSize: 'var(--fs-15)', fontWeight: 600, cursor: 'pointer' }}>+ Power up</button>
           </div>
         </section>
-
-        <YearLine year={year} name={person.name} isOwn={isOwn} base={base} />
 
         <section id="mb-decks" ref={decksRef} aria-label={`Decks de ${fn}`} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 'var(--sp-8)' }}><h2 style={{ margin: 0, minWidth: 0, fontSize: 'var(--fs-22)', fontWeight: 700 }}>{isOwn ? 'Meus decks' : `Decks de ${fn}`}</h2><span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-12)', flexWrap: 'wrap' }}>Toque num deck para abrir as cartas<CoopsLink href={`${base}/ciclos`} style={{ fontWeight: 600, color: 'var(--lilac-300)', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>Histórico de ciclos →</CoopsLink></span></div>
