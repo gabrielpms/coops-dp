@@ -1,6 +1,6 @@
 # Mostrar na lista quais iniciativas têm conversa
 
-Status: design
+Status: teste
 Pedido em: 29/12/2026 (fila), antecipado pelo Gabriel em 01/01/2027 · Branch: claude/project-thread-29rmmo · PR:
 
 ## Pedido
@@ -82,9 +82,12 @@ Opções descartadas: uma linha própria no pé e uma linha sob "CARTAS", no top
 
 ## Contrato
 
-Sem rota nem campo novo. `page.tsx` da lista passa o total em `InitiativeItem.comments: number`, com `_count` de `comments` na mesma busca. O texto dos comentários não vai para o navegador.
+Sem campo novo no banco. `page.tsx` da lista passa o total em `InitiativeItem.comments: number`, com `_count` de `comments` na mesma busca. O texto dos comentários não vai para o navegador.
+
+**`GET /api/projects/[id]/initiatives/comments`**, para quando o voltar do navegador traz a lista guardada: 200 `{ counts: { [initiativeId]: number } }`, só com as iniciativas que têm comentários. Ausente quer dizer zero. 401 sem sessão; 404 para quem não é do projeto. A tela troca só os totais. Se a busca falhar, por qualquer motivo, a lista guardada fica como está, sem aviso e sem recarregar.
 
 ## Decisões
 
 - 01/01/2027: total igual para todos, sem "não lido" (PM).
 - 01/01/2027: `docs/ATIVIDADES.md` não muda neste PR. Sete atividades andam em paralelo, e a lista é atualizada à parte, depois de cada merge (PM).
+- 01/01/2027: a volta pelo navegador busca só os totais, em uma rota própria, e não a página inteira. O QA viu que a busca da página, quando falha, recarrega tudo: sem conexão, a pessoa perdia a lista (PM).
