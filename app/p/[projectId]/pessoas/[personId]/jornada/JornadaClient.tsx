@@ -23,6 +23,7 @@ import { ACTIVITY_STATUSES, STATUS_LABEL, cycleProgress, goalFraction, goalPerce
 import { carryTitle, pendingCarry } from '@/lib/journeyCarry';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
+import { request } from '@/components/net/request';
 
 type Filter = 'todas' | 'OBJETIVO' | 'FOCO' | 'anteriores';
 const FILTERS: [Filter, string][] = [['todas', 'Ciclo atual'], ['OBJETIVO', 'Objetivos'], ['FOCO', 'Focos'], ['anteriores', 'Ciclos anteriores']];
@@ -91,7 +92,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
     const name = clip(g.title, 80);
     const failed = (text: string) => { if (action !== 'DESFAZER') { setNote(previous); return text; } say(text, { bad: true, undo: g }); return null; };
     try {
-      const r = await fetch(`/api/people/${person.id}/journey/${g.id}/carry`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, ...(measure === undefined ? {} : { measure }) }) });
+      const r = await request(`/api/people/${person.id}/journey/${g.id}/carry`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, ...(measure === undefined ? {} : { measure }) }) });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) {
         const text = data.error ?? 'Não deu para salvar. Tente de novo.';

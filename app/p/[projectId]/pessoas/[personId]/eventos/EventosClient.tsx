@@ -21,6 +21,7 @@ import type { Retomada, Retomado } from '@/lib/checkin';
 import { MONTHS, MONTHS_LONG, firstName } from '@/lib/format';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
+import { request } from '@/components/net/request';
 
 type Type = EventKind | 'ENTREGA';
 export type EventView = { id: string; type: Type; title: string; date: string; data: Record<string, any>; archived: boolean; mine: boolean; /** feedback que a própria pessoa registrou: quem ("você" ou o nome) */ selfRecorded: string | null; author: string; comments: { id: string; authorName: string; text: string; createdAt: string }[] };
@@ -61,7 +62,7 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
   const publish = async (e: EventView) => {
     if (!com.trim()) { setComErr('Escreva o comentário para publicar.'); return; }
     setComBusy(true); setComErr('');
-    try { const r = await fetch(`/api/people/${person.id}/events/${e.id}/comments`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: com.trim() }) }); const d = await r.json(); if (!r.ok) { setComErr(d.error ?? 'Não deu para publicar.'); return; } setLocal((l) => ({ ...l, [e.id]: [...(l[e.id] ?? []), d.comment] })); setCom(''); }
+    try { const r = await request(`/api/people/${person.id}/events/${e.id}/comments`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: com.trim() }) }); const d = await r.json(); if (!r.ok) { setComErr(d.error ?? 'Não deu para publicar.'); return; } setLocal((l) => ({ ...l, [e.id]: [...(l[e.id] ?? []), d.comment] })); setCom(''); }
     catch { setComErr('Sem conexão. Tente de novo.'); } finally { setComBusy(false); }
   };
   const list = (title: string, items?: string[]) => items && items.length > 0 ? <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><span style={label(10)}>{title} · {items.length}</span>{items.map((t, i) => <span key={i} style={{ fontSize: 'var(--fs-14)', overflowWrap: 'anywhere' }}>{i + 1}. {t}</span>)}</div> : null;

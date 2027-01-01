@@ -1,6 +1,6 @@
 # Envio que fica sem resposta
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 01/01/2027 · Branch: claude/project-thread-emqa2x · PR:
 
 ## Pedido

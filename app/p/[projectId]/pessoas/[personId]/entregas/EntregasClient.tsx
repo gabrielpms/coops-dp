@@ -17,6 +17,7 @@ import { MONTHS, STATUS_LABEL, STATUS_LONG, firstName, plural } from '@/lib/form
 import { hostOf } from '@/lib/validation';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
+import { request } from '@/components/net/request';
 
 type Filter = 'todas' | 'ENTREGUE' | 'EM_ANDAMENTO' | 'PAUSADA';
 const FILTERS: [Filter, string][] = [['todas', 'Todas'], ['ENTREGUE', 'Entregues'], ['EM_ANDAMENTO', 'Em andamento'], ['PAUSADA', 'Pausadas']];
@@ -57,7 +58,7 @@ export function EntregasClient({ user, person, projectId, isOwn, initiatives, de
   const removeDelivery = async (d: DeliveryView) => {
     setRemoving('busy'); setRemoveErr('');
     try {
-      const r = await fetch(`/api/people/${person.id}/deliveries/${d.id}`, { method: 'DELETE' });
+      const r = await request(`/api/people/${person.id}/deliveries/${d.id}`, { method: 'DELETE' });
       // 404: já tinha saído do perfil, em outra aba
       if (!r.ok && r.status !== 404) { setRemoveErr((await r.json().catch(() => ({}))).error ?? 'Não deu para tirar. Tente de novo.'); setRemoving('ask'); return; }
       setRemoving(null); setFocus(null); refresh();

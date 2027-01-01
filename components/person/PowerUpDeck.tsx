@@ -6,6 +6,7 @@ import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { Err, Help, Title } from '../wizard/parts';
 import { chipStyle, label } from '../ds/tokens';
+import { request } from '@/components/net/request';
 
 export type PowerUpForm = { type: '' | 'MENTORIA' | 'CURSO' | 'PROJETO'; name: string; skill: string; frequency: string; progress: number };
 export type PowerUpDraft = Draft<PowerUpForm>;
@@ -38,7 +39,7 @@ export function PowerUpDeck({ personId, personName, skills, draft, onDraftChange
   const submit = async () => {
     setBusy(true); setServerError(null);
     try {
-      const r = await fetch(`/api/people/${personId}/powerups`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: t, name: form.name.trim(), skill: form.skill, frequency: form.frequency, progress: form.progress }) });
+      const r = await request(`/api/people/${personId}/powerups`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: t, name: form.name.trim(), skill: form.skill, frequency: form.frequency, progress: form.progress }) });
       const data = await r.json();
       if (!r.ok) { setServerError(data.error ?? 'Não deu para salvar. Tente de novo.'); return; }
       d.done(); onSaved();

@@ -11,6 +11,7 @@ import { DEFAULT_AVATAR_CFG } from '../avatar/AvatarEditor';
 import { chipStyle, label } from '../ds/tokens';
 import { EVIDENCE_TYPES } from '@/lib/validation';
 import { DECK_META, type Action, type Evidence, type SquadCardView, type SquadDeckId, type SquadPerson } from './types';
+import { request } from '@/components/net/request';
 
 export type CardForm = Record<string, any>;
 export type CardDraft = Draft<CardForm>;
@@ -65,7 +66,7 @@ export function SquadCardDeck({ squadId, deck, editing, people, challenges, draf
   const submit = async () => {
     setBusy(true); setServerError(null);
     try {
-      const r = await fetch(editing ? `/api/squads/${squadId}/cards/${editing.id}` : `/api/squads/${squadId}/cards`, { method: editing ? 'PATCH' : 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ deck, ...form, title: String(form.title).trim() }) });
+      const r = await request(editing ? `/api/squads/${squadId}/cards/${editing.id}` : `/api/squads/${squadId}/cards`, { method: editing ? 'PATCH' : 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ deck, ...form, title: String(form.title).trim() }) });
       const data = await r.json();
       if (!r.ok) { setServerError(data.error ?? 'Não deu para salvar. Tente de novo.'); return; }
       d.done(); onSaved();

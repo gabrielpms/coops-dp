@@ -6,6 +6,7 @@ import { PasswordField } from '@/components/ds/PasswordField';
 import { label } from '@/components/ds/tokens';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import type { InviteView } from '@/app/cadastro/CadastroClient';
+import { request } from '@/components/net/request';
 
 /** Convite aberto por quem já está com a conta aberta, ou link que não vale mais. */
 export function ConviteClient({ invite, me }: { invite?: InviteView; me?: { email: string; role: 'IC' | 'MANAGER'; /** a senha atual foi criada pela liderança de outro projeto */ needsPassword: boolean } }) {
@@ -17,7 +18,7 @@ export function ConviteClient({ invite, me }: { invite?: InviteView; me?: { emai
   const post = async (url: string, body?: object) => {
     setBusy(true); setError('');
     try {
-      const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body ?? {}) });
+      const r = await request(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body ?? {}) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { setError(d.error ?? 'Não deu certo. Tente de novo.'); setBusy(false); return null; }
       return d as { next?: string };

@@ -11,6 +11,7 @@ import { RadioPills } from '../ds/RadioPills';
 import { EVENT_TYPE_LABEL } from '@/lib/validation';
 import type { Estado, ItemAberto, Lista, Retomada } from '@/lib/checkin';
 import { MONTHS_LONG } from '@/lib/format';
+import { request } from '@/components/net/request';
 
 export type EventKind = 'CHECKIN' | 'FEEDBACK' | 'PROMOCAO' | 'MERITO' | 'MUDANCA_TIME';
 export type EventForm = { title: string; body: string; pedidos: string[]; radar: string[]; combinados: string[]; proximo: string[]; autor: string; anexos: string[]; de: string; para: string; msg: string;
@@ -95,7 +96,7 @@ export function EventDeck({ personId, personName, kind, retomada: aberta = null,
     const base = { type: kind, title: form.title.trim(), date, body: form.body.trim() };
     const extra = kind === 'CHECKIN' ? { pedidos: form.pedidos, radar: form.radar, combinados: form.combinados, proximo: form.proximo, ...(retomada && { retoma: { eventId: retomada.eventId, itens: retomada.itens.filter((it) => estadoDe(it) !== 'CONTINUA').map((it) => ({ lista: it.lista, i: it.i, estado: estadoDe(it) })) } }) } : kind === 'FEEDBACK' ? { autor: form.autor.trim(), anexos: form.anexos } : kind === 'MERITO' ? { msg: form.msg } : { de: form.de.trim(), para: form.para.trim(), msg: form.msg };
     try {
-      const r = await fetch(`/api/people/${personId}/events`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...base, ...extra }) });
+      const r = await request(`/api/people/${personId}/events`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...base, ...extra }) });
       const data = await r.json();
       if (r.status === 409) { setStale(data.error); d.goTo(0); onStale?.(); return; }
       if (!r.ok) { setServerError(data.error ?? 'Não deu para salvar. Tente de novo.'); return; }

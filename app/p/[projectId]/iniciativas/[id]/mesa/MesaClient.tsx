@@ -31,6 +31,7 @@ import { BottomSheet } from '@/components/ds/BottomSheet';
 import { label } from '@/components/ds/tokens';
 import { CONTEXT_KINDS, CONTEXT_META } from '@/lib/validation';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
+import { request } from '@/components/net/request';
 
 type Kind = (typeof CONTEXT_KINDS)[number];
 type Att = { id: string; kind: string; name: string; mime: string; size: number };
@@ -84,7 +85,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
   const call = async (url: string, method: string, body?: object) => {
     setBusy(true); setError(null);
     try {
-      const res = await fetch(url, { method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+      const res = await request(url, { method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { fail(data, 'Não deu certo. Tente de novo.'); return null; }
       return data;
@@ -111,7 +112,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
     if (!editing || !url.trim()) return;
     setImporting(true); setError(null); setNotice(null); setTall([]);
     try {
-      const res = await fetch(`${api}/figma`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: editing, url: url.trim() }) });
+      const res = await request(`${api}/figma`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: editing, url: url.trim() }) }, 120_000);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { fail(data, 'Não deu para importar do Figma. Tente de novo.'); return; }
       setFigmaUrl(''); setTall(data.tall ?? []);
@@ -145,7 +146,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
           <div style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap', marginTop: 8 }}>
             {canEdit && <Button variant="primary" size="md" disabled={busy} onClick={identify} style={{ cursor: busy ? 'wait' : 'pointer' }}>{initiative.moment ? 'Analisar de novo com o meu Claude' : 'Analisar com o meu Claude'}</Button>}
             {closed ? <Button variant="ghost" size="md" disabled={busy} onClick={reopen}>Reabrir</Button> : <Button variant="ghost" size="md" onClick={() => { setError(null); setFinishing(true); refresh(); /* quem entrou ou saiu da mesa por outra tela aparece no deck */ }}>Finalizar iniciativa</Button>}
-            {canDelete && <DeleteInitiative projectId={projectId} initiativeId={initiative.id} product={initiative.product} holds={holds} canFinish={!closed} onOpen={refresh} hold={() => Promise.all([hold(), talks.hold()])} release={() => { release(); talks.release(); }} />}
+            {canDelete && <DeleteInitiative projectId={projectId} initiativeId={initiative.id} product={initiative.product} holds={holds} canFinish={!closed} onOpen={refresh} hold={async () => (await Promise.all([hold(), talks.hold()])).every(Boolean)} release={() => { release(); talks.release(); }} />}
           </div>
           {hasAnalysis && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/analise`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ver a análise do agente →</CoopsLink>}
           {initiative.moment && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/momento`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ver ferramentas do momento →</CoopsLink>}

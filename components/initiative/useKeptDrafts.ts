@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { trackDraft } from '@/components/wizard/draftWrites';
+import { inTime, trackDraft } from '@/components/wizard/draftWrites';
 
 const WAIT_MS = 600, RETRY_MS = 5000;
 
@@ -14,11 +14,13 @@ export function useKeptDrafts<T>(scope: string, initiativeId: string) {
   const now = useRef(drafts), touched = useRef(new Set<string>()), loaded = useRef(false), dirty = useRef(false), held = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const line = useRef<Promise<unknown>>(Promise.resolve());
+  const stop = useRef(new AbortController()); // aborta a busca e a gravação que pararam
+  const cancel = () => { stop.current.abort(); stop.current = new AbortController(); };
   const query = `/api/drafts?scope=${scope}&entityId=${initiativeId}`;
 
   const load = async () => {
     if (loaded.current) return;
-    const r = await fetch(query, { cache: 'no-store' });
+    const r = await fetch(query, { cache: 'no-store', signal: stop.current.signal });
     if (!r.ok) throw new Error('rascunho');
     const saved = ((await r.json()).draft?.payload ?? {}) as Record<string, T>;
     if (loaded.current) return;
@@ -31,7 +33,7 @@ export function useKeptDrafts<T>(scope: string, initiativeId: string) {
     if (held.current || !dirty.current || (leaving && !loaded.current)) return Promise.resolve();
     dirty.current = false;
     const empty = !Object.keys(now.current).length;
-    return trackDraft(fetch(empty ? query : '/api/drafts', { method: empty ? 'DELETE' : 'PUT', keepalive: leaving, headers: { 'content-type': 'application/json' }, body: empty ? undefined : JSON.stringify({ scope, entityId: initiativeId, payload: now.current }) }))
+    return trackDraft(fetch(empty ? query : '/api/drafts', { method: empty ? 'DELETE' : 'PUT', keepalive: leaving, signal: stop.current.signal, headers: { 'content-type': 'application/json' }, body: empty ? undefined : JSON.stringify({ scope, entityId: initiativeId, payload: now.current }) }), cancel)
       .then((r) => { if (!r.ok) throw new Error('rascunho'); });
   };
   /** Uma gravação de cada vez: a resposta atrasada nunca deixa valer o texto antigo. Sem conexão, tenta de novo sozinho. */
@@ -52,9 +54,9 @@ export function useKeptDrafts<T>(scope: string, initiativeId: string) {
     if (value === null) flush(); else timer.current = setTimeout(flush, WAIT_MS);
   };
 
-  /** Antes de excluir a iniciativa: grava o que falta, espera e para. Sem isso, um rascunho chegaria depois de ela sumir. */
-  const hold = async () => { if (dirty.current) flush(); await line.current; held.current = true; clearTimeout(timer.current); };
-  const release = () => { held.current = false; if (dirty.current) flush(); };
+  /** Antes de excluir a iniciativa: grava o que falta, espera e para. Sem isso, um rascunho chegaria depois de ela sumir. `false`: não deu tempo. */
+  const hold = async () => { if (dirty.current) flush(); const ok = await inTime(line.current, cancel); held.current = true; clearTimeout(timer.current); return ok; };
+  const release = () => { held.current = false; if (dirty.current || !loaded.current) flush(); };
 
   useEffect(() => {
     line.current = line.current.then(load).catch(() => {}); // sem conexão agora: a primeira gravação busca de novo

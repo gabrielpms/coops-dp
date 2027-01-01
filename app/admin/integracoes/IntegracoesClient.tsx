@@ -10,6 +10,7 @@ import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import type { IntegrationState } from '@/lib/agent/settings';
+import { request } from '@/components/net/request';
 
 const OFF_BG = 'var(--ink-300)';
 
@@ -35,7 +36,7 @@ export function IntegracoesClient({ user, state }: { user: { name: string; email
   const toggle = async (key: string, enabled: boolean) => {
     setToggling(key); setMsg(null);
     try {
-      const r = await fetch('/api/me/integrations/anthropic/skills', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key, enabled }) });
+      const r = await request('/api/me/integrations/anthropic/skills', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key, enabled }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { setMsg({ ok: false, text: d.error ?? 'Não deu certo. Tente de novo.' }); return; }
       refresh();

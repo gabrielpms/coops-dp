@@ -9,6 +9,7 @@ import { Err, Help, SummaryRow, Title } from '../wizard/parts';
 import { chipStyle, label } from '../ds/tokens';
 import { hostOf } from '@/lib/validation';
 import { MONTHS_LONG, STATUS_LONG } from '@/lib/format';
+import { request } from '@/components/net/request';
 
 export type DeliveryForm = { title: string; description: string; initiativeId: string; status: 'ENTREGUE' | 'EM_ANDAMENTO' | 'PAUSADA'; role: string; links: string[]; date: string; impact: string };
 export type DeliveryDraft = Draft<DeliveryForm>;
@@ -34,7 +35,7 @@ export function DeliveryDeck({ personId, editing, initiatives, draft, onDraftCha
   const submit = async () => {
     setBusy(true); setServerError(null);
     try {
-      const r = await fetch(editing ? `/api/people/${personId}/deliveries/${editing.id}` : `/api/people/${personId}/deliveries`, { method: editing ? 'PATCH' : 'POST', headers: { 'content-type': 'application/json' },
+      const r = await request(editing ? `/api/people/${personId}/deliveries/${editing.id}` : `/api/people/${personId}/deliveries`, { method: editing ? 'PATCH' : 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ title: form.title.trim(), description: form.description.trim(), initiativeId: form.initiativeId || null, status: form.status, role: form.role.trim(), impact: form.impact, date: form.date, links: form.links }) });
       const data = await r.json();
       if (!r.ok) { setServerError(data.error ?? 'Não deu para salvar. Tente de novo.'); return; }

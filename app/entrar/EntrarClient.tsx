@@ -6,6 +6,7 @@ import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { Spinner } from '@/components/ds/ScreenLoader';
 import { PasswordField } from '@/components/ds/PasswordField';
 import { label } from '@/components/ds/tokens';
+import { request } from '@/components/net/request';
 
 export function EntrarClient({ next }: { next?: string }) {
   const { go } = useCoopsRouter();
@@ -15,7 +16,7 @@ export function EntrarClient({ next }: { next?: string }) {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setError('');
     try {
-      const r = await fetch('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(v) });
+      const r = await request('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(v) });
       const d = await r.json();
       if (!r.ok) { setError(d.error ?? 'Não foi possível entrar.'); setBusy(false); return; }
       if (d.provisional) go(`${d.next}${next ? `?next=${encodeURIComponent(next)}` : ''}`);

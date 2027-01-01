@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { mimeOf } from '@/lib/material';
 import { isPicture, prepareImage } from './prepareFile';
+import { request } from '@/components/net/request';
 
 type Failure = { error?: string; code?: string };
 /** Partes de uma captura que ainda não foram. O envio para na que falhou, para as partes ficarem em ordem na mesa. */
@@ -15,16 +16,16 @@ export function useMaterialUpload({ api, onStart, onFail, onNotice, refresh }: {
   /** Pede a URL, envia direto ao armazenamento e confirma. Devolve null quando deu certo. */
   const sendOne = async (kind: string, file: File): Promise<{ data: Failure; fallback: string } | null> => {
     let id: string | undefined;
-    const undo = () => id && fetch(`/api/attachments/${id}`, { method: 'DELETE' }).catch(() => {}); // sem isto, tentar de novo poderia repetir a parte
+    const undo = () => id && request(`/api/attachments/${id}`, { method: 'DELETE' }).catch(() => {}); // sem isto, tentar de novo poderia repetir a parte
     try {
       const mime = mimeOf(file.name, file.type || 'application/octet-stream');
-      const res = await fetch(`${api}/attachments`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, name: file.name, mime, size: file.size }) });
+      const res = await request(`${api}/attachments`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, name: file.name, mime, size: file.size }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) return { data, fallback: 'Não deu para enviar. Tente de novo.' };
       id = data.attachment.id;
-      const put = await fetch(data.uploadUrl, { method: 'PUT', headers: { 'content-type': mime }, body: file });
+      const put = await request(data.uploadUrl, { method: 'PUT', headers: { 'content-type': mime }, body: file }, null);
       if (!put.ok) { await undo(); return { data: {}, fallback: 'O envio falhou. Tente de novo.' }; }
-      const ok = await fetch(`/api/attachments/${id}`, { method: 'PATCH' });
+      const ok = await request(`/api/attachments/${id}`, { method: 'PATCH' });
       if (!ok.ok) { const why = await ok.json().catch(() => ({})); await undo(); return { data: why, fallback: 'O envio não foi confirmado.' }; }
       return null;
     } catch { await undo(); return { data: {}, fallback: 'Sem conexão. Tente de novo.' }; }

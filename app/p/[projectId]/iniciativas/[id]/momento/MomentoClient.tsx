@@ -17,6 +17,7 @@ import { inAnotherDialog, trapTab } from '@/components/ds/trapTab';
 import { TOOL_ICON_PARTS } from '@/components/ds/icons/ToolIcons';
 import { label, mono } from '@/components/ds/tokens';
 import { MOMENTS, type Tool } from '@/lib/tools';
+import { request } from '@/components/net/request';
 
 type RCard = { id: string; title: string; tag: string; description: string; impact: string; effort: string; metric: string; nextStep: string; decision: Decision | null; /** nome de quem decidiu; nulo se pendente ou decidida antes de isso ser gravado */ decidedBy: string | null; note: string };
 type Facet = 'how' | 'notes' | 'talk';
@@ -76,7 +77,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
     if (existing) { setError(null); setOpenCard(null); setGrid(false); setOpenPlay(existing.id); return; }
     setBusy(true); setError(null);
     try {
-      const res = await fetch(`${api}/plays`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ toolId }) });
+      const res = await request(`${api}/plays`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ toolId }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { setError(data.error ?? 'Não deu para jogar a carta.'); if (data.code === 'CLOSED') refresh(); return; }
       setOpenCard(null); setGrid(false); setOpenPlay(data.play.id); setWait(true); // abre assim que a página recarregar com o deck novo

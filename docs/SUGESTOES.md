@@ -28,6 +28,7 @@ Ideias do PM para a Coops, à espera da decisão do Gabriel. O que ele aceita vi
 | 32 | **"1 skill", no singular** | Manager e IC | A carta vazia de Skills diz "1 skills do projeto" quando há uma só. | Pequeno | Revisão do designer em `acertos-perfil` |
 | 33 | **Sugerir direto da skill com nota baixa** | Manager | O manager dá a nota em Skills e precisa ir ao Brain gym para indicar o que estudar. Abrir a sugestão dali, já ligada à skill, junta os dois passos. | Pequeno | `docs/iniciativas/sugerir-conteudo/especificacao.md` |
 | 34 | **"Estudando" com o mesmo número no perfil e no Brain gym** | IC e manager | O perfil conta como "estudando" também o que ainda está na fila, com 0%; o Brain gym separa os dois. | Pequeno | Revisão do designer em `sugerir-conteudo` |
+| 35 | **O foco do teclado fica no botão ao enviar** | IC e manager | Ao salvar um deck, o botão desliga durante a espera e perde o foco. Quem usa teclado ou leitor de tela precisa achar o botão de novo para tentar outra vez. Vale para todos os decks. | Pequeno | `docs/iniciativas/envio-sem-resposta/especificacao.md`, "Decisões" |
 
 O que já entrou na fila ou foi entregue saiu desta tabela.
 
