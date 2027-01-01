@@ -155,7 +155,7 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
             const pct = Math.round((it.progress / it.total) * 100), st = state(it);
             return (
               <Card key={it.id} as="article" size="grow" className="coops-card bg-item" data-card-id={it.id} bg={st === 'concluido' ? 'var(--ink-300)' : 'var(--deck-brain)'}>
-                <CardTop big={`${pct}%`} bigLabel={STATE_LABEL[st]} icon={<span className="bgi-wrap" style={{ flex: 'none', width: 56, height: 56, lineHeight: 0 }}><span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>{STUDY_META[it.type].label}</span><StudyTypeIcon type={it.type} /></span>} />
+                <CardTop big={`${pct}%`} bigLabel={STATE_LABEL[st]} icon={<span className="bgi-wrap" style={{ flex: 'none', width: 56, height: 56, lineHeight: 0, ['--bgi' as string]: 'var(--card)' }}><span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>{STUDY_META[it.type].label}</span><StudyTypeIcon type={it.type} /></span>} />
                 <button type="button" className="bg-open" aria-label={`Abrir ${it.title}`} onClick={(e) => { setNotes(it.notes); openCard(it.id, e.currentTarget.closest('.coops-card') ?? e.currentTarget); }}>
                   <StudyTitle>{it.title}</StudyTitle>
                   <span className="bg-sub">{STUDY_META[it.type].label}{it.skillName ? ` · ${it.skillName}` : ''}</span>
@@ -166,8 +166,8 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
               </Card>
             );
           })}
-          {isOwn ? filter !== 'sugestoes' && <AddCard title={items.length ? 'Novo conteúdo' : 'Adicionar o primeiro conteúdo'} sub="Livro, curso, vídeo, artigo, podcast ou link" onClick={() => setSheet({ k: 'pick' })} />
-            : <AddCard title="Sugerir conteúdo" sub={`Livro, curso, vídeo, artigo, podcast ou link. ${fn} escolhe se põe na fila.`} onClick={() => setSheet({ k: 'pick' })} />}
+          {isOwn ? filter !== 'sugestoes' && <AddCard size="grow" title={items.length ? 'Novo conteúdo' : 'Adicionar o primeiro conteúdo'} sub="Livro, curso, vídeo, artigo, podcast ou link" onClick={() => setSheet({ k: 'pick' })} />
+            : <AddCard size="grow" title="Sugerir conteúdo" sub={`Livro, curso, vídeo, artigo, podcast ou link. ${fn} escolhe se põe na fila.`} onClick={() => setSheet({ k: 'pick' })} />}
         </div>
         {!isOwn && items.length === 0 && <p style={{ margin: 0, color: 'var(--ink-300)' }}>{fn} ainda não adicionou conteúdos ao Brain gym.</p>}
         {items.length > 0 && <p style={{ margin: 0, color: 'var(--ink-300)', fontSize: 'var(--fs-14)' }}>{items.length} {plural(items.length, 'conteúdo', 'conteúdos')} no deck.</p>}
@@ -194,7 +194,7 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
               <div style={{ display: 'flex', justifyContent: 'space-between', ...mono, fontSize: 'var(--fs-11)' }}><span>PROGRESSO</span><span>{Math.round((cur.progress / cur.total) * 100)}%</span></div>
               {controls(cur)}
             </div>
-            <span style={{ fontSize: 'var(--fs-14)' }}><b>Skill </b>{cur.skillName || 'nenhuma'}{cur.url && <> · <a href={/^https?:\/\//i.test(cur.url) ? cur.url : `https://${cur.url}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontWeight: 600 }}>abrir conteúdo{'\u00a0'}↗</a></>}</span>
+            <span style={{ fontSize: 'var(--fs-14)' }}><b>Skill </b>{cur.skillName || 'nenhuma'}{cur.url && <>{' '}<span style={{ whiteSpace: 'nowrap' }}>· <a href={/^https?:\/\//i.test(cur.url) ? cur.url : `https://${cur.url}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontWeight: 600 }}>abrir conteúdo{'\u00a0'}↗</a></span></>}</span>
             {cur.suggestedReason && <SuggestionReason by={cur.suggestedBy}>{cur.suggestedReason}</SuggestionReason>}
             <label htmlFor="bg-notas" style={{ ...mono, fontSize: 'var(--fs-11)', color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>ANOTAÇÕES</label>
             <TextArea id="bg-notas" rows={4} readOnly={!isOwn} value={notes} onChange={(e) => setNotes(e.target.value)} />

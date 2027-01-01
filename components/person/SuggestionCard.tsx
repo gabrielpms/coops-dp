@@ -82,7 +82,7 @@ export function SuggestionDetail({ onClose, ...actions }: Actions & { onClose: (
         </div>
         <FocusClose onClick={onClose} />
       </div>
-      <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.5 }}><b>Skill </b>{s.skillName || 'nenhuma'} · {s.total}{'\u00a0'}{m.unit}{s.url && <> · <a href={/^https?:\/\//i.test(s.url) ? s.url : `https://${s.url}`} target="_blank" rel="noopener noreferrer" aria-label={`Abrir conteúdo: ${s.title}, em outra aba`} style={{ color: 'var(--ink-900)', fontWeight: 600 }}>abrir conteúdo{'\u00a0'}↗</a></>}</span>
+      <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.5 }}><b>Skill </b>{s.skillName || 'nenhuma'} · {s.total}{'\u00a0'}{m.unit}{s.url && <>{' '}<span style={{ whiteSpace: 'nowrap' }}>· <a href={/^https?:\/\//i.test(s.url) ? s.url : `https://${s.url}`} target="_blank" rel="noopener noreferrer" aria-label={`Abrir conteúdo: ${s.title}, em outra aba`} style={{ color: 'var(--ink-900)', fontWeight: 600 }}>abrir conteúdo{'\u00a0'}↗</a></span></>}</span>
       <span style={{ fontSize: 'var(--fs-14)', overflowWrap: 'anywhere' }}>Sugerido por {author(s)} · {ago(s.createdAt)}{s.status === 'RECUSADA' && '. Ficou para “Agora não”, e só você vê.'}</span>
       {s.reason && <SuggestionReason by={author(s)}>{s.reason}</SuggestionReason>}
       {canAct(s, isOwn) && <SuggestionActions {...actions} light />}

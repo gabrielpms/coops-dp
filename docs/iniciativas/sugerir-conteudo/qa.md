@@ -46,3 +46,45 @@ Nenhum bloqueia ou é importante. Detalhe:
 
 - Quem responde direto no Brain gym continua com a Novidade da sugestão como não lida.
 - "Baixar meus dados" traz as sugestões recebidas, como pede o critério 11, mas não as que o manager escreveu. Comentários feitos em registros de outras pessoas entram no arquivo de quem escreveu.
+
+## Rodada 2 · 01/01/2027 · APROVADO
+
+Commit cce2dba: as sugestões dentro da lista, com tag e filtro. Build de produção e banco descartável próprio. O servidor e a API não mudaram desde a rodada 1.
+
+- **Base:** typecheck sem erros, 880 testes e `next build` completo.
+- **Roteiro:** `e2e/sugerir-conteudo.mjs` passou em duas rodadas seguidas, com 232 checagens em cerca de 130 s, sem erro no console. A revisão do dev não perdeu cobertura: o que saiu testava partes que saíram da tela. Acrescentei a parte `conteudos`, porque a carta de conteúdo mudou de formato e quase não era testada.
+- **Regressão:** `person-flow`, `acertos-perfil` e `novidades` passaram.
+
+### Critérios de aceite
+
+| # | Resultado | Como verifiquei |
+|---|---|---|
+| 1 | Passou | As duas entradas de "Sugerir conteúdo", com o deck vazio e com conteúdos. |
+| 2 | Passou | Só com título e com tudo; erros sem perder o texto; clique duplo cria uma. Enviar com "Na fila" ativo vai para "Todos", sem gravar. |
+| 3 | Passou | O rascunho volta e não se mistura. |
+| 4 | Passou | Tag, quem sugeriu, motivo e link na carta aberta. Antes dos conteúdos em "Todos", também em "Sugestões" e nunca nos outros filtros. Cada número é o de cartas mostradas. O total do deck, o perfil, Skills e ciclos não contam sugestão. |
+| 5 | Passou | Entra depois das sugestões, com 0% e "NOVA". O filtro não muda, os botões travam e um clique duplo cria um só. |
+| 6 | Passou | Pela lista e pela carta aberta. Para quem sugeriu, só no fim de "Sugestões", cinza e sem ação. Outro manager não recebe a recusa nem na contagem. |
+| 7 | Passou | Pela lista e pela carta aberta; quem está com a tela antiga recebe o aviso. |
+| 10 | Passou | Deck vazio, com uma e com várias, e selo com conteúdos. |
+| 12 | Passou | 1280 e 390 px, textos longos, toques de 44 px, teclado, foco, nomes acessíveis e movimento reduzido. |
+
+Os critérios 8, 9, 11 e 13 não mudaram; o roteiro os repetiu e passaram.
+
+**Carta de conteúdo:** 5, 10, 20 e 60 blocos (1, 1, 2 e 6 linhas), título longo e palavra de 120 letras, sempre com o título na mesma altura da sugestão. Os botões − e +, o toque nos blocos, os limites, a falha ao salvar, as anotações, o power up e a remoção funcionam. O manager só lê. A preferência de filtro é respeitada, e "Sugestões" nunca é gravado.
+**Design:** comparei com o protótipo novo; bate.
+
+### Problemas
+
+O detalhe da rodada 1, o rosa na carta "Agora não", está corrigido. Nenhum bloqueia ou é importante. Detalhes:
+
+1. **O "›" some em título cortado** (`designer`). Com mais de 4 linhas, o corte leva o sinal junto. A carta continua abrindo.
+2. **Conteúdo concluído com resto de rosa** (`dev-frontend`). O ícone fica rosa na carta cinza. Já era assim antes desta entrega; `--bgi` resolve.
+
+### GitHub
+
+A rodada do commit cce2dba (53158982785) falhou em um roteiro: `decidir-em-conjunto`, na checagem "(22) alvos de editar", da tela de iniciativas. Esta entrega não mexe nessa tela, e aqui o roteiro passou 3 vezes em 3. Parece instável, mas não confirmei a causa. Rodar de novo antes do merge.
+
+### Não testado
+
+Leitor de tela real, Safari, Firefox e aparelho físico.
