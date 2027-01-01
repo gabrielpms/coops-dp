@@ -66,50 +66,59 @@ Nos critérios 2 a 8, "área" passa a ser a tag e o detalhe que ela abre.
 
 ## Design
 
-Protótipo: [prototipo.html](prototipo.html). A barra no topo troca quem vê e o estado, e simula falha ao salvar e pessoa sem conta; ela não faz parte da plataforma. Banner, Power ups e decks estão resumidos ali, só como contexto: no app, não mudam.
+Recomendada: o nível ao lado do cargo, com a escada dentro do banner. Protótipo: [prototipo.html](prototipo.html). As outras cinco soluções e a comparação estão em [opcoes.html](opcoes.html). A barra no topo do protótipo troca quem vê e o estado, e não faz parte da plataforma.
 
 ### Decisões
 
-- **Onde entra.** Seção própria entre o banner e "Power ups". Continua a identidade da pessoa (nome, cargo, posição, nível) e não mexe no banner nem na grade de decks. É um componente independente: a linha do tempo pode entrar antes ou depois, sem dividir layout.
-- **O que se lê.** Nome da posição como título da seção e duas cartas: o nível atual, cheia, e o próximo, tracejada (`data-pending`, o desenho do que ainda não é do deck). Lado a lado no desktop e empilhadas até 620 px.
-- **Altura.** Cada texto fecha em 4 linhas, com "Ver tudo" só quando não cabe. Com os textos sugeridos, a área tem cerca de 220 px em 1280 e 440 px em 390. Com nomes e textos no limite, 310 px e 695 px, em vez de crescer com os 2000 caracteres.
-- **Sem promessa.** "O que se espera", nunca "o que falta". Sem porcentagem, barra ou prazo.
-- **Quem vê.** Uma linha com cadeado, como na Saúde.
-- **Responsabilidades da posição** (`responsibilities`) não aparecem na área: o critério 2 pede só os níveis.
+- **A tag fica na linha do cargo, e não na fila de pills.** O cargo já diz "Product Designer"; a tag só acrescenta o nível. Em 390 px, o banner cresce cerca de 27 px fechado, contra 58 px com mais uma pill.
+- **A escada em miniatura na tag** mostra a altura sem clique: um traço por nível, cheio até o atual. Só de 2 a 6 níveis; fora disso, só o nome.
+- **Abre dentro do banner**, logo abaixo da tag, e empurra as pills. Não escurece a tela nem tira a pessoa do perfil. É uma carta só, sem caixas dentro.
+- **Começa no próximo nível.** O título é "O que falta para Sênior", com as palavras do Gabriel. O nível atual aparece na escada, e o texto dele está a um toque.
+- **A escada inteira se lê.** Cada nível é um toque. Nenhuma conta, nota ou prazo.
+- **Jornada em uma linha.** "3 objetivos na Jornada →" responde se a pessoa já trabalha nisso. A lista com progresso já está no deck da Jornada, na mesma página.
+- **Responsabilidades dentro do nível atual**, em "Em todos os níveis".
+
+**O que se perde:** os textos do nível atual e do próximo não ficam lado a lado; responsabilidades pedem um toque; e, ao abrir, o resto do perfil desce (cerca de 300 px em 1280 e 360 px em 390).
 
 ### Componentes
 
 | Uso | Componente |
 |---|---|
-| Cartas dos níveis | `components/ds/Card.tsx`: `Card` `as="article"` `size="free"` com `className` próprio (sem `coops-card`, que inclina e sugere clique), `CardKicker`, `CardTitle` |
-| Textos | `components/ds/LongText.tsx`, `lines={4}`, `about` com o nome do nível |
-| Ícone | `IconRank` de `components/ds/icons/AdminIcons.tsx`, sobre quadro de 44 px em `var(--deck-agente)`; some até 620 px. Serve também à Novidade `POSICAO` |
-| Ações | `Button`/`ButtonLink`: "Mudar" `ghost` `compact`; "Definir posição", "Escolher nível" e "Criar posição" `accent` `sm` com `color="var(--deck-agente)"` |
-| Deck | `BottomSheet`, `QuestionDeck`, `Title`, `Help`, `Err`, `SummaryRow`, como em `components/team/PersonSquadDeck.tsx` |
-| Escolhas do deck | `components/ds/RadioPills.tsx`, que já tem 44 px, ✓ e setas. Não usar `chipStyle` (38 px) |
+| Tag e carta | Novos, em `components/person/PositionTag.tsx` (sugestão), dentro de `.h06` em `ProfileClient.tsx` |
+| Textos longos | `components/ds/LongText.tsx` |
+| Ações | `Button` `outline` `compact` para "Mudar" e `dark` `sm` para "Escolher nível"; `CoopsLink` para os links |
+| Deck de mudar | `PersonPositionDeck.tsx`, na `BottomSheet` com `portal` |
 
-**Novos**, em `components/person/`: `PositionArea.tsx` (a seção e os estados) e `PersonPositionDeck.tsx` (o deck). O CSS a levar está marcado como "NOVO" no protótipo: as classes `pos-*` em `styles/profile.css`, e a regra que deixa o "Ver tudo" legível em carta `data-pending`, em `styles/card.css`.
+**Do que já foi construído**
+- **Fica:** `PersonPositionDeck.tsx`, a Administração, a Novidade e, em `PositionArea.tsx`, o estado (`shown`, `saved`, `said`, `returnFocus`).
+- **Sai:** a seção entre o banner e "Power ups"; `LevelCard`, `Empty` e o cabeçalho com ícone; as classes `pos-area`, `pos-head`, `pos-tile`, `pos-name`, `pos-card` e `pos-empty`; e a regra de `.ds-long` em carta `data-pending` de `styles/card.css`, que fica sem uso.
+- **CSS novo:** as classes `pn-*` do protótipo, para `styles/profile.css`.
 
-**Ajustes no que existe:**
-- `SummaryRow` tem o rótulo em 10 px. Não muda aqui: a atividade "Toque e leitura no celular", em paralelo, ajusta os textos pequenos em toda a plataforma.
-- A Administração do projeto abre sempre em "Liderança". Passa a aceitar `?aba=posicoes` para abrir em "Posições e níveis"; sem o parâmetro, nada muda.
-- O perfil passa ao deck se a pessoa tem conta (`person.userId`), para o resumo dizer a verdade sobre o aviso.
-
-### Estados da área
+### Estados
 
 `Marina` é o primeiro nome da pessoa.
 
-| Situação | Manager, no perfil de outra pessoa | A própria pessoa |
+| Situação | Na linha do cargo | Ao abrir |
 |---|---|---|
-| Completa | "POSIÇÃO" · nome · "Mudar" · "NÍVEL ATUAL · 2 DE 3" · "PRÓXIMO NÍVEL · O QUE SE ESPERA" · "Só Marina e os managers do projeto veem" | Igual, sem "Mudar" · "Só você e os managers do projeto veem" |
-| Nível mais alto | Só a carta atual, com "É o nível mais alto desta posição." | Igual |
-| Posição de um nível | Só a carta atual, com "É o único nível desta posição." | Igual |
-| Nível sem texto | "Sem descrição ainda." na carta e, uma vez só no pé, "Descrever na Administração →" | "Sem descrição ainda." |
-| Falta o nível | "Falta escolher o nível" · "O nível anterior saiu desta posição." · "Escolher nível", no lugar de "Mudar" | "Falta escolher o nível" · "A liderança do projeto ainda não escolheu o seu nível." |
-| Sem posição | "Posição e nível" · "Marina ainda não tem posição neste projeto." · "Definir posição" | "Posição e nível" · "A liderança do projeto ainda não definiu a sua posição e o seu nível." |
-| Projeto sem posições | "Este projeto ainda não tem posições. Crie a primeira para definir a de Marina." · "Criar posição" | A área não aparece |
+| Completa | "Product Designer" + tag "Pleno" | Escada, com "ATUAL" abaixo de Pleno · "O que falta para Sênior" · o texto do nível |
+| Toque em Pleno | Igual | "Pleno, nível atual" · o texto · "Em todos os níveis" · as responsabilidades |
+| Toque em outro nível | Igual | O nome do nível · o texto |
+| Nível mais alto | Tag "Sênior" | Começa no atual · "É o nível mais alto desta posição." |
+| Posição de um nível | Tag sem a escada | Sem escada · "É o único nível desta posição." |
+| Nível sem texto | Igual | "Sem descrição ainda." Manager: "Descrever na Administração →" |
+| Sem responsabilidades | Igual | "Em todos os níveis" some |
+| Falta o nível | Tag "Falta o nível" | Sem escada · "Falta escolher o nível". Manager: "O nível anterior saiu desta posição." e "Escolher nível" no lugar de "Mudar". Pessoa: "A liderança do projeto ainda não escolheu o seu nível." |
+| Sem posição, manager | "+ Definir posição", tracejada | Abre o deck direto |
+| Sem posição, própria pessoa | "A liderança ainda não definiu o seu nível.", só texto | Não há |
+| Projeto sem posições, manager | "+ Criar a primeira posição", leva a `/admin/[projectId]?aba=posicoes` | Não há |
+| Projeto sem posições, IC · manager no próprio perfil sem posição | Nada | Não há |
 
-O manager no próprio perfil vê o mesmo que a própria pessoa, sem ações; sem posição, a área não aparece.
+**Pé da carta, em todas:** "3 objetivos na Jornada →" ("1 objetivo"; sem objetivos, o link some) · "Mudar", só para o manager em outro perfil · "Só Marina e os managers do projeto veem" ou "Só você e os managers do projeto veem".
+
+**Cargo e posição**
+- Cargo que termina com o nome do nível atual perde esse final: "Product Designer Pleno" vira "Product Designer" + "Pleno". Só na tela; o dado não muda.
+- Sem cargo, o nome da posição entra no lugar de "Sem cargo ainda".
+- Cargo diferente da posição: a carta começa com "Posição: **Product Designer**".
 
 ### Deck
 
@@ -152,12 +161,27 @@ A do nível aparece em "Salvar posição", e não no × da escada: só ali a rem
 
 ### O que a imagem não mostra
 
-- **Abrir.** "Mudar" e "Definir posição" abrem na carta 1, e "Escolher nível", na 2, com a posição já marcada. Trocar de posição desmarca o nível, mesmo ao voltar para a original.
-- **"Sem posição".** "Próxima" pula a carta 2, e "Voltar" retorna à 1. O marcador da carta 2 segue o mesmo desvio.
-- **Depois de salvar.** A sheet fecha, as cartas entram com `coopsRise` (460 ms, a segunda 80 ms depois), e um `role="status"` diz "Posição e nível salvos." ou "Posição tirada." O foco vai para o botão que ficou na área ("Mudar" ou "Definir posição"), porque quem abriu pode ter sumido: usar `returnFocus`.
-- **Um texto aberto.** As cartas passam a alinhar pelo topo, para a vizinha não esticar.
-- **Leitor de tela.** Seção "Posição e nível"; posição em `h2` e níveis em `h3`. "Mudar" se anuncia "Mudar posição e nível".
-- **`prefers-reduced-motion`.** Sem entrada, sem sheet deslizando e sem o gesto da insígnia.
+- **Fechar.** Pela tag ou por Esc. O foco fica na tag, ou volta a ela. Não há botão de fechar, e tocar fora não fecha, porque a carta não cobre nada.
+- **Ao abrir**, a tela rola só o necessário para a carta aparecer (`block: 'nearest'`).
+- **Teclado e leitor de tela.** A tag é um botão com `aria-expanded` e `aria-controls`, e nome "Nível: Pleno. Posição: Product Designer. Ver o que falta para o próximo". A escada é um `tablist`, com setas entre os níveis.
+- **Mudar.** O deck abre por cima, com `portal`: dentro de `.h06`, herdaria o texto centralizado e as animações do banner. Cancelar mantém a carta aberta. Salvar fecha a carta, atualiza a tag e leva o foco a ela; depois de tirar a posição, o foco vai para "+ Definir posição". O `role="status"` continua com "Posição e nível salvos." ou "Posição tirada."
+- **Com a carta aberta**, as animações do banner ao passar o mouse param (`.h06:has(.pn-box)`).
+- **Nomes longos.** A tag desce para a linha de baixo. Na escada, o nome fecha em duas linhas; o nome inteiro está no título.
+- **Linha de pills.** Ganha `align-items: center`.
+- **`prefers-reduced-motion`.** Sem entrada da carta nem movimento na tag.
+
+### Outras informações, na opinião do designer
+
+- **Objetivos da Jornada:** entram, como link.
+- **Desde quando está no nível:** fora por agora. O dado não existe, depende de alguém preencher, e ao lado de "o que falta" pode ser lido como tempo de espera.
+- **Skills com nota mais baixa:** fora, até os níveis dizerem que skills pedem.
+
+### Para o PM ajustar fora desta seção
+
+- **Critério 2:** ao abrir, aparecem a escada com o nível atual e o texto do próximo. O que o atual entrega fica a um toque.
+- **Critério 15:** os objetivos viram um link com a quantidade, sem progresso. As responsabilidades ficam no nível atual. Fecha pela tag ou por Esc.
+- **O que entra, item 2:** a tag mostra o nível; a posição é a do cargo, ou a primeira linha da carta.
+- **Contrato:** `PersonPosition` só tem `level` e `next`. A escada precisa do nome e do texto de todos os níveis da posição, e com isso o IC passa a ler todos.
 
 ## Contrato
 
