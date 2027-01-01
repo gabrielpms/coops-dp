@@ -1,7 +1,7 @@
 # Manager sugere conteúdo no Brain gym
 
-Status: teste
-Pedido em: 01/01/2027 · Branch: claude/project-thread-8t96y8 · PR: a abrir
+Status: pronto para merge
+Pedido em: 01/01/2027 · Branch: claude/project-thread-8t96y8 · PR: https://github.com/gabrielpms/coops-dp/pull/197
 
 ## Pedido
 
