@@ -1,0 +1,141 @@
+# Design: Toque e leitura no celular
+
+Medidas para aplicar como estão. Testadas por CSS injetado em 390 × 844 (calendário e marcadores também em 360), no servidor local: opções dos decks, marcadores, calendário, blocos, título das skills e carta de indicador e de dimensão. As outras saíram da leitura do código. Estilos inline perdem para o CSS só com `!important`: onde a regra abaixo muda no celular, tire a propriedade do inline ou use `!important`, como o projeto já faz.
+
+**Regra geral.** Alvo de 44 × 44. Quando o desenho for menor, o botão tem 44 e fica transparente, e um `<span aria-hidden>` dentro dele leva a borda e o fundo. Não use `::after` para crescer o alvo: o medidor lê a caixa do botão. Falta espaço? Diminua o vão, nunca o alvo.
+
+## 1. Opções dos decks
+
+| Peça | Medida |
+|---|---|
+| `chipStyle` | `minHeight: 44, minWidth: 44, padding: '6px 10px'`. O resto não muda |
+| `removableChip` | `minHeight: 44` |
+| `Choices` (`components/ecosystem/parts.tsx`) | `minHeight: 44, minWidth: 44, padding: '6px 10px'` |
+| Vão entre opções | Continua `--sp-6`, nas duas direções |
+
+O respiro lateral menor faz caber mais opções por linha. No editor de avatar, a carta vai de 2193 para 2273 px (+4%); com 12 px iria a 2373.
+
+## 2. Marcadores do deck (`QuestionDeck`)
+
+Todos os decks de hoje têm até 8 cartas. Em linha própria, 8 × 44 = 352 px cabem nos 358 px de 390. Os marcadores continuam tocáveis e não mudam de função.
+
+- Botão: `width: 44, height: 44`. A barra de 22 × 6 não muda. `.wz-dots` com `gap: 0`.
+- Sai o `data-wide`. A linha própria vira regra em telas estreitas, no lugar de `styles/motion.css:44`:
+
+```css
+.wz-dots{gap:0}
+.wz-dots button{flex:0 1 44px;min-width:0}
+@media (max-width:680px){.wz-nav{flex-wrap:wrap}.wz-dots{order:-1;flex:1 0 100%;justify-content:center}}
+```
+
+Acima de 680 px nada muda de lugar: 8 marcadores, "Voltar" e "Próxima" cabem nos 680 da folha. Se um deck passar de 8 cartas, ou em 360 px com 8, os marcadores encolhem juntos (41 px) e não passam da borda.
+
+## 3. Calendário (`DateCalendar`)
+
+No celular ele vira uma faixa de ponta a ponta da carta. Os dias ficam com 47 × 44 em 390 px e 41 × 44 em 360.
+
+- Dia: `height: 44`. Setas: `44 × 44`. Mês e ano: `minHeight: 44`.
+- Letras dos dias: `--fs-11`, `letterSpacing: 0`.
+- O círculo desenhado do dia escolhido (52 × 46) não muda; ele não recebe toque.
+
+```css
+@media (max-width:520px){
+  .coops-wz-card .tw-cal{margin:0 -28px;border-left:0!important;border-right:0!important;border-radius:0!important;padding:12px 4px!important}
+  .coops-wz-card .tw-cal>div{gap:0!important}
+}
+```
+
+O `-28px` é o respiro da carta. A regra só vale dentro dela, para não vazar na página `/ds`.
+
+## 4. Brain gym: blocos (`bg-blk`)
+
+O botão fica transparente (`padding: 0; border: 0; display: flex; align-items: center`) e um `<span>` com `width: 100%` leva o desenho de hoje.
+
+| | Até 10 blocos | 20 blocos |
+|---|---|---|
+| Altura do botão | 44 | 24 |
+| Altura do desenho | 30 na lista, 36 na carta aberta (como hoje) | 14 (como hoje) |
+| `row-gap` / `column-gap` | 0 / `--sp-4` | 0 / `--sp-4` |
+
+Para quem só lê (`<span>`), nada muda. A largura é uma exceção: veja a seção 9.
+
+## 5. Cartas em que o título é o botão
+
+Uma classe nova em `styles/card.css`, somada à atual:
+
+```css
+.ds-card-open{box-sizing:border-box;min-height:44px;padding:14px 0 8px!important;margin-bottom:-8px!important}
+```
+
+- **Skills:** no botão do nome, que hoje não tem classe. Mantém `marginTop: 'auto'`. A carta de quem se avalia continua com 340 px; a do manager, com as duas filas de notas, não foi medida.
+- **Jornada:** nos três `.jr-open`. O de "Progresso do ciclo" leva também `marginTop: -14`, porque o rótulo fica logo acima.
+- **Brain gym:** em `.bg-open`, com `marginTop: -14`, também na carta de sugestão.
+
+O respiro ocupa o vão que já existe, e o nome fica no mesmo lugar. O foco contorna a área toda.
+
+## 6. Carta de indicador e de dimensão (`EcoFocus`)
+
+Até 680 px, a ordem passa a ser título, valor (ou notas de 1 a 5), descrição e ficha. Acima disso continuam as duas colunas. Classes: `eco-fx-cols` na linha das colunas, `eco-fx-desc` na descrição, `eco-fx-side` na coluna da direita e `eco-fx-box` nas duas caixas (`face.big` e `rule.score`).
+
+```css
+@media (max-width:680px){
+  .eco-fx-cols{gap:16px!important}
+  .eco-fx-side{display:contents!important}
+  .eco-fx-box{order:-1;flex:1 1 100%}
+  .eco-fx-desc,.eco-fx-side>dl{flex:1 1 100%!important}
+  .eco-fx-side>dl{order:1}
+}
+@media (max-width:520px){
+  .eco-fx-head{gap:10px!important}
+  .eco-fx-head>:first-child{width:44px!important;height:44px!important}
+}
+```
+
+Com título de 4 linhas, "R$ 1.250.000" e 900 caracteres de descrição, a caixa do valor termina em 514 px e o rodapé começa em 684. Antes, ela começava em 1020. Na dimensão, termina em 347. A descrição continua inteira, sem "ver mais".
+
+## 7. Outros controles
+
+| Peça | Medida |
+|---|---|
+| Posição: subir, descer, remover (`RowButton`) | Botão 44 × 44 transparente, desenho de 36 × 36 no `<span>`. Os três num `<span>` com `display: flex; gap: 0` |
+| Linha da escada (`.pw-row`) | `padding: '4px 0 4px 10px'`. Até 480 px, `margin-left: 0`, para sobrar largura para o nome; o número já diz a ordem |
+| `pw-seg`, "Usar sugestão" | `minHeight: 44` |
+| `pw-link` "Editar" / "Descrever" | `minHeight: 44, minWidth: 44`; o `<li>` passa a `padding: '0 14px 12px'` |
+| `.coops-abtn`, `.coops-apill` | `min-height: 44px` |
+| Marca "coops." | `display: 'inline-flex', alignItems: 'center', minHeight: 44` |
+| Nota do manager em Skills | `height: 44` |
+| Links e anexos da mesa, das entregas e dos registros; "abrir conteúdo ↗"; "Abrir o deck →" | `display: 'inline-flex', alignItems: 'center', minHeight: 44, minWidth: 44`. Em lista, o vão entre eles vira 0 |
+| "Ver todas as cartas" | `minHeight: 44` |
+| "Suposições do agente" | `<details>` com `padding: '0 16px'`; `<summary>` com `padding: '12px 0', lineHeight: '20px'`; a lista ganha `paddingBottom: 12` |
+| Remover link (folha da mesa) | `minHeight: 44` |
+| Abas do painel do cadastro e do convite | Trocam o destaque, então são controles. Botão `height: 44, minWidth: 44`, transparente, com a barra de 10 px dentro; a fila ganha `margin: '-17px 0'` |
+| Botões da carta de projeto no hub | `padding: '0 8px'`. Em 360 px, "Gestão de time" não cabe com 18 |
+| `.coops-mban-btn` | `max-width: 100%` |
+
+Não consegui repetir os 6 px de "Iniciativas" e "+ Adicionar liderança" em 390: paradas, as duas telas ficam dentro da borda. Meça de novo depois da animação de entrada, com os dados do roteiro que acusou.
+
+## 8. Textos de 11 px
+
+`--fs-9`, `--fs-9-5`, `--fs-10` e `--fs-10-5` saem de `styles/tokens.css`, e todo uso vira `--fs-11`. `label(9.5)`, `label(10)` e `label(10.5)` viram `label(11)`, com o mesmo espaçamento. O mesmo vale para os tamanhos fixos em `avisos.css`, `deck-motion.css` e `.s11-minit`. Onde o texto aperta:
+
+| Onde | Ajuste |
+|---|---|
+| `.coops-newtag` | `font-size: 11px`, `padding: 3px 9px` (21 px de altura) |
+| `.coops-nbadge` | `font-size: 11px`, `padding: 3px 10px` (21 px, hoje 22) |
+| `.coops-peek` | Rótulo `font: 11px/1`, `white-space: nowrap`; a ficha passa a `padding: 6px 14px`. O rótulo sobe e o título aparece mais do que hoje |
+| "PROJETO" e "MANAGER" no cabeçalho | `lineHeight: 1.2`. O nome do projeto continua cortando com "…" |
+| "NOTA DE {NOME}" em Skills e Saúde | `textAlign: 'right', overflowWrap: 'anywhere'` e `minWidth: 0` na coluna: nome longo quebra |
+| Pontas das escalas ("COMEÇANDO" / "SINAL ATINGIDO", menor / maior) | `gap: 'var(--sp-8)'` e `textAlign: 'right'` no segundo texto |
+| Selos em pílula (categoria, "EM ANDAMENTO", `CardTag`) | Mesmo respiro; quebram de linha inteiros, nunca no meio |
+
+## 9. Exceções
+
+Para o PM registrar em "Decisões" e o roteiro conhecer:
+
+| Peça | Tamanho | Por quê | Caminho de 44 px |
+|---|---|---|---|
+| Blocos do Brain gym (`.bg-blk`) | 25 × 44 com 10 blocos, 25 × 24 com 20. Com 5, 53 × 44 | 10 por linha não cabem na carta, e quebrar em mais linhas dobraria a altura dela | Os botões − e + na mesma carta chegam a qualquer valor |
+| Dias do calendário abaixo de 390 px | 41 × 44 em 360 | 7 × 44 = 308, e a carta tem 299 | Não há. Passa do mínimo de 24 px do WCAG 2.5.8 |
+| Marcadores com 8 cartas abaixo de 390 px | 41 × 44 em 360 | 8 × 44 = 352, e a folha tem 328 | "Voltar" e "Próxima" |
+
+No roteiro, em 390 px, só `.bg-blk` fica fora da regra de 44, com mínimo de 24 × 24.

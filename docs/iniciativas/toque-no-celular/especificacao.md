@@ -1,6 +1,6 @@
 # Toque e leitura no celular
 
-Status: design
+Status: desenvolvimento
 Pedido em: 01/01/2027 · Branch: claude/project-thread-m2eqbn · PR:
 
 ## Pedido
@@ -74,9 +74,22 @@ Os roteiros de `e2e/` rodaram em 390 px com um medidor que anota, em cada tela a
 
 ## Design
 
-Existentes: `chipStyle` e `removableChip` (`components/ds/tokens.ts`), `QuestionDeck`, `DateCalendar`, `styles/avisos.css`, `EcoFocus`. Nenhum componente novo.
+Medidas exatas de cada peça: [design.md](design.md). Não há protótipo, porque não há área nova.
+
+- **Opções dos decks:** 44 de altura e largura mínimas, com o mesmo vão e 2 px a menos de respiro de cada lado. O editor de avatar cresce 4%.
+- **Marcadores do deck:** 44 × 44, em linha própria até 680 px. Cabem as 8 cartas do maior deck de hoje.
+- **Calendário:** no celular, vira uma faixa de ponta a ponta da carta, com dias de 47 × 44.
+- **Blocos do Brain gym:** o desenho não muda. A área tocável vai a 44 de altura até 10 blocos e a 24 com 20.
+- **Título que abre a carta:** classe nova `.ds-card-open` em `styles/card.css`, que aumenta a área e deixa o nome no lugar.
+- **Carta de indicador e de dimensão:** até 680 px, o valor ou as notas vêm antes da descrição.
+- **Textos:** os tamanhos abaixo de 11 px saem da escala e viram `--fs-11`.
+- **Exceções:** blocos do Brain gym em 390 px (− e + têm 44); dias do calendário e marcadores de 8 cartas só abaixo de 390 px (41 × 44).
+
+Existentes: `chipStyle` e `removableChip` (`components/ds/tokens.ts`), `Choices` (`components/ecosystem/parts.tsx`), `QuestionDeck`, `DateCalendar`, `styles/avisos.css`, `EcoFocus`. Nenhum componente novo.
 
 ## Decisões
 
 - 01/01/2027: sem discovery e sem área nova. O designer define as medidas e revisa as telas prontas, pela regra do Gabriel de 31/12 (PM).
 - 01/01/2027: as peças mudam em todas as larguras, e não só no celular, porque tablets e notebooks também têm toque e uma medida só é mais simples de manter (PM).
+- 01/01/2027: exceções aceitas ao critério 1 (PM, por proposta do designer). **Blocos do Brain gym:** 25 px de largura com 10 ou 20 blocos, porque não cabem mais largos na carta; os botões − e +, de 44 px, chegam a qualquer valor. **Abaixo de 390 px**, os dias do calendário e os marcadores de um deck com 8 cartas ficam com 41 × 44.
+- 01/01/2027: as abas do painel do cadastro trocam o destaque ao toque, então contam como controle e ganham 44 px (designer).
