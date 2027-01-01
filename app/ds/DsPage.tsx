@@ -162,7 +162,7 @@ export function DsPage() {
       <Sec t="Carregamento"><LoaderDemo /></Sec>
       <Sec t="Vídeo" d="VideoPlayer de components/ds, o mesmo da landing: recebe vídeo, capa, ponto de início e cenas. A aparência mora em styles/video.css."><VideoDemo /></Sec>
       <GroupHead id="icones" title="Ícones e avatares" desc="Um ícone animado por deck, tipo e pergunta; o avatar da pessoa." />
-      <Sec t="Avatar"><div style={row}>
+      <Sec t="Avatar" d="Parado por padrão. Com reage, a pessoa olha, sorri e inclina a cabeça quando alguém aponta a área data-reage em volta dela: veja em Cartas do app, Cabeçalho e Banner do deck."><div style={row}>
         {HAIRS.map((h, i) => <Avatar key={h} hairStyle={h} skin={SKINS[i % SKINS.length]} bg={BGS[i % BGS.length]} shirtStyle={SHIRTS[i % SHIRTS.length]} crown={i % 4 === 0} glasses={i % 3 === 0} size={96} label={h} />)}
       </div></Sec>
       <Sec t="Editor de avatar" d="AvatarEditor, a carta de avatar do cadastro e dos seus dados."><AvatarEditorDemo /></Sec>

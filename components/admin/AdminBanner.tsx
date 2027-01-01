@@ -13,7 +13,7 @@ export function AdminBanner({ view, title, desc, back, meAvatar, onMe, cta }: {
   view: BannerView; title: string; desc: string; back: { href: string; label: string }; meAvatar: AvatarConfig; onMe?: () => void;
   cta?: { label: string; onClick: () => void } | null;
 }) {
-  return <OpenDeckBanner bg={BANNER_BG[view]} icon={<BannerIcon kind={view} bg={BANNER_BG[view]} />} title={title} desc={desc} back={back} avatar={{ ...meAvatar, crown: false }} onTile={onMe} tileLabel="Ver os seus dados" cta={cta} />;
+  return <OpenDeckBanner bg={BANNER_BG[view]} icon={<BannerIcon kind={view} bg={BANNER_BG[view]} />} title={title} desc={desc} back={back} avatar={{ ...meAvatar, crown: false }} parado onTile={onMe} tileLabel="Ver os seus dados" cta={cta} />;
 }
 
 /** Carta do deck aberto (340 px): ícone, número grande, rótulo mono, kicker, título e rodapé. */

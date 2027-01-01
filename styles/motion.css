@@ -39,7 +39,7 @@
 .hb-av{transition:transform .2s ease,box-shadow .2s ease}.hb-av:hover{transform:scale(1.06)}.hb-av:focus-visible{outline:3px solid var(--lilac-300);outline-offset:3px}
 .hb-item{transition:background .18s ease}.hb-item:hover,.hb-item:focus-visible{background:var(--ink-700);outline:none}
 @keyframes hbPop{from{opacity:0;transform:scale(.9) translateY(-6px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.hb-av,.hb-item{transition:none}}
+@media (prefers-reduced-motion:reduce){.hb-av,.hb-item{transition:none}.hb-av:hover{transform:none}}
 
 /* Coops · cadastro de projeto (deck de perguntas) */
 .wz-nav{scroll-margin-bottom:var(--sp-20)}
@@ -334,7 +334,8 @@ button.wz-skill-name{text-decoration:underline dotted;text-underline-offset:4px}
 .coops-sig .coops-info.coops-info:is(:hover,[aria-expanded="true"])::before{background:color-mix(in srgb,var(--ink-900) 14%,transparent)}
 .coops-sig .coops-info.coops-info:focus-visible{outline:none}
 .coops-sig .coops-info.coops-info:focus-visible::before{outline:2px solid var(--ink-900)}
-@media (prefers-reduced-motion:reduce){.coops-sig{transition:none}}
+/* movimento reduzido: a carta não salta, para nenhum rosto sair do lugar; a borda e a sombra já mostram o destaque */
+@media (prefers-reduced-motion:reduce){.coops-sig{transition:none}:is(.coops-m,.coops-sig):is(:hover,:focus-visible,:active,:has(:focus-visible)){transform:none!important}}
 
 /* Entrada de cartas novas: sobem com fade, em sequência (até a 8ª). `backwards` solta o estado final e deixa hover/active livres.
    A cortina entre páginas (base.css) cobre os primeiros ~300 ms, então a entrada começa depois dela para ser vista. */

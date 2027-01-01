@@ -20,7 +20,7 @@ const SEATS: Record<number, Pos[]> = {
 };
 const CARDS = ['var(--deck-jornada)', 'var(--deck-brain)', 'var(--lilac-300)', 'var(--deck-skills)'];
 
-/** Carta do squad na tela Time: mesa redonda com as pessoas sentadas em volta e as cartas no centro (Coops05-Time). */
+/** Carta do squad na tela Time: mesa redonda com as pessoas sentadas em volta e as cartas no centro (Coops05-Time). A mesa olha para o mouse, e sorri quem está mais perto dele. */
 export function SquadTableCard({ href, squad, seats, cardId }: { cardId?: string; href: string; squad: { id: string; name: string; description?: string }; seats: Seat[] }) {
   const n = seats.length;
   const small = n <= 3; // até 3 lugares: mesa maior e avatares maiores
@@ -32,7 +32,7 @@ export function SquadTableCard({ href, squad, seats, cardId }: { cardId?: string
   const cards = small ? { w: 26, h: 34, top: 115, r: 5, lefts: [45, 73, 101, 129] } : { w: 20, h: 27, top: 89, r: 4, lefts: [60, 80, 100, 120] };
   const empty = n === 0;
   return (
-    <CoopsLink className="coops-m coops-enter" data-card-id={cardId} href={href} aria-label={`Abrir a mesa do time ${squad.name}`} style={{ color: 'var(--ink-900)', textDecoration: 'none', borderRadius: 'var(--r-22)', background: 'var(--lilac-300)', border: '2px solid var(--ink-900)', overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: 360, boxShadow: '6px 6px 0 var(--lilac-700)' }}>
+    <CoopsLink className="coops-m coops-enter" data-card-id={cardId} data-reage="" href={href} aria-label={`Abrir a mesa do time ${squad.name}`} style={{ color: 'var(--ink-900)', textDecoration: 'none', borderRadius: 'var(--r-22)', background: 'var(--lilac-300)', border: '2px solid var(--ink-900)', overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: 360, boxShadow: '6px 6px 0 var(--lilac-700)' }}>
       <div style={{ padding: '14px 16px 0', display: 'flex', justifyContent: 'space-between', ...label(11, '0.06em') }}><span>MESA DO TIME</span><span>{n} {n === 1 ? 'PESSOA' : 'PESSOAS'}</span></div>
       {empty ? (
         <div className="coops-av" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 'none', height: 204, paddingTop: 2 }}>
@@ -47,7 +47,7 @@ export function SquadTableCard({ href, squad, seats, cardId }: { cardId?: string
               const seat = filled[i];
               if (!seat) return null;
               if (big && i === 7) return <span key="rest" style={{ position: 'absolute', left: l, top: t, zIndex: 2, width: 38, height: 38, boxSizing: 'content-box', borderRadius: '50%', background: 'var(--ink-900)', color: 'var(--paper)', border: '2px solid var(--ink-900)', boxShadow: `0 ${sh}px 0 var(--lilac-700)`, display: 'flex', alignItems: 'center', justifyContent: 'center', ...label(14, '0') }}>+{n - 7}</span>;
-              return <div key={i} style={{ position: 'absolute', left: l, top: t, zIndex: 2, lineHeight: 0, borderRadius: '50%', border: '2px solid var(--ink-900)', boxShadow: `0 ${sh}px 0 var(--lilac-700)` }}><Avatar {...DEFAULT_AVATAR_CFG} {...(seat.avatar ?? {})} crown={seat.crown} size={sz} label="" /></div>;
+              return <div key={i} style={{ position: 'absolute', left: l, top: t, zIndex: 2, lineHeight: 0, borderRadius: '50%', border: '2px solid var(--ink-900)', boxShadow: `0 ${sh}px 0 var(--lilac-700)` }}><Avatar {...DEFAULT_AVATAR_CFG} {...(seat.avatar ?? {})} crown={seat.crown} size={sz} label="" reage /></div>;
             })}
             {cards.lefts.map((l, i) => <span key={l} style={{ position: 'absolute', left: l, top: cards.top, zIndex: 1, width: cards.w, height: cards.h, boxSizing: 'border-box', borderRadius: cards.r, background: CARDS[i], border: '2px solid var(--ink-900)', transform: `rotate(${[-14, -4, 6, 16][i]}deg)` }} />)}
           </div>
