@@ -596,22 +596,30 @@ button.ds-card,a.ds-card{cursor:pointer}
 /* ===== NOVO nesta iniciativa: o único CSS a levar para o app (styles/card.css) ===== */
 /* carta que ainda não é do deck: contorno tracejado na cor dele, como a carta vazia */
 .ds-card[data-pending]{color:var(--paper);background:color-mix(in srgb,var(--card) 6%,var(--ink-900));border:2px dashed var(--card);box-shadow:none}
-.sg-tile{flex:none;width:56px;height:56px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-14);background:var(--card);line-height:0}
+.ds-card[data-pending] :is(.ds-card-foot,.ds-card-tag){border-color:var(--card)}
+.ds-card[data-pending] .ds-card-tag{color:var(--card)}
+/* Brain gym, conteúdo e sugestão: título logo abaixo do topo, pé sempre embaixo */
+.bg-item .ds-card-num{min-height:64px}
+.bg-open{display:flex;flex-direction:column;gap:var(--sp-6);padding:0;border:0;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+.bg-open .ds-card-title{font-weight:700;line-height:1.15}
+.bg-open svg{width:16px;height:16px;margin-left:4px;vertical-align:-1px}
+.bg-sub{font-size:var(--fs-13);line-height:1.45;overflow-wrap:anywhere;opacity:.85}
+.bg-item[data-pending] .bg-sub{opacity:1;color:var(--ink-300)}
+.bg-why{font-size:var(--fs-14);line-height:1.45}
+.bg-end{margin-top:auto;display:flex;flex-direction:column;gap:var(--sp-10)}
+@media (max-width:620px){.ds-card.bg-item{min-height:0}}
+/* --deck-brain aqui dentro pinta o miolo do ícone: cinza quando a carta é cinza */
+.sg-tile{--deck-brain:var(--card);flex:none;width:56px;height:56px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-14);background:var(--card);line-height:0}
 .sg-tile svg{width:38px;height:38px}
 .sg-acts{display:flex;flex-wrap:wrap;gap:var(--sp-8);width:100%}
 .sg-acts>.coops-btn{flex:1 1 auto;padding:0 12px}
-/* muitas sugestões: 4 à vista (uma linha em 1280 px) e 2 no celular; o resto abre no botão */
-.sg-grid[data-closed]>:nth-child(n+5){display:none}
-.sg-more{align-self:flex-start}
-.sg-more[data-few]{display:none}
-@media (max-width:620px){.sg-grid[data-closed]>:nth-child(n+3){display:none}.sg-more[data-few]{display:inline-flex}}
+.sg-acts>.coops-btn:disabled:not([aria-busy=true]){opacity:.55}
 /* ===== só do protótipo: a barra de estados ===== */
 .pt{position:relative;z-index:80;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 32px;background:var(--ink-800);border-bottom:1px solid var(--ink-600);font-size:var(--fs-13);color:var(--ink-300)}
 .pt label{display:flex;gap:8px;align-items:center;min-width:0}.pt select{min-width:0;max-width:100%;min-height:36px;font:inherit;color:var(--paper);background:var(--ink-700);border:1px solid var(--ink-500);border-radius:var(--r-10);padding:0 8px}
 .limpo .pt{display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pg{min-height:100vh;box-sizing:border-box;padding:24px 32px 64px}.pg>div{max-width:1216px;margin:0 auto;display:flex;flex-direction:column;gap:var(--sp-28)}
-.coops-btn[hidden]{display:none}
 .mono{font-family:var(--font-mono)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--sp-20)}
 .chip{font-family:inherit;font-weight:600;font-size:var(--fs-13);text-align:left;color:var(--ink-900);background:transparent;border:1.5px solid var(--ink-900);border-radius:var(--r-12);min-height:38px;padding:6px 12px;cursor:pointer}
@@ -645,20 +653,21 @@ const MANY=()=>[
 const ITEMS=()=>[
  {id:'i1',type:'LIVRO',title:'Não me faça pensar',skill:'Design de interface',progress:4,total:10},
  {id:'i2',type:'CURSO',title:'Facilitação de workshops',skill:'Facilitação',progress:2,total:5,pu:true},
- {id:'i3',type:'ARTIGO',title:'Jobs to be done sem mistério',skill:'Estratégia de produto',progress:5,total:5}];
+ {id:'i3',type:'ARTIGO',title:'Jobs to be done sem mistério',skill:'Estratégia de produto',progress:5,total:5},
+  {id:'i4',type:'PODCAST',title:'Design em voz alta',skill:'',progress:6,total:20}];
 const mine=(l)=>l.map((s)=>({...s,mine:s.author==='Marina Duarte'}));
 const TELAS={
  'pessoa-varias':['Pessoa · Brain gym com várias sugestões',()=>({v:'gym',own:1,sugs:MANY(),items:ITEMS()})],
  'pessoa-uma':['Pessoa · Brain gym com uma sugestão',()=>({v:'gym',own:1,sugs:MANY().slice(0,1),items:ITEMS()})],
  'pessoa-vazio':['Pessoa · deck vazio, com sugestões',()=>({v:'gym',own:1,sugs:MANY().slice(0,2),items:[]})],
- 'pessoa-aceito':['Pessoa · conteúdo aceito, sem sugestão',()=>({v:'gym',own:1,sugs:[],items:[{id:'i9',type:'LIVRO',title:'Continuous Discovery Habits',skill:'Pesquisa com usuários',progress:0,total:10,by:'Marina Duarte'},...ITEMS()]})],
+ 'pessoa-aceito':['Pessoa · conteúdo aceito, sem sugestão',()=>({v:'gym',own:1,sugs:[],items:[{id:'i9',type:'LIVRO',title:'Continuous Discovery Habits',skill:'Pesquisa com usuários',progress:0,total:10,by:'Marina Duarte',url:'producttalk.org',reason:MANY()[0].reason},...ITEMS()]})],
  'manager-vazio':['Manager · Brain gym vazio',()=>({v:'gym',sugs:[],items:[]})],
  'manager-conteudos':['Manager · com conteúdos',()=>({v:'gym',sugs:[],items:ITEMS()})],
- 'manager-espera':['Manager · à espera e “Agora não”',()=>({v:'gym',sugs:mine([...MANY().slice(0,3),S('s7','LIVRO','Design de serviços na prática','Estratégia de produto',10,'Marina Duarte','18 dez','','','RECUSADA')]),items:[{id:'i9',type:'PODCAST',title:'Produto em conversa',skill:'Estratégia de produto',progress:3,total:10,by:'Marina Duarte'},...ITEMS()]})],
+ 'manager-espera':['Manager · à espera e “Agora não”',()=>({v:'gym',sugs:mine([...MANY().slice(0,3),S('s7','LIVRO','Design de serviços na prática','Estratégia de produto',10,'Marina Duarte','18 dez','','','RECUSADA')]),items:[{id:'i9',type:'PODCAST',title:'Produto em conversa',skill:'Estratégia de produto',progress:3,total:10,by:'Marina Duarte',mine:true},...ITEMS()]})],
  'perfil-aviso':['Pessoa · perfil com aviso',()=>({v:'perfil',own:1,n:2})],
  'perfil-vazio-aviso':['Pessoa · perfil, deck vazio com aviso',()=>({v:'perfil',own:1,n:1,empty:1})],
  'perfil-manager':['Manager · perfil, deck vazio',()=>({v:'perfil',empty:1,n:0})]};
-let T,st,filter='todos',open=false,refused=false,notice=null,draft=null,errs={},ring=null,busyId=null;
+let T,st,filter='todos',notice=null,draft=null,errs={},ring=null,busy=null,cur=null;
 const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 const h=(s)=>String(s??'').replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const srv=()=>$('#srv').value, wait=(ms)=>new Promise((r)=>setTimeout(r,ms)), pl=(n,a,b)=>n===1?a:b;
@@ -673,36 +682,51 @@ function header(own){const a=(t,on)=>`<a href="#" onclick="return false" ${on?'a
 const back=(l)=>`<a href="#" class="coops-back" data-go="${st.own?'perfil-aviso':'perfil-manager'}" aria-label="Voltar para ${l}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Voltar para <b>${l}</b></span></a>`;
 const addCard=(t,s)=>`<button type="button" class="ds-add coops-enter" data-act="novo"><span class="ds-add-plus"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="ds-add-title">${t}</span><span class="ds-add-sub">${s}</span></button>`;
 const stOf=(i)=>i.progress===0?'fila':i.progress>=i.total?'concluido':'estudando';
-function item(i){const s=stOf(i),p=Math.round(i.progress/i.total*100);
- return `<article class="ds-card coops-card${ring===i.id?' coops-ringed-card':''}" data-size="grow" data-card-id="${i.id}" style="--card:${s==='concluido'?'var(--ink-300)':'var(--deck-brain)'}">${ring===i.id?'<span class="coops-newtag" aria-hidden="true">NOVA</span>':''}
- <span class="ds-card-top"><span style="flex:none;width:56px;height:56px;line-height:0"><span class="sr">${META[i.type].label}</span>${ICON[i.type]}</span><span class="ds-card-num"><b>${p}%</b><span>${{fila:'NA FILA',estudando:'ESTUDANDO',concluido:'CONCLUÍDO'}[s]}</span></span></span>
- <button type="button" aria-label="Abrir ${h(i.title)}" style="font-family:inherit;text-align:left;background:transparent;border:0;color:var(--ink-900);padding:0;display:flex;flex-direction:column;gap:var(--sp-6);cursor:pointer;margin-top:auto"><span style="display:flex;align-items:center;gap:var(--sp-6);font-size:var(--fs-20);font-weight:700;line-height:1.15">${h(i.title)}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span><span style="font-size:var(--fs-13);line-height:1.45;opacity:.85">${META[i.type].label}${i.skill?' · '+h(i.skill):''}</span>${i.pu?'<span class="ds-card-tag" style="margin:0">VEM DE UM POWER UP</span>':''}${i.by?`<span style="font-size:var(--fs-13);line-height:1.45;opacity:.85">Sugerido por ${h(i.by)}</span>`:''}</button>
- <div role="group" aria-label="Progresso de ${h(i.title)}" style="display:grid;grid-template-columns:repeat(${i.total},minmax(0,1fr));gap:var(--sp-4)">${Array.from({length:i.total},(_,k)=>{const c=`height:30px;box-sizing:${st.own?'border-box':'content-box'};padding:0;border-radius:var(--r-10);background:${k<i.progress?'var(--ink-900)':'transparent'};border:2px solid var(--ink-900)`;return st.own?`<button type="button" class="bg-blk" aria-label="Marcar ${k+1} de ${i.total}" data-set="${i.id}:${k+1}" style="${c};cursor:pointer"></button>`:`<span style="${c}"></span>`}).join('')}</div>
- <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--sp-8);border-top:1.5px solid var(--ink-900);padding-top:10px"><span class="mono" style="font-size:var(--fs-11)">${i.progress} de ${i.total} ${META[i.type].unit}</span>${st.own?`<span style="display:flex;gap:var(--sp-6)">${[['−',-1,'transparent','var(--ink-900)'],['+',1,'var(--ink-900)','var(--deck-brain)']].map(([t,d,b,c])=>`<button type="button" class="bg-step" aria-label="${d>0?'Aumentar':'Diminuir'} progresso de ${h(i.title)}" data-set="${i.id}:${i.progress+d}" style="width:40px;height:40px;border-radius:var(--r-10);background:${b};border:2px solid var(--ink-900);color:${c};font-family:inherit;font-size:var(--fs-18);font-weight:600;cursor:pointer">${t}</button>`).join('')}</span>`:''}</div></article>`}
-/* ---------- NOVO: SuggestionCard ---------- */
-function sug(s){const no=s.status==='RECUSADA',who=s.mine?'Você':s.author,b=busyId===s.id;
- return `<article class="ds-card coops-card" data-size="grow" data-pending data-sug="${s.id}" aria-label="Sugestão: ${h(s.title)}" style="--card:${no?'var(--ink-300)':'var(--deck-brain)'}">
- <span class="ds-card-top"><span class="sg-tile"><span class="sr">${META[s.type].label}</span>${ICON[s.type]}</span><span class="ds-card-num"><span style="margin:0;color:var(--card);letter-spacing:.08em">SUGESTÃO DE</span><span style="font:600 var(--fs-16)/1.25 var(--font-text);overflow-wrap:anywhere;margin-top:4px">${h(who)}</span><span style="color:var(--ink-300);margin-top:4px">${s.when}</span></span></span>
- <span style="margin-top:auto;padding-top:var(--sp-10);font-size:var(--fs-20);font-weight:700;line-height:1.15;overflow-wrap:anywhere">${h(s.title)}</span>
- <span style="font-size:var(--fs-13);line-height:1.45;color:var(--ink-300)">${META[s.type].label}${s.skill?' · '+h(s.skill):''} · ${s.total}&nbsp;blocos</span>
- ${s.reason?`<span class="ds-long" style="font-size:var(--fs-14);line-height:1.45"><span class="ds-long-text ds-clamp" id="m-${s.id}" style="--lines:4">${h(s.reason)}</span>${btn('Ver tudo','ghost','compact',`hidden data-long aria-expanded="false" aria-controls="m-${s.id}" aria-label="Ver tudo: motivo de ${h(s.title)}" style="align-self:flex-start"`)}</span>`:''}
- ${s.url?`<a href="${h(href(s.url))}" target="_blank" rel="noopener noreferrer" aria-label="Abrir conteúdo: ${h(s.title)}, em outra aba" style="align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;margin:-8px 0;font-size:var(--fs-14);font-weight:600;color:var(--paper)">abrir conteúdo ↗</a>`:''}
- <span class="ds-card-foot" data-dashed="true" style="border-color:var(--card)">${errs[s.id]?`<span role="alert" class="qd-e">${errs[s.id]}</span>`:''}${st.own
-  ?`<span class="sg-acts">${btn(b?'Pondo na fila…':'Pôr na fila','accent','compact',`data-ans="ACEITAR:${s.id}" ${b?'disabled':''} aria-label="Pôr na fila: ${h(s.title)}" style="--btn:var(--deck-brain)"`)}${btn('Agora não','ghost','compact',`data-ans="RECUSAR:${s.id}" ${b?'disabled':''} aria-label="Agora não: ${h(s.title)}"`)}</span>`
-  :`<span style="display:flex;align-items:center;justify-content:space-between;gap:var(--sp-8);min-height:44px"><span class="mono" style="font-size:var(--fs-11);color:${no?'var(--ink-300)':'var(--card)'}">${no?'AGORA NÃO · SÓ VOCÊ VÊ':'À ESPERA'}</span>${s.mine&&!no?btn('Retirar','ghost','compact',`data-ret="${s.id}" aria-label="Retirar a sugestão ${h(s.title)}"`):''}</span>`}</span></article>`}
-function sugs(){const p=st.sugs.filter((s)=>s.status==='PENDENTE'),r=st.sugs.filter((s)=>s.status==='RECUSADA');if(!p.length&&!r.length)return '';
- const more=p.length>2?btn(open?'Mostrar menos':`Ver as ${p.length} sugestões`,'ghost','compact',`data-act="mais" aria-expanded="${open}" aria-controls="sg" class2`).replace('class="',`class="sg-more `).replace('class2',p.length<5?'data-few':''):'';
- const ref=r.length?btn(refused?'Esconder “Agora não”':`Ver “Agora não” · ${r.length}`,'ghost','compact',`data-act="recusadas" aria-expanded="${refused}" aria-controls="sg-r"`):'';
- return `<section aria-label="${st.own?'Sugestões à espera da sua resposta':'Sugestões para Ana'}" style="display:flex;flex-direction:column;gap:var(--sp-16)">${p.length?`<div id="sg" class="grid sg-grid" ${open?'':'data-closed'}>${p.map(sug).join('')}</div>`:''}${refused&&r.length?`<div id="sg-r" class="grid">${r.map(sug).join('')}</div>`:''}${more||ref?`<div style="display:flex;flex-wrap:wrap;gap:var(--sp-8)">${more}${ref}</div>`:''}</section>`}
-const note=()=>notice?`<div id="aviso" tabindex="-1" role="${notice.sev==='info'?'status':'alert'}" class="coops-anotice" data-sev="${notice.sev}"><span>${notice.t}</span></div>`:'';
-function gym(){const n=st.sugs.filter((s)=>s.status==='PENDENTE').length,own=st.own;
+/* ---------- cartas do Brain gym: conteúdo e sugestão, no mesmo formato ---------- */
+const CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+/* o › anda junto da última palavra: nunca fica solto na margem */
+const titulo=(t)=>{const w=t.split(' '),u=w.pop();return `<span class="ds-card-title ds-clamp" style="--lines:4">${h(w.join(' '))} <span style="${u.length>18?'':'white-space:nowrap'}">${h(u)}${CHEV}</span></span>`};
+const meta=(x)=>`<span class="bg-sub">${META[x.type].label}${x.skill?' · '+h(x.skill):''}</span>`,tag=(t)=>`<span class="ds-card-tag">${t}</span>`,por=(t)=>`<span class="bg-sub">Sugerido por ${h(t)}</span>`;
+const topo=(ic,big,lab)=>`<span class="ds-card-top">${ic}<span class="ds-card-num"><b ${big.length>6?'data-len="mid"':''}>${big}</b><span>${lab}</span></span></span>`;
+const nova=(x)=>ring===x.id?'<span class="coops-newtag" aria-hidden="true">NOVA</span>':'';
+const passo=(i,w)=>{const n=Math.min(i.total,10),ht=i.total>10?14:w;return `<div role="group" aria-label="Progresso de ${h(i.title)}" style="display:grid;grid-template-columns:repeat(${n},minmax(0,1fr));gap:var(--sp-4)">${Array.from({length:i.total},(_,k)=>{const c=`height:${ht}px;box-sizing:border-box;padding:0;border-radius:var(--r-10);background:${k<i.progress?'var(--ink-900)':'transparent'};border:2px solid var(--ink-900)`;return st.own?`<button type="button" class="bg-blk" aria-label="Marcar ${k+1} de ${i.total}" data-set="${i.id}:${k+1}" style="${c};cursor:pointer"></button>`:`<span style="${c}"></span>`}).join('')}</div>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--sp-8);border-top:1.5px solid var(--ink-900);padding-top:10px"><span class="mono" style="font-size:var(--fs-11)">${i.progress} de ${i.total} ${META[i.type].unit}</span>${st.own?`<span style="display:flex;gap:var(--sp-6)">${[['−',-1,'transparent','var(--ink-900)'],['+',1,'var(--ink-900)','var(--deck-brain)']].map(([t,d,b,c])=>`<button type="button" class="bg-step" aria-label="${d>0?'Aumentar':'Diminuir'} progresso de ${h(i.title)}" data-set="${i.id}:${i.progress+d}" style="width:44px;height:44px;border-radius:var(--r-10);background:${b};border:2px solid var(--ink-900);color:${c};font-family:inherit;font-size:var(--fs-18);font-weight:600;cursor:pointer">${t}</button>`).join('')}</span>`:''}</div>`};
+function item(i){const s=stOf(i);
+ return `<article class="ds-card coops-card bg-item${ring===i.id?' coops-ringed-card':''}" data-size="grow" data-card-id="${i.id}" style="--card:${s==='concluido'?'var(--ink-300)':'var(--deck-brain)'}">${nova(i)}
+ ${topo(`<span style="flex:none;width:56px;height:56px;line-height:0"><span class="sr">${META[i.type].label}</span>${ICON[i.type]}</span>`,Math.round(i.progress/i.total*100)+'%',{fila:'NA FILA',estudando:'ESTUDANDO',concluido:'CONCLUÍDO'}[s])}
+ <button type="button" class="bg-open" data-abre="${i.id}" aria-label="Abrir ${h(i.title)}">${titulo(i.title)}${meta(i)}${i.pu?tag('VEM DE UM POWER UP'):''}${i.by?por(i.by):''}</button>
+ <div class="bg-end">${passo(i,30)}</div></article>`}
+/* NOVO: SuggestionCard. `em`: na carta da lista ou na carta aberta */
+function acoes(s,em){const b=busy?.id===s.id?busy.kind:null,lista=em==='lista',sz=lista?'compact':'md',dis=b?'disabled':'',t=h(s.title);
+ if(s.status==='RECUSADA'||(!st.own&&!s.mine))return '';
+ return `${errs[s.id]?`<span role="alert" class="qd-e">${errs[s.id]}</span>`:''}<span class="sg-acts">${st.own?btn(b==='ACEITAR'?'Pondo na fila…':'Pôr na fila',lista?'accent':'dark',sz,`data-ans="ACEITAR:${s.id}" ${dis} aria-busy="${b==='ACEITAR'}" aria-label="${b==='ACEITAR'?'Pondo na fila…':'Pôr na fila'}: ${t}" ${lista?'style="--btn:var(--deck-brain)"':''}`)+btn('Agora não',lista?'ghost':'outline',sz,`data-ans="RECUSAR:${s.id}" ${dis} aria-busy="${b==='RECUSAR'}" aria-label="Agora não: ${t}"`):btn('Retirar',lista?'ghost':'outline',sz,`data-ret="${s.id}" ${dis} aria-busy="${b==='RETIRAR'}" aria-label="Retirar a sugestão ${t}"`)}</span>`}
+function sug(s){const no=s.status==='RECUSADA',a=acoes(s,'lista');
+ return `<article class="ds-card coops-card bg-item${ring===s.id?' coops-ringed-card':''}" data-size="grow" data-pending data-card-id="${s.id}" aria-label="Sugestão: ${h(s.title)}" style="--card:${no?'var(--ink-300)':'var(--deck-brain)'}">${nova(s)}
+ ${topo(`<span class="sg-tile"><span class="sr">${META[s.type].label}</span>${ICON[s.type]}</span>`,no?'Agora não':'À espera',no?'SÓ VOCÊ VÊ':s.when)}
+ <button type="button" class="bg-open" data-abre="${s.id}" aria-label="Abrir a sugestão ${h(s.title)}">${titulo(s.title)}${meta(s)}${tag('SUGESTÃO')}${por(s.mine?'você':s.author)}${s.reason?`<span class="bg-why ds-clamp" style="--lines:2">${h(s.reason)}</span>`:''}</button>
+ ${a?`<div class="bg-end"><span class="ds-card-foot" data-dashed="true">${a}</span></div>`:''}</article>`}
+/* carta aberta (FocusCard): a mesma para conteúdo e sugestão */
+function aberta(){const s=st.sugs?.find((x)=>x.id===cur),x=s??st.items?.find((i)=>i.id===cur);if(!x)return '';const no=s?.status==='RECUSADA',bg=no?'var(--ink-300)':'var(--deck-brain)',quem=(x.author??x.by??'').split(' ')[0],a=s?acoes(s,'aberta'):'',dim='color:color-mix(in srgb,var(--ink-900) 68%,transparent)';
+ return `<button type="button" data-act="fechar" aria-label="Fechar" class="coops-overlay" style="position:fixed;inset:0;z-index:90;border:0;padding:0;background:color-mix(in srgb,var(--ink-900) 78%,transparent);backdrop-filter:blur(3px);cursor:pointer"></button><div style="position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:var(--sp-16);pointer-events:none"><div role="dialog" aria-modal="true" aria-label="${h(x.title)}" tabindex="-1" class="coops-focus" style="--fbg:${bg};pointer-events:auto;width:min(560px,100%);max-height:calc(100vh - 32px);overflow-y:auto;box-sizing:border-box;border-radius:var(--r-26);background:${bg};color:var(--ink-900);border:2px solid var(--ink-900);padding:var(--sp-28);box-shadow:0 30px 80px rgba(0,0,0,.6);outline:none"><div class="coops-fx-body" style="display:flex;flex-direction:column;gap:var(--sp-16)">
+ <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-12)"><div style="display:flex;flex-direction:column;gap:var(--sp-6);min-width:0"><span class="mono" style="font-size:var(--fs-12);${dim}">BRAIN GYM › ${s?'SUGESTÃO › ':''}${META[x.type].label.toUpperCase()}</span><h2 style="margin:0;font-size:var(--fs-28);font-weight:800;letter-spacing:-.025em;line-height:1.1;overflow-wrap:anywhere">${h(x.title)}</h2></div><button type="button" data-act="fechar" class="coops-x" aria-label="Fechar" style="flex:0 0 44px;height:44px;border-radius:var(--r-14);background:transparent;border:1.5px solid var(--ink-900);color:var(--ink-900);display:flex;align-items:center;justify-content:center;cursor:pointer">${X}</button></div>
+ ${s?'':`<div style="border-radius:var(--r-14);background:color-mix(in srgb,var(--paper) 55%,transparent);border:1.5px solid var(--ink-900);padding:var(--sp-12);display:flex;flex-direction:column;gap:var(--sp-10)"><div class="mono" style="display:flex;justify-content:space-between;font-size:var(--fs-11)"><span>PROGRESSO</span><span>${Math.round(x.progress/x.total*100)}%</span></div>${passo(x,36)}</div>`}
+ <span style="font-size:var(--fs-14);line-height:1.5"><b>Skill </b>${h(x.skill||'nenhuma')}${s?` · ${x.total} ${META[x.type].unit}`:''}${x.url?` · <a href="${h(href(x.url))}" target="_blank" rel="noopener noreferrer" aria-label="Abrir conteúdo: ${h(x.title)}, em outra aba" style="color:var(--ink-900);font-weight:600">abrir conteúdo ↗</a>`:''}</span>
+ ${s?`<span style="font-size:var(--fs-14)">Sugerido por ${s.mine?'você':h(s.author)} · ${s.when}${no?'. Ficou para “Agora não”, e só você vê.':''}</span>`:''}
+ ${x.reason?`<div style="display:flex;flex-direction:column;gap:var(--sp-6)"><span class="mono" style="font-size:var(--fs-11);${dim}">${x.mine?'POR QUE VOCÊ SUGERIU':quem==='Conta'?'MOTIVO DA SUGESTÃO':`POR QUE ${h(quem.toUpperCase())} SUGERIU`}</span><span style="font-size:var(--fs-15);line-height:1.5;white-space:pre-line;overflow-wrap:anywhere">${h(x.reason)}</span></div>`:''}
+ ${s?a:`<label for="bg-notas" class="mono" style="font-size:var(--fs-11);${dim}">ANOTAÇÕES</label><textarea id="bg-notas" class="coops-field coops-field--card" rows="4" ${st.own?'':'readonly'}></textarea>${st.own?`<div style="display:flex;flex-wrap:wrap;gap:var(--sp-10);justify-content:space-between">${btn('Remover do deck','outline','md','data-act="fechar"')}${btn('Salvar','dark','md','data-act="fechar"')}</div>`:''}`}</div></div></div>`}
+function abre(id){cur=id;document.body.style.overflow='hidden';$('#layer').innerHTML=aberta();$('.coops-focus').style.animation='coopsRise 320ms ease both';$('.coops-focus').focus({preventScroll:true})}
+function fecha(volta=true){const id=cur;cur=null;$('#layer').innerHTML='';document.body.style.overflow='';if(volta)$(`[data-abre="${id}"]`)?.focus({preventScroll:true})}
+const note=()=>notice?`<div id="aviso" tabindex="-1" style="scroll-margin-top:var(--sp-20)" role="${notice.sev==='info'?'status':'alert'}" class="coops-anotice" data-sev="${notice.sev}"><span>${notice.t}</span></div>`:'';
+const aEspera=()=>st.sugs.filter((s)=>s.status==='PENDENTE'),deixadas=()=>st.sugs.filter((s)=>s.status==='RECUSADA');
+/* o que cada filtro mostra; o número dele é o tamanho desta lista */
+const lista=(f)=>f==='todos'?[...aEspera(),...st.items]:f==='sugestoes'?[...aEspera(),...deixadas()]:st.items.filter((i)=>stOf(i)===f);
+function gym(){const n=aEspera().length,own=st.own;if(filter==='sugestoes'&&!st.sugs.length)filter='todos';
  const desc=own?(n?`${n===1?'Uma sugestão espera':`${n} sugestões esperam`} a sua resposta. Só entra no deck o que você puser na fila, e “Agora não” aparece só para quem sugeriu.`:'Livros, cursos e vídeos ligados às skills que você quer subir. Avance em blocos. Cursos criados como power up aparecem aqui sozinhos.'):'O que Ana está estudando, com o progresso de cada conteúdo. Você sugere, e Ana escolhe o que entra no deck.';
- const list=filter==='todos'?st.items:st.items.filter((i)=>stOf(i)===filter),c=(f)=>f==='todos'?st.items.length:st.items.filter((i)=>stOf(i)===f).length;
  return `<div class="pg"><div>${header(own)}${back(own?'Meu perfil':'Ana Ribeiro')}
  <section class="coops-mban ad-hv" aria-labelledby="t" style="--bg:var(--deck-brain)"><span aria-hidden="true" class="coops-mban-ring"></span><div aria-hidden="true" class="coops-mban-pile"><div class="coops-mban-ic">${ICON.banner}</div></div><div class="coops-mban-text"><h1 id="t">Brain gym</h1><p>${desc}</p></div><div class="coops-mban-side"><span class="coops-mban-me coops-mban-me--avatar" style="--tile:#D987B8">${AV.ana82}</span>${btn(own?'+ Conteúdo':'+ Sugerir conteúdo','dark','md','data-act="novo"').replace('class="','class="coops-mban-btn ')}</div></section>
- ${note()}${sugs()}
- <div role="tablist" aria-label="Filtrar conteúdos" style="display:flex;flex-wrap:wrap;gap:var(--sp-8)">${[['todos','Todos'],['fila','Na fila'],['estudando','Estudando'],['concluido','Concluídos']].map(([f,t])=>`<button type="button" role="tab" class="coops-filter" aria-selected="${filter===f}" data-f="${f}">${t} · ${c(f)}</button>`).join('')}</div>
- <div class="grid">${list.map(item).join('')}${own?addCard(st.items.length?'Novo conteúdo':'Adicionar o primeiro conteúdo','Livro, curso, vídeo, artigo, podcast ou link'):addCard('Sugerir conteúdo','Livro, curso, vídeo, artigo, podcast ou link. Ana escolhe se põe na fila.')}</div>
+ ${note()}
+ <div role="tablist" aria-label="Filtrar conteúdos" style="display:flex;flex-wrap:wrap;gap:var(--sp-8)">${[['todos','Todos'],...(st.sugs.length?[['sugestoes','Sugestões']]:[]),['fila','Na fila'],['estudando','Estudando'],['concluido','Concluídos']].map(([f,t])=>`<button type="button" role="tab" class="coops-filter" aria-selected="${filter===f}" data-f="${f}">${t} · ${lista(f).length}</button>`).join('')}</div>
+ <div class="grid">${lista(filter).map((x)=>x.status?sug(x):item(x)).join('')}${own?filter==='sugestoes'?'':addCard(st.items.length?'Novo conteúdo':'Adicionar o primeiro conteúdo','Livro, curso, vídeo, artigo, podcast ou link'):addCard('Sugerir conteúdo','Livro, curso, vídeo, artigo, podcast ou link. Ana escolhe se põe na fila.')}</div>
  ${!own&&!st.items.length?'<p style="margin:0;color:var(--ink-300)">Ana ainda não adicionou conteúdos ao Brain gym.</p>':''}${st.items.length?`<p style="margin:0;color:var(--ink-300);font-size:var(--fs-14)">${st.items.length} ${pl(st.items.length,'conteúdo','conteúdos')} no deck.</p>`:''}</div></div>`}
 /* ---------- perfil ---------- */
 const pile=(bg,b1,b2,ic,big,bl,k,t,f,x={})=>`<div class="ds-pile coops-pile coops-enter" style="--dc:${bg}">${b2?`<div class="ds-pile-layer coops-b2" data-layer="2" aria-hidden="true" style="--layer:${b2}"></div>`:''}${b1?`<div class="ds-pile-layer coops-b1" data-layer="1" aria-hidden="true" style="--layer:${b1}"></div>`:''}<a href="#" class="ds-card coops-front" ${x.go?`data-go="${x.go}"`:'onclick="return false"'} aria-label="${x.aria??'Abrir o deck'}" style="--card:${bg}"><span class="ds-card-top">${ic}<span class="ds-card-num"><b>${big}</b><span>${bl}</span></span></span><span class="ds-card-kicker">${k}</span><span class="ds-card-title ds-clamp" style="--lines:3">${t}</span>${x.mid??''}<span class="ds-card-foot"><span>${f}</span></span></a>${x.badge?`<span class="coops-nbadge" aria-hidden="true"><i></i>${x.badge}</span>`:''}</div>`;
@@ -713,23 +737,25 @@ function perfil(){const own=st.own,n=st.n,bar=`<div aria-hidden="true" style="di
  return `<div class="pg"><div>${header(own)}${back(own?'Hub de projetos':'Gestão de time')}
  <section aria-label="Perfil de Ana Ribeiro" class="h06" style="position:relative;overflow:hidden;border-radius:var(--r-32);background:var(--lilac-300);color:var(--ink-900);border:2px solid var(--ink-900);padding:32px 28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--sp-12)"><span class="mono" style="font-size:12px;letter-spacing:.1em">${own?'MEU PERFIL · ':''}SQUAD PAGAMENTOS</span><div style="border-radius:50%;border:2px solid var(--ink-900);box-shadow:8px 8px 0 var(--ink-900);line-height:0">${AV.ana120}</div><h1 style="margin:10px 0 0;font-size:clamp(36px,6vw,56px);font-weight:800;letter-spacing:-.04em;line-height:1">Ana Ribeiro</h1><span style="font-size:var(--fs-18)">Product Designer Pleno</span></section>
  <section style="display:flex;flex-direction:column;gap:var(--sp-16)"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:var(--sp-8)"><h2 style="margin:0;font-size:var(--fs-22);font-weight:700">${own?'Meus decks':'Decks de Ana'}</h2><span style="font-size:var(--fs-14);color:var(--ink-300)">Toque num deck para abrir as cartas</span></div>
- <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--sp-28)">${st.empty?emptyGym():pile('var(--deck-brain)','#D884B6','',ICON.brain,'2','ESTUDANDO','BRAIN GYM · LIVRO','Não me faça pensar','40% · 3 conteúdos',{go:'pessoa-varias',aria:`Abrir o deck de Brain gym, ${lab} à espera`,mid:bar,badge:n?lab.toUpperCase():''})}${pile('var(--deck-skills)','#D9B84B','#B8962F',ICON.skills,'3,2','MÉDIA / 5','SKILLS','Facilitação e pesquisa em alta','5 skills do projeto')}${pile('var(--deck-agente)','#5FC4A6','',ICON.entregas,'4','ENTREGUES','ENTREGAS','Nova jornada do Pix','6 entregas · 2 em andamento')}</div></section></div></div>`}
-function render(){$('#app').innerHTML=st.v==='gym'?gym():perfil();measure()}
-function measure(){$$('[data-long]').forEach((b)=>{const t=b.previousElementSibling;b.hidden=t.scrollHeight<=t.clientHeight+2})}
+ <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--sp-28)">${st.empty?emptyGym():pile('var(--deck-brain)','#D884B6','',ICON.brain,'3','ESTUDANDO','BRAIN GYM · LIVRO','Não me faça pensar','40% · 4 conteúdos',{go:'pessoa-varias',aria:`Abrir o deck de Brain gym, ${lab} à espera`,mid:bar,badge:n?lab.toUpperCase():''})}${pile('var(--deck-skills)','#D9B84B','#B8962F',ICON.skills,'3,2','MÉDIA / 5','SKILLS','Facilitação e pesquisa em alta','5 skills do projeto')}${pile('var(--deck-agente)','#5FC4A6','',ICON.entregas,'4','ENTREGUES','ENTREGAS','Nova jornada do Pix','6 entregas · 2 em andamento')}</div></section></div></div>`}
+function render(){$('#app').innerHTML=st.v==='gym'?gym():perfil()}
 /* redesenha sem repetir a entrada das cartas que já estavam na tela */
-function soft(){render();$$('.coops-card,.coops-enter').forEach((e)=>{if(e.dataset.cardId!==ring||!ring)e.style.animation='none'})}
-function load(k){if(!TELAS[k])k='pessoa-varias';T=k;st=TELAS[k][1]();filter='todos';open=refused=false;notice=ring=busyId=null;errs={};closeSheet();$('#tela').value=k;if(location.hash.slice(1)!==k)history.replaceState(0,'','#'+k);render();scrollTo(0,0)}
+function soft(){render();$$('.coops-card,.coops-enter').forEach((e)=>{if(e.dataset.cardId!==ring||!ring)e.style.animation='none'});if(cur){$('#layer').innerHTML=aberta();$$('#layer *').forEach((e)=>e.style.animation='none')}}
+function load(k){if(!TELAS[k])k='pessoa-varias';T=k;st=TELAS[k][1]();filter='todos';notice=ring=busy=cur=null;errs={};closeSheet();$('#tela').value=k;if(location.hash.slice(1)!==k)history.replaceState(0,'','#'+k);render();scrollTo(0,0)}
 function say(sev,t){notice={sev,t}}
 const ERR={erro:'Não deu para salvar. Tente de novo.',rede:'Sem conexão. Tente de novo.'};
-async function answer(kind,id){if(busyId)return;const s=st.sugs.find((x)=>x.id===id);delete errs[id];notice=null;busyId=id;soft();await wait(450);busyId=null;const r=srv();
- if(ERR[r]){errs[id]=ERR[r];soft();$(`[data-ans="${kind}:${id}"]`)?.focus();return}
- const ix=st.sugs.indexOf(s);st.sugs=st.sugs.filter((x)=>x!==s);
+const apaga=(id)=>setTimeout(()=>{if(ring===id){ring=null;$('.coops-ringed-card')?.classList.remove('coops-ringed-card');$('.coops-newtag')?.remove()}},4000);
+/* responder e retirar, da lista ou da carta aberta: erro fica onde a pessoa tocou; certo fecha a carta e o foco anda */
+async function agir(kind,id){if(busy)return;const s=st.sugs.find((x)=>x.id===id),attr=kind==='RETIRAR'?`[data-ret="${id}"]`:`[data-ans="${kind}:${id}"]`;
+ if(kind==='RETIRAR'&&!confirm(`Retirar “${s.title}”? A sugestão some daqui e do Brain gym de Ana.`))return;
+ delete errs[id];notice=null;busy={id,kind};soft();await wait(450);busy=null;const r=srv();
+ if(ERR[r]){errs[id]=kind==='RETIRAR'?ERR[r].replace('salvar','retirar'):ERR[r];soft();$(`${cur?'.coops-focus ':''}${attr}`)?.focus();return}
+ const ix=aEspera().indexOf(s);st.sugs=st.sugs.filter((x)=>x!==s);if(cur)fecha(false);
  if(r==='409')say('warn','Esta sugestão não está mais à espera: foi retirada ou já teve resposta.');
- else if(kind==='ACEITAR'){const it={id:'n'+id,type:s.type,title:s.title,skill:s.skill,progress:0,total:s.total,by:s.author};st.items.unshift(it);if(!['todos','fila'].includes(filter))filter='fila';ring=it.id;say('info',`“${h(s.title)}” está na sua fila.`);setTimeout(()=>{if(ring===it.id){ring=null;$('.coops-ringed-card')?.classList.remove('coops-ringed-card');$('.coops-newtag')?.remove()}},4000)}
- else say('info',`“${h(s.title)}” saiu daqui. Só ${s.author==='Conta excluída'?'quem sugeriu':h(s.author.split(' ')[0])} vê que ficou para “Agora não”.`);
- soft();const next=$$('[data-ans^="ACEITAR"]').filter((b)=>b.offsetParent);(next[Math.min(ix,next.length-1)]??$('.coops-filter[aria-selected=true]')).focus({preventScroll:true});$('#aviso')?.scrollIntoView({block:'nearest'})}
-async function retirar(id){const s=st.sugs.find((x)=>x.id===id);if(!confirm(`Retirar “${s.title}”? A sugestão some daqui e do Brain gym de Ana.`))return;await wait(300);const r=srv();delete errs[id];
- if(ERR[r])errs[id]=ERR[r].replace('salvar','retirar');else if(r==='409'){st.sugs=st.sugs.filter((x)=>x!==s);say('warn','Ana já respondeu a esta sugestão.')}else{st.sugs=st.sugs.filter((x)=>x!==s);say('info','Sugestão retirada.')}soft();($(`[data-ret="${id}"]`)??$('[data-act=novo]')).focus({preventScroll:true});$('#aviso')?.scrollIntoView({block:'nearest'})}
+ else if(kind==='ACEITAR'){const it={id:'n'+id,type:s.type,title:s.title,skill:s.skill,progress:0,total:s.total,by:s.author,reason:s.reason,url:s.url};st.items.unshift(it);ring=it.id;say('info',`“${h(s.title)}” está na sua fila.`);apaga(it.id)}
+ else if(kind==='RECUSAR')say('info',`“${h(s.title)}” saiu daqui. Só ${s.author==='Conta excluída'?'quem sugeriu':h(s.author.split(' ')[0])} vê que ficou para “Agora não”.`);
+ else say('info','Sugestão retirada.');
+ soft();const next=$$(kind==='RETIRAR'?'[data-ret]':'[data-ans^="ACEITAR"]');(next[Math.min(ix,next.length-1)]??$('.coops-filter[aria-selected=true]')).focus({preventScroll:true});$('#aviso')?.scrollIntoView({block:'nearest'})}
 /* ---------- folha e deck de perguntas ---------- */
 let D=null,prev=null;
 const X='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
@@ -756,22 +782,19 @@ const linkOk=(u)=>{u=u.trim();if(!u)return true;if(/\s/.test(u))return false;try
 async function go(k){if(D.busy)return;D.e={};D.err=null;k=Math.max(0,k);if(k>0&&!D.f.title.trim()){D.e.title='Dê um título ao conteúdo para seguir.';k=0}else if(k>1&&!linkOk(D.f.url)){D.e.url='Confira o link: ele não parece um endereço. Ou deixe em branco.';k=1}
  if(k<=LAST){D.step=k;paint();return}
  D.busy=true;paint();await wait(700);if(!D)return;const r=srv();D.busy=false;if(ERR[r]){D.err=r==='rede'?ERR.rede:'Não deu para enviar. O que você escreveu continua aqui. Tente de novo.';paint();return}
- const f=D.f,s={...S('n'+Date.now(),D.type,f.title.trim(),f.skill,f.total,'Marina Duarte','agora',f.reason.trim(),f.url.trim()),mine:true};D=null;closeSheet();draft=null;st.sugs.unshift(s);open=true;say('info',`Sugestão enviada. “${h(s.title)}” espera a resposta de Ana.`);soft();const el=$(`[data-sug="${s.id}"]`);el.style.animation='';el.classList.add('coops-ringed-card');el.insertAdjacentHTML('beforeend','<span class="coops-newtag" aria-hidden="true">NOVA</span>');setTimeout(()=>{el.classList.remove('coops-ringed-card');$('.coops-newtag',el)?.remove()},4000);$('#aviso').scrollIntoView({block:'nearest'})}
+ const f=D.f,s={...S('n'+Date.now(),D.type,f.title.trim(),f.skill,f.total,'Marina Duarte','agora',f.reason.trim(),f.url.trim()),mine:true};D=null;closeSheet();draft=null;st.sugs.unshift(s);if(filter!=='sugestoes')filter='todos';ring=s.id;say('info',`Sugestão enviada. “${h(s.title)}” espera a resposta de Ana.`);soft();apaga(s.id);$('#aviso').scrollIntoView({block:'nearest'})}
 /* ---------- eventos ---------- */
 document.addEventListener('click',(e)=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
- if(d.go){e.preventDefault();return load(d.go)}if(d.f){filter=d.f;ring=null;return soft()}
- if(d.ans){const[k,i]=d.ans.split(':');return void answer(k,i)}if(d.ret)return void retirar(d.ret);
- if(d.set){const[i,n]=d.set.split(':'),it=st.items.find((x)=>x.id===i);it.progress=Math.max(0,Math.min(it.total,it.progress===+n?n-1:+n));return soft()}
- if('long' in d){const t=b.previousElementSibling,o=t.classList.toggle('ds-clamp');b.setAttribute('aria-expanded',!o);b.textContent=o?'Ver tudo':'Ver menos';return}
+ if(d.go){e.preventDefault();return load(d.go)}if(d.f){filter=d.f;ring=null;soft();return $(`[data-f="${filter}"]`).focus()}if(d.abre)return abre(d.abre);
+ if(d.ans){const[k,i]=d.ans.split(':');return void agir(k,i)}if(d.ret)return void agir('RETIRAR',d.ret);
+ if(d.set){const[i,n]=d.set.split(':'),it=st.items.find((x)=>x.id===i);it.progress=Math.max(0,Math.min(it.total,it.progress===+n?n-1:+n));const nome=b.getAttribute('aria-label'),r=cur?'.coops-focus':`[data-card-id="${i}"]`;soft();return $(`${r} [aria-label="${CSS.escape(nome)}"]`)?.focus()}
  if(d.tipo)return deck(d.tipo);if(d.dot)return void go(+d.dot);if(d.c){D.f[d.c]=d.c==='total'?+d.v:d.v;return paint()}
- if(d.act==='novo'||d.act==='tipo')return picker();if(d.act==='fechar')return closeSheet();if(d.act==='volta')return void(D.step&&go(D.step-1));if(d.act==='prox')return void go(D.step+1);
- if(d.act==='mais'){const was=open;open=!open;soft();(was?$('[data-act=mais]'):$$('#sg>article')[innerWidth>620?4:2]?.querySelector('button,a'))?.focus({preventScroll:was})}
- if(d.act==='recusadas'){refused=!refused;soft();$('[data-act=recusadas]').focus()}});
+ if(d.act==='novo'||d.act==='tipo')return picker();if(d.act==='fechar')return cur?fecha():closeSheet();if(d.act==='volta')return void(D.step&&go(D.step-1));if(d.act==='prox')return void go(D.step+1);});
 document.addEventListener('input',(e)=>{const k=e.target.dataset?.k;if(k&&D){D.f[k]=e.target.value;delete D.e[k];paint()}});
-document.addEventListener('keydown',(e)=>{const s=$('.coops-sheet');if(!s)return;if(e.key==='Escape')return closeSheet();if(e.key==='Tab'){const f=$$('button,input,textarea',s).filter((x)=>!x.disabled&&!x.closest('[inert]'));const a=f[0],z=f.at(-1);if(e.shiftKey&&(document.activeElement===a||document.activeElement===s)){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+document.addEventListener('keydown',(e)=>{const s=$('.coops-sheet,.coops-focus');if(!s)return;if(e.key==='Escape')return cur?fecha():closeSheet();if(e.key==='Tab'){const f=$$('a,button,input,textarea',s).filter((x)=>!x.disabled&&!x.closest('[inert]'));const a=f[0],z=f.at(-1);if(e.shiftKey&&(document.activeElement===a||document.activeElement===s)){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
 $('#tela').innerHTML=Object.entries(TELAS).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');$('#tela').onchange=(e)=>load(e.target.value);addEventListener('hashchange',()=>location.hash.slice(1)!==T&&load(location.hash.slice(1)));
 if(new URLSearchParams(location.search).has('limpo'))document.documentElement.classList.add('limpo');
-addEventListener('resize',measure);document.fonts?.ready.then(measure);load(location.hash.slice(1));
+load(location.hash.slice(1));
 </script>
 </body>
 </html>

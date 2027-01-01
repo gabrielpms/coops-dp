@@ -1,6 +1,6 @@
 # Manager sugere conteúdo no Brain gym
 
-Status: design
+Status: desenvolvimento
 Pedido em: 01/01/2027 · Branch: claude/project-thread-8t96y8 · PR: https://github.com/gabrielpms/coops-dp/pull/197
 
 ## Pedido
@@ -67,27 +67,34 @@ Protótipo: [prototipo.html](prototipo.html). A barra no topo troca a tela e sim
 
 ### Decisões
 
-- **Sugestão × conteúdo.** A sugestão é uma carta escura, com contorno tracejado rosa, como a carta vazia do perfil: ainda não é do deck. Ao ir para a fila, vira a carta rosa cheia. Tem a mesma largura e a mesma ordem do conteúdo: ícone à esquerda; à direita "SUGESTÃO DE", o nome e há quanto tempo, no lugar da porcentagem; embaixo, título, tipo, skill, tamanho, motivo, link e ações. Sem blocos de progresso.
-- **Lugar.** Entre o banner e os filtros, na tela da pessoa e na do manager. Filtros e contagens não mudam. Sem subtítulo de grupo (PRD, princípio 6): a descrição do banner explica, e o grupo tem `aria-label`. Sem sugestão, nada aparece.
-- **Muitas.** A mais nova primeiro. Ficam 4 à vista, ou 2 até 620 px, e "Ver as N sugestões" abre o resto ali mesmo. Motivo em 4 linhas, com "Ver tudo".
-- **"Agora não" do manager.** Recolhidas atrás de "Ver “Agora não” · N", em cinza, sem ação, com "AGORA NÃO · SÓ VOCÊ VÊ". A pessoa lê no banner que só quem sugeriu vê essa resposta.
-- **Retirar.** No rodapé da própria carta, só para quem sugeriu e enquanto está à espera, com `window.confirm`, como as outras remoções da tela.
+- **Uma lista, uma carta.** Sugestão e conteúdo dividem a mesma grade e o mesmo formato: ícone e situação no topo; título logo abaixo, sempre na mesma altura, em até 4 linhas; tipo e skill; tag; "Sugerido por"; e o pé sempre embaixo. Tocar no título abre a carta.
+- **O que é só da sugestão.** A tag em pílula "SUGESTÃO", no lugar e no desenho de "VEM DE UM POWER UP"; o motivo em 2 linhas; "À espera" e há quanto tempo, no lugar da porcentagem; e as respostas no pé, no lugar do progresso. Continua escura, com contorno tracejado rosa: ao lado das cartas cheias, mostra o que ainda não é do deck. A `AddCard` não se confunde com ela: é cinza, sem ícone de conteúdo, e fica no fim.
+- **Filtro.** "Sugestões · N" vem logo depois de "Todos", na ordem do caminho: sugestão, fila, estudando, concluído. Só existe quando há sugestão para mostrar.
+- **Ordem.** Em "Todos", as sugestões à espera, da mais nova para a mais antiga, e depois os conteúdos. Todas aparecem, sem limite.
+- **"Agora não" do manager.** Só em "Sugestões", depois das que estão à espera, para quem sugeriu: carta cinza, "Agora não" · "SÓ VOCÊ VÊ", sem ação. Conta no número desse filtro e nunca no de "Todos".
+- **Retirar.** No pé da carta e na carta aberta, só para quem sugeriu e enquanto está à espera, com `window.confirm`. Sem ação possível, a carta não tem pé.
+- **Carta aberta.** A mesma `FocusCard` rosa do conteúdo, sem progresso nem anotações: skill, tamanho, link, quem sugeriu e quando, o motivo inteiro e as mesmas ações. A de "Agora não" é cinza.
+- **`AddCard`.** No fim, em todos os filtros. Para a pessoa, some em "Sugestões", porque o conteúdo novo não entraria ali. "N conteúdos no deck." conta só conteúdos.
+- **Progresso.** Com 20 blocos, duas linhas de 10, de 14 px cada. Botões − e + com 44 px.
 - **Aviso no perfil.** Com conteúdos, o selo `badge` da pilha: "1 SUGESTÃO" ou "N SUGESTÕES". Os números da carta não mudam. Com o deck vazio, a carta vazia troca título, apoio e botão, como a da Jornada faz com `carry`.
-- **Conteúdo aceito.** Linha "Sugerido por <nome>" sob o tipo e a skill. Sem `suggestedBy`, a linha não aparece.
+- **Conteúdo aceito.** Linha "Sugerido por <nome>", no mesmo lugar que tinha na sugestão. Sem `suggestedBy`, a linha não aparece.
 
 ### Componentes
 
 | Uso | Componente |
 |---|---|
-| Base da sugestão | `components/ds/Card.tsx` (`Card` `as="article"` `size="grow"`, `CardTop`, `CardFoot` `dashed`) |
-| Ações | `components/ds/Button.tsx`: `accent` com `var(--deck-brain)` e `ghost`, ambos `compact` |
+| Carta de sugestão e de conteúdo | `components/ds/Card.tsx`: `Card` `as="article"` `size="grow"`, `CardTop` (`big` e `bigLabel`), `CardTitle` `lines={4}`, `CardTag`, e `CardFoot` `dashed` na sugestão |
+| Filtro | `FilterPill`, na linha que já existe |
+| Carta aberta | `FocusCard` e `FocusClose`, com a estrutura da carta aberta do conteúdo |
+| Ações | `components/ds/Button.tsx`: na lista, `accent` com `var(--deck-brain)` e `ghost`, `compact`; na carta aberta, `dark` e `outline`, `md` |
 | Sugerir | `OpenDeckBanner` (`cta` "+ Sugerir conteúdo") e `AddCard`, no fim do deck; os dois abrem o `TypePicker` |
 | Perguntas | `TypePicker` e `StudyDeck` (`components/person/StudyDecks.tsx`), com uma variação para sugestão: textos, escopo `study-suggestion`, rota e a carta do motivo |
 | Avisos | `InlineNotice`, onde o `warn` já aparece: `info` com `role="status"` no que deu certo, `warn` no 409 |
 | Perfil | `DeckPile` (`badge`) e `EmptyDeckCard` (propriedade nova com o número de sugestões) |
 
 **Novo, um só:** `SuggestionCard`, em `components/person/`, para os dois papéis. O contorno tracejado entra como `data-pending` em `styles/card.css` e serve a qualquer carta ainda não aceita. O CSS a levar está marcado como "NOVO" no protótipo.
-**Ajuste:** `LongText` ganha um tom para fundo escuro (botão `ghost`, e não `outline`).
+Até 620 px, a altura das cartas da lista segue o conteúdo, em vez do mínimo de 340 px: sem carta ao lado para alinhar, a sobra seria só vazio.
+**Sai:** a grade separada, "Ver as N sugestões", "Ver “Agora não”" (`.sg-grid`, `.sg-more`) e o tom `desk` do `LongText`, que fica sem uso.
 
 ### Textos
 
@@ -99,7 +106,12 @@ Protótipo: [prototipo.html](prototipo.html). A barra no topo troca a tela e sim
 | Banner do manager | "O que Ana está estudando, com o progresso de cada conteúdo. Você sugere, e Ana escolhe o que entra no deck." |
 | `AddCard` do manager | "Sugerir conteúdo" · "Livro, curso, vídeo, artigo, podcast ou link. Ana escolhe se põe na fila." |
 | Deck vazio, manager | "Ana ainda não adicionou conteúdos ao Brain gym." (já existe) |
-| Carta, manager | "SUGESTÃO DE Você" · "À ESPERA" · "Retirar" |
+| Filtro | "Sugestões · N" |
+| Carta, à espera | "À espera" · "há 2 h" · "SUGESTÃO" · "Sugerido por Marina Duarte", ou "Sugerido por você" para quem sugeriu |
+| Ações | "Pôr na fila" e "Agora não", para a pessoa · "Retirar", para quem sugeriu |
+| Carta, "Agora não" | "Agora não" · "SÓ VOCÊ VÊ" |
+| Carta aberta | "BRAIN GYM › SUGESTÃO › LIVRO" · "**Skill** Pesquisa com usuários · 10 capítulos · abrir conteúdo ↗" · "Sugerido por Marina Duarte · há 2 h" · "POR QUE MARINA SUGERIU" ou "POR QUE VOCÊ SUGERIU"; com a conta excluída, "MOTIVO DA SUGESTÃO" |
+| Carta aberta, "Agora não" | "Sugerido por você · 18 dez. Ficou para “Agora não”, e só você vê." |
 | Perfil vazio, pessoa | "Uma sugestão espera você" ou "N sugestões esperam você" · "Veja o que foi sugerido e escolha o que entra no deck." · "Ver sugestão" ou "Ver sugestões" |
 | Perfil vazio, manager | "Nada em estudo" · "Indique um livro, curso ou vídeo. Ana escolhe se entra no deck." · "Sugerir conteúdo" |
 | Escolha do tipo | "O que você quer sugerir?" |
@@ -122,13 +134,16 @@ No `TypePicker`, quatro apoios ficam neutros, para valer a quem estuda e a quem 
 
 ### O que a imagem não mostra
 
-- **Responder:** os dois botões travam e o da fila mostra "Pondo na fila…". Em erro, a carta fica, com a mensagem em `role="alert"` acima dos botões e o foco no botão tocado. No 409, a carta sai e a tela se atualiza.
-- **Depois de responder:** o foco vai para a próxima sugestão ou, se era a última, para o filtro ativo. O aviso rola para a área visível.
-- **Pôr na fila:** o conteúdo entra com `useDeckEntry`, anel e selo "NOVA". Em "Estudando" ou "Concluídos", o filtro muda para "Na fila", sem gravar a preferência.
-- **Enviar:** a sugestão nova entra do mesmo jeito, no topo. Link inválido volta para a carta 2, e título vazio, para a 1.
-- **"Ver as N sugestões":** usa `aria-expanded`, e o foco vai para a primeira carta revelada. Com 3 ou 4 sugestões, o botão só existe até 620 px.
-- **Nomes acessíveis:** os botões levam o título ("Pôr na fila: Título"). O `aria-label` da pilha do perfil inclui "N sugestões à espera", porque o selo é `aria-hidden`.
-- **`prefers-reduced-motion`:** sem voo, sem entrada e sem pulso no selo.
+- **Filtro ao abrir.** "Sugestões" não é gravado em `coops.filter.braingym`. Se a pessoa tem sugestão à espera, a tela abre em "Todos", sem apagar a preferência: com "Estudando" gravado, ela chegaria pela Novidade e não veria a sugestão. O manager abre no filtro gravado.
+- **Filtro que some.** Quando não há mais o que mostrar em "Sugestões", a tela volta a "Todos". O mesmo vale para um valor gravado que não exista.
+- **Responder.** Na lista ou na carta aberta, os botões daquela sugestão travam, e o da fila mostra "Pondo na fila…". O botão que não foi tocado fica a 55%. Em erro, a carta fica como está, aberta ou não, com a mensagem em `role="alert"` acima dos botões e o foco no botão tocado. Em sucesso ou 409, a carta aberta fecha e a sugestão sai da lista.
+- **Depois de responder ou retirar.** O filtro não muda, para a pessoa seguir respondendo, a não ser que "Sugestões" suma. O foco vai para a mesma ação da próxima sugestão ("Pôr na fila" ou "Retirar") ou, se era a última, para o filtro ativo. O aviso rola para a área visível, com `scroll-margin-top` de `--sp-20`.
+- **Pôr na fila.** Em "Todos", o conteúdo entra como o primeiro depois das sugestões, com `useDeckEntry`, anel e selo "NOVA". Em "Sugestões", ele não aparece ali: o aviso "está na sua fila" confirma.
+- **Enviar.** A sugestão nova entra do mesmo jeito, no topo. Se o filtro não era "Sugestões", muda para "Todos", sem gravar. Link inválido volta para a carta 2, e título vazio, para a 1.
+- **Conteúdo novo da pessoa.** Criado pelo banner com "Sugestões" ativo, o filtro muda para "Todos", sem gravar.
+- **Título.** O "›" fica preso à última palavra. Com mais de 18 letras, a palavra pode quebrar, para não passar da carta.
+- **Nomes acessíveis.** Os botões levam o título ("Pôr na fila: Título", "Abrir a sugestão Título"). A carta tem `aria-label` "Sugestão: Título". O `aria-label` da pilha do perfil inclui "N sugestões à espera", porque o selo é `aria-hidden`.
+- **`prefers-reduced-motion`.** Sem voo, sem entrada e sem pulso no selo.
 
 Na carta aberta do conteúdo aceito, acima de "Anotações": o rótulo "POR QUE MARINA SUGERIU" e o motivo inteiro. Sem motivo, nada aparece.
 
