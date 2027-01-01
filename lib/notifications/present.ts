@@ -1,6 +1,8 @@
 import type { NotificationMeta, NotificationType } from './types';
 
 export type PresentInput = {
+  /** O da novidade. Com ele, a carta de um registro abre o próprio registro (arrival.ts); o endereço nunca leva o id do registro. */
+  id?: string;
   type: string; projectId: string; actorName: string; personId: string | null; targetId: string | null;
   title: string | null; meta: unknown; count: number;
 };
@@ -27,13 +29,15 @@ export function present(n: PresentInput): { title: string; detail: string | null
   // a conta de quem era o deck foi excluída: a carta abre o time
   const deck = (d: string) => (n.personId ? `${project}/pessoas/${n.personId}/${d}` : `${project}/time`);
 
+  const record = deck('eventos') + (n.personId && n.id ? `?novidade=${n.id}` : '');
+
   switch (n.type as NotificationType) {
     case 'EVENTO':
-      return { title: `${who} registrou ${event ?? 'algo em Eventos'}`, detail: detail ?? 'Abra Eventos para ver o que é.', href: deck('eventos') };
+      return { title: `${who} registrou ${event ?? 'algo em Eventos'}`, detail: detail ?? 'Abra Eventos para ver o que é.', href: record };
     case 'COMENTARIO':
       return many
-        ? { title: `${n.count} comentários novos em ${event ?? 'Eventos'}`, detail: latest('O'), href: deck('eventos') }
-        : { title: `${who} comentou ${event ? `em ${event}` : 'algo em Eventos'}`, detail: detail ?? 'Abra Eventos para ler.', href: deck('eventos') };
+        ? { title: `${n.count} comentários novos em ${event ?? 'Eventos'}`, detail: latest('O'), href: record }
+        : { title: `${who} comentou ${event ? `em ${event}` : 'algo em Eventos'}`, detail: detail ?? 'Abra Eventos para ler.', href: record };
     case 'NOTA_SKILL':
       return { title: many ? 'Suas skills têm notas novas' : `${who} deu nota em uma skill sua`, detail: many ? latest('A') : detail, href: deck('skills') };
     case 'JORNADA':

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coops · A novidade abre o registro certo · protótipo</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style id="tela">
+/* ===== styles/tokens.css (cópia) ===== */
+:root{
+  --lilac-100:#EEE9FF;--lilac-200:#D9CFFF;--lilac-300:#B7A6FF;--lilac-500:#8B74F2;--lilac-700:#4B36B0;
+  --ink-900:#0E0E12;--ink-800:#17171D;--ink-700:#212129;--ink-600:#2C2C36;--ink-500:#3A3846;--ink-400:#4A4858;--ink-300:#A3A1AD;--paper:#F5F2EC;
+  --deck-skills:#F3D36B;--deck-brain:#F5A9D6;--deck-jornada:#FF8A5B;--deck-agente:#8FE3C8;--deck-saude:#A9D8F5;--deck-alavancas:#C9F0B8;--deck-promocao:#E8C46A;
+  /* landing no escuro (só ela usa): o que cada cor substitui está em styles/landing.css, no bloco "temas" */
+  --noite-lilas:#301C62;--noite-papel:#1C1730;--noite-apoio:#C3BCD6;--noite-dica:#B3ABC9;
+  --noite-carta:#4B368F;--noite-carta-quieta:#3B2873;--noite-registro:#33295A;--noite-registro-falta:#251E41;--noite-ficha:#241D40;--noite-opcao:#3D3169;--noite-sobre:#43386F;
+  --noite-msg:#26302D;--noite-balao:#3A4642;--noite-balao-eu:#1F5A41;--noite-plan:#23272A;--noite-plan-linha:#3B4145;--noite-plan-cel:#234A39;--noite-cad:#312D24;--noite-cad-linha:#465260;--noite-cad-riscado:#ABA596;
+  --r-input:10px;--r-button:14px;--r-card:22px;--r-card-lg:26px;--r-sheet:32px;
+  /* escala de raios, tipografia e espaço (px): use var(--r-14), var(--fs-14), var(--sp-8). Valores fora da escala são barrados por tests/tokens-escala.test.ts */
+  --r-3:3px;--r-4:4px;--r-5:5px;--r-10:10px;--r-12:12px;--r-14:14px;--r-18:18px;--r-22:22px;--r-26:26px;--r-32:32px;--r-pill:999px;
+  --fs-12-5:12.5px;--fs-11:11px;--fs-12:12px;--fs-13:13px;--fs-14:14px;--fs-15:15px;--fs-16:16px;--fs-18:18px;--fs-20:20px;--fs-22:22px;--fs-28:28px;--fs-34:34px;--fs-38:38px;--fs-40:40px;--fs-44:44px;--fs-48:48px;--fs-52:52px;
+  --sp-4:4px;--sp-6:6px;--sp-8:8px;--sp-10:10px;--sp-12:12px;--sp-16:16px;--sp-20:20px;--sp-28:28px;--sp-40:40px;--sp-48:48px;--sp-56:56px;--sp-96:96px;
+  --font-text:'Schibsted Grotesk',system-ui,sans-serif;--font-mono:'JetBrains Mono',monospace;
+}
+
+/* ===== a tela de hoje (resumo de styles/card.css, filter.css e prototype.css) ===== */
+*{box-sizing:border-box}body{margin:0;background:var(--ink-900);color:var(--paper);font-family:var(--font-text);-webkit-font-smoothing:antialiased}
+button{font-family:inherit}:focus-visible{outline:3px solid var(--lilac-300);outline-offset:2px}
+.pg{max-width:1280px;margin:0 auto;padding:24px 32px 64px;display:flex;flex-direction:column;gap:var(--sp-28)}
+.hd{display:flex;align-items:center;gap:var(--sp-12)}.hd b{font-size:var(--fs-28);letter-spacing:-.04em;margin-right:auto}.hd b i{color:var(--lilac-300);font-style:normal}
+.bell{position:relative;width:44px;height:44px;border-radius:var(--r-14);border:1px solid var(--ink-600);background:var(--ink-800);color:var(--paper);display:grid;place-items:center}
+.ban{background:var(--lilac-300);color:var(--ink-900);border-radius:var(--r-26);padding:var(--sp-28);display:flex;flex-wrap:wrap;gap:var(--sp-28);align-items:center}
+.ban span{width:116px;height:116px;border:2px solid;border-radius:var(--r-22);display:grid;place-items:center;background:color-mix(in srgb,var(--paper) 50%,transparent)}
+.ban h1{margin:0;font-size:var(--fs-52);letter-spacing:-.02em;line-height:1.1}.ban p{margin:0;font-size:var(--fs-16)}.ban div{flex:1 1 220px}
+.fl{display:flex;flex-wrap:wrap;gap:var(--sp-8)}.fl button{min-height:44px;padding:0 16px;border:1px solid var(--ink-400);border-radius:var(--r-pill);background:none;color:var(--paper);font-size:var(--fs-14);cursor:pointer}.fl [aria-selected=true]{background:var(--paper);color:var(--ink-900);font-weight:600}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--sp-28)}
+.ca{position:relative;height:340px;padding:var(--sp-20);display:flex;flex-direction:column;gap:var(--sp-10);text-align:left;color:var(--ink-900);background:var(--c);border:2px solid var(--ink-900);border-radius:var(--r-22);cursor:pointer;scroll-margin:120px}
+.ca>b{align-self:flex-end;font-size:var(--fs-44);font-weight:600;line-height:1}.ca>strong{font-size:var(--fs-20);line-height:1.2;font-weight:600}.ca>i{font-style:normal;border-top:1.5px solid;padding-top:10px;font-size:var(--fs-13);line-height:1.4}
+.mo{font:500 var(--fs-11)/1.3 var(--font-mono);letter-spacing:.08em}.ca .mo{margin-top:auto}
+.ov{position:fixed;inset:0;z-index:90;border:0;background:color-mix(in srgb,var(--ink-900) 78%,transparent);backdrop-filter:blur(3px);cursor:pointer}
+.ctr{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:var(--sp-16);pointer-events:none}
+.fo{pointer-events:auto;width:min(560px,100%);max-height:calc(100vh - 32px);overflow-y:auto;border-radius:var(--r-26);background:var(--c);color:var(--ink-900);border:2px solid var(--ink-900);padding:var(--sp-28);box-shadow:0 30px 80px rgba(0,0,0,.6);outline:none;scroll-padding:120px 0 96px;scrollbar-width:thin}
+.fo.entra{animation:fi 420ms cubic-bezier(.22,1,.36,1) both}.fo.sai{animation:fo 260ms cubic-bezier(.65,0,.25,1) both}
+@keyframes fi{from{transform:translate(var(--fdx),var(--fdy)) scale(var(--fs));opacity:.35}}@keyframes fo{to{transform:translate(var(--fdx),var(--fdy)) scale(var(--fs));opacity:0}}
+.bd{display:flex;flex-direction:column;gap:var(--sp-12)}.bd>*{flex-shrink:0}.fo :focus-visible{outline-color:var(--ink-900)}
+.tp{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-12);background:var(--c);padding-bottom:20px;margin-bottom:2px;box-shadow:0 -28px 0 var(--c);border-bottom:1.5px solid color-mix(in srgb,var(--ink-900) 20%,transparent)}
+.x{flex:0 0 44px;height:44px;border-radius:var(--r-14);background:none;border:1.5px solid;color:inherit;font-size:var(--fs-18);cursor:pointer}
+.bd h2{margin:0;font-size:var(--fs-28);font-weight:800;letter-spacing:-.02em;line-height:1.1}.bd p{margin:0;font-size:var(--fs-15);line-height:1.5}.bd small{font-size:var(--fs-13)}.ls{display:flex;flex-direction:column;gap:var(--sp-4);font-size:var(--fs-14)}
+.por{font-size:var(--fs-13);border-top:1.5px solid color-mix(in srgb,var(--ink-900) 25%,transparent);padding-top:10px}
+.pal{height:176px;border:1.5px solid;border-radius:var(--r-18);background:color-mix(in srgb,var(--paper) 45%,transparent);display:grid;place-items:center;font-size:var(--fs-14)}
+.cv{border-top:1.5px solid;padding-top:12px;display:flex;flex-direction:column;gap:var(--sp-10)}
+.cl{display:flex;align-items:center;justify-content:space-between;min-height:44px}.cl button,.pe button{min-height:36px;font-size:var(--fs-14);font-weight:600;border:1.5px solid;border-radius:var(--r-pill);padding:6px 12px;background:none;color:inherit}
+.pe button{border-radius:var(--r-14);min-height:44px}
+.co{border-radius:var(--r-12);background:color-mix(in srgb,var(--paper) 60%,transparent);border:1.5px solid var(--ink-900);padding:8px 12px;font-size:var(--fs-14);line-height:1.35;overflow-wrap:anywhere}.co>span:has(b){font-size:var(--fs-12)}
+.pe{position:sticky;bottom:0;background:var(--c);padding:14px 0 2px;box-shadow:0 28px 0 var(--c)}
+@media(max-width:640px){.ban h1{font-size:var(--fs-34)}}
+/* ===== NOVO: o que vai para a plataforma ===== */
+.ev-new{float:right;margin:0 0 var(--sp-4) var(--sp-8);font:700 var(--fs-11)/1 var(--font-mono);letter-spacing:.08em;color:var(--paper);background:var(--ink-900);border-radius:var(--r-pill);padding:var(--sp-6) var(--sp-8)}
+.co[data-new]{background:var(--paper)}
+.ev-hd{position:relative;flex:1;min-width:0;min-height:44px}
+.ev-hd>span{display:block;transition:opacity 160ms ease}
+.ev-hd>.ev-mini{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:var(--sp-4);opacity:0}
+.ev-mini>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ev-mini b{font-size:var(--fs-15);line-height:1.25}
+.ev-hd[data-mini]>:first-child{opacity:0}.ev-hd[data-mini]>.ev-mini{opacity:1}
+@media(prefers-reduced-motion:reduce){.fo,.ev-hd>span{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* barra do protótipo: não faz parte da plataforma */
+#bar{position:sticky;top:0;z-index:200;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 16px;background:var(--deck-skills);color:var(--ink-900);font-size:13px}#bar select,#bar button{min-height:36px;font:inherit;max-width:100%}
+#foc .ctr{top:var(--bar,0px)}#foc .fo{max-height:calc(100vh - 32px - var(--bar,0px))}
+</style>
+</head>
+<body>
+<script>
+const P='A conversa passou pela abertura de conta, que segue como prioridade até o fim do trimestre. Joana contou que as entrevistas com quem desistiu no envio do documento mudaram a hipótese: o problema é não saber quanto falta. ';
+const LISTAS=[['PEDIDOS',['Acesso à base de quem desistiu','Uma hora por semana com a pessoa de pesquisa']],['NO RADAR',['Mudança no prazo do time de risco']],['COMBINADOS',['Testar a barra de etapas com cinco pessoas','Levar o resultado à reunião de produto','Escrever o que aprendemos com as entrevistas']],['PARA O PRÓXIMO ENCONTRO',['Plano de desenvolvimento do próximo ciclo']]];
+const L='Lia Prado',J='Joana Reis';
+const LIDOS=[[L,'28 de dezembro de 2026','Deixei aqui o resumo da nossa conversa.'],[J,'28 de dezembro de 2026','Obrigada! Já marquei as entrevistas.']];
+const N1=[L,'1 de janeiro de 2027','Vi as três primeiras entrevistas. O trecho do documento é o que mais importa: leve ele para a reunião.'];
+const N3=[N1,['Caio Nunes','1 de janeiro de 2027','Concordo com a Lia. Consigo abrir dez minutos na pauta de terça para você apresentar. Se der, traga um trecho de vídeo de uma pessoa travando no documento: convence mais do que o número.'],[L,'1 de janeiro de 2027','E me chame se quiser ensaiar antes.']];
+// [filtro, cor, dia, tipo, título, corpo, listas, comentários lidos, comentários novos, arquivado]
+const R={longo:['Check-in','--lilac-300','28 DEZ','CHECK-IN','Prioridades do trimestre',P+P+P,LISTAS,LIDOS,[N1]],
+ curto:['Check-in','--lilac-300','22 DEZ','CHECK-IN','Ritmo da semana','Semana tranquila. Seguimos com uma conversa por semana, às terças.',[],[],[[L,'1 de janeiro de 2027','Combinado, seguimos assim.']]],
+ promo:['Promoção','--deck-promocao','18 DEZ','PROMOÇÃO','De Pleno para Sênior','Você conduziu a descoberta inteira e o time confia no seu critério. Parabéns!',[],[],[[L,'1 de janeiro de 2027','Muito merecido.']]],
+ arq:['Feedback','--ink-300','2 NOV','FEEDBACK','Apresentação para o time de risco','A história estava clara e as perguntas difíceis tiveram resposta.',[],[],[[L,'1 de janeiro de 2027','Achei de novo este feedback. Vale reler antes de terça.']],1]};
+const com=(c,n)=>`<div class="co"${n?' data-new tabindex="-1"':''}>${n?'<span class="ev-new">NOVO</span>':''}<span><b>${c[0]}</b> · ${c[1]}</span><br><span>${c[2]}</span></div>`;
+function lista(filtro,vis=()=>1){const k=Object.keys(R).filter(i=>filtro=='Arquivados'?R[i][9]:!R[i][9]&&(filtro=='Todos'||R[i][0]==filtro));
+ return `<div class="pg"><div class="hd"><b>coops<i>.</i></b><button class="bell" aria-label="Novidades"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 17V10a6 6 0 0 1 12 0v7l2 1H4zM10 21h4"/></svg></button></div>
+ <div class="ban"><span><svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5h16v15H4zM4 9h16M8 3v4M16 3v4"/></svg></span><div><h1>Registros</h1><p>Check-ins, feedbacks, entregas, promoções e méritos do seu caminho.</p></div></div>
+ <div class="fl" role="tablist">${[['Todos',3],['Check-in',2],['Feedback',0],['Promoção',1],['Arquivados',1]].map(([t,n])=>`<button role="tab" aria-selected="${t==filtro}" data-f="${t}">${t} · ${n}</button>`).join('')}</div>
+ <div class="gr">${k.map(i=>{const r=R[i];return `<button class="ca" data-id="${i}" style="--c:var(${r[1]})" aria-label="Abrir o registro ${r[4]}"><b>${r[2].split(' ')[0]}</b><span class="mo">REGISTROS · ${r[3]}${r[9]?' · ARQUIVADO':''}</span><strong>${r[4]}</strong><i>${r[7].length+r[8].length} comentário(s)</i></button>`}).join('')}</div></div>`}
+const topo=(r,mini)=>{const k=`${r[3]} · ${r[2]}${r[9]?' · ARQUIVADO':''}`;return `<div class="tp"><span class="ev-hd"><span class="mo">DECK DE REGISTROS › ${k}</span>${mini?`<span class="ev-mini" aria-hidden="true"><span class="mo">${k}</span><b>${r[4]}</b></span>`:''}</span><button class="x" aria-label="Fechar">✕</button></div>`};
+const miolo=r=>`${r[3]=='PROMOÇÃO'?'<div class="pal">palco de celebração, como hoje</div>':''}<small>${r[2].split(' ')[0]} de ${{DEZ:'dezembro',NOV:'novembro'}[r[2].split(' ')[1]]} de 2026</small><p>${r[3]=='CHECK-IN'?'<b class="mo">RESUMO DA CONVERSA</b><br>':''}${r[5]}</p>${r[6].map(([t,i])=>`<div class="ls"><span class="mo">${t} · ${i.length}</span>${i.map((x,n)=>`<span>${n+1}. ${x}</span>`).join('')}</div>`).join('')}<div class="por">Registrado por ${L} · manager</div>`;
+const conversa=(r,novos,pe)=>`<div class="cv"><div class="cl"><span class="mo">COMENTÁRIOS · ${r[7].length+r[8].length}</span><button>Comentar</button></div>${r[7].map(c=>com(c)).join('')}${r[8].map(c=>com(c,novos)).join('')}${pe?'<div class="pe"><button>Arquivar</button></div>':''}</div>`;
+</script>
+<div id="bar"><label for="cen">Novidade tocada</label><select id="cen"><option value="longo">1 comentário novo, registro longo</option><option value="varios">3 comentários novos</option><option value="curto">1 comentário novo, registro curto</option><option value="novo">Registro novo, sem comentário</option><option value="promo">Comentário em uma promoção</option><option value="arq">Comentário em registro arquivado</option></select><button id="go">Tocar na novidade</button><label><input type="checkbox" id="mgr"> Ver como manager</label></div>
+<div id="app"></div><div id="foc"></div>
+<script>
+const q=(s,e=document)=>e.querySelector(s),reduz=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let salvo='Promoção',origem,tecla;                 // filtro salvo no navegador: esconde os check-ins
+const visivel=(id,f)=>f=='Arquivados'?R[id][9]:!R[id][9]&&(f=='Todos'||R[id][0]==f);
+function mostra(f){app.innerHTML=lista(f);app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{salvo=b.dataset.f;mostra(salvo)});app.querySelectorAll('.ca').forEach(c=>c.onclick=()=>abre(c.dataset.id,R[c.dataset.id],c))}
+// chegada pela novidade: 1) filtro que mostra a carta, sem salvar; 2) lista rolada até ela; 3) foco nela; 4) carta em foco parte dela
+function chega(c){const id=({varios:'longo',novo:'longo'})[c]||c;let r=[...R[id]];if(c=='varios')r[8]=N3;if(c=='novo'){r[7]=[];r[8]=[]}
+ foc.innerHTML='';mostra(visivel(id,salvo)?salvo:r[9]?'Arquivados':'Todos');const el=q(`[data-id="${id}"]`);el.scrollIntoView({block:'center'});el.focus({preventScroll:true});abre(id,r,el,c!='novo')}
+function abre(id,r,el,novos){origem=el;foc.innerHTML=`<div class="ov"></div><div class="ctr"><div class="fo" role="dialog" aria-modal="true" aria-label="${r[4]}" tabindex="-1" style="--c:var(${r[1]})"><div class="bd">${topo(r,1)}<h2>${r[4]}</h2>${miolo(r)}${conversa(r,novos,mgr.checked)}</div></div></div>`;
+ const f=q('.fo'),a=el.getBoundingClientRect(),b=f.getBoundingClientRect();
+ f.style.setProperty('--fdx',a.left+a.width/2-b.left-b.width/2+'px');f.style.setProperty('--fdy',a.top+a.height/2-b.top-b.height/2+'px');f.style.setProperty('--fs',Math.min(1,a.width/b.width));
+ const n=novos&&q('[data-new]');if(n){n.scrollIntoView({block:'start'});n.focus({preventScroll:true})}else f.focus({preventScroll:true});
+ const mini=()=>q('.ev-hd').toggleAttribute('data-mini',q('.fo h2').getBoundingClientRect().bottom<q('.tp').getBoundingClientRect().bottom);mini();f.onscroll=mini;f.classList.add('entra');
+ q('.x').onclick=q('.ov').onclick=fecha}
+function fecha(){const f=q('.fo');if(!f||f.classList.contains('sai'))return;const fim=()=>{foc.innerHTML='';origem.focus({preventScroll:true})};if(reduz())return fim();f.classList.replace('entra','sai');setTimeout(fim,260)}
+addEventListener('keydown',e=>{const f=q('.fo');if(!f)return;if(e.key=='Escape')fecha();if(e.key=='Tab'){const i=[...f.querySelectorAll('button')],a=document.activeElement;if(!e.shiftKey&&a==i.at(-1)||e.shiftKey&&(a==i[0]||a==f)){e.preventDefault();(e.shiftKey?i.at(-1):i[0]).focus()}}});
+go.onclick=()=>chega(cen.value);cen.onchange=()=>chega(cen.value);mgr.onchange=()=>chega(cen.value);
+const mede=()=>document.body.style.setProperty('--bar',bar.offsetHeight+'px');mede();addEventListener('resize',mede);
+mostra(salvo);const h=location.hash.slice(1);if(h){cen.value=h;if(h)chega(h)}
+</script>
+</body>
+</html>

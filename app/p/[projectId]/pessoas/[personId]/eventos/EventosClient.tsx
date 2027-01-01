@@ -18,6 +18,7 @@ import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { label } from '@/components/ds/tokens';
 import { EVENT_TYPE_LABEL } from '@/lib/validation';
 import type { Retomada, Retomado } from '@/lib/checkin';
+import type { Arrival } from '@/lib/notifications/arrival';
 import { MONTHS, MONTHS_LONG, firstName } from '@/lib/format';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
@@ -32,7 +33,7 @@ const feedbackAuthor = (e: EventView) => `${e.selfRecorded ? `Registrado por ${e
 const LS = 'coops.filter.eventos';
 
 export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, isManager, events, drafts, retomada }: {
-  user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null }; /** avatar do líder da pessoa (sem líder, o dela mesma) */ leaderAvatar: AvatarConfig | null; projectId: string; isOwn: boolean; isManager: boolean; events: EventView[]; drafts: Record<string, EventDraft | null>; /** o que o último check-in deixou em aberto (só para o manager) */ retomada: Retomada | null;
+  user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null }; /** avatar do líder da pessoa (sem líder, o dela mesma) */ leaderAvatar: AvatarConfig | null; projectId: string; isOwn: boolean; isManager: boolean; events: EventView[]; /** a novidade que trouxe a pessoa até aqui */ arrival: Arrival | null; drafts: Record<string, EventDraft | null>; /** o que o último check-in deixou em aberto (só para o manager) */ retomada: Retomada | null;
 }) {
   const { refresh, pending } = useCoopsRouter();
   const [filter, setFilter] = useState<string>('todos');
