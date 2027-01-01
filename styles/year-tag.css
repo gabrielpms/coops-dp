@@ -44,6 +44,8 @@ li:first-child>.yt-row[data-antes]::before,.yt-sep+li>.yt-row[data-antes]::befor
 @media (max-width:620px){
   .yt-list{--d:44px;--g:var(--sp-8)}
   .yt-top h2{font-size:var(--fs-22);line-height:1.15}
+  .yt{gap:5px;padding-inline:9px} /* com o sinal de ampliar, "Meu ano" ainda cabe ao lado do tempo de casa em 390 px */
+  .yt>.ds-mark{width:14px;height:14px}
   .yt-tags{margin-inline:-20px;max-width:none} /* as etiquetas ganham 40 px: "Meu ano" fica ao lado do tempo de casa */
 }
 @media (prefers-reduced-motion:reduce){.yt,.yt-go{transition:none}.yt:is(:hover,:active),.yt-row:hover .yt-go,.yt-talk:hover .yt-go{transform:none}}

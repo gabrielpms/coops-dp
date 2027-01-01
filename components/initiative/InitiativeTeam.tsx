@@ -4,6 +4,8 @@ import { Avatar } from '@/components/avatar/Avatar';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { Button } from '@/components/ds/Button';
+import { FocusBody, FocusCard } from '@/components/ds/FocusCard';
+import { OpenDetail } from '@/components/ds/OpenDetail';
 import { label } from '@/components/ds/tokens';
 import { CONVERSA_GERAL, type Participante } from '@/lib/initiativeThreads';
 import { PeoplePicker, toggled, type Pessoa } from './PeoplePicker';
@@ -44,33 +46,45 @@ function TeamSheet({ initiativeId, team, people, onClose, onSaved, onStale }: { 
   );
 }
 
+const Face = ({ p, size }: { p: Participante; size: number }) => <span className="co-team-av"><Avatar {...DEFAULT_AVATAR_CFG} {...(p.avatar ?? {})} crown={false} size={size} label="" /></span>;
+
+/** Todos os participantes, na carta em foco. */
+export const TeamList = ({ team }: { team: Participante[] }) => <ul className="co-team-all">{team.map((p) => <li key={p.id}><Face p={p} size={44} /><span>{p.name}</span></li>)}</ul>;
+const headcount = (n: number, closed: boolean) => (n ? `${n} ${n === 1 ? 'pessoa' : 'pessoas'} ${closed ? (n === 1 ? 'participou' : 'participaram') : 'na mesa'}` : 'Ninguém na mesa');
+
 /** A faixa de quem está na iniciativa, na mesa e no "Confere se entendi?". Encerrada, só se lê. */
 export function InitiativeTeam({ initiativeId, team, people, closed, talks, onTalk, onRefresh }: {
   initiativeId: string; team: Participante[]; /** pessoas ativas do projeto */ people: Pessoa[]; closed: boolean; talks: Conversations; onTalk: (thread: string) => void; onRefresh: () => void;
 }) {
   const [editing, setEditing] = useState(false);
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useState<DOMRect | null>(null);
+  const more = useRef<HTMLButtonElement>(null);
   const rest = team.length - SHOWN;
   const n = talks.count(CONVERSA_GERAL);
   const band = useRef<HTMLDivElement>(null);
   // encerrada com a folha aberta: o botão que a abriu sai da tela, e o foco fica na faixa
   useEffect(() => { if (!editing && closed && document.activeElement === document.body) band.current?.focus({ preventScroll: true }); }, [editing, closed]);
-  if (closed && !team.length && !n && !editing) return null;
+  if (closed && !team.length && !n && !editing && !all) return null;
   return (
     <div ref={band} tabIndex={-1} role="group" aria-label="Participantes" className="co-team">
       {(!closed || team.length > 0) && <span style={{ ...label(12, '0.08em'), color: 'var(--ink-300)' }}>{closed ? 'PARTICIPARAM' : 'NA MESA'}{team.length > 0 && ` · ${team.length}`}</span>}
       {team.length > 0 ? (
         <ul>
-          {(all ? team : team.slice(0, SHOWN)).map((p) => (
-            <li key={p.id}><span className="co-team-av"><Avatar {...DEFAULT_AVATAR_CFG} {...(p.avatar ?? {})} crown={false} size={28} label="" /></span><span>{p.name}</span></li>
+          {team.slice(0, SHOWN).map((p) => (
+            <li key={p.id}><Face p={p} size={28} /><span>{p.name}</span></li>
           ))}
-          {rest > 0 && <li><button type="button" className="co-team-more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Ver menos' : `e mais ${rest}`}</button></li>}
+          {rest > 0 && <li><OpenDetail ref={more} look="text" aria-label={`e mais ${rest}: ver todos os participantes`} onClick={(e) => setAll(e.currentTarget.getBoundingClientRect())}>e mais {rest}</OpenDetail></li>}
         </ul>
       ) : !closed && <span style={{ fontSize: 'var(--fs-15)' }}>Ninguém marcado ainda.</span>}
       <span className="co-team-act">
         {!closed && <Button variant="ghost" size="sm" aria-haspopup="dialog" onClick={() => setEditing(true)}>{team.length ? 'Editar participantes' : 'Marcar quem participa'}</Button>}
         {(!closed || n > 0) && <Button variant="ghost" size="sm" data-talk={CONVERSA_GERAL} aria-haspopup="dialog" onClick={() => onTalk(CONVERSA_GERAL)}>Conversa da iniciativa{n > 0 && ` · ${n}`}</Button>}
       </span>
+      {all && (
+        <FocusCard origin={all} bg="var(--deck-agente)" ariaLabel={headcount(team.length, closed)} onClose={() => { setAll(null); (more.current ?? band.current)?.focus({ preventScroll: true }); }}>
+          {(close) => <FocusBody kicker="INICIATIVA › PARTICIPANTES" title={headcount(team.length, closed)} close={close}><TeamList team={team} /></FocusBody>}
+        </FocusCard>
+      )}
       {editing && <TeamSheet initiativeId={initiativeId} team={team} people={people} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); onRefresh(); }} onStale={onRefresh} />}
     </div>
   );

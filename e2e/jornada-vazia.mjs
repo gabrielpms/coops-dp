@@ -62,7 +62,7 @@ await Promise.all([
     while (n++ < 60 && !(await focado())) { await j.keyboard.press('Tab'); await j.waitForTimeout(400); } // sem pausa, um Tab interrompe a rolagem suave do anterior
     confere('teclado: Tab chega ao botão', await focado()); const o = await j.locator(BOTAO).evaluate((e) => { const s = getComputedStyle(e); return `${s.outlineStyle} ${s.outlineWidth} ${s.boxShadow}`; }); confere('teclado: foco visível', !/^none .* none$/.test(o) || o);
     await j.waitForTimeout(1500); await j.screenshot({ path: S + 'ic-390-foco.png' });
-    const v = await j.locator(BOTAO).boundingBox(); confere('teclado: o botão com foco fica à vista', v.y >= 0 && v.y + v.height <= 844 || v); await j.keyboard.press('Enter'); await j.waitForURL('**/jornada'); confere('teclado: Enter abre a Jornada', true);
+    const v = await j.locator(BOTAO).boundingBox(); confere('teclado: o botão com foco fica à vista', v.y >= 0 && Math.floor(v.y + v.height) <= 844 || v); /* a rolagem para em pixel inteiro: o botão pode passar uma fração */ await j.keyboard.press('Enter'); await j.waitForURL('**/jornada'); confere('teclado: Enter abre a Jornada', true);
     await cria('IC', j, jo, 'Liderar a pesquisa de onboarding'); await j.locator(PILHA).scrollIntoViewIfNeeded(); await j.waitForTimeout(900); confere('390 px: pilha sem rolagem lateral', await semRolagem(j)); await j.screenshot({ path: S + 'ic-390-pilha.png' });
   })(),
   (async () => {

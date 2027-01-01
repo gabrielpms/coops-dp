@@ -22,7 +22,7 @@ import { HelpBuoy, NewsBell } from '@/components/ds/icons/NewsIcons';
 import { Lua, Sol } from '@/components/ds/icons/ThemeIcons';
 import { BannerIcon, IconBars, IconBino, IconBrief, IconBuild, IconCycle, IconDeck, IconHeart, IconPlug, IconRank, IconUsers } from '@/components/ds/icons/AdminIcons';
 import { PiBrain, PiEntregas, PiEventos, PiJornada, PiSaude, PiSkills } from '@/components/ds/icons/ProfileIcons';
-import { AvatarEditorDemo, BannersDemo, CloseDemo, EcoEmptyDemo, ChoiceDemo, FilterDemo, FormPiecesDemo, HeaderDemo, PileDemo, SheetDemo, SuggestionDemo, YearTagDemo } from './DsPieces';
+import { AvatarEditorDemo, BannersDemo, CloseDemo, EcoEmptyDemo, ChoiceDemo, DetailDemo, FilterDemo, FormPiecesDemo, HeaderDemo, PileDemo, SheetDemo, SuggestionDemo, YearTagDemo } from './DsPieces';
 import { TIMING } from '@/lib/motion/deckMotion';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -45,17 +45,16 @@ const isColor = (v: string) => /^(#|rgb|color-mix)/i.test(v) || /^var\(--(ink|li
 
 // Inventário do pacote: lido de components/ds (arquivos e exports). Ícone ou componente novo nessa pasta aparece aqui sozinho.
 const pkg = (sub: string) => { try { const dir = join(process.cwd(), 'components/ds', sub); return readdirSync(dir).filter((f) => /\.tsx?$/.test(f) && !/^tokens\.ts$/.test(f)).sort().map((f) => { const src = readFileSync(join(dir, f), 'utf8'); const names = [...new Set([...src.matchAll(/export\s+(?:default\s+)?(?:async\s+)?(?:function|const|class)\s+(\w+)/g)].map((m) => m[1]))]; return { file: f, names, lines: src.split('\n').length }; }); } catch { return []; } };
-const GROUPS = [["fundamentos","Fundamentos","Cores, tokens e tipografia: a base de tudo.",["Cores","Tokens","Tipografia","Pacote do design system"]],["componentes","Componentes","Controles, cartas, decks, avisos e estados da interface.",["Botões e controles","Seleção e campos","Mais informação","Peças dos decks","Cabeçalho","Painel que sobe da base","Cartas e pilha","Cartas do app","Banner do deck","Deck de perguntas","Calendário e carta em foco","Avisos","Novidades","Ano da pessoa","Estados vazios","Barra do objetivo","Barras por mês","Carregamento","Vídeo"]],["icones","Ícones e avatares","Um ícone animado por deck, tipo e pergunta; o avatar da pessoa.",["Avatar","Editor de avatar","Ícones de banner","Administração · ícones de banner","Administração · ícones de carta","Perfil · ícones dos decks","Saúde · um ícone por pergunta","Brain gym · tipos de estudo","Deck de registros · tipos de carta","Entregas · carta de entrega","Jornada · objetivo e foco","Mesa do time · decks do squad","Ecossistema · decks e tipos de carta","Agente · confere o entendimento","Deck de ferramentas · ícone por tipo","Novidades · ícones"]],["movimento","Movimento","Como as cartas entram, voam e reagem.",["Movimento · carta nova","Catálogo de animações"]]] as const;
+const GROUPS = [["fundamentos","Fundamentos","Cores, tokens e tipografia: a base de tudo.",["Cores","Tokens","Tipografia","Pacote do design system"]],["componentes","Componentes","Controles, cartas, decks, avisos e estados da interface.",["Botões e controles","Seleção e campos","Como os detalhes abrem","Mais informação","Peças dos decks","Cabeçalho","Painel que sobe da base","Cartas e pilha","Cartas do app","Banner do deck","Deck de perguntas","Calendário e carta em foco","Avisos","Novidades","Ano da pessoa","Estados vazios","Barra do objetivo","Barras por mês","Carregamento","Vídeo"]],["icones","Ícones e avatares","Um ícone animado por deck, tipo e pergunta; o avatar da pessoa.",["Avatar","Editor de avatar","Ícones de banner","Administração · ícones de banner","Administração · ícones de carta","Perfil · ícones dos decks","Saúde · um ícone por pergunta","Brain gym · tipos de estudo","Deck de registros · tipos de carta","Entregas · carta de entrega","Jornada · objetivo e foco","Mesa do time · decks do squad","Ecossistema · decks e tipos de carta","Agente · confere o entendimento","Deck de ferramentas · ícone por tipo","Novidades · ícones"]],["movimento","Movimento","Como as cartas entram, voam e reagem.",["Movimento · carta nova","Catálogo de animações"]]] as const;
 const DS_CSS = `
 html{scroll-behavior:smooth}
 .ds-shell{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1536px;margin:0 auto}
 .ds-nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:28px 12px 28px 24px;border-right:1px solid var(--ink-600);display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
 .ds-nav input{font:inherit;font-size:14px;color:var(--paper);background:var(--ink-800);border:1.5px solid var(--ink-600);border-radius:10px;padding:0 12px;min-height:40px}
-.ds-nav details{border-top:1px solid var(--ink-600);padding-top:8px}
-.ds-nav summary{cursor:pointer;list-style:none;font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--lilac-300);min-height:36px;display:flex;align-items:center;justify-content:space-between}
-.ds-nav summary::-webkit-details-marker{display:none}
-.ds-nav summary::after{content:'+';font-size:16px}.ds-nav details[open] summary::after{content:'–'}
+.ds-nav-g{border-top:1px solid var(--ink-600);padding-top:8px}
+.ds-nav-g p{margin:0;font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--lilac-300);min-height:36px;display:flex;align-items:center}
 .ds-nav a{display:block;font-size:14px;color:var(--ink-300);text-decoration:none;padding:7px 10px;border-radius:8px;line-height:1.3}
+.ds-nav [hidden]{display:none}
 .ds-nav a:hover{background:var(--ink-800);color:var(--paper)}
 .ds-nav a[aria-current=true]{background:var(--lilac-300);color:var(--ink-900);font-weight:600}
 .ds-nav .ds-top{font-size:13px;color:var(--ink-300)}
@@ -69,7 +68,35 @@ html{scroll-behavior:smooth}
 .ds-jump{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .ds-jump a{display:flex;flex-direction:column;gap:6px;padding:16px;border:1.5px solid var(--ink-600);border-radius:18px;background:var(--ink-800);color:var(--paper);text-decoration:none}
 .ds-jump a:hover{border-color:var(--lilac-300)}
+/* Como os detalhes abrem */
+.dd{display:flex;flex-direction:column;gap:16px}
+.dd .nm{color:var(--lilac-300)}.dd>.nm{margin-top:12px}
+.dd .am{min-height:52px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.dd-prom{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.dd-prom>div{background:var(--ink-800);border:1.5px solid var(--ink-600);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.4}
+.dd-prom b{font-size:15px}.dd-prom>div>span{color:var(--ink-300)}
+.dd-mini{width:38px;height:50px;border-radius:10px;background:var(--deck-skills);display:flex;align-items:center;justify-content:center}
+.dd-link{color:var(--lilac-300);font-weight:600;text-decoration:underline}
+.dd-ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px;align-items:start}
+.dd-ex>div{border:1.5px solid var(--ink-600);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.dd-ex .ds-card{width:100%}.dd-ex .ds-long{font-size:14px;line-height:1.4}
+.dd-pares{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dd-par{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink-600);border-radius:18px;overflow:hidden}
+.dd-par>div{padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.dd-par>.no{border-left:1.5px solid var(--ink-600);background:var(--ink-800)}
+.dd-par p{margin:0;font-size:14px;line-height:1.4;color:var(--ink-300)}.dd-par .am{min-height:132px;justify-content:center}
+.dd-selo{display:inline-flex;align-items:center;gap:6px;font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--deck-agente)}.no .dd-selo{color:var(--deck-jornada)}
+.dd-falso{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600}.dd-falso[data-tag]{min-height:34px;box-sizing:border-box;padding:7px 14px;border:1.5px solid var(--ink-400);border-radius:999px}.dd-falso[data-txt]{min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.dd-cena{position:relative;box-sizing:border-box;width:120px;height:124px;border-radius:12px;border:1.5px solid var(--ink-500);padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.dd-cena i{display:block;flex:none;box-sizing:border-box;height:22px;border-radius:5px;background:var(--ink-500)}.dd-cena i:first-child{width:60%;height:16px;background:var(--deck-skills)}
+.dd-cena i[data-abre]{height:52px;background:transparent;border:1.5px dashed var(--deck-jornada)}
+.dd-cena i[data-por]{position:absolute;inset:22px 14px 16px;height:auto;border-radius:10px;background:var(--deck-skills);border:2px solid var(--ink-900);box-shadow:0 0 0 40px color-mix(in srgb,var(--ink-900) 55%,transparent)}
+.dd-txt{width:100%;max-width:170px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}.dd-ln{display:block;height:8px;border-radius:4px;background:var(--ink-500)}
+.dd-foco{width:130px;box-sizing:border-box;border-radius:14px;background:var(--deck-skills);color:var(--ink-900);padding:12px;display:flex;flex-direction:column;gap:7px}.dd-foco>b{height:12px;width:70%;border-radius:4px;background:var(--ink-900)}.dd-foco .dd-ln{height:5px;background:color-mix(in srgb,var(--ink-900) 45%,transparent)}
+.dd-foco span{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;border-top:1.5px solid var(--ink-900);padding-top:5px}
+.dd-anat{margin:0;padding-left:28px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.5;max-width:760px}.dd-anat li::marker{color:var(--lilac-300);font-family:'JetBrains Mono',monospace;font-size:13px}
 @media (max-width:900px){
+  .dd-pares{grid-template-columns:minmax(0,1fr)}
   .ds-shell{grid-template-columns:minmax(0,1fr)}
   .ds-nav{position:sticky;top:0;z-index:40;max-height:none;overflow:visible;padding:10px 16px;border-right:0;border-bottom:1px solid var(--ink-600);background:color-mix(in srgb, var(--ink-900) 94%, transparent);backdrop-filter:blur(8px)}
   .ds-side{display:none}
@@ -80,17 +107,18 @@ html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}`;
 // Destaque do item da seção visível e filtro do menu; script inline para funcionar também na página estática.
 const DS_JS = `(function(){var nav=document.querySelector('.ds-nav');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a[href^="#"]'));var secs=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1))}).filter(Boolean);
-function mark(id){links.forEach(function(a){if(a.getAttribute('href')==='#'+id){a.setAttribute('aria-current','true');var d=a.closest('details');if(d&&!d.open&&!nav.querySelector('input').value)d.open=true;if(window.innerWidth<=900)a.scrollIntoView({inline:'center',block:'nearest'})}else a.removeAttribute('aria-current')})}
+function mark(id){links.forEach(function(a){if(a.getAttribute('href')==='#'+id){a.setAttribute('aria-current','true');if(window.innerWidth<=900)a.scrollIntoView({inline:'center',block:'nearest'})}else a.removeAttribute('aria-current')})}
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)mark(e.target.id)})},{rootMargin:'-20% 0px -70% 0px'});secs.forEach(function(s){io.observe(s)})}
-var q=nav.querySelector('input');if(q)q.addEventListener('input',function(){var t=q.value.trim().toLowerCase();nav.querySelectorAll('details').forEach(function(d){var any=false;d.querySelectorAll('a').forEach(function(a){var ok=!t||a.textContent.toLowerCase().indexOf(t)>-1;a.hidden=!ok;if(ok)any=true});d.hidden=!any;if(t&&any)d.open=true})})})();`;
+var q=nav.querySelector('input');if(q)q.addEventListener('input',function(){var t=q.value.trim().toLowerCase();nav.querySelectorAll('.ds-nav-g').forEach(function(d){var any=false;d.querySelectorAll('a').forEach(function(a){var ok=!t||a.textContent.toLowerCase().indexOf(t)>-1;a.hidden=!ok;if(ok)any=true});d.hidden=!any})})})();`;
+// O script marca a seção visível antes de o React assumir a página: por isso o suppressHydrationWarning nos links.
 const DsNav = () => (
   <nav className="ds-nav" aria-label="Seções do design system">
     <div className="ds-side">
       <input type="search" id="ds-search" aria-label="Buscar no design system" placeholder="Buscar seção ou ícone…" />
-      <a href="#topo" className="ds-top">↑ Início</a>
-      {GROUPS.map(([gid, gt, , items]) => <details key={gid} open><summary>{gt.toUpperCase()}</summary>{items.map((t) => <a key={t} href={`#${slug(t)}`}>{t}</a>)}</details>)}
+      <a href="#topo" suppressHydrationWarning className="ds-top">↑ Início</a>
+      {GROUPS.map(([gid, gt, , items]) => <div key={gid} className="ds-nav-g"><p>{gt.toUpperCase()}</p>{items.map((t) => <a key={t} suppressHydrationWarning href={`#${slug(t)}`}>{t}</a>)}</div>)}
     </div>
-    <div className="ds-chips">{GROUPS.flatMap(([, , , items]) => items).map((t) => <a key={t} href={`#${slug(t)}`}>{t}</a>)}</div>
+    <div className="ds-chips">{GROUPS.flatMap(([, , , items]) => items).map((t) => <a key={t} suppressHydrationWarning href={`#${slug(t)}`}>{t}</a>)}</div>
   </nav>
 );
 
@@ -147,6 +175,7 @@ export function DsPage() {
             {t === 'card' && <TextArea compact aria-label="Exemplo de área compacta" rows={2} placeholder="Área compacta" />}
           </div></div>)}
       </div></Sec>
+      <Sec t="Como os detalhes abrem" d="Informação a mais abre na carta em foco, por cima da tela. Nada abre no lugar nem empurra o que está embaixo."><DetailDemo /></Sec>
       <Sec t="Mais informação" d="Ícone ao lado do título de uma área; o balão abre ao clicar, focar ou passar o mouse. Fecha com Esc."><div style={{ ...row, alignItems: 'center' }}><h3 style={{ margin: 0, fontSize: 24, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>Título da área<InfoTip label="Mais informação sobre a área">Texto de apoio curto que explica a área sem ocupar espaço na tela.</InfoTip></h3></div></Sec>
       <Sec t="Peças dos decks" d="Campos, escolhas e linhas de resumo que entram nas cartas dos decks de perguntas."><FormPiecesDemo /></Sec>
       <Sec t="Cabeçalho" d="AppHeader, igual em todas as telas logadas. Aqui é só vitrine: não navega."><HeaderDemo /></Sec>

@@ -6,6 +6,7 @@ import { BackLink } from '@/components/ds/BackLink';
 import { AdminCard } from '@/components/admin/AdminBanner';
 import { IconBars, IconBino, IconCycle, IconDeck } from '@/components/ds/icons/AdminIcons';
 import { FocusCard, FocusClose } from '@/components/ds/FocusCard';
+import { OpenDetail } from '@/components/ds/OpenDetail';
 import { CoopsLink } from '@/components/nav/useCoopsRouter';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { label } from '@/components/ds/tokens';
@@ -13,7 +14,7 @@ import { MOMENTS } from '@/lib/tools';
 import { dayLong } from '@/lib/format';
 import type { Frente, Resultados } from '@/lib/agent/schemas';
 
-type Key = 'resumo' | 'heuristica' | 'metricas' | 'estrategia';
+type Key = 'resumo' | 'heuristica' | 'metricas' | 'estrategia' | 'suposicoes';
 const SEV: Record<string, [string, string]> = { CRITICO: ['CRÍTICO', 'var(--deck-jornada)'], ALTO: ['ALTO', 'var(--deck-skills)'], MEDIO: ['MÉDIO', 'var(--paper)'], BAIXO: ['BAIXO', 'var(--deck-agente)'] };
 const LVL: Record<string, string> = { ALTO: 'Alto', MEDIO: 'Médio', BAIXO: 'Baixo' };
 const FRENTE: Record<string, string> = { heuristica: 'Heurística', metricas: 'Métricas', estrategia: 'Estratégia' };
@@ -41,9 +42,9 @@ export function AnaliseClient({ user, projectId, initiative, results, when, mode
 }) {
   const [focus, setFocus] = useState<{ key: Key; rect: DOMRect | null } | null>(null);
   const lastEl = useRef<HTMLElement | null>(null);
-  const c = results.consolidar, h = results.heuristica, m = results.metricas, e = results.estrategia;
+  const c = results.consolidar, h = results.heuristica, m = results.metricas, e = results.estrategia, guesses = results.rotear?.suposicoes ?? [];
   const open = (key: Key) => (ev: MouseEvent<HTMLElement>) => { lastEl.current = ev.currentTarget; setFocus({ key, rect: ev.currentTarget.getBoundingClientRect() }); };
-  const close = () => { setFocus(null); lastEl.current?.focus?.(); };
+  const close = () => { setFocus(null); lastEl.current?.focus({ preventScroll: true }); };
   const back = `/p/${projectId}/iniciativas/${initiative.id}/mesa`;
   const empty = (txt: string) => <EmptyBox card>{txt}</EmptyBox>;
   // pareceres antigos não têm o motivo, e o roteamento também pode ter preferido não pedir a frente
@@ -81,6 +82,11 @@ export function AnaliseClient({ user, projectId, initiative, results, when, mode
       <Lista title="PROVOCAÇÕES" items={e.provocacoes} />
       {e.leituras && <Sec title="LEITURAS"><span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.45 }}>{e.leituras}</span></Sec>}
     </>) },
+    suposicoes: { bg: 'var(--paper)', title: 'Suposições do agente', kicker: 'SUPOSIÇÕES', node: <>
+      <p style={{ margin: 0, fontSize: 'var(--fs-15)', lineHeight: 1.5 }}>Onde o contexto não dizia, o agente supôs. O parecer vale se as suposições valerem.</p>
+      <ol className="ds-detail-list">{guesses.map((t, i) => <li key={i}><b>{i + 1}</b><span>{t}</span></li>)}</ol>
+      <CoopsLink href={back} style={{ color: 'var(--ink-900)', fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ver o contexto na mesa →</CoopsLink>
+    </> },
   };
   const cur = focus ? body[focus.key] : null;
 
@@ -97,9 +103,9 @@ export function AnaliseClient({ user, projectId, initiative, results, when, mode
             {c?.scoreUsabilidade != null && <span style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--ink-900)', background: 'var(--deck-skills)', borderRadius: 'var(--r-pill)', padding: '8px 14px' }}>Usabilidade {c.scoreUsabilidade}/100</span>}
             {c?.scoreEstrategico != null && <span style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--ink-900)', background: 'var(--deck-brain)', borderRadius: 'var(--r-pill)', padding: '8px 14px' }}>Maturidade estratégica {c.scoreEstrategico}/100</span>}
             {c && <span style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--ink-900)', background: 'var(--deck-agente)', borderRadius: 'var(--r-pill)', padding: '8px 14px' }}>Momento {c.momento} · {MOMENTS[c.momento]}</span>}
+            {guesses.length > 0 && <OpenDetail look="tag" onClick={open('suposicoes')}>Suposições do agente · {guesses.length}</OpenDetail>}
           </div>
           {c?.coreAction && <div style={{ maxWidth: 760, borderRadius: 'var(--r-14)', border: '1.5px solid var(--ink-400)', padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><span style={{ ...label(11, '0.08em'), color: 'var(--ink-300)' }}>CORE ACTION</span><span style={{ fontSize: 'var(--fs-15)', lineHeight: 1.45 }}>{c.coreAction}</span></div>}
-          {results.rotear?.suposicoes?.length ? <details style={{ maxWidth: 760, borderRadius: 'var(--r-14)', border: '1.5px solid var(--ink-400)', padding: '0 16px' }}><summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: 'var(--fs-14)', padding: '12px 0', lineHeight: '20px' }}>Suposições do agente · {results.rotear.suposicoes.length}</summary><ul style={{ margin: 0, paddingLeft: 18, paddingBottom: 12, display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', fontSize: 'var(--fs-14)', lineHeight: 1.5, color: '#C9C7D1' }}>{results.rotear.suposicoes.map((t, i) => <li key={i}>{t}</li>)}</ul></details> : null}
           <div style={{ display: 'flex', gap: 'var(--sp-16)', flexWrap: 'wrap', alignItems: 'center' }}>
             <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/momento`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>Ver ferramentas do momento →</CoopsLink>
             <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>Gerada em {dayLong(when)}{model ? ` · ${model === MCP_MODEL ? 'feita no Claude de quem pediu' : model}` : ''}</span>
@@ -113,15 +119,15 @@ export function AnaliseClient({ user, projectId, initiative, results, when, mode
         </div>
       </div>
       {cur && focus && (
-        <FocusCard origin={focus.rect} bg={cur.bg} ariaLabel={cur.title} onClose={close}>
+        <FocusCard origin={focus.rect} bg={cur.bg} ariaLabel={cur.title} onClose={close}>{(shut) => (
           <div className="coops-fx-body" style={{ ...PROSE, display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)', padding: 'var(--sp-20)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--sp-12)' }}>
               <span style={label(11, '0.08em')}>ANÁLISE DO AGENTE › {cur.kicker}</span>
-              <FocusClose onClick={close} />
+              <FocusClose onClick={shut} />
             </div>
             <h2 style={{ margin: 0, fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{cur.title}</h2>
             {cur.node}
-          </div>
+          </div>)}
         </FocusCard>
       )}
     </div>

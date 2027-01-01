@@ -176,6 +176,7 @@ Cada item corresponde a uma seção de `CoopsDS-Componentes.dc.html`.
 | `Pile` | Carta com camadas de profundidade. |
 | `BottomSheet` | Sobe da base (`coopsSheetIn`), overlay escuro com blur, alça, botão fechar 44–48 px, rolagem interna. |
 | `FocusCard` | "Carta em foco": abre a partir da posição da carta clicada (`coopsFocusIn`/`coopsFocusOut` com `--fdx`, `--fdy`, `--fs`). |
+| `OpenDetail`, `LongText` | Tag ou texto com a seta de ampliar que abre a `FocusCard`. Ver "Como os detalhes abrem", abaixo. |
 | `OpenDeckBanner` (`coops-mban`) | Banner de deck aberto: caixa de ícone 116 px, link "← voltar", H1 52 px, tile de avatar, botão de ação. Anéis decorativos. |
 | `QuestionDeck` | Deck de perguntas (ver 4.4). |
 | `FirstAccessSteps` | Trilha de 3 passos: feito (menta), agora (lilás), depois (tracejado). |
@@ -186,6 +187,17 @@ Cada item corresponde a uma seção de `CoopsDS-Componentes.dc.html`.
 | `AnalysisLoader` | Carregamento da análise com órbita de cartas (ver 4.3). |
 | `TeamTable` | "Mesa do time" em tamanhos P/M/G. |
 | `MomentSteps` | Pills dos 5 momentos da iniciativa. |
+
+#### Como os detalhes abrem
+
+Regra do Gabriel, de 01/01/2027: nada abre em dropdown. Informação adicional ou detalhada abre como as demais da plataforma.
+
+- **Detalhe de algo que está na tela:** carta em foco (`FocusCard`), a partir do elemento tocado.
+- **Formulário, escolha ou conversa:** painel que sobe da base (`BottomSheet`).
+- **Explicação de um ícone ou título, em uma frase:** balão (`InfoTip`), sem dado que só exista ali.
+- **Área com conteúdo próprio:** outra tela.
+
+Nada abre no lugar nem empurra o que está embaixo. Dentro da carta em foco tudo está à vista e, se for longo, ela rola. A seta de ampliar marca a tag ou o texto que abre a carta; a seta para a direita leva a outra tela. Ficam fora os menus de ações e navegação, os seletores de formulário e a transcrição do vídeo. Exemplos em `/ds`; `tests/abertura-de-detalhes.test.ts` protege a regra.
 
 ### 4.3 Movimento (obrigatório preservar)
 

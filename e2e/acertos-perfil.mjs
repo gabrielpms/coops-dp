@@ -97,7 +97,7 @@ await Promise.all([['manager', m], ['IC', j]].map(async ([quem, p]) => {
 // ---- critério 5: comentar, arquivar e desarquivar pela tela, com o dado de volta depois de recarregar
 const arquivado = async (t) => !!(await db.personEvent.findUniqueOrThrow({ where: { id: ids[t] } })).archivedAt;
 for (const [quem, p, t] of [['IC', j, 'Feedback do João'], ['manager', m, 'Check-in sem autor']]) {
-  await p.goto(perfil(jo) + '/eventos'); await abre(p, t); await p.click('.ev-com-tg'); await p.click('button:text-is("Publicar")'); confere(`${quem}: comentário vazio não passa`, await p.locator(`${DIALOGO} [role=alert]`).innerText(), /comentário/);
+  await p.goto(perfil(jo) + '/eventos'); await abre(p, t); await p.click('button:text-is("Publicar")'); confere(`${quem}: comentário vazio não passa`, await p.locator(`${DIALOGO} [role=alert]`).innerText(), /comentário/);
   await p.fill('textarea[aria-label="Adicionar comentário"]', `Nota de ${quem}`); await gravando(p, '/comments', () => p.dblclick('button:text-is("Publicar")')); await p.reload(); await abre(p, t); confere(`${quem}: o comentário continua, uma vez só`, await p.locator(DIALOGO).getByText(`Nota de ${quem}`).count(), 1);
   await gravando(p, '/events/', () => p.click('button:text-is("Arquivar")')); confere(`${quem}: arquivou`, await arquivado(t)); await p.reload(); await p.click('[role=tab]:has-text("Arquivados")'); await p.click(`button[aria-label="Abrir o registro ${t}"]`);
   await gravando(p, '/events/', () => p.click('button:text-is("Desarquivar")')); confere(`${quem}: desarquivou`, !(await arquivado(t))); await p.reload(); await p.click('[role=tab]:has-text("Todos")'); confere(`${quem}: o registro voltou`, await aparece(p, `button[aria-label="Abrir o registro ${t}"]`));

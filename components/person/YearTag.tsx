@@ -2,6 +2,7 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { ButtonLink } from '@/components/ds/Button';
+import { DetailMark } from '@/components/ds/icons/DetailMark';
 import { FocusCard, FocusClose } from '@/components/ds/FocusCard';
 import { SIGNAL_ICONS } from '@/components/ds/icons/SignalIcons';
 import { CoopsLink } from '@/components/nav/useCoopsRouter';
@@ -81,7 +82,7 @@ export function YearTag({ year, name, isOwn, leader, base }: { year: YearLine; n
   return (
     <>
       <button ref={tag} type="button" className="yt" aria-haspopup="dialog" aria-label={icons.length ? `${text}. Desde então: ${join(icons.map((k) => SPOKEN[k]))}` : undefined} onClick={(e) => setOrigin(e.currentTarget.getBoundingClientRect())}>
-        <span>{text}</span>{icons.length > 0 && <span className="yt-news">{icons.map((k) => <Fragment key={k}>{SIGNAL_ICONS[k]}</Fragment>)}</span>}
+        <span>{text}</span>{icons.length > 0 && <span className="yt-news">{icons.map((k) => <Fragment key={k}>{SIGNAL_ICONS[k]}</Fragment>)}</span>}<DetailMark />
       </button>
       {/* fora do hero: dentro dele, a carta herdaria o texto centralizado e manteria o hover ligado */}
       {origin && createPortal(

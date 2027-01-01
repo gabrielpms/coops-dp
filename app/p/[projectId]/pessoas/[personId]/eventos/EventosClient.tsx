@@ -40,7 +40,7 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
   const [focus, setFocus] = useState<{ id: string; rect: DOMRect | null } | null>(null);
   const [dr, setDr] = useState(drafts);
   const [com, setCom] = useState(''); const [comBusy, setComBusy] = useState(false); const [comErr, setComErr] = useState('');
-  const [comOpen, setComOpen] = useState(false);
+  const comField = useRef<HTMLTextAreaElement>(null);
   const [local, setLocal] = useState<Record<string, EventView['comments']>>({});
   // os comentários publicados aqui ficam até os dados do servidor trazerem cada um deles
   const commentsOf = (e: EventView) => [...e.comments, ...(local[e.id] ?? []).filter((c) => !e.comments.some((x) => x.id === c.id))];
@@ -65,7 +65,7 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
 
   const archive = async (e: EventView, archivedFlag: boolean) => { await fetch(`/api/people/${person.id}/events/${e.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ archived: archivedFlag }) }); setFocus(null); refresh(); };
   const publish = async (e: EventView) => {
-    if (!com.trim()) { setComErr('Escreva o comentário para publicar.'); return; }
+    if (!com.trim()) { setComErr('Escreva o comentário para publicar.'); comField.current?.focus(); return; }
     setComBusy(true); setComErr('');
     try { const r = await fetch(`/api/people/${person.id}/events/${e.id}/comments`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: com.trim() }) }); const d = await r.json(); if (!r.ok) { setComErr(d.error ?? 'Não deu para publicar.'); return; } setLocal((l) => ({ ...l, [e.id]: [...(l[e.id] ?? []), d.comment] })); setCom(''); }
     catch { setComErr('Sem conexão. Tente de novo.'); } finally { setComBusy(false); }
@@ -92,7 +92,7 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
         </div>
         <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-28)' }}>
           {base.map((e) => (
-            <DeckPile key={e.id} cardId={e.id} bg={e.archived ? 'var(--ink-300)' : COLOR[e.type]} frontClass={e.type === 'PROMOCAO' ? 'ev-promo' : ''} aria={`Abrir o registro ${e.title}`} onClick={(ev) => { lastEl.current = ev.currentTarget; setCom(''); setComErr(''); setComOpen(false); setFocus({ id: e.id, rect: ev.currentTarget.getBoundingClientRect() }); }}>
+            <DeckPile key={e.id} cardId={e.id} bg={e.archived ? 'var(--ink-300)' : COLOR[e.type]} frontClass={e.type === 'PROMOCAO' ? 'ev-promo' : ''} aria={`Abrir o registro ${e.title}`} onClick={(ev) => { lastEl.current = ev.currentTarget; setCom(''); setComErr(''); setFocus({ id: e.id, rect: ev.currentTarget.getBoundingClientRect() }); }}>
               <CardTop icon={<EventTypeIcon type={e.type} />} big={e.date.slice(8, 10)} bigLabel={MONTHS[Number(e.date.slice(5, 7)) - 1]} />
               <CardKicker>REGISTROS · {EVENT_TYPE_LABEL[e.type].toUpperCase()}{e.archived ? ' · ARQUIVADO' : ''}</CardKicker>
               <CardTitle>{e.title}</CardTitle>
@@ -131,23 +131,17 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
           {cur.type === 'CHECKIN' && <>{retomados(cur.data.retomados)}{list('PEDIDOS', cur.data.pedidos)}{list('NO RADAR', cur.data.radar)}{list('COMBINADOS', cur.data.combinados)}{list('PARA O PRÓXIMO ENCONTRO', cur.data.proximo)}</>}
           {cur.author && !cur.selfRecorded && <div style={{ fontSize: 'var(--fs-13)', borderTop: '1.5px solid color-mix(in srgb, var(--ink-900) 25%, transparent)', paddingTop: 10 }}><span style={{ color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>Registrado por </span>{cur.author}</div>}
           {cur.type === 'ENTREGA' ? <CoopsLink href={`/p/${projectId}/pessoas/${person.id}/entregas`} style={{ color: 'var(--ink-900)', fontWeight: 600, minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>Ver no deck de Entregas →</CoopsLink> : (
-            <div style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
-              <button type="button" className="ev-com-tg" onClick={() => setComOpen((o) => !o)} aria-expanded={comOpen} style={{ fontFamily: 'inherit', color: 'var(--ink-900)', background: 'transparent', border: 0, padding: '4px 0', minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-12)', cursor: 'pointer', textAlign: 'left' }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-10)' }}><svg className="ev-com-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /><path className="ev-com-dots" d="M9 10.5h.01M12 10.5h.01M15 10.5h.01" /></svg><span style={{ ...label(11, '0.06em') }}>COMENTÁRIOS · {commentsOf(cur).length}</span></span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)', fontSize: 'var(--fs-14)', fontWeight: 600, border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '6px 12px' }}>{comOpen ? 'Fechar' : 'Comentar'}<svg className="ev-com-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink-900)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: `rotate(${comOpen ? 180 : 0}deg)`, transition: 'transform 240ms ease' }}><path d="M6 9l6 6 6-6" /></svg></span>
-              </button>
-              {/* os comentários ficam sempre à vista; só o campo de novo comentário abre e fecha */}
-              {commentsOf(cur).length > 0 && <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
-  {commentsOf(cur).map((c) => <div key={c.id} style={{ borderRadius: 'var(--r-12)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: '8px 12px' }}><span style={{ fontSize: 'var(--fs-12)' }}><b>{c.authorName}</b> · {longDate(c.createdAt.slice(0, 10))}</span><br /><span style={{ fontSize: 'var(--fs-14)' }}>{c.text}</span></div>)}
-              </div>}
-              {comOpen && <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', animation: 'evComIn 280ms cubic-bezier(.22,1,.36,1) both' }}>
-  <TextArea compact aria-label="Adicionar comentário" value={com} onChange={(e) => { setCom(e.target.value); setComErr(''); }} placeholder="Adicionar comentário" style={{ minHeight: 70 }} />
-  {comErr && <span role="alert" style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>{comErr}</span>}
-              </div>}
-              <div className="coops-fx-foot" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)', paddingTop: 14, paddingBottom: 16 }}>
-                {comOpen && <Button variant="dark" size="compact" disabled={comBusy} onClick={() => publish(cur)} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)' }}>{comBusy && <Spinner />}Publicar</Button>}
-                {(isManager || cur.mine) && (cur.archived ? <Button variant="outline" size="compact" onClick={() => archive(cur, false)}>Desarquivar</Button> : <Button variant="outline" size="compact" onClick={() => archive(cur, true)}>Arquivar</Button>)}
-              </div>
+            <div className="ev-com" style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-10)', minHeight: 28 }}><svg className="ev-com-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /><path className="ev-com-dots" d="M9 10.5h.01M12 10.5h.01M15 10.5h.01" /></svg><span style={{ ...label(11, '0.06em') }}>COMENTÁRIOS · {commentsOf(cur).length}</span></span>
+              {commentsOf(cur).map((c) => <div key={c.id} style={{ borderRadius: 'var(--r-12)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: '8px 12px' }}><span style={{ fontSize: 'var(--fs-12)' }}><b>{c.authorName}</b> · {longDate(c.createdAt.slice(0, 10))}</span><br /><span style={{ fontSize: 'var(--fs-14)' }}>{c.text}</span></div>)}
+              <TextArea ref={comField} compact aria-label="Adicionar comentário" aria-invalid={!!comErr} aria-describedby={comErr ? 'ev-com-erro' : undefined} value={com} onChange={(e) => { setCom(e.target.value); setComErr(''); }} placeholder="Adicionar comentário" style={{ minHeight: 70 }} />
+              {comErr && <span id="ev-com-erro" role="alert" style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>{comErr}</span>}
+              <Button variant="dark" size="compact" disabled={comBusy} onClick={() => publish(cur)} style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)' }}>{comBusy && <Spinner />}Publicar</Button>
+            </div>
+          )}
+          {cur.type !== 'ENTREGA' && (isManager || cur.mine) && (
+            <div className="coops-fx-foot" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)', paddingTop: 14, paddingBottom: 16 }}>
+              <Button variant="outline" size="compact" onClick={() => archive(cur, !cur.archived)}>{cur.archived ? 'Desarquivar' : 'Arquivar'}</Button>
             </div>
           )}
           </div>

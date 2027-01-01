@@ -498,13 +498,11 @@ section[role=dialog]{padding-left:16px!important;padding-right:16px!important}.s
 .cel-md{transform-box:view-box!important;transform-origin:32px 4px;animation:celMd 1.8s ease-in-out infinite}
 @keyframes celMd{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 @media (prefers-reduced-motion: reduce){.cel-cf,.cel-a,.cel-fl1,.cel-fl2,.cel-clk,.cel-md{animation:none!important}.cel-cf{opacity:1;top:14px}.cel-clk{opacity:1}}
-@keyframes evComIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.ev-com-tg:hover .ev-com-ic,.ev-com-tg:focus-visible .ev-com-ic{animation:evComBob .9s ease-in-out infinite}
-.ev-com-tg:hover .ev-com-dots,.ev-com-tg:focus-visible .ev-com-dots{animation:evComDots .9s steps(1) infinite}
+.ev-com:focus-within .ev-com-ic{animation:evComBob .9s ease-in-out infinite}
+.ev-com:focus-within .ev-com-dots{animation:evComDots .9s steps(1) infinite}
 @keyframes evComBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px) rotate(-4deg)}}
 @keyframes evComDots{0%{opacity:1}50%{opacity:.25}}
-.ev-com-tg:focus-visible{outline:2px solid var(--ink-900);outline-offset:3px;border-radius:12px}
-@media (prefers-reduced-motion:reduce){.ev-com-tg *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.ev-com :is(.ev-com-ic,.ev-com-dots){animation:none!important}}
 .coops-focus .coops-fx-body{scrollbar-width:thin;scrollbar-color:color-mix(in srgb, var(--ink-900) 38%, transparent) transparent}
 .coops-focus .coops-fx-body::-webkit-scrollbar{width:8px}
 .coops-focus .coops-fx-body::-webkit-scrollbar-track{background:transparent;margin:56px 0 64px}
