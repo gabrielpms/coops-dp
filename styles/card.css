@@ -12,7 +12,7 @@ button.ds-card,a.ds-card{cursor:pointer}
 .ds-card-num b[data-len="long"]{font-size:var(--fs-16)}
 .ds-card-num span{margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:var(--fs-11)}
 .ds-card-kicker{margin-top:auto;font-family:'JetBrains Mono',monospace;font-size:var(--fs-11);letter-spacing:.08em;line-height:1.4}
-.ds-card-tag{align-self:flex-start;font-family:'JetBrains Mono',monospace;font-size:var(--fs-10);letter-spacing:.06em;border:1.5px dashed var(--ink-900);border-radius:var(--r-pill);padding:2px 8px}
+.ds-card-tag{align-self:flex-start;font-family:'JetBrains Mono',monospace;font-size:var(--fs-11);letter-spacing:.06em;border:1.5px dashed var(--ink-900);border-radius:var(--r-pill);padding:2px 8px;white-space:nowrap}
 .ds-card-tag:has(+ .ds-card-kicker){margin-top:auto}
 .ds-card-tag + .ds-card-kicker{margin-top:0}
 .ds-card-title{flex:none;font-size:var(--fs-20);font-weight:600;line-height:1.2}
@@ -58,7 +58,9 @@ button.ds-card,a.ds-card{cursor:pointer}
 .ds-card[data-pending] .ds-card-tag{color:var(--card)}
 /* Brain gym, conteúdo e sugestão: título logo abaixo do topo, pé sempre embaixo */
 .bg-item .ds-card-num{min-height:64px}
-.bg-open{display:flex;flex-direction:column;gap:var(--sp-6);padding:0;border:0;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+/* título que abre a carta: o respiro aumenta a área de toque e ocupa o vão que já existe, com o nome no mesmo lugar */
+.ds-card-open{box-sizing:border-box;min-height:44px;padding:14px 0 8px!important;margin-bottom:-8px!important}
+.bg-open{display:flex;flex-direction:column;gap:var(--sp-6);margin-top:-14px;padding:0;border:0;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
 .bg-open .ds-card-title{font-weight:700;line-height:1.15}
 .bg-open svg{width:16px;height:16px;margin-left:4px;vertical-align:-1px}
 .bg-sub{font-size:var(--fs-13);line-height:1.45;overflow-wrap:anywhere;opacity:.85}

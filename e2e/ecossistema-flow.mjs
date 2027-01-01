@@ -68,13 +68,13 @@ for (const [id, add, f, face, rotulo] of DECKS) {
   await next(); await p.click('button:text-is("Colocar no deck")');
   const c = p.locator(`[data-card-id][aria-label$="${f.titulo}"]`); await c.waitFor(); await p.waitForTimeout(1400); await p.reload(); await c.waitFor();
   const t = await txt(c); ok(`${id}: carta salva e mantida`, face.test(t), t);
-  await c.click(); await p.waitForSelector(modal); const m = await txt(p.locator(modal));
+  await c.click(); await p.waitForSelector(modal); await p.click(`${modal} summary`); const m = await txt(p.locator(modal));
   ok(`${id}: carta em foco`, m.includes(rotulo) && m.includes(`Detalhe de ${id}.`) && m.includes('PRODUTO Nimbo Conta') && (id !== 'indicadores' || m.includes('Falta subir de 42% para 55% 76% da meta do ciclo') && m.includes('MELHORA Subindo')) && (id !== 'dims' || m.includes('Hoje 3 · alvo 5 · faltam 2 pontos')), m);
 }
 
 // ---- direção do indicador: o que cai, com rascunho retomado, e o que já existia sem direção
 const convite = 'Diga se ele melhora subindo ou caindo em Editar carta.', barra = (pg) => pg.locator(`${modal} .eco-prog`).evaluateAll((l) => l.map((e) => e.style.width).join());
-const abrir = async (pg, titulo) => { await pg.goto(`${eco}/${pid}/indicadores`); await pg.locator(`[data-card-id][aria-label$="${titulo}"]`).click(); await pg.waitForSelector(modal); await pg.waitForTimeout(600); return txt(pg.locator(modal)); };
+const abrir = async (pg, titulo) => { await pg.goto(`${eco}/${pid}/indicadores`); await pg.locator(`[data-card-id][aria-label$="${titulo}"]`).click(); await pg.waitForSelector(modal); await pg.waitForTimeout(600); await pg.click(`${modal} summary`); return txt(pg.locator(modal)); };
 await p.goto(`${eco}/${pid}/indicadores`); await p.click('button:text-is("+ Indicador")'); await p.fill('#eco-titulo', 'Contas canceladas'); await next(); await p.fill('#eco-value', '8%'); await p.fill('#eco-target', '5%');
 const guardado = p.waitForResponse((r) => r.url().includes('/api/drafts') && (r.request().postData() ?? '').includes('"cai"')); await p.click(`${card} [role=radio]:text-is("Caindo")`); await guardado;
 await p.keyboard.press('Escape'); await p.waitForSelector(sheet, { state: 'detached' }); await p.waitForLoadState('networkidle'); await p.reload(); await p.waitForLoadState('networkidle'); await p.click('button:text-is("+ Indicador")');

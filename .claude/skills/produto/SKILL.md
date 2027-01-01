@@ -25,7 +25,7 @@ Os critérios de aceite são o contrato com o QA. Cada um precisa ser verificáv
 
 ### 2. Descobrir, quando o problema ou a solução estão em aberto
 
-Acione o `designer` para o discovery quando a iniciativa cria uma área nova, quando o pedido descreve um incômodo sem solução clara, ou quando chega como solução e o problema por trás não está evidente. Para ajuste ou correção com resposta conhecida, pule e registre em "Decisões".
+Acione o `designer` para o discovery quando a iniciativa cria uma área nova, quando o pedido descreve um incômodo sem solução clara, ou quando chega como solução e o problema por trás não está evidente. Para ajuste ou correção com resposta conhecida, pule o discovery e registre em "Decisões". Se a mudança envolve tela, a etapa 3 continua valendo.
 
 Nesse caso, escreva antes só "Pedido" e "Problema e objetivo", com as dúvidas que o discovery deve responder. Quando ele voltar:
 
@@ -33,11 +33,23 @@ Nesse caso, escreva antes só "Pedido" e "Problema e objetivo", com as dúvidas 
 2. Conte ao Gabriel o que foi descoberto, os caminhos e o recomendado. Se os caminhos levam a produtos diferentes, a escolha é dele: espere, porque o resto depende dela. Se só muda a forma de fazer, siga pelo recomendado.
 3. Passe os caminhos pela lente estratégica, complete a especificação com o escolhido e feche os critérios de aceite.
 
-### 3. Prototipar, quando há área nova
+### 3. Desenhar, sempre que envolver tela
 
-Acione o `designer` quando a iniciativa cria tela, deck, carta ou fluxo que ainda não existe. Quando a mudança cabe em componentes que já existem, mesmo com uma carta nova em um deck, pule esta etapa e diga na especificação qual reaproveitar.
+Regra do Gabriel: **toda mudança que envolve tela passa pelo `designer` antes do desenvolvimento**, não só a área nova. Envolve tela tudo o que muda o que a pessoa vê ou faz na plataforma ou na landing: layout, componente, campo, texto, estado, ordem, animação. Reaproveitar peças que já existem não dispensa o designer, porque escolher a peça e o lugar dela também é design. Só pula esta etapa o que não muda nada na tela, como regra de servidor, banco, testes e infraestrutura; registre isso em "Decisões".
 
-Confira o protótipo contra os critérios de aceite. Depois mostre ao Gabriel (o arquivo ou as imagens) e siga para o desenvolvimento sem esperar. Se ele pedir ajustes, atualize a especificação e reacione quem for afetado.
+O que muda é o tamanho da entrega:
+
+| Mudança | O que o designer entrega |
+|---|---|
+| **Área nova**: tela, deck, carta ou fluxo que ainda não existe | `opcoes.html` e `prototipo.html` completo |
+| **Tela que já existe, com algo novo para ver ou fazer** | `opcoes.html` e `prototipo.html` só do trecho que muda, dentro da tela atual |
+| **Ajuste pequeno**, como um texto, um espaço ou uma ordem | A seção "Design" da especificação: o que muda, onde e com qual componente |
+
+Na dúvida entre duas linhas, quem escolhe é o designer. Se uma tela entrar no escopo no meio do desenvolvimento, volte a ele antes de seguir. O desenvolvimento da tela só começa com a seção "Design" preenchida por ele.
+
+Quando há algo novo para ver ou fazer, **explorem antes de propor**: pelo menos três soluções de fato diferentes, comparadas na tela real, com mais de uma rodada entre vocês. O caminho, e o que já se sabe do racional do Gabriel, estão em [interface.md](interface.md). Leia antes de acionar o designer e confira a lista do fim antes de levar a proposta a ele. Uma primeira ideia que atende aos critérios de aceite ainda não é uma proposta.
+
+Confira o que voltou contra os critérios de aceite. Se houver protótipo, mostre ao Gabriel a solução recomendada, com o motivo e as outras em uma linha cada, e siga para o desenvolvimento sem esperar. Se ele pedir ajustes, atualize a especificação e reacione quem for afetado.
 
 Se a iniciativa for uma aposta, faça agora a análise estratégica completa, sobre a especificação e o protótipo, e resolva os achados antes de desenvolver.
 
