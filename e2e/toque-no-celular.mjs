@@ -53,7 +53,7 @@ await Promise.all(Object.entries(TELAS).map(async ([quem, [p, urls]]) => { for (
 // ---------- a carta aberta de indicador e a de dimensão mostram o valor sem rolar, mesmo com descrição longa
 for (const [deck, nome] of [['indicadores', 'Contas canceladas'], ['dims', 'Confiança']]) {
   await m.goto(`${BASE}${P}/ecossistema/${prod}/${deck}`); await m.click(`[data-card-id][aria-label$="${nome}"]`); await m.waitForSelector(FOCO); await mede(m, `carta aberta: ${nome}`);
-  confere(`${nome}: valor, meta e barra à vista sem rolar`, await m.evaluate(() => { const c = document.querySelector('.eco-fx-box').getBoundingClientRect(), pe = document.querySelector('.coops-fx-foot').getBoundingClientRect(); return document.querySelector('div[role=dialog]').scrollTop === 0 && c.top > 0 && c.bottom <= pe.top; }));
+  confere(`${nome}: valor, meta e barra à vista sem rolar`, await m.evaluate(() => { const c = document.querySelector('.eco-fx-v').getBoundingClientRect(), pe = document.querySelector('.coops-fx-foot').getBoundingClientRect(); return document.querySelector('div[role=dialog]').scrollTop === 0 && c.top > 0 && c.bottom <= pe.top; }));
 }
 
 // ---------- o que só aparece depois de um toque: entrega aberta, balão de informação e carta que se abre sob o dedo

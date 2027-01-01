@@ -83,8 +83,8 @@ function Carousel() {
         <div role="tablist" aria-label="Recursos do Coops" style={{ display: 'flex', gap: 'var(--sp-6)', margin: '-17px 0' }}>
           {F.map((f, i) => (
             <button key={f.label} type="button" role="tab" aria-selected={i === cur} aria-label={f.label} onClick={() => go(i)}
-              style={{ flex: i === cur ? '4 1 0' : '1 1 0', height: 44, minWidth: 44, padding: 0, border: 0, background: 'transparent', display: 'flex', alignItems: 'center', cursor: 'pointer', transition: 'flex 400ms cubic-bezier(.22,1,.36,1)' }}>
-              <span aria-hidden="true" style={{ display: 'block', width: '100%', height: 10, boxSizing: 'border-box', borderRadius: 'var(--r-5)', border: '1.5px solid var(--ink-900)', background: 'color-mix(in srgb, var(--ink-900) 12%, transparent)', overflow: 'hidden' }}>{i === cur && <span key={cur} style={{ display: 'block', height: '100%', background: 'var(--ink-900)', animation: 'coopsFill 3600ms linear both', animationPlayState: paused ? 'paused' : 'running' }} />}</span>
+              style={{ flex: i === cur ? '4 1 0' : '1 1 0', height: 44, minWidth: 44, padding: 0, border: 0, background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', transition: 'flex 400ms cubic-bezier(.22,1,.36,1)' }}>
+              <span aria-hidden="true" style={{ display: 'block', width: i === cur ? '100%' : 'max(30px, 100% - 14px)', height: 10, boxSizing: 'border-box', borderRadius: 'var(--r-5)', border: '1.5px solid var(--ink-900)', background: 'color-mix(in srgb, var(--ink-900) 12%, transparent)', overflow: 'hidden' }}>{i === cur && <span key={cur} style={{ display: 'block', height: '100%', background: 'var(--ink-900)', animation: 'coopsFill 3600ms linear both', animationPlayState: paused ? 'paused' : 'running' }} />}</span>
             </button>
           ))}
         </div>

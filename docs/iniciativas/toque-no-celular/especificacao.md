@@ -68,7 +68,7 @@ Os roteiros de `e2e/` rodaram em 390 px com um medidor que anota, em cada tela a
 3. Nos decks de perguntas, com qualquer número de cartas, "Voltar", marcadores e "Próxima" ficam inteiros dentro da tela em 390 e em 360 px.
 4. Nenhuma tela rola para o lado em 390 px, e nenhum botão passa da borda.
 5. Em 390 × 844, a carta aberta de indicador com descrição longa mostra valor, meta e barra sem rolar.
-6. Em 1280 px as telas continuam iguais, fora o tamanho das peças que mudaram.
+6. Em 1280 px as telas continuam iguais, fora o tamanho das peças que mudaram e a carta aberta do Ecossistema, que ganhou a mesma ordem do celular (ver "Decisões").
 7. Foco visível, teclado e nomes acessíveis continuam como estavam.
 8. O roteiro novo mede as telas principais e falha quando um controle ou texto fica abaixo do mínimo.
 
@@ -81,7 +81,7 @@ Medidas exatas de cada peça: [design.md](design.md). Não há protótipo, porqu
 - **Calendário:** no celular, vira uma faixa de ponta a ponta da carta, com dias de 47 × 44.
 - **Blocos do Brain gym:** o desenho não muda. A área tocável vai a 44 de altura até 10 blocos e a 24 com 20.
 - **Título que abre a carta:** classe nova `.ds-card-open` em `styles/card.css`, que aumenta a área e deixa o nome no lugar.
-- **Carta de indicador e de dimensão:** até 680 px, o valor ou as notas vêm antes da descrição.
+- **Carta aberta do Ecossistema:** valor, meta e barra (ou as notas) no topo, junto do título e sem caixa. A descrição mostra 5 linhas e abre com "Ver tudo"; a ficha abre ao toque.
 - **Textos:** os tamanhos abaixo de 11 px saem da escala e viram `--fs-11`.
 - **Exceções:** blocos do Brain gym em 390 px (− e + têm 44); dias do calendário e marcadores de 8 cartas só abaixo de 390 px (41 × 44).
 
@@ -95,3 +95,6 @@ Existentes: `chipStyle` e `removableChip` (`components/ds/tokens.ts`), `Choices`
 - 01/01/2027: as abas do painel do cadastro trocam o destaque ao toque, então contam como controle e ganham 44 px (designer).
 - 01/01/2027: a segunda medição achou três causas de tela que rola ou carta que passa da borda, corrigidas aqui: nome de projeto longo e sem espaço no hub, balão de informação perto da borda e carta de trás da pilha que se abria para fora da tela (PM).
 - 01/01/2027: a ficha que aparece atrás da pilha (`coops-peek`) fica quase toda coberta. Já era assim e não depende do tamanho do texto. Fica como sugestão (designer).
+- 01/01/2027: a carta aberta teve quatro caminhos comparados na tela real: caixa antes da descrição, valor no topo com o título, valor antes de tudo e valor dentro da pílula. Ficou o **valor no topo com o título**: lê-se nome, número e meta de uma vez, tudo cabe em 390 × 844 sem rolar e o detalhe vem ao toque, como o Gabriel pediu no perfil e no Brain gym. Vale para os 8 decks e também no computador, porque a peça é a mesma (designer e PM; o Gabriel decide no PR).
+- 01/01/2027: em 360 px, os blocos do Brain gym têm de 21 a 22 px de largura, pela mesma razão da exceção acima (PM).
+- 01/01/2027: nas abas do painel do cadastro, o alvo tem 44 px e o traço das inativas fica com 30 px, para a ativa continuar se destacando (PM).

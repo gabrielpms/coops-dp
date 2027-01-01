@@ -109,17 +109,17 @@
   .eco-dot,.eco-meter{transform:none!important}
   .eco-ray,.eco-bub,.eco-spk,.eco-glint{opacity:0!important}
 }
-/* carta em foco em telas estreitas: o ícone sobe e o "Editar carta" ocupa a linha */
-@media (max-width:520px){.eco-fx-head{flex-direction:column}.eco-fx-edit{flex:1 1 100%}}
-/* carta aberta em uma coluna: título, valor (ou notas), descrição e ficha */
-@media (max-width:680px){
-  .eco-fx-cols{gap:16px!important}
-  .eco-fx-side{display:contents!important}
-  .eco-fx-box{order:-1;flex:1 1 100%}
-  .eco-fx-desc,.eco-fx-side>dl{flex:1 1 100%!important}
-  .eco-fx-side>dl{order:1}
-}
-@media (max-width:520px){
-  .eco-fx-head{gap:10px!important}
-  .eco-fx-head>:first-child{width:44px!important;height:44px!important}
-}
+/* carta em foco: o valor mora no topo, com o título; a descrição recolhe e a ficha abre ao toque */
+.coops-focus .eco-fx{gap:var(--sp-20)!important}
+.coops-focus .eco-fx>.eco-fx-top{display:flex;align-items:center;gap:var(--sp-12);padding-bottom:8px;margin-bottom:0;border-bottom:0}
+.eco-fx-hero{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--sp-16) var(--sp-28)}
+.eco-fx-t{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:var(--sp-10)}
+.eco-fx-v{position:relative;flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:var(--sp-10)}
+.eco-fx-desc{display:flex;flex-direction:column;gap:var(--sp-8);padding-top:14px;border-top:1.5px solid color-mix(in srgb,var(--ink-900) 25%,transparent)}
+.eco-fx-ficha{scroll-margin:100px 0 150px;border-top:1.5px solid color-mix(in srgb,var(--ink-900) 25%,transparent)}
+.eco-fx-ficha>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:var(--fs-14);font-weight:600;list-style:none;cursor:pointer}
+.eco-fx-ficha>summary::-webkit-details-marker{display:none}
+.eco-fx-ficha>summary:focus-visible{outline:3px solid var(--ink-900);outline-offset:2px}
+.eco-fx-ficha[open]>summary svg{transform:rotate(180deg)}
+@media (max-width:680px){.coops-focus .eco-fx{gap:var(--sp-12)!important}}
+@media (max-width:520px){.eco-fx-edit{flex:1 1 100%}}
