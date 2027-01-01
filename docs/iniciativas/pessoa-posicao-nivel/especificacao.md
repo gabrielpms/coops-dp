@@ -1,6 +1,6 @@
 # Pessoa ligada a posição e nível
 
-Status: teste
+Status: pronto para merge
 Pedido em: 01/01/2027 (fila de atividades, antecipada pelo Gabriel) · Branch: claude/project-thread-maywov · PR:
 
 ## Pedido
@@ -188,3 +188,4 @@ Dados pessoais: `lib/privacy/export.ts` ganha `posicao` e `nivel` em cada carta 
 - 01/01/2027 (PM): a Novidade não diz o nível, como já acontece com Promoção e Mérito.
 - 01/01/2027 (PM): `docs/ATIVIDADES.md` não muda neste PR; a fila é atualizada à parte, porque há sete atividades em paralelo.
 - 01/01/2027 (PM, sobre o protótipo): aceitas a área entre o banner e os Power ups, o `?aba=posicoes` na Administração e a informação de conta no deck. As responsabilidades da posição ficam fora da área; é um próximo passo.
+- 01/01/2027 (designer e QA): telas prontas revistas sem ajustes, e os 14 critérios aprovados na primeira rodada ([qa.md](qa.md)). O rótulo de 10 px do resumo do deck fica para "Toque e leitura no celular".

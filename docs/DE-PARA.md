@@ -33,7 +33,7 @@ Legenda: ✅ alinhado · 🟡 parcial (lacunas listadas) · ⚪ não comparado e
 | 19 / 19b Saúde (IC / manager) | `pessoas/[personId]/saude` | ✅ | Reescrita no padrão do protótipo; rascunho e envio persistem no banco. |
 | 20 / 20b Entregas | `pessoas/[personId]/entregas`, `components/person/DeliveryDeck.tsx` | ✅ | Ícone animado, impacto pendente/editável (`imp-cta`), carta em foco e link "Abrir mesa da iniciativa". (Correção: `imp-*` é o fluxo de impacto, não "importar da mesa".) |
 | 21 / 21b Administração | `app/admin`, `components/admin` | 🟡 | Ícones animados por tipo de card, incluindo o coração de saúde; cobertura de textos ~70–80% (restante é dado de exemplo). |
-| 21c Posições e níveis | `components/admin/PositionDeck.tsx`, `app/admin/[projectId]` | ✅ | Os textos que diziam que a pessoa já vê o próprio nível saíram: ligar pessoa a posição e nível ainda não existe. |
+| 21c Posições e níveis | `components/admin/PositionDeck.tsx`, `app/admin/[projectId]` | ✅ | A pessoa é ligada a uma posição e um nível no perfil dela (`components/person/PositionArea.tsx`, não está no protótipo); remover posição ou nível diz quantas pessoas ficam sem ele. |
 | 22 / 22b / 22c Ecossistema | `app/p/[projectId]/ecossistema`, `components/ecosystem` | ✅ | Só o manager edita; o IC visualiza. Ciclo e semana vêm do projeto. O indicador diz se melhora subindo ou caindo, e o progresso segue essa direção (não está no protótipo). |
 
 ## Design system
