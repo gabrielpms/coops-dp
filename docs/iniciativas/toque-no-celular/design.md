@@ -107,13 +107,13 @@ Montados sobre a página real, com a mesma carta (título de 3 linhas, "R$ 1.250
 | Irmã das outras cartas | Caixa dentro da carta, que a lista não tem | Sim: a lista também põe o número solto no topo | Perde o ícone e inverte a ordem das outras | A pílula hoje só informa, não abre nada |
 | Custo | Nenhum | Médio: só `EcoFocus` e o CSS dele | Médio | Médio, com um componente de abrir e fechar |
 
-**Recomendação: B.** O valor mora no topo que já existe, sem bloco à parte, e o detalhe vem ao toque, como o Gabriel pediu no Brain gym e no perfil. "Como é calculado" mostra 5 linhas e abre com "Ver tudo"; a ficha fica recolhida, porque repete a pílula e o produto em que a pessoa já está. D segue a ideia da pílula ao pé da letra, mas esconde o que a pessoa veio ver e não atende ao critério 5.
+**Recomendação: B.** O valor mora no topo que já existe, sem bloco à parte, e o detalhe vem ao toque, como o Gabriel pediu no Brain gym e no perfil. Nesta comparação, a descrição e a ficha abriam ao toque; isso mudou depois, em "Dados da carta: formas comparadas". D segue a ideia da pílula ao pé da letra, mas esconde o que a pessoa veio ver e não atende ao critério 5.
 
 B também valeu com valor e descrição curtos, sem direção, meta atingida, dimensão e a visão do IC. Em 360 × 740, o valor cabe sem rolar; o fim da descrição e a ficha, não.
 
 **Decisão do PM:** B muda também 1280, e o critério 6 pede telas iguais ali. Em 1280 o valor fica à direita do título, e some a coluna vazia que a descrição curta deixa hoje. Vale para os 8 decks, porque a peça é a mesma; nos que não têm valor nem notas, o título ocupa a linha toda.
 
-### Medidas de B (aplicadas; substituem a seção 6)
+### Medidas de B (substituem a seção 6)
 
 Ordem dentro de `.coops-fx-body`, que ganha a classe `eco-fx`:
 
@@ -122,8 +122,8 @@ Ordem dentro de `.coops-fx-body`, que ganha a classe `eco-fx`:
    - `eco-fx-v` tem o conteúdo de hoje da caixa, sem fundo, borda, respiro nem os rótulos "VALOR DE HOJE" e "HOJE E ALVO · DE 1 A 5". Os dois continuam em texto só para leitor de tela.
    - Número, meta, barra, textos de `goalProgress` e `Meter` não mudam.
    - "Diga se ele melhora subindo ou caindo em Editar carta." perde a linha de cima e o `paddingTop`.
-3. **`eco-fx-desc`**: o rótulo e `<LongText lines={5} about={face.title}>`, que já existe, em `--fs-16` e `lineHeight: 1.6`. Sem descrição, "Sem descrição ainda.".
-4. **`<details className="eco-fx-ficha">`**, fechado: `<summary>` "Ficha da carta" com a seta de 16 px; dentro, o `<dl>` de hoje sem fundo, borda nem respiro lateral.
+3. **`<dl className="eco-fx-dados">`**: uma linha de dados, como "Squad / Status" na entrega aberta. Cada item é `<div><dt>Produto</dt><dd>Conta Aurora</dd></div>`, com o nome em caixa normal. Ordem: Métrica (Experimentos), Melhora (se houver direção), Produto, Ciclo. Saem tipo, frequência, status, fonte, impacto, confiança e adoção ou prazo, porque a pílula já os mostra.
+4. **`eco-fx-desc`**: o rótulo e o texto inteiro, em `--fs-16`, `lineHeight: 1.6` e `white-space: pre-line`. Sem `LongText`. Sem descrição, "Sem descrição ainda.".
 
 O rodapé não muda. Saem `eco-fx-cols`, `eco-fx-side`, `eco-fx-box`, `eco-fx-head` e as regras deles.
 
@@ -134,15 +134,29 @@ O rodapé não muda. Saem `eco-fx-cols`, `eco-fx-side`, `eco-fx-box`, `eco-fx-he
 .eco-fx-t{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:var(--sp-10)}
 .eco-fx-v{position:relative;flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:var(--sp-10)}
 .eco-fx-desc{display:flex;flex-direction:column;gap:var(--sp-8);padding-top:14px;border-top:1.5px solid color-mix(in srgb,var(--ink-900) 25%,transparent)}
-.eco-fx-ficha{scroll-margin:100px 0 150px;border-top:1.5px solid color-mix(in srgb,var(--ink-900) 25%,transparent)}
-.eco-fx-ficha>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:var(--fs-14);font-weight:600;list-style:none;cursor:pointer}
-.eco-fx-ficha>summary::-webkit-details-marker{display:none}
-.eco-fx-ficha>summary:focus-visible{outline:3px solid var(--ink-900);outline-offset:2px}
-.eco-fx-ficha[open]>summary svg{transform:rotate(180deg)}
+.eco-fx-dados{display:flex;flex-wrap:wrap;gap:4px var(--sp-16);margin:0;font-size:var(--fs-13);line-height:1.45}
+.eco-fx-dados>div{display:flex;gap:5px;min-width:0}
+.eco-fx-dados dt{flex:none;font-weight:700}
+.eco-fx-dados dd{margin:0;min-width:0}
 @media (max-width:680px){.coops-focus .eco-fx{gap:var(--sp-12)!important}}
 ```
 
-Em 1280 a carta continua com 760 px de largura: título e valor lado a lado, descrição na largura toda. Até 680 px as duas partes do topo se empilham sozinhas. Ao passar de carta, a descrição e a ficha voltam recolhidas (o `key={card.id}` já faz isso). Ao abrir, a ficha rola até ficar acima do rodapé preso (`scrollIntoView({ block: 'nearest' })` no `onToggle`, com o `scroll-margin` acima).
+Em 1280 a carta continua com 760 px de largura: título e valor lado a lado, descrição na largura toda. Até 680 px as duas partes do topo se empilham sozinhas. Nada abre no lugar: o que não couber, a carta rola.
+
+### Dados da carta: formas comparadas
+
+Regra do Gabriel, 01/01/2027: nada abre em drop down. Saem a "Ficha da carta" e o "Ver tudo". A carta aberta já é o detalhe, então mostra tudo. Imagem: `/mnt/project-files/toque-no-celular/opcoes-ficha.png`.
+
+| Com a carta longa, em 390 × 844 | Dados à vista sem rolar | Quanto rola | Irmã das outras | Repete a pílula |
+|---|---|---|---|---|
+| **A. Linha sob o topo (recomendada)** | Sim | 150 px | Mesma linha de Entregas, em outro lugar | Não |
+| B. Grade de duas colunas antes do texto | Sim | 205 px | Não há grade assim nas cartas abertas | Sim |
+| C. Linha no fim, como em Entregas | Não | 165 px | Sim, igual | Não |
+| D. Tabela no fim | Não | 272 px | Não | Sim |
+
+**Por que A:** os dados moram no topo que já existe, aparecem sempre, e o texto longo fica por último, sem nada escondido embaixo dele. Em Experimentos, a métrica passa a ser lida antes da hipótese. C seria a mais fiel a Entregas, mas uma descrição pode ter 2000 caracteres, e os dados sumiriam lá embaixo.
+
+Valor, meta e barra terminam em 361 px, e o rodapé começa em 684: o critério 5 continua atendido. Com descrição curta, na dimensão e nas cartas sem valor, nada rola em 390. Em 1280, nenhuma das quatro cartas testadas rola. Em 360 × 740, o valor e os dados cabem, e o texto rola.
 
 ## 7. Outros controles
 
@@ -206,7 +220,7 @@ No roteiro, em 390 px, só `.bg-blk` fica fora da regra de 44, com mínimo de 24
 01/01/2027, em 390 × 844, 360 × 740 e 1280 × 800, como manager. **Aprovado, com um detalhe que não bloqueia.** O código segue as medidas de B.
 
 - **Valor, meta e barra:** à vista sem rolar nas três larguras, com título de 3 linhas, "R$ 1.250.000" e descrição longa. Em 390 e 1280 a carta fechada não rola. Nada rola para o lado.
-- **Ficha ao toque:** termina 12 px acima do rodapé preso nas três larguras, e o nome dela não some atrás do topo. O ajuste do front-end fica e entrou nas medidas.
+- **Ficha ao toque (retirada depois, pela regra do Gabriel):** termina 12 px acima do rodapé preso nas três larguras, e o nome dela não some atrás do topo. O ajuste do front-end fica e entrou nas medidas.
 - **Troca de carta:** a ficha volta recolhida.
 - **Deck sem valor (Visão):** o título ocupa a linha toda, sem buraco, em 390 e 1280.
 - **Abas do cadastro:** alvos de 44 de altura e 44 ou mais de largura. A ativa se destaca: 70 contra 30 px em 390, e 234 contra 45 em 1280.
