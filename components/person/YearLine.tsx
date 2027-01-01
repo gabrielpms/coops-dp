@@ -1,5 +1,5 @@
 'use client';
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type SyntheticEvent } from 'react';
 import { EmptyBox } from '@/components/ds/EmptyState';
 import { InfoTip } from '@/components/ds/InfoTip';
 import { SIGNAL_ICONS } from '@/components/ds/icons/SignalIcons';
@@ -30,12 +30,15 @@ function MonthStrip({ months, dots, mark, value, label, valueText, onChange }: {
   const input = useRef<HTMLInputElement>(null), press = useRef<{ x: number; drag: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
   const pick = (e: PointerEvent<HTMLDivElement>) => { const b = e.currentTarget.getBoundingClientRect(); onChange(Math.max(0, Math.min(months.length - 1, Math.floor(((e.clientX - b.left) / b.width) * months.length)))); };
+  // o foco dado por código a um range conta como foco de teclado: depois do clique, o contorno só aparece quando uma tecla é usada
+  const semPonteiro = (e: SyntheticEvent<HTMLDivElement>) => { delete e.currentTarget.dataset.ponteiro; };
   const end = () => { press.current = null; setDragging(false); };
   return (
     <div className="yl-meses" data-mark={mark >= 0 || undefined} data-drag={dragging || undefined} style={css({ '--i': value })}
-      onPointerDown={(e) => { if (e.button || !e.isPrimary) return; press.current = { x: e.clientX, drag: false }; e.currentTarget.setPointerCapture(e.pointerId); if (e.pointerType === 'mouse') pick(e); }}
+      onPointerDown={(e) => { if (e.button || !e.isPrimary) return; e.currentTarget.dataset.ponteiro = ''; press.current = { x: e.clientX, drag: false }; e.currentTarget.setPointerCapture(e.pointerId); if (e.pointerType === 'mouse') pick(e); }}
       onPointerMove={(e) => { const p = press.current; if (!p || !e.isPrimary) return; if (!p.drag && Math.abs(e.clientX - p.x) > 6) { p.drag = true; setDragging(true); } if (p.drag) pick(e); }}
       onPointerUp={(e) => { if (!press.current || !e.isPrimary) return; pick(e); end(); }}
+      onKeyDown={semPonteiro} onBlur={semPonteiro}
       onPointerCancel={end /* a página rolou: o mês não muda */}
       onClick={() => input.current?.focus({ preventScroll: true }) /* no click, e não no pointerup: depois dele o navegador ainda tira o foco */}>
       <div className="yl-janela" /><div className="yl-fio" />{mark >= 0 && <div className="yl-desde" style={css({ '--de': mark })} />}

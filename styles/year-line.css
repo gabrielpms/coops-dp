@@ -10,7 +10,7 @@
 .yl-janela{position:absolute;box-sizing:border-box;top:0;left:0;width:calc(100%/12);height:100%;border-radius:var(--r-14);background:var(--ink-700);border:1.5px solid var(--ink-300);transform:translateX(calc(var(--i)*100%));transition:transform .35s cubic-bezier(.2,.8,.2,1);cursor:grab}
 .yl-meses[data-drag],.yl-meses[data-drag] .yl-janela{cursor:grabbing}.yl-meses[data-drag] .yl-janela{transition-duration:.12s}
 .yl-meses input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
-.yl-meses:has(input:focus-visible) .yl-janela{outline:3px solid var(--lilac-300);outline-offset:2px}
+.yl-meses:not([data-ponteiro]):has(input:focus-visible) .yl-janela{outline:3px solid var(--lilac-300);outline-offset:2px}
 /* a linha vai do começo ao fim do texto; o trecho desde a última conversa é mais grosso e lilás */
 .yl-fio,.yl-desde{position:absolute;left:var(--dentro);right:var(--dentro);top:calc(var(--y) - 1px);height:2px;border-radius:var(--r-3);background:var(--ink-400)}
 .yl-desde{left:calc(var(--de)*100%/12 + var(--dentro));top:calc(var(--y) - 2px);height:4px;background:var(--lilac-300)}
@@ -47,11 +47,11 @@
 .yl-corpo{display:flex;flex-direction:column;gap:var(--sp-4);animation:coopsFadeIn .2s ease both}
 .yl-so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* com quatro assuntos, abaixo de 1080 px "Concluiu em 27 nov" não cabe ao lado do nome */
-@container (max-width:1080px){.yl-fatos:where(:has(>:nth-child(4))){grid-template-columns:repeat(2,minmax(0,1fr))}:where(.yl-fatos:has(>:nth-child(4)))>.yl-fato:nth-child(odd){box-shadow:none}}
-@container (max-width:900px){.yl-fatos{grid-template-columns:repeat(2,minmax(0,1fr))}.yl-fato:nth-child(odd){box-shadow:none}}
+@container (max-width:1080px){.yl-fatos:where(:has(>:nth-child(4))){grid-template-columns:repeat(2,minmax(0,1fr))}:where(.yl-fatos:has(>:nth-child(4)))>.yl-fato:nth-child(odd){box-shadow:none}:where(.yl-fatos:has(>:nth-child(4)))>.yl-fato:nth-child(n+3){margin-top:0;border-top:1px solid var(--ink-600)}}
+@container (max-width:900px){.yl-fatos{grid-template-columns:repeat(2,minmax(0,1fr))}.yl-fato:nth-child(odd){box-shadow:none}.yl-fato:nth-child(n+3){margin-top:0;border-top:1px solid var(--ink-600)}}
 @container (max-width:720px){
   .yl-meses{--h:56px;--y:28px;--dentro:4px}.yl-meses[data-mark]{--h:72px}
-  .yl-janela{border-radius:var(--r-10)}
+  .yl-janela{border-radius:var(--r-10)}.yl-meses:not([data-ponteiro]):has(input:focus-visible) .yl-janela{outline-width:2px;outline-offset:0}
   .yl-pontos{width:18px;gap:2px;bottom:calc(var(--h) - var(--y) - 4px)}.yl-pontos i{width:8px;height:8px;box-shadow:0 0 0 2px var(--ink-800)}.yl-mes[data-on] .yl-pontos i{box-shadow:0 0 0 2px var(--ink-700)}
   .yl-sigla{left:0;right:0;text-align:center;top:36px;font-size:var(--fs-11);line-height:16px}
   .yl-pontos{left:calc(50% - 9px)}.yl-fala{left:calc(50% - 7px);top:53px}

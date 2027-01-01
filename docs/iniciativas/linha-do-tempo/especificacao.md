@@ -1,6 +1,6 @@
 # O ano da pessoa em uma linha do tempo
 
-Status: desenvolvimento
+Status: pronto para merge
 Pedido em: 01/01/2027 · Branch: claude/project-thread-ojl5yx · PR:
 
 ## Pedido
@@ -80,13 +80,13 @@ Protótipo: [prototipo.html](prototipo.html). O seletor do topo troca o estado; 
 - **Mês escolhido:** janela `--ink-700`, borda de 1,5 px `--ink-300`, nome em negrito.
 - **Última conversa:** balão no mês, data no cabeçalho e linha mais grossa (4 px, `--lilac-300`; o resto tem 2 px) daquele mês até hoje. É o trecho que mudou desde a conversa. Sem check-in, somem os três, e a frase do trecho lilás sai do `InfoTip`.
 - **Assunto:** altura mínima de 118 px. Nome 14/600, título 15/500 em uma linha, detalhe 13 em duas.
-- **Larguras**, medidas na caixa (`@container`): até 900 px, 2 colunas; até 720 px, faixa compacta, com pontos de 8 px em até 2 × 2 e nomes de 11 px; até 560 px, 1 coluna, mínimo de 91 px e detalhe em uma linha.
+- **Larguras**, medidas na caixa (`@container`): com quatro assuntos, até 1080 px, 2 colunas, porque abaixo disso "Concluiu em 27 nov" não cabe ao lado do nome (com três, até 900 px); até 720 px, faixa compacta, com pontos de 8 px em até 2 × 2 e nomes de 11 px; até 560 px, 1 coluna, mínimo de 91 px e detalhe em uma linha.
 
 ### Comportamento
 
 - **Destaque do mês, sem depender de cor:** a data vira etiqueta preenchida e o título passa a 700. Fora do mês, a data é texto simples. O leitor de tela ouve "Neste mês:" antes da data.
 - **Mouse:** apertar escolhe o mês; arrastar acompanha o cursor. **Toque:** escolhe ao soltar, ou ao arrastar mais de 6 px. `touch-action: pan-y`: se o dedo rola a página (`pointercancel`), o mês não muda. O ponteiro é tratado na faixa, e não no `input`, porque alguns celulares só arrastam o pegador.
-- **Teclado:** um `input type="range"` invisível, de 0 a 11, com `pointer-events: none`. Setas andam um mês; Home e End vão às pontas. Depois do clique, o foco vai para ele (no `click`, e não no `pointerup`). O contorno de foco aparece na janela.
+- **Teclado:** um `input type="range"` invisível, de 0 a 11, com `pointer-events: none`. Setas andam um mês; Home e End vão às pontas. Depois do clique, o foco vai para ele (no `click`, e não no `pointerup`). O contorno de foco aparece na janela só quando se usa o teclado: depois de um clique ou toque ele fica oculto, e a primeira tecla o mostra.
 - **Leitor de tela:** `aria-valuetext` diz mês, ano, última conversa se for daquele mês, e o fato de cada assunto; sem fato, "Nada novo neste mês." Nomes, pontos e balão da faixa têm `aria-hidden`. Não use `aria-live`.
 - **Vários fatos no mês:** aparece o mais recente e "Ver os N", que abre todos no lugar, do mais novo ao mais antigo, com a data de cada um. **Texto cortado:** "Ver tudo", só quando não cabe; medir de novo ao mudar a largura e quando a fonte carregar. Abre um assunto por vez; trocar de mês fecha. O foco fica no botão, que passa a "Ver menos". `aria-expanded`, e nome com assunto e mês.
 - **Links:** o nome do assunto leva ao deck; Promoções vai a Registros. Power ups não tem deck: a seta aponta para cima e leva à seção da própria página, que precisa de `id="power-ups"`, `tabindex="-1"` e `scroll-margin-top`. Nome e botões têm área de 44 px por pseudo-elemento.
