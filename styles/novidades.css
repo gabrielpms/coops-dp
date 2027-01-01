@@ -24,7 +24,7 @@
 .coops-nvc__ic svg{width:100%;height:100%;overflow:visible}
 .coops-nvc__k{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--sp-4);font:700 var(--fs-11)/1.2 var(--font-mono);letter-spacing:.06em}
 .coops-nvc__k time{font-weight:500;letter-spacing:0;color:var(--ink-400)}
-.coops-nvc__new{flex:none;align-self:flex-start;font:700 var(--fs-10)/1 var(--font-mono);letter-spacing:.08em;color:var(--paper);background:var(--ink-900);border-radius:var(--r-pill);padding:var(--sp-6) var(--sp-8)}
+.coops-nvc__new{flex:none;align-self:flex-start;font:700 var(--fs-11)/1 var(--font-mono);letter-spacing:.08em;color:var(--paper);background:var(--ink-900);border-radius:var(--r-pill);padding:var(--sp-6) var(--sp-8)}
 .coops-nvc__t{margin-top:var(--sp-4);font-size:var(--fs-18);font-weight:700;line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
 .coops-nvc__d{font-size:var(--fs-14);line-height:1.4;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .coops-nvc__ft{margin-top:auto;padding-top:var(--sp-10);border-top:1.5px solid var(--ink-900);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-8);font-size:var(--fs-13);font-weight:600}
@@ -48,8 +48,11 @@
 @media (max-width:640px){.coops-nvlist{grid-template-columns:minmax(0,1fr);gap:var(--sp-12)}.coops-nvc{min-height:0}}
 /* linha "Aberta por" na carta da iniciativa */
 .in-prob{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.in-by,.in-team{font-size:var(--fs-12);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.in-team{font-weight:400}
+.in-by,.in-team{font-size:var(--fs-12);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* última linha: quem abriu encurta, o total de comentários nunca */
+.in-last{display:flex;justify-content:space-between;gap:var(--sp-8);min-width:0}
+.in-last .in-by{min-width:0}
+.in-talk{flex:none;font-size:var(--fs-12);font-weight:700;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){
   .coops-nvb,.coops-nvb *,.coops-nvc,.coops-nvc *{animation:none!important;transition:none!important}
   .coops-card.coops-nvc:is(:hover,:focus-visible),.coops-nvc:hover .coops-nvc__ft svg{transform:none!important}

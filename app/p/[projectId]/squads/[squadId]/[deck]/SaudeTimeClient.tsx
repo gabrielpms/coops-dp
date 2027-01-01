@@ -40,7 +40,7 @@ export function SaudeTimeClient({ user, projectId, squad, total, answers, enough
         <OpenDeckBanner bg="var(--deck-saude)" icon={<BannerHeart />} back={{ href: back, label: `${squad.name}` }} title="Saúde do time"
           desc="A média do que o squad respondeu no período. Ninguém aparece individualmente: as notas de cada pessoa ficam no deck dela."
           chip="Só a média do time, sem respostas individuais"
-          tileBg="#7FB8DD" tile={<><span style={{ fontSize: 'var(--fs-28)', fontWeight: 700, lineHeight: 1 }}>{answers}/{total}</span><span style={{ ...mono, fontSize: 'var(--fs-10)' }}>RESPONDERAM</span></>} />
+          tileBg="#7FB8DD" tile={<><span style={{ fontSize: 'var(--fs-28)', fontWeight: 700, lineHeight: 1 }}>{answers}/{total}</span><span style={{ ...mono, fontSize: 'var(--fs-11)' }}>RESPONDERAM</span></>} />
         {!avgs ? (
           <EmptyBox title="Ainda poucas respostas"><p>Mostramos o agregado a partir de {min} respostas, para não identificar quem respondeu. Hoje são {answers} de {total}.</p></EmptyBox>
         ) : (
@@ -53,8 +53,8 @@ export function SaudeTimeClient({ user, projectId, squad, total, answers, enough
                   return (
                     <Card as="article" key={id} size="grow" bg="var(--deck-saude)" aria-label={x.title}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--sp-8)' }}>
-                        <span style={{ ...mono, fontSize: 'var(--fs-10)', fontWeight: 700, letterSpacing: '0.06em', color: 'var(--deck-saude)', background: 'var(--ink-900)', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '4px 8px' }}>{TAG[id]}</span>
-                        <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-38)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{fmt(v)}</span><span style={{ ...mono, fontSize: 'var(--fs-10)' }}>MÉDIA DO TIME</span></span>
+                        <span style={{ ...mono, fontSize: 'var(--fs-11)', fontWeight: 700, letterSpacing: '0.06em', color: 'var(--deck-saude)', background: 'var(--ink-900)', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '4px 8px' }}>{TAG[id]}</span>
+                        <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-38)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{fmt(v)}</span><span style={{ ...mono, fontSize: 'var(--fs-11)' }}>MÉDIA DO TIME</span></span>
                       </div>
                       <span style={{ lineHeight: 0, alignSelf: 'flex-start' }}><DimIcon id={id} ink="var(--ink-900)" bg="var(--deck-saude)" /></span>
                       <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={{ fontSize: 'var(--fs-20)', fontWeight: 700, lineHeight: 1.15 }}>{x.title}</span><span style={{ fontSize: 'var(--fs-13)', lineHeight: 1.45, opacity: 0.85 }}>{x.help}</span></div>
@@ -62,7 +62,7 @@ export function SaudeTimeClient({ user, projectId, squad, total, answers, enough
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 'var(--sp-4)' }}>
                           {[1, 2, 3, 4, 5].map((k) => { const fill = Math.max(0, Math.min(1, v - (k - 1))); return <span key={k} aria-hidden="true" style={{ ...mono, fontSize: 'var(--fs-13)', fontWeight: 700, height: 40, borderRadius: 'var(--r-10)', border: '2px solid var(--ink-900)', display: 'flex', alignItems: 'center', justifyContent: 'center', background: fill >= 1 ? 'var(--ink-900)' : fill > 0 ? `linear-gradient(90deg, color-mix(in srgb, var(--ink-900) 30%, transparent) ${Math.round(fill * 100)}%, transparent ${Math.round(fill * 100)}%)` : 'transparent', color: fill >= 1 ? 'var(--deck-saude)' : 'var(--ink-900)' }}>{k}</span>; })}
                         </div>
-                        <span style={{ display: 'flex', justifyContent: 'space-between', ...mono, fontSize: 'var(--fs-10)' }}><span>{x.lo.toUpperCase()}</span><span>{x.hi.toUpperCase()}</span></span>
+                        <span style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--sp-8)', ...mono, fontSize: 'var(--fs-11)' }}><span>{x.lo.toUpperCase()}</span><span style={{ textAlign: 'right' }}>{x.hi.toUpperCase()}</span></span>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1.5px solid var(--ink-900)', paddingTop: 10 }}>
                         <span style={{ fontSize: 'var(--fs-13)' }}>{prev ? q(prev.cycle) : 'Anterior'}: <strong>{p !== null ? fmt(p) : '—'}</strong></span>
@@ -80,7 +80,7 @@ export function SaudeTimeClient({ user, projectId, squad, total, answers, enough
                   <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-52)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{fmt(avg)}</span><span style={{ ...mono, fontSize: 'var(--fs-11)' }}>MÉDIA DO TIME / 5</span></span>
                 </div>
                 {bars.length > 0 && <div role="img" aria-label={`Média por ciclo: ${bars.map((b) => `${q(b.c)} ${fmt(b.v)}`).join(', ')}`} style={{ display: 'flex', alignItems: 'flex-end', gap: 'var(--sp-6)', height: 52 }}>
-                  {bars.map((b, i) => <span key={b.c} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--sp-4)' }}><span style={{ width: '100%', height: Math.round((b.v / 5) * 40), borderRadius: 'var(--r-4)', background: i === bars.length - 1 ? 'var(--ink-900)' : 'var(--paper)', border: '1.5px solid var(--ink-900)', boxSizing: 'border-box' }} /><span style={{ ...mono, fontSize: 'var(--fs-10)' }}>{q(b.c)}</span></span>)}
+                  {bars.map((b, i) => <span key={b.c} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--sp-4)' }}><span style={{ width: '100%', height: Math.round((b.v / 5) * 40), borderRadius: 'var(--r-4)', background: i === bars.length - 1 ? 'var(--ink-900)' : 'var(--paper)', border: '1.5px solid var(--ink-900)', boxSizing: 'border-box' }} /><span style={{ ...mono, fontSize: 'var(--fs-11)' }}>{q(b.c)}</span></span>)}
                 </div>}
                 <span style={{ fontSize: 'var(--fs-14)', borderTop: '1.5px solid var(--ink-900)', paddingTop: 10 }}>{d === null ? 'Sem ciclo anterior para comparar' : Math.abs(d) < 0.05 ? `Igual ao ${q(prev!.cycle)}` : `${d > 0 ? '+' : '−'}${fmt(Math.abs(d))} em relação ao ${q(prev!.cycle)}`} · 4 cartas</span>
               </div>

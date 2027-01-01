@@ -100,8 +100,8 @@ export function SaudeClient({ user, person, projectId, isOwn, leader, consentAt,
                   return (
                     <article key={q.id} className="coops-card" aria-label={q.title} style={{ minHeight: 360, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: cardBg, color: 'var(--ink-900)', border: on ? '2px solid var(--ink-900)' : '2px dashed var(--deck-saude)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--sp-8)' }}>
-                        <span style={{ fontFamily: mono, fontSize: 'var(--fs-10)', fontWeight: 700, letterSpacing: '0.06em', color: on ? 'var(--deck-saude)' : 'var(--ink-900)', background: ink, border: `1.5px solid ${ink}`, borderRadius: 'var(--r-pill)', padding: '4px 8px' }}>{TAG[q.id]}</span>
-                        <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', color: ink }}><span style={{ fontSize: 'var(--fs-38)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{on ? val : '—'}</span><span style={{ fontFamily: mono, fontSize: 'var(--fs-10)' }}>{isOwn ? 'SUA NOTA' : `NOTA DE ${fn.toUpperCase()}`}</span></span>
+                        <span style={{ fontFamily: mono, fontSize: 'var(--fs-11)', fontWeight: 700, letterSpacing: '0.06em', color: on ? 'var(--deck-saude)' : 'var(--ink-900)', background: ink, border: `1.5px solid ${ink}`, borderRadius: 'var(--r-pill)', padding: '4px 8px' }}>{TAG[q.id]}</span>
+                        <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', minWidth: 0, color: ink }}><span style={{ fontSize: 'var(--fs-38)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{on ? val : '—'}</span><span style={{ fontFamily: mono, fontSize: 'var(--fs-11)', textAlign: 'right', overflowWrap: 'anywhere' }}>{isOwn ? 'SUA NOTA' : `NOTA DE ${fn.toUpperCase()}`}</span></span>
                       </div>
                       <span style={{ lineHeight: 0, alignSelf: 'flex-start' }}><DimIcon id={q.id} ink={ink} bg={cardBg} /></span>
                       <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)', color: ink }}><span style={{ fontSize: 'var(--fs-20)', fontWeight: 700, lineHeight: 1.15 }}>{q.title}</span><span style={{ fontSize: 'var(--fs-13)', lineHeight: 1.45, opacity: 0.85 }}>{q.help}</span></div>
@@ -115,7 +115,7 @@ export function SaudeClient({ user, person, projectId, isOwn, leader, consentAt,
                               : <span key={n} role="img" aria-label={`${q.title}: nota ${n}${val === n ? ' (resposta)' : ''}`} style={st}>{n}</span>;
                           })}
                         </div>
-                        <span style={{ display: 'flex', justifyContent: 'space-between', fontFamily: mono, fontSize: 'var(--fs-10)', color: ink }}><span>{q.lo.toUpperCase()}</span><span>{q.hi.toUpperCase()}</span></span>
+                        <span style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--sp-8)', fontFamily: mono, fontSize: 'var(--fs-11)', color: ink }}><span>{q.lo.toUpperCase()}</span><span style={{ textAlign: 'right' }}>{q.hi.toUpperCase()}</span></span>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: `1.5px solid ${ink}`, paddingTop: 10, color: ink }}>
                         <span style={{ fontSize: 'var(--fs-13)' }}>{prev ? prev.cycle.split('-')[1] : 'Anterior'}: <strong>{p || '—'}</strong></span>
@@ -133,7 +133,7 @@ export function SaudeClient({ user, person, projectId, isOwn, leader, consentAt,
                   <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}><span style={{ fontSize: 'var(--fs-52)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{avg ? fmt(avg) : '—'}</span><span style={{ fontFamily: mono, fontSize: 'var(--fs-11)' }}>MÉDIA / 5</span></span>
                 </div>
                 {bars.length > 0 && <div role="img" aria-label={`Média por ciclo: ${bars.map((b) => `${b.c.split('-')[1]} ${fmt(b.val)}`).join(', ')}`} style={{ display: 'flex', alignItems: 'flex-end', gap: 'var(--sp-6)', height: 52 }}>
-                  {bars.map((b, i) => <span key={b.c} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--sp-4)' }}><span style={{ width: '100%', height: Math.round((b.val / 5) * 40), borderRadius: 'var(--r-4)', background: i === bars.length - 1 ? 'var(--ink-900)' : 'var(--paper)', border: '1.5px solid var(--ink-900)', boxSizing: 'border-box' }} /><span style={{ fontFamily: mono, fontSize: 'var(--fs-10)' }}>{b.c.split('-')[1]}</span></span>)}
+                  {bars.map((b, i) => <span key={b.c} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--sp-4)' }}><span style={{ width: '100%', height: Math.round((b.val / 5) * 40), borderRadius: 'var(--r-4)', background: i === bars.length - 1 ? 'var(--ink-900)' : 'var(--paper)', border: '1.5px solid var(--ink-900)', boxSizing: 'border-box' }} /><span style={{ fontFamily: mono, fontSize: 'var(--fs-11)' }}>{b.c.split('-')[1]}</span></span>)}
                 </div>}
                 <span style={{ fontSize: 'var(--fs-14)', borderTop: '1.5px solid var(--ink-900)', paddingTop: 10 }}>{avg ? trendTxt : 'Dê uma nota para ver a média'}</span>
               </div>
