@@ -108,46 +108,53 @@
   .coops-hd--proj .coops-hd-nav{order:3;flex:1 0 100%;box-sizing:border-box}
   .coops-hd--proj .coops-hd-nav a{flex:1;white-space:nowrap;padding:10px 8px!important;text-align:center;box-sizing:border-box;min-height:44px!important;display:flex;align-items:center;justify-content:center}
 }
-/* Posição e nível (components/person/PositionArea.tsx e PersonPositionDeck.tsx) */
-.pos-area{display:flex;flex-direction:column;gap:var(--sp-12)}
-.pos-head{display:flex;align-items:center;gap:var(--sp-12)}
-.pos-tile{flex:none;width:44px;height:44px;border-radius:var(--r-12);background:var(--deck-agente);display:flex;align-items:center;justify-content:center;line-height:0}
-.pos-tile svg{width:32px;height:32px}
-.pos-name{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:var(--sp-4)}
+/* Tag do nível no banner e a carta em foco que ela abre (components/person/PositionTag.tsx) */
+/* linha do cargo, com a tag do nível ao lado */
+.pn-role{position:relative;max-width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--sp-8) var(--sp-10);font-size:var(--fs-18);line-height:1.3}
+.pn-role>span{min-width:0;overflow-wrap:anywhere}
+/* 36 px à vista; o ::after leva o toque a 44. Cheia, com sombra dura e seta para o lado: abre uma carta */
+.pn-tag{position:relative;box-sizing:border-box;max-width:100%;min-height:36px;display:inline-flex;align-items:center;gap:var(--sp-6);padding:4px 8px 4px 12px;font-family:inherit;font-size:var(--fs-14);font-weight:700;line-height:1.25;text-align:left;text-decoration:none;color:var(--ink-900);background:var(--deck-agente);border:2px solid var(--ink-900);border-radius:var(--r-18);box-shadow:3px 3px 0 var(--ink-900);cursor:pointer;overflow-wrap:anywhere;transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s ease}
+.pn-tag::after{content:"";position:absolute;inset:-6px}
+.pn-tag:hover{color:var(--ink-900);transform:translate(-1px,-2px);box-shadow:5px 5px 0 var(--ink-900)}
+.pn-tag:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink-900)}
+.pn-tag:focus-visible{outline:3px solid var(--ink-900);outline-offset:4px}
+.pn-tag>svg{flex:none;width:16px;height:16px;transition:transform .25s ease}.pn-tag:hover>svg{transform:translateX(2px)}
+.pn-tag>span:not(.pn-mini){min-width:0}
+/* ação direta, sem carta: tracejada e sem seta, como "+ Colocar em um squad" */
+.pn-tag[data-todo]{padding-inline:14px;background:transparent;border:1.5px dashed var(--ink-900);box-shadow:none;font-weight:600}
+/* escada em miniatura: um degrau por nível (de 2 a 6), cheios até o atual */
+.pn-mini{flex:none;display:inline-flex;align-items:flex-end;gap:2px;height:14px}
+.pn-mini i{width:4px;box-sizing:border-box;border:1px solid var(--ink-900);border-radius:2px}.pn-mini i[data-on]{background:var(--ink-900)}
+.pn-wait{position:relative;font-size:var(--fs-14);line-height:1.4}
+/* carta em foco */
+.pn-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-12)}
+.pn-head>div{min-width:0;display:flex;flex-direction:column;gap:var(--sp-6);overflow-wrap:anywhere}
+.pn-head h2{margin:0;font-size:var(--fs-28);font-weight:800;letter-spacing:-.025em;line-height:1.1}
+.pn-head div>span:last-child{font-size:var(--fs-16);line-height:1.35}
+.pn-k{font:400 var(--fs-11)/1.4 var(--font-mono);letter-spacing:.08em;color:color-mix(in srgb,var(--ink-900) 68%,transparent)}
+.pn-path{font-size:var(--fs-12);letter-spacing:0}
+.pn-sec{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-6);overflow-wrap:anywhere}
+.pn-sec h3{margin:0;font-size:var(--fs-18);font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.pn-sec p{margin:0;font-size:var(--fs-15);line-height:1.5;white-space:pre-line}
+/* o que falta (ou o nível atual, quando não há próximo): a única parte clara da carta */
+.pn-next{box-sizing:border-box;padding:var(--sp-16);background:var(--paper);border:2px solid var(--ink-900);border-radius:var(--r-18)}
+.pn-next h3{font-size:var(--fs-22);font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.pn-sec strong{font-size:var(--fs-15);line-height:1.5}
+.pn-now{padding-inline:var(--sp-16)}
+.pn-more{padding-top:var(--sp-16);border-top:1.5px solid color-mix(in srgb,var(--ink-900) 25%,transparent)}
+/* outros níveis: as linhas do detalhe de Skills */
+.pn-list{width:100%;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--sp-8)}
+.pn-list li{display:flex;gap:var(--sp-12);padding:12px 14px;border:1.5px solid color-mix(in srgb,var(--ink-900) 30%,transparent);border-radius:var(--r-14)}
+.pn-list li>span{flex:0 0 36px;height:36px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:700 var(--fs-14)/1 var(--font-mono);border:1.5px solid var(--ink-900);border-radius:var(--r-10)}
+.pn-list li>div{min-width:0;padding-top:var(--sp-6)}
+.pn-list b{font-size:var(--fs-15);line-height:1.5}
+.pn-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-8) var(--sp-12);padding-top:var(--sp-16);border-top:1.5px solid color-mix(in srgb,var(--ink-900) 25%,transparent)}
+.pn-foot .coops-btn{margin-left:auto}
+.pn-see{flex:1 1 100%;display:flex;align-items:center;gap:var(--sp-6);font-size:var(--fs-13);line-height:1.4}.pn-see svg{flex:none}
+.pn-link{display:inline-flex;align-items:center;min-height:44px;font-size:var(--fs-14);font-weight:600;color:var(--ink-900);text-underline-offset:3px}.pn-link:hover{color:var(--ink-900)}
+@media (prefers-reduced-motion:reduce){.pn-tag,.pn-tag>svg{transition:none}.pn-tag:is(:hover,:active),.pn-tag:hover>svg{transform:none}}
+/* Deck de posição e nível (components/person/PersonPositionDeck.tsx) */
 .pos-kicker{font-family:var(--font-mono);font-size:var(--fs-11);letter-spacing:.08em;line-height:1.4}
-.pos-name .pos-kicker{color:var(--deck-agente)}
-.pos-name h2{margin:0;font-size:var(--fs-22);font-weight:700;line-height:1.2;overflow-wrap:anywhere}
-.pos-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-12)}
-.pos-levels[data-one]{grid-template-columns:minmax(0,1fr)}
-/* com um texto aberto, a carta vizinha não estica junto */
-.pos-levels:has([aria-expanded=true]){align-items:start}
-/* a altura segue o texto: sem o mínimo de 200 px da carta livre, para os decks ficarem por perto */
-.ds-card.pos-card{min-height:0;padding:var(--sp-16);gap:var(--sp-6);box-shadow:none}
-.pos-card .ds-card-kicker{margin-top:0}
-.pos-card .ds-card-title{overflow-wrap:anywhere}
-.pos-text{font-size:var(--fs-14);line-height:1.45;max-width:78ch}
-.pos-note{font-size:var(--fs-13);line-height:1.45;font-weight:600}
-.pos-see{display:flex;align-items:center;gap:var(--sp-6);font-size:var(--fs-13);line-height:1.45;color:var(--ink-300)}
-.pos-see svg{flex:none}
-.pos-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 var(--sp-16)}
-.pos-link{display:inline-flex;align-items:center;min-height:44px;font-size:var(--fs-14);font-weight:600;text-decoration:none}
-/* sem posição: uma linha só, tracejada como o power up vazio */
-.pos-empty{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-12);padding:var(--sp-12) var(--sp-16);border:1.5px dashed var(--ink-600);border-radius:var(--r-18)}
-.pos-empty .pos-tile{background:transparent;border:1.5px dashed var(--deck-agente);box-sizing:border-box}
-.pos-empty>span:nth-child(2){flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:var(--sp-4);line-height:1.4}
-.pos-empty h2{margin:0;font-size:var(--fs-16);font-weight:600}
-.pos-empty p{margin:0;font-size:var(--fs-13);color:var(--ink-300)}
-.pos-area[data-new] .pos-card,.pos-area[data-new] .pos-empty{animation:coopsRise 460ms cubic-bezier(.22,1,.36,1) both}
-.pos-area[data-new] .pos-card+.pos-card{animation-delay:80ms}
-@media (max-width:620px){
-  .pos-levels{grid-template-columns:minmax(0,1fr)}
-  .pos-head .pos-tile{display:none}
-  .pos-empty .coops-btn{flex:1 1 100%}
-}
-/* peças que o protótipo resolvia por fora */
-.pos-card h3{margin:0;font:inherit}
-.pos-empty .pos-tile svg{stroke:var(--deck-agente)}
 .pos-q{display:contents;overflow-wrap:anywhere}
 .pos-peek{border-radius:var(--r-14);background:var(--paper);border:1.5px solid var(--ink-900);padding:12px 14px;display:flex;flex-direction:column;gap:var(--sp-6)}
 .pos-said{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media (prefers-reduced-motion:reduce){.pos-area[data-new] .pos-card,.pos-area[data-new] .pos-empty{animation:none}}

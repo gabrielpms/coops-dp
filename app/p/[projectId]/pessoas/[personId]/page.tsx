@@ -5,7 +5,7 @@ import { readDraft } from '@/lib/drafts';
 import { lowHealth } from '@/lib/signals';
 import { projectCycle } from '@/lib/projectCycle';
 import { ProfileClient } from './ProfileClient';
-import { PositionArea } from '@/components/person/PositionArea';
+import { PositionTag } from '@/components/person/PositionTag';
 import { loadPersonPosition, loadPositionOptions } from '@/lib/positionData';
 import { carryTitle, pendingCarry } from '@/lib/journeyCarry';
 import { cycleProgress, parseActivities } from '@/lib/journeyProgress';
@@ -54,7 +54,7 @@ export default async function PessoaPage({ params }: { params: Promise<{ project
   const rated = skills.filter((s) => s.self > 0);
   return (
     <ProfileClient
-      positionArea={<PositionArea projectId={projectId} person={{ id: person.id, name: person.name, hasAccount: !!person.userId }} {...positionData} />}
+      roleLine={<PositionTag key="cargo" projectId={projectId} person={{ id: person.id, name: person.name, title: person.title ?? '', hasAccount: !!person.userId }} goals={objectivesOf(goalsAll).length} {...positionData} />}
       user={{ name: user.name, email: user.email, role: user.role, avatar: user.avatar as any }}
       project={{ id: projectId, name: project.name, skills: project.skills.map((s) => s.name) }}
       person={{ id: person.id, name: person.name, title: person.title ?? '', avatar: (person.avatar as any) ?? null, mainSkill: person.mainSkill ?? '', joinedAt: person.joinedAt ? person.joinedAt.toISOString() : null, createdAt: person.createdAt.toISOString(), squads: person.squads.filter((m) => !m.squad.deletedAt).map((m) => ({ id: m.squad.id, name: m.squad.name, color: m.squad.color, crown: m.crown })) }}

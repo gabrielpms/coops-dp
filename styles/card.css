@@ -56,10 +56,6 @@ button.ds-card,a.ds-card{cursor:pointer}
 .ds-card[data-pending]{color:var(--paper);background:color-mix(in srgb,var(--card) 6%,var(--ink-900));border:2px dashed var(--card);box-shadow:none}
 .ds-card[data-pending] :is(.ds-card-foot,.ds-card-tag){border-color:var(--card)}
 .ds-card[data-pending] .ds-card-tag{color:var(--card)}
-/* "Ver tudo" do LongText em carta que ainda não é do deck (fundo escuro) */
-.ds-card[data-pending] .ds-long .coops-btn--outline{color:var(--paper);border-color:var(--card)}
-.ds-card[data-pending] .ds-long .coops-btn--outline:focus-visible{outline-color:var(--lilac-300)}
-.ds-card:not([data-pending]) .ds-long .coops-btn--outline:focus-visible{outline-color:var(--ink-900)}
 /* Brain gym, conteúdo e sugestão: título logo abaixo do topo, pé sempre embaixo */
 .bg-item .ds-card-num{min-height:64px}
 .bg-open{display:flex;flex-direction:column;gap:var(--sp-6);padding:0;border:0;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
