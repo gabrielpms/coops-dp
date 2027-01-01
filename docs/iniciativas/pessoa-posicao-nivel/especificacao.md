@@ -1,6 +1,6 @@
 # Pessoa ligada a posição e nível
 
-Status: em desenvolvimento
+Status: em teste
 Pedido em: 01/01/2027 (fila de atividades, antecipada pelo Gabriel) · Branch: claude/project-thread-maywov · PR: https://github.com/gabrielpms/coops-dp/pull/200
 
 ## Pedido
