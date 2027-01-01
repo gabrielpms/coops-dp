@@ -56,9 +56,38 @@ Na landing as pessoas parecem vivas. Dentro da plataforma o mesmo time vira figu
 
 ## Design
 
-Protótipo: `prototipo.html` (em elaboração).
+Protótipo: [`prototipo.html`](prototipo.html). Abre direto, sem rede. Recomendação: **opção 2, quem você aponta**. A 1 quase não se nota ao lado do movimento que a carta já faz, e a 3 mexe rostos longe do mouse enquanto a pessoa lê.
+
+**Onde reage**
+
+| Lugar | Recomendação |
+|---|---|
+| Cartas de pessoa no Time (150 px) e perfil (168 px) | Reage |
+| Carta do squad (38 a 58 px) | Reage: a mesa olha para o mouse e sorri quem está mais perto; no teclado, a referência |
+| Banner dos decks (82 px) | Reage, menos no de saúde |
+| Avatar do cabeçalho (44 px) | Só quando apontado |
+| Listas e escolhas (28 a 40 px) | Parado: o olho anda menos de 1 px |
+| Administração (52 px) | Parado: tela de tarefa, e o ícone já se mexe |
+| Saúde, excluir ou remover alguém, convite pendente | Parado, pelo tom |
+
+**Comportamento que a imagem não mostra**
+
+- Parado, a tela tem o texto exato de `avatarSvg`. As camadas entram no começo do gesto e saem quando a mola assenta.
+- Cada boca sorri a partir da escolhida. Olhos fechados não abrem; neles e nos óculos escuros a cabeça vira mais. Com chapéu, o olho quase não sobe. Na barba cheia, o sorriso fica dentro da abertura. A sobrancelha franzida relaxa. A coroa acompanha a cabeça.
+- A inclinação vai para o lado por onde o mouse entrou na carta e não troca no meio.
+- Dispara na carta inteira, por mouse ou foco de teclado. No toque, começa no `pointerdown`, dura 0,8 s e é cancelado se o dedo rolar a tela. Ninguém pisca nem se mexe sozinho.
+- Em Time, o gesto é igual para todos, com ou sem sinal de atenção. Enquanto o mouse ou o foco está no ícone do sinal, o rosto volta ao repouso.
+- Com movimento reduzido, nada se mexe. Hoje, nesse modo, a carta ainda salta 8 px no hover; o protótipo tira esse salto.
+- No perfil, a recomendação é tirar o balanço em laço do círculo (`h06Wave`), que briga com o gesto. O protótipo tem a chave para comparar.
+
+**Componentes existentes:** `components/avatar/Avatar.tsx`, `avatarSvg.ts` (`avatarSvg`, `avatarCamadas`), `expressoes.ts` (`alvo`, `pintura`), as molas de `vida.ts`, `PersonCard`, `SquadTableCard`, `AppHeader`, `OpenDeckBanner`.
+
+**Novo:** um avatar que reage com o rosto da própria pessoa. `AvatarVivo` não serve, porque troca as feições e o enquadramento. Ele usa uma escuta de ponteiro para a página e um laço que para em repouso. Nenhum token novo.
+
+**Medido** (Chromium sem tela; falta conferir em celular de verdade, Safari e Firefox): com 40 pessoas, as três opções ficam em 16,7 ms por quadro. Com o processador 6 vezes mais lento, a mediana é 33 ms nas três, contra 16,7 ms hoje. Em repouso, o laço para.
 
 ## Decisões
 
 - 01/01/2027: o estudo traz a atividade para antes, a pedido do Gabriel. (Gabriel)
 - 01/01/2027: sem discovery separado. O problema e as perguntas já vieram na atividade, e o protótipo responde a elas. (PM)
+- 01/01/2027: recomendação da opção 2. A escolha da opção e do balanço do perfil espera o Gabriel. (PM)
