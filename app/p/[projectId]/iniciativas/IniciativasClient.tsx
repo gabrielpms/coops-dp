@@ -16,8 +16,10 @@ import { teamLine } from '@/components/initiative/teamLine';
 import { plural } from '@/lib/format';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
-export type InitiativeItem = { id: string; product: string; problem: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; createdAt: string; createdBy: string | null; /** nomes de quem participa */ team: string[]; /** cartas de contexto na mesa */ cards?: number; /** encerrada com "Ainda é cedo" */ resultPending: boolean };
+export type InitiativeItem = { id: string; product: string; problem: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; createdAt: string; createdBy: string | null; /** nomes de quem participa */ team: string[]; /** comentários de todas as conversas dela */ comments: number; /** cartas de contexto na mesa */ cards?: number; /** encerrada com "Ainda é cedo" */ resultPending: boolean };
 const MOMENTS = ['', 'Entendimento do desafio', 'Soft prepare', 'Explore the solutions', 'Risk mitigation', 'Articulando decisões'];
+/** Listas que já foram à tela: o voltar do navegador traz a mesma de novo, guardada, com o que mudou na mesa faltando. */
+const seen = new WeakSet<InitiativeItem[]>();
 
 export function IniciativasClient({ user, project, items, people, me, draft: d0 }: {
   /** pessoas ativas do projeto */ people: { id: string; name: string }[]; /** a pessoa de quem vê neste projeto, se houver */ me: string | null;
@@ -30,6 +32,7 @@ export function IniciativasClient({ user, project, items, people, me, draft: d0 
   const [deleted, setDeleted] = useState(false);
   // chegou de uma exclusão: diz uma vez, e o endereço sem o parâmetro não repete ao recarregar. A busca nova tira a carta excluída também do "voltar".
   useEffect(() => { if (new URLSearchParams(window.location.search).get('excluida') === '1') { setDeleted(true); window.history.replaceState(null, '', window.location.pathname); refresh(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (seen.has(items)) refresh(); else seen.add(items); }, [items, refresh]);
   const shown = items.filter((i) => i.status === tab);
   const { gridRef, capture } = useDeckEntry(shown.map((x) => x.id));
   const count = (s: 'ABERTA' | 'ENCERRADA') => items.filter((i) => i.status === s).length;
@@ -64,7 +67,12 @@ export function IniciativasClient({ user, project, items, people, me, draft: d0 
               <CardFoot lines={0}>
                 <span className="in-prob">{i.problem || 'Problema ainda não informado.'}</span>
                 {i.team.length > 0 && <span className="in-team" title={i.team.join(', ')}>Na mesa: {teamLine(i.team)}</span>}
-                {i.createdBy && <span className="in-by" title={`Aberta por ${i.createdBy}`}>Aberta por {i.createdBy}</span>}
+                {(i.createdBy || i.comments > 0) && (
+                  <span className="in-last">
+                    {i.createdBy && <span className="in-by" title={`Aberta por ${i.createdBy}`}>Aberta por {i.createdBy}</span>}
+                    {i.comments > 0 && <span className="in-talk">{i.comments.toLocaleString('pt-BR')} {plural(i.comments, 'comentário', 'comentários')}</span>}
+                  </span>
+                )}
               </CardFoot>
             </Card>
           ))}

@@ -48,8 +48,11 @@
 @media (max-width:640px){.coops-nvlist{grid-template-columns:minmax(0,1fr);gap:var(--sp-12)}.coops-nvc{min-height:0}}
 /* linha "Aberta por" na carta da iniciativa */
 .in-prob{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.in-by,.in-team{font-size:var(--fs-12);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.in-team{font-weight:400}
+.in-by,.in-team{font-size:var(--fs-12);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* última linha: quem abriu encurta, o total de comentários nunca */
+.in-last{display:flex;justify-content:space-between;gap:var(--sp-8);min-width:0}
+.in-last .in-by{min-width:0}
+.in-talk{flex:none;font-size:var(--fs-12);font-weight:700;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){
   .coops-nvb,.coops-nvb *,.coops-nvc,.coops-nvc *{animation:none!important;transition:none!important}
   .coops-card.coops-nvc:is(:hover,:focus-visible),.coops-nvc:hover .coops-nvc__ft svg{transform:none!important}
