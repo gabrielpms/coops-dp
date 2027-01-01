@@ -1,6 +1,6 @@
 # Sugerir conteúdo a partir da skill
 
-Status: design
+Status: desenvolvimento
 Pedido em: 01/01/2027 · Branch: claude/project-thread-pw4f2x · PR:
 
 ## Pedido
@@ -59,7 +59,51 @@ O manager dá a nota em Skills e, para indicar o que estudar, precisa voltar ao 
 
 ## Design
 
-A preencher pelo designer. O que precisa ser resolvido: onde mora o convite na carta (que já tem duas réguas de nota), como a carta mostra a sugestão à espera, o lugar da ação na skill aberta, como o deck mostra a skill já definida, e os textos.
+Protótipo navegável: [prototipo.html](prototipo.html). A faixa clara no topo só troca a visão, o caso cheio e as falhas.
+
+**O que muda e onde**
+
+| Onde | Decisão |
+|---|---|
+| Carta, linha "Manager: 2" | Uma pílula entre a nota e a diferença. Nota 1 ou 2: convite rosa. Com sugestão à espera, em qualquer nota: contagem em contorno tracejado, que abre a skill. Só para quem pode dar a nota do manager. |
+| Carta escura, régua do manager | Nota marcada: fundo e borda `--deck-skills`, número `--ink-900`, como já é na régua da pessoa. Vazia: como hoje. |
+| Skill aberta | Entre "O que cada nível significa" e "Evidências no ciclo" entram a lista do que está à espera e a ação. Sem nada à espera, só o botão. |
+| Folha do tipo e deck | Iguais aos do Brain gym, com a linha "Para a skill …". A pergunta 2 pede só o link, e o resumo mantém a linha SKILL. |
+| A própria pessoa | A lista de cartas não muda. Na skill aberta, vê a lista do que está à espera e o link para responder; sem sugestão, nada novo. |
+
+**Componentes**
+
+- Existentes: `FocusCard`, `BottomSheet`, `Button` e `ButtonLink` (`dark`, `md`), `InlineNotice` (`components/ds/`); `TypePicker` e `StudyDeck` (`components/person/StudyDecks.tsx`), que passam a aceitar a skill definida.
+- Novo, `.sk-pill` em `styles/card.css`: botão de 44 px com uma pílula de 24 px dentro. `Button` e `FilterPill` têm 44 px visíveis e aumentariam a carta.
+- Novo, `.sk-espera` em `styles/card.css`: `<ul>` com contorno tracejado, a linguagem de "ainda não é do deck". Os itens não são botões.
+- Aviso verde: hoje a classe `.coops-atoast` só é usada dentro de `AlertCenter.tsx`, some em 2 s e para em metade da tela. Extrair para `components/ds/Toast.tsx`, com duração e largura `max-content` até `min(560px, 100vw - 32px)`. O `AlertCenter` mantém os 2 s.
+
+**Textos**
+
+| Lugar | Texto |
+|---|---|
+| Convite | "+ Sugerir conteúdo"; em carta com menos de 280 px por dentro, "+ Sugerir". Nome acessível, sempre: "Sugerir conteúdo para {skill}" |
+| À espera, na carta | "1 sugestão à espera", "4 sugestões à espera"; na carta estreita, "1 sugestão", "4 sugestões". Nome acessível: "{n} sugestões à espera em {skill}. Abrir a skill" |
+| À espera, na skill aberta | Rótulo "1 SUGESTÃO À ESPERA"; em cada item, o título e "Sugerido por você" ou "Sugerido por {nome}" |
+| Ação na skill aberta | "Sugerir conteúdo"; com sugestão à espera, "Sugerir outro conteúdo"; para a própria pessoa, "Responder no Brain gym" |
+| Folha do tipo, apoio | "Para a skill {skill}." |
+| Deck, apoio | "Para a skill {skill}. Uma pergunta por carta." |
+| Pergunta 2 | "Tem um link?" e "É opcional. Dá para pular." |
+| Confirmação | "Sugestão enviada. “{título}” espera a resposta de {nome}." Título cortado em 60 caracteres |
+
+Os demais textos e erros do deck são os do Brain gym.
+
+**O que a imagem não mostra**
+
+- **Toque:** dos 44 px da pílula, 18 sobem além da linha e 4 descem. Sobram 4 px até a régua do manager e 3 px até a da pessoa; o nome da skill fica acima dela. A altura da carta é a de hoje.
+- **Largura:** o corte é pela carta (`container-type: inline-size`), não pela tela. Com 250 px, "12 sugestões" ainda cabe.
+- **Convite e nota:** a pílula depende da mesma lista de notas otimistas (`withMarks`); se a nota volta, ela volta junto. Não anima.
+- **Skill aberta pela pílula:** se a primeira sugestão estiver abaixo da dobra, a carta já abre rolada até ela. Pelo nome, abre no topo. Títulos aparecem inteiros, sem corte; com muitas sugestões, a `FocusCard` rola. Da mais nova para a mais antiga.
+- **Uma camada por vez:** "Sugerir conteúdo" na skill aberta fecha a carta em foco e abre a folha.
+- **Foco ao fechar sem enviar:** volta à pílula ou ao nome da skill, o que tiver aberto. Como a carta em foco já saiu da tela, use `returnFocus`.
+- **Foco ao enviar:** vai para a pílula "1 sugestão" da skill, que entra na hora, antes de o servidor responder à atualização da página.
+- **Confirmação:** fica 6 s e some antes se outra camada abrir. Quem perde o aviso ainda vê a pílula. O texto lido fica em uma região `role="status"` própria, sempre na página e visualmente oculta, preenchida 150 ms depois do foco; o aviso visual é `aria-hidden`, porque a classe o esconde com `visibility` e a leitura falharia.
+- **`prefers-reduced-motion`:** aviso, folha, cartas e carta em foco aparecem sem movimento.
 
 ## Contrato
 
@@ -81,3 +125,5 @@ Sem mudança no banco.
 - 01/01/2027: venceu o convite na linha da nota do manager, entre quatro soluções ([opcoes.html](opcoes.html)): nasce ao lado do botão tocado e não aumenta a carta (designer e PM).
 - 01/01/2027: com sugestão à espera, a carta mostra só ela, e não também o convite; sugerir outra fica na skill aberta (PM, da proposta do designer).
 - 01/01/2027: a skill aberta mostra título e quem sugeriu, porque só o número não diz se é o mesmo material (PM, da proposta do designer).
+- 01/01/2027: a própria pessoa ganha "Responder no Brain gym" na skill aberta, só quando há sugestão à espera, porque a lista sem caminho para responder seria um beco (PM, da proposta do designer).
+- 01/01/2027: o aviso verde vira peça compartilhada (`Toast`), porque o atual some em 2 s e pode não ser lido por leitor de tela (PM, da proposta do designer).
