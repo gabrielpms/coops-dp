@@ -4,7 +4,7 @@ import { db } from './db';
 import { podeLigar, PRODUCT_CODE, PRODUTO_INDISPONIVEL } from './ecosystemData';
 import { decidir, entregaDe, gravado, lerEntregas, ligadasDe, ligarEntregas, novoImpacto, pararEntregas, retomarEntregas, tirarEntregas, type EntregaDoPerfil, type Gravado, type Linha, type Mudanca } from './initiativeDelivery';
 import { NAO_ENCONTRADA } from './initiatives';
-import { notifyDeliveryDone, notifyEach, notifyInitiativeDelivery } from './notifications/events';
+import { cancelledGroup, notifyDeliveryDone, notifyDeliveryStopped, notifyEach, notifyInitiativeDelivery } from './notifications/events';
 import type { CloseInput, CloseResult } from './validation';
 
 // Encerramento da iniciativa: a entrega de cada participante se completa no perfil, sem repetir e sem passar por cima do que a pessoa escreveu.
@@ -49,7 +49,7 @@ export async function finalizar(actor: Actor, id: string, b: CloseInput): Promis
     if (!(await podeLigar(tx, i.projectId, b.ecoProductId))) return recusa(400, PRODUTO_INDISPONIVEL, PRODUCT_CODE);
 
     // linhas de quem saiu do projeto ficam como estão
-    const linhas = await tx.initiativeParticipant.findMany({ where: { initiativeId: id, person: { deletedAt: null } }, select: { personId: true, deliveryId: true, deliveryDate: true } });
+    const linhas = await tx.initiativeParticipant.findMany({ where: { initiativeId: id, person: { deletedAt: null } }, select: { personId: true, deliveryId: true, deliveryDate: true, person: { select: { userId: true } } } });
     const entregas = await lerEntregas(tx, linhas), ligadas = await ligadasDe(tx, id, marcadas);
     const now = new Date(), antes = gravado(i), agora = { delivery: b.delivery, impact, date: now };
     const novas: ParaAvisar[] = [], concluidas: ParaAvisar[] = [], ligar: Parameters<typeof ligarEntregas>[2] = [];
@@ -76,17 +76,20 @@ export async function finalizar(actor: Actor, id: string, b: CloseInput): Promis
       await tx.delivery.updateMany({ where: { id: { in: m.ids } }, data: { ...m.data, updatedById: actor.id } });
       if (m.data.date) await tx.initiativeParticipant.updateMany({ where: { initiativeId: id, deliveryId: { in: m.ids } }, data: { deliveryDate: m.data.date } });
     }
-    if (b.outcome === 'CANCELADA') await pararEntregas(tx, id, antes, linhas, entregas);
-    else await tirarPessoas(tx, id, antes, linhas.filter((l) => !b.participants.includes(l.personId)), entregas);
+    const paradas = b.outcome === 'CANCELADA' ? await pararEntregas(tx, id, antes, linhas, entregas) : null;
+    if (!paradas) await tirarPessoas(tx, id, antes, linhas.filter((l) => !b.participants.includes(l.personId)), entregas);
     await tx.initiative.update({ where: { id }, data: { status: 'ENCERRADA', closeOutcome: b.outcome, closeNote: b.note || null, closeResult: b.result, closeImpact: impact, closeDelivery: b.delivery || null, closedAt: now, ecoProductId: b.ecoProductId } });
     await tx.draft.deleteMany({ where: { userId: actor.id, scope: 'initiative-close', entityId: id } });
-    return { ok: true as const, projectId: i.projectId, novas, concluidas };
+    const de = (ids: string[] = []) => linhas.filter((l) => l.deliveryId && ids.includes(l.deliveryId)).map((l) => ({ id: l.personId, projectId: i.projectId, userId: l.person.userId }));
+    return { ok: true as const, projectId: i.projectId, product: i.product, novas, concluidas, sairam: de(paradas?.saem), pausaram: de(paradas?.pausam) };
   }, TX);
   if (!r.ok) return r;
 
   const pessoa = (n: ParaAvisar) => ({ id: n.personId, projectId: r.projectId, userId: n.userId });
   await notifyEach(r.novas, (n) => notifyInitiativeDelivery(actor, pessoa(n), n));
   await notifyEach(r.concluidas, (n) => notifyDeliveryDone(actor, pessoa(n), n));
+  await notifyEach(r.sairam, (p) => notifyDeliveryStopped(actor, p, { id, product: r.product }, 'ENTREGA_SAIU'));
+  await notifyEach(r.pausaram, (p) => notifyDeliveryStopped(actor, p, { id, product: r.product }, 'ENTREGA_PAUSADA'));
   return { ok: true };
 }
 
@@ -96,7 +99,11 @@ export async function reabrir(actor: Actor, id: string): Promise<Resposta> {
     const i = await travar(tx, id);
     if (!i) return recusa(404, NAO_ENCONTRADA);
     if (i.status === 'ABERTA') return { ok: true }; // clique duplo, ou outra pessoa reabriu antes
-    if (i.closeOutcome === 'CANCELADA') await retomarEntregas(tx, actor.id, { id, product: i.product });
+    if (i.closeOutcome === 'CANCELADA') {
+      await retomarEntregas(tx, actor.id, { id, product: i.product });
+      // a entrega voltou: o aviso ainda não lido de que ela saiu ou pausou não vale mais
+      await tx.notification.deleteMany({ where: { targetId: id, groupKey: cancelledGroup(id), readAt: null } });
+    }
     await tx.initiative.update({ where: { id }, data: { status: 'ABERTA', closedAt: null } });
     return { ok: true };
   }, TX);

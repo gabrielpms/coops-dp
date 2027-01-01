@@ -161,8 +161,8 @@ describe('aprendizado das iniciativas', () => {
     s.products = [row({ id: 'e2', name: 'Zeta', color: 'rosa' }), row({ id: 'e1', name: 'água', color: 'azul', decks: ['visao'], initiatives: [closed('i1', '2026-05-10')] })];
     const choices = await ecoChoices('p1');
     expect(choices).toEqual([
-      { id: 'e1', name: 'água', color: 'azul', learnings: [{ initiativeId: 'i1', name: 'Iniciativa i1', text: 'Aprendemos', outcome: 'ENTREGUE', result: 'VEIO', impact: '+10%', closedAt: '2026-05-10T12:00:00.000Z' }] },
-      { id: 'e2', name: 'Zeta', color: 'rosa', learnings: [] },
+      { id: 'e1', name: 'água', color: 'azul', insights: false, learnings: [{ initiativeId: 'i1', name: 'Iniciativa i1', text: 'Aprendemos', outcome: 'ENTREGUE', result: 'VEIO', impact: '+10%', closedAt: '2026-05-10T12:00:00.000Z' }] },
+      { id: 'e2', name: 'Zeta', color: 'rosa', insights: false, learnings: [] },
     ]);
     expect((db.ecoProduct.findMany.mock.calls as any)[0][0].where).toEqual({ projectId: 'p1', deletedAt: null });
     expect([linkedProductId(choices, 'e1'), linkedProductId(choices, 'removido'), linkedProductId(choices, null)]).toEqual(['e1', null, null]);
