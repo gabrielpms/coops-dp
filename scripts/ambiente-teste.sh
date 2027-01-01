@@ -26,6 +26,7 @@ _coops_ambiente() {
   export DATABASE_URL="postgresql://coops@127.0.0.1:$porta/postgres"
   export SESSION_SECRET="segredo-so-para-teste-local-1234567890"
   export APP_URL="${APP_URL:-http://localhost:3000}"
+  export COOPS_EQUIPE="${COOPS_EQUIPE:-equipe@coops.test}"
   # Anexos: os roteiros mcp-flow e iniciativas-ic sobem um armazenamento falso nesta porta. Fora deles, enviar anexo falha.
   export S3_ENDPOINT="http://127.0.0.1:${S3_PORT:-3199}" S3_BUCKET="coops-teste" S3_ACCESS_KEY_ID="teste" S3_SECRET_ACCESS_KEY="teste"
   npx prisma db push >/dev/null || { echo "prisma db push falhou no banco de teste." >&2; return 1; }

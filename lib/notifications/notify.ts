@@ -30,8 +30,9 @@ export async function saveNotification(n: NotifyInput): Promise<void> {
     await lockGroup(tx, userId, groupKey);
     // retirada antes de a novidade entrar: quem retira usa a mesma trava, então a situação lida aqui é a final
     if (n.type === 'SUGESTAO' && !n.meta?.kind && !(await tx.studySuggestion.findFirst({ where: { id: n.targetId, status: 'PENDENTE' }, select: { id: true } }))) return;
-    // a iniciativa não some enquanto a carta que leva a ela entra; excluída antes, a carta não entra
-    if (n.type === 'INICIATIVA' && n.targetId && !(await tx.$queryRaw<unknown[]>`SELECT "id" FROM "Initiative" WHERE "id" = ${n.targetId} FOR KEY SHARE`).length) return;
+    // a iniciativa não some enquanto a carta que leva a ela entra; excluída antes, a carta não entra. A do cancelamento também não, se já reabriram
+    const cancelou = n.meta?.kind === 'ENTREGA_SAIU' || n.meta?.kind === 'ENTREGA_PAUSADA';
+    if (n.type === 'INICIATIVA' && n.targetId && !(await tx.$queryRaw<unknown[]>`SELECT "id" FROM "Initiative" WHERE "id" = ${n.targetId} AND (${!cancelou}::boolean OR ("status" = 'ENCERRADA' AND "closeOutcome" = 'CANCELADA')) FOR KEY SHARE`).length) return;
     const cur = await tx.notification.findFirst({ where: { userId, groupKey, readAt: null }, orderBy: { lastAt: 'desc' } });
     const old = (cur?.meta ?? {}) as NotificationMeta;
     const items = n.item ? [...new Set([...(old.items ?? []), n.item])] : undefined;
