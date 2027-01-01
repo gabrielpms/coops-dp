@@ -58,3 +58,10 @@ Roteiros: `e2e/pessoa-posicao.mjs` (do dev) e `e2e/pessoa-posicao-acesso.mjs` (n
 ### Depois da rodada 1
 
 No GitHub, `pessoa-posicao-acesso` acusou um vazamento que não existe: o texto achado era o id aleatório que o Next põe em cada resposta RSC (`nanoid`, com "v" ou "m" no fim), que por acaso tinha "ZQ", o prefixo dos nomes de teste. A busca passou a usar os nomes de verdade e continua a reconhecer os 11. Rodado de novo com `next build` e `next start`: passou.
+
+Depois, dois roteiros sem relação com posição e nível falharam no GitHub, e os dois mostravam defeitos que já estavam na `main`:
+
+- **Progresso no Brain gym** (`sugerir-conteudo`): toques seguidos em + gravavam em paralelo. Fora de ordem, a tela mostrava 3 e o banco ficava com 2. Agora cada conteúdo grava um valor por vez, e o último toque vale. O roteiro ganhou cinco checagens com a gravação atrasada: quatro falham no código antigo, e as cinco passam no novo.
+- **"Reabrir" na iniciativa encerrada sem mesa** (`iniciativas-textos-trava`): às vezes a pessoa ficava parada na mesa, porque o redirecionamento se perdia na atualização da página (1 vez em 200). Agora vai direto à conferência: 0 em 360.
+
+Typecheck, 913 testes e os dois roteiros inteiros passaram. Falta a conferência do QA, na rodada 2.
