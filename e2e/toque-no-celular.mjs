@@ -43,7 +43,7 @@ await api(a, 'POST', `/api/people/${ana}/deliveries`, { title: 'Captura guiada',
 await api(a, 'POST', `/api/people/${ana}/powerups`, { type: 'CURSO', name: 'Curso de pesquisa', progress: 0 });
 
 const TELAS = {
-  manager: [m, ['/hub', '/admin', '/admin/integracoes', `/admin/${pr}`, `/admin/${pr}/usuarios`, `${P}/time`, `${P}/iniciativas`, `${P}/iniciativas/${ini}`, `${P}/iniciativas/${ini}/mesa`, `${P}/ecossistema`, `${P}/ecossistema/${prod}`, `${P}/ecossistema/${prod}/indicadores`, `${P}/ecossistema/${prod}/dims`,
+  manager: [m, ['/hub', '/admin', '/admin/uso', '/admin/integracoes', `/admin/${pr}`, `/admin/${pr}/usuarios`, `${P}/time`, `${P}/iniciativas`, `${P}/iniciativas/${ini}`, `${P}/iniciativas/${ini}/mesa`, `${P}/ecossistema`, `${P}/ecossistema/${prod}`, `${P}/ecossistema/${prod}/indicadores`, `${P}/ecossistema/${prod}/dims`,
     `${P}/squads/${sq}`, ...['desafios', 'frentes', 'estrategia', 'indicadores', 'alavancas', 'saude'].map((d) => `${P}/squads/${sq}/${d}`), `${P}/squads/${sq}/ciclos`, pes, ...['skills', 'brain-gym', 'jornada', 'entregas', 'eventos', 'ciclos'].map((d) => `${pes}/${d}`)]],
   pessoa: [a, ['/hub', pes, ...['skills', 'brain-gym', 'jornada', 'entregas', 'eventos', 'saude'].map((d) => `${pes}/${d}`), `${P}/iniciativas`, `${P}/ecossistema/${prod}/indicadores`]],
 };
