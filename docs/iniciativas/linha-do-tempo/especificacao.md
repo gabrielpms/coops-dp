@@ -1,7 +1,7 @@
 # O ano da pessoa em uma linha do tempo
 
 Status: pronto para merge
-Pedido em: 01/01/2027 · Branch: claude/project-thread-ojl5yx · PR:
+Pedido em: 01/01/2027 · Branch: claude/project-thread-ojl5yx · PR: https://github.com/gabrielpms/coops-dp/pull/208
 
 ## Pedido
 
