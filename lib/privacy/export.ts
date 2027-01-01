@@ -32,7 +32,7 @@ export async function loadMyData(userId: string) {
   const cards = await db.person.findMany({
     where: { userId }, orderBy: { createdAt: 'asc' },
     include: {
-      project: { select: { id: true, name: true } }, leads: { select: { createdAt: true, deletedAt: true } }, squads: { select: { crown: true, squad: { select: { name: true } } } }, squadCards: { select: { title: true, squad: { select: { name: true } } } },
+      project: { select: { id: true, name: true } }, position: { select: { name: true } }, level: { select: { name: true } }, leads: { select: { createdAt: true, deletedAt: true } }, squads: { select: { crown: true, squad: { select: { name: true } } } }, squadCards: { select: { title: true, squad: { select: { name: true } } } },
       health: { orderBy: { createdAt: 'asc' } }, journey: { orderBy: { createdAt: 'asc' } }, ratings: { orderBy: { createdAt: 'asc' }, include: { skill: { select: { name: true } } } },
       studyItems: { orderBy: { createdAt: 'asc' }, include: { skill: { select: { name: true } } } }, powerUps: { orderBy: { createdAt: 'asc' } },
       // a retirada fica de fora: quem a enviou voltou atrás, e ela já não aparece para ninguém
@@ -69,7 +69,7 @@ export async function loadMyData(userId: string) {
   const names = new Map((await db.project.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } })).map((p) => [p.id, p.name]));
 
   const carta = (c: (typeof cards)[number]) => ({
-    nome: c.name, cargo: c.title, email: c.email, skillPrincipal: c.mainSkill, avatar: c.avatar, entrouNoTimeEm: day(c.joinedAt), cartaCriadaEm: c.createdAt, saiuEm: c.deletedAt,
+    nome: c.name, cargo: c.title, posicao: c.position?.name ?? null, nivel: c.level?.name ?? null, email: c.email, skillPrincipal: c.mainSkill, avatar: c.avatar, entrouNoTimeEm: day(c.joinedAt), cartaCriadaEm: c.createdAt, saiuEm: c.deletedAt,
     lidera: !!c.leads && !c.leads.deletedAt, squads: c.squads.map((s) => ({ squad: s.squad.name, referencia: s.crown })), cartasDoSquadComoReferencia: c.squadCards.map((s) => ({ squad: s.squad.name, titulo: s.title })),
     acordoDaSaudeEm: c.healthConsentAt,
     saude: c.health.map((h) => ({ ciclo: h.cycle, saudeNoPeriodo: h.saude, estrategiaDeDesign: h.design, estrategiaDoProduto: h.produto, estrategiaDeNegocio: h.negocio, comentario: h.note, respondidoEm: h.createdAt })),

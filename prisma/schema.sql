@@ -707,3 +707,19 @@ ALTER TABLE "StudySuggestion" ADD CONSTRAINT "StudySuggestion_personId_fkey" FOR
 
 -- AddForeignKey
 ALTER TABLE "StudySuggestion" ADD CONSTRAINT "StudySuggestion_skillId_fkey" FOREIGN KEY ("skillId") REFERENCES "Skill"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AlterTable
+ALTER TABLE "Person" ADD COLUMN "positionId" TEXT,
+ADD COLUMN "levelId" TEXT;
+
+-- CreateIndex
+CREATE INDEX "Person_positionId_idx" ON "Person"("positionId");
+
+-- CreateIndex
+CREATE INDEX "Person_levelId_idx" ON "Person"("levelId");
+
+-- AddForeignKey
+ALTER TABLE "Person" ADD CONSTRAINT "Person_positionId_fkey" FOREIGN KEY ("positionId") REFERENCES "JobPosition"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Person" ADD CONSTRAINT "Person_levelId_fkey" FOREIGN KEY ("levelId") REFERENCES "JobLevel"("id") ON DELETE SET NULL ON UPDATE CASCADE;

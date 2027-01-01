@@ -190,6 +190,9 @@ export const positionSchema = z.object({
     .refine((ls) => new Set(ls.map((l) => nameKey(l.name))).size === ls.length, 'Já existe um nível com esse nome.'),
 });
 export type PositionInput = z.infer<typeof positionSchema>;
+export const LEVEL_GONE = 'Esse nível não existe mais. Recarregue a página e tente de novo.';
+/** Nível de uma pessoa; a posição vem dele. `null` tira os dois. */
+export const personPositionSchema = z.object({ levelId: z.string().uuid(LEVEL_GONE).nullable() });
 export const CATEGORY_SUGGESTIONS = ['Pesquisa e descoberta', 'Interação e prototipação', 'Visual e sistemas', 'Escrita e conteúdo', 'Dados e experimentação', 'Negócio e liderança'];
 export const LEADER_TITLES = ['Head de Design', 'Design Manager', 'Design Lead', 'Diretor(a) de Design'];
 

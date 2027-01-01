@@ -1,6 +1,8 @@
 /** Posições e níveis do projeto. Sem acesso ao banco: usado pelo deck e pelas rotas. */
-export type PositionLevelView = { id: string; name: string; responsibilities: string };
-export type PositionView = { id: string; name: string; responsibilities: string; levels: PositionLevelView[] };
+export type PositionLevelView = { id: string; name: string; responsibilities: string; /** pessoas ativas neste nível; só na Administração */ people?: number };
+export type PositionView = { id: string; name: string; responsibilities: string; levels: PositionLevelView[]; /** pessoas ativas nesta posição, com ou sem nível; só na Administração */ people?: number };
+/** A posição de uma pessoa. `step` começa em 1 e é 0 sem nível; no nível mais alto, `next` é null e `step === total`. */
+export type PersonPosition = { id: string; name: string; responsibilities: string; level: PositionLevelView | null; next: PositionLevelView | null; step: number; total: number };
 
 /** Ordem canônica da escada de carreira. */
 export const SUGGESTED_LEVELS = ['Estágio', 'Júnior', 'Pleno', 'Sênior', 'Especialista', 'Principal'] as const;
@@ -57,4 +59,13 @@ export function matchLevelIds(existing: readonly { id: string; name: string }[],
   if (new Set(sent).size !== sent.length || sent.some((id) => !existing.some((e) => e.id === id))) return null;
   const free = existing.filter((e) => !sent.includes(e.id));
   return incoming.map((l) => l.id ?? free.find((e) => nameKey(e.name) === nameKey(l.name))?.id ?? null);
+}
+
+/** O nível atual e o próximo na ordem da escada. Um nível que não é desta posição conta como sem nível. */
+export function personPosition(position: PositionView | null, levelId: string | null): PersonPosition | null {
+  if (!position) return null;
+  const { id, name, responsibilities, levels } = position, i = levels.findIndex((l) => l.id === levelId);
+  // campo a campo: quantas pessoas há em cada nível não sai daqui
+  const view = (l?: PositionLevelView) => (l ? { id: l.id, name: l.name, responsibilities: l.responsibilities } : null);
+  return { id, name, responsibilities, level: view(levels[i]), next: i < 0 ? null : view(levels[i + 1]), step: i + 1, total: levels.length };
 }

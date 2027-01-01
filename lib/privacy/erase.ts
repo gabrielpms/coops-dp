@@ -62,7 +62,7 @@ export async function eraseAccount(tx: Tx, userId: string, keepIn: Set<string>):
     await tx.squadCard.updateMany({ where: { championPersonId: { in: keep } }, data: { championPersonId: null } });
     await tx.delivery.deleteMany({ where: { personId: { in: keep }, deletedAt: { not: null } } }); // já tinham saído do perfil
     // só o nome e o cargo continuam; a carta sai do time
-    await tx.person.updateMany({ where: { id: { in: keep } }, data: { userId: null, email: null, avatar: Prisma.DbNull, mainSkill: null, joinedAt: null, healthConsentAt: null, deletedAt: new Date() } });
+    await tx.person.updateMany({ where: { id: { in: keep } }, data: { userId: null, email: null, avatar: Prisma.DbNull, mainSkill: null, joinedAt: null, positionId: null, levelId: null, healthConsentAt: null, deletedAt: new Date() } });
   }
   await tx.person.deleteMany({ where: { id: { in: all.filter((id) => !keep.includes(id)) } } });
   await tx.user.delete({ where: { id: userId } }); // chaves, conexões, rascunhos, novidades recebidas e o pedido vão em cascata

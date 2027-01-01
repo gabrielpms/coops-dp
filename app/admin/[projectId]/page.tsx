@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { readDrafts } from '@/lib/drafts';
 import { asCycleMonths } from '@/lib/cycles';
 import { loadManagedUsers } from '@/lib/adminUsers';
+import { loadPositions } from '@/lib/positionData';
 import { AdminProjectClient } from './AdminProjectClient';
 
 export const dynamic = 'force-dynamic';
@@ -24,7 +25,7 @@ export default async function AdminProjectPage({ params }: { params: Promise<{ p
     db.squad.findMany({ where: { projectId, deletedAt: null }, orderBy: { createdAt: 'asc' }, include: { members: true, leaderships: { include: { leadership: { include: { person: true } } } } } }),
     db.person.findMany({ where: { projectId, deletedAt: null }, orderBy: { createdAt: 'asc' }, include: { squads: { include: { squad: true } }, reportsTo: { include: { leadership: { include: { person: true } } } }, leads: true } }),
     readDrafts(u.id, [{ scope: 'leadership', entityId: projectId }, { scope: 'category', entityId: projectId }, { scope: 'pdata', entityId: projectId }, { scope: 'udata', entityId: u.id }, { scope: 'position', entityId: projectId }]),
-    db.jobPosition.findMany({ where: { projectId }, orderBy: { createdAt: 'asc' }, include: { levels: { orderBy: { order: 'asc' } } } }),
+    loadPositions(projectId),
   ]);
   if (!project) notFound();
   const managedUsers = await loadManagedUsers(projectId, u.id, project.ownerId);
@@ -33,7 +34,7 @@ export default async function AdminProjectPage({ params }: { params: Promise<{ p
     <AdminProjectClient
       user={{ id: u.id, name: u.name, email: u.email, title: u.title ?? '', phone: u.phone ?? '', avatar: u.avatar as any, role: u.role }}
       project={{ id: project.id, name: project.name, segment: project.segment, indicators: project.indicators.map((i) => i.name), competitors: project.competitors.map((c) => c.name), cycleMonths: asCycleMonths(project.cycleMonths) }}
-      positions={positions.map((p) => ({ id: p.id, name: p.name, responsibilities: p.responsibilities, levels: p.levels.map((l) => ({ id: l.id, name: l.name, responsibilities: l.responsibilities })) }))}
+      positions={positions}
       categories={project.skillCategories.map((c) => ({ id: c.id, name: c.name, skills: c.skills.map((s) => s.name), skillItems: c.skills.map((s) => ({ id: s.id, name: s.name })) }))}
       looseSkills={project.skills.filter((s) => !s.categoryId).map((s) => s.name)}
       looseItems={project.skills.filter((s) => !s.categoryId).map((s) => ({ id: s.id, name: s.name }))}
