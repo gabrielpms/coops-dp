@@ -1,6 +1,6 @@
 # O ano da pessoa em uma linha do tempo
 
-Status: pronto para merge
+Status: design
 Pedido em: 01/01/2027 · Branch: claude/project-thread-ojl5yx · PR:
 
 ## Pedido
