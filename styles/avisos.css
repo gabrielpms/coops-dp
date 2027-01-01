@@ -118,11 +118,12 @@
 .coops-aempty { border: 1.5px dashed var(--coops-dash); border-radius: var(--coops-r-card); padding: 28px; text-align: center; color: var(--coops-mute); }
 .coops-aempty b { display: block; color: var(--coops-mint); font-size: 18px; margin-bottom: 4px; }
 
-/* toast de confirmação */
+/* toast de confirmação (components/ds/Toast.tsx) */
 .coops-atoast {
   position: fixed; z-index: 100; left: 50%; bottom: 24px;
   transform: translate(-50%, calc(100% + 48px)); visibility: hidden;
-  background: var(--coops-mint); color: var(--coops-ink); border: 2px solid var(--coops-ink); border-radius: var(--coops-r-pill);
+  background: var(--coops-mint); color: var(--coops-ink); border: 2px solid var(--coops-ink); border-radius: var(--r-22);
+  box-sizing: border-box; width: max-content; max-width: min(560px, calc(100vw - 32px)); overflow-wrap: anywhere;
   padding: 10px 16px; font: 600 14px/1.3 var(--coops-font);
   transition: transform .35s var(--coops-ease-spring), visibility 0s .35s;
 }

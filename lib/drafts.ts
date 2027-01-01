@@ -18,3 +18,13 @@ export async function readDrafts(userId: string, wanted: { scope: string; entity
     return p?.form ? { form: p.form, step: p.step ?? 0 } : null;
   });
 }
+
+/** O rascunho de sugestão de cada skill, pelo id da skill (docs/iniciativas/sugerir-da-skill). */
+export async function readSkillSuggestionDrafts(userId: string, personId: string): Promise<Record<string, { form: any; step: number }>> {
+  const prefix = 'study-suggestion:';
+  const rows = await db.draft.findMany({ where: { userId, entityId: personId, scope: { startsWith: prefix } } });
+  return Object.fromEntries(rows.flatMap((r) => {
+    const p = r.payload as { form?: unknown; step?: number } | null;
+    return p?.form ? [[r.scope.slice(prefix.length), { form: p.form, step: p.step ?? 0 }]] : [];
+  }));
+}

@@ -1,6 +1,6 @@
 # Sugerir conteúdo a partir da skill
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 01/01/2027 · Branch: claude/project-thread-pw4f2x · PR:
 
 ## Pedido
