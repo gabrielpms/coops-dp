@@ -36,3 +36,7 @@ Nenhum bloqueia. Os dois primeiros já existiam na `main`.
 
 - Os demais roteiros de `e2e/`: o GitHub roda todos no pull request.
 - Erro da API ao arquivar: a mudança não toca nessa ação.
+
+## Depois da rodada 1 · 01/01/2027 · conferido pelo PM
+
+No GitHub, `jornada-vazia` falhou: o botão alcançado pelo teclado em 390 px parava 0,4 px além da borda da tela. A rodada 1 não viu porque o Chromium desta máquina posiciona a página de outro jeito. Causa: o `lineHeight: 1.2` novo no título dos decks. Reproduzido com o navegador do GitHub, corrigido tirando essa propriedade, sem mexer no teste. Com a correção, no mesmo navegador, `jornada-vazia` e `acertos-perfil` (que confere o nome longo) passaram, assim como tipos, testes e build.

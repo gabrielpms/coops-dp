@@ -77,7 +77,7 @@ Sem a linha, o bloco inteiro sai, com borda e `paddingTop`. Comentários vem em 
 ### 3. Título dos decks (`ProfileClient.tsx`)
 
 - `Decks de {primeiro nome}`; no próprio perfil, `Meus decks`.
-- No `h2`, acrescentar `minWidth: 0` e `lineHeight: 1.2`. O nome quebra em linhas, sem reticências. Sem o `minWidth`, um primeiro nome de 48 letras em 390 px cria rolagem lateral (medido: 569 px de largura); com ele, não.
+- No `h2`, acrescentar `minWidth: 0`. O nome quebra em linhas, sem reticências. Sem o `minWidth`, um primeiro nome de 48 letras em 390 px cria rolagem lateral (medido: 569 px de largura); com ele, não.
 - "Toque num deck…" e "Histórico de ciclos →" não mudam: em 390 px já descem para baixo do título.
 
 ## Decisões
@@ -86,3 +86,4 @@ Sem a linha, o bloco inteiro sai, com borda e `paddingTop`. Comentários vem em 
 - 01/01/2027 (PM, com o designer): a carta do Brain gym fica sem botão. Levar o manager ao "+ Power up" seria possível, mas ele já está na seção acima, e Mentoria ou Projeto paralelo não enchem o Brain gym.
 - 01/01/2027 (PM): o nome do topo do perfil já é cortado quando uma só palavra não cabe na largura. É anterior e fica de fora.
 - 01/01/2027 (designer): reviu as telas prontas em 1280 e 390 px e aprovou, sem ajustes.
+- 01/01/2027 (PM): saiu o `lineHeight: 1.2` do título. Ele dava ao título uma altura quebrada, e o botão da Jornada, alcançado pelo teclado em 390 px, parava 0,4 px além da borda da tela (achado pelo roteiro `jornada-vazia` no GitHub). A entrelinha de antes é quase igual (27 px em vez de 26,4) e não muda a quebra do nome.
