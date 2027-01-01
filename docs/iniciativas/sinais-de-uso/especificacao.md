@@ -1,7 +1,7 @@
 # Contar os sinais de uso
 
 Status: pronto para merge
-Pedido em: 01/01/2027 · Branch: claude/project-thread-2wzi4i · PR: 
+Pedido em: 01/01/2027 · Branch: claude/project-thread-2wzi4i · PR: https://github.com/gabrielpms/coops-dp/pull/199
 
 ## Pedido
 
