@@ -1,6 +1,6 @@
 # Toque e leitura no celular
 
-Status: pronto para merge
+Status: teste (ajuste da carta do Ecossistema; o resto está na `main` pelo PR 203)
 Pedido em: 01/01/2027 · Branch: claude/project-thread-m2eqbn · PR: https://github.com/gabrielpms/coops-dp/pull/203
 
 ## Pedido
@@ -81,7 +81,7 @@ Medidas exatas de cada peça: [design.md](design.md). Não há protótipo, porqu
 - **Calendário:** no celular, vira uma faixa de ponta a ponta da carta, com dias de 47 × 44.
 - **Blocos do Brain gym:** o desenho não muda. A área tocável vai a 44 de altura até 10 blocos e a 24 com 20.
 - **Título que abre a carta:** classe nova `.ds-card-open` em `styles/card.css`, que aumenta a área e deixa o nome no lugar.
-- **Carta aberta do Ecossistema:** valor, meta e barra (ou as notas) no topo, junto do título e sem caixa. A descrição mostra 5 linhas e abre com "Ver tudo"; a ficha abre ao toque.
+- **Carta aberta do Ecossistema:** valor, meta e barra (ou as notas) no topo, junto do título e sem caixa. Abaixo, uma linha com os dados e a descrição inteira. Nada expande: se for longa, a carta rola.
 - **Textos:** os tamanhos abaixo de 11 px saem da escala e viram `--fs-11`.
 - **Exceções:** blocos do Brain gym em 390 px (− e + têm 44); dias do calendário e marcadores de 8 cartas só abaixo de 390 px (41 × 44).
 
@@ -98,3 +98,4 @@ Existentes: `chipStyle` e `removableChip` (`components/ds/tokens.ts`), `Choices`
 - 01/01/2027: a carta aberta teve quatro caminhos comparados na tela real: caixa antes da descrição, valor no topo com o título, valor antes de tudo e valor dentro da pílula. Ficou o **valor no topo com o título**: lê-se nome, número e meta de uma vez, tudo cabe em 390 × 844 sem rolar e o detalhe vem ao toque, como o Gabriel pediu no perfil e no Brain gym. Vale para os 8 decks e também no computador, porque a peça é a mesma (designer e PM; o Gabriel decide no PR).
 - 01/01/2027: em 360 px, os blocos do Brain gym têm de 21 a 22 px de largura, pela mesma razão da exceção acima (PM).
 - 01/01/2027: nas abas do painel do cadastro, o alvo tem 44 px e o traço das inativas fica com 30 px, para a ativa continuar se destacando (PM).
+- 01/01/2027: Gabriel aprovou o PR 203 e definiu a regra "Nada deve abrir em drop down informações adicionais ou detalhadas devem abrir como demais informaçoes na plataforma". A carta aberta já é onde o detalhe abre, então a "Ficha da carta" e o "Ver tudo" saem, e tudo fica à vista. O designer comparou quatro formas; ficou a linha de dados sob o topo, igual à da entrega aberta, porque no fim os dados sumiriam depois de uma descrição longa. Os outros lugares da plataforma são da iniciativa que padroniza a abertura de detalhes (PM e designer).
