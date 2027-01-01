@@ -1,7 +1,7 @@
 # Toque e leitura no celular
 
 Status: pronto para merge
-Pedido em: 01/01/2027 · Branch: claude/project-thread-m2eqbn · PR:
+Pedido em: 01/01/2027 · Branch: claude/project-thread-m2eqbn · PR: https://github.com/gabrielpms/coops-dp/pull/203
 
 ## Pedido
 
