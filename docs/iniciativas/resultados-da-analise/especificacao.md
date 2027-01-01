@@ -9,6 +9,10 @@ Pedido em: 01/01/2027 · Branch: claude/project-thread-kvd1ca · PR: ainda não 
 
 É só estudo: nada muda na plataforma até o Gabriel escolher.
 
+**Rodada 2 (Gabriel, 01/01/2027, sobre o protótipo que abria pelas prioridades):** "Acho que antes de ja comecar a mostrar rsultado, mostrar as opcoes de analise que ele tem um resumo de cada categoria."
+
+Nossa leitura: a tela abre pelas categorias da análise, cada uma com um resumo do que ela concluiu. A pessoa escolhe por onde entrar, e só então vê prioridades, achados e pontos. É o contrário do que a primeira rodada propôs.
+
 ## Problema e objetivo
 
 A tela de hoje (`AnaliseClient.tsx`) abre com título, resumo, três notas, core action, suposições e, abaixo, quatro cartas grandes: Resumo, Usabilidade, Tagueamento e Leitura estratégica. Tudo o que é útil mora dentro delas.
@@ -24,8 +28,8 @@ A tela de hoje (`AnaliseClient.tsx`) abre com título, resumo, três notas, core
 
 - **Necessidade:** quem conduz a iniciativa precisa sair da análise sabendo o que resolver primeiro e por quê, e conseguir mostrar isso ao time.
 - **Quem olha e quando:** o IC, logo depois que a análise termina, para decidir o próximo passo, e de novo enquanto refaz as telas, para conferir um achado. O manager, em poucos minutos, para saber se está no caminho certo e qual é o risco.
-- **Como saber que deu certo:** a pessoa diz as três prioridades sem abrir nada. A plataforma não mede isso; o sinal mais simples é observar alguém usando.
-- **Estratégia:** partir da decisão e deixar as frentes como evidência. Deixamos de dar às quatro skills o mesmo destaque.
+- **Como saber que deu certo:** ao abrir a tela, a pessoa diz o que cada categoria concluiu e escolhe uma sem hesitar; depois de um toque, diz as três prioridades. A plataforma não mede isso; o sinal mais simples é observar alguém usando.
+- **Estratégia:** do resumo para o detalhe, em três passos: a conclusão de cada categoria, os resultados dela e um item por vez. Deixamos de mostrar resultado antes de a pessoa saber o que foi analisado.
 
 ## O que os dados permitem hoje
 
@@ -46,7 +50,7 @@ A tela de hoje (`AnaliseClient.tsx`) abre com título, resumo, três notas, core
 
 ## Critérios de aceite da proposta
 
-1. Sem clicar, em 1280 px, a pessoa vê o que resolver primeiro e por quê. Em 390 px, a primeira prioridade aparece na primeira tela.
+1. Sem clicar, a pessoa vê todas as categorias da análise, com um resumo de cada uma que se entende sozinho, e sabe qual abrir. Nenhum resultado detalhado (prioridade, achado, ponto) aparece antes da escolha. Em 1280 px tudo cabe na primeira tela; em 390 px, ao menos a primeira categoria inteira e a indicação das outras.
 2. Nenhum conteúdo do parecer atual se perde: cada campo tem um lugar, e o protótipo mostra qual.
 3. Detalhe abre na carta em foco (`FocusCard`), a partir do elemento tocado. Nada abre em dropdown, nem expande dentro da carta.
 4. Funciona com 1 e com 10 prioridades, com 15 achados, sem telas, com frente desligada e com imagem removida.
@@ -56,81 +60,117 @@ A tela de hoje (`AnaliseClient.tsx`) abre com título, resumo, três notas, core
 
 ## Design
 
-Protótipo: [`prototipo.html`](prototipo.html), com `#cheio`, `#sem-telas` e `#limite` (10 prioridades, 15 achados, métricas desligadas, imagem removida). Exploração e comparação: [`opcoes.html`](opcoes.html).
+Protótipo: [`prototipo.html`](prototipo.html). Abre em `#cheio`, `#sem-telas` ou `#limite` (10 prioridades, 15 achados, métricas desligadas, imagem removida). Cada categoria tem endereço: `#prioridades`, `#usabilidade`, `#metricas` e `#estrategia`, e também `#limite-usabilidade` ou `#sem-telas-estrategia`. Comparação desta rodada: [`opcoes-rodada-2.html`](opcoes-rodada-2.html). Primeira rodada, só como histórico: [`opcoes.html`](opcoes.html).
 
 ### Solução escolhida
 
-**B · A fila de prioridades.** A tela é organizada pelo que resolver, e as frentes viram evidência. Venceu a A (quatro cartas com o topo refeito), porque nela só três prioridades ficam à vista e o porquê se resume a selos. Venceu a C (tela por tela), porque nela as prioridades se espalham por abas e a ideia deixa de existir sem telas. Da C ficou a carta larga da tela, com a imagem ao lado do que foi encontrado.
+**B · Pilhas largas.** A tela abre com quatro categorias em pilhas de carta, duas por linha. Cada uma traz o nome, a pergunta que responde, o número com o que ele mede e a conclusão em frases inteiras. Tocar na pilha abre a página da categoria, e só lá aparecem prioridades, achados e pontos.
 
-O que se perde: as notas saem do topo, e as quatro leituras deixam de ser a primeira coisa da página.
+- **Venceu a A** (banner e quatro pilhas de hoje), porque a pilha estreita reduz o nome a um rótulo, corta a conclusão em cerca de 125 caracteres e não mostra a primeira categoria inteira no celular.
+- **Venceu a C** (perguntas em linhas, resultado na carta em foco), porque o resultado inteiro vira uma lista longa dentro de uma carta, sem lugar para abrir um achado ao lado da tela.
+
+**O que se perde:** a prioridade 1 fica a um toque de distância, e comparar duas categorias pede trocar de página.
+
+### As categorias
+
+| Categoria | Pergunta | Número | De onde vem o resumo |
+|---|---|---|---|
+| Prioridades | O que fazer primeiro? | Quantidade de prioridades | `consolidar.resumo` |
+| Usabilidade | É fácil de usar? | Nota de 0 a 100. O rodapé diz "a nota mede a facilidade de uso" | `heuristica.resumo` |
+| Métricas | O que medir? | Quantidade de pontos | Frase montada com a ação principal, a quantidade de pontos e a de telas |
+| Estratégia | Resolve o problema certo? | Nota de 0 a 100. O rodapé diz "a nota mede a maturidade da proposta" | `estrategia.problema.justificativa` |
+
+- **Telas são um recorte, e não uma categoria.** A análise não conclui nada por tela, e o que se diz delas já está nas categorias. "Por tela" é um bloco de Usabilidade. Se Usabilidade não rodou, o bloco vai para Métricas.
+- **Nenhum campo novo.** Recomendamos só ajustar o pedido à análise (`lib/agent/prompts.ts`): a primeira frase de cada resumo precisa ser a conclusão. Os pareceres antigos usam o mesmo corte e continuam funcionando, mas podem começar por uma frase de contexto.
 
 ### O que muda e onde
 
-Tudo em `app/p/[projectId]/iniciativas/[id]/analise/AnaliseClient.tsx`, de cima para baixo:
+**1. Abertura**, em `app/p/[projectId]/iniciativas/[id]/analise/AnaliseClient.tsx`, de cima para baixo:
+- Título "Parecer da iniciativa", uma frase com o que a análise leu e o link "Ver ferramentas do momento".
+- As quatro pilhas, sempre nesta ordem: Prioridades, Usabilidade, Métricas e Estratégia.
+- Rodapé com as suposições do agente, a data e o modelo.
 
-1. **Topo.** Título "O que resolver primeiro", o maior risco em até três linhas e os links "Ler o resumo do parecer" e "Ver ferramentas do momento". Saem o resumo, as notas, a core action e as suposições.
-2. **Prioridades 1 a 3.** A primeira em carta lilás grande: texto inteiro, tipo, impacto e esforço com medidor, frentes, o item mais grave da mesma tela e a imagem da tela. A segunda e a terceira em cartas menores e mais claras, com até quatro linhas.
-3. **Na sequência.** Da quarta em diante, uma linha por prioridade: número, texto em até duas linhas, tela, impacto e esforço. A linha inteira é tocável.
-4. **Telas analisadas.** Uma tira com a miniatura, a quantidade de itens e a maior gravidade. No celular, duas por linha.
-5. **Quatro cartas.** Próximos passos (no lugar de "Resumo e prioridades"), Usabilidade, Tagueamento e Leitura estratégica.
-6. **Rodapé.** As frentes que não rodaram, em uma linha de texto por motivo, as suposições, a data e o modelo.
+**2. Página da categoria**, rota nova `app/p/[projectId]/iniciativas/[id]/analise/[categoria]/`, no mesmo padrão de `squads/[squadId]/[deck]`. Todas têm o Voltar para o parecer, o banner na cor da categoria e os links para as outras categorias. Abaixo:
+- **Prioridades:** a conclusão; a prioridade 1 em carta grande, com a imagem da tela; a 2 e a 3 em cartas menores; da quarta em diante, linhas; e três cartas: próximos passos, recomendação principal e maior risco.
+- **Usabilidade:** a conclusão; até seis achados críticos e altos em cartas; os outros em linhas; "Por tela"; e as cartas do que já funciona e das perguntas para o time.
+- **Métricas:** a ação principal, com "a confirmar" quando for o caso; os pontos em linhas, por camada (Negócio, Produto e Experiência); e a carta do que ainda não tem tela.
+- **Estratégia:** a conclusão; os gaps, como os achados; e as cartas do que pode dar errado, dos prazos, das dicas, das provocações, do que já funciona e das leituras usadas.
+
+**3. Detalhe:** todo item abre na carta em foco.
 
 ### Peças que já existem
 
 | Peça | Caminho | Uso |
 |---|---|---|
-| Carta | `components/ds/Card.tsx`, `styles/card.css` | Prioridades 1 a 3 (`size="free"`) e as quatro cartas (`size="low"`) |
-| Carta com ícone e número | `AdminCard`, em `components/admin/AdminBanner.tsx` | As quatro cartas. Precisa aceitar `size` |
-| Carta em foco | `components/ds/FocusCard.tsx` | Todo detalhe. `width`: 560 (resumo, passos, suposições), 720 (prioridade e frentes), 960 (tela) |
-| Pílula de aba | `components/ds/FilterPill.tsx`, `tone="card"` | As partes de cada leitura, dentro da carta em foco |
+| Carta, com topo, título e rodapé | `components/ds/Card.tsx`, `styles/card.css` | Pilhas, prioridades, achados e cartas de apoio |
+| Banner do deck | `components/ds/OpenDeckBanner.tsx` | Topo de cada categoria |
+| Pílula | `components/ds/FilterPill.tsx` | Trocar de categoria, como link, e abas da carta da tela (`tone="card"`) |
+| Carta em foco | `components/ds/FocusCard.tsx` | Todo detalhe. `width`: 560 (listas), 720 (prioridade, achado, gap, ponto e conclusão) e 960 (tela) |
+| Voltar | `components/ds/BackLink.tsx` | Da categoria para o parecer, e do parecer para a mesa |
 | Medidor de três segmentos | `bars`, em `momento/MomentoClient.tsx` | Impacto e esforço. Hoje é local: mover para `components/ds/` e usar nas duas telas |
-| Ícones | `components/ds/icons/AdminIcons.tsx` | Os mesmos de hoje |
+| Ícones | `components/ds/icons/AdminIcons.tsx` | Os mesmos de hoje, um por categoria |
 | Selos e itens | `Pill`, `Item`, `Sec`, `Bullets`, em `AnaliseClient.tsx` | O conteúdo das cartas em foco |
 
 ### Peças novas
 
-- **Linha de lista tocável** (`.lin` no protótipo): número, texto e dados curtos. É nova porque cartas ocupam altura demais para itens de peso menor. Serve a outras listas ordenadas.
-- **Miniatura da tela** (`.tl`): imagem pequena, nome e dois fatos. Serve também aos anexos da mesa.
-- **Arranjo deitado da carta no celular:** ícone, título e número na mesma linha e o rodapé embaixo. É só CSS, e fica restrito a estas quatro cartas.
+- **Pilha larga** (`.larga` no protótipo), como variação de `DeckPile`: a altura acompanha o texto, e as camadas de trás giram menos, porque a carta é larga. É nova porque a pilha de hoje tem 340 px fixos e foi feita para nome e contagem.
+- **Pilha apagada** (`.apagada`): contorno tracejado, sem camadas e sem link, para a categoria que não rodou. Usa o visual de carta pendente que já está em `styles/card.css`.
+- **Linha de lista tocável** (`.lin`): número, texto e dados curtos. É nova porque cartas ocupam altura demais para itens de peso menor.
+- **Miniatura da tela** (`.tl`): imagem pequena, nome e dois fatos.
 
-Nenhum token novo.
+Nenhum token novo. As quatro peças entram na página `/ds`.
 
 ### Comportamento
 
-- **Ordem:** a da análise, com ordenação estável por impacto. No empate, vale a ordem em que a análise escreveu. No desenvolvimento, o pedido de consolidação (`lib/agent/prompts.ts`) passa a exigir a ordem de importância.
-- **O porquê é feito de fatos do parecer.** "Mais grave na Tela 2" mostra o achado ou gap mais grave que cita aquela tela. Sem tela, mostra o gap mais grave do parecer. A carta em foco lista o que as frentes da prioridade disseram da mesma tela e avisa que a análise não liga cada achado a uma prioridade.
-- **Abrir:** todo gatilho é um botão com `aria-haspopup="dialog"`, sem `aria-expanded`. A carta nasce do elemento tocado. Esc, o X e o clique fora fecham, e o foco volta para o gatilho.
-- **Anterior e próxima**, na carta da prioridade, trocam o conteúdo sem fechar. Ao fechar, o foco vai para a prioridade que estava aberta.
-- **Abas da carta em foco:** setas do teclado trocam de aba, e uma parte sem conteúdo não aparece. A lista de achados segue por gravidade.
-- **Número do achado e do gap:** continua à vista, porque o texto da estratégia cita "heurística #3".
+**Abertura**
+- **Corte do resumo:** até 220 caracteres, sempre no fim de uma frase. Se a primeira frase não couber, o corte é entre palavras, com reticências.
+- **Dentro da categoria:** a conclusão aparece inteira até 420 caracteres. Quando é maior, mostra o começo e o link "Ler a conclusão inteira", que abre a carta em foco. Em Métricas não há conclusão para repetir: a página começa pela ação principal.
+- **Categoria que não rodou:** fica no mesmo lugar, apagada, com o motivo (estava desligada em Integrações ou não havia telas). Não é tocável e não aparece nos links de troca. O endereço dela leva de volta à abertura. Escondê-la faria parecer que não havia problema ali.
+- **Tamanho:** em 1280 x 900 px, as quatro pilhas cabem na primeira tela. Em 390 x 844 px, cabe a primeira inteira, e a segunda já começa.
+
+**Navegação**
+- **Entrar e voltar:** o foco do teclado vai para o título da categoria ao entrar e volta para a pilha de onde a pessoa saiu. O botão de voltar do navegador faz o mesmo.
+- **Detalhe:** todo gatilho é um botão com `aria-haspopup="dialog"`, sem `aria-expanded`. A carta nasce do elemento tocado. Esc, o X e o clique fora fecham, e o foco volta para o gatilho. Esc não sai da página da categoria, como no resto da plataforma.
+- **Anterior e próximo**, na carta de prioridade, achado, gap e ponto, trocam o conteúdo sem fechar. Ao fechar, o foco vai para o item que estava aberto.
+- **Nada abre em drop down nem cresce no lugar.** Por isso, `LongText` não serve aqui.
+
+**Conteúdo**
+- **Ordem das prioridades:** por impacto e, no empate, a ordem em que a análise escreveu. O pedido de consolidação passa a exigir a ordem de importância.
+- **Achados e gaps:** críticos e altos primeiro, em até seis cartas. Sem nenhum grave, todos aparecem em cartas, com o título "O que foi encontrado". O número de cada um é o da análise, porque o texto da estratégia cita "heurística #3".
+- **O porquê da prioridade é feito de fatos do parecer.** "Mais grave na Tela 2" mostra o achado ou gap mais grave que cita aquela tela; sem tela, o gap mais grave do parecer. A carta em foco avisa que a análise não liga cada achado a uma prioridade.
 - **Campo `tela`:** "Tela 2" e "Telas 2 e 3" encontram as imagens. Com mais de uma tela, a carta mostra a primeira. Texto que não casa aparece como selo, sem imagem.
-- **De onde vem a imagem:** dos anexos em `AgentRun.input`, na mesma ordem em que foram enviados à análise. **Só vale quando todas as telas são imagens.** Com PDF ou apresentação, "Tela 3" pode ser uma página, e a miniatura seria a errada: nesse caso a tira some e as prioridades ficam sem imagem.
+- **De onde vem a imagem:** dos anexos em `AgentRun.input`, na ordem em que foram enviados à análise. **Só vale quando todas as telas são imagens.** Com PDF ou apresentação, "Tela 3" pode ser uma página: nesse caso, "Por tela" some, e as cartas ficam sem imagem.
 - **Imagem removida da mesa:** o lugar dela mostra um ícone de imagem riscada e, na carta em foco, o texto "Imagem removida da mesa". O que foi encontrado continua lá.
-- **Sem telas:** a tira some e a primeira carta ocupa a largura com o texto.
-- **Poucas prioridades:** com uma, a primeira carta ocupa a linha inteira; com até três, "Na sequência" não aparece. Sem nenhuma, ou sem a consolidação, o título volta a ser "Parecer da iniciativa", com o resumo, e a tela segue direto para as telas e as cartas.
-- **Sem próximos passos:** a carta não aparece.
-- **Movimento:** entrada escalonada das cartas e abertura a partir do toque, como no resto da plataforma. Os ícones mantêm o gesto de `styles/motion.css`, que o protótipo não reproduz. A primeira carta inclina menos ao passar o mouse, porque é larga. Com `prefers-reduced-motion`, nada se move.
-- **Celular:** a página cheia tem cerca de 2.850 px em 390 px de largura, e a prioridade 1 aparece na primeira tela.
+- **Poucas prioridades:** com uma, a carta ocupa a linha inteira; com até três, "Na sequência" não aparece.
+- **Parte sem conteúdo:** o bloco ou a carta não aparece.
+
+**Movimento:** entrada escalonada das pilhas e abertura a partir do toque, como no resto da plataforma. Os ícones mantêm o gesto de `styles/motion.css`, que o protótipo não reproduz. Com `prefers-reduced-motion`, nada se move.
 
 ### Onde foi parar cada campo
 
 | Campo | Hoje | Na tela nova |
 |---|---|---|
-| Prioridades: item, tipo, frentes, impacto, esforço, tela | Carta Resumo | Na tela, todas. Da quarta em diante, tipo e frentes ficam na carta em foco, com o texto inteiro |
-| Maior risco | Carta Resumo | Topo, e inteiro na carta do resumo |
-| Recomendação principal | Carta Resumo | Cartas do resumo e dos próximos passos |
-| Próximos passos e donos | Carta Resumo | Carta Próximos passos; o primeiro aparece no rodapé dela |
-| Resumo | Topo e carta Resumo | Carta do resumo, pelo link do topo |
-| Notas de usabilidade e maturidade | Topo e cartas | Cartas das frentes e carta do resumo |
-| Momento | Topo | Carta do resumo e link das ferramentas |
-| Ver ferramentas do momento | Topo | Topo, ao lado do resumo |
-| Core action | Topo e Métricas | Carta Tagueamento, com "a confirmar", e carta do resumo |
-| Heurística: resumo, achados, princípio, recomendação, acertos, perguntas | Carta Usabilidade | A mesma carta, em abas. Os achados também nas cartas da tela e da prioridade |
-| Métricas: pontos por camada, porquê, pergunta, gatilho, atributos, métrica, lacunas | Carta Tagueamento | A mesma carta, uma aba por camada. Os pontos também na carta da tela |
-| Estratégia: problema, gaps, fonte, cenários, horizontes, dicas, provocações, acertos, leituras | Carta Leitura estratégica | A mesma carta: o problema no topo e o resto em abas |
-| Suposições do agente | Drop down no topo | Carta em foco, pelo link do rodapé |
-| Frente que não rodou e o motivo | Uma caixa por frente | Uma linha no rodapé, agrupada por motivo |
-| Data e modelo | Topo | Rodapé |
+| Resumo do parecer | Topo e carta Resumo | Pilha Prioridades, cortado; inteiro na página Prioridades |
+| Prioridades: item, tipo, frentes, impacto, esforço, tela | Carta Resumo | Página Prioridades. Da quarta em diante, tipo e frentes ficam na carta em foco |
+| Próximos passos e donos | Carta Resumo | Página Prioridades, carta Próximos passos. A pilha diz quantos são |
+| Recomendação principal | Carta Resumo | Página Prioridades, em carta própria e na carta em foco dos próximos passos |
+| Maior risco | Carta Resumo | Página Prioridades, em carta própria |
+| Momento | Topo | Link das ferramentas, na abertura, e banner de Prioridades |
+| Ver ferramentas do momento | Topo | Topo da abertura e carta em foco dos próximos passos |
+| Notas de usabilidade e maturidade | Topo e cartas | Pilhas e banners das duas categorias, sempre com o que medem |
+| Ação principal (core action) | Topo e Métricas | Pilha Métricas e topo da página Métricas, com "a confirmar" |
+| Heurística: resumo | Carta Usabilidade | Pilha Usabilidade, cortado; inteiro na página |
+| Heurística: achados, gravidade, tela, princípio, recomendação | Carta Usabilidade | Página Usabilidade. Descrição inteira, princípio e recomendação na carta em foco |
+| Heurística: o que já funciona, perguntas | Carta Usabilidade | Página Usabilidade, duas cartas |
+| Métricas: evento, pergunta, camada, tela | Carta Tagueamento | Página Métricas, em linhas por camada |
+| Métricas: porquê, gatilho, atributos, métrica | Carta Tagueamento | Carta em foco do ponto |
+| Métricas: lacunas de design | Carta Tagueamento | Página Métricas, carta "O que ainda não tem tela" |
+| Estratégia: veredito e justificativa do problema | Carta Leitura estratégica | Justificativa na pilha, cortada, e inteira na página; veredito no banner |
+| Estratégia: gaps, gravidade, tela, recomendação, fonte | Carta Leitura estratégica | Página Estratégia. Descrição inteira, recomendação e fonte na carta em foco |
+| Estratégia: cenários, horizontes, dicas, provocações, acertos, leituras | Carta Leitura estratégica | Página Estratégia, uma carta para cada |
+| Suposições do agente | Drop down no topo | Carta em foco, pelo link do rodapé da abertura |
+| Frente que não rodou e o motivo | Uma caixa por frente | A própria pilha, apagada, com o motivo |
+| Data e modelo | Topo | Rodapé da abertura |
 
 ## Decisões
 
@@ -139,3 +179,4 @@ Nenhum token novo.
 - 01/01/2027: o link das ferramentas do momento fica no topo, porque é o caminho que a pessoa segue depois da análise (PM).
 - 01/01/2027: com PDF ou apresentação entre as telas, a tira de miniaturas some, para não mostrar a imagem errada (PM e designer).
 - 01/01/2027: a ligação exata entre prioridade e achados e um "porquê" escrito pela análise dariam o maior ganho, mas pedem um campo novo no resultado. Fica como segundo passo, se o Gabriel quiser (PM).
+- 01/01/2027: a abertura pelas prioridades caiu. A tela abre pelas categorias com um resumo de cada uma, e os resultados vêm depois da escolha (Gabriel, rodada 2). As prioridades continuam, dentro de uma das categorias (PM).
