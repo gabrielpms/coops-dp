@@ -11,7 +11,7 @@ import { Err, Help, SummaryRow, Title } from '../wizard/parts';
 import type { EcoChoice } from '@/lib/ecosystem';
 import { OUTCOMES, RESULTS } from './outcomes';
 import { PeoplePicker, toggled, type Pessoa } from './PeoplePicker';
-import { PRODUCT_GONE, ProductField, choiceOf, destinyPhrase, destinyShort, isGone } from './ProductField';
+import { ProductField, choiceOf, destinyPhrase, destinyShort, goneText, isGone } from './ProductField';
 
 type Outcome = keyof typeof OUTCOMES;
 type Result = keyof typeof RESULTS;
@@ -74,7 +74,7 @@ export function CloseDeck({ initiativeId, product, products, linkedId, people, s
   const [err, setErr] = useState<'result' | 'delivery' | null>(null);
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const [gone, setGone] = useState(lost ? PRODUCT_GONE : null);
+  const [gone, setGone] = useState(lost);
   const eco = choiceOf(products, form.ecoProductId === undefined ? linkedId : form.ecoProductId);
   const cancelled = form.outcome === 'CANCELADA';
   const chosen = people.filter((p) => form.participants.includes(p.id));
@@ -91,7 +91,7 @@ export function CloseDeck({ initiativeId, product, products, linkedId, people, s
     setBusy(false);
     if (!error) { d.done(); onSaved(); return; }
     d.release();
-    if (code === 'PRODUCT') { set({ ecoProductId: undefined }); setGone(error); d.goTo(0); onStale(); return; }
+    if (code === 'PRODUCT') { set({ ecoProductId: undefined }); setGone(true); d.goTo(0); onStale(); return; }
     setServerError(error);
     if (status === 400 && toProfile) { d.goTo(1); onStale(); }
     if (status === 409) onStale(); // o que foi escrito fica no deck, com o aviso
@@ -112,7 +112,7 @@ export function CloseDeck({ initiativeId, product, products, linkedId, people, s
       <Title>Como essa iniciativa terminou?</Title>
       <RadioPills aria="Como essa iniciativa terminou?" options={entries(OUTCOMES)} value={form.outcome} onChange={(outcome) => set({ outcome })} />
       <TextArea aria-label="O que ficou de aprendizado" maxLength={1000} placeholder="O que ficou de aprendizado? (opcional)" value={form.note} onChange={(e) => set({ note: e.target.value })} style={{ minHeight: 130 }} />
-      <ProductField products={products} value={eco?.id ?? null} first={linkedId} phrase={destinyPhrase(eco, form.note, cancelled)} error={gone} onPick={(id) => { setGone(null); set({ ecoProductId: other(id) }); }} />
+      <ProductField products={products} value={eco?.id ?? null} first={linkedId} phrase={destinyPhrase(eco, form.note, cancelled)} error={gone ? goneText(choiceOf(products, linkedId)) : null} onPick={(id) => { setGone(false); set({ ecoProductId: other(id) }); }} />
     </>) },
     ...(cancelled ? [] : [
       { id: 'quem', size: 'md', bg: 'var(--deck-agente)', node: (<>

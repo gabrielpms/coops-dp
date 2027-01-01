@@ -9,6 +9,8 @@ import type { EcoChoice } from '@/lib/ecosystem';
 /** A mesma mensagem da API, para o rascunho com um produto que já foi removido. */
 export const PRODUCT_GONE = 'Esse produto não está mais no Ecossistema. Escolha outro ou siga sem produto.';
 export const choiceOf = (products: EcoChoice[], id: string | null | undefined) => products.find((p) => p.id === id) ?? null;
+/** Ao editar e finalizar, o produto que já estava ligado volta a valer, e a mensagem diz qual é. */
+export const goneText = (linked: EcoChoice | null) => (linked ? `Esse produto não está mais no Ecossistema. Continua valendo ${linked.name}.` : PRODUCT_GONE);
 /** O rascunho guarda um produto que não existe mais. */
 export const isGone = (products: EcoChoice[], id: string | null | undefined) => !!id && !choiceOf(products, id);
 

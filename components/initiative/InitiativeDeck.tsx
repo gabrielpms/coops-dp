@@ -9,7 +9,7 @@ import type { EcoCycle } from '@/components/ecosystem/meta';
 import type { EcoChoice } from '@/lib/ecosystem';
 import { Learnings, useLearningFocus } from './Learnings';
 import { PeoplePicker, toggled, type Pessoa } from './PeoplePicker';
-import { PRODUCT_GONE, ProductField, choiceOf, isGone, learnedPhrase } from './ProductField';
+import { PRODUCT_GONE, ProductField, choiceOf, goneText, isGone, learnedPhrase } from './ProductField';
 
 export type InitiativeForm = { product: string; problem: string; need: string; /** ids das pessoas do projeto; um rascunho antigo não tem */ participants?: string[]; /** produto do Ecossistema; um rascunho antigo não tem */ ecoProductId?: string | null };
 export type InitiativeDraft = { form: InitiativeForm; step: number };
@@ -143,7 +143,7 @@ export function InitiativeEditDeck({ initiativeId, current, analyzed, products, 
   const [err, setErr] = useState(false);
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const [gone, setGone] = useState(lost ? PRODUCT_GONE : null);
+  const [gone, setGone] = useState(lost);
   const linked = choiceOf(products, current.ecoProductId);
   const product = d.form.ecoProductId === undefined ? linked : choiceOf(products, d.form.ecoProductId);
   const reading = useLearningFocus(product, cycle);
@@ -165,7 +165,7 @@ export function InitiativeEditDeck({ initiativeId, current, analyzed, products, 
       const res = await fetch(`/api/initiatives/${initiativeId}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       if (res.ok) { d.done(); onSaved(); return; }
       const data = await res.json().catch(() => ({}));
-      if (data.code === 'PRODUCT') { d.set({ ecoProductId: undefined }); setGone(data.error ?? PRODUCT_GONE); d.goTo(0); onStale(); }
+      if (data.code === 'PRODUCT') { d.set({ ecoProductId: undefined }); setGone(true); d.goTo(0); onStale(); }
       else setServerError(data.error ?? 'Não deu para salvar. Tente de novo.');
       if (data.code === 'CLOSED') onClosed();
       deleted = res.status === 404; // excluída por outra pessoa: o texto fica na tela, mas não há mais onde guardar o rascunho
@@ -183,7 +183,7 @@ export function InitiativeEditDeck({ initiativeId, current, analyzed, products, 
 
   const cards: DeckCard[] = [
     ...textCards(form, set, err, () => setErr(false),
-      <ProductField products={products} value={product?.id ?? null} first={current.ecoProductId} phrase={learnedPhrase(product)} error={gone} onPick={(id) => { if (busy) return; setGone(null); pick(id); }} />,
+      <ProductField products={products} value={product?.id ?? null} first={current.ecoProductId} phrase={learnedPhrase(product)} error={gone ? goneText(linked) : null} onPick={(id) => { if (busy) return; setGone(false); pick(id); }} />,
       product?.learnings.length ? <Learnings product={product} onOpen={reading.open} /> : null, busy),
     { id: 'resumo', size: 'md', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere as mudanças?</Title>

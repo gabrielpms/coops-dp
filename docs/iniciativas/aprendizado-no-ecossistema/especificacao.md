@@ -1,6 +1,6 @@
 # Aprendizado da iniciativa no Ecossistema
 
-Status: teste
+Status: pronto para merge
 Pedido em: 01/01/2027 · Branch: claude/project-thread-rcpv1q · PR:
 
 ## Pedido
@@ -112,7 +112,7 @@ Protótipo: [`prototipo.html`](prototipo.html), navegável da criação até Ins
 - **Carta em foco sobre a folha.** Ela é irmã da `BottomSheet`, fora das cartas do deck, que têm `transform`. Como a folha e a `FocusCard` usam as mesmas camadas (90 e 100), envolva a carta em um elemento com `position: relative; z-index: 110`.
 - **Esc fecha só a de cima.** O Esc da `BottomSheet` precisa ignorar a tecla quando o foco está em outra janela, com `inAnotherDialog`, como a `FocusCard` já faz. O foco volta ao item tocado, e a folha, o texto e a rolagem ficam como estavam. As setas passam os aprendizados.
 - **Gatilhos:** `aria-haspopup="dialog"`, sem `aria-expanded` e sem seta para baixo.
-- **Produto removido com o deck aberto (400, `code: "PRODUCT"`).** Ao criar, editar ou finalizar, o deck volta à primeira pergunta, a lista é buscada de novo, fica marcado e em foco o produto que já estava ligado, ou "Sem produto". A mensagem da API aparece no lugar da frase, com `role="alert"`, e some na próxima escolha. Nada do que foi escrito se perde. Um rascunho com produto que não existe mais abre do mesmo jeito. Hoje o 400 leva à pergunta das pessoas: teste o `code` antes.
+- **Produto removido com o deck aberto (400, `code: "PRODUCT"`).** Ao criar, editar ou finalizar, o deck volta à primeira pergunta, a lista é buscada de novo, fica marcado e em foco o produto que já estava ligado, ou "Sem produto". A mensagem da API aparece no lugar da frase (com um produto já ligado, "Esse produto não está mais no Ecossistema. Continua valendo {produto}."), com `role="alert"`, e some na próxima escolha. Nada do que foi escrito se perde. Um rascunho com produto que não existe mais abre do mesmo jeito. Hoje o 400 leva à pergunta das pessoas: teste o `code` antes.
 - **IC:** igual ao manager em todas as telas desta entrega. Em Insights, continua sem "+ Insight".
 - **Insights desligado:** muda só a frase do encerramento, o resumo e a da exclusão. Quem cria continua vendo os aprendizados.
 - **Movimento:** o da plataforma. A carta em foco nasce do item tocado e volta para ele; com `prefers-reduced-motion`, aparece sem animação.
@@ -164,3 +164,5 @@ Carta de aprendizado: `id: 'iniciativa-<id>'`, `deck: 'insights'`, `kind: 'Inici
 - 01/01/2027 (PM): em 390 px aparece um aprendizado, e não dois, para "Próxima" não sair da tela. O botão diz "Ler todos os N", que serve às duas larguras.
 - 01/01/2027 (PM): desafios abertos do produto na mesma pergunta e preencher "Tentativas anteriores" ficam como sugestão.
 - 01/01/2027 (PM): ao editar ou finalizar, se o produto escolhido foi removido, volta a valer o que já estava ligado, e não "Sem produto": senão a pessoa desligaria o atual sem querer.
+- 01/01/2027 (PM, QA problema 2): com um produto já ligado, a mensagem de produto removido diz qual continua valendo.
+- 01/01/2027 (PM, QA problema 1): se o produto já ligado é removido enquanto a pessoa finaliza, o aprendizado fica só na mesa, sem aviso. Aceito: é raro, nada se perde, e recusar o encerramento por causa disso atrapalharia mais.
