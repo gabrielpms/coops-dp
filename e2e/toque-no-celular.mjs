@@ -56,6 +56,14 @@ for (const [deck, nome] of [['indicadores', 'Contas canceladas'], ['dims', 'Conf
   confere(`${nome}: valor, meta e barra à vista sem rolar`, await m.evaluate(() => { const c = document.querySelector('.eco-fx-v').getBoundingClientRect(), pe = document.querySelector('.coops-fx-foot').getBoundingClientRect(); return document.querySelector('div[role=dialog]').scrollTop === 0 && c.top > 0 && c.bottom <= pe.top; }));
 }
 
+// ---------- passar de carta com a descrição longa rolada: a seguinte abre do topo, e o foco fica na carta
+await api(m, 'POST', `/api/products/${prod}/cards`, { deck: 'indicadores', kind: 'Mensal', title: 'Contas abertas', description: LONGO, value: '4%', target: '9%', direction: 'sobe' });
+await m.goto(`${BASE}${P}/ecossistema/${prod}/indicadores`); await m.locator('[data-card-id]').first().click(); await m.waitForSelector(FOCO); await m.waitForTimeout(500);
+for (const [como, passa] of [['Próxima', () => m.click('[aria-label="Próxima carta"]')], ['seta, com o foco em Fechar', async () => { await m.focus(`${FOCO} [aria-label=Fechar]`); await m.keyboard.press('ArrowLeft'); }]]) {
+  const antes = await m.locator(`${FOCO} h2`).innerText(), rolou = await m.locator(FOCO).evaluate((e) => { e.scrollTop = 9999; return e.scrollTop > 0; }); await passa(); await m.waitForTimeout(300);
+  confere(`${como}: a carta rolava e a seguinte abre do topo, com o foco nela`, await m.evaluate(([f, h, r]) => { const e = document.querySelector(f); return r && e.scrollTop === 0 && e.querySelector('h2').innerText !== h && e.contains(document.activeElement); }, [FOCO, antes, rolou]));
+}
+
 // ---------- o que só aparece depois de um toque: entrega aberta, balão de informação e carta que se abre sob o dedo
 await a.goto(`${BASE}${pes}/entregas`); await a.click('[aria-label*="Captura guiada"]'); await a.waitForSelector(FOCO); await mede(a, 'entrega aberta');
 await a.goto(BASE + pes); const infos = a.locator('.coops-info'); for (let i = 0; i < await infos.count(); i++) { await infos.nth(i).click(); await mede(a, `perfil com o balão ${i + 1} aberto`); await a.keyboard.press('Escape'); }

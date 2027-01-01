@@ -1,5 +1,30 @@
 # QA: Toque e leitura no celular
 
+## Rodada 3 · 01/01/2027 · REPROVADO
+
+Carta aberta do Ecossistema sem dropdown, em `509a2c1`. A forma nova está certa, mas passar de carta depois de rolar abre a seguinte no fim do texto, sem título, valor nem meta à vista (critério 5).
+
+Conferi 17 cartas nos 8 decks, como manager e como IC, em 360 × 800, 390 × 844 e 1280 × 900. Rodei também `editar-excluir-bordas`, `fechar-o-ciclo` e `landing-flow`, que passaram. Typecheck, `npm test`, build, `ecossistema-flow`, `iniciativas-acabamento` e `toque-no-celular` são do PM; não repeti.
+
+| Ponto | Resultado | Como foi verificado |
+|---|---|---|
+| Nada se perdeu da ficha | Passou | Tipo, frequência, status, fonte, impacto, confiança e adoção estão na pílula; métrica, melhora, produto e ciclo, na linha. Funcionalidade sem adoção e carta sem nível ficam só com a primeira pílula; antes a ficha também não trazia essas linhas. Experimento sem métrica diz "Sem métrica definida"; ciclo passado aparece como "Q3 2026" |
+| Nada expande | Passou | Nenhum `details`, `summary` ou `aria-expanded` na carta |
+| Descrição de 2000 caracteres | Passou | Texto inteiro, sem corte. Seta para baixo, Page Down e End rolam logo ao abrir, e o fim do texto fica acima do rodapé |
+| Valor, meta e barra sem rolar | **Falhou ao passar de carta** | Ao abrir pela lista, valor e dados ficam à vista nas três larguras, também com título de 4 linhas. Ao passar de uma carta rolada, não (problema 1) |
+| Nomes longos | Passou | Produto e métrica sem espaços quebram dentro da carta. Nada passa da borda, fica coberto ou abaixo do mínimo |
+| Passar carta | **Falhou** | A carta troca, e o contador também, mas a rolagem fica onde estava |
+
+### Problemas
+
+1. **Importante (critério 5) · `dev-frontend` · A carta seguinte abre no fim.** Abrir um indicador com descrição longa, rolar até o fim e tocar em "Próxima" ou apertar →. Esperado: a carta seguinte abre do topo. Obtido: abre no fim do texto, com título, valor e meta escondidos, em 360, 390 e 1280 px. Falta voltar a rolagem da carta a 0 quando `card.id` muda (`EcoFocus.tsx`). O código da `main` também não volta ao topo, mas lá a descrição recolhida quase não deixa a carta rolar.
+2. **Detalhe, vem da rodada 2 · `dev-frontend` · O foco sai da carta ao trocar com a seta.** Com o foco em "Fechar", → leva o foco ao corpo da página. Agora pesa mais: Page Down e seta para baixo deixam de rolar a carta até o próximo Tab. Dá para resolver junto com o 1, devolvendo o foco à carta.
+
+### Não testado
+
+- Aparelho real, Safari e a fala do leitor de tela.
+- Os roteiros que o PM já tinha rodado neste commit.
+
 ## Rodada 2 · 01/01/2027 · APROVADO
 
 Os 8 critérios passaram em `7e357d0`. O commit precisa levar também `e2e/iniciativas-acabamento.mjs`, ajustado nesta rodada: sem ele, a conferência do GitHub falha.

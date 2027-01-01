@@ -27,6 +27,15 @@ export function EcoFocus({ card, all, order, origin, productName, cycle, onHop, 
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, []);
+  // outra carta começa do topo, e o teclado continua dentro dela: o botão que tinha o foco pode ter sido trocado junto
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    const el = document.querySelector<HTMLElement>('.coops-focus');
+    if (!el) return;
+    el.scrollTop = 0;
+    if (!el.contains(document.activeElement)) el.focus({ preventScroll: true });
+  }, [card.id]);
   // o Fechar passa pelo overlay do FocusCard, para a carta voltar ao lugar com a animação
   const close = () => { const ov = document.querySelector<HTMLButtonElement>('button.coops-overlay'); if (ov) ov.click(); else onClose(); };
   const now = card.scoreNow ?? 0, target = card.scoreTarget ?? 0, gap = target - now;
