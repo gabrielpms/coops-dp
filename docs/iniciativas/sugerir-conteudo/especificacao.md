@@ -1,6 +1,6 @@
 # Manager sugere conteúdo no Brain gym
 
-Status: pronto para merge
+Status: design
 Pedido em: 01/01/2027 · Branch: claude/project-thread-8t96y8 · PR: https://github.com/gabrielpms/coops-dp/pull/197
 
 ## Pedido
@@ -21,7 +21,7 @@ A carta vazia do Brain gym prometia "Sugerir conteúdo" ao manager e abria uma t
 1. No Brain gym de outra pessoa, o manager tem "+ Sugerir conteúdo", com ou sem conteúdos no deck. A carta vazia do perfil volta a ter "Sugerir conteúdo", que leva a essa tela.
 2. Ele escolhe o tipo e responde ao mesmo deck de perguntas do conteúdo (título, tamanho, link, skill), mais uma pergunta opcional: por que esta sugestão. O rascunho é dele e separado do rascunho de conteúdo da pessoa.
 3. A pessoa recebe uma Novidade que abre o Brain gym.
-4. No Brain gym dela, as sugestões sem resposta aparecem antes dos conteúdos, à parte, com quem sugeriu, o motivo, o link, e duas ações: "Pôr na fila" e "Agora não".
+4. No Brain gym dela, as sugestões sem resposta entram na própria lista de conteúdos, primeiro, com a tag "Sugestão", quem sugeriu e duas ações: "Pôr na fila" e "Agora não". O motivo inteiro e o link abrem ao tocar na carta. Os filtros ganham "Sugestões · N".
 5. "Pôr na fila" cria o conteúdo com 0%. Ele passa a ser um conteúdo comum, com "Sugerido por <nome>".
 6. "Agora não" tira a sugestão da tela da pessoa, sem pedir motivo.
 7. Os managers do projeto veem no Brain gym da pessoa as sugestões à espera de resposta. Quem sugeriu também vê as suas que ficaram para "Agora não", e pode retirar uma que ainda espera resposta.
@@ -50,7 +50,7 @@ Abre depois: sugerir direto da skill com nota baixa, e retomar as sugestões no 
 1. Manager, no Brain gym de outra pessoa, vê "+ Sugerir conteúdo" com o deck vazio e com conteúdos. A carta vazia do perfil tem "Sugerir conteúdo" e leva a essa tela.
 2. Ele envia uma sugestão só com título; com link, skill e motivo, tudo aparece para a pessoa. Título vazio, link inválido e falha do servidor mostram erro sem perder o que foi escrito. Clique duplo cria uma só.
 3. Fechar e reabrir recupera o rascunho do manager. Ele não se mistura com outra pessoa nem com o rascunho de conteúdo próprio.
-4. A pessoa vê a sugestão com quem sugeriu, motivo e link, separada dos conteúdos, em qualquer filtro. Sem resposta, ela não conta no perfil, nos filtros, em Skills nem no histórico de ciclos.
+4. A pessoa vê a sugestão na lista de conteúdos, com a tag "Sugestão" e quem sugeriu; o motivo inteiro e o link abrem ao tocar na carta. Ela aparece em "Todos", antes dos conteúdos, e em "Sugestões", que só existe quando há sugestão; nunca em "Na fila", "Estudando" ou "Concluídos". O número de cada filtro é o de cartas que ele mostra. Sem resposta, a sugestão não conta como conteúdo no total do deck, no perfil, em Skills nem no histórico de ciclos.
 5. "Pôr na fila": a sugestão some dali e o conteúdo aparece com 0%, mesma skill, link e tamanho, e "Sugerido por <nome>". A carta aberta mostra também o motivo. Persiste ao recarregar. Duas respostas simultâneas criam um conteúdo só.
 6. "Agora não": some para a pessoa, nada é criado, e quem sugeriu vê a situação. Os outros managers não veem a recusa.
 7. Quem sugeriu retira uma sugestão sem resposta, e ela some dos dois lados. Outro manager não retira.
@@ -170,3 +170,5 @@ Na carta aberta do conteúdo aceito, acima de "Anotações": o rótulo "POR QUE 
 - 01/01/2027: sugestão retirada não entra em "Baixar meus dados", porque quem a enviou voltou atrás e ela já não aparece para ninguém (PM).
 - 01/01/2027: aceites não lidos da mesma pessoa viram uma Novidade só, como nos outros tipos (PM).
 - 01/01/2027: o 409 ao retirar usa o mesmo texto do 409 ao responder, porque a sugestão também pode ter sido retirada em outra aba (PM).
+- 01/01/2027: as sugestões entram na lista, e não em uma área separada: "Para mim eles tinha que entrar na lista com uma tag de sugestao ali nas pilulas" (Gabriel). "Pílulas" pode ser o filtro ou a tag da carta; entram os dois (PM).
+- 01/01/2027: sugestão e conteúdo usam a mesma carta, com o título no mesmo lugar, porque agora dividem a lista (PM, da proposta do designer).
