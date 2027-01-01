@@ -56,9 +56,86 @@ A tela de hoje (`AnaliseClient.tsx`) abre com título, resumo, três notas, core
 
 ## Design
 
-A preencher pelo designer.
+Protótipo: [`prototipo.html`](prototipo.html), com `#cheio`, `#sem-telas` e `#limite` (10 prioridades, 15 achados, métricas desligadas, imagem removida). Exploração e comparação: [`opcoes.html`](opcoes.html).
+
+### Solução escolhida
+
+**B · A fila de prioridades.** A tela é organizada pelo que resolver, e as frentes viram evidência. Venceu a A (quatro cartas com o topo refeito), porque nela só três prioridades ficam à vista e o porquê se resume a selos. Venceu a C (tela por tela), porque nela as prioridades se espalham por abas e a ideia deixa de existir sem telas. Da C ficou a carta larga da tela, com a imagem ao lado do que foi encontrado.
+
+O que se perde: as notas saem do topo, e as quatro leituras deixam de ser a primeira coisa da página.
+
+### O que muda e onde
+
+Tudo em `app/p/[projectId]/iniciativas/[id]/analise/AnaliseClient.tsx`, de cima para baixo:
+
+1. **Topo.** Título "O que resolver primeiro", o maior risco em até três linhas e os links "Ler o resumo do parecer" e "Ver ferramentas do momento". Saem o resumo, as notas, a core action e as suposições.
+2. **Prioridades 1 a 3.** A primeira em carta lilás grande: texto inteiro, tipo, impacto e esforço com medidor, frentes, o item mais grave da mesma tela e a imagem da tela. A segunda e a terceira em cartas menores e mais claras, com até quatro linhas.
+3. **Na sequência.** Da quarta em diante, uma linha por prioridade: número, texto em até duas linhas, tela, impacto e esforço. A linha inteira é tocável.
+4. **Telas analisadas.** Uma tira com a miniatura, a quantidade de itens e a maior gravidade. No celular, duas por linha.
+5. **Quatro cartas.** Próximos passos (no lugar de "Resumo e prioridades"), Usabilidade, Tagueamento e Leitura estratégica.
+6. **Rodapé.** As frentes que não rodaram, em uma linha de texto por motivo, as suposições, a data e o modelo.
+
+### Peças que já existem
+
+| Peça | Caminho | Uso |
+|---|---|---|
+| Carta | `components/ds/Card.tsx`, `styles/card.css` | Prioridades 1 a 3 (`size="free"`) e as quatro cartas (`size="low"`) |
+| Carta com ícone e número | `AdminCard`, em `components/admin/AdminBanner.tsx` | As quatro cartas. Precisa aceitar `size` |
+| Carta em foco | `components/ds/FocusCard.tsx` | Todo detalhe. `width`: 560 (resumo, passos, suposições), 720 (prioridade e frentes), 960 (tela) |
+| Pílula de aba | `components/ds/FilterPill.tsx`, `tone="card"` | As partes de cada leitura, dentro da carta em foco |
+| Medidor de três segmentos | `bars`, em `momento/MomentoClient.tsx` | Impacto e esforço. Hoje é local: mover para `components/ds/` e usar nas duas telas |
+| Ícones | `components/ds/icons/AdminIcons.tsx` | Os mesmos de hoje |
+| Selos e itens | `Pill`, `Item`, `Sec`, `Bullets`, em `AnaliseClient.tsx` | O conteúdo das cartas em foco |
+
+### Peças novas
+
+- **Linha de lista tocável** (`.lin` no protótipo): número, texto e dados curtos. É nova porque cartas ocupam altura demais para itens de peso menor. Serve a outras listas ordenadas.
+- **Miniatura da tela** (`.tl`): imagem pequena, nome e dois fatos. Serve também aos anexos da mesa.
+- **Arranjo deitado da carta no celular:** ícone, título e número na mesma linha e o rodapé embaixo. É só CSS, e fica restrito a estas quatro cartas.
+
+Nenhum token novo.
+
+### Comportamento
+
+- **Ordem:** a da análise, com ordenação estável por impacto. No empate, vale a ordem em que a análise escreveu. No desenvolvimento, o pedido de consolidação (`lib/agent/prompts.ts`) passa a exigir a ordem de importância.
+- **O porquê é feito de fatos do parecer.** "Mais grave na Tela 2" mostra o achado ou gap mais grave que cita aquela tela. Sem tela, mostra o gap mais grave do parecer. A carta em foco lista o que as frentes da prioridade disseram da mesma tela e avisa que a análise não liga cada achado a uma prioridade.
+- **Abrir:** todo gatilho é um botão com `aria-haspopup="dialog"`, sem `aria-expanded`. A carta nasce do elemento tocado. Esc, o X e o clique fora fecham, e o foco volta para o gatilho.
+- **Anterior e próxima**, na carta da prioridade, trocam o conteúdo sem fechar. Ao fechar, o foco vai para a prioridade que estava aberta.
+- **Abas da carta em foco:** setas do teclado trocam de aba, e uma parte sem conteúdo não aparece. A lista de achados segue por gravidade.
+- **Número do achado e do gap:** continua à vista, porque o texto da estratégia cita "heurística #3".
+- **Campo `tela`:** "Tela 2" e "Telas 2 e 3" encontram as imagens. Com mais de uma tela, a carta mostra a primeira. Texto que não casa aparece como selo, sem imagem.
+- **De onde vem a imagem:** dos anexos em `AgentRun.input`, na mesma ordem em que foram enviados à análise. **Só vale quando todas as telas são imagens.** Com PDF ou apresentação, "Tela 3" pode ser uma página, e a miniatura seria a errada: nesse caso a tira some e as prioridades ficam sem imagem.
+- **Imagem removida da mesa:** o lugar dela mostra um ícone de imagem riscada e, na carta em foco, o texto "Imagem removida da mesa". O que foi encontrado continua lá.
+- **Sem telas:** a tira some e a primeira carta ocupa a largura com o texto.
+- **Poucas prioridades:** com uma, a primeira carta ocupa a linha inteira; com até três, "Na sequência" não aparece. Sem nenhuma, ou sem a consolidação, o título volta a ser "Parecer da iniciativa", com o resumo, e a tela segue direto para as telas e as cartas.
+- **Sem próximos passos:** a carta não aparece.
+- **Movimento:** entrada escalonada das cartas e abertura a partir do toque, como no resto da plataforma. Os ícones mantêm o gesto de `styles/motion.css`, que o protótipo não reproduz. A primeira carta inclina menos ao passar o mouse, porque é larga. Com `prefers-reduced-motion`, nada se move.
+- **Celular:** a página cheia tem cerca de 2.850 px em 390 px de largura, e a prioridade 1 aparece na primeira tela.
+
+### Onde foi parar cada campo
+
+| Campo | Hoje | Na tela nova |
+|---|---|---|
+| Prioridades: item, tipo, frentes, impacto, esforço, tela | Carta Resumo | Na tela, todas. Da quarta em diante, tipo e frentes ficam na carta em foco, com o texto inteiro |
+| Maior risco | Carta Resumo | Topo, e inteiro na carta do resumo |
+| Recomendação principal | Carta Resumo | Cartas do resumo e dos próximos passos |
+| Próximos passos e donos | Carta Resumo | Carta Próximos passos; o primeiro aparece no rodapé dela |
+| Resumo | Topo e carta Resumo | Carta do resumo, pelo link do topo |
+| Notas de usabilidade e maturidade | Topo e cartas | Cartas das frentes e carta do resumo |
+| Momento | Topo | Carta do resumo e link das ferramentas |
+| Ver ferramentas do momento | Topo | Topo, ao lado do resumo |
+| Core action | Topo e Métricas | Carta Tagueamento, com "a confirmar", e carta do resumo |
+| Heurística: resumo, achados, princípio, recomendação, acertos, perguntas | Carta Usabilidade | A mesma carta, em abas. Os achados também nas cartas da tela e da prioridade |
+| Métricas: pontos por camada, porquê, pergunta, gatilho, atributos, métrica, lacunas | Carta Tagueamento | A mesma carta, uma aba por camada. Os pontos também na carta da tela |
+| Estratégia: problema, gaps, fonte, cenários, horizontes, dicas, provocações, acertos, leituras | Carta Leitura estratégica | A mesma carta: o problema no topo e o resto em abas |
+| Suposições do agente | Drop down no topo | Carta em foco, pelo link do rodapé |
+| Frente que não rodou e o motivo | Uma caixa por frente | Uma linha no rodapé, agrupada por motivo |
+| Data e modelo | Topo | Rodapé |
 
 ## Decisões
 
 - 01/01/2027: o estudo vai até o protótipo da recomendada, sem desenvolvimento (Gabriel pediu um estudo).
 - 01/01/2027: a regra "nada abre em drop down" (Gabriel, 01/01/2027) vale para todas as opções. A thread "Padronizar abertura de detalhes" troca o drop down das suposições na tela atual; aqui se decide onde elas moram na tela nova.
+- 01/01/2027: o link das ferramentas do momento fica no topo, porque é o caminho que a pessoa segue depois da análise (PM).
+- 01/01/2027: com PDF ou apresentação entre as telas, a tira de miniaturas some, para não mostrar a imagem errada (PM e designer).
+- 01/01/2027: a ligação exata entre prioridade e achados e um "porquê" escrito pela análise dariam o maior ganho, mas pedem um campo novo no resultado. Fica como segundo passo, se o Gabriel quiser (PM).
