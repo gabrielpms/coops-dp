@@ -339,7 +339,7 @@ Ordem sugerida de construção: **M0 → M1 → M2 → M3 → M4 → M5 → M6 �
 
 **Referência:** `Coops06-Membro.dc.html` (visão do manager), `Coops07-Membro-IC.dc.html` (Meu perfil · IC), `Coops12`–`Coops15`, `Coops19`, `Coops19b`, `Coops20`, `Coops20b`.
 
-**Perfil da pessoa:** hero com avatar, nome, cargo e squad, mais a seção **Power ups** e os **Decks da {nome}**. A barra fixa (`StickyProfileBar`) aparece quando a seção de decks passa de 140 px do topo, colada no topo.
+**Perfil da pessoa:** hero com avatar, nome, cargo e squad, mais a seção **Power ups** e os **Decks de {nome}**. A barra fixa (`StickyProfileBar`) aparece quando a seção de decks passa de 140 px do topo, colada no topo.
 
 | Deck | Referência | O que faz | Entidade |
 |---|---|---|---|

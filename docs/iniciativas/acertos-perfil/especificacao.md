@@ -1,6 +1,6 @@
 # Acertos em perfil e registros
 
-Status: teste
+Status: pronto para merge
 Pedido em: 01/01/2027 (fila de atividades) · Branch: claude/project-thread-z11c7i · PR:
 
 ## Pedido
@@ -85,3 +85,4 @@ Sem a linha, o bloco inteiro sai, com borda e `paddingTop`. Comentários vem em 
 - 01/01/2027 (PM): correção com causa conhecida, sem discovery nem protótipo HTML. O designer define a solução das três telas antes do desenvolvimento e revê o resultado, por regra do Gabriel.
 - 01/01/2027 (PM, com o designer): a carta do Brain gym fica sem botão. Levar o manager ao "+ Power up" seria possível, mas ele já está na seção acima, e Mentoria ou Projeto paralelo não enchem o Brain gym.
 - 01/01/2027 (PM): o nome do topo do perfil já é cortado quando uma só palavra não cabe na largura. É anterior e fica de fora.
+- 01/01/2027 (designer): reviu as telas prontas em 1280 e 390 px e aprovou, sem ajustes.
