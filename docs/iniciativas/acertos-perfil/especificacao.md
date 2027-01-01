@@ -1,7 +1,7 @@
 # Acertos em perfil e registros
 
 Status: pronto para merge
-Pedido em: 01/01/2027 (fila de atividades) · Branch: claude/project-thread-z11c7i · PR:
+Pedido em: 01/01/2027 (fila de atividades) · Branch: claude/project-thread-z11c7i · PR: https://github.com/gabrielpms/coops-dp/pull/196
 
 ## Pedido
 
