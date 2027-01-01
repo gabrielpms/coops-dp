@@ -5,7 +5,7 @@ import { again } from './privacy/retry';
 const fields = { id: true, name: true, responsibilities: true } as const;
 const active = { select: { people: { where: { deletedAt: null } } } } as const;
 
-/** Posições do projeto, com quantas pessoas ativas há em cada posição e nível. Só para managers. */
+/** Posições do projeto, com quantas pessoas ativas há em cada posição e nível. Só para a Administração. */
 export async function loadPositions(projectId: string): Promise<PositionView[]> {
   const positions = await db.jobPosition.findMany({
     where: { projectId }, orderBy: { createdAt: 'asc' },
@@ -14,7 +14,12 @@ export async function loadPositions(projectId: string): Promise<PositionView[]> 
   return positions.map(({ _count, levels, ...p }) => ({ ...p, people: _count.people, levels: levels.map(({ _count: c, ...l }) => ({ ...l, people: c.people })) }));
 }
 
-/** Posição e nível de uma pessoa. Quem chama confere o acesso: só ela e os managers do projeto podem ver. */
+/** Posições do projeto para escolher a de uma pessoa, sem quantas pessoas há em cada uma. Só para managers. */
+export const loadPositionOptions = (projectId: string): Promise<PositionView[]> => db.jobPosition.findMany({
+  where: { projectId }, orderBy: { createdAt: 'asc' }, select: { ...fields, levels: { orderBy: { order: 'asc' }, select: fields } },
+});
+
+/** Posição e nível de uma pessoa, com todos os níveis da posição dela. Quem chama confere o acesso: só ela e os managers do projeto podem ver. */
 export async function loadPersonPosition(personId: string): Promise<PersonPosition | null> {
   const p = await db.person.findUnique({ where: { id: personId }, select: { levelId: true, position: { select: { ...fields, levels: { orderBy: { order: 'asc' }, select: fields } } } } });
   return p && personPosition(p.position, p.levelId);

@@ -6,16 +6,16 @@ import { lowHealth } from '@/lib/signals';
 import { projectCycle } from '@/lib/projectCycle';
 import { ProfileClient } from './ProfileClient';
 import { PositionArea } from '@/components/person/PositionArea';
-import { loadPersonPosition, loadPositions } from '@/lib/positionData';
+import { loadPersonPosition, loadPositionOptions } from '@/lib/positionData';
 import { carryTitle, pendingCarry } from '@/lib/journeyCarry';
 import { cycleProgress, parseActivities } from '@/lib/journeyProgress';
 
 /** Objetivos do ciclo com as atividades já lidas, para calcular o progresso. */
 const objectivesOf = (goals: { kind: string; progress: number; activities: unknown }[]) => goals.filter((g) => g.kind === 'OBJETIVO').map((g) => ({ progress: g.progress, activities: parseActivities(g.activities) }));
 
-/** Posição e nível. A lista de posições, com quantas pessoas há em cada uma, só sai daqui para o manager no perfil de outra pessoa. */
+/** Posição e nível. A lista de posições do projeto só sai daqui para o manager no perfil de outra pessoa. */
 const positionProps = async (projectId: string, personId: string, isOwn: boolean, isManager: boolean) => {
-  const [position, positions, count] = await Promise.all([loadPersonPosition(personId), isManager && !isOwn ? loadPositions(projectId) : null, isOwn && !isManager ? db.jobPosition.count({ where: { projectId } }) : 0]);
+  const [position, positions, count] = await Promise.all([loadPersonPosition(personId), isManager && !isOwn ? loadPositionOptions(projectId) : null, isOwn && !isManager ? db.jobPosition.count({ where: { projectId } }) : 0]);
   return { position, positions, projectHasPositions: count > 0 };
 };
 

@@ -14,7 +14,7 @@ vi.mock('@/lib/team', () => ({ requireManagerOfProject: vi.fn(async () => s.deni
 import { PUT } from '@/app/api/projects/[id]/people/[personId]/position/route';
 import { present } from '@/lib/notifications/present';
 import { personPosition, type PositionView } from '@/lib/positions';
-import { loadPersonPosition, loadPositions } from '@/lib/positionData';
+import { loadPersonPosition, loadPositionOptions, loadPositions } from '@/lib/positionData';
 import { eraseAccount } from '@/lib/privacy/erase';
 import type { MyData } from '@/lib/privacy/export';
 import { toHtml } from '@/lib/privacy/exportHtml';
@@ -23,16 +23,16 @@ const level = (id: string, over = {}) => ({ id, name: `Nível ${id}`, responsibi
 const ladder: PositionView = { id: 'pos', name: 'Product Designer', responsibilities: 'Desenha.', levels: [level('a', { people: 3 }), level('b'), level('c')], people: 5 };
 
 describe('posição da pessoa · regras', () => {
-  it('traz o nível atual e o próximo na ordem da escada', () => {
-    expect(personPosition(ladder, 'a')).toEqual({ id: 'pos', name: 'Product Designer', responsibilities: 'Desenha.', level: level('a'), next: level('b'), step: 1, total: 3 });
-    expect(personPosition({ ...ladder, levels: [level('b'), level('a'), level('c')] }, 'a')).toMatchObject({ next: { id: 'c' }, step: 2 });
+  it('traz o nível atual, o próximo e todos os níveis na ordem da escada', () => {
+    expect(personPosition(ladder, 'a')).toEqual({ id: 'pos', name: 'Product Designer', responsibilities: 'Desenha.', level: level('a'), next: level('b'), levels: [level('a'), level('b'), level('c')], step: 1, total: 3 });
+    expect(personPosition({ ...ladder, levels: [level('b'), level('a'), level('c')] }, 'a')).toMatchObject({ next: { id: 'c' }, levels: [{ id: 'b' }, { id: 'a' }, { id: 'c' }], step: 2 });
   });
   it('no nível mais alto, e em posição de um nível só, não há próximo', () => {
     expect(personPosition(ladder, 'c')).toMatchObject({ level: { id: 'c' }, next: null, step: 3, total: 3 });
     expect(personPosition({ ...ladder, levels: [level('a')] }, 'a')).toMatchObject({ next: null, step: 1, total: 1 });
   });
-  it('sem nível, ou com nível de outra posição, fica só a posição', () => {
-    for (const id of [null, 'z']) expect(personPosition(ladder, id)).toMatchObject({ name: 'Product Designer', level: null, next: null, step: 0, total: 3 });
+  it('sem nível, ou com nível de outra posição, fica a posição com a escada dela', () => {
+    for (const id of [null, 'z']) expect(personPosition(ladder, id)).toMatchObject({ name: 'Product Designer', level: null, next: null, levels: [level('a'), level('b'), level('c')], step: 0, total: 3 });
   });
   it('sem posição, nada; e quantas pessoas há em cada nível nunca sai', () => {
     expect(personPosition(null, null)).toBeNull();
@@ -48,9 +48,17 @@ describe('posição da pessoa · leitura', () => {
     const q = (findMany.mock.calls as any)[0][0], active = { select: { people: { where: { deletedAt: null } } } };
     expect(q).toMatchObject({ where: { projectId: 'p1' }, orderBy: { createdAt: 'asc' }, select: { _count: active, levels: { orderBy: { order: 'asc' }, select: { _count: active } } } });
   });
+  it('o perfil recebe as posições do projeto sem pedir a contagem', async () => {
+    const findMany = vi.fn(async () => []);
+    s.db.jobPosition = { findMany };
+    await loadPositionOptions('p1');
+    const q = (findMany.mock.calls as any)[0][0];
+    expect(q).toMatchObject({ where: { projectId: 'p1' }, orderBy: { createdAt: 'asc' }, select: { name: true, levels: { orderBy: { order: 'asc' }, select: { name: true } } } });
+    expect(JSON.stringify(q)).not.toMatch(/_count|people/);
+  });
   it('a do perfil sai pronta; pessoa que não existe dá null', async () => {
     s.db.person = { findUnique: vi.fn(async () => ({ levelId: 'b', position: ladder })) };
-    expect(await loadPersonPosition('pe1')).toMatchObject({ level: { id: 'b' }, next: { id: 'c' } });
+    expect(await loadPersonPosition('pe1')).toMatchObject({ level: { id: 'b' }, next: { id: 'c' }, levels: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] });
     s.db.person.findUnique = vi.fn(async () => null);
     expect(await loadPersonPosition('x')).toBeNull();
   });
