@@ -32,7 +32,18 @@ export function IniciativasClient({ user, project, items, people, me, draft: d0 
   const [deleted, setDeleted] = useState(false);
   // chegou de uma exclusão: diz uma vez, e o endereço sem o parâmetro não repete ao recarregar. A busca nova tira a carta excluída também do "voltar".
   useEffect(() => { if (new URLSearchParams(window.location.search).get('excluida') === '1') { setDeleted(true); window.history.replaceState(null, '', window.location.pathname); refresh(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (seen.has(items)) refresh(); else seen.add(items); }, [items, refresh]);
+  // Na lista guardada, só os totais são buscados: um refresh que falha faz o Next recarregar a página, e a pessoa perderia a lista. Valem para a lista `of`; uma nova já traz os seus.
+  const [totals, setTotals] = useState<{ of: InitiativeItem[]; counts: Record<string, number> } | null>(null);
+  useEffect(() => {
+    if (!seen.has(items)) { seen.add(items); return; }
+    let current = true;
+    fetch(`/api/projects/${project.id}/initiatives/comments`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (current && d?.counts) setTotals({ of: items, counts: d.counts }); })
+      .catch(() => {}); // sem aviso: a lista fica como estava
+    return () => { current = false; };
+  }, [items, project.id]);
+  const comments = (i: InitiativeItem) => (totals?.of === items ? totals.counts[i.id] ?? 0 : i.comments);
   const shown = items.filter((i) => i.status === tab);
   const { gridRef, capture } = useDeckEntry(shown.map((x) => x.id));
   const count = (s: 'ABERTA' | 'ENCERRADA') => items.filter((i) => i.status === s).length;
@@ -67,10 +78,10 @@ export function IniciativasClient({ user, project, items, people, me, draft: d0 
               <CardFoot lines={0}>
                 <span className="in-prob">{i.problem || 'Problema ainda não informado.'}</span>
                 {i.team.length > 0 && <span className="in-team" title={i.team.join(', ')}>Na mesa: {teamLine(i.team)}</span>}
-                {(i.createdBy || i.comments > 0) && (
+                {(i.createdBy || comments(i) > 0) && (
                   <span className="in-last">
                     {i.createdBy && <span className="in-by" title={`Aberta por ${i.createdBy}`}>Aberta por {i.createdBy}</span>}
-                    {i.comments > 0 && <span className="in-talk">{i.comments.toLocaleString('pt-BR')} {plural(i.comments, 'comentário', 'comentários')}</span>}
+                    {comments(i) > 0 && <span className="in-talk">{comments(i).toLocaleString('pt-BR')} {plural(comments(i), 'comentário', 'comentários')}</span>}
                   </span>
                 )}
               </CardFoot>
