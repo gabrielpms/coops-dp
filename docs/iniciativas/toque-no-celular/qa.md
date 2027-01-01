@@ -1,5 +1,17 @@
 # QA: Toque e leitura no celular
 
+## Rodada 4 · 01/01/2027 · APROVADO
+
+Os dois problemas da rodada 3 estão resolvidos em `0d18c89`. Conferi só a troca de carta e o foco, como manager e como IC, em 390 × 844 e 1280 × 900, sempre com a carta rolada até o fim antes de trocar.
+
+| Ponto | Resultado | Como foi verificado |
+|---|---|---|
+| A carta seguinte abre do topo | Passou | "Próxima" e "Anterior" por clique, "Próxima" por Enter e as setas do teclado: rolagem em 0, com título, valor e meta à vista |
+| O foco fica na carta | Passou | Com o foco em "Fechar", a seta leva o foco para a carta, e não para o corpo da página. Com o foco em "Próxima" ou "Anterior", ele continua no botão. Esc fecha e devolve o foco à carta da lista |
+| Page Down em seguida | Passou | Rola a carta depois de cada uma dessas trocas |
+
+Problemas: nenhum novo. Não testado: 360 px nesta rodada, aparelho real, Safari e a fala do leitor de tela. Não repeti os roteiros, tipos e `npm test` que o PM rodou neste código.
+
 ## Rodada 3 · 01/01/2027 · REPROVADO
 
 Carta aberta do Ecossistema sem dropdown, em `509a2c1`. A forma nova está certa, mas passar de carta depois de rolar abre a seguinte no fim do texto, sem título, valor nem meta à vista (critério 5).

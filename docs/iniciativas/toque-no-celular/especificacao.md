@@ -1,6 +1,6 @@
 # Toque e leitura no celular
 
-Status: teste (ajuste da carta do Ecossistema; o resto está na `main` pelo PR 203)
+Status: pronto para merge (ajuste da carta do Ecossistema; o resto está na `main` pelo PR 203)
 Pedido em: 01/01/2027 · Branch: claude/project-thread-m2eqbn · PR: https://github.com/gabrielpms/coops-dp/pull/203
 
 ## Pedido
