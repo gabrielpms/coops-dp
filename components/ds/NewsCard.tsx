@@ -28,7 +28,7 @@ export function NewsCard({ href, kicker, icon, color, at, title, detail, footer,
       <span className="coops-nvc__hd">
         <span className="coops-nvc__ic">{icon}</span>
         <span className="coops-nvc__k"><span>{kicker}</span><time dateTime={at} suppressHydrationWarning>{ago(at)}</time></span>
-        {!read && <span className="coops-nvc__new">NOVA</span>}
+        {!read && <span className="coops-seal">NOVA</span>}
       </span>
       <span className="coops-nvc__t">{title}</span>
       {detail && <span className="coops-nvc__d">{detail}</span>}

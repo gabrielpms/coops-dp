@@ -3,7 +3,7 @@ import { AddCard, CardFoot, CardKicker, CardTitle, CardTop, DeckPile } from '@/c
 import { FilterPill } from '@/components/ds/FilterPill';
 import { TextArea } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { FocusCard, FocusClose } from '@/components/ds/FocusCard';
@@ -30,15 +30,19 @@ const HINT: Record<EventKind, string> = { CHECKIN: 'Conversa 1:1 com resumo, ped
 const longDate = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return `${d} de ${MONTHS_LONG[m - 1]} de ${y}`; };
 /** Quem registrou vem antes: o autor é texto livre, e a carta corta o que não cabe. */
 const feedbackAuthor = (e: EventView) => `${e.selfRecorded ? `Registrado por ${e.selfRecorded} · ` : ''}${e.data.autor || 'Sem autor'}`;
+/** "CHECK-IN · 28 DEZ", no topo da carta aberta. */
+const kicker = (e: EventView) => `${EVENT_TYPE_LABEL[e.type].toUpperCase()} · ${e.date.slice(8, 10)} ${MONTHS[Number(e.date.slice(5, 7)) - 1]}${e.archived ? ' · ARQUIVADO' : ''}`;
 const LS = 'coops.filter.eventos';
 
-export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, isManager, events, drafts, retomada }: {
+export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, isManager, events, arrival, drafts, retomada }: {
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null }; /** avatar do líder da pessoa (sem líder, o dela mesma) */ leaderAvatar: AvatarConfig | null; projectId: string; isOwn: boolean; isManager: boolean; events: EventView[]; /** a novidade que trouxe a pessoa até aqui */ arrival: Arrival | null; drafts: Record<string, EventDraft | null>; /** o que o último check-in deixou em aberto (só para o manager) */ retomada: Retomada | null;
 }) {
   const { refresh, pending } = useCoopsRouter();
   const [filter, setFilter] = useState<string>('todos');
   const [sheet, setSheet] = useState<{ k: 'pick' } | { k: 'new'; kind: EventKind } | null>(null);
-  const [focus, setFocus] = useState<{ id: string; rect: DOMRect | null } | null>(null);
+  /** `news`: os comentários que ganham o selo; ficam aqui porque `arrival` volta a ser nulo no próximo refresh(). `n`: cada chegada abre uma carta nova. */
+  const [focus, setFocus] = useState<{ id: string; rect: DOMRect | null; news: string[]; n: number } | null>(null);
+  const [landing, setLanding] = useState<Arrival | null>(null);
   const [dr, setDr] = useState(drafts);
   const [com, setCom] = useState(''); const [comBusy, setComBusy] = useState(false); const [comErr, setComErr] = useState('');
   const [comOpen, setComOpen] = useState(false);
@@ -47,7 +51,23 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
   const commentsOf = (e: EventView) => [...e.comments, ...(local[e.id] ?? []).filter((c) => !e.comments.some((x) => x.id === c.id))];
   const lastEl = useRef<HTMLElement | null>(null);
   const fn = firstName(person.name);
-  useEffect(() => { try { const v = localStorage.getItem(LS); if (v) setFilter(v); } catch {} }, []);
+  const loaded = useRef(false), arrivals = useRef(0);
+  const firstNew = useRef<HTMLDivElement>(null), head = useRef<HTMLSpanElement>(null), title = useRef<HTMLHeadingElement>(null);
+  // o filtro salvo e a novidade entram juntos, para um não desfazer o outro. A troca de filtro da chegada não é gravada
+  useLayoutEffect(() => {
+    let f = filter;
+    if (!loaded.current) { loaded.current = true; try { f = localStorage.getItem(LS) || f; } catch {} }
+    const e = arrival && events.find((x) => x.id === arrival.eventId);
+    if (e && !(f === 'arquivados' ? e.archived : !e.archived && (f === 'todos' || f === e.type))) f = e.archived ? 'arquivados' : 'todos';
+    if (f !== filter) setFilter(f);
+    if (e) setLanding(arrival);
+    if (!arrival) return;
+    // depois da montagem, quando o Next já acompanha o histórico: senão refresh() pediria a novidade de novo
+    const t = window.setTimeout(() => { const u = new URL(window.location.href); u.searchParams.delete('novidade'); window.history.replaceState(null, '', u); }, 0);
+    return () => window.clearTimeout(t);
+    // só `arrival`: a mesma novidade, tocada de novo, chega em outro objeto
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [arrival]);
   const pick = (f: string) => { setFilter(f); try { localStorage.setItem(LS, f); } catch {} };
   const active = events.filter((e) => !e.archived), archived = events.filter((e) => e.archived);
   const base = filter === 'arquivados' ? archived : filter === 'todos' ? active : active.filter((e) => e.type === filter);
@@ -55,6 +75,24 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
   const types: [string, string, number][] = [['todos', 'Todos', active.length], ...(['CHECKIN', 'FEEDBACK', 'ENTREGA', 'PROMOCAO', 'MERITO', 'MUDANCA_TIME'] as Type[]).map((t) => [t, EVENT_TYPE_LABEL[t], active.filter((e) => e.type === t).length] as [string, string, number])];
   if (archived.length) types.push(['arquivados', 'Arquivados', archived.length]);
   const cur = focus ? events.find((e) => e.id === focus.id) : null;
+  const openCard = (id: string, el: HTMLElement, news: string[] = []) => { lastEl.current = el; setCom(''); setComErr(''); setComOpen(false); setFocus({ id, rect: el.getBoundingClientRect(), news, n: ++arrivals.current }); };
+  // a chegada pela novidade, com a lista já no filtro certo: rola até a carta do registro e abre a partir dela
+  useLayoutEffect(() => {
+    const el = landing && gridRef.current?.querySelector<HTMLElement>(`[data-card-id="${CSS.escape(landing.eventId)}"] .coops-front`);
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    el.focus({ preventScroll: true });
+    openCard(landing.eventId, el, landing.newComments);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [landing]);
+  // o topo fixo mostra o título quando o h2 passa para trás dele; roda depois de a FocusCard rolar até o comentário
+  useLayoutEffect(() => {
+    const box = head.current?.closest('.coops-focus'), bar = head.current?.parentElement;
+    if (!box || !bar) return;
+    const mini = () => head.current?.toggleAttribute('data-mini', !!title.current && title.current.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom);
+    mini(); box.addEventListener('scroll', mini, { passive: true });
+    return () => box.removeEventListener('scroll', mini);
+  }, [focus]);
   const canNew = isManager || isOwn;
   const open = () => (isManager ? setSheet({ k: 'pick' }) : setSheet({ k: 'new', kind: 'FEEDBACK' }));
 
@@ -87,7 +125,7 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
         </div>
         <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 'var(--sp-28)' }}>
           {base.map((e) => (
-            <DeckPile key={e.id} cardId={e.id} bg={e.archived ? 'var(--ink-300)' : COLOR[e.type]} frontClass={e.type === 'PROMOCAO' ? 'ev-promo' : ''} aria={`Abrir o registro ${e.title}`} onClick={(ev) => { lastEl.current = ev.currentTarget; setCom(''); setComErr(''); setComOpen(false); setFocus({ id: e.id, rect: ev.currentTarget.getBoundingClientRect() }); }}>
+            <DeckPile key={e.id} cardId={e.id} bg={e.archived ? 'var(--ink-300)' : COLOR[e.type]} frontClass={e.type === 'PROMOCAO' ? 'ev-promo' : ''} aria={`Abrir o registro ${e.title}`} onClick={(ev) => openCard(e.id, ev.currentTarget)}>
               <CardTop icon={<EventTypeIcon type={e.type} />} big={e.date.slice(8, 10)} bigLabel={MONTHS[Number(e.date.slice(5, 7)) - 1]} />
               <CardKicker>REGISTROS · {EVENT_TYPE_LABEL[e.type].toUpperCase()}{e.archived ? ' · ARQUIVADO' : ''}</CardKicker>
               <CardTitle>{e.title}</CardTitle>
@@ -110,13 +148,16 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
       {sheet?.k === 'new' && <EventDeck key={sheet.kind} personId={person.id} personName={isOwn ? 'você' : fn} kind={sheet.kind} retomada={retomada} onStale={refresh} refreshing={pending} draft={dr[sheet.kind]} onDraftChange={(d) => setDr((x) => ({ ...x, [sheet.kind]: d }))} onChangeType={() => (isManager ? setSheet({ k: 'pick' }) : setSheet(null))} onClose={() => setSheet(null)} onSaved={() => { capture(); setSheet(null); refresh(); }} />}
 
       {cur && focus && (
-        <FocusCard origin={focus.rect} bg={cur.archived ? 'var(--ink-300)' : COLOR[cur.type]} ariaLabel={cur.title} extraClass={cur.type === 'PROMOCAO' ? 'ev-promo' : undefined} onClose={() => { setFocus(null); lastEl.current?.focus?.(); }}>
+        <FocusCard key={focus.n} startAt={firstNew} returnFocus={lastEl} origin={focus.rect} bg={cur.archived ? 'var(--ink-300)' : COLOR[cur.type]} ariaLabel={cur.title} extraClass={cur.type === 'PROMOCAO' ? 'ev-promo' : undefined} onClose={() => setFocus((f) => (f === focus ? null : f))}>
           <div className="coops-fx-body" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--sp-12)' }}>
-            <span style={label(11, '0.08em')}>DECK DE REGISTROS › {EVENT_TYPE_LABEL[cur.type].toUpperCase()} · {cur.date.slice(8, 10)} {MONTHS[Number(cur.date.slice(5, 7)) - 1]}</span>
-            <FocusClose onClick={() => { setFocus(null); lastEl.current?.focus?.(); }} />
+            <span ref={head} className="ev-hd">
+              <span style={label(11, '0.08em')}>DECK DE REGISTROS › {kicker(cur)}</span>
+              <span className="ev-mini" aria-hidden="true"><span style={label(11, '0.08em')}>{kicker(cur)}</span><b>{cur.title}</b></span>
+            </span>
+            <FocusClose onClick={() => setFocus(null)} />
           </div>
-          <h2 style={{ margin: 0, fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{cur.title}</h2>
+          <h2 ref={title} style={{ margin: 0, fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{cur.title}</h2>
           {(cur.type === 'PROMOCAO' || cur.type === 'MERITO') && <CelebrationStage kind={cur.type} person={{ ...DEFAULT_AVATAR_CFG, ...(person.avatar ?? {}) }} other={{ ...DEFAULT_AVATAR_CFG, ...(leaderAvatar ?? person.avatar ?? {}) }} />}
           <span style={{ fontSize: 'var(--fs-13)' }}>{longDate(cur.date)}</span>
           {cur.data.body && <p style={{ margin: 0, fontSize: 'var(--fs-15)', lineHeight: 1.5 }}>{cur.type === 'CHECKIN' ? <><b style={label(11)}>RESUMO DA CONVERSA</b><br /></> : null}{cur.data.body}</p>}
@@ -133,16 +174,16 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
               </button>
               {/* os comentários ficam sempre à vista; só o campo de novo comentário abre e fecha */}
               {commentsOf(cur).length > 0 && <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
-  {commentsOf(cur).map((c) => <div key={c.id} style={{ borderRadius: 'var(--r-12)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: '8px 12px' }}><span style={{ fontSize: 'var(--fs-12)' }}><b>{c.authorName}</b> · {longDate(c.createdAt.slice(0, 10))}</span><br /><span style={{ fontSize: 'var(--fs-14)' }}>{c.text}</span></div>)}
+  {commentsOf(cur).map((c) => { const isNew = focus.news.includes(c.id); return <div key={c.id} ref={c.id === focus.news[0] ? firstNew : undefined} tabIndex={isNew ? -1 : undefined} className="ev-co" style={{ borderRadius: 'var(--r-12)', background: isNew ? 'var(--paper)' : 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: '8px 12px' }}>{isNew && <span className="coops-seal ev-new">NOVO</span>}<span style={{ fontSize: 'var(--fs-12)' }}><b>{c.authorName}</b> · {longDate(c.createdAt.slice(0, 10))}</span><br /><span style={{ fontSize: 'var(--fs-14)' }}>{c.text}</span></div>; })}
               </div>}
               {comOpen && <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)', animation: 'evComIn 280ms cubic-bezier(.22,1,.36,1) both' }}>
   <TextArea compact aria-label="Adicionar comentário" value={com} onChange={(e) => { setCom(e.target.value); setComErr(''); }} placeholder="Adicionar comentário" style={{ minHeight: 70 }} />
   {comErr && <span role="alert" style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>{comErr}</span>}
               </div>}
-              <div className="coops-fx-foot" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)', paddingTop: 14, paddingBottom: 16 }}>
+              {(comOpen || isManager || cur.mine) && <div className="coops-fx-foot" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)', paddingTop: 14, paddingBottom: 16 }}>
                 {comOpen && <Button variant="dark" size="compact" disabled={comBusy} onClick={() => publish(cur)} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)' }}>{comBusy && <Spinner />}Publicar</Button>}
                 {(isManager || cur.mine) && (cur.archived ? <Button variant="outline" size="compact" onClick={() => archive(cur, false)}>Desarquivar</Button> : <Button variant="outline" size="compact" onClick={() => archive(cur, true)}>Arquivar</Button>)}
-              </div>
+              </div>}
             </div>
           )}
           </div>

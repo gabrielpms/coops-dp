@@ -1,6 +1,6 @@
 # A novidade abre o registro certo
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 01/01/2027 · Branch: claude/project-thread-44kmvq · PR:
 
 ## Pedido

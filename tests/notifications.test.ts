@@ -25,7 +25,7 @@ vi.mock('@/lib/db', () => {
     project: { findFirst: vi.fn(async () => ({ id: 'p1', ownerId: 'dono' })) },
     user: { findFirst: vi.fn(async () => (s.active ? { id: 'x' } : null)) },
     person: { findFirst: vi.fn(async () => ({ id: 'pe1', projectId: 'p1', userId: 'designer', name: 'Bia', reportsTo: s.lead ? [{ leadership: { person: { userId: s.lead } } }] : [] })) },
-    eventComment: { findMany: vi.fn(async ({ where: w, take }: any) => s.comments.filter((c) => c.eventId === w.eventId && c.authorId !== w.authorId.not && c.createdAt <= w.createdAt.lte).sort((a, b) => b.createdAt - a.createdAt).slice(0, take)) },
+    eventComment: { findMany: vi.fn(async ({ where: w, take }: any) => s.comments.filter((c) => c.eventId === w.eventId && (typeof w.authorId === 'string' ? c.authorId === w.authorId : c.authorId !== w.authorId.not) && c.createdAt <= w.createdAt.lte).sort((a, b) => b.createdAt - a.createdAt).slice(0, take)) },
     personEvent: { findFirst: vi.fn(async ({ where: w }: any) => s.events.find((e) => e.id === w.id && e.personId === w.personId) ?? null), findMany: vi.fn(async () => []), create: vi.fn(async ({ data }: any) => ({ id: 'ev1', ...data })) },
     delivery: { findMany: vi.fn(async () => []) },
     draft: { deleteMany: vi.fn(async () => ({})) },
@@ -190,7 +190,7 @@ describe('novidades · a chegada no registro', () => {
   const at = (min: number) => new Date(Date.UTC(2027, 0, 1, 12, min));
   const nota = (o: object = {}) => { s.rows = [{ id: 'n1', userId: 'designer', personId: 'pe1', type: 'COMENTARIO', targetId: 'ev1', count: 1, lastAt: at(10), ...o }]; };
   const c = (id: string, min: number, authorId = 'gestor', eventId = 'ev1') => ({ id, eventId, authorId, createdAt: at(min) });
-  beforeEach(() => { nota(); s.events = [{ id: 'ev1', personId: 'pe1' }, { id: 'ev2', personId: 'pe2' }]; s.comments = [c('c1', 1), c('c2', 2)]; });
+  beforeEach(() => { nota(); s.events = [{ id: 'ev1', personId: 'pe1', person: { userId: 'designer' } }, { id: 'ev2', personId: 'pe2', person: { userId: 'outro' } }]; s.comments = [c('c1', 1), c('c2', 2)]; });
 
   it('a dona da novidade recebe o registro e o comentário novo', async () => {
     expect(await arrivalOf('designer', 'pe1', 'n1')).toEqual({ id: 'n1', eventId: 'ev1', newComments: ['c2'] });
@@ -210,6 +210,15 @@ describe('novidades · a chegada no registro', () => {
     nota({ count: 2 });
     s.comments = [c('c1', 1), c('c2', 2), c('meu', 3, 'designer'), c('c3', 4), c('meu2', 5, 'designer'), c('fora', 6, 'gestor', 'ev2')];
     expect((await arrivalOf('designer', 'pe1', 'n1'))?.newComments).toEqual(['c2', 'c3']);
+  });
+  it('quem não é a pessoa do perfil só recebe os comentários dela, e não os de outro manager', async () => {
+    nota({ userId: 'gestor', count: 2 });
+    s.comments = [c('c1', 1, 'designer'), c('meu', 2), c('c2', 3, 'designer'), c('c3', 4, 'designer'), c('caio', 5, 'outro-gestor')];
+    expect((await arrivalOf('gestor', 'pe1', 'n1'))?.newComments).toEqual(['c2', 'c3']);
+  });
+  it('perfil sem conta: abre o registro, sem comentário novo', async () => {
+    nota({ userId: 'gestor' }); s.events[0].person.userId = null;
+    expect(await arrivalOf('gestor', 'pe1', 'n1')).toEqual({ id: 'n1', eventId: 'ev1', newComments: [] });
   });
   it('o comentário gravado no instante de `lastAt` entra; o posterior, não', async () => {
     nota({ count: 2 });

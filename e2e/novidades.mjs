@@ -156,9 +156,9 @@ async function telas() {
   await p.keyboard.press('Escape'); await at(p, '.coops-nvb');
   // 7: cada carta do designer, clicada a partir do perfil
   for (const [k, end, text] of [['COMENTÁRIO', 'eventos', 'Registros'], ['EVENTOS', 'eventos', 'Registros'], ['SKILLS', 'skills', 'Autoavaliação de skills'], ['JORNADA', 'jornada', 'Conduzir a descoberta']]) {
-    await p.goto(BASE + joana.page); await lbl(p, /não lida/); const n = await unread(joana); await sheet(p); await card(p, k).click(); await p.waitForURL('**' + joana.page + '/' + end); await settled(p);
+    await p.goto(BASE + joana.page); await lbl(p, /não lida/); const n = await unread(joana); await sheet(p); await card(p, k).click(); await p.waitForURL((u) => u.pathname === `${joana.page}/${end}`); await settled(p);
     const shown = await p.getByText(text).first().waitFor({ timeout: 8000 }).then(() => true, () => false); ok(`7 carta ${k} abre ${end}, marca uma e fecha a folha`, shown && await until(async () => await unread(joana) === n - 1), await unread(joana));
-    if (k === 'COMENTÁRIO') { await p.screenshot({ path: S + 'carta-comentario.png' }); await p.locator('[aria-label="Abrir o registro Prioridades do trimestre"]').click(); ok('7 o comentário está lá', await p.getByText('Vamos nessa').waitFor().then(() => true, () => false)); }
+    if (k === 'COMENTÁRIO') { await p.screenshot({ path: S + 'carta-comentario.png' }); ok('7 o registro comentado já está aberto, no comentário', await p.getByRole('dialog', { name: 'Prioridades do trimestre' }).getByText('Vamos nessa').waitFor().then(() => true, () => false)); }
     await p.reload(); ok(`7 ${k} continua lida depois de recarregar`, await lbl(p, n - 1 ? new RegExp(`: ${n - 1} não`) : /nenhuma/));
   }
   // 7: marcar todas
@@ -215,7 +215,7 @@ async function corridas() {
   await lia.api('POST', `${joana.p}/events/${ev}/comments`, { text: 'Chegou agora' }); await back(p); await sheet(p); await card(p, 'COMENTÁRIO').click(); await settled(p); await p.waitForTimeout(1500); r = await texts(); ok('Eventos: o comentário novo aparece sem recarregar', r.n === '3' && r.mine === 1 && await p.getByText('Chegou agora').count() === 1, r); await shut();
   // a resposta da atualização sai antes do comentário e chega depois
   const slow = (ms) => p.route((u) => u.searchParams.has('_rsc'), async (x) => { const q = await x.fetch().catch(() => null); await wait(ms); if (q) await x.fulfill({ response: q }).catch(() => {}); else await x.abort().catch(() => {}); });
-  await lia.api('POST', `${joana.p}/events/${ev}/comments`, { text: 'Mais uma' }); await back(p); await slow(3500); await sheet(p); await card(p, 'COMENTÁRIO').click(); await settled(p); await p.locator(T).click(); await p.waitForTimeout(500); await write('Durante'); await p.getByText('Durante', { exact: true }).waitFor(); await p.waitForTimeout(4000);
+  await lia.api('POST', `${joana.p}/events/${ev}/comments`, { text: 'Mais uma' }); await back(p); await slow(3500); await sheet(p); await card(p, 'COMENTÁRIO').click(); await until(async () => await p.locator('.coops-sheet').count() === 0); await p.locator(T).click(); await p.waitForTimeout(500); await write('Durante'); await p.getByText('Durante', { exact: true }).waitFor(); await p.waitForTimeout(4000); ok('Eventos: a novidade que chega com o registro aberto toma o lugar dele, no comentário novo', await p.locator('.coops-focus').count() === 1 && await at(p, '.ev-co:has(.ev-new)'));
   ok('Eventos: comentário publicado enquanto a tela se atualiza continua na tela', await p.getByText('Durante', { exact: true }).count() === 1, 'gravado no banco: ' + await db.eventComment.count({ where: { eventId: ev, text: 'Durante' } })); await p.screenshot({ path: S + 'comentario-durante.png' }); await p.unrouteAll();
   // Skills
   const note = (i, n) => p.getByRole('button', { name: `Skill ${i}: nota ${n}`, exact: true }), on = async (i, n) => await note(i, n).getAttribute('aria-pressed') === 'true', saved = async (i) => (await db.skillRating.findFirst({ where: { personId: joana.pid, skillId: skills[i - 1].id } }))?.selfScore;
