@@ -72,12 +72,12 @@ html{scroll-behavior:smooth}
 .dd{display:flex;flex-direction:column;gap:16px}
 .dd .nm{color:var(--lilac-300)}.dd>.nm{margin-top:12px}
 .dd .am{min-height:52px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-.dd-prom{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.dd-prom{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
 .dd-prom>div{background:var(--ink-800);border:1.5px solid var(--ink-600);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.4}
 .dd-prom b{font-size:15px}.dd-prom>div>span{color:var(--ink-300)}
 .dd-mini{width:38px;height:50px;border-radius:10px;background:var(--deck-skills);display:flex;align-items:center;justify-content:center}
 .dd-link{color:var(--lilac-300);font-weight:600;text-decoration:underline}
-.dd-ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;align-items:start}
+.dd-ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px;align-items:start}
 .dd-ex>div{border:1.5px solid var(--ink-600);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .dd-ex .ds-card{width:100%}.dd-ex .ds-long{font-size:14px;line-height:1.4}
 .dd-pares{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}

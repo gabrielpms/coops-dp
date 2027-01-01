@@ -1,8 +1,11 @@
 // Abertura de detalhes (docs/iniciativas/abertura-de-detalhes): suposições, participantes e a seção de /ds abrem na carta em foco.
 // O texto longo está em iniciativas-textos-trava.mjs, e os comentários do registro, em eventos-flow.mjs e acertos-perfil.mjs.
 // Os números entre parênteses são os critérios de aceite. Capturas: SHOTS=/pasta.
+import { readdirSync } from 'node:fs';
 import { ate, BASE, cabe, comMesa, confere, db, dona, foto, joana, pr, R, roda, url } from './apoio/iniciativas.mjs';
 
+// O /ds comum é vazio no servidor de produção, o que os roteiros usam: o conteúdo está no endereço longo, app/ds-<token>.
+const DS = `${BASE}/${readdirSync(new URL('../app/', import.meta.url)).find((n) => n.startsWith('ds-'))}`;
 const F = '.coops-focus', NOMES = ['Bruno Sá', 'Rafael Nunes', 'Lívia Monteiro', 'Beatriz Albuquerque Fontes de Vasconcelos', 'Caio Prado', 'Ana Reis'];
 const foco = (p) => p.locator(F);
 /** Onde está cada coisa da página: abrir um detalhe não pode mudar nada disto. */
@@ -64,7 +67,7 @@ async function participantes() {
 }
 
 async function ds() {
-  const p = await dona.aba(); await p.goto(`${BASE}/ds`); const s = p.locator('#como-os-detalhes-abrem'); await s.scrollIntoViewIfNeeded();
+  const p = await dona.aba(); await p.goto(DS); const s = p.locator('#como-os-detalhes-abrem'); await s.scrollIntoViewIfNeeded();
   for (const [nome, botao, titulo] of [['tag', s.locator('.ds-open:has-text("Designer II")').first(), 'Designer II'], ['suposições', s.locator('.ds-open:has-text("Suposições")'), 'Suposições do agente'], ['texto', s.locator('.ds-open:has-text("e mais 3")'), '9 pessoas na mesa'], ['LongText', s.locator('.ds-open[aria-label^="Ver tudo:"]'), 'Quem abre a conta: a própria pessoa ou alguém por ela?'], ['Card', s.locator('button.ds-card'), 'Usabilidade']]) {
     await botao.click(); confere(`(7) /ds, ${nome}: o exemplo abre`, await foco(p).locator('h2').innerText(), titulo); await p.waitForTimeout(450); await foto(p, `ds-${nome}`, false); await p.keyboard.press('Escape'); await foco(p).waitFor({ state: 'detached' }); confere(`(7) /ds, ${nome}: o foco volta`, await botao.evaluate((e) => e === document.activeElement));
   }

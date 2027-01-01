@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { ICP } from '@/components/ds/icons/SquadDeckIcons';
-import { FocusCard } from '@/components/ds/FocusCard';
+import { FocusBody, FocusCard } from '@/components/ds/FocusCard';
 import { Avatar, type AvatarConfig } from '@/components/avatar/Avatar';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { SquadCardDeck, formOf, type CardDraft } from '@/components/squad/SquadCardDeck';
@@ -128,8 +128,7 @@ export function SquadDeckClient({ user, projectId, squad, deck, isManager, cards
 
       {cur && focus && (
         <FocusCard origin={focus.rect} bg={cur.status === 'ENCERRADA' ? 'var(--ink-300)' : meta.color} ariaLabel={cur.title} onClose={() => { setFocus(null); lastEl.current?.focus?.(); }}>
-          <span style={label(11, '0.08em')}>{meta.title.toUpperCase()}{cur.status === 'ENCERRADA' ? ' · ENCERRADA' : ''}</span>
-          <h2 style={{ margin: 0, fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{cur.title}</h2>
+          {(close) => <FocusBody kicker={`${meta.title.toUpperCase()}${cur.status === 'ENCERRADA' ? ' · ENCERRADA' : ''}`} title={cur.title} close={close}>
           {cur.deck === 'DESAFIO' && <Block k="CENÁRIO ATUAL" v={cur.data.cenario} />}
           {cur.deck === 'FRENTE' && <>{personOf(cur.championPersonId) ? <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-10)' }}><span style={{ lineHeight: 0, borderRadius: '50%', border: '2px solid var(--ink-900)' }}><Avatar {...DEFAULT_AVATAR_CFG} {...(personOf(cur.championPersonId)!.avatar ?? {})} crown size={44} label="" /></span><span><span style={label(11)}>CHAMPION DA FRENTE</span><br /><b>{personOf(cur.championPersonId)!.name}</b></span></div> : <span style={{ fontSize: 'var(--fs-14)' }}>Sem champion por agora</span>}<Block k="O QUE ELA FAZ" v={cur.data.oque} /><Block k="IMPACTO DESEJADO" v={cur.data.impacto} /></>}
           {cur.deck === 'ESTRATEGIA' && <><Block k="DECLARAÇÃO DA ESTRATÉGIA" v={cur.data.texto} /><Block k="COMO O TIME SE PARECE AGORA" v={cur.data.agora} /><Block k="COMO VAI SE PARECER NO FUTURO" v={cur.data.futuro} />{[cur.data.h1, cur.data.h2, cur.data.h3].some(Boolean) && <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}><span style={label(11)}>HORIZONTES · O QUE FAREMOS EM CADA ETAPA</span>{[cur.data.h1, cur.data.h2, cur.data.h3].map((h, i) => h ? <div key={i} style={{ display: 'flex', gap: 'var(--sp-10)', alignItems: 'baseline', fontSize: 'var(--fs-14)' }}><span style={{ ...label(11), border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '2px 8px' }}>H{i + 1}</span>{h}</div> : null)}</div>}</>}
@@ -145,6 +144,7 @@ export function SquadDeckClient({ user, projectId, squad, deck, isManager, cards
             {cur.status === 'ABERTA' ? <Btn onClick={() => setStatus(cur, 'ENCERRADA')}>Encerrar</Btn> : <Btn onClick={() => setStatus(cur, 'ABERTA')}>Reabrir</Btn>}
             <Btn onClick={() => remove(cur)}>Remover</Btn>
           </div> : <span style={{ fontSize: 'var(--fs-13)' }}>Você está vendo como time. Só o manager edita.</span>}
+          </FocusBody>}
         </FocusCard>
       )}
       {edit && <SquadCardDeck key={edit.card?.id ?? 'new'} squadId={squad.id} deck={deck} editing={edit.card} people={people} challenges={challenges} draft={draft} onDraftChange={setDraft} onClose={() => setEdit(null)} onSaved={done} />}
