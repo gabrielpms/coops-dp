@@ -1,11 +1,13 @@
 # Pessoa ligada a posição e nível
 
-Status: pronto para merge
+Status: design
 Pedido em: 01/01/2027 (fila de atividades, antecipada pelo Gabriel) · Branch: claude/project-thread-maywov · PR: https://github.com/gabrielpms/coops-dp/pull/200
 
 ## Pedido
 
 "Pessoa ligada a posição e nível", de `docs/ATIVIDADES.md`: "Cada pessoa ganha uma posição e um nível, e o perfil mostra o que falta para o próximo. O IC e o manager veem a mesma coisa." Em 01/01/2027, o Gabriel pediu para antecipar as atividades previstas para durante o beta.
+
+Ajuste pedido pelo Gabriel em 01/01/2027, ao ver a área pronta: "Acho que a posição tem que ficar dentro do hero e o próximo nível mostra quando usuário clica na tag, mostrando nível atual e o que falta pro próximo. Tem mais alguma informação relevante que poderia estar aqui?"
 
 ## Problema e objetivo
 
@@ -20,7 +22,7 @@ O manager já cadastra posições, níveis e o que cada nível entrega, mas esse
 ## O que entra
 
 1. No perfil de outra pessoa, o manager escolhe a posição e o nível em um deck curto (posição, nível, resumo). Também muda e tira.
-2. O perfil ganha uma área com a posição, o nível atual com o que ele entrega, e o próximo com o que se espera. A pessoa e os managers leem o mesmo conteúdo; só o manager vê as ações.
+2. O banner do perfil ganha uma tag com a posição e o nível. Tocar nela abre o nível atual, com o que ele entrega, e o que falta para o próximo. Ali também ficam as responsabilidades da posição e os objetivos do ciclo na Jornada. A pessoa e os managers leem o mesmo conteúdo; só o manager vê as ações. Não há mais área abaixo do banner.
 3. A pessoa recebe uma Novidade quando a posição ou o nível muda. A carta não diz qual é o nível, porque pode ser uma promoção, que é conversa para ter ao vivo.
 4. Na Administração, remover uma posição ou um nível com pessoas avisa quantas ficam sem ele. Voltam os textos que dizem que a pessoa vê o próprio nível e o próximo, tirados em 26/12 porque ainda não era verdade.
 5. "Baixar meus dados" inclui posição e nível. A exclusão de conta que guarda registros limpa os dois.
@@ -45,7 +47,7 @@ Abre depois: a promoção que atualiza o nível, o objetivo criado a partir do p
 ## Critérios de aceite
 
 1. Dado um manager no perfil de outra pessoa sem posição, em um projeto com posições, quando ele escolhe posição e nível e salva, então o perfil mostra os dois sem recarregar, e continuam lá depois de recarregar.
-2. A área mostra a posição, o nível atual com o que ele entrega e o próximo nível na ordem da escada, com o que se espera nele. O IC vê no próprio perfil o mesmo conteúdo, sem ações.
+2. A tag no banner mostra a posição e o nível. Tocar nela (ou usar o teclado) abre o detalhe, com a posição, o nível atual com o que ele entrega e o próximo nível na ordem da escada, com o que se espera nele. O IC vê no próprio perfil o mesmo conteúdo, sem ações.
 3. No nível mais alto, a área diz isso e não mostra um próximo. Em posição de um nível só, também.
 4. Nível atual ou próximo sem descrição aparece com "Sem descrição ainda."; o manager tem um caminho para a Administração do projeto.
 5. O manager muda o nível e tira a posição; ao abrir o deck, a escolha atual já está marcada. Trocar de posição no deck desmarca o nível, e não dá para seguir sem escolher um.
@@ -58,6 +60,9 @@ Abre depois: a promoção que atualiza o nível, o objetivo criado a partir do p
 12. "Baixar meus dados" traz posição e nível. Na exclusão com registros guardados, os dois ficam vazios.
 13. 1280 e 390 px sem rolagem lateral nem corte, com nome de posição (80), nível (40) e textos (2000) no limite. Alvos com ao menos 44 px, textos com ao menos 11 px, teclado, foco visível e movimento reduzido.
 14. O resto do perfil, a Administração e os decks vizinhos não mudam.
+15. O detalhe mostra as responsabilidades da posição e os objetivos da pessoa no ciclo atual, com o progresso e o caminho para a Jornada. Sem responsabilidades ou sem objetivos, não sobra espaço vazio nem rótulo solto. Fechar (botão, Esc, fora) devolve o foco à tag.
+
+Nos critérios 2 a 8, "área" passa a ser a tag e o detalhe que ela abre.
 
 ## Design
 
@@ -189,3 +194,5 @@ Dados pessoais: `lib/privacy/export.ts` ganha `posicao` e `nivel` em cada carta 
 - 01/01/2027 (PM): `docs/ATIVIDADES.md` não muda neste PR; a fila é atualizada à parte, porque há sete atividades em paralelo.
 - 01/01/2027 (PM, sobre o protótipo): aceitas a área entre o banner e os Power ups, o `?aba=posicoes` na Administração e a informação de conta no deck. As responsabilidades da posição ficam fora da área; é um próximo passo.
 - 01/01/2027 (designer e QA): telas prontas revistas sem ajustes, e os 14 critérios aprovados na primeira rodada ([qa.md](qa.md)). O rótulo de 10 px do resumo do deck fica para "Toque e leitura no celular".
+- 01/01/2027 (Gabriel): a posição fica dentro do banner, em uma tag, e o nível atual e o próximo abrem ao tocar nela. Substitui a área entre o banner e os Power ups, que não entra no ar.
+- 01/01/2027 (PM, sobre o que mais mostrar): entram as responsabilidades da posição, que o IC hoje não lê em lugar nenhum, e os objetivos do ciclo na Jornada, que a pessoa e os managers já veem. As skills com nota mais baixa ficam de fora: nenhum nível diz que skill ou nota ele pede, então a lista pareceria um requisito que não existe. "Desde quando está no nível" não existe nos dados, e a data do registro enganaria quem já estava no nível antes: só entra com a data informada pelo manager, se o Gabriel quiser.
