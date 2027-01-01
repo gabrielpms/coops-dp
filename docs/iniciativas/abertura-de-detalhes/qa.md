@@ -83,3 +83,17 @@ As três correções funcionam. Reprova por uma regressão que a correção da c
 - **Detalhe · `designer`**: no `/ds` em 1280 px, com as colunas mais estreitas, "Suposições do agente · 3" quebra em duas linhas dentro da etiqueta.
 - **GitHub, PR 214**: tipos, testes e build passaram. As três partes dos roteiros ainda rodavam na terceira e última consulta: **resultado não conferido**.
 - Impacto de Entregas: fica como está, por decisão do PM.
+
+## Rodada 3 · 01/01/2027 · commit a686506 · **APROVADO**
+
+A regressão da rodada 2 foi corrigida, e nenhum problema que reprove ficou aberto. Os 8 critérios passaram na rodada 1. Conferido aqui só o que mudou, como manager, no servidor de produção com o banco descartável, medindo e olhando as capturas:
+
+| Ponto | Resultado |
+|---|---|
+| Desafio com evidências longas dos quatro tipos, 390 e 1280 px | Etiquetas em uma linha, inclusive "FALA DE USUÁRIO" (127 × 20 px); link comprido quebra dentro da carta; nada vaza |
+| Estratégia com H1, H2 e H3 longos, 390 e 1280 px | Etiquetas em uma linha (33 × 20 px); nada vaza |
+| `/ds`, "Suposições · 3" | Uma linha em 390 e 1280 px |
+| Console | Limpo |
+
+- **GitHub, PR 214: não conferido pelo QA.** O PM confere antes de juntar; a aprovação supõe os roteiros verdes neste commit.
+- Continuam abertos, sem reprovar, os detalhes 5, 6 e 7 da rodada 1 e os cortes listados nela.

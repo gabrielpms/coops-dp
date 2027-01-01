@@ -1,6 +1,6 @@
 # Abertura de detalhes
 
-Status: teste
+Status: pronto para merge
 Pedido em: 01/01/2027 · Branch: claude/project-thread-hnbmc3 · PR: https://github.com/gabrielpms/coops-dp/pull/214
 
 ## Pedido
