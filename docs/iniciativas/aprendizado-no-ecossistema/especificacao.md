@@ -1,7 +1,7 @@
 # Aprendizado da iniciativa no Ecossistema
 
 Status: pronto para merge
-Pedido em: 01/01/2027 · Branch: claude/project-thread-rcpv1q · PR:
+Pedido em: 01/01/2027 · Branch: claude/project-thread-rcpv1q · PR: https://github.com/gabrielpms/coops-dp/pull/217
 
 ## Pedido
 
