@@ -221,7 +221,7 @@ export function ProjectDeck({ mode, projectId, initial, skillItems, draft, title
           <div key={it.email} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-10)', borderRadius: 'var(--r-12)', border: '1.5px solid var(--ink-900)', background: 'var(--paper)', padding: '8px 8px 8px 12px' }}>
             <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column' }}><span style={{ fontSize: 'var(--fs-15)', fontWeight: 700 }}>{it.name}</span><span style={{ fontSize: 'var(--fs-12)' }}>{it.email}</span></span>
             <span style={{ ...label(11), border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '3px 8px' }}>{it.position}</span>
-            <button type="button" aria-label={`Tirar ${it.name}`} onClick={() => set({ invites: form.invites.filter((_, j) => j !== i) })} style={{ width: 44, height: 44, border: 0, background: 'transparent', cursor: 'pointer', color: 'var(--ink-900)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <button type="button" aria-label={`Tirar ${it.name}`} onClick={() => set({ invites: form.invites.filter((_, j) => j !== i) })} style={{ flex: 'none', width: 44, height: 44, border: 0, background: 'transparent', cursor: 'pointer', color: 'var(--ink-900)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
             </button>
           </div>

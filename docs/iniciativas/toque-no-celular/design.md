@@ -139,3 +139,13 @@ Para o PM registrar em "Decisões" e o roteiro conhecer:
 | Marcadores com 8 cartas abaixo de 390 px | 41 × 44 em 360 | 8 × 44 = 352, e a folha tem 328 | "Voltar" e "Próxima" |
 
 No roteiro, em 390 px, só `.bg-blk` fica fora da regra de 44, com mínimo de 24 × 24.
+
+## Revisão das telas prontas
+
+01/01/2027, em 390 × 844 e 1280 × 900. **Aprovado com uma correção.** As medidas das seções 1 a 8 estão aplicadas, sem corte nem sobreposição nas telas vistas.
+
+| Gravidade | Onde | O que corrigir |
+|---|---|---|
+| Bloqueia (critério 1) | "Editar" do impacto, na entrega aberta (`EntregasClient.tsx`, só aparece com impacto preenchido) | Está com 37 × 24. Usar `minHeight: 44, minWidth: 44, padding: 0, margin: '-10px 0', textAlign: 'right'`: a caixa não cresce. Incluir a entrega aberta com impacto no roteiro |
+| Detalhe | Abas do cabeçalho acima de 480 px (`AppHeader.tsx`) | Têm 40 de altura, como na `main`. `padding: '12px 16px'` leva a 44. Não fere o critério 1, que é de 390 px |
+| Detalhe, já era assim | Ficha atrás da pilha (`.coops-peek`) | Com o cursor em cima, as camadas da pilha e o selo cobrem quase todo o rótulo e o título. Fica para outra atividade |

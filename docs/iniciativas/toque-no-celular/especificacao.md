@@ -1,6 +1,6 @@
 # Toque e leitura no celular
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 01/01/2027 · Branch: claude/project-thread-m2eqbn · PR:
 
 ## Pedido
@@ -93,3 +93,5 @@ Existentes: `chipStyle` e `removableChip` (`components/ds/tokens.ts`), `Choices`
 - 01/01/2027: as peças mudam em todas as larguras, e não só no celular, porque tablets e notebooks também têm toque e uma medida só é mais simples de manter (PM).
 - 01/01/2027: exceções aceitas ao critério 1 (PM, por proposta do designer). **Blocos do Brain gym:** 25 px de largura com 10 ou 20 blocos, porque não cabem mais largos na carta; os botões − e +, de 44 px, chegam a qualquer valor. **Abaixo de 390 px**, os dias do calendário e os marcadores de um deck com 8 cartas ficam com 41 × 44.
 - 01/01/2027: as abas do painel do cadastro trocam o destaque ao toque, então contam como controle e ganham 44 px (designer).
+- 01/01/2027: a segunda medição achou três causas de tela que rola ou carta que passa da borda, corrigidas aqui: nome de projeto longo e sem espaço no hub, balão de informação perto da borda e carta de trás da pilha que se abria para fora da tela (PM).
+- 01/01/2027: a ficha que aparece atrás da pilha (`coops-peek`) fica quase toda coberta. Já era assim e não depende do tamanho do texto. Fica como sugestão (designer).

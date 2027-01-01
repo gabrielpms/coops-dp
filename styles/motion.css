@@ -14,6 +14,7 @@
 .coops-pile:hover .coops-front,.coops-pile .coops-front:focus-visible{transform:translateY(-16px) rotate(-2deg)!important;outline:none}
 .coops-pile:hover .coops-b1{transform:rotate(6deg) translateX(10px)!important}
 .coops-pile:hover .coops-b2{transform:rotate(11deg) translateX(20px)!important}
+@media (max-width:620px){.coops-pile:hover .coops-b2{transform:rotate(5deg)!important}} /* aberta, a carta de trás passaria da tela */
 .coops-card:hover,.coops-card:focus-visible{transform:translateY(-10px) rotate(-1.5deg)!important;outline:none}
 .coops-pile .coops-front:active,.coops-pile .coops-front:focus{animation:coopsPull .55s cubic-bezier(.65,0,.25,1) 1}
 /* a entrada (coopsRise) fica na lista de animações: sem isso, ao soltar o clique a carta reiniciava a entrada e sumia por um instante */

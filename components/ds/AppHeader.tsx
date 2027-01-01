@@ -42,7 +42,7 @@ export function AppHeader({ name, email, role, avatar }: { name: string; email: 
               {project.manager && <><span aria-hidden="true" style={{ width: 1, alignSelf: 'stretch', background: 'var(--ink-600)' }} /><span style={{ display: 'inline-flex', flexDirection: 'column' }}><span style={{ ...label(11, '0.08em'), lineHeight: 1.2, color: 'var(--ink-300)' }}>MANAGER</span><span style={{ color: 'var(--paper)', fontWeight: 600 }}>{project.manager.isMe ? `${project.manager.name} (você)` : project.manager.name}</span></span></>}
             </span>
             <nav aria-label="Áreas do projeto" className="coops-nav coops-hd-nav" style={{ display: 'flex', gap: 'var(--sp-4)', background: 'var(--ink-800)', border: '1px solid var(--ink-600)', borderRadius: 'var(--r-14)', padding: 'var(--sp-4)' }}>
-              {items.map((i) => <CoopsLink key={i.key} href={i.href} aria-current={i.on ? 'page' : undefined} style={{ color: i.on ? 'var(--ink-900)' : 'var(--ink-300)', background: i.on ? 'var(--lilac-300)' : 'transparent', textDecoration: 'none', fontWeight: i.on ? 600 : 400, fontSize: 'var(--fs-14)', borderRadius: 'var(--r-10)', padding: '10px 16px', minHeight: 20 }}>{i.label}</CoopsLink>)}
+              {items.map((i) => <CoopsLink key={i.key} href={i.href} aria-current={i.on ? 'page' : undefined} style={{ color: i.on ? 'var(--ink-900)' : 'var(--ink-300)', background: i.on ? 'var(--lilac-300)' : 'transparent', textDecoration: 'none', fontWeight: i.on ? 600 : 400, fontSize: 'var(--fs-14)', borderRadius: 'var(--r-10)', padding: '12px 16px', minHeight: 20 }}>{i.label}</CoopsLink>)}
             </nav>
           </>);
         })()}

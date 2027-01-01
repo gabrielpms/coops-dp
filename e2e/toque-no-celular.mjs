@@ -21,6 +21,7 @@ await m.goto(BASE + '/cadastro'); await mede(m, 'cadastro'); await m.goto(BASE +
 await cadastra(m, 'Marina Duarte', `toque-m${st}@x.com`); await mede(m, 'primeiro acesso');
 
 // ---------- um projeto com uma carta em cada deck
+await api(m, 'POST', '/api/projects', { name: 'GrupoFinanceiroNacionalDePagamentos'.repeat(2), segment: 'Fintech', skills: ['Pesquisa'] }); // nome sem espaço, para o hub
 const pr = (await api(m, 'POST', '/api/projects', { name: 'Banco Aurora', segment: 'Fintech', skills: ['Pesquisa com usuários', 'Facilitação'] })).project.id, P = `/p/${pr}`;
 const ana = (await api(m, 'POST', `/api/projects/${pr}/members`, { name: 'Ana Ribeiro', email: `toque-a${st}@x.com`, password: 'provisoria-123' })).person.id, pes = `${P}/pessoas/${ana}`;
 const sq = (await api(m, 'POST', `/api/projects/${pr}/squads`, { name: 'Onboarding', color: '#F5A9D6', members: [{ personId: ana, crown: false }] })).squad.id;
@@ -38,7 +39,8 @@ const a = await aba(); await a.goto(BASE + '/entrar'); await a.fill('#ent-email'
 await a.fill('#ns-senha', 'so-da-pessoa-123'); await a.click('button[type=submit]'); await a.waitForURL('**/hub');
 for (const total of [5, 10, 20]) await api(a, 'POST', `/api/people/${ana}/study`, { type: 'LIVRO', title: `Livro de ${total} blocos`, url: 'https://exemplo.com/livro', total });
 await api(a, 'POST', `/api/people/${ana}/journey`, { kind: 'OBJETIVO', title: 'Conduzir uma pesquisa sozinha', signal: 'Duas rodadas sem apoio' });
-await api(a, 'POST', `/api/people/${ana}/deliveries`, { title: 'Captura guiada', status: 'ENTREGUE' });
+await api(a, 'POST', `/api/people/${ana}/deliveries`, { title: 'Captura guiada', status: 'ENTREGUE', impact: 'Menos gente desiste na foto.', links: ['https://exemplo.com/painel'] });
+await api(a, 'POST', `/api/people/${ana}/powerups`, { type: 'CURSO', name: 'Curso de pesquisa', progress: 0 });
 
 const TELAS = {
   manager: [m, ['/hub', '/admin', '/admin/integracoes', `/admin/${pr}`, `/admin/${pr}/usuarios`, `${P}/time`, `${P}/iniciativas`, `${P}/iniciativas/${ini}`, `${P}/iniciativas/${ini}/mesa`, `${P}/ecossistema`, `${P}/ecossistema/${prod}`, `${P}/ecossistema/${prod}/indicadores`, `${P}/ecossistema/${prod}/dims`,
@@ -53,6 +55,11 @@ for (const [deck, nome] of [['indicadores', 'Contas canceladas'], ['dims', 'Conf
   await m.goto(`${BASE}${P}/ecossistema/${prod}/${deck}`); await m.click(`[data-card-id][aria-label$="${nome}"]`); await m.waitForSelector(FOCO); await mede(m, `carta aberta: ${nome}`);
   confere(`${nome}: valor, meta e barra à vista sem rolar`, await m.evaluate(() => { const c = document.querySelector('.eco-fx-box').getBoundingClientRect(), pe = document.querySelector('.coops-fx-foot').getBoundingClientRect(); return document.querySelector('div[role=dialog]').scrollTop === 0 && c.top > 0 && c.bottom <= pe.top; }));
 }
+
+// ---------- o que só aparece depois de um toque: entrega aberta, balão de informação e carta que se abre sob o dedo
+await a.goto(`${BASE}${pes}/entregas`); await a.click('[aria-label*="Captura guiada"]'); await a.waitForSelector(FOCO); await mede(a, 'entrega aberta');
+await a.goto(BASE + pes); const infos = a.locator('.coops-info'); for (let i = 0; i < await infos.count(); i++) { await infos.nth(i).click(); await mede(a, `perfil com o balão ${i + 1} aberto`); await a.keyboard.press('Escape'); }
+const pilhas = a.locator('.coops-pile'), np = await pilhas.count(); confere('o perfil tem pilhas', np > 0); for (let i = 0; i < np; i++) { await pilhas.nth(i).hover(); await a.waitForTimeout(500); await mede(a, `perfil com a pilha ${i + 1} sob o dedo`); }
 
 // ---------- decks de perguntas, carta por carta, até o resumo; os botões ficam dentro da tela também em 360 px
 const DECKS = [
