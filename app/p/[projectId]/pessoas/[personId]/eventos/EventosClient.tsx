@@ -3,7 +3,7 @@ import { AddCard, CardFoot, CardKicker, CardTitle, CardTop, DeckPile } from '@/c
 import { FilterPill } from '@/components/ds/FilterPill';
 import { TextArea } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { FocusCard, FocusClose } from '@/components/ds/FocusCard';
