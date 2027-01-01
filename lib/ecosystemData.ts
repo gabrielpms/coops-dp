@@ -3,7 +3,7 @@ import type { NextResponse } from 'next/server';
 import { db } from './db';
 import { accessibleWhere } from './projects';
 import { fail, isResponse, requireUser } from './api/http';
-import { ECO_DECKS, type EcoCardView, type EcoColor, type EcoDeckId, type EcoProductView, type EcoStage } from './ecosystem';
+import { ECO_DECKS, type EcoCardView, type EcoColor, type EcoDeckId, type EcoDirection, type EcoProductView, type EcoStage } from './ecosystem';
 import type { SessionUser } from './session';
 
 export type EcoProductWithCards = EcoProductView & { cards: EcoCardView[] };
@@ -14,6 +14,7 @@ const productView = (p: EcoProduct): EcoProductView => ({
 });
 const cardView = (c: EcoCard): EcoCardView => ({
   id: c.id, deck: c.deck as EcoDeckId, kind: c.kind, title: c.title, description: c.description, level: c.level, value: c.value, target: c.target,
+  direction: c.direction as EcoDirection,
   scoreNow: c.scoreNow, scoreTarget: c.scoreTarget, cycle: c.cycle,
 });
 /** Só entram as cartas de decks ligados: assim os totais batem em todas as telas. As dos desligados continuam guardadas no banco. */

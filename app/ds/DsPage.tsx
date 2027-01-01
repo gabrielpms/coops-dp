@@ -21,7 +21,7 @@ import { HelpBuoy, NewsBell } from '@/components/ds/icons/NewsIcons';
 import { Lua, Sol } from '@/components/ds/icons/ThemeIcons';
 import { BannerIcon, IconBars, IconBino, IconBrief, IconBuild, IconCycle, IconDeck, IconHeart, IconPlug, IconRank, IconUsers } from '@/components/ds/icons/AdminIcons';
 import { PiBrain, PiEntregas, PiEventos, PiJornada, PiSaude, PiSkills } from '@/components/ds/icons/ProfileIcons';
-import { AvatarEditorDemo, BannersDemo, CloseDemo, EcoEmptyDemo, ChoiceDemo, FilterDemo, FormPiecesDemo, HeaderDemo, PileDemo, SheetDemo } from './DsPieces';
+import { AvatarEditorDemo, BannersDemo, CloseDemo, EcoEmptyDemo, ChoiceDemo, FilterDemo, FormPiecesDemo, HeaderDemo, PileDemo, SheetDemo, SuggestionDemo } from './DsPieces';
 import { TIMING } from '@/lib/motion/deckMotion';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -151,13 +151,13 @@ export function DsPage() {
       <Sec t="Cabeçalho" d="AppHeader, igual em todas as telas logadas. Aqui é só vitrine: não navega."><HeaderDemo /></Sec>
       <Sec t="Painel que sobe da base" d="BottomSheet: um por vez, com o foco preso dentro dele."><SheetDemo /></Sec>
       <Sec t="Cartas e pilha" d="Carta, pilha, carta encerrada e cartas de criar, com os componentes das telas."><PileDemo /></Sec>
-      <Sec t="Cartas do app" d="Cartas reais da Administração, do Hub e do Time, com dados de exemplo."><CardsDemo /></Sec>
+      <Sec t="Cartas do app" d="Cartas reais da Administração, do Hub e do Time, com dados de exemplo."><CardsDemo /><SuggestionDemo /></Sec>
       <Sec t="Banner do deck" d="Ícone animado no hover ou foco do banner; o avatar leva de volta ao perfil."><BannerDemo avatar={{ hairStyle: 'coque', skin: SKINS[4] }} /><BannersDemo /></Sec>
       <Sec t="Deck de perguntas" d="Uma carta por vez; as próximas aparecem atrás e as respondidas saem pela esquerda."><WizardDemo /></Sec>
       <Sec t="Calendário e carta em foco" d="Demos interativas dos componentes reais."><DsDemos /></Sec>
       <Sec t="Avisos" d="Pill agrupado por gravidade, cartas de aviso (bloqueio, atenção, info), ícones, aviso em linha e toast."><AlertsDemo /></Sec>
       <Sec t="Novidades" d="Botão de ícone com contador e carta-link de histórico: clara quando é nova, escura depois de lida. A cor do deck fica só na placa."><NewsDemo /></Sec>
-      <Sec t="Estados vazios" d="Contorno tracejado na cor do deck, com a primeira ação."><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>{(['eventos', 'skills', 'gym', 'jornada'] as const).map((k) => <EmptyDeckCard key={k} kind={k} asManager skillCount={5} href="/ds" />)}<EmptyDeckCard kind="jornada" asManager={false} skillCount={5} href="/ds" carry="2 cartas ficaram do Q4 2026" /></div><EcoEmptyDemo /></Sec>
+      <Sec t="Estados vazios" d="Contorno tracejado na cor do deck, com a primeira ação."><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>{(['eventos', 'skills', 'gym', 'jornada'] as const).map((k) => <EmptyDeckCard key={k} kind={k} asManager name="Ana" skillCount={5} href="/ds" />)}<EmptyDeckCard kind="gym" asManager={false} skillCount={5} href="/ds" /><EmptyDeckCard kind="gym" asManager={false} suggestions={2} skillCount={5} href="/ds" /><EmptyDeckCard kind="jornada" asManager={false} skillCount={5} href="/ds" carry="2 cartas ficaram do Q4 2026" /></div><EcoEmptyDemo /></Sec>
       <Sec t="Barra do objetivo" d="Um segmento por atividade: cheio é alcançada, metade é parcial, vazio é não alcançada."><div style={{ background: 'var(--deck-jornada)', borderRadius: 'var(--r-14)', padding: 16, maxWidth: 320 }}><SegBar goal={{ progress: 0, activities: [{ title: '1', signal: '', status: 'ATINGIDA' }, { title: '2', signal: '', status: 'PARCIAL' }, { title: '3', signal: '', status: 'NAO' }] }} /></div></Sec>
       <Sec t="Carregamento"><LoaderDemo /></Sec>
       <Sec t="Vídeo" d="VideoPlayer de components/ds, o mesmo da landing: recebe vídeo, capa, ponto de início e cenas. A aparência mora em styles/video.css."><VideoDemo /></Sec>

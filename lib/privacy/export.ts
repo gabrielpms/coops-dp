@@ -35,6 +35,8 @@ export async function loadMyData(userId: string) {
       project: { select: { id: true, name: true } }, leads: { select: { createdAt: true, deletedAt: true } }, squads: { select: { crown: true, squad: { select: { name: true } } } }, squadCards: { select: { title: true, squad: { select: { name: true } } } },
       health: { orderBy: { createdAt: 'asc' } }, journey: { orderBy: { createdAt: 'asc' } }, ratings: { orderBy: { createdAt: 'asc' }, include: { skill: { select: { name: true } } } },
       studyItems: { orderBy: { createdAt: 'asc' }, include: { skill: { select: { name: true } } } }, powerUps: { orderBy: { createdAt: 'asc' } },
+      // a retirada fica de fora: quem a enviou voltou atrás, e ela já não aparece para ninguém
+      suggestions: { where: { status: { not: 'RETIRADA' } }, orderBy: { createdAt: 'asc' }, include: { skill: { select: { name: true } } } },
       deliveries: { orderBy: { date: 'asc' }, include: { links: { select: { url: true } }, initiative: { select: { product: true } } } },
       personEvents: { orderBy: { date: 'asc' }, include: { comments: { orderBy: { createdAt: 'asc' } } } },
       initiatives: { orderBy: { createdAt: 'asc' }, select: { createdAt: true, initiative: { select: { product: true } } } },
@@ -57,7 +59,7 @@ export async function loadMyData(userId: string) {
     db.alertDismissal.findMany({ where: { userId }, orderBy: { dismissedAt: 'asc' }, select: { projectId: true, alertId: true, dismissedAt: true } }),
     db.squadDeckSeen.findMany({ where: { userId }, select: { deck: true, seenAt: true, squad: { select: { projectId: true, name: true } } } }),
     db.ecoDeckSeen.findMany({ where: { userId }, select: { deck: true, seenAt: true, product: { select: { projectId: true, name: true } } } }),
-    db.user.findMany({ where: { id: { in: [...new Set(cards.flatMap((c) => c.personEvents.flatMap((e) => e.createdById ?? [])))] } }, select: { id: true, name: true } }),
+    db.user.findMany({ where: { id: { in: [...new Set(cards.flatMap((c) => [...c.personEvents.map((e) => e.createdById), ...c.suggestions.map((s) => s.createdById), ...c.studyItems.map((s) => s.suggestedById)].flatMap((id) => id ?? [])))] } }, select: { id: true, name: true } }),
   ]);
   const author = (id: string | null) => (id ? authors.find((a) => a.id === id)?.name ?? GONE_NAME : null);
 
@@ -73,7 +75,8 @@ export async function loadMyData(userId: string) {
     saude: c.health.map((h) => ({ ciclo: h.cycle, saudeNoPeriodo: h.saude, estrategiaDeDesign: h.design, estrategiaDoProduto: h.produto, estrategiaDeNegocio: h.negocio, comentario: h.note, respondidoEm: h.createdAt })),
     jornada: c.journey.map((g) => ({ tipo: g.kind === 'FOCO' ? 'Foco' : 'Objetivo', titulo: g.title, ciclo: g.cycle, porque: g.why, sinal: g.signal, atividades: (g.activities as { title?: string; signal?: string }[] | null ?? []).map((a) => ({ titulo: a?.title ?? null, sinal: a?.signal ?? null })), medida: g.measure, nivelDeHoje: g.levelFrom, nivelDaMeta: g.levelTo, pratica: g.practice, progresso: g.progress, decisao: g.outcome, criadoEm: g.createdAt, removidoEm: g.deletedAt })),
     notasDeSkill: c.ratings.map((r) => ({ skill: r.skill.name, ciclo: r.cycle, autoavaliacao: r.selfScore, notaDoManager: r.managerScore, atualizadoEm: r.updatedAt })),
-    estudos: c.studyItems.map((s) => ({ titulo: s.title, tipo: s.type, link: s.url, skill: s.skill?.name ?? null, progresso: s.progress, total: s.total, anotacoes: s.notes, criadoEm: s.createdAt, removidoEm: s.deletedAt })),
+    estudos: c.studyItems.map((s) => ({ titulo: s.title, tipo: s.type, link: s.url, skill: s.skill?.name ?? null, progresso: s.progress, total: s.total, anotacoes: s.notes, sugeridoPor: s.suggestionId ? author(s.suggestedById) ?? GONE_NAME : null, criadoEm: s.createdAt, removidoEm: s.deletedAt })),
+    sugestoesDeConteudo: c.suggestions.map((s) => ({ titulo: s.title, tipo: s.type, link: s.url, skill: s.skill?.name ?? null, total: s.total, motivo: s.reason, sugeridoPor: author(s.createdById) ?? GONE_NAME, situacao: s.status, criadoEm: s.createdAt, respondidoEm: s.answeredAt })),
     powerUps: c.powerUps.map((p) => ({ nome: p.name, tipo: p.type, skill: p.skill, frequencia: p.frequency, progresso: p.progress, criadoEm: p.createdAt, removidoEm: p.deletedAt })),
     entregas: c.deliveries.map((d) => ({ titulo: d.title, descricao: d.description, situacao: d.status, papel: d.role, impacto: d.impact, data: day(d.date), iniciativa: d.initiative?.product ?? null, links: d.links.map((l) => l.url), removidoEm: d.deletedAt })),
     registros: c.personEvents.map((e) => ({

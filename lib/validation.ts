@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ECO_COLORS, ECO_DECKS, ECO_LIMITS, ECO_RULES, ECO_STAGES } from './ecosystem';
+import { ECO_COLORS, ECO_DECKS, ECO_DIRECTIONS, ECO_LIMITS, ECO_RULES, ECO_STAGES } from './ecosystem';
 import { nameKey, POSITION_MAX } from './positions';
 
 export const SEGMENTS = ['Fintech', 'Healthtech', 'Varejo', 'Educação', 'Mobilidade', 'SaaS B2B', 'Logística', 'Mídia'] as const;
@@ -217,6 +217,9 @@ export const studySchema = z.object({
   skillId: z.string().uuid().nullable().optional().default(null),
   total: z.number().int().min(1).max(60).default(10),
 });
+/** Conteúdo que o manager sugere: os mesmos campos do conteúdo, mais o motivo. */
+export const suggestionSchema = studySchema.extend({ reason: text(500, 'O motivo pode ter até 500 caracteres.').optional().default('') });
+export const suggestionAnswerSchema = z.object({ answer: z.enum(['ACEITAR', 'RECUSAR']) });
 export const studyPatchSchema = z.object({ progress: z.number().int().min(0).max(60).optional(), notes: text(2000).optional() });
 export const ratingSchema = z.object({ skillId: z.string().uuid(), selfScore: z.number().int().min(1).max(5).nullable().optional(), managerScore: z.number().int().min(1).max(5).nullable().optional() });
 export const powerUpSchema = z.object({
@@ -410,6 +413,8 @@ export const ecoCardSchema = z.object({
   level: z.string().trim().optional().default(''),
   value: eco(ECO_LIMITS.value, 'O valor').optional().default(''),
   target: eco(ECO_LIMITS.target, 'A meta').optional().default(''),
+  // sem valor padrão: ausente fica ausente, e editar por uma aba antiga não apaga a direção gravada
+  direction: z.enum(['', ...ECO_DIRECTIONS], { message: 'Escolha se ele melhora subindo ou caindo.' }).optional(),
   scoreNow: z.number().nullable().optional().default(null),
   scoreTarget: z.number().nullable().optional().default(null),
 }).transform((v, ctx) => {
@@ -422,7 +427,8 @@ export const ecoCardSchema = z.object({
   if (rule.score && !isScore(v.scoreTarget)) bad('scoreTarget', 'Dê a nota do alvo, de 1 a 5.');
   return {
     deck: v.deck, title: v.title, description: v.description, kind: rule.kinds ? v.kind : '', level: rule.levels ? v.level : '',
-    value: rule.value ? v.value : '', target: rule.target ? v.target : '', scoreNow: rule.score ? v.scoreNow : null, scoreTarget: rule.score ? v.scoreTarget : null,
+    value: rule.value ? v.value : '', target: rule.target ? v.target : '', direction: rule.direction ? v.direction : '' as const,
+    scoreNow: rule.score ? v.scoreNow : null, scoreTarget: rule.score ? v.scoreTarget : null,
   };
 });
 export type EcoCardInput = z.infer<typeof ecoCardSchema>;

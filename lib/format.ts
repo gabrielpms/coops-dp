@@ -1,3 +1,5 @@
+/** O nome que fica no que pertence ao time ou a outra pessoa quando a conta sai. */
+export const GONE_NAME = 'Conta excluída';
 export const firstName = (n: string) => n.trim().split(/\s+/)[0] ?? n;
 export const MONTHS = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
 export const MONTHS_LONG = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];

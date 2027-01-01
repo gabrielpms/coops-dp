@@ -242,6 +242,7 @@ model Skill {
   position   Int            @default(0)
   ratings    SkillRating[]
   studyItems StudyItem[]
+  suggestions StudySuggestion[]
 }
 
 // Posição do time (ex.: Product Designer) e a escada de níveis dela. Cada projeto tem as suas.
@@ -321,6 +322,7 @@ model Person {
   deliveries   Delivery[]
   ratings      SkillRating[]
   studyItems   StudyItem[]
+  suggestions  StudySuggestion[]
   journey      JourneyGoal[]
   health       HealthCheckin[]
   reportsTo    LeadershipMember[] @relation("ReportsTo")
@@ -565,12 +567,34 @@ model StudyItem {
   total     Int       @default(10)
   notes     String?
   powerUpId String?   // power up do tipo CURSO que originou este conteúdo (os dois andam juntos: progresso e remoção)
+  suggestionId  String? // sugestão aceita que originou este conteúdo; continua mesmo sem a conta de quem sugeriu
+  suggestedById String? // quem sugeriu; nulo com `suggestionId`: a conta foi excluída
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
 
   @@index([personId])
   @@index([powerUpId])
+}
+
+// Conteúdo que um manager sugeriu. Só vira StudyItem quando a pessoa aceita; por isso nenhuma conta de estudos a inclui.
+model StudySuggestion {
+  id          String    @id @default(uuid())
+  personId    String // quem recebe
+  person      Person    @relation(fields: [personId], references: [id], onDelete: Cascade)
+  type        StudyType
+  title       String
+  url         String?
+  skillId     String?
+  skill       Skill?    @relation(fields: [skillId], references: [id], onDelete: SetNull)
+  total       Int       @default(10)
+  reason      String?
+  status      String    @default("PENDENTE") // PENDENTE | ACEITA | RECUSADA | RETIRADA
+  createdById String? // quem sugeriu; nulo: a conta foi excluída
+  createdAt   DateTime  @default(now())
+  answeredAt  DateTime?
+
+  @@index([personId, status])
 }
 
 // ---------- Jornada e Saúde (M6) ----------
@@ -807,11 +831,11 @@ model Notification {
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   projectId String
   project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  type      String // EVENTO | COMENTARIO | NOTA_SKILL | JORNADA | INICIATIVA | ENTREGA | PEDIDO | SAUDE | ACESSO | CONTA
+  type      String // EVENTO | COMENTARIO | NOTA_SKILL | JORNADA | INICIATIVA | ENTREGA | PEDIDO | SAUDE | ACESSO | CONTA | SUGESTAO
   actorId   String? // quem agiu por último no grupo
   actorName String
   personId  String? // de quem é o deck que a carta abre
-  targetId  String? // evento, entrega, iniciativa ou aviso
+  targetId  String? // evento, entrega, iniciativa, aviso ou sugestão
   title     String? // nulo quando é reservado (promoção e mérito); em SAUDE, quem passou a ver (nulo: só a pessoa)
   meta      Json? // detalhes de cada tipo (lib/notifications/types.ts); nunca vai inteiro para a tela
   groupKey  String // ações com a mesma chave, ainda não lidas, viram uma carta só
@@ -857,6 +881,7 @@ model EcoCard {
   level       String     @default("") // impacto ou confiança
   value       String     @default("")
   target      String     @default("")
+  direction   String     @default("") // para que lado o indicador melhora: sobe, cai ou vazio (não informado)
   scoreNow    Int?
   scoreTarget Int?
   cycle       String // ciclo em que a carta nasceu; não muda ao editar

@@ -1,4 +1,4 @@
-import { ECO_DECKS, ECO_RULES, type EcoCardView, type EcoColor, type EcoDeckId } from '@/lib/ecosystem';
+import { ECO_DECKS, ECO_RULES, type EcoCardView, type EcoColor, type EcoDeckId, type EcoDirection } from '@/lib/ecosystem';
 import { pad2, plural } from '@/lib/format';
 
 /** Textos e cores de cada deck. As regras de campos (tipos, níveis, notas) ficam em lib/ecosystem.ts. */
@@ -62,7 +62,7 @@ export const ECO_META: Record<EcoDeckId, EcoDeckMeta> = {
     add: 'Indicador', addSub: 'Registre o indicador, o valor de hoje e a meta',
     q1: 'Qual indicador?', h1: 'O nome e a frequência com que o time olha para ele.',
     kL: 'FREQUÊNCIA', tL: 'Nome do indicador', tPh: 'Ex.: Ativação em 7 dias',
-    q2: 'Como ele está?', h2: 'Como é calculado, o valor de hoje e a meta do ciclo.', dPh: 'Ex.: Pessoas que fazem 3 transações nos primeiros 7 dias.',
+    q2: 'Como ele está?', h2: 'Como é calculado, o valor de hoje, a meta do ciclo e se ele melhora subindo ou caindo.', dPh: 'Ex.: Pessoas que fazem 3 transações nos primeiros 7 dias.',
     s1L: 'VALOR DE HOJE', s1Ph: 'Ex.: 42%', s2L: 'META DO CICLO', s2Ph: 'Ex.: 55%',
     emptyTitle: 'Nenhum indicador ainda', emptyText: 'Registre os números que mostram se o produto vai bem. Valor de hoje e meta do ciclo, lado a lado.', emptyCta: 'Cadastrar o primeiro indicador',
   },
@@ -96,6 +96,9 @@ export const ECO_PILE: Record<EcoColor, { bg: string; b1: string; b2: string; la
   verde: { bg: 'var(--deck-alavancas)', b1: '#9FD68A', b2: '#74B35E', label: 'Verde' },
 };
 
+/** Para onde o indicador precisa ir, como a pessoa lê. */
+export const DIRECTION_TEXT: Record<Exclude<EcoDirection, ''>, string> = { sobe: 'Subindo', cai: 'Caindo' };
+
 export type EcoCycle = { id: string; short: string; week: number; total: number };
 /** "Q4", com o ano quando não é o do ciclo atual. */
 export const cycleName = (cycle: string, now: EcoCycle) => { const [y, q] = cycle.split('-'); return y === now.id.split('-')[0] ? q : `${q} ${y}`; };
@@ -107,7 +110,7 @@ export function cardFace(c: CardLike, now: EcoCycle) {
   const foot = c.deck === 'dims' ? `Hoje ${c.scoreNow ?? 0} de 5 · alvo ${c.scoreTarget ?? 0} de 5`
     : c.deck === 'experimentos' ? (c.value ? `Métrica: ${c.value}` : 'Sem métrica definida')
     : c.deck === 'features' ? c.value || 'Sem dado de adoção'
-    : c.deck === 'indicadores' ? `${c.kind ? `${c.kind} · ` : ''}${c.target ? `meta ${c.target}` : 'sem meta'}`
+    : c.deck === 'indicadores' ? `${c.kind ? `${c.kind} · ` : ''}${c.direction === 'cai' ? 'melhora caindo · ' : ''}${c.target ? `meta ${c.target}` : 'sem meta'}`
     : c.deck === 'desafios' ? (c.kind === 'Gap' ? 'Gap · falta cobrir' : 'Problema · já acontece')
     : `Ciclo ${cycleName(c.cycle, now)}`;
   return {
@@ -146,13 +149,28 @@ function readNumber(text: string): { n: number; unit: string } | null {
   return { n: Number(raw.replace(',', '.')), unit: `${before.trim()}|${after.trim()}`.toLowerCase() };
 }
 /**
- * Quanto da meta já foi alcançado ("42%" de "55%"), ou null quando não dá para afirmar: texto que não é um número
- * claro, unidades diferentes ou valor acima da meta (não sabemos se maior é melhor). 100% só quando a meta foi atingida.
+ * Quanto da meta já foi alcançado, na direção do indicador, e o texto que explica o número. Null quando não dá para
+ * afirmar: texto que não é um número claro ou unidades diferentes. Sem direção (cartas antigas), valor acima da meta
+ * também não mostra nada, porque não sabemos se maior é melhor. A porcentagem para em 99 até a meta ser atingida.
+ * Caindo não diz a porcentagem em texto: com 8% e meta 5%, "63% da meta" se lê como meta batida.
  */
-export function goalProgress(value: string, target: string): number | null {
+export function goalProgress(value: string, target: string, direction: EcoDirection): { /** null: não há barra */ pct: number | null; /** linha principal */ text: string | null; /** linha de apoio */ note: string | null } | null {
   const v = readNumber(value), t = readNumber(target);
-  if (!v || !t || v.unit !== t.unit || t.n <= 0 || v.n > t.n) return null;
-  return v.n === t.n ? 100 : Math.min(99, Math.round((v.n / t.n) * 100));
+  if (!v || !t || v.unit !== t.unit) return null;
+  const share = (part: number, whole: number) => Math.min(99, Math.round((part / whole) * 100));
+  if (!direction) {
+    if (t.n <= 0 || v.n > t.n) return null;
+    const pct = v.n === t.n ? 100 : share(v.n, t.n);
+    return { pct, text: null, note: `${pct}% da meta do ciclo` };
+  }
+  const up = direction === 'sobe';
+  if (up ? v.n >= t.n : v.n <= t.n) return { pct: 100, text: 'Meta atingida', note: null };
+  // espaço que não quebra: o "R$" não se separa do número
+  const whole = (s: string) => s.trim().replace(/\s+/g, '\u00a0');
+  const text = `Falta ${up ? 'subir' : 'cair'} de ${whole(value)} para ${whole(target)}`;
+  if (!up) return { pct: t.n === 0 ? null : share(t.n, v.n), text, note: null };
+  const pct = share(v.n, t.n);
+  return { pct, text, note: `${pct}% da meta do ciclo` };
 }
 export const betsInPlay = (cards: EcoCardView[]) => cards.filter((c) => c.deck === 'apostas' && (c.kind === 'Em aberto' || c.kind === 'Validando')).length;
 export const stat = (n: number, one: string, many: string): [string, string] => [pad2(n), plural(n, one, many)];

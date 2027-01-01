@@ -5,7 +5,7 @@ import { FocusCard, FocusClose } from '@/components/ds/FocusCard';
 import { EcoIcon, ecoCardIcon } from '@/components/ds/icons/EcosystemIcons';
 import { label } from '@/components/ds/tokens';
 import { ECO_RULES, type EcoCardView } from '@/lib/ecosystem';
-import { ECO_META, cardFace, cycleName, goalProgress, type EcoCycle } from './meta';
+import { DIRECTION_TEXT, ECO_META, cardFace, cycleName, goalProgress, type EcoCycle } from './meta';
 import { Meter } from './parts';
 
 const box = { borderRadius: 'var(--r-18)', background: 'var(--paper)', border: '2px solid var(--ink-900)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' } as const;
@@ -29,9 +29,10 @@ export function EcoFocus({ card, all, order, origin, productName, cycle, onHop, 
   // o Fechar passa pelo overlay do FocusCard, para a carta voltar ao lugar com a animação
   const close = () => { const ov = document.querySelector<HTMLButtonElement>('button.coops-overlay'); if (ov) ov.click(); else onClose(); };
   const now = card.scoreNow ?? 0, target = card.scoreTarget ?? 0, gap = target - now;
-  const progress = card.deck === 'indicadores' ? goalProgress(card.value, card.target) : null;
+  const progress = card.deck === 'indicadores' ? goalProgress(card.value, card.target, card.direction) : null;
   const rows: [string, string][] = [];
   if (m.kL && card.kind) rows.push([m.kL, card.kind]);
+  if (rule.direction && card.direction) rows.push(['MELHORA', DIRECTION_TEXT[card.direction]]);
   if (m.xL && card.level) rows.push([m.xL, card.level]);
   if (card.deck === 'features' && card.value) rows.push(['ADOÇÃO OU PRAZO', card.value]);
   if (card.deck === 'experimentos') rows.push(['MÉTRICA', card.value || 'Sem métrica definida']);
@@ -57,7 +58,10 @@ export function EcoFocus({ card, all, order, origin, productName, cycle, onHop, 
             {face.big && <div style={box}>
               <span style={label(11, '0')}>VALOR DE HOJE</span>
               <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 'var(--sp-8)' }}><span style={{ fontSize: face.big.length > 8 ? 'var(--fs-28)' : 'var(--fs-48)', fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1 }}>{face.big}</span><span style={{ fontSize: 'var(--fs-14)', fontWeight: 600 }}>{card.target ? `meta ${card.target}` : 'sem meta'}</span></span>
-              {progress !== null && <><span aria-hidden="true" style={{ display: 'block', height: 14, boxSizing: 'border-box', borderRadius: 'var(--r-pill)', border: '1.5px solid var(--ink-900)', overflow: 'hidden', background: 'color-mix(in srgb, var(--ink-900) 6%, transparent)' }}><span className="eco-prog" style={{ display: 'block', height: '100%', width: `${progress}%`, background: 'var(--ink-900)', borderRadius: 'var(--r-pill)' }} /></span><span style={{ fontSize: 'var(--fs-13)' }}>{progress}% da meta do ciclo</span></>}
+              {progress && progress.pct !== null && <span aria-hidden="true" style={{ display: 'block', height: 14, boxSizing: 'border-box', borderRadius: 'var(--r-pill)', border: '1.5px solid var(--ink-900)', overflow: 'hidden', background: 'color-mix(in srgb, var(--ink-900) 6%, transparent)' }}><span className="eco-prog" style={{ display: 'block', height: '100%', width: `${progress.pct}%`, background: 'var(--ink-900)', borderRadius: 'var(--r-pill)' }} /></span>}
+              {progress?.text && <span style={{ fontSize: 'var(--fs-14)', fontWeight: 600 }}>{progress.text}</span>}
+              {progress?.note && <span style={{ fontSize: 'var(--fs-13)' }}>{progress.note}</span>}
+              {rule.direction && !card.direction && card.target && onEdit && <span style={{ fontSize: 'var(--fs-13)', borderTop: '1.5px solid color-mix(in srgb, var(--ink-900) 25%, transparent)', paddingTop: 'var(--sp-10)' }}>Diga se ele melhora subindo ou caindo em Editar carta.</span>}
             </div>}
             {rule.score && <div style={box}><span style={label(11, '0')}>HOJE E ALVO · DE 1 A 5</span><Meter big now={now} target={target} /><span style={{ fontSize: 'var(--fs-14)' }}>Hoje {now} · alvo {target}{gap > 0 ? ` · ${gap > 1 ? `faltam ${gap} pontos` : 'falta 1 ponto'}` : ''}</span></div>}
             <dl style={{ margin: 0, borderRadius: 'var(--r-18)', background: 'color-mix(in srgb, var(--paper) 55%, transparent)', border: '1.5px solid var(--ink-900)', padding: '6px 16px' }}>

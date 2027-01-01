@@ -60,6 +60,9 @@ export function present(n: PresentInput): { title: string; detail: string | null
       if (meta.kind === 'RECUSA') return { title: `${who} recusou o pedido de exclusão da sua conta`, detail: 'Leia o motivo em Meus dados.', href: '/admin?dados=1' };
       if (meta.kind === 'DESISTENCIA') return { title: `${who} desistiu de excluir a conta`, detail: 'Você não precisa fazer nada.', href: `${project}/time` };
       return { title: `${who} pediu a exclusão da conta`, detail: 'Abra o pedido para aprovar ou recusar.', href: `/admin/exclusao/${n.targetId}` };
+    case 'SUGESTAO':
+      if (meta.kind === 'ACEITA') return { title: many ? `${who} pôs na fila ${n.count} sugestões suas` : `${who} pôs na fila a sua sugestão`, detail: many && detail ? `A mais recente: ${detail}` : detail, href: deck('brain-gym') };
+      return { title: many ? `${n.count} sugestões novas no seu Brain gym` : `${who} sugeriu um conteúdo para você`, detail: many ? latest('A') : detail, href: deck('brain-gym') };
     default:
       return { title: `${who} fez algo no projeto`, detail: null, href: '/hub' };
   }
