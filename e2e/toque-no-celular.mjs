@@ -32,6 +32,8 @@ await api(m, 'POST', `/api/products/${prod}/cards`, { deck: 'dims', title: 'Conf
 const ini = (await api(m, 'POST', `/api/projects/${pr}/initiatives`, { product: 'Conta Aurora', problem: 'A pessoa para na foto do documento.', need: 'Concluir o cadastro na primeira tentativa.' })).initiative.id;
 for (const d of await db.agentDoubt.findMany({ where: { initiativeId: ini } })) { await api(m, 'POST', `/api/initiatives/${ini}/doubts/${d.id}/messages`, { text: 'Pessoas abrindo a primeira conta.' }); await api(m, 'POST', `/api/initiatives/${ini}/doubts/${d.id}/resolve`); }
 await api(m, 'POST', `/api/initiatives/${ini}/table`);
+const feita = (await api(m, 'POST', `/api/projects/${pr}/initiatives`, { product: 'Selfie sem erro', problem: 'A foto falha.', ecoProductId: prod })).initiative.id; // encerrada com aprendizado: a carta em Insights
+await api(m, 'POST', `/api/initiatives/${feita}/close`, { outcome: 'PARCIAL', note: LONGO.slice(0, 1000), participants: [], delivery: '', result: 'PARTE', impact: 'De 31% para 24%.' });
 await api(m, 'POST', `/api/people/${ana}/events`, { type: 'CHECKIN', title: 'Check-in de janeiro', body: 'Conversa sobre o ciclo.' });
 
 // ---------- a própria pessoa, para ver os decks que só ela edita
@@ -43,7 +45,7 @@ await api(a, 'POST', `/api/people/${ana}/deliveries`, { title: 'Captura guiada',
 await api(a, 'POST', `/api/people/${ana}/powerups`, { type: 'CURSO', name: 'Curso de pesquisa', progress: 0 });
 
 const TELAS = {
-  manager: [m, ['/hub', '/admin', '/admin/integracoes', `/admin/${pr}`, `/admin/${pr}/usuarios`, `${P}/time`, `${P}/iniciativas`, `${P}/iniciativas/${ini}`, `${P}/iniciativas/${ini}/mesa`, `${P}/ecossistema`, `${P}/ecossistema/${prod}`, `${P}/ecossistema/${prod}/indicadores`, `${P}/ecossistema/${prod}/dims`,
+  manager: [m, ['/hub', '/admin', '/admin/integracoes', `/admin/${pr}`, `/admin/${pr}/usuarios`, `${P}/time`, `${P}/iniciativas`, `${P}/iniciativas/${ini}`, `${P}/iniciativas/${ini}/mesa`, `${P}/ecossistema`, `${P}/ecossistema/${prod}`, `${P}/ecossistema/${prod}/indicadores`, `${P}/ecossistema/${prod}/dims`, `${P}/ecossistema/${prod}/insights`,
     `${P}/squads/${sq}`, ...['desafios', 'frentes', 'estrategia', 'indicadores', 'alavancas', 'saude'].map((d) => `${P}/squads/${sq}/${d}`), `${P}/squads/${sq}/ciclos`, pes, ...['skills', 'brain-gym', 'jornada', 'entregas', 'eventos', 'ciclos'].map((d) => `${pes}/${d}`)]],
   pessoa: [a, ['/hub', pes, ...['skills', 'brain-gym', 'jornada', 'entregas', 'eventos', 'saude'].map((d) => `${pes}/${d}`), `${P}/iniciativas`, `${P}/ecossistema/${prod}/indicadores`]],
 };
@@ -56,6 +58,9 @@ for (const [deck, nome] of [['indicadores', 'Contas canceladas'], ['dims', 'Conf
   confere(`${nome}: valor, meta e barra à vista sem rolar`, await m.evaluate(() => { const c = document.querySelector('.eco-fx-v').getBoundingClientRect(), pe = document.querySelector('.coops-fx-foot').getBoundingClientRect(); return document.querySelector('div[role=dialog]').scrollTop === 0 && c.top > 0 && c.bottom <= pe.top; }));
 }
 
+// ---------- o aprendizado em Insights
+await m.goto(`${BASE}${P}/ecossistema/${prod}/insights`); await m.click('[data-card-id][aria-label$="Selfie sem erro"]'); await m.waitForSelector(FOCO); await mede(m, 'carta aberta: aprendizado');
+
 // ---------- o que só aparece depois de um toque: entrega aberta, balão de informação e carta que se abre sob o dedo
 await a.goto(`${BASE}${pes}/entregas`); await a.click('[aria-label*="Captura guiada"]'); await a.waitForSelector(FOCO); await mede(a, 'entrega aberta');
 await a.goto(BASE + pes); const infos = a.locator('.coops-info'); for (let i = 0; i < await infos.count(); i++) { await infos.nth(i).click(); await mede(a, `perfil com o balão ${i + 1} aberto`); await a.keyboard.press('Escape'); }
@@ -64,7 +69,7 @@ const pilhas = a.locator('.coops-pile'), np = await pilhas.count(); confere('o p
 // ---------- decks de perguntas, carta por carta, até o resumo; os botões ficam dentro da tela também em 360 px
 const DECKS = [
   [m, `${P}/time`, 'button:has-text("+ Membro")', 'membro'], [m, `${P}/squads/${sq}/alavancas`, 'button:text-is("+ Alavanca")', 'alavanca'], [m, `${P}/squads/${sq}/desafios`, 'button:text-is("+ Desafio")', 'desafio'],
-  [m, `${P}/ecossistema`, 'button:text-is("+ Produto")', 'produto'], [m, `${P}/ecossistema/${prod}/indicadores`, 'button:text-is("+ Indicador")', 'indicador'], [m, `/admin/${pr}`, 'button:has-text("+ Posição")', 'posição'], [a, `${pes}/entregas`, 'button:text-is("+ Nova entrega")', 'entrega'],
+  [m, `${P}/iniciativas`, 'button:text-is("+ Iniciativa")', 'iniciativa'], [m, `${P}/ecossistema`, 'button:text-is("+ Produto")', 'produto'], [m, `${P}/ecossistema/${prod}/indicadores`, 'button:text-is("+ Indicador")', 'indicador'], [m, `/admin/${pr}`, 'button:has-text("+ Posição")', 'posição'], [a, `${pes}/entregas`, 'button:text-is("+ Nova entrega")', 'entrega'],
 ];
 await Promise.all([m, a].map(async (quem) => { for (const [p, url, botao, nome] of DECKS) { if (p !== quem) continue;
   await p.goto(BASE + url); if (nome === 'posição') await p.click('[role=tab]:has-text("Posições e níveis")'); await p.locator(botao).first().click(); await p.waitForSelector(SHEET);

@@ -8,6 +8,9 @@ import { canDelete } from '@/lib/initiatives';
 import { readDraft } from '@/lib/drafts';
 import type { InitiativeForm } from '@/components/initiative/InitiativeDeck';
 import { agentReply, fullSummary } from '@/lib/agentStub';
+import { ecoChoices } from '@/lib/ecosystemData';
+import { linkedProductId } from '@/lib/ecosystem';
+import { ecoCycle } from '../../ecossistema/access';
 import { ConfereClient } from './ConfereClient';
 
 export const dynamic = 'force-dynamic';
@@ -24,11 +27,11 @@ export default async function ConferePage({ params, searchParams }: { params: Pr
   const { conversa } = await searchParams;
   const openThread = typeof conversa === 'string' && (await conversaDaIniciativa(id, conversa)) ? conversa : null;
   if (i.status === 'ENCERRADA' && !i.tableOpenedAt) redirect(`/p/${projectId}/iniciativas/${id}/mesa${openThread ? `?conversa=${openThread}` : ''}`); // só a mesa tem o "Reabrir"
-  const [team, counts, people, stored, editDraft] = await Promise.all([participantesDe(id), contagensDe(id), db.person.findMany({ where: { projectId, deletedAt: null }, orderBy: { name: 'asc' }, select: { id: true, name: true } }), oQueGuarda(id), readDraft<Partial<InitiativeForm>>(u.id, 'initiative-edit', id)]);
+  const [team, counts, people, stored, editDraft, products, cycle] = await Promise.all([participantesDe(id), contagensDe(id), db.person.findMany({ where: { projectId, deletedAt: null }, orderBy: { name: 'asc' }, select: { id: true, name: true } }), oQueGuarda(id), readDraft<Partial<InitiativeForm>>(u.id, 'initiative-edit', id), ecoChoices(projectId), ecoCycle(projectId)]);
   return (
     <ConfereClient
       user={{ name: u.name, email: u.email, role: u.role, avatar: u.avatar as any }} projectId={projectId}
-      initiative={{ id: i.id, product: i.product, problem: i.problem ?? '', need: i.need ?? '', deducedNeed: i.deducedNeed ?? '', tableOpened: !!i.tableOpenedAt }}
+      initiative={{ id: i.id, product: i.product, problem: i.problem ?? '', need: i.need ?? '', deducedNeed: i.deducedNeed ?? '', tableOpened: !!i.tableOpenedAt, ecoProductId: linkedProductId(products, i.ecoProductId), learned: !!i.closeNote?.trim() }} products={products} cycle={cycle}
       canDelete={canDelete(u, i)} editDraft={editDraft} holds={{ ...stored, comments: totalDe(counts) }}
       closed={i.status === 'ENCERRADA'} team={team} people={people} counts={counts} openThread={openThread}
       doubts={i.doubts.map((d) => {

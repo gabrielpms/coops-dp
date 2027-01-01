@@ -3,7 +3,7 @@ import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { label } from '@/components/ds/tokens';
 import { SHEET_EVENT } from '@/lib/alerts/client';
-import { trapTab } from './trapTab';
+import { inAnotherDialog, trapTab } from './trapTab';
 
 /** Um sheet por vez: o componente é montado por quem o controla; este contador garante o aviso em dev. */
 let openSheets = 0;
@@ -37,7 +37,7 @@ export function BottomSheet({ tag, title, onClose, children, sub = 'Uma pergunta
     ref.current?.focus();
     document.dispatchEvent(new CustomEvent(SHEET_EVENT, { detail: 'bottom-sheet' })); // uma sheet por vez: fecha a de avisos
     const esc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { closeRef.current(); return; }
+      if (e.key === 'Escape') { if (!ref.current || !inAnotherDialog(ref.current)) closeRef.current(); return; } // com uma carta em foco por cima, o Esc é dela
       trapTab(e, ref.current);
     };
     window.addEventListener('keydown', esc);

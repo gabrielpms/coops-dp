@@ -15,7 +15,7 @@ await p.goto(`${BASE}/p/${pid}/iniciativas`); await p.waitForSelector('h1:text-i
 // criar iniciativa pelo deck
 await p.click('button:has-text("Nova iniciativa")'); await p.waitForSelector('[role=dialog]');
 await p.click('button:text-is("Próxima")'); await p.waitForTimeout(500); ok('produto obrigatório', await p.locator('span[role=alert]').first().isVisible());
-await p.fill('input[aria-label="Produto da iniciativa"]', 'Abertura de conta');
+await p.fill('input[aria-label="Nome da iniciativa"]', 'Abertura de conta');
 await p.click('button:text-is("Próxima")'); await p.waitForTimeout(650);
 await p.fill('textarea[aria-label="Problema"]', 'Muita gente abandona o cadastro.');
 for (let i = 0; i < 3; i++) { await p.click('button:text-is("Próxima")'); await p.waitForTimeout(650); }

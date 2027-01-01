@@ -5,6 +5,7 @@ import { Button } from '@/components/ds/Button';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { draftsSettled } from '@/components/wizard/draftWrites';
 import { plural } from '@/lib/format';
+import type { EcoChoice } from '@/lib/ecosystem';
 
 /** O que é apagado junto com a iniciativa. */
 export type Holds = { cards: number; files: number; paths: number; comments: number; /** a pessoa respondeu a alguma dúvida do agente */ answers: boolean; analysis: boolean };
@@ -17,11 +18,11 @@ export function holdsText({ cards, files, paths, comments, answers, analysis }: 
 }
 
 type Props = {
-  projectId: string; initiativeId: string; product: string; holds: Holds; /** mesa aberta e em andamento: dá para finalizar em vez de excluir */ canFinish: boolean;
+  projectId: string; initiativeId: string; product: string; holds: Holds; /** o produto do Ecossistema em que o aprendizado dela aparece */ learnedIn: EcoChoice | null; /** mesa aberta e em andamento: dá para finalizar em vez de excluir */ canFinish: boolean;
   /** Para de guardar os rascunhos da tela, para nenhum voltar depois de a iniciativa sumir. */ hold: () => Promise<unknown>; /** não excluiu: eles voltam a ser guardados */ release: () => void;
 };
 
-function DeleteSheet({ projectId, initiativeId, product, holds, canFinish, hold, release, onClose }: Props & { onClose: () => void }) {
+function DeleteSheet({ projectId, initiativeId, product, holds, learnedIn, canFinish, hold, release, onClose }: Props & { onClose: () => void }) {
   const { go } = useCoopsRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +49,7 @@ function DeleteSheet({ projectId, initiativeId, product, holds, canFinish, hold,
     <BottomSheet tag="INICIATIVA · EXCLUIR" title="Excluir esta iniciativa?" sub={null} onClose={close}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)', fontSize: 'var(--fs-16)', lineHeight: 1.45, overflowWrap: 'anywhere' }}>
         <p style={{ margin: 0 }}>“{product}” {what ? `sai da lista de todo o time, com ${what}.` : 'ainda está vazia e sai da lista de todo o time.'} Não dá para desfazer.</p>
+        {learnedIn && <p style={{ margin: 0 }}>{learnedIn.insights ? `O aprendizado também sai de Insights de ${learnedIn.name}.` : `O aprendizado deixa de aparecer para quem começar uma iniciativa em ${learnedIn.name}.`}</p>}
         <p style={{ margin: 0 }}>Entregas concluídas continuam no perfil de cada pessoa.</p>
         {canFinish && <p style={{ margin: 0, color: 'var(--ink-300)' }}>Se ela só parou, finalize como Cancelada: o que o time aprendeu fica guardado.</p>}
       </div>

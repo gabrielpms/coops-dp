@@ -19,7 +19,7 @@ const pessoaDe = (nome) => db.person.findFirstOrThrow({ where: { projectId: pr, 
 
 async function principal() {
   // ---------- criar com participante ----------
-  const p = await joana.aba(); await p.goto(`${BASE}/p/${pr}/iniciativas`); await p.click('button:text-is("Nova iniciativa")'); await p.fill('input[aria-label="Produto da iniciativa"]', 'Abertura de conta'); await prox(p); await prox(p); await prox(p);
+  const p = await joana.aba(); await p.goto(`${BASE}/p/${pr}/iniciativas`); await p.click('button:text-is("Nova iniciativa")'); await p.fill('input[aria-label="Nome da iniciativa"]', 'Abertura de conta'); await prox(p); await prox(p); await prox(p);
   confere('(1) a pergunta "Quem participa?", opcional', await p.locator(ATIVA).innerText(), /OPCIONAL[\s\S]*Quem participa\?[\s\S]*Quem você marcar é avisado, entra na conversa e ganha esta entrega em andamento no perfil\./);
   confere('(1) quem cria já vem marcado', await marcados(p, ATIVA), 'Joana Reis'); await p.click(`${ATIVA} [role=checkbox]:text-is("Téo Martins")`); await foto(p, 'criar-quem-1280', false); await prox(p);
   confere('(1) o resumo mostra os nomes', await p.locator(ATIVA).innerText(), /QUEM PARTICIPA\s+Joana Reis, Téo Martins/); await foto(p, 'criar-resumo-1280', false);
@@ -105,7 +105,7 @@ async function estreita() {
   await p.goto(`${url(x.id, 'momento')}?deck=jtbd&carta=${c.id}&aba=conversa`); await p.locator('#s11-fbody [role=log] article').nth(49).waitFor(); confere('(22) a aba cabe em 390 px', await dentro() === true && await cabe(p)); await p.locator('#s11-focus').scrollIntoViewIfNeeded(); await foto(p, 'deck-conversa-390', false); await p.locator('#s11-fbody form').scrollIntoViewIfNeeded(); await foto(p, 'deck-conversa-fim-390', false); await p.click('button[aria-label="Fechar deck de resposta"] >> nth=-1');
   await p.goto(`${url(x.id, 'momento')}?deck=jtbd&carta=${c.id}&aba=conversa`); await p.locator('#s11-fbody [role=log] article').nth(49).waitFor(); await p.waitForTimeout(900); confere('(10) conversa longa: chega no comentário mais novo', await aVista(p, '49 ', true)); await foto(p, 'chegada-longa-390', false);
   await p.goto(`${BASE}/p/${pr}/iniciativas`); await p.waitForTimeout(1200); confere('(14) a linha da lista não quebra', await p.locator(`[data-card-id="${x.id}"] .in-team`).evaluate((e) => e.offsetHeight < 24)); confere('(14) a lista cabe, e a carta não estoura', await cabe(p) && await p.locator(`[data-card-id="${x.id}"]`).evaluate((e) => e.scrollHeight <= e.clientHeight + 1)); await foto(p, 'lista-390');
-  await p.click('button[aria-label="Nova iniciativa"]'); await p.fill('input[aria-label="Produto da iniciativa"]', 'Outra'); await prox(p); await prox(p); await prox(p); confere('(22) a pergunta nova cabe em 390 px', await dentro()); await foto(p, 'criar-quem-390', false); await fecha(p); await p.close(); await db.person.deleteMany({ where: { projectId: pr, name: { startsWith: LONGO } } });
+  await p.click('button[aria-label="Nova iniciativa"]'); await p.fill('input[aria-label="Nome da iniciativa"]', 'Outra'); await prox(p); await prox(p); await prox(p); confere('(22) a pergunta nova cabe em 390 px', await dentro()); await foto(p, 'criar-quem-390', false); await fecha(p); await p.close(); await db.person.deleteMany({ where: { projectId: pr, name: { startsWith: LONGO } } });
 }
 
 // ---------- a Novidade leva à conversa, e ela está à vista ----------

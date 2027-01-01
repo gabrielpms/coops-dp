@@ -12,6 +12,9 @@ import { oQueGuarda } from '@/lib/initiativeEdit';
 import { canDelete } from '@/lib/initiatives';
 import type { InitiativeForm } from '@/components/initiative/InitiativeDeck';
 import { fullSummary } from '@/lib/agentStub';
+import { ecoChoices } from '@/lib/ecosystemData';
+import { linkedProductId } from '@/lib/ecosystem';
+import { ecoCycle } from '../../../ecossistema/access';
 import { MesaClient } from './MesaClient';
 
 export const dynamic = 'force-dynamic';
@@ -36,11 +39,11 @@ export default async function MesaPage({ params, searchParams }: { params: Promi
   const openThread = found ? (conversa as string) : null;
   const home = `/p/${projectId}/iniciativas/${id}`, to = enderecoDaConversa(home, i, openThread, found?.tipo === 'CAMINHO' ? found : null);
   if (!to.startsWith(`${home}/mesa`)) redirect(to);
-  const [{ paths, deliveries }, team, counts, stored] = await Promise.all([tableLinks(id, projectId, u), participantesDe(id), contagensDe(id), oQueGuarda(id)]);
+  const [{ paths, deliveries }, team, counts, stored, products, cycle] = await Promise.all([tableLinks(id, projectId, u), participantesDe(id), contagensDe(id), oQueGuarda(id), ecoChoices(projectId), ecoCycle(projectId)]);
   return (
     <MesaClient
       user={{ name: u.name, email: u.email, role: u.role, avatar: u.avatar as any }} projectId={projectId}
-      initiative={{ id: i.id, product: i.product, problem: i.problem ?? '', need: i.need || i.deducedNeed || '', writtenNeed: i.need ?? '', status: i.status, moment: i.moment, momentReason: i.momentReason ?? '' }}
+      initiative={{ id: i.id, product: i.product, problem: i.problem ?? '', need: i.need || i.deducedNeed || '', writtenNeed: i.need ?? '', status: i.status, moment: i.moment, momentReason: i.momentReason ?? '', ecoProductId: linkedProductId(products, i.ecoProductId) }} products={products} cycle={cycle}
       people={people.map(({ id, name }) => ({ id, name }))} suggested={people.filter((p) => p.userId && (p.userId === i.createdById || p.userId === u.id)).map((p) => p.id)} closeDraft={closeDraft as CloseDraft | null}
       closing={{ outcome: i.closeOutcome, note: i.closeNote ?? '', result: i.closeResult, impact: i.closeImpact ?? '', delivery: i.closeDelivery ?? '', participants: team.map(({ id, name }) => ({ id, name })) }}
       canDelete={canDelete(u, i)} editDraft={editDraft as { form: Partial<InitiativeForm>; step: number } | null} holds={{ ...stored, comments: totalDe(counts) }}

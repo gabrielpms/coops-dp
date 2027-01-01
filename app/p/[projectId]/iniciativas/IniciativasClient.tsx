@@ -13,6 +13,8 @@ import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { InitiativeDeck, type InitiativeDraft } from '@/components/initiative/InitiativeDeck';
 import type { Readiness } from '@/lib/agent/readiness';
 import { teamLine } from '@/components/initiative/teamLine';
+import type { EcoCycle } from '@/components/ecosystem/meta';
+import type { EcoChoice } from '@/lib/ecosystem';
 import { plural } from '@/lib/format';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 
@@ -21,8 +23,8 @@ const MOMENTS = ['', 'Entendimento do desafio', 'Soft prepare', 'Explore the sol
 /** Listas que já foram à tela: o voltar do navegador traz a mesma de novo, guardada, com o que mudou na mesa faltando. */
 const seen = new WeakSet<InitiativeItem[]>();
 
-export function IniciativasClient({ user, project, items, people, me, draft: d0 }: {
-  /** pessoas ativas do projeto */ people: { id: string; name: string }[]; /** a pessoa de quem vê neste projeto, se houver */ me: string | null;
+export function IniciativasClient({ user, project, items, people, me, products, cycle, draft: d0 }: {
+  /** pessoas ativas do projeto */ people: { id: string; name: string }[]; /** a pessoa de quem vê neste projeto, se houver */ me: string | null; /** produtos do Ecossistema, com o que já se aprendeu em cada um */ products: EcoChoice[]; cycle: EcoCycle;
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; project: { id: string; name: string }; items: InitiativeItem[]; draft: InitiativeDraft | null; readiness: Readiness;
 }) {
   const { go: push, refresh } = useCoopsRouter();
@@ -91,7 +93,7 @@ export function IniciativasClient({ user, project, items, people, me, draft: d0 
         </section>
         <p style={{ margin: 0, color: 'var(--ink-300)', fontSize: 'var(--fs-14)' }}>{items.length} {plural(items.length, 'iniciativa', 'iniciativas')} no projeto.</p>
       </div>
-      {deck && <InitiativeDeck projectId={project.id} people={people} me={me} onStale={refresh} draft={draft} onDraftChange={setDraft} onClose={() => setDeck(false)} onSaved={(id) => {
+      {deck && <InitiativeDeck projectId={project.id} people={people} me={me} products={products} cycle={cycle} onStale={refresh} draft={draft} onDraftChange={setDraft} onClose={() => setDeck(false)} onSaved={(id) => {
         // a carta nova voa até a lista e só então a pessoa segue para a conferência dela
         const plays = tab === 'ABERTA' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
         if (plays) capture();

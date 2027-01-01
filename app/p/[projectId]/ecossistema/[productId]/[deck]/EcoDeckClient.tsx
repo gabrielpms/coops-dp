@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { EcoIcon, ecoCardIcon } from '@/components/ds/icons/EcosystemIcons';
+import { InitiativeIcon } from '@/components/ds/icons/InitiativeIcon';
 import { label } from '@/components/ds/tokens';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { ECO_META, cardFace, kindCounts, stat, type EcoCycle } from '@/components/ecosystem/meta';
@@ -80,8 +81,8 @@ export function EcoDeckClient({ user, isManager, projectId, product, deck, cards
         </div>}
         <div ref={gridRef} style={gridStyle}>
           {shown.map((c) => { const f = cardFace(c, cycle); return (
-            <Card key={c.id} data-card-id={c.id} className="coops-card coops-enter" bg={m.bg} aria-label={`Ver ${m.noun.toLowerCase()}: ${c.title}`} onClick={(e) => setFocus({ id: c.id, rect: e.currentTarget.getBoundingClientRect() })}>
-              <CardTop icon={<EcoIcon name={ecoCardIcon(deck, c.kind)} />} big={f.big} bigLabel={f.bigLabel}>{f.tag && <span style={{ ...label(11), fontWeight: 700, border: '1.5px dashed var(--ink-900)', borderRadius: f.tag.length > 22 ? 'var(--r-12)' : 'var(--r-pill)', padding: '3px 8px', textAlign: 'right', overflowWrap: 'anywhere' }}>{f.tag}</span>}</CardTop>
+            <Card key={c.id} data-card-id={c.id} className="coops-card coops-enter" bg={m.bg} aria-haspopup="dialog" aria-label={`Ver ${m.noun.toLowerCase()}: ${c.title}`} onClick={(e) => setFocus({ id: c.id, rect: e.currentTarget.getBoundingClientRect() })}>
+              <CardTop icon={c.origin ? <InitiativeIcon /> : <EcoIcon name={ecoCardIcon(deck, c.kind)} />} big={f.big} bigLabel={f.bigLabel}>{f.tag && <span style={{ ...label(11), fontWeight: 700, border: '1.5px dashed var(--ink-900)', borderRadius: f.tag.length > 22 ? 'var(--r-12)' : 'var(--r-pill)', padding: '3px 8px', textAlign: 'right', overflowWrap: 'anywhere' }}>{f.tag}</span>}</CardTop>
               <CardKicker>{f.kicker}</CardKicker>
               <CardTitle>{f.title}</CardTitle>
               {c.description && <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.45, flex: 'none', ...clamp(c.scoreNow || c.title.length > 60 ? 2 : 3) }}>{c.description}</span>}
@@ -92,8 +93,8 @@ export function EcoDeckClient({ user, isManager, projectId, product, deck, cards
           {isManager && cards.length > 0 && <AddCard title={m.add} sub={m.addSub} onClick={add} />}
         </div>
       </div>
-      {cur && focus && <EcoFocus card={cur} all={cards} order={shown.map((c) => c.id)} origin={focus.rect} productName={product.name} cycle={cycle}
-        onHop={(id) => setFocus({ id, rect: cardEl(id)?.getBoundingClientRect() ?? null })} onEdit={isManager ? () => { setFocus(null); setEdit({ card: cur }); } : null} onClose={() => setFocus(null)} />}
+      {cur && focus && <EcoFocus card={cur} all={cards} order={shown.map((c) => c.id)} origin={focus.rect} productName={product.name} mesa={cur.origin && `/p/${projectId}/iniciativas/${cur.origin.initiativeId}/mesa`} cycle={cycle}
+        onHop={(id) => setFocus({ id, rect: cardEl(id)?.getBoundingClientRect() ?? null })} onEdit={isManager && !cur.origin ? () => { setFocus(null); setEdit({ card: cur }); } : null} onClose={() => setFocus(null)} />}
       {edit && <EcoCardDeck key={edit.card?.id ?? 'nova'} productId={product.id} deck={deck} editing={edit.card} cycle={cycle} draft={draft} onDraftChange={setDraft} onClose={() => setEdit(null)} onSaved={saved} onRemoved={removed} />}
     </div>
   );

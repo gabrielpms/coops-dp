@@ -343,7 +343,7 @@ describe('editar os textos', () => {
   });
   it('dado inválido, encerrada, de fora e sem sessão: nada muda', async () => {
     const antes = JSON.stringify(s.t);
-    for (const [body, error] of [[{}, 'Mude algo para salvar.'], [{ participants: [] }, 'Mude algo para salvar.'], [{ product: ' ' }, 'Diga qual é o produto da iniciativa para seguir.'], [{ product: 'a'.repeat(161) }, 'O produto pode ter até 160 caracteres.'], [{ problem: 'a'.repeat(1001) }, 'O problema pode ter até 1.000 caracteres.'], [{ need: 'a'.repeat(1001) }, 'A necessidade pode ter até 1.000 caracteres.'], [{ need: null }, 'Um dos campos veio em um formato que não é aceito.']] as const) expect(await texto(body)).toEqual([400, error]);
+    for (const [body, error] of [[{}, 'Mude algo para salvar.'], [{ participants: [] }, 'Mude algo para salvar.'], [{ product: ' ' }, 'Dê um nome à iniciativa para seguir.'], [{ product: 'a'.repeat(161) }, 'O nome da iniciativa pode ter até 160 caracteres.'], [{ problem: 'a'.repeat(1001) }, 'O problema pode ter até 1.000 caracteres.'], [{ need: 'a'.repeat(1001) }, 'A necessidade pode ter até 1.000 caracteres.'], [{ need: null }, 'Um dos campos veio em um formato que não é aceito.']] as const) expect(await texto(body)).toEqual([400, error]);
     como('fora'); expect(await texto({ product: 'Z' })).toEqual([404, SUMIU]);
     s.user = null; expect((await texto({ product: 'Z' }))[0]).toBe(401);
     como('ana'); s.t.initiative[0].status = 'ENCERRADA';

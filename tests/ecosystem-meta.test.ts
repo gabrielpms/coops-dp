@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cardFace, deckFoot, goalProgress } from '@/components/ecosystem/meta';
+import { cardFace, cycleLine, deckFoot, goalProgress, kindCounts } from '@/components/ecosystem/meta';
 import type { EcoCardView, EcoDeckId, EcoDirection } from '@/lib/ecosystem';
 
 describe('goalProgress sem direção: igual ao que era antes', () => {
@@ -63,4 +63,21 @@ describe('deckFoot', () => {
     expect(foot('apostas', 'Validando', 'Validando')).toBe('2 validando');
     expect(foot('features', 'Em uso', 'Em uso')).toBe('2 em uso');
   });
+});
+
+describe('aprendizado de iniciativa no deck Insights', () => {
+  const agora = { id: '2026-Q4', short: 'Q4', week: 1, total: 13 };
+  const carta = (kind: string, origin: EcoCardView['origin'] = null): EcoCardView => ({ id: kind, deck: 'insights', kind, title: 'x', description: '', level: '', value: '', target: '', direction: '', scoreNow: null, scoreTarget: null, cycle: '2026-Q4', origin });
+  const de = (o: object = {}) => carta('Iniciativa', { initiativeId: 'i1', outcome: 'PARCIAL', result: 'PARTE', impact: '', closedAt: '2026-10-02T12:00:00.000Z', ...o });
+  it('conta no filtro, por último, e no rodapé da pilha', () => {
+    expect(kindCounts('insights', [de(), de(), carta('Suporte')])).toEqual([{ kind: 'Suporte', n: 1 }, { kind: 'Iniciativa', n: 2 }]);
+    expect(deckFoot('insights', [de(), de(), carta('Suporte')])).toBe('2 iniciativas · 1 suporte');
+    expect(deckFoot('insights', [de()])).toBe('1 iniciativa');
+  });
+  it('a face diz como terminou, o resultado e o ciclo; a cancelada não tem resultado', () => {
+    expect(cardFace(de(), agora)).toMatchObject({ kicker: 'INSIGHT · INICIATIVA', tag: 'ENTREGUE EM PARTE', foot: 'Veio em parte · Ciclo Q4' });
+    expect(cardFace(de({ outcome: 'CANCELADA', result: null }), agora)).toMatchObject({ tag: 'CANCELADA', foot: 'Ciclo Q4' });
+    expect(cardFace(carta('Suporte'), agora)).toMatchObject({ tag: '', foot: 'Ciclo Q4' });
+  });
+  it('ciclo com a semana só no atual', () => expect([cycleLine('2026-Q4', agora), cycleLine('2026-Q3', agora), cycleLine('2025-Q3', agora)]).toEqual(['Q4 · semana 1 de 13', 'Q3', 'Q3 2025']));
 });

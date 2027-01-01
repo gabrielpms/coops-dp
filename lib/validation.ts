@@ -308,7 +308,7 @@ const mesaIds = z.array(z.string().uuid('Dados inválidos.')).max(100, 'Marque n
 /** Produto do Ecossistema ligado à iniciativa. Ausente (aba antiga) não muda a ligação; `null` desliga. */
 const ecoProductId = z.string('Dados inválidos.').uuid('Dados inválidos.').nullable().optional();
 const initiativeTexts = {
-  product: text(160, upTo('O produto', 160)).min(1, 'Diga qual é o produto da iniciativa para seguir.'),
+  product: text(160, upTo('O nome da iniciativa', 160)).min(1, 'Dê um nome à iniciativa para seguir.'),
   problem: text(1000, upTo('O problema', 1000)),
   need: text(1000, upTo('A necessidade', 1000)),
 };
