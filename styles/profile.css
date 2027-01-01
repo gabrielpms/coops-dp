@@ -108,3 +108,46 @@
   .coops-hd--proj .coops-hd-nav{order:3;flex:1 0 100%;box-sizing:border-box}
   .coops-hd--proj .coops-hd-nav a{flex:1;white-space:nowrap;padding:10px 8px!important;text-align:center;box-sizing:border-box;min-height:44px!important;display:flex;align-items:center;justify-content:center}
 }
+/* Posição e nível (components/person/PositionArea.tsx e PersonPositionDeck.tsx) */
+.pos-area{display:flex;flex-direction:column;gap:var(--sp-12)}
+.pos-head{display:flex;align-items:center;gap:var(--sp-12)}
+.pos-tile{flex:none;width:44px;height:44px;border-radius:var(--r-12);background:var(--deck-agente);display:flex;align-items:center;justify-content:center;line-height:0}
+.pos-tile svg{width:32px;height:32px}
+.pos-name{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:var(--sp-4)}
+.pos-kicker{font-family:var(--font-mono);font-size:var(--fs-11);letter-spacing:.08em;line-height:1.4}
+.pos-name .pos-kicker{color:var(--deck-agente)}
+.pos-name h2{margin:0;font-size:var(--fs-22);font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.pos-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-12)}
+.pos-levels[data-one]{grid-template-columns:minmax(0,1fr)}
+/* com um texto aberto, a carta vizinha não estica junto */
+.pos-levels:has([aria-expanded=true]){align-items:start}
+/* a altura segue o texto: sem o mínimo de 200 px da carta livre, para os decks ficarem por perto */
+.ds-card.pos-card{min-height:0;padding:var(--sp-16);gap:var(--sp-6);box-shadow:none}
+.pos-card .ds-card-kicker{margin-top:0}
+.pos-card .ds-card-title{overflow-wrap:anywhere}
+.pos-text{font-size:var(--fs-14);line-height:1.45;max-width:78ch}
+.pos-note{font-size:var(--fs-13);line-height:1.45;font-weight:600}
+.pos-see{display:flex;align-items:center;gap:var(--sp-6);font-size:var(--fs-13);line-height:1.45;color:var(--ink-300)}
+.pos-see svg{flex:none}
+.pos-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 var(--sp-16)}
+.pos-link{display:inline-flex;align-items:center;min-height:44px;font-size:var(--fs-14);font-weight:600;text-decoration:none}
+/* sem posição: uma linha só, tracejada como o power up vazio */
+.pos-empty{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-12);padding:var(--sp-12) var(--sp-16);border:1.5px dashed var(--ink-600);border-radius:var(--r-18)}
+.pos-empty .pos-tile{background:transparent;border:1.5px dashed var(--deck-agente);box-sizing:border-box}
+.pos-empty>span:nth-child(2){flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:var(--sp-4);line-height:1.4}
+.pos-empty h2{margin:0;font-size:var(--fs-16);font-weight:600}
+.pos-empty p{margin:0;font-size:var(--fs-13);color:var(--ink-300)}
+.pos-area[data-new] .pos-card,.pos-area[data-new] .pos-empty{animation:coopsRise 460ms cubic-bezier(.22,1,.36,1) both}
+.pos-area[data-new] .pos-card+.pos-card{animation-delay:80ms}
+@media (max-width:620px){
+  .pos-levels{grid-template-columns:minmax(0,1fr)}
+  .pos-head .pos-tile{display:none}
+  .pos-empty .coops-btn{flex:1 1 100%}
+}
+/* peças que o protótipo resolvia por fora */
+.pos-card h3{margin:0;font:inherit}
+.pos-empty .pos-tile svg{stroke:var(--deck-agente)}
+.pos-q{display:contents;overflow-wrap:anywhere}
+.pos-peek{border-radius:var(--r-14);background:var(--paper);border:1.5px solid var(--ink-900);padding:12px 14px;display:flex;flex-direction:column;gap:var(--sp-6)}
+.pos-said{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){.pos-area[data-new] .pos-card,.pos-area[data-new] .pos-empty{animation:none}}

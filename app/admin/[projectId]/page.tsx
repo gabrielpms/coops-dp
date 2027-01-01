@@ -9,8 +9,8 @@ import { AdminProjectClient } from './AdminProjectClient';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminProjectPage({ params }: { params: Promise<{ projectId: string }> }) {
-  const { projectId } = await params;
+export default async function AdminProjectPage({ params, searchParams }: { params: Promise<{ projectId: string }>; searchParams: Promise<{ aba?: string | string[] }> }) {
+  const { projectId } = await params, { aba } = await searchParams;
   const u = await currentUser();
   if (!u) redirect('/cadastro');
   if (u.role !== 'MANAGER') redirect('/admin');
@@ -32,6 +32,7 @@ export default async function AdminProjectPage({ params }: { params: Promise<{ p
   const active = (l: { leadership: { deletedAt: Date | null } }) => !l.leadership.deletedAt;
   return (
     <AdminProjectClient
+      initialTab={aba === 'posicoes' ? 'pos' : undefined}
       user={{ id: u.id, name: u.name, email: u.email, title: u.title ?? '', phone: u.phone ?? '', avatar: u.avatar as any, role: u.role }}
       project={{ id: project.id, name: project.name, segment: project.segment, indicators: project.indicators.map((i) => i.name), competitors: project.competitors.map((c) => c.name), cycleMonths: asCycleMonths(project.cycleMonths) }}
       positions={positions}

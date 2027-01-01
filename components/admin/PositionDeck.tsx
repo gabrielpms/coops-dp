@@ -7,6 +7,7 @@ import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { AddRow, Err, Help, Title } from '../wizard/parts';
 import { chipStyle, label } from '../ds/tokens';
 import { DEFAULT_LEVELS, POSITION_MAX, POSITION_SUGGESTIONS, SUGGESTED_LEVELS, insertIndex, levelSuggestion, nameKey, type PositionView } from '@/lib/positions';
+import { dropLevelsText, removePositionText } from './positionConfirm';
 
 type LevelForm = { id?: string; name: string; responsibilities: string };
 export type PositionForm = { name: string; responsibilities: string; levels: LevelForm[] };
@@ -93,6 +94,8 @@ export function PositionDeck({ projectId, editing, positions, draft, onDraftChan
     if (to > 0 && positions.some((p) => p.id !== editing?.id && nameKey(p.name) === nameKey(form.name))) { setErr('taken'); d.goTo(0); return; }
     if (to > LEVELS_STEP && !levels.length) { setErr('levels'); d.goTo(LEVELS_STEP); return; }
     setErr(null);
+    const drop = to > LAST && editing ? dropLevelsText(editing.levels, levels) : null;
+    if (drop && !window.confirm(drop)) return;
     if (to > LAST) { void call(editing ? 'PATCH' : 'POST'); return; }
     d.goTo(Math.max(0, to));
   };
@@ -206,7 +209,7 @@ export function PositionDeck({ projectId, editing, positions, draft, onDraftChan
     </>) },
     { id: 'resumo', bg: BG, size: 'md', summary: true, node: (<>
       <Title>Confere a posição?</Title>
-      <Help>{missing ? `${missing} ${missing === 1 ? 'nível ainda está' : 'níveis ainda estão'} sem descrição. Dá para salvar e completar depois.` : 'Todos os níveis estão descritos.'}</Help>
+      <Help>{missing ? `${missing} ${missing === 1 ? 'nível ainda está' : 'níveis ainda estão'} sem descrição. Dá para salvar e completar depois.` : 'As pessoas veem a descrição do seu nível e do próximo.'}</Help>
       <div style={{ borderRadius: 'var(--r-18)', background: 'var(--paper)', border: '2px solid var(--ink-900)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
         <span style={label(11, '0')}>POSIÇÃO · {nLevels(levels.length)}</span>
         <span style={{ fontSize: 'var(--fs-22)', fontWeight: 800, lineHeight: 1.15, overflowWrap: 'anywhere' }}>{form.name.trim() || 'Nome da posição'}</span>
@@ -223,7 +226,7 @@ export function PositionDeck({ projectId, editing, positions, draft, onDraftChan
           </li>
         ); })}
       </ol>
-      {editing && <button type="button" className="pw-link" disabled={busy} onClick={() => { if (window.confirm(`Remover a posição "${editing.name}"? Os níveis e as descrições dela também saem.`)) void call('DELETE'); }} style={{ ...linkStyle, alignSelf: 'flex-start', fontSize: 'var(--fs-14)', minHeight: 44 }}>Remover esta posição</button>}
+      {editing && <button type="button" className="pw-link" disabled={busy} onClick={() => { if (window.confirm(removePositionText(editing))) void call('DELETE'); }} style={{ ...linkStyle, alignSelf: 'flex-start', fontSize: 'var(--fs-14)', minHeight: 44 }}>Remover esta posição</button>}
     </>) },
   ];
   return (
