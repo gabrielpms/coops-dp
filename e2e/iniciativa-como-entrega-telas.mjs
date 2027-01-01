@@ -76,7 +76,7 @@ async function encerrar() {
   await m.goto(url(id, 'mesa')); await gravando(m, '/close', () => m.click('button:text-is("Reabrir")')); await m.waitForSelector('button:text-is("Finalizar iniciativa")'); confere('(9) reabrir a finalizada não muda a mesa', await ligadas(m, id), /ENTREGA · ENTREGUE Extrato no ar/i);
 
   const c = await cria(dona, 'Seguro viagem', [joana, teo, dona]); await mesaAberta(c); await abre(p, joana, 'Seguro viagem'); await p.click('.imp-cta'); await p.fill('textarea[aria-label="Impacto da entrega"]', 'Primeiro sinal'); await gravando(p, '/deliveries/', () => p.click('button:text-is("Salvar impacto")'));
-  await m.goto(url(c, 'mesa')); await m.click('button:text-is("Finalizar iniciativa")'); await m.click(`${ATIVA} [role=radio]:text-is("Cancelada")`); await prox(m); confere('o texto da carta final ao cancelar', await m.locator(ATIVA).innerText(), /Nada vai para o perfil de ninguém\. As entregas em andamento saem, e a que a pessoa já completou fica pausada\./); await foto(m, 'cancelar-1280', false); await gravando(m, '/close', () => m.click(`${D} button:text-is("Finalizar")`)); await m.locator(D).waitFor({ state: 'detached' });
+  await m.goto(url(c, 'mesa')); await m.click('button:text-is("Finalizar iniciativa")'); await m.click(`${ATIVA} [role=radio]:text-is("Cancelada")`); await prox(m); confere('o texto da carta final ao cancelar', await m.locator(ATIVA).innerText(), /Nada vai para o perfil de ninguém\. As entregas em andamento saem, e a que a pessoa já completou fica pausada\.\s+Se isso mudar o perfil de outra pessoa com conta na Coops, ela recebe uma novidade\./); await foto(m, 'cancelar-1280', false); await gravando(m, '/close', () => m.click(`${D} button:text-is("Finalizar")`)); await m.locator(D).waitFor({ state: 'detached' });
   confere('(8) a mesa fica só com a pausada', await ate(async () => /ENTREGA · PAUSADA Seguro viagem Joana Reis$/i.test((await m.locator('section[aria-label="Entregas ligadas"]').innerText()).replace(/\s+/g, ' ')))); igual('(8) nas Entregas: pausada na Joana, nada no Téo', [(await cartas(p, joana)).filter((x) => /PAUSADA Seguro viagem/i.test(x)).length, (await cartas(t, teo)).filter((x) => /Seguro viagem/.test(x)).length], [1, 0]); confere('(11) a carta do perfil conta a pausada', await rodape(p, joana), /1 pausada$/);
   await abre(p, joana, 'Seguro viagem'); await p.click('[role=dialog] button:text-is("Editar")'); await p.fill('textarea[aria-label="Impacto da entrega"]', 'Primeiro sinal, revisto'); await gravando(p, '/deliveries/', () => p.click('button:text-is("Salvar impacto")')); // com a iniciativa cancelada: não pode prender a entrega em "Pausada"
   await gravando(m, '/close', () => m.click('button:text-is("Reabrir")')); await m.waitForSelector('button:text-is("Finalizar iniciativa")'); confere('(9) reabrir a cancelada devolve as três, em andamento', await ate(async () => { const x = (await m.locator('section[aria-label="Entregas ligadas"]').innerText()).replace(/\s+/g, ' '); return /EM ANDAMENTO Seguro viagem/i.test(x) && ['Joana Reis', 'Téo Martins', 'Marina Alves'].every((n) => x.includes(n)) && !/PAUSADA/i.test(x); })); confere('(9) sem perder o que ela escreveu', await abre(p, joana, 'Seguro viagem'), /Primeiro sinal, revisto[\s\S]*Status Em andamento/i);
@@ -115,4 +115,30 @@ async function estreito() {
   for (const x of [j, t, m]) await x.close();
 }
 
-await roda({ criar, encerrar, ciclos, estreito });
+/** As Novidades do cancelamento na tela (docs/iniciativas/aviso-de-cancelamento), com os nomes no limite, em 1280 e 390 px. */
+async function avisos() {
+  const NOME = `Maximiliana ${'Albuquerque '.repeat(4)}`.slice(0, 52).trim(), LONGO = 'Câmbio para quem viaja '.repeat(7).slice(0, 160).trim(), TUDO_JUNTO = `Cambio${'x'.repeat(154)}`;
+  const m = await dona.aba(), t = await teo.aba(), j = await joana.aba();
+  await db.user.update({ where: { email: dona.email }, data: { name: NOME } });
+  try {
+    for (const [w, h, produto] of [[1280, 900, LONGO], [390, 844, TUDO_JUNTO]]) {
+      for (const p of [m, t, j]) await p.setViewportSize({ width: w, height: h });
+      const id = await cria(dona, produto, [joana, teo, dona]); const [d] = await de(joana, id); await joana.api('PATCH', `/api/people/${joana.pid}/deliveries/${d.id}`, { impact: 'Primeiro sinal' });
+      await mesaAberta(id); await m.goto(url(id, 'mesa')); await m.click('button:text-is("Finalizar iniciativa")'); await m.click(`${ATIVA} [role=radio]:text-is("Cancelada")`); await prox(m);
+      confere(`(A9) ${w}: a última carta diz que as pessoas são avisadas, sem rolagem lateral`, /ela recebe uma novidade\./.test(await m.locator(ATIVA).innerText()) && await cabe(m) && await m.locator(ATIVA).evaluate((e) => e.scrollWidth <= e.clientWidth + 1)); await foto(m, `aviso-deck-${w}`, false);
+      await gravando(m, '/close', () => m.click(`${D} button:text-is("Finalizar")`)); await m.locator(D).waitFor({ state: 'detached' });
+      for (const [p, fato, destino] of [[t, 'A entrega saiu do seu perfil · ', `/p/${pr}/iniciativas/${id}/mesa`], [j, 'A sua entrega ficou pausada · ', `/p/${pr}/pessoas/${joana.pid}/entregas`]]) {
+        await p.goto(`${BASE}/hub`); await p.click('button[aria-label*="ovidades"]'); const carta = p.locator(`${D} a[href="${destino}"]`, { hasText: 'cancelou uma iniciativa' }).first(); await carta.waitFor(); await p.waitForTimeout(700);
+        const texto = (await carta.innerText()).replace(/\s+/g, ' '); confere(`(A9) ${w}: a carta diz quem, e o que houve com a entrega vem antes do nome`, texto.includes(`${NOME} cancelou uma iniciativa`) && texto.includes(fato) && texto.includes('INICIATIVA') || texto);
+        const mede = await carta.evaluate((a, f) => { const r = a.getBoundingClientRect(), no = document.createTreeWalker(a, NodeFilter.SHOW_TEXT); let n; while ((n = no.nextNode()) && !n.data.includes(f)); const g = document.createRange(); g.setStart(n, n.data.indexOf(f)); g.setEnd(n, n.data.indexOf(f) + f.length); const x = g.getBoundingClientRect(), c = n.parentElement.getBoundingClientRect(); return { lado: a.scrollWidth <= a.clientWidth + 1, dentro: r.left >= 0 && r.right <= innerWidth, fato: x.bottom <= c.bottom + 1 && x.right <= c.right + 1 && c.bottom <= r.bottom + 1 }; }, fato.trim());
+        confere(`(A9) ${w}: sem rolagem lateral, e o que houve aparece inteiro`, mede.lado && mede.dentro && mede.fato && await cabe(p) || mede); await foto(p, `aviso-carta-${fato.includes('pausada') ? 'pausada' : 'saiu'}-${w}`, false);
+        const idas = []; p.on('response', (x) => { if (x.status() >= 300 && x.status() < 400 && x.status() !== 304) idas.push(x.url()); }); await carta.click(); await p.waitForURL(`**${destino}`);
+        if (p === t) confere(`(A1) ${w}: tocar abre a mesa encerrada, sem redirecionar`, await aparece(p, 'text=/ENCERRADA · CANCELADA/') && !idas.length || idas);
+        else confere(`(A2) ${w}: tocar abre as Entregas, com a pausada`, await ate(async () => /PAUSADA/i.test(await cartaDe(p, produto).innerText().catch(() => '')))); p.removeAllListeners('response');
+      }
+    }
+  } finally { await db.user.update({ where: { email: dona.email }, data: { name: 'Marina Alves' } }); }
+  for (const x of [m, t, j]) await x.close();
+}
+
+await roda({ criar, encerrar, ciclos, estreito, avisos });
