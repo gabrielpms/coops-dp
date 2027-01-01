@@ -52,10 +52,10 @@ export function EcoFocus({ card, all, order, origin, productName, cycle, onHop, 
           </div>
           <FocusClose onClick={close} />
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-28)', alignItems: 'flex-start' }}>
-          <div style={{ flex: '1 1 320px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}><span style={label(11, '0')}>{m.dLabel}</span><p style={{ margin: 0, fontSize: 'var(--fs-16)', lineHeight: 1.6, whiteSpace: 'pre-line' }}>{card.description || 'Sem descrição ainda.'}</p></div>
-          <div style={{ flex: '1 1 240px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
-            {face.big && <div style={box}>
+        <div className="eco-fx-cols" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-28)', alignItems: 'flex-start' }}>
+          <div className="eco-fx-desc" style={{ flex: '1 1 320px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}><span style={label(11, '0')}>{m.dLabel}</span><p style={{ margin: 0, fontSize: 'var(--fs-16)', lineHeight: 1.6, whiteSpace: 'pre-line' }}>{card.description || 'Sem descrição ainda.'}</p></div>
+          <div className="eco-fx-side" style={{ flex: '1 1 240px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
+            {face.big && <div className="eco-fx-box" style={box}>
               <span style={label(11, '0')}>VALOR DE HOJE</span>
               <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 'var(--sp-8)' }}><span style={{ fontSize: face.big.length > 8 ? 'var(--fs-28)' : 'var(--fs-48)', fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1 }}>{face.big}</span><span style={{ fontSize: 'var(--fs-14)', fontWeight: 600 }}>{card.target ? `meta ${card.target}` : 'sem meta'}</span></span>
               {progress && progress.pct !== null && <span aria-hidden="true" style={{ display: 'block', height: 14, boxSizing: 'border-box', borderRadius: 'var(--r-pill)', border: '1.5px solid var(--ink-900)', overflow: 'hidden', background: 'color-mix(in srgb, var(--ink-900) 6%, transparent)' }}><span className="eco-prog" style={{ display: 'block', height: '100%', width: `${progress.pct}%`, background: 'var(--ink-900)', borderRadius: 'var(--r-pill)' }} /></span>}
@@ -63,7 +63,7 @@ export function EcoFocus({ card, all, order, origin, productName, cycle, onHop, 
               {progress?.note && <span style={{ fontSize: 'var(--fs-13)' }}>{progress.note}</span>}
               {rule.direction && !card.direction && card.target && onEdit && <span style={{ fontSize: 'var(--fs-13)', borderTop: '1.5px solid color-mix(in srgb, var(--ink-900) 25%, transparent)', paddingTop: 'var(--sp-10)' }}>Diga se ele melhora subindo ou caindo em Editar carta.</span>}
             </div>}
-            {rule.score && <div style={box}><span style={label(11, '0')}>HOJE E ALVO · DE 1 A 5</span><Meter big now={now} target={target} /><span style={{ fontSize: 'var(--fs-14)' }}>Hoje {now} · alvo {target}{gap > 0 ? ` · ${gap > 1 ? `faltam ${gap} pontos` : 'falta 1 ponto'}` : ''}</span></div>}
+            {rule.score && <div className="eco-fx-box" style={box}><span style={label(11, '0')}>HOJE E ALVO · DE 1 A 5</span><Meter big now={now} target={target} /><span style={{ fontSize: 'var(--fs-14)' }}>Hoje {now} · alvo {target}{gap > 0 ? ` · ${gap > 1 ? `faltam ${gap} pontos` : 'falta 1 ponto'}` : ''}</span></div>}
             <dl style={{ margin: 0, borderRadius: 'var(--r-18)', background: 'color-mix(in srgb, var(--paper) 55%, transparent)', border: '1.5px solid var(--ink-900)', padding: '6px 16px' }}>
               {rows.map(([k, v], i) => <div key={k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 'var(--sp-12)', padding: '10px 0', borderTop: i ? '1.5px solid color-mix(in srgb, var(--ink-900) 25%, transparent)' : 0 }}><dt style={{ ...label(11, '0'), flex: 'none' }}>{k}</dt><dd style={{ margin: 0, fontSize: 'var(--fs-15)', fontWeight: 600, textAlign: 'right' }}>{v}</dd></div>)}
             </dl>

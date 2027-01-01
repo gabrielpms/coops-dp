@@ -15,7 +15,7 @@ export function ProjectCard({ p, depth = 2, badge, tone = 'default', role = 'MAN
           <svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={segmentIcon(p.segment)} /></svg>
           <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 'var(--sp-6)' }}>
             <span style={label(11, '0')}>{p.segment.toUpperCase()}</span>
-            {badge && <span style={{ ...label(10, '0'), border: '1.5px dashed var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '2px 8px' }}>{badge}</span>}
+            {badge && <span style={{ ...label(11, '0'), border: '1.5px dashed var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '2px 8px' }}>{badge}</span>}
           </span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}>
@@ -29,8 +29,8 @@ export function ProjectCard({ p, depth = 2, badge, tone = 'default', role = 'MAN
           ))}
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--sp-8)' }}>
-          <ButtonLink size="md" href={`/p/${p.id}/time`}>{role === 'MANAGER' ? 'Gestão de time' : 'Meu perfil'}</ButtonLink>
-          <ButtonLink variant="outline" size="md" href={`/p/${p.id}/iniciativas`}>Iniciativas</ButtonLink>
+          <ButtonLink size="md" style={{ padding: '0 8px' }} href={`/p/${p.id}/time`}>{role === 'MANAGER' ? 'Gestão de time' : 'Meu perfil'}</ButtonLink>
+          <ButtonLink variant="outline" size="md" style={{ padding: '0 8px' }} href={`/p/${p.id}/iniciativas`}>Iniciativas</ButtonLink>
         </div>
       </article>
     </div>

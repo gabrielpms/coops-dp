@@ -220,7 +220,7 @@ export function ProjectDeck({ mode, projectId, initial, skillItems, draft, title
         {form.invites.map((it, i) => (
           <div key={it.email} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-10)', borderRadius: 'var(--r-12)', border: '1.5px solid var(--ink-900)', background: 'var(--paper)', padding: '8px 8px 8px 12px' }}>
             <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column' }}><span style={{ fontSize: 'var(--fs-15)', fontWeight: 700 }}>{it.name}</span><span style={{ fontSize: 'var(--fs-12)' }}>{it.email}</span></span>
-            <span style={{ ...label(10), border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '3px 8px' }}>{it.position}</span>
+            <span style={{ ...label(11), border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '3px 8px' }}>{it.position}</span>
             <button type="button" aria-label={`Tirar ${it.name}`} onClick={() => set({ invites: form.invites.filter((_, j) => j !== i) })} style={{ width: 44, height: 44, border: 0, background: 'transparent', cursor: 'pointer', color: 'var(--ink-900)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
             </button>
@@ -235,12 +235,12 @@ export function ProjectDeck({ mode, projectId, initial, skillItems, draft, title
         <div aria-hidden="true" style={{ flex: '0 0 220px', borderRadius: 'var(--r-18)', background: 'var(--paper)', border: '2px solid var(--ink-900)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
           <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <svg width="40" height="40" viewBox="0 0 64 64" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={segmentIcon(form.segment)} /></svg>
-            <span style={label(10, '0')}>{(form.segment || 'Segmento').toUpperCase()}</span>
+            <span style={label(11, '0')}>{(form.segment || 'Segmento').toUpperCase()}</span>
           </span>
           <span style={{ fontSize: 'var(--fs-22)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{form.name || 'Nome da empresa'}</span>
           <span style={{ fontSize: 'var(--fs-12)', lineHeight: 1.35 }}>{form.tagline || 'A frase da empresa aparece aqui.'}</span>
           <span style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 'var(--sp-4)', borderTop: '1.5px solid var(--ink-900)', paddingTop: 8 }}>
-            {[[0, 'squads'], [n, 'pessoas'], [0, 'iniciativas']].map(([v, l]) => <span key={l} style={{ display: 'flex', flexDirection: 'column' }}><b style={{ fontSize: 'var(--fs-18)', fontWeight: 600 }}>{v}</b><span style={{ fontSize: 'var(--fs-10)' }}>{l}</span></span>)}
+            {[[0, 'squads'], [n, 'pessoas'], [0, 'iniciativas']].map(([v, l]) => <span key={l} style={{ display: 'flex', flexDirection: 'column' }}><b style={{ fontSize: 'var(--fs-18)', fontWeight: 600 }}>{v}</b><span style={{ fontSize: 'var(--fs-11)' }}>{l}</span></span>)}
           </span>
         </div>
         <div style={{ flex: '1 1 240px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
@@ -252,7 +252,7 @@ export function ProjectDeck({ mode, projectId, initial, skillItems, draft, title
             ...(edits.renames.length ? [['SKILLS QUE MUDAM DE NOME', renameLines(base, edits).join('\n')]] : []),
             ...(edits.removals.length ? [['SKILLS QUE SAEM DO PROJETO', removalLines(base, edits).join('\n')]] : []),
             ['PESSOAS', n ? form.invites.map((x) => `${x.name.split(' ')[0]} (${x.position === 'IC' ? 'IC' : 'Manager'})`).join(', ') : 'Ninguém convidado ainda'],
-          ].map(([k, v]) => <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', borderRadius: 'var(--r-12)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: '10px 12px' }}><span style={label(10)}>{k}</span><span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4, whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{v}</span></div>)}
+          ].map(([k, v]) => <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', borderRadius: 'var(--r-12)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: '10px 12px' }}><span style={label(11)}>{k}</span><span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4, whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{v}</span></div>)}
         </div>
       </div>
     </>) },

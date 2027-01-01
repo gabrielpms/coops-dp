@@ -160,7 +160,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
             <span style={{ fontSize: 'var(--fs-22)', fontWeight: 800, lineHeight: 1.1 }}>{initiative.product}</span>
             {initiative.problem && <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}><b>Problema:</b> {initiative.problem}</span>}
             <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}><b>Necessidade:</b> {initiative.need}</span>
-            {resolved.length > 0 && <span style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 8, display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', fontSize: 'var(--fs-13)', lineHeight: 1.4 }}><span style={label(10)}>RESOLVIDO COM O AGENTE</span>{resolved.map((r) => <span key={r.question} style={{ display: 'flex', gap: 'var(--sp-6)' }}><span aria-hidden="true">•</span><LongText about={r.question}>{r.summary}</LongText></span>)}</span>}
+            {resolved.length > 0 && <span style={{ borderTop: '1.5px solid var(--ink-900)', paddingTop: 8, display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', fontSize: 'var(--fs-13)', lineHeight: 1.4 }}><span style={label(11)}>RESOLVIDO COM O AGENTE</span>{resolved.map((r) => <span key={r.question} style={{ display: 'flex', gap: 'var(--sp-6)' }}><span aria-hidden="true">•</span><LongText about={r.question}>{r.summary}</LongText></span>)}</span>}
             {canEdit && <Button variant="dark" size="sm" aria-haspopup="dialog" onClick={() => { setError(null); setEditingTexts(true); }} style={{ alignSelf: 'flex-start' }}>Editar</Button>}
           </Card>
           {CONTEXT_KINDS.map((k) => {
@@ -169,8 +169,10 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
               <Card as="div" key={k} data-card-id={k} size="free" className="" bg={m.bg}>
                 <span style={label(11, '0.08em')}>{m.title.toUpperCase()}</span>
                 {c.text && <span style={{ fontSize: 'var(--fs-15)', lineHeight: 1.4, whiteSpace: 'pre-wrap' }}>{c.text}</span>}
-                {filesOf(k).map((f) => <span key={f.id} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><a href={`/api/attachments/${f.id}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontSize: 'var(--fs-13)', wordBreak: 'break-all' }}>📎 {f.name} · {sizeLabel(f.size)}</a><UnreadMark mime={f.mime} reason={left.get(f.id)} /></span>)}
-                {c.links.map((l) => <a key={l} href={/^https?:\/\//i.test(l) ? l : `https://${l}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink-900)', fontSize: 'var(--fs-13)', wordBreak: 'break-all' }}>{l}</a>)}
+                {(filesOf(k).length > 0 || c.links.length > 0) && <span style={{ display: 'flex', flexDirection: 'column' }}>
+                  {filesOf(k).map((f) => <span key={f.id} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><a href={`/api/attachments/${f.id}`} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, minWidth: 44, color: 'var(--ink-900)', fontSize: 'var(--fs-13)', wordBreak: 'break-all' }}>📎 {f.name} · {sizeLabel(f.size)}</a><UnreadMark mime={f.mime} reason={left.get(f.id)} /></span>)}
+                  {c.links.map((l) => <a key={l} href={/^https?:\/\//i.test(l) ? l : `https://${l}`} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, minWidth: 44, color: 'var(--ink-900)', fontSize: 'var(--fs-13)', wordBreak: 'break-all' }}>{l}</a>)}
+                </span>}
                 <span style={{ marginTop: 'auto', display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
                   {canEdit && <Button variant="dark" size="sm" onClick={() => open(k)}>Editar</Button>}
                   <CommentButton thread={conversaDoContexto(k)} title={m.title} talks={talks} closed={closed} onOpen={openTalk} />
@@ -205,12 +207,12 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
             <Button variant="dark" type="submit">Adicionar</Button>
           </form>}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>
-            {links.map((l) => <button key={l} type="button" aria-label={closed ? l : `Remover ${l}`} disabled={closed} onClick={() => setLinks(links.filter((x) => x !== l))} style={{ fontFamily: 'inherit', fontSize: 'var(--fs-13)', color: 'var(--paper)', background: 'var(--ink-600)', border: 0, borderRadius: 'var(--r-18)', minHeight: 36, padding: '8px 14px', textAlign: 'left', lineHeight: 1.4, cursor: closed ? 'default' : 'pointer', overflowWrap: 'anywhere' }}>{l}{canEdit && ' ✕'}</button>)}
+            {links.map((l) => <button key={l} type="button" aria-label={closed ? l : `Remover ${l}`} disabled={closed} onClick={() => setLinks(links.filter((x) => x !== l))} style={{ fontFamily: 'inherit', fontSize: 'var(--fs-13)', color: 'var(--paper)', background: 'var(--ink-600)', border: 0, borderRadius: 'var(--r-18)', minHeight: 44, padding: '8px 14px', textAlign: 'left', lineHeight: 1.4, cursor: closed ? 'default' : 'pointer', overflowWrap: 'anywhere' }}>{l}{canEdit && ' ✕'}</button>)}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
             {filesOf(editing).map((f) => (
               <div key={f.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', background: 'var(--ink-600)', borderRadius: 'var(--r-12)', padding: '4px 4px 4px 12px' }}>
-                <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', padding: '6px 0' }}><a href={`/api/attachments/${f.id}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 'var(--fs-14)', color: 'var(--paper)', overflowWrap: 'anywhere' }}>📎 {f.name} · {sizeLabel(f.size)}</a><UnreadMark mime={f.mime} reason={left.get(f.id)} /></span>
+                <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><a href={`/api/attachments/${f.id}`} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, minWidth: 44, fontSize: 'var(--fs-14)', color: 'var(--paper)', overflowWrap: 'anywhere' }}>📎 {f.name} · {sizeLabel(f.size)}</a><UnreadMark mime={f.mime} reason={left.get(f.id)} /></span>
                 {canEdit && <button type="button" aria-label={`Remover ${f.name}`} onClick={() => removeFile(f.id)} style={{ width: 44, height: 44, border: 0, background: 'transparent', color: 'var(--paper)', cursor: 'pointer' }}>✕</button>}
               </div>
             ))}

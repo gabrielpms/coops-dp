@@ -111,3 +111,15 @@
 }
 /* carta em foco em telas estreitas: o ícone sobe e o "Editar carta" ocupa a linha */
 @media (max-width:520px){.eco-fx-head{flex-direction:column}.eco-fx-edit{flex:1 1 100%}}
+/* carta aberta em uma coluna: título, valor (ou notas), descrição e ficha */
+@media (max-width:680px){
+  .eco-fx-cols{gap:16px!important}
+  .eco-fx-side{display:contents!important}
+  .eco-fx-box{order:-1;flex:1 1 100%}
+  .eco-fx-desc,.eco-fx-side>dl{flex:1 1 100%!important}
+  .eco-fx-side>dl{order:1}
+}
+@media (max-width:520px){
+  .eco-fx-head{gap:10px!important}
+  .eco-fx-head>:first-child{width:44px!important;height:44px!important}
+}

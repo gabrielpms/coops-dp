@@ -136,7 +136,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
             : <span key={n} role="img" aria-label={`Progresso ${n} de 5${g.progress === n ? ' (atual)' : ''}`} style={{ ...st, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{n}</span>;
         })}
       </div>
-      <span style={{ display: 'flex', justifyContent: 'space-between', ...mono, fontSize: 'var(--fs-10)' }}><span>COMEÇANDO</span><span>SINAL ATINGIDO</span></span>
+      <span style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--sp-8)', ...mono, fontSize: 'var(--fs-11)' }}><span>COMEÇANDO</span><span style={{ textAlign: 'right' }}>SINAL ATINGIDO</span></span>
     </div>
   );
 
@@ -155,7 +155,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
           {filter !== 'anteriores' && nPending > 0 && pending.cycle && (
             <Card as="article" data-card-id="virada" onClick={() => setSheet({ k: 'carry' })} bg="var(--lilac-300)" style={{ cursor: 'pointer' }}>
               <CardTop icon={<JourneyCardIcon kind="past" />} big={String(nPending)} bigLabel={nPending === 1 ? 'CARTA' : 'CARTAS'} />
-              <button type="button" data-carry className="jr-open" aria-haspopup="dialog" onClick={(e) => { e.stopPropagation(); setSheet({ k: 'carry' }); }} style={{ marginTop: 'auto', fontFamily: 'inherit', textAlign: 'left', background: 'none', border: 0, padding: 0, color: 'inherit', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
+              <button type="button" data-carry className="jr-open ds-card-open" aria-haspopup="dialog" onClick={(e) => { e.stopPropagation(); setSheet({ k: 'carry' }); }} style={{ marginTop: 'auto', fontFamily: 'inherit', textAlign: 'left', background: 'none', border: 0, padding: 0, color: 'inherit', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
                 <span style={label(11, '0.08em')}>JORNADA · FICOU DO {cycleLabel(pending.cycle)}</span>
                 <span style={{ fontSize: 'var(--fs-20)', fontWeight: 600, lineHeight: 1.2 }}>{carryTitle(nPending, pending.cycle)}</span>
                 <span style={{ width: '100%', boxSizing: 'border-box', borderTop: '1.5px solid var(--ink-900)', paddingTop: 10, fontSize: 'var(--fs-14)', fontWeight: 600 }}>Decidir o que continua&nbsp;<span aria-hidden="true">›</span></span>
@@ -166,14 +166,14 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
             <Card as="article" aria-label="Progresso do ciclo" data-card-id="prog" onClick={openProg} bg="var(--deck-jornada)" style={{ cursor: 'pointer' }}>
               <CardTop icon={<JourneyCardIcon kind="prog" />} big={`${avg}%`} bigLabel="DO CICLO" />
               <span style={{ marginTop: 'auto', ...label(11, '0.08em') }}>PROGRESSO · {cycleLabel(cycle)}</span>
-              <button type="button" className="jr-open" onClick={openProg} aria-label="Abrir progresso do ciclo" style={{ fontFamily: 'inherit', textAlign: 'left', color: 'var(--ink-900)', background: 'none', border: 0, padding: 0, cursor: 'pointer', fontSize: 'var(--fs-20)', fontWeight: 600, lineHeight: 1.2 }}>{reached} de {objs.length} {objs.length === 1 ? 'sinal atingido' : 'sinais atingidos'}&nbsp;<span aria-hidden="true">›</span></button>
+              <button type="button" className="jr-open ds-card-open" onClick={openProg} aria-label="Abrir progresso do ciclo" style={{ marginTop: -14, fontFamily: 'inherit', textAlign: 'left', color: 'var(--ink-900)', background: 'none', border: 0, padding: 0, cursor: 'pointer', fontSize: 'var(--fs-20)', fontWeight: 600, lineHeight: 1.2 }}>{reached} de {objs.length} {objs.length === 1 ? 'sinal atingido' : 'sinais atingidos'}&nbsp;<span aria-hidden="true">›</span></button>
               <span style={{ width: '100%', boxSizing: 'border-box', fontSize: 'var(--fs-13)', lineHeight: 1.4, borderTop: '1.5px solid var(--ink-900)', paddingTop: 10 }}>Média dos objetivos{wk ? ` · semana ${wk.week} de ${wk.total}` : ''}</span>
             </Card>
           )}
           {shown.map((g) => (
             <Card as="article" key={g.id} data-card-id={g.id} onClick={(e) => { if ((e.target as HTMLElement).closest('button, a, input, textarea')) return; setSheet({ k: 'detail', id: g.id, rect: e.currentTarget.getBoundingClientRect() }); }} bg={g.kind === 'OBJETIVO' ? 'var(--deck-jornada)' : 'var(--deck-skills)'} style={{ cursor: 'pointer' }}>
               <CardTop icon={<JourneyCardIcon kind={g.kind === 'OBJETIVO' ? 'goal' : 'foco'} />} big={g.kind === 'OBJETIVO' ? (g.activities.length > 0 ? `${goalPercent(g)}%` : `${g.progress}/5`) : `${g.levelFrom}→${g.levelTo}`} bigLabel={g.kind === 'OBJETIVO' ? (goalReached(g) ? 'ATINGIDO' : 'PROGRESSO') : 'NÍVEL'} />
-              <button type="button" className="jr-open" onClick={(e) => setSheet({ k: 'detail', id: g.id, rect: (e.currentTarget.closest('.coops-card') ?? e.currentTarget).getBoundingClientRect() })} aria-label={`Abrir ${g.title}`} style={{ marginTop: 'auto', fontFamily: 'inherit', textAlign: 'left', background: 'none', border: 0, padding: 0, color: 'inherit', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', minHeight: 44 }}>
+              <button type="button" className="jr-open ds-card-open" onClick={(e) => setSheet({ k: 'detail', id: g.id, rect: (e.currentTarget.closest('.coops-card') ?? e.currentTarget).getBoundingClientRect() })} aria-label={`Abrir ${g.title}`} style={{ marginTop: 'auto', fontFamily: 'inherit', textAlign: 'left', background: 'none', border: 0, padding: 0, color: 'inherit', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', minHeight: 44 }}>
                 <span style={label(11, '0.08em')}>{g.kind === 'OBJETIVO' ? 'OBJETIVO' : 'FOCO DE DESENVOLVIMENTO'} · {cycleLabel(g.cycle)}</span>
                 <span style={{ fontSize: 'var(--fs-20)', fontWeight: 600, lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{g.kind === 'OBJETIVO' ? clip(g.title) : g.title}&nbsp;<span aria-hidden="true">›</span></span>
               </button>
@@ -217,15 +217,15 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
               <FocusClose onClick={() => setSheet(null)} />
             </div>
             {wk && <div style={{ borderRadius: 'var(--r-14)', background: 'var(--deck-jornada)', border: '2px solid var(--ink-900)', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}>
-              <span style={{ ...label(10), color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>RITMO</span>
+              <span style={{ ...label(11), color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>RITMO</span>
               <span style={{ fontSize: 'var(--fs-15)', lineHeight: 1.45 }}>Semana {wk.week} de {wk.total}, fecha em {wk.lastDay.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')}. {avg >= Math.round((wk.week / wk.total) * 100) ? 'No ritmo para esta semana do ciclo.' : `Abaixo do ritmo para a semana ${wk.week}.`}</span>
             </div>}
             {objs.map((g, i) => (
               <div key={g.id} style={{ borderRadius: 'var(--r-14)', background: 'color-mix(in srgb, var(--paper) 55%, transparent)', border: '1.5px solid var(--ink-900)', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
-                <span style={{ ...label(10), color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>OBJETIVO {String(i + 1).padStart(2, '0')} · {goalPercent(g)}% · {goalReached(g) ? 'ATINGIDO' : goalFraction(g) === 0 ? 'NÃO INICIADO' : 'EM ANDAMENTO'}</span>
+                <span style={{ ...label(11), color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>OBJETIVO {String(i + 1).padStart(2, '0')} · {goalPercent(g)}% · {goalReached(g) ? 'ATINGIDO' : goalFraction(g) === 0 ? 'NÃO INICIADO' : 'EM ANDAMENTO'}</span>
                 <b style={{ fontSize: 'var(--fs-15)', lineHeight: 1.35 }}>{g.title}</b>
                 {g.activities.length > 0
-                  ? g.activities.map((a, k) => <span key={k} style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}>{k + 1}. {a.title} <span style={{ ...label(10), color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>SINAL</span> {a.signal}</span>)
+                  ? g.activities.map((a, k) => <span key={k} style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}>{k + 1}. {a.title} <span style={{ ...label(11), color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>SINAL</span> {a.signal}</span>)
                   : g.signal && <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.4 }}>Sinal: {g.signal}</span>}
               </div>
             ))}
@@ -265,13 +265,13 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
 /** Atividades do objetivo, cada uma com o sinal e o estado (a pessoa e o manager marcam). */
 const ActivityList = ({ items, canEdit, onStatus }: { items: { title: string; signal: string; status?: ActivityStatus }[]; canEdit: boolean; onStatus: (i: number, s: ActivityStatus) => void }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
-    <span style={{ ...label(10), color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>ATIVIDADES E SINAIS · {items.length}</span>
+    <span style={{ ...label(11), color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>ATIVIDADES E SINAIS · {items.length}</span>
     {items.map((a, i) => {
       const cur = statusOf(a);
       return (
         <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', borderRadius: 'var(--r-14)', background: 'color-mix(in srgb, var(--paper) 55%, transparent)', border: '1.5px solid var(--ink-900)', padding: '12px 14px' }}>
           <b style={{ fontSize: 'var(--fs-15)', lineHeight: 1.35 }}>{i + 1}. {a.title}</b>
-          <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.45 }}><span style={{ ...label(10), color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>SINAL </span>{a.signal}</span>
+          <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.45 }}><span style={{ ...label(11), color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>SINAL </span>{a.signal}</span>
           <div role="radiogroup" aria-label={`Estado da atividade ${a.title}`} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>
             {ACTIVITY_STATUSES.map((st) => {
               const on = cur === st;
@@ -286,4 +286,4 @@ const ActivityList = ({ items, canEdit, onStatus }: { items: { title: string; si
     })}
   </div>
 );
-const Row = ({ k, v }: { k: string; v: string }) => <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', borderRadius: 'var(--r-14)', background: 'color-mix(in srgb, var(--paper) 55%, transparent)', border: '1.5px solid var(--ink-900)', padding: '12px 14px' }}><span style={{ ...label(10), color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>{k}</span><span style={{ fontSize: 'var(--fs-15)', lineHeight: 1.45 }}>{v}</span></div>;
+const Row = ({ k, v }: { k: string; v: string }) => <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', borderRadius: 'var(--r-14)', background: 'color-mix(in srgb, var(--paper) 55%, transparent)', border: '1.5px solid var(--ink-900)', padding: '12px 14px' }}><span style={{ ...label(11), color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>{k}</span><span style={{ fontSize: 'var(--fs-15)', lineHeight: 1.45 }}>{v}</span></div>;
