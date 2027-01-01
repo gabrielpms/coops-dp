@@ -3,6 +3,7 @@ import { loadPersonPage } from '@/lib/person';
 import { healthAccess } from '@/lib/healthAccess';
 import { readDraft } from '@/lib/drafts';
 import { lowHealth } from '@/lib/signals';
+import { personYear } from '@/lib/yearLineData';
 import { projectCycle } from '@/lib/projectCycle';
 import { ProfileClient } from './ProfileClient';
 import { PositionTag } from '@/components/person/PositionTag';
@@ -26,7 +27,7 @@ export default async function PessoaPage({ params }: { params: Promise<{ project
   const { user, person, isOwn, isManager } = await loadPersonPage(projectId, personId);
   const healthSeen = await healthAccess(personId, user.id);
   const { cycle } = await projectCycle(projectId);
-  const [squadOptions, project, powerUps, deliveries, study, ratings, draft, goalsAll, healthRows, eventsByType, lastEvent, focos, champFrentes, allGoals, pendingSuggestions, positionData] = await Promise.all([
+  const [squadOptions, project, powerUps, deliveries, study, ratings, draft, goalsAll, healthRows, eventsByType, lastEvent, focos, champFrentes, allGoals, pendingSuggestions, positionData, year] = await Promise.all([
     isManager && !isOwn ? db.squad.findMany({ where: { projectId, deletedAt: null }, orderBy: { createdAt: 'asc' }, select: { id: true, name: true, color: true } }) : Promise.resolve([] as { id: string; name: string; color: string }[]),
     db.project.findUniqueOrThrow({ where: { id: projectId }, include: { skills: { orderBy: { position: 'asc' } } } }),
     db.powerUp.findMany({ where: { personId, deletedAt: null }, orderBy: { createdAt: 'desc' } }),
@@ -43,6 +44,7 @@ export default async function PessoaPage({ params }: { params: Promise<{ project
     db.journeyGoal.findMany({ where: { personId, deletedAt: null }, select: { id: true, kind: true, cycle: true, progress: true, activities: true, outcome: true, continuedFromId: true } }),
     isOwn ? db.studySuggestion.count({ where: { personId, status: 'PENDENTE' } }) : 0,
     positionProps(projectId, personId, isOwn, isManager),
+    personYear(personId, { isOwn, canSeeHealth: healthSeen.canSee }),
   ]);
   const carry = isOwn || isManager ? pendingCarry(allGoals.map((g) => ({ ...g, activities: parseActivities(g.activities) })), cycle) : null;
   const eventCount = eventsByType.reduce((a, g) => a + g._count._all, 0);
@@ -68,6 +70,7 @@ export default async function PessoaPage({ params }: { params: Promise<{ project
       healthLocked={!healthSeen.canSee} healthLeader={healthSeen.leader}
       healthSummary={healthLast ? { avg: avgH(healthLast), cycle: healthLast.cycle, current: healthLast.cycle === cycle, low: lowHealth(healthLast), delta: healthPrev ? avgH(healthLast) - avgH(healthPrev) : null, prevCycle: healthPrev?.cycle ?? null } : null}
       eventSummary={{ total: eventCount + deliveries.filter((d) => d.status === 'ENTREGUE').length, last: lastEvent ? { title: lastEvent.title, type: lastEvent.type, date: lastEvent.date.toISOString().slice(0, 10) } : null, checkins: nEv('CHECKIN'), feedbacks: nEv('FEEDBACK') }}
+      year={year}
       draft={draft}
     />
   );

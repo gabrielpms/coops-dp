@@ -1,0 +1,342 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Linha do tempo · exploração</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>/* tokens copiados de styles/tokens.css */
+:root{
+  --lilac-100:#EEE9FF;--lilac-200:#D9CFFF;--lilac-300:#B7A6FF;--lilac-500:#8B74F2;--lilac-700:#4B36B0;
+  --ink-900:#0E0E12;--ink-800:#17171D;--ink-700:#212129;--ink-600:#2C2C36;--ink-500:#3A3846;--ink-400:#4A4858;--ink-300:#A3A1AD;--paper:#F5F2EC;
+  --deck-skills:#F3D36B;--deck-brain:#F5A9D6;--deck-jornada:#FF8A5B;--deck-agente:#8FE3C8;--deck-saude:#A9D8F5;--deck-alavancas:#C9F0B8;--deck-promocao:#E8C46A;
+  /* landing no escuro (só ela usa): o que cada cor substitui está em styles/landing.css, no bloco "temas" */
+  --noite-lilas:#301C62;--noite-papel:#1C1730;--noite-apoio:#C3BCD6;--noite-dica:#B3ABC9;
+  --noite-carta:#4B368F;--noite-carta-quieta:#3B2873;--noite-registro:#33295A;--noite-registro-falta:#251E41;--noite-ficha:#241D40;--noite-opcao:#3D3169;--noite-sobre:#43386F;
+  --noite-msg:#26302D;--noite-balao:#3A4642;--noite-balao-eu:#1F5A41;--noite-plan:#23272A;--noite-plan-linha:#3B4145;--noite-plan-cel:#234A39;--noite-cad:#312D24;--noite-cad-linha:#465260;--noite-cad-riscado:#ABA596;
+  --r-input:10px;--r-button:14px;--r-card:22px;--r-card-lg:26px;--r-sheet:32px;
+  /* escala de raios, tipografia e espaço (px): use var(--r-14), var(--fs-14), var(--sp-8). Valores fora da escala são barrados por tests/tokens-escala.test.ts */
+  --r-3:3px;--r-4:4px;--r-5:5px;--r-10:10px;--r-12:12px;--r-14:14px;--r-18:18px;--r-22:22px;--r-26:26px;--r-32:32px;--r-pill:999px;
+  --fs-9:9px;--fs-9-5:9.5px;--fs-10-5:10.5px;--fs-12-5:12.5px;--fs-10:10px;--fs-11:11px;--fs-12:12px;--fs-13:13px;--fs-14:14px;--fs-15:15px;--fs-16:16px;--fs-18:18px;--fs-20:20px;--fs-22:22px;--fs-28:28px;--fs-34:34px;--fs-38:38px;--fs-40:40px;--fs-44:44px;--fs-48:48px;--fs-52:52px;
+  --sp-4:4px;--sp-6:6px;--sp-8:8px;--sp-10:10px;--sp-12:12px;--sp-16:16px;--sp-20:20px;--sp-28:28px;--sp-40:40px;--sp-48:48px;--sp-56:56px;--sp-96:96px;
+  --font-text:'Schibsted Grotesk',system-ui,sans-serif;--font-mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink-900);color:var(--paper);font-family:var(--font-text);overflow-wrap:break-word}
+button{font-family:inherit}a{color:inherit}
+:focus-visible{outline:3px solid var(--lilac-300);outline-offset:3px}
+.mono{font-family:var(--font-mono);letter-spacing:.08em}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@keyframes coopsFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes coopsFocusIn{from{transform:translate(var(--fdx),var(--fdy)) scale(var(--fs));opacity:.35}to{transform:none;opacity:1}}
+
+/* ================= PERFIL: contexto, com as medidas do app ================= */
+.pag{padding:24px 32px 56px}.miolo{max-width:1216px;margin:0 auto;display:flex;flex-direction:column;gap:var(--sp-28)}
+.hd{display:flex;align-items:center;gap:var(--sp-20);flex-wrap:wrap}.hd .logo{font-size:var(--fs-28);font-weight:800;letter-spacing:-.03em}.hd .logo i{color:var(--lilac-300);font-style:normal}
+.hd .proj{display:inline-flex;flex-direction:column;font-size:var(--fs-14);font-weight:600;border:1px solid var(--ink-600);border-radius:var(--r-18);padding:6px 14px}.hd .proj small{font:500 10px var(--font-mono);letter-spacing:.08em;color:var(--ink-300)}
+.hd nav{display:flex;gap:4px;background:var(--ink-800);border:1px solid var(--ink-600);border-radius:var(--r-14);padding:4px;font-size:var(--fs-14);color:var(--ink-300)}.hd nav span{padding:10px 16px;border-radius:var(--r-10)}.hd nav .on{background:var(--lilac-300);color:var(--ink-900);font-weight:600}
+.hd .eu{margin-left:auto;width:44px;height:44px;border-radius:50%;background:var(--deck-skills);display:grid;place-items:center;color:var(--ink-900);font-weight:700}
+.volta{align-self:flex-start;display:inline-flex;align-items:center;gap:var(--sp-12);min-height:44px;padding:0 18px;border-radius:var(--r-pill);border:1.5px solid var(--ink-400);background:var(--ink-800);font-size:var(--fs-15);text-decoration:none;cursor:pointer;color:var(--paper)}
+.hero{position:relative;overflow:hidden;border-radius:var(--r-32);background:var(--lilac-300);color:var(--ink-900);border:2px solid var(--ink-900);padding:44px 28px 32px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--sp-12)}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink-900) 25%,transparent);pointer-events:none}.hero::before{left:-60px;top:-60px;width:220px;height:220px}.hero::after{right:-80px;bottom:-90px;width:280px;height:280px}
+.hero .mono{font-size:var(--fs-12);letter-spacing:.1em}.hero .av{border-radius:50%;border:2px solid var(--ink-900);box-shadow:8px 8px 0 var(--ink-900);line-height:0}
+.hero h1{margin:10px 0 0;font-size:clamp(36px,6vw,56px);font-weight:800;letter-spacing:-.04em;line-height:1}.hero .cargo{font-size:var(--fs-18)}
+/* etiquetas: todas com 36 px à vista; as clicáveis têm 44 px de área */
+.tags{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-8);margin-top:4px}
+.tag{position:relative;display:inline-flex;align-items:center;gap:var(--sp-6);min-height:36px;padding:0 14px;border:1.5px solid var(--ink-900);border-radius:var(--r-pill);font-size:var(--fs-14);font-weight:600;line-height:1;color:var(--ink-900);background:transparent;white-space:nowrap}
+button.tag{cursor:pointer;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}button.tag::after{content:"";position:absolute;inset:-5px 0}button.tag:hover{transform:translateY(-2px)}button.tag:focus-visible{outline-color:var(--ink-900)}
+.tag.skill{background:var(--deck-skills)}.tag.casa{background:var(--ink-900);color:var(--paper)}.tag.nivel{background:var(--deck-agente)}.tag.squad{border-style:dashed}
+.tag .seta{width:14px;height:14px;margin-right:-4px;flex:none}
+/* ---- NOVO em A: a etiqueta da conversa ---- */
+.tag.conversa{background:var(--paper)}
+.tag.conversa .sinais{display:inline-flex;align-items:center;gap:var(--sp-6);margin-left:2px;padding-left:var(--sp-8);border-left:1.5px solid color-mix(in srgb,var(--ink-900) 25%,transparent)}.tag.conversa .sinais svg{width:16px;height:16px}
+h2{margin:0;font-size:var(--fs-22);font-weight:700}
+.pus{display:flex;flex-wrap:wrap;gap:var(--sp-12);margin-top:var(--sp-12)}
+.pu{flex:1 1 260px;min-width:0;max-width:max(260px,calc((100% - 224px)/2));border-radius:var(--r-18);background:var(--ink-800);border:1px solid var(--ink-600);padding:var(--sp-16);display:flex;gap:var(--sp-12);align-items:center}
+.pu .tile{flex:0 0 44px;height:44px;border-radius:var(--r-12);background:var(--deck-agente);color:var(--ink-900);display:grid;place-items:center}.pu .tile svg{width:22px;height:22px}
+.pu .c{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-weight:600}.pu small{font:500 10px var(--font-mono);letter-spacing:.08em;color:var(--deck-agente)}.pu .b{height:6px;border-radius:3px;background:var(--ink-600)}.pu .b i{display:block;height:6px;border-radius:3px;background:var(--deck-agente)}.pu .p{font:500 12px var(--font-mono)}.pu .q{font-size:var(--fs-13);color:var(--ink-300);font-weight:400}
+.pu.mais{flex:0 1 200px;min-height:76px;justify-content:center;border:1.5px dashed var(--ink-400);background:none;font-size:var(--fs-15);font-weight:600}
+.pu.nada{border:1.5px dashed var(--ink-600);background:none;color:var(--ink-300);font-size:var(--fs-14)}
+.cab{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:var(--sp-8)}.cab>span{font-size:var(--fs-14);color:var(--ink-300)}.cab a{color:var(--lilac-300);font-weight:600;margin-left:12px}
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--sp-28);margin-top:var(--sp-16)}
+.pilha{position:relative;height:380px}.pilha .l{position:absolute;height:340px;border:2px solid var(--ink-900);border-radius:var(--r-22);background:color-mix(in srgb,var(--c) 78%,black)}.pilha .l1{left:12px;top:10px;right:10px;transform:rotate(2.5deg)}.pilha .l2{left:22px;top:0;right:0;transform:rotate(5deg);background:color-mix(in srgb,var(--c) 58%,black)}
+.carta{position:absolute;left:0;top:24px;right:22px;height:340px;padding:var(--sp-20);display:flex;flex-direction:column;gap:var(--sp-10);text-align:left;color:var(--ink-900);background:var(--c);border:2px solid var(--ink-900);border-radius:var(--r-22);box-shadow:0 16px 36px rgba(0,0,0,.45);font-size:var(--fs-13);line-height:1.4}
+button.carta{cursor:pointer;transition:transform .4s cubic-bezier(.2,.8,.2,1)}button.carta:hover{transform:translateY(-10px) rotate(-1.5deg)}
+.carta .topo{display:flex;justify-content:space-between;align-items:flex-start;width:100%}.carta .num{display:flex;flex-direction:column;align-items:flex-end;font:500 11px var(--font-mono)}.carta .num b{font:600 44px/1 var(--font-text);letter-spacing:-.03em;margin-bottom:6px}
+.carta .k{margin-top:auto;font:500 11px/1.4 var(--font-mono);letter-spacing:.08em}.carta .t{font-size:var(--fs-20);font-weight:600;line-height:1.2}.carta .pe{width:100%;border-top:1.5px solid currentColor;padding-top:10px}
+.carta .cad{display:inline-flex;align-items:center;gap:6px}
+.nbadge{position:absolute;top:6px;left:16px;z-index:6;display:inline-flex;align-items:center;gap:6px;font:700 11px/1 var(--font-mono);letter-spacing:.08em;color:var(--ink-900);background:var(--deck-agente);border:2px solid var(--ink-900);border-radius:var(--r-pill);padding:4px 10px}.nbadge i{width:7px;height:7px;border-radius:50%;background:var(--ink-900)}
+.filtros{display:flex;flex-wrap:wrap;gap:var(--sp-8)}
+.filtro{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--ink-400);border-radius:var(--r-pill);background:transparent;color:var(--paper);font-size:var(--fs-14);cursor:pointer}.filtro[aria-pressed=true]{background:var(--paper);border-color:var(--paper);color:var(--ink-900);font-weight:600}
+.ban{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;gap:24px 28px;padding:26px 30px;color:var(--ink-900);background:var(--lilac-300);border:2px solid var(--ink-900);border-radius:var(--r-26)}.ban .ic{width:116px;height:116px;border:2px solid var(--ink-900);border-radius:var(--r-22);background:color-mix(in srgb,var(--paper) 55%,var(--lilac-300));display:grid;place-items:center}.ban .tx{flex:1 1 240px}.ban h1{margin:0;font-size:clamp(34px,6vw,52px);font-weight:800;letter-spacing:-.035em;line-height:1}.ban p{margin:6px 0 0;font-size:var(--fs-16);line-height:1.45}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border:0;border-radius:var(--r-12);font-weight:600;font-size:var(--fs-15);background:var(--ink-900);color:var(--paper);cursor:pointer;text-decoration:none}
+
+/* ================= carta em foco (FocusCard, já existe) ================= */
+.veu{position:fixed;inset:0;z-index:90;border:0;background:color-mix(in srgb,var(--ink-900) 78%,transparent);backdrop-filter:blur(3px);animation:coopsFadeIn .32s ease both;cursor:pointer}
+.foco{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:none}
+.foco>div{pointer-events:auto;width:min(var(--w,560px),100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;border:2px solid var(--ink-900);border-radius:var(--r-26);background:var(--fbg);color:var(--ink-900);box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden;outline:none;animation:coopsFocusIn .42s cubic-bezier(.22,1,.36,1) both}
+.fx-top{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-12);padding:24px 24px 16px 28px}.fx-top .mono{font-size:var(--fs-11);display:block;margin-bottom:6px}.fx-top h2{font-size:var(--fs-28);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.x{flex:0 0 44px;height:44px;border-radius:var(--r-14);background:transparent;border:1.5px solid currentColor;color:inherit;display:grid;place-items:center;cursor:pointer}
+.fx-corpo{overflow-y:auto;padding:0 28px 20px;scrollbar-width:thin}
+.fx-pe{padding:14px 28px 20px;border-top:1.5px solid color-mix(in srgb,var(--ink-900) 20%,transparent);display:flex;flex-wrap:wrap;gap:var(--sp-8);align-items:center;justify-content:space-between;font-size:var(--fs-13)}
+.escuro{color:var(--paper)!important;border-color:var(--ink-600)!important}.escuro :focus-visible{outline-color:var(--lilac-300)}
+@media (max-width:620px){.fx-top{padding:18px 16px 12px 20px}.fx-top h2{font-size:24px}.fx-corpo{padding:0 20px 16px}.fx-pe{padding:12px 20px 16px}.hero{padding-left:16px;padding-right:16px}.tag.squad{order:-1}.tag.nivel{order:-2}.hd nav{flex:1 0 100%;order:3}.hd nav span{flex:1;padding:10px 4px;text-align:center;white-space:nowrap}.hd .eu{margin-left:auto}}
+/* ---- NOVO em A: a lista em pé. --d é a largura da coluna das datas ---- */
+.fx-corpo{--d:54px}.lt{list-style:none;margin:0;padding:0}
+.lt-i{position:relative;display:grid;grid-template-columns:var(--d) 32px minmax(0,1fr) 16px;column-gap:var(--sp-12);align-items:start;padding:9px 0;text-decoration:none;color:inherit;border-radius:var(--r-12)}
+.lt-i:hover .ir{transform:translateX(3px)}.lt-i:focus-visible{outline-color:var(--ink-900);outline-offset:0}
+.lt-i::before{content:"";position:absolute;left:calc(var(--d) + 12px + 15px);top:0;bottom:0;width:2px;background:color-mix(in srgb,var(--ink-900) 22%,transparent)}
+.lt>li:first-child .lt-i::before{top:16px}.lt>li:last-child .lt-i::before{bottom:calc(100% - 20px)}
+.lt-d{font-size:var(--fs-13);line-height:32px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lt-q{position:relative;width:32px;height:32px;border-radius:var(--r-10);border:1.5px solid var(--ink-900);background:var(--cor);display:grid;place-items:center}.lt-q svg{width:16px;height:16px}
+.lt-t{min-width:0;padding-top:5px}.lt-t b{display:block;font-size:var(--fs-15);font-weight:700;line-height:1.35}.lt-t span{display:flex;align-items:center;gap:5px;font-size:var(--fs-13);line-height:1.4;color:color-mix(in srgb,var(--ink-900) 72%,var(--paper))}
+.ir{width:16px;height:16px;margin-top:8px;transition:transform .2s ease}
+.lt-antes .lt-t b{font-weight:600}
+.lt-c{position:relative;display:grid;grid-template-columns:var(--d) minmax(0,1fr) 16px;column-gap:var(--sp-12);align-items:center;margin:8px -10px;padding:8px 10px;border-radius:var(--r-14);background:var(--ink-900);color:var(--paper);text-decoration:none}.lt-c .lt-d{line-height:1.3}.lt-c div{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:var(--sp-12);align-items:center}.lt-c div>svg{width:18px;height:18px;justify-self:center;color:var(--lilac-300)}.lt-c b{display:block;font-size:var(--fs-15);line-height:1.35}.lt-c span span{font-size:var(--fs-13);color:var(--lilac-200)}.lt-c .ir{margin:0}
+.lt-v{font-size:var(--fs-15);line-height:1.45;padding:6px 0 10px;margin:0}
+/* ================= a faixa construída (styles/year-line.css), usada em B e na seção atual ================= */
+/* Linha do tempo do perfil (components/person/YearLine): a faixa de 12 meses e os assuntos. Larguras medidas na caixa (@container). */
+.yl{display:flex;flex-direction:column;gap:var(--sp-12)}
+.yl-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:var(--sp-4) var(--sp-16)}
+.yl h2{margin:0;font-size:var(--fs-22);font-weight:700;display:inline-flex;align-items:center;gap:var(--sp-6)}
+.yl-last{display:inline-flex;align-items:center;gap:var(--sp-6);font-size:var(--fs-14);color:var(--ink-300)}
+.yl-last svg,.yl-fala svg{width:14px;height:14px;color:var(--lilac-300);flex:none}
+.yl-box{container-type:inline-size;background:var(--ink-800);border:1px solid var(--ink-600);border-radius:var(--r-22);padding:var(--sp-8)}
+/* os 12 meses: --i é o mês escolhido (0 a 11) */
+.yl-meses{--h:64px;--y:22px;--dentro:12px;position:relative;height:var(--h);cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.yl-janela{position:absolute;box-sizing:border-box;top:0;left:0;width:calc(100%/12);height:100%;border-radius:var(--r-14);background:var(--ink-700);border:1.5px solid var(--ink-300);transform:translateX(calc(var(--i)*100%));transition:transform .35s cubic-bezier(.2,.8,.2,1);cursor:grab}
+.yl-meses[data-drag],.yl-meses[data-drag] .yl-janela{cursor:grabbing}.yl-meses[data-drag] .yl-janela{transition-duration:.12s}
+.yl-meses input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.yl-meses:not([data-ponteiro]):has(input:focus-visible) .yl-janela{outline:3px solid var(--lilac-300);outline-offset:2px}
+/* a linha vai do começo ao fim do texto; o trecho desde a última conversa é mais grosso e lilás */
+.yl-fio,.yl-desde{position:absolute;left:var(--dentro);right:var(--dentro);top:calc(var(--y) - 1px);height:2px;border-radius:var(--r-3);background:var(--ink-400)}
+.yl-desde{left:calc(var(--de)*100%/12 + var(--dentro));top:calc(var(--y) - 2px);height:4px;background:var(--lilac-300)}
+.yl-mes{position:absolute;top:0;height:100%;left:calc(var(--m)*100%/12);width:calc(100%/12);pointer-events:none}
+.yl-pontos{position:absolute;left:var(--dentro);bottom:calc(var(--h) - var(--y) - 5px);display:flex;flex-wrap:wrap-reverse;gap:var(--sp-4)}
+.yl-pontos i,.yl-nome i{width:10px;height:10px;border-radius:50%;background:var(--cor)}
+.yl-pontos i{box-shadow:0 0 0 3px var(--ink-800)}.yl-mes[data-on] .yl-pontos i{box-shadow:0 0 0 3px var(--ink-700)}
+.yl-sigla{position:absolute;left:var(--dentro);top:36px;font-size:var(--fs-13);line-height:18px;color:var(--ink-300)}
+.yl-mes[data-on] .yl-sigla{color:var(--paper);font-weight:700}
+.yl-fala{position:absolute;left:calc(var(--dentro) + 29px);top:37px;line-height:0}
+/* os assuntos */
+.yl-fatos{list-style:none;margin:var(--sp-8) 0 0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));border-top:1px solid var(--ink-600)}
+.yl-fato{min-width:0;box-sizing:border-box;padding:var(--sp-12);margin-top:var(--sp-8);min-height:118px;display:flex;flex-direction:column;gap:var(--sp-4)}
+.yl-fato+.yl-fato{box-shadow:-1px 0 var(--ink-600)}
+.yl-topo{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-8);min-height:24px;margin-bottom:var(--sp-4)}
+.yl-nome{position:relative;display:inline-flex;align-items:center;gap:var(--sp-8);font-size:var(--fs-14);font-weight:600;color:var(--paper);text-decoration:none;white-space:nowrap}
+.yl-nome::after{content:"";position:absolute;inset:-13px -8px}
+.yl-nome svg{color:var(--ink-300);transition:transform .2s ease,color .2s ease}
+.yl-nome:hover svg{color:var(--lilac-300);transform:translateX(3px)}.yl-nome[data-sobe]:hover svg{transform:translateY(-3px)}
+.yl-nome:focus-visible{outline:3px solid var(--lilac-300);outline-offset:4px;border-radius:var(--r-4)}
+.yl-data{font-size:var(--fs-12);line-height:16px;color:var(--ink-300);white-space:nowrap}
+.yl-fato[data-novo] .yl-topo .yl-data{color:var(--ink-900);background:var(--cor);font-weight:600;border-radius:var(--r-pill);padding:3px 8px}
+.yl-tit{font-size:var(--fs-15);font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.yl-fato[data-novo] .yl-tit{font-weight:700}
+.yl-pe{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--sp-12)}
+.yl-det{min-width:0;font-size:var(--fs-13);line-height:1.45;color:var(--ink-300);overflow-wrap:anywhere}
+.yl-fecha{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--l,1);overflow:hidden}.yl-det.yl-fecha{--l:2}
+.yl .ds-empty{overflow-wrap:anywhere} /* nome comprido, sem espaço */
+.yl-nada{font-size:var(--fs-14);line-height:1.45;color:var(--ink-300)}
+.yl-mais{position:relative;flex:none;margin-left:auto;padding:0;border:0;background:none;font-family:inherit;font-size:var(--fs-13);line-height:1.45;font-weight:600;color:var(--lilac-300);cursor:pointer}
+.yl-mais::after{content:"";position:absolute;inset:-13px -12px -12px}
+.yl-mais:hover{color:var(--lilac-200)}.yl-mais:focus-visible{outline:3px solid var(--lilac-300);outline-offset:3px;border-radius:var(--r-4)}
+.yl-outro{display:flex;flex-direction:column;gap:var(--sp-4);border-top:1px solid var(--ink-600);padding-top:var(--sp-10);margin-top:var(--sp-6)}
+.yl-corpo{display:flex;flex-direction:column;gap:var(--sp-4);animation:coopsFadeIn .2s ease both}
+.yl-so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* com quatro assuntos, abaixo de 1080 px "Concluiu em 27 nov" não cabe ao lado do nome */
+@container (max-width:1080px){.yl-fatos:where(:has(>:nth-child(4))){grid-template-columns:repeat(2,minmax(0,1fr))}:where(.yl-fatos:has(>:nth-child(4)))>.yl-fato:nth-child(odd){box-shadow:none}:where(.yl-fatos:has(>:nth-child(4)))>.yl-fato:nth-child(n+3){margin-top:0;border-top:1px solid var(--ink-600)}}
+@container (max-width:900px){.yl-fatos{grid-template-columns:repeat(2,minmax(0,1fr))}.yl-fato:nth-child(odd){box-shadow:none}.yl-fato:nth-child(n+3){margin-top:0;border-top:1px solid var(--ink-600)}}
+@container (max-width:720px){
+  .yl-meses{--h:56px;--y:28px;--dentro:4px}.yl-meses[data-mark]{--h:72px}
+  .yl-janela{border-radius:var(--r-10)}.yl-meses:not([data-ponteiro]):has(input:focus-visible) .yl-janela{outline-width:2px;outline-offset:0}
+  .yl-pontos{width:18px;gap:2px;bottom:calc(var(--h) - var(--y) - 4px)}.yl-pontos i{width:8px;height:8px;box-shadow:0 0 0 2px var(--ink-800)}.yl-mes[data-on] .yl-pontos i{box-shadow:0 0 0 2px var(--ink-700)}
+  .yl-sigla{left:0;right:0;text-align:center;top:36px;font-size:var(--fs-11);line-height:16px}
+  .yl-pontos{left:calc(50% - 9px)}.yl-fala{left:calc(50% - 7px);top:53px}
+}
+@container (max-width:560px){
+  .yl-fatos{grid-template-columns:minmax(0,1fr)}
+  .yl-fato{margin-top:0;min-height:91px;padding:var(--sp-8)}.yl-fato+.yl-fato{box-shadow:none;border-top:1px solid var(--ink-600)}
+  .yl-topo{margin-bottom:0}.yl-det.yl-fecha{--l:1}
+}
+@container (max-width:260px){.yl-topo{flex-wrap:wrap}}
+/* o balão do "i" sairia da tela estreita pela direita */
+@media (max-width:620px){.yl-head .coops-info-pop{left:-148px!important}}
+@media (prefers-reduced-motion:reduce){.yl *{animation:none!important;transition:none!important}}
+/* destino do link de Power ups */
+#power-ups{scroll-margin-top:var(--sp-28)}#power-ups:focus{outline:none}
+
+.foco .yl-box{border:0;padding:0;background:transparent}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ================= a página da exploração ================= */
+.ex{max-width:1216px;margin:0 auto;padding:40px 24px 96px;display:flex;flex-direction:column;gap:56px}
+.ex h1{margin:0;font-size:clamp(34px,5vw,48px);font-weight:800;letter-spacing:-.03em;line-height:1.05}.ex h2{font-size:var(--fs-28);font-weight:800;letter-spacing:-.02em}.ex p{margin:0;font-size:var(--fs-16);line-height:1.5;max-width:74ch}.ex .leve{color:var(--ink-300)}
+.ex section{display:flex;flex-direction:column;gap:var(--sp-16);scroll-margin-top:72px}
+.ind{position:sticky;top:0;z-index:30;background:var(--ink-900);border-bottom:1px solid var(--ink-600);display:flex;gap:4px;padding:8px 24px;overflow-x:auto}.ind a{min-height:44px;display:inline-flex;align-items:center;padding:0 12px;font-size:var(--fs-14);text-decoration:none;white-space:nowrap;color:var(--ink-300)}.ind a:hover{color:var(--paper)}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--sp-28) var(--sp-20)}
+.dir{display:flex;flex-direction:column;gap:var(--sp-8)}.dir svg{width:100%;height:auto;display:block;border-radius:var(--r-14);border:1px solid var(--ink-600)}.dir.fin svg{border:2px solid var(--lilac-300)}.dir h3{margin:4px 0 0;font-size:var(--fs-18);line-height:1.25}.dir p{font-size:var(--fs-14);line-height:1.45}.dir .v{font-size:var(--fs-14);font-weight:600;color:var(--lilac-300)}.dir:not(.fin) .v{color:var(--ink-300)}
+.rol{overflow-x:auto;border:1px solid var(--ink-600);border-radius:var(--r-18)}table{border-collapse:collapse;width:100%;min-width:1080px;font-size:var(--fs-13);line-height:1.4}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--ink-600)}tr:last-child>*{border-bottom:0}thead th{color:var(--ink-300);font-weight:600}tbody th{font-size:var(--fs-14);min-width:150px}tr.fin{background:var(--ink-800)}
+td::before{content:attr(data-n);display:block;font-size:11px;letter-spacing:2px;margin-bottom:2px;color:var(--lilac-300)}
+.ctl{display:flex;flex-wrap:wrap;gap:var(--sp-12) var(--sp-28)}.ctl>div{display:flex;flex-direction:column;gap:6px;font-size:var(--fs-13);color:var(--ink-300)}
+.telas{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:var(--sp-28);align-items:start}.telas figure{margin:0}.telas figcaption{font-size:var(--fs-13);color:var(--ink-300);margin-bottom:8px}.mold{overflow:hidden;border:1px solid var(--ink-500);border-radius:var(--r-18);background:var(--ink-900)}.mold iframe{display:block;border:0;transform-origin:0 0;background:var(--ink-900)}
+@media (max-width:1100px){.telas{grid-template-columns:minmax(0,1fr)}.telas .cel{max-width:390px}}
+.lista{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:var(--fs-16);line-height:1.5;max-width:76ch}
+.dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--sp-28)}.dois h3{margin:0 0 10px;font-size:var(--fs-18)}.dois .lista{font-size:var(--fs-15)}
+/* folha com as três finalistas */
+.folha{width:1320px;padding:36px;display:grid;grid-template-columns:repeat(3,390px);gap:39px}.folha h2{font-size:var(--fs-22);line-height:1.2}.folha .r{font-size:var(--fs-15);line-height:1.4;min-height:42px;margin:6px 0 0;color:var(--ink-300)}.folha .et{font-size:var(--fs-14);font-weight:600;margin:16px 0 8px}.folha .rec{color:var(--lilac-300)}
+</style></head><body><div id="app"></div>
+<script>
+const SRC='<!doctype html>'+document.documentElement.outerHTML;
+const IC={"PiSaude": "<svg width=\"56\" height=\"56\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"var(--ink-900)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M32 54S8 40 8 24a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 16-24 30-24 30z\"></path><path d=\"M14 30h10l4-8 6 16 4-8h12\"></path></svg>","PiEventos": "<svg width=\"56\" height=\"56\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"var(--ink-900)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"10\" y=\"14\" width=\"44\" height=\"40\" rx=\"4\"></rect><path d=\"M10 24h44\"></path><path d=\"M22 8v10\"></path><path d=\"M42 8v10\"></path></svg>","PiSkills": "<svg width=\"56\" height=\"56\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"var(--ink-900)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M32 6l7 15 16 2-12 11 3 16-14-8-14 8 3-16L9 23l16-2z\"></path></svg>","PiBrain": "<svg width=\"56\" height=\"56\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"var(--ink-900)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g><path d=\"M12 14h16a4 4 0 0 1 4 4v36a4 4 0 0 0-4-4H12zM17 24h9M17 31h9\"></path><path d=\"M52 14H36a4 4 0 0 0-4 4v36a4 4 0 0 1 4-4h16z\"></path><path d=\"M38 24h9M38 31h9\"></path></g></svg>","PiJornada": "<svg width=\"56\" height=\"56\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"var(--ink-900)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 54c10 0 10-14 20-14s8-14 18-14\"></path><path d=\"M46 26V8\"></path><path d=\"M46 8l10 5-10 5\"></path><circle cx=\"8\" cy=\"54\" r=\"3\"></circle></svg>","PiEntregas": "<svg width=\"56\" height=\"56\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"var(--ink-900)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g><path d=\"M32 6c10 8 14 20 10 34H22C18 26 22 14 32 6z\"></path><circle cx=\"32\" cy=\"24\" r=\"5\"></circle><path d=\"M22 40l-8 10h12M42 40l8 10H38\"></path></g></svg>","EvCHECKIN": "<svg width=\"56\" height=\"56\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"var(--ink-900)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g><g transform=\"translate(26 34) scale(-1 1)\"><path d=\"M0 0h18v12a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8z\" fill=\"var(--lilac-300)\"></path><path d=\"M18 3h2a4 4 0 0 1 0 8h-2\"></path></g></g><g><g transform=\"translate(38 34)\"><path d=\"M0 0h18v12a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8z\" fill=\"var(--lilac-300)\"></path><path d=\"M18 3h2a4 4 0 0 1 0 8h-2\"></path></g></g><g><path d=\"M20 8h24v14H36l-4 5-4-5h-8z\"></path><circle cx=\"26\" cy=\"15\" r=\"1.5\" fill=\"var(--ink-900)\" stroke=\"none\"></circle><circle cx=\"32\" cy=\"15\" r=\"1.5\" fill=\"var(--ink-900)\" stroke=\"none\"></circle><circle cx=\"38\" cy=\"15\" r=\"1.5\" fill=\"var(--ink-900)\" stroke=\"none\"></circle></g><path d=\"M6 58h52\"></path></svg>","EvPROMOCAO": "<svg width=\"56\" height=\"56\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"var(--ink-900)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g transform=\"rotate(24 32 40)\"><g><path d=\"M22 62h20V38c0-8-5-10-5-15v-6h-10v6c0 5-5 7-5 15z\" fill=\"var(--deck-promocao)\"></path><path d=\"M22 44h20M22 54h20\"></path><path d=\"M27 23h10\"></path><g><path d=\"M28 17V11h8v6zM27 11c0-4 10-4 10 0\"></path></g><path d=\"M27 17c-2-3 1-5 3-4 1-3 5-3 5 0 3-1 4 2 2 4\"></path></g></g></svg>","avatar": "<svg width=\"168\" height=\"168\" viewBox=\"0 0 100 100\" role=\"img\" aria-label=\"Davi Rocha\"><defs><clipPath id=\"avpc\"><circle cx=\"50\" cy=\"50\" r=\"47\"></circle></clipPath><clipPath id=\"avpt\"><path d=\"M12 104C14 86 28 77 50 77s36 9 38 27z\"></path></clipPath></defs><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#F5F2EC\"></circle><g clip-path=\"url(#avpc)\" stroke=\"#0E0E12\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 104C14 86 28 77 50 77s36 9 38 27z\" fill=\"#FFFFFF\"></path><g fill=\"none\"><path d=\"M42 78l-4 26M58 78l4 26\"></path><path d=\"M42 78l4 8-6 4M58 78l-4 8 6 4\"></path></g><path d=\"M43 58v20c3 3 11 3 14 0V58z\" fill=\"#8D5B3E\"></path><path d=\"M43 61c4 6 10 6 14 0v6c-4 4-10 4-14 0z\" fill=\"#0E0E12\" stroke=\"none\"></path><path d=\"M41 78c4 5 14 5 18 0\" fill=\"none\"></path><circle cx=\"34\" cy=\"47\" r=\"4\" fill=\"#8D5B3E\"></circle><circle cx=\"66\" cy=\"47\" r=\"4\" fill=\"#8D5B3E\"></circle><path d=\"M34 44c0-13 7-20 16-20s16 7 16 20c0 12-7 20-16 20s-16-8-16-20z\" fill=\"#8D5B3E\"></path><path d=\"M33 45c-3-16 6-25 18-25 11 0 19 8 16 23-2-7-7-11-13-12-6 3-14 4-19 7z\" fill=\"#0E0E12\" stroke=\"none\"></path><path d=\"M40.5 42.5l4.5-.8M59.5 42.5l-4.5-.8\" fill=\"none\"></path><g fill=\"#0E0E12\" stroke=\"none\"><circle cx=\"44\" cy=\"47\" r=\"1.5\"></circle><circle cx=\"56\" cy=\"47\" r=\"1.5\"></circle></g><path d=\"M50.5 47l-1.5 6h2.5\" fill=\"none\" stroke-width=\"1.3\"></path><path d=\"M46 57.5c2.5 2 5.5 2 8 0\" fill=\"none\" stroke=\"#0E0E12\" stroke-width=\"1.4\"></path></g></svg>"};
+const Q=new URLSearchParams(location.search),CFG=window.CFG||Object.fromEntries(Q),app=document.getElementById('app'),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const p=(d,w=2.2)=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const SVG={POWERUP:p('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'),PROMOCAO:p('<path d="M6 11l6-6 6 6M6 19l6-6 6 6"/>'),ESTUDO:p('<path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14"/>'),SAUDE:p('<path d="M12 20.5S3 15 3 9a4.5 4.5 0 0 1 9-1.5 4.5 4.5 0 0 1 9 1.5c0 6-9 11.5-9 11.5z"/>'),CHECKIN:p('<path d="M3 5h18v11h-10l-4 4v-4H3z"/>'),cad:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',ir:p('<path d="M5 12h14M13 6l6 6-6 6"/>').replace('<svg','<svg class="ir"'),x:p('<path d="M6 6l12 12M18 6 6 18"/>'),baixo:p('<path d="M6 9l6 6 6-6"/>',2.6).replace('<svg','<svg class="seta"'),volta:p('<path d="M19 12H5M11 6l-6 6 6 6"/>',2.4)};
+/* ---------- dados de exemplo; hoje é 1 jan 2027 ---------- */
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const K={SAUDE:['Saúde','--deck-saude'],POWERUP:['Power ups','--deck-agente'],ESTUDO:['Brain gym','--deck-brain'],PROMOCAO:['Promoções','--deck-promocao']};
+const f=(k,d,t,x,s='')=>({k,d,t,x,s});
+const TUDO=[f('POWERUP','2026-11-24','Guilda de acessibilidade','Projeto paralelo, 20% hoje','Entrou'),f('POWERUP','2026-11-20','Facilitação para times','Curso','Concluiu'),f('PROMOCAO','2026-11-16','Promoção a sênior','De Designer pleno para Designer sênior'),f('SAUDE','2026-11-12','Média 4,3 de 5','As semanas mais leves voltaram.'),f('ESTUDO','2026-11-11','Métricas para designers','Vídeo, 60% hoje','Entrou'),
+ f('ESTUDO','2026-09-14','Pesquisa contínua na prática','Livro','Entrou'),f('POWERUP','2026-08-18','Facilitação para times','Curso','Entrou'),f('ESTUDO','2026-06-22','Escrita para interfaces','Livro','Concluiu'),f('SAUDE','2026-06-10','Média 3,3 de 5','Clareza de negócio em baixa'),f('POWERUP','2026-05-04','Mentoria com a Bia Nunes','Mentoria, a cada 15 dias','Entrou'),f('SAUDE','2026-03-12','Média 2,5 de 5','Muita coisa ao mesmo tempo.')];
+const ESTADOS={novo:['Com novidades','2026-11-06'],nada:['Nada novo','2026-12-20'],saude:['Só a saúde mudou','2026-11-06'],sem:['Nunca conversaram',null],vazio:['Nada registrado',null]},VER={lider:'Liderança direta',outro:'Outro manager',eu:'A própria pessoa'};
+const dm=d=>`${+d.slice(8)} ${MES[+d.slice(5,7)-1]}`,dias=d=>Math.round((Date.UTC(2027,0,1)-Date.parse(d))/864e5);
+function dados(ver,est){
+  let it=est==='vazio'?[]:TUDO;if(est==='saude')it=it.filter(x=>x.k==='SAUDE'||x.d<'2026-11-06');
+  if(ver==='outro')it=it.filter(x=>x.k!=='SAUDE');
+  const u=ESTADOS[est][1];return {ver,est,u,it,novos:it.filter(x=>!u||x.d>u),antes:it.filter(x=>u&&x.d<=u),eu:ver==='eu',kinds:['SAUDE','POWERUP','ESTUDO','PROMOCAO'].filter(k=>k!=='SAUDE'||ver!=='outro')};
+}
+/* ---------- o perfil ---------- */
+const tag=(c,t,at='')=>at?`<button type="button" class="tag ${c}" ${at}>${t}${SVG.baixo}</button>`:`<span class="tag ${c}">${t}</span>`;
+function etiquetaConversa(d){
+  if(d.eu)return d.it.length||d.u?tag('conversa','Meu ano','data-abre="a" aria-haspopup="dialog"'):'';
+  const ks=d.u?['PROMOCAO','POWERUP','ESTUDO'].filter(k=>d.novos.some(x=>x.k===k)):[]; // a saúde nunca entra na etiqueta
+  const txt=d.u?`Conversa há ${dias(d.u)} dias`:'Nenhuma conversa ainda';
+  return tag('conversa',`${txt}${ks.length?`<span class="sinais" aria-hidden="true">${ks.map(k=>SVG[k]).join('')}</span><span class="vh">. Desde então: ${ks.map(k=>K[k][0]).join(', ')}</span>`:''}`,'data-abre="a" aria-haspopup="dialog"');
+}
+const cartaDeck=(c,ic,num,rot,k,t,pe,o={})=>`<div class="pilha" style="--c:${c}">${o.l===0?'':`${o.l===1?'':'<div class="l l2"></div>'}<div class="l l1"></div>`}<button type="button" class="carta" ${o.at||''}><span class="topo">${ic}<span class="num"><b>${num}</b>${rot}</span></span><span class="k">${k}</span><span class="t">${t}</span>${o.x||''}<span class="pe">${pe}</span></button>${o.badge?`<span class="nbadge"><i></i>${o.badge}</span>`:''}</div>`;
+const cabecalho=d=>`<header class="hd"><span class="logo">coops<i>.</i></span><span class="proj"><small>PROJETO</small>Nimbo Pay</span><nav>${(d.eu?['Meu perfil','Iniciativas','Ecossistema']:['Gestão de time','Iniciativas','Ecossistema']).map((x,i)=>`<span${i?'':' class="on"'}>${x}</span>`).join('')}</nav><span class="eu" aria-hidden="true">${d.eu?'D':d.ver==='outro'?'C':'H'}</span></header>`;
+function perfil(d,op){
+  const vazio=d.est==='vazio',nS=d.novos.filter(x=>x.k!=='SAUDE').length;
+  const quemSaude=d.eu?'Só você e Helena veem':d.ver==='outro'?'Só Davi e Helena veem':'Só Davi e você veem';
+  return `<div class="pag"><div class="miolo">${cabecalho(d)}<a class="volta">${SVG.volta}<span>Voltar para <b>${d.eu?'Hub de projetos':'Gestão de time'}</b></span></a>
+  <section class="hero" aria-label="Perfil de Davi Rocha"><span class="mono">${d.eu?'MEU PERFIL · ':''}SQUAD PAGAMENTOS</span><div class="av">${IC.avatar}</div><h1>Davi Rocha</h1><span class="cargo">Product Designer</span>
+   <div class="tags">${tag('nivel','Nível sênior','data-abre="nivel" aria-haspopup="dialog"')}${tag('skill','Skill principal · Facilitação')}${op==='b'?tag('casa','1 ano e 4 meses de casa','data-abre="b" aria-haspopup="dialog"'):tag('casa','1 ano e 4 meses de casa')}${op==='a'?etiquetaConversa(d):''}${d.eu?'':'<button type="button" class="tag squad">Mudar de squad</button>'}</div></section>
+  <section id="power-ups"><h2>Power ups</h2><div class="pus">${vazio?'<div class="pu nada">Nenhum power up ainda</div>':[['PROJETO PARALELO','Guilda de acessibilidade',20],['CURSO','Facilitação para times',100],['MENTORIA','Mentoria com a Bia Nunes']].map(([k,t,n])=>`<div class="pu"><span class="tile">${SVG.POWERUP}</span><div class="c"><small>${k}</small>${t}${n?`<div class="b"><i style="width:${n}%"></i></div>`:'<span class="q">Quinzenal</span>'}</div>${n?`<span class="p">${n}%</span>`:''}</div>`).join('')}<div class="pu mais">+ Power up</div></div></section>
+  ${op==='s'?`<section id="secao" class="yl"><div class="yl-head"><h2>Linha do tempo</h2>${d.u?`<span class="yl-last">${SVG.CHECKIN}Última conversa em ${dm(d.u)}</span>`:''}</div><div class="yl-box" data-faixa></div></section>`:''}
+  <section id="decks"><div class="cab"><h2>${d.eu?'Meus decks':'Decks de Davi'}</h2><span>Toque num deck para abrir as cartas<a>Histórico de ciclos →</a></span></div><div class="decks">
+  ${cartaDeck('var(--deck-saude)',IC.PiSaude,d.ver==='outro'||vazio?'—':'4,3','MÉDIA / 5','SAÚDE · CHECK-IN',d.ver==='outro'?'Respostas reservadas':vazio?'Sem check-in ainda':'Último check-in',d.ver==='outro'?'A liderança direta acompanha':vazio?'Quatro perguntas, uma por dimensão':'Respondido no Q4 · +1,0 vs Q2',{x:`<span class="cad">${SVG.cad}${quemSaude}</span>`})}
+  ${cartaDeck('var(--lilac-300)',IC.PiEventos,vazio||d.est==='saude'?'0':'16',vazio||d.est==='saude'?'CARTAS':'NOV','REGISTROS · PROMOÇÃO',vazio||d.est==='saude'?'Nenhum registro ainda':'Promoção a sênior',op==='c'?'9 cartas · registros, power ups e estudos':'2 cartas · 1 check-in · 0 feedbacks',{at:op==='c'?'id="reg" data-abre="c"':'',badge:op==='c'&&d.u&&nS?`${nS} DESDE ${dm(d.u).toUpperCase()}`:''})}
+  ${cartaDeck('var(--deck-skills)',IC.PiSkills,'3,6','MÉDIA / 5','SKILLS','Facilitação','6 skills do projeto')}
+  ${cartaDeck('var(--deck-brain)',IC.PiBrain,vazio?'0':'2','ESTUDANDO',vazio?'BRAIN GYM':'BRAIN GYM · VÍDEO',vazio?'Nada no deck ainda':'Métricas para designers','60% · 3 conteúdos',{l:1})}
+  ${cartaDeck('var(--deck-jornada)',IC.PiJornada,'40%','DO CICLO','JORNADA · OBJETIVOS','Conduzir a pesquisa de Pagamentos','1 foco · Facilitação',{l:0})}
+  ${cartaDeck('var(--deck-agente)',IC.PiEntregas,'3','ENTREGUES','ENTREGAS','Novo fluxo de cobrança','4 entregas · 1 em andamento',{l:1})}</div></section></div></div><div id="dialogo"></div>`;
+}
+/* ---------- A: a lista em pé ---------- */
+const ico=k=>`<span class="lt-q" style="--cor:var(${K[k][1]})">${SVG[k]}</span>`;
+function linhaA(x,d){
+  const s=x.k==='SAUDE',t=s?'Check-in de saúde':x.t,det=s?`${SVG.cad}${d.eu?'Só você e Helena veem':'Só Davi e você veem'}`:`${x.s?x.s+' · ':''}${x.x}`;
+  return `<li><a class="lt-i" href="#" aria-label="${dm(x.d)}: ${esc(t)}. Abrir ${K[x.k][0]}"><span class="lt-d">${dm(x.d)}</span>${ico(x.k)}<span class="lt-t"><b>${esc(t)}</b><span>${det}</span></span>${SVG.ir}</a></li>`;
+}
+function painelA(d){
+  const visiveis=d.novos,vazio=!d.it.length;
+  let c='';
+  if(d.u&&!visiveis.length)c+=`<p class="lt-v">Nada novo em power ups, estudos e promoções desde a conversa.</p>`;
+  if(vazio&&!d.u)c+=`<p class="lt-v">${d.eu?'':'Power ups, estudos e promoções de Davi aparecem aqui, do mais novo ao mais antigo. Depois do primeiro check-in, o que mudar fica no topo.'}</p>`;
+  c+=`<ol class="lt">${visiveis.map(x=>linhaA(x,d)).join('')}</ol>`;
+  if(d.u)c+=`<a class="lt-c" href="#"><span class="lt-d">${dm(d.u)}</span><div>${SVG.CHECKIN}<span><b>Última conversa</b><span>${d.est==='nada'?'Nenhum combinado em aberto':'2 combinados em aberto'}</span></span></div>${SVG.ir}</a>`;
+  if(d.antes.length)c+=`<ol class="lt lt-antes">${d.antes.map(x=>linhaA(x,d)).join('')}</ol>`;
+  return {w:560,bg:'var(--paper)',tit:d.eu?'Meu ano':d.u&&visiveis.length?'O que mudou desde a conversa':'O ano de Davi',k:d.eu?'ÚLTIMOS 12 MESES':'DAVI ROCHA · ÚLTIMOS 12 MESES',c,pe:d.eu?'':'<button type="button" class="btn" style="flex:1">+ Novo registro</button>'};
+}
+/* ---------- B e seção atual: a faixa de 12 meses construída ---------- */
+const MM=Array.from({length:12},(_,i)=>new Date(Date.UTC(2026,1+i,1)).toISOString().slice(0,7));
+function faixa(el,d){
+  let i=d.u?MM.indexOf(d.u.slice(0,7)):11;const u=d.u?MM.indexOf(d.u.slice(0,7)):-1;
+  const nm=m=>MES[+m.slice(5)-1];
+  const des=()=>{const m=MM[i];el.innerHTML=`<div class="yl-meses" ${u>=0?'data-mark':''} style="--i:${i}"><div class="yl-janela"></div><div class="yl-fio"></div>${u>=0?`<div class="yl-desde" style="--de:${u}"></div>`:''}${MM.map((x,n)=>`<div class="yl-mes" aria-hidden="true" ${n===i?'data-on':''} style="--m:${n}"><div class="yl-pontos">${d.kinds.filter(k=>d.it.some(y=>y.k===k&&y.d.startsWith(x))).map(k=>`<i style="--cor:var(${K[k][1]})"></i>`).join('')}</div><span class="yl-sigla">${nm(x)}</span>${n===u?`<span class="yl-fala">${SVG.CHECKIN}</span>`:''}</div>`).join('')}<input type="range" min="0" max="11" value="${i}" aria-label="Mês" aria-valuetext="${nm(m)}"></div>
+   <ul class="yl-fatos" style="--n:${d.kinds.length}">${d.kinds.map(k=>{const a=d.it.filter(x=>x.k===k&&x.d.slice(0,7)<=m),x=a[0],mes=a.filter(y=>y.d.startsWith(m));return `<li class="yl-fato" ${mes.length?'data-novo':''} style="--cor:var(${K[k][1]})"><div class="yl-topo"><a class="yl-nome"><i></i>${K[k][0]}${SVG.ir.replace('class="ir"','')}</a>${x?`<span class="yl-data">${x.s?x.s+' em ':''}${dm(x.d)}</span>`:''}</div>${x?`<div class="yl-tit yl-fecha">${esc(x.t)}</div><div class="yl-pe"><div class="yl-det yl-fecha">${esc(x.x)}</div>${mes.length>1?`<button class="yl-mais" type="button">Ver os ${mes.length}</button>`:''}</div>`:'<span class="yl-nada">Nada registrado desde fevereiro</span>'}</li>`}).join('')}</ul>`;
+   const r=el.querySelector('.yl-meses'),n=r.querySelector('input');r.onclick=e=>{const b=r.getBoundingClientRect();vai(Math.floor((e.clientX-b.left)/b.width*12))};n.onchange=n.oninput=()=>vai(+n.value)};
+  const vai=n=>{i=Math.max(0,Math.min(11,n));des();el.querySelector('input').focus({preventScroll:true})};des();
+}
+const painelB=d=>({w:1180,bg:'var(--ink-800)',esc:1,tit:d.eu?'Seu ano':'O ano de Davi',k:'ÚLTIMOS 12 MESES',c:'<div class="yl"><div class="yl-box" data-faixa></div></div>',pe:''});
+const painelN=()=>({w:560,bg:'var(--deck-agente)',tit:'Nível sênior',k:'PRODUCT DESIGNER',c:'<p class="lt-v">Em desenho na iniciativa Posição e nível. Aqui só mostra que as duas etiquetas usam o mesmo gesto.</p>',pe:''});
+/* ---------- C: Registros com tudo na mesma lista ---------- */
+function registros(d,fil){
+  const reg=[...d.it.filter(x=>x.k!=='SAUDE').map(x=>({...x,c:K[x.k][1],r:x.k==='PROMOCAO'?'REGISTROS · PROMOÇÃO':`${K[x.k][0].toUpperCase().replace('POWER UPS','POWER UP')} · ${x.s.toUpperCase()}`})),...(d.u?[{k:'CHECKIN',d:d.u,t:'Próximos passos de carreira',x:'2 combinados em aberto',c:'--lilac-300',r:'REGISTROS · CHECK-IN'}]:[])].sort((a,b)=>a.d<b.d?1:-1);
+  const cont=(t,fn)=>[t,fn,reg.filter(fn).length],F=[...(d.u?[cont(`Desde ${dm(d.u)}`,x=>x.d>d.u)]:[]),cont('Todos',()=>1),cont('Check-in',x=>x.k==='CHECKIN'),cont('Promoção',x=>x.k==='PROMOCAO'),cont('Power up',x=>x.k==='POWERUP'),cont('Brain gym',x=>x.k==='ESTUDO')];
+  const mostra=reg.filter(F[fil][1]),ic={CHECKIN:IC.EvCHECKIN,PROMOCAO:IC.EvPROMOCAO,ESTUDO:IC.PiBrain,POWERUP:SVG.POWERUP.replace('width="16" height="16"','width="48" height="48"').replace('stroke-width="2.2"','stroke-width="1"')};
+  app.innerHTML=`<div class="pag"><div class="miolo">${cabecalho(d)}<button type="button" class="volta" data-volta>${SVG.volta}<span>Voltar para <b>${d.eu?'Meu perfil':'Davi Rocha'}</b></span></button>
+  <section class="ban"><div class="ic">${IC.PiEventos}</div><div class="tx"><h1>Registros</h1><p>O caminho de Davi: check-ins, promoções, power ups e estudos.</p></div>${d.eu?'':'<button type="button" class="btn">+ Registro</button>'}</section>
+  <div class="filtros" id="filtros">${F.map(([t,,n],i)=>`<button type="button" class="filtro" aria-pressed="${i===fil}" data-f="${i}">${t} · ${n}</button>`).join('')}</div>
+  <div class="decks" style="margin:0">${mostra.map(x=>`<div class="pilha" style="--c:var(${x.c})"><button type="button" class="carta"><span class="topo">${ic[x.k]}<span class="num"><b>${x.d.slice(8)}</b>${MES[+x.d.slice(5,7)-1].toUpperCase()}</span></span><span class="k">${x.r}</span><span class="t">${esc(x.t)}</span><span class="pe">${esc(x.x)}</span></button></div>`).join('')||'<p>Nada novo desde a conversa.</p>'}</div></div></div>`;
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>registros(d,+b.dataset.f));app.querySelector('[data-volta]').onclick=()=>{montaPerfil({...CFG,aberta:''});scrollTo(0,0)};
+}
+function dialogo(x,origem,d){
+  const h=document.getElementById('dialogo');h.innerHTML=`<button type="button" class="veu" aria-label="Fechar" tabindex="-1"></button><div class="foco" style="--w:${x.w}px;--fbg:${x.bg}"><div role="dialog" aria-modal="true" aria-label="${x.tit}" tabindex="-1" class="${x.esc?'escuro':''}"><div class="fx-top"><div><span class="mono">${x.k}</span><h2>${x.tit}</h2></div><button type="button" class="x" aria-label="Fechar">${SVG.x}</button></div><div class="fx-corpo">${x.c}</div>${x.pe?`<div class="fx-pe">${x.pe}</div>`:''}</div></div>`;
+  const c=h.querySelector('[role=dialog]');h.querySelectorAll('[data-faixa]').forEach(e=>faixa(e,d));
+  if(origem){const r=c.getBoundingClientRect(),o=origem.getBoundingClientRect();c.style.setProperty('--fdx',`${o.left+o.width/2-r.left-r.width/2}px`);c.style.setProperty('--fdy',`${o.top+o.height/2-r.top-r.height/2}px`);c.style.setProperty('--fs',Math.min(1,o.width/r.width))}
+  const fecha=()=>{h.innerHTML='';document.body.style.overflow='';document.removeEventListener('keydown',tecla);origem&&origem.focus({preventScroll:true})};
+  const tecla=e=>{if(e.key==='Escape')fecha();if(e.key==='Tab'){const a=[...c.querySelectorAll('a[href],button,input')],i=a.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();a.at(-1).focus()}else if(!e.shiftKey&&i===a.length-1){e.preventDefault();a[0].focus()}}};
+  document.addEventListener('keydown',tecla);h.querySelector('.veu').onclick=h.querySelector('.x').onclick=fecha;document.body.style.overflow='hidden';c.focus({preventScroll:true});h.onclick=e=>{if(e.target.closest('a[href="#"]'))e.preventDefault()};
+}
+function montaPerfil(c){
+  const d=dados(c.ver||'lider',c.estado||'novo'),op=c.perfil;
+  if(op==='c'&&c.aberta){registros(d,0);if(c.rola){const e=document.querySelector(c.rola);scrollTo({top:e.getBoundingClientRect().top+scrollY-(+c.folga||0),behavior:'instant'})}return}
+  app.innerHTML=perfil(d,op);app.querySelectorAll('.miolo [data-faixa]').forEach(e=>faixa(e,d));
+  const abre=(k,o)=>{if(k==='c'){registros(d,0);scrollTo(0,0)}else dialogo(k==='a'?painelA(d):k==='b'?painelB(d):painelN(),o,d)};
+  app.querySelectorAll('[data-abre]').forEach(b=>b.onclick=()=>abre(b.dataset.abre,b));
+  if(c.rola){const e=document.querySelector(c.rola);if(e)scrollTo({top:e.getBoundingClientRect().top+scrollY-(+c.folga||0),behavior:'instant'})}
+  if(c.aberta){const b=app.querySelector(`[data-abre=${op}]`);b?abre(op,b):0}
+}
+const quadro=(c,w,h,esc=1)=>{const e=document.createElement('iframe');e.title=`Perfil, opção ${c.perfil.toUpperCase()}, ${w} px${c.aberta?', aberta':''}`;e.width=w;e.height=h;e.style.cssText=`width:${w}px;height:${h}px;transform:scale(${esc})`;e.srcdoc=SRC.replace('<head>',`<head><script>window.CFG=${JSON.stringify(c)}<\/script>`);return e};
+/* ---------- esboços das direções ---------- */
+const L='var(--lilac-300)',I6='var(--ink-600)',I5='var(--ink-500)',N='var(--deck-jornada)';
+const R=(x,y,w,h,f,r=4,s='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${s}/>`,T=(x,y,t,o='')=>`<text x="${x}" y="${y}" font-family="Schibsted Grotesk,sans-serif" font-size="9" fill="var(--ink-900)" font-weight="600" ${o}>${t}</text>`;
+const base=(o={})=>{let y=78,s=R(12,10,236,y,L,10)+`<circle cx="130" cy="31" r="12" fill="var(--paper)"/>`+R(98,47,64,7,'var(--ink-900)',2);
+  s+=(o.tags||R(70,62,54,13,'var(--deck-skills)',7)+R(130,62,60,13,'var(--ink-900)',7));y=96;
+  s+=[0,1,2].map(i=>R(12+i*80,y,76,20,I6,5)).join('');y+=28;if(o.meio){s+=o.meio(y);y+=58}
+  s+=['var(--deck-saude)','var(--lilac-300)','var(--deck-skills)','var(--deck-brain)'].map((c,i)=>R(12+i*60,y,54,66,c,6,o.apaga?'opacity=".35"':'opacity=".75"')).join('');if(o.decks)s+=o.decks(y);return s};
+const E=(s)=>`<svg viewBox="0 0 260 200" aria-hidden="true">${R(0,0,260,200,'var(--ink-800)',0)}${s}</svg>`;
+const linhas=(x,y,w,cs,esp=13)=>cs.map((c,i)=>R(x,y+i*esp,8,8,c,2)+R(x+13,y+i*esp+1,w-13-(i%2)*14,5,'var(--ink-400)',2)).join(''),C4=['var(--deck-agente)','var(--deck-promocao)','var(--deck-brain)'];
+const DIR=[
+ ['a','A','Etiqueta da conversa no hero','Mostra há quantos dias foi a última conversa e, em ícones, o que surgiu depois. O toque abre uma lista: o que mudou, a conversa e, abaixo, o resto do ano.','Finalista, e a recomendada',E(base({apaga:1,tags:R(44,62,42,13,'var(--deck-skills)',7)+R(90,62,42,13,'var(--ink-900)',7)+R(136,60,84,17,'var(--paper)',9,`stroke="${N}" stroke-width="2"`)+T(142,72,'há 56 dias')+R(192,65,6,7,'var(--ink-900)',1)+R(201,65,6,7,'var(--ink-900)',1)})+R(70,88,166,104,'var(--paper)',10)+linhas(80,98,130,C4)+R(76,137,154,15,'var(--ink-900)',5)+T(82,148,'Última conversa','style="fill:var(--paper)"')+linhas(80,160,120,['var(--deck-brain)','var(--deck-agente)'])),
+  [['●●●','Está entre as etiquetas que a pessoa já lê'],['●●●','Tipo do que mudou à vista; nomes em 1 toque'],['●●○','Nenhuma altura em 1280; uma linha de etiquetas em 390'],['●●●','Carta em foco, ícones, dados e datas de conclusão'],['●●●','Lista em pé, nativa do celular'],['●●●','Saúde fora da etiqueta; no painel, sem nota'],['●●○','Pequeno: etiqueta e lista novas; a faixa sai']]],
+ ['b','B','Tempo de casa abre o ano','A etiqueta que já existe ganha um toque e abre a faixa de 12 meses construída.','Finalista',E(base({apaga:1,tags:R(66,62,50,13,'var(--deck-skills)',7)+R(122,60,74,17,'var(--ink-900)',9,`stroke="${N}" stroke-width="2"`)+T(130,72,'1 ano e 4…','style="fill:var(--paper)"')})+R(20,94,220,96,'var(--ink-700)',10,`stroke="${I5}"`)+R(32,112,196,2,'var(--ink-400)',1)+R(178,111,50,4,L,2)+[40,80,110,178,190].map((x,i)=>`<circle cx="${x}" cy="113" r="4" fill="${C4[i%3]}"/>`).join('')+[0,1,2,3].map(i=>R(32+i*50,134,38,6,'var(--paper)',2)+R(32+i*50,146,30,5,'var(--ink-400)',2)).join('')),
+  [['●○○','Nada indica que há algo ali, nem que algo mudou'],['●●○','1 toque e escolher o mês'],['●●●','Não ocupa nada'],['●●●','Quase tudo o que foi construído'],['●●○','Cabe, mas empilha quatro assuntos'],['●●○','Nota e observação ao abrir'],['●●●','O menor']]],
+ ['c','C','Tudo na lista de Registros','Power ups e estudos entram na lista com a sua tag, e uma pílula filtra “Desde 6 nov”. O deck avisa quantos são.','Finalista',E(base({decks:y=>R(70,y-5,60,14,'var(--deck-agente)',7,`stroke="${N}" stroke-width="2"`)+T(76,y+5,'4 desde 6 nov','style="font-size:7px"')})),
+  [['●●○','O aviso está no deck, depois de rolar a tela'],['●○○','Rolar, abrir outra página e ler cartas grandes'],['●●●','Nenhuma altura nova; um selo a mais'],['●●●','Selo, pílulas e cartas; é o racional das sugestões'],['●●○','Uma carta de 340 px por fato: rolagem longa'],['●●●','Saúde não entra na lista'],['●●○','Médio: outra página, filtros e contagens']]],
+ ['','','Frase no hero','“Desde 6 nov: virou sênior, começou 2 estudos…” escrita abaixo do cargo, sem toque.','Fora: texto que muda de tamanho no lugar mais calmo da tela',E(base({apaga:1,tags:R(40,58,180,8,'var(--ink-900)',3,`stroke="${N}" stroke-width="2"`)+R(70,71,120,7,'var(--ink-900)',3)})),
+  [['●●●','É a primeira coisa lida'],['●●●','Nenhum toque'],['●○○','Uma a três linhas no hero'],['●●○','Só os dados'],['●○○','Até quatro linhas em 390'],['●●○','Sem saúde, não conta tudo à liderança'],['●●●','Pequeno']]],
+ ['','','Marcas em cada deck','Cada deck ganha um selo “novo desde 6 nov”.','Fora: avisa que mudou, mas não diz o quê, e obriga a abrir deck por deck',E(base({decks:y=>[72,192].map(x=>R(x,y-5,34,13,'var(--deck-agente)',7,`stroke="${N}" stroke-width="2"`)+T(x+6,y+4,'novo','style="font-size:8px"')).join('')})),
+  [['●●○','Só depois de rolar'],['●○○','Um deck por vez, como hoje'],['●●○','Até quatro selos, que disputam com “sugestões”'],['●●●','O selo já existe'],['●○○','Decks em uma coluna de 2.400 px'],['●○○','Selo em Saúde avisa quem olha; sem ele, falta'],['●●●','Pequeno']]],
+ ['','','Abertura do check-in','A primeira carta do deck de check-in traz o que mudou, junto dos combinados em aberto.','Fora desta vez: chega quando a conversa já começou. É o próximo passo natural de A',E(R(0,0,260,200,'var(--ink-900)',0,'opacity=".5"')+R(44,22,172,166,'var(--deck-agente)',12,`stroke="${N}" stroke-width="2"`)+T(58,46,'O que mudou desde 6 nov','style="font-size:12px"')+[0,1,2].map(i=>R(58,58+i*24,144,19,'var(--paper)',5)+R(64,63+i*24,9,9,C4[i],2)+R(79,65+i*24,88-i*14,5,'var(--ink-900)',2)).join('')+T(58,144,'Combinados em aberto · 2','style="font-size:10px"')+R(58,152,144,19,'var(--paper)',5)),
+  [['●●○','No caminho, mas só de quem registra'],['●○○','Tarde para preparar'],['●●●','Perfil intacto'],['●●○','Carta de retomada já existe'],['●●●','Uma carta por vez'],['●●●','Registro costuma ser a sós'],['●●○','Médio; a pessoa fica sem o próprio ano']]],
+ ['','','Hint na carta em Time','O balão de “sem check-in” passa a dizer também o que mudou desde então.','Fora: serve só ao manager e só após 30 dias sem conversa',E([0,1,2].map(i=>R(14+i*80,52,72,130,I6,8)+R(14+i*80,52,72,68,['var(--paper)','var(--deck-brain)','var(--deck-jornada)'][i],8)+`<circle cx="${50+i*80}" cy="92" r="17" fill="var(--ink-900)" opacity=".8"/>`).join('')+R(66,12,116,36,'var(--ink-700)',7,`stroke="${N}" stroke-width="2"`)+R(74,21,92,5,'var(--paper)',2)+R(74,33,76,5,'var(--ink-300)',2)+R(150,58,9,8,'var(--ink-900)',2)),
+  [['●●○','Antes do perfil, mas só quem tem sinal'],['●●○','1 toque no ícone; só um resumo'],['●●●','Nada muda de altura'],['●●●','O hint já existe'],['●●○','Hint curto cabe'],['●●○','Tela vista em reunião'],['●●○','Médio: uma busca por pessoa do time']]],
+ ['','','Histórico de ciclos vira o ano','A página de ciclos passa a abrir com os 12 meses.','Fora: o link é discreto e ninguém passa por ele antes de conversar',E(R(14,12,232,40,L,10)+T(28,36,'O ano de Davi','style="font-size:14px;font-weight:800"')+['Q4','Q3','Q2','Q1'].map((q,i)=>R(14,62+i*33,232,27,'var(--ink-700)',6,i?'':`stroke="${N}" stroke-width="2"`)+`<text x="24" y="${80+i*33}" font-size="11" font-weight="700" fill="var(--paper)">${q}</text>`+C4.slice(i%2).map((c,j)=>R(54+j*60,70+i*33,50,11,c,4)).join('')).join('')),
+  [['●○○','Link pequeno, depois dos Power ups'],['●○○','Outra página, e agrupa por ciclo, não por conversa'],['●●●','Perfil intacto'],['●●●','Página pronta'],['●●○','Muitas seções'],['●●○','Saúde entre as seções'],['●●●','Pequeno']]],
+ ['','','Seção própria (a construída)','Faixa de meses e quatro assuntos entre Power ups e os decks.','Fora: mais uma área na tela, quando a resposta cabe no que já existe',E(base({meio:y=>R(12,y,236,50,'var(--ink-700)',7,`stroke="${N}" stroke-width="2"`)+R(22,y+13,216,2,'var(--ink-400)',1)+[40,90,140,190].map((x,i)=>`<circle cx="${x}" cy="${y+14}" r="4" fill="${C4[i%3]}"/>`).join('')+[0,1,2,3].map(i=>R(22+i*56,y+28,42,5,'var(--paper)',2)+R(22+i*56,y+37,32,4,'var(--ink-400)',2)).join('')})),
+  [['●●○','Visível só depois do hero e dos Power ups'],['●●○','Abre no mês da conversa; o resto exige arrastar'],['●○○','257 px em 1280 e 525 px em 390, sempre'],['●●●','Está pronta'],['●○○','Mais de meia tela'],['●○○','Repete a nota e mostra a observação, sem toque'],['●●●','Nenhum']]],
+];
+const CRIT=['Encontra sem procurar','Tempo até a resposta','Altura e ruído','Peças reaproveitadas','Celular','Saúde com a tela compartilhada','Esforço a partir de hoje'];
+function explora(){
+  const st={perfil:'a',ver:'lider',estado:'novo',aberta:''};
+  app.innerHTML=`<nav class="ind" aria-label="Nesta página"><a href="#finalistas">Finalistas</a><a href="#direcoes">Nove direções</a><a href="#comparacao">Comparação</a><a href="#recomendacao">Recomendação</a></nav>
+  <main class="ex"><section><h1>O que mudou desde a última conversa</h1><p>O manager chega ao perfil pouco antes de conversar e quer saber o que mudou. A pessoa quer ver o próprio ano. Procuramos onde essa resposta cabe no que já existe, com o essencial à vista e o detalhe ao tocar.</p><p><b>Recomendação: A, a etiqueta da conversa no hero.</b> Ela diz há quantos dias foi a última conversa e mostra, em ícones, o que surgiu depois. Ao tocar, abre uma lista com os fatos.</p></section>
+  <section id="finalistas"><h2>Três finalistas no perfil</h2><p class="leve">As telas funcionam: toque nas etiquetas, nos decks e nos filtros. A etiqueta “Nível sênior” é da iniciativa Posição e nível e aparece aqui só para dividir o espaço.</p>
+   <div class="ctl" id="ctl"></div><p id="sobre"></p><div class="telas"><figure><figcaption>1280 px, reduzida</figcaption><div class="mold" id="g"></div></figure><figure class="cel"><figcaption>390 px</figcaption><div class="mold" id="c"></div></figure></div></section>
+  <section id="direcoes"><h2>Nove direções</h2><p class="leve">Em laranja, o que é novo em cada uma.</p><div class="grade">${DIR.map(d=>`<article class="dir ${d[0]?'fin':''}">${d[5]}<h3>${d[1]?d[1]+' · ':''}${d[2]}</h3><p>${d[3]}</p><span class="v">${d[4]}</span></article>`).join('')}</div></section>
+  <section id="comparacao"><h2>Comparação</h2><p class="leve">Três pontos é o melhor. As notas são julgamento do designer sobre o código e os rascunhos, não teste com usuários.</p><div class="rol" tabindex="0" role="region" aria-label="Tabela de comparação"><table><thead><tr><th>Direção</th>${CRIT.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${DIR.map(d=>`<tr class="${d[0]?'fin':''}"><th>${d[1]?d[1]+' · ':''}${d[2]}</th>${d[6].map(([n,t])=>`<td data-n="${n}">${t}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
+  <section id="recomendacao"><h2>Por que A, e o que a derrubaria</h2><p>É a única que mostra, antes de qualquer toque, quanto tempo faz e o que há de novo, e responde com nomes em um toque. Uma lista só atende aos dois: o topo é o que mudou, e o resto é o ano.</p>
+   <div class="dois"><div><h3>O que aparece</h3><ul class="lista"><li><b>Manager:</b> dias desde a conversa e os tipos de novidade. Tempo e assunto ajudam mais do que um número solto.</li><li><b>A própria pessoa:</b> “Meu ano”. Ela sabe o que fez; o que falta é ver tudo junto.</li><li><b>Nada novo:</b> só os dias, sem ícones. A lista diz que não houve novidade e mostra o ano.</li><li><b>Nunca conversaram:</b> o manager lê “Nenhuma conversa ainda”; a pessoa continua lendo “Meu ano”.</li><li><b>Nada registrado:</b> a pessoa não vê a etiqueta. O manager vê, com o caminho para o primeiro registro.</li><li><b>Informação a mais:</b> os combinados em aberto, na linha da conversa. A plataforma já sabe quais são, e é o que mais falta a quem se prepara.</li></ul></div>
+   <div><h3>Crítica</h3><ul class="lista"><li><b>Conversas fora da Coops.</b> Se os managers não registram check-in, “Conversa há 200 dias” vira cobrança errada. É o maior risco.</li><li><b>Hero cheio.</b> Com nível, skill, casa, conversa e squad, são cinco etiquetas. Em 390 px elas ocupam quatro linhas, mesmo com “Mudar de squad” ao lado do nível.</li><li><b>Ícones sem legenda.</b> O raio e o livro já são dos decks; a seta dupla de promoção é nova e pode não ser entendida.</li><li><b>Saúde.</b> Quando só ela muda, a etiqueta não avisa nem a liderança. Time já sinaliza nota baixa. E o deck Saúde continua mostrando a média nesta mesma página: A não resolve isso, só não piora.</li><li><b>O desenho do ano se perde.</b> Uma lista não mostra meses vazios nem ritmo como a faixa mostrava.</li></ul></div>
+   <div><h3>Trocaríamos de caminho se</h3><ul class="lista"><li>os managers se preparam em Time e não abrem o perfil: o hint na carta passa na frente;</li><li>poucos check-ins são registrados: a etiqueta deixa de contar dias e mostra só as novidades dos últimos 30 dias;</li><li>o hero ficar pesado com a etiqueta de nível: a conversa passa para a etiqueta de tempo de casa, como em B.</li></ul></div></div></section></main>`;
+  const SOB={a:'A · O manager lê os dias e os tipos de novidade sem tocar. O toque abre a lista, com a conversa marcada no ponto em que aconteceu.',b:'B · Não acrescenta nada à tela: o tempo de casa abre a faixa de 12 meses. Em troca, nada avisa que algo mudou.',c:'C · Tudo entra na lista de Registros com a sua tag, como as sugestões no Brain gym. O deck mostra quantos são desde a conversa.'};
+  const G=[['Opção','perfil',{a:'A · Etiqueta',b:'B · Tempo de casa',c:'C · Registros'}],['Tela','aberta',{'':'Fechada',sim:'Aberta'}],['Quem vê','ver',VER],['Situação','estado',Object.fromEntries(Object.entries(ESTADOS).map(([k,v])=>[k,v[0]]))]];
+  const pinta=()=>{document.getElementById('ctl').innerHTML=G.map(([t,k,o])=>`<div><span>${t}</span><div class="filtros">${Object.entries(o).map(([v,n])=>`<button type="button" class="filtro" aria-pressed="${st[k]===v}" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div></div>`).join('');
+   document.getElementById('sobre').textContent=SOB[st.perfil];const g=document.getElementById('g'),c=document.getElementById('c'),e=g.clientWidth/1280;
+   const r=st.perfil==='c'&&!st.aberta?{rola:'#decks',folga:200}:{};g.replaceChildren(quadro({...st,...r},1280,900,e));g.style.height=900*e+'px';c.replaceChildren(quadro({...st,...(st.perfil==='c'?(st.aberta?{rola:'.ban',folga:80}:{rola:'#decks',folga:60}):{})},390,800));
+   document.querySelectorAll('#ctl button').forEach(b=>b.onclick=()=>{st[b.dataset.k]=b.dataset.v;const sel=`[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`;pinta();document.querySelector('#ctl '+sel).focus({preventScroll:true})})};
+  pinta();let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;pinta()}});
+}
+function folha(){
+  const O=[['a','A · Etiqueta da conversa','<span class="rec">Recomendada.</span> Dias e novidades à vista; os nomes em um toque.',{rola:'.hero h1',folga:20},{}],['b','B · Tempo de casa abre o ano','Nada novo na tela, mas nada avisa que algo mudou.',{rola:'.hero h1',folga:20},{}],['c','C · Tudo na lista de Registros','Segue o caminho das sugestões. Fica longe: rolar e abrir outra página.',{rola:'#reg',folga:40},{rola:'.ban',folga:14}]];
+  app.innerHTML=`<div class="folha">${O.map(([k,t,r])=>`<div><h2>${t}</h2><p class="r">${r}</p><div class="et">Fechada</div><div class="mold" data-q="${k}0"></div><div class="et">Aberta</div><div class="mold" data-q="${k}1"></div></div>`).join('')}</div>`;
+  O.forEach(([k,,,a,b])=>{document.querySelector(`[data-q=${k}0]`).append(quadro({perfil:k,...a},390,330));document.querySelector(`[data-q=${k}1]`).append(quadro({perfil:k,aberta:1,...b},390,740))});
+}
+
+if(CFG.perfil)montaPerfil(CFG);else if(CFG.vista==='finalistas')folha();else explora();
+</script></body></html>

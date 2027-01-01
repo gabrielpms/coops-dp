@@ -658,6 +658,7 @@ CREATE TABLE "StudyItem" (
     "skillId" TEXT,
     "progress" INTEGER NOT NULL DEFAULT 0,
     "total" INTEGER NOT NULL DEFAULT 10,
+    "completedAt" TIMESTAMP(3),
     "notes" TEXT,
     "powerUpId" TEXT,
     "suggestionId" TEXT,
