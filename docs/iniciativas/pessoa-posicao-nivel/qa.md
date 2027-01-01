@@ -138,3 +138,7 @@ Testado no commit `3a2d2c7`, com a `origin/main` incluída, em `next build` + `n
 
 - Quem está com o perfil aberto só vê a mudança de nível ao recarregar.
 - "Esse nível não existe mais" obriga a recarregar e refazer o deck.
+
+### Depois da rodada 2: junto com "O ano da pessoa"
+
+Conferência do PM com a `main` que já traz os PRs 203, 205 e 208. A tag de nível e a etiqueta da conversa aparecem juntas no banner em 1280 e 390 px, sem se encostar nem rolar para o lado. O roteiro `toque-no-celular` passou a medir o deck de nível, o banner com as duas etiquetas e a carta do nível: 158 checagens, todas certas. Os rótulos de 10 px do resumo do deck agora têm 11. Typecheck e 974 testes passaram. Os roteiros restantes rodam no GitHub.

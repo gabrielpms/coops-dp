@@ -1,6 +1,6 @@
 # Pessoa ligada a posição e nível
 
-Status: em teste
+Status: pronto para o merge
 Pedido em: 01/01/2027 (fila de atividades, antecipada pelo Gabriel) · Branch: claude/project-thread-maywov · PR: https://github.com/gabrielpms/coops-dp/pull/200
 
 ## Pedido
@@ -123,6 +123,7 @@ A tag do nível fica ao lado do cargo e abre uma carta em foco, a mesma de Skill
 **Cargo**
 - Cargo que termina com o nome do nível atual perde esse final: "Product Designer Pleno" vira "Product Designer" + "Pleno". Só na tela; o dado não muda.
 - Sem cargo, o nome da posição entra no lugar de "Sem cargo ainda".
+- Cargo que é só o nome do nível também mostra a posição.
 - Nome longo: a tag desce para a linha de baixo e cresce em altura, sem cortar o texto.
 
 ### Deck
@@ -214,3 +215,4 @@ Dados pessoais: `lib/privacy/export.ts` ganha `posicao` e `nivel` em cada carta 
 - 01/01/2027 (PM, sobre o que mais mostrar): entram as responsabilidades da posição, que o IC hoje não lê em lugar nenhum, e os objetivos do ciclo na Jornada, que a pessoa e os managers já veem. As skills com nota mais baixa ficam de fora: nenhum nível diz que skill ou nota ele pede, então a lista pareceria um requisito que não existe. "Desde quando está no nível" não existe nos dados, e a data do registro enganaria quem já estava no nível antes: só entra com a data informada pelo manager, se o Gabriel quiser.
 - 01/01/2027 (Gabriel): nada abre em drop down; informação adicional ou detalhada abre como no resto da plataforma. A carta dentro do banner sai, e a tag abre uma carta em foco. Ele não comentou o lugar da tag nem as informações a mais, que seguem como na proposta.
 - 01/01/2027 (PM): a pessoa passa a ler todos os níveis da própria posição, como dito ao Gabriel na proposta.
+- 01/01/2027 (designer e QA): telas prontas aprovadas sem ajuste obrigatório, e os 15 critérios aprovados na rodada 2. A etiqueta da conversa (PR 208) foi conferida junto com a tag de nível, em 1280 e 390 px.
