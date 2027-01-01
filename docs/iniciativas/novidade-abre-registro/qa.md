@@ -41,3 +41,18 @@ Skills (carta em foco) e folha de Novidades: o Tab não sai, e o foco volta a qu
 - Leitor de tela real, Safari e Firefox, aparelho físico.
 - Carta em foco de Entregas, Jornada e Brain gym: o teste não chegou a abri-las.
 - Tipos, build, testes de unidade e os demais roteiros: não rodei aqui, por orientação do PM (rodam à parte).
+
+## Rodada 2 · 01/01/2027 · APROVADO
+
+Código: 91b893d, já junto da main. Os três problemas da rodada 1 estão corrigidos, e os 11 critérios passam. Os critérios 1 a 8, 10 e 11 foram refeitos pelo roteiro `novidade-abre-registro`; o 9, pelo roteiro e por teste próprio.
+
+| Reteste | Resultado | Como foi verificado |
+|---|---|---|
+| Problema 1, critério 9 | Passou | Dez endereços, entre eles `%00`, identificador válido seguido de `%00`, `%E0%A4%A`, marcação HTML, 3.000 letras, repetido e novidade de outra pessoa: lista normal |
+| Problema 2 | Passou | Resposta atrasada em 4 s, na escolha do tipo e no deck de feedback; 1280, 390 px e movimento reduzido; Esc e X. O deck fecha, só o registro fica, o foco volta à carta e a página destrava. O rascunho está lá ao reabrir e ao recarregar, inclusive o digitado no instante da troca |
+| Problema 3 | Passou | Voltar não reabre: depois de ir ao perfil, depois de uma segunda novidade e com Avançar. Tocar de novo na mesma novidade reabre, com o selo |
+| `?novo=1` e `?novo=checkin` | Passou | Abrem o deck, limpam o endereço e a página rola ao fechar. Pela etiqueta do ano no perfil também. Para o IC, `novo=1` abre o feedback e `novo=checkin` não abre nada |
+
+Roteiros, ao mesmo tempo: `novidade-abre-registro` e `jornada-vazia`, sem falha e sem erro no console.
+
+Não testado: o mesmo da rodada 1. Em 390 px, a rolagem foi conferida pela trava da página, sem arrastar. `novidades` não rodou aqui nesta rodada; roda no GitHub.
