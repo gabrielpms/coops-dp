@@ -149,8 +149,8 @@ export async function renomearEntregas(tx: Tx, id: string, de: string, para: str
   if (linhas.length) await tx.delivery.updateMany({ where: { id: { in: linhas.map((l) => l.deliveryId!) }, initiativeId: id, status: 'EM_ANDAMENTO', deletedAt: null, title: tituloDe(de) }, data: { title: tituloDe(para) } });
 }
 
-/** Tira e pausa o que `aoParar` diz. Ninguém sai da iniciativa: a linha só fica sem a entrega que saiu. Devolve os ids das que saíram. */
-export async function pararEntregas(tx: Tx, id: string, antes: Gravado, linhas: Linha[], entregas: Map<string, EntregaDoPerfil>): Promise<string[]> {
+/** Tira e pausa o que `aoParar` diz. Ninguém sai da iniciativa: a linha só fica sem a entrega que saiu. Devolve os ids das que saíram e das que pausaram. */
+export async function pararEntregas(tx: Tx, id: string, antes: Gravado, linhas: Linha[], entregas: Map<string, EntregaDoPerfil>): Promise<{ saem: string[]; pausam: string[] }> {
   const com = (r: 'SAI' | 'PAUSA') => linhas.filter((l) => aoParar(entregaDe(l, entregas), l, id, antes) === r).map((l) => l.deliveryId!);
   const saem = com('SAI'), pausam = com('PAUSA');
   await tirarEntregas(tx, saem);
@@ -160,7 +160,7 @@ export async function pararEntregas(tx: Tx, id: string, antes: Gravado, linhas: 
     await tx.delivery.updateMany({ where: { id: { in: pausam } }, data: { status: 'PAUSADA', updatedById: null } });
     await tx.initiativeParticipant.updateMany({ where: { initiativeId: id, deliveryId: { in: pausam } }, data: { deliveryPaused: true } });
   }
-  return saem;
+  return { saem, pausam };
 }
 
 /** Ao reabrir uma cancelada: volta a andar o que a Coops pausou, e quem ficou sem entrega ganha a sua. */
@@ -183,5 +183,5 @@ export async function soltarEntregas(tx: Tx, id: string): Promise<string[]> {
   if (!i) return [];
   const linhas = await tx.initiativeParticipant.findMany({ where: { initiativeId: id, deliveryId: { not: null } }, select: { personId: true, deliveryId: true, deliveryDate: true } });
   const entregas = await lerEntregas(tx, linhas);
-  return pararEntregas(tx, id, gravado(i), linhas.filter((l) => entregaDe(l, entregas)?.status === 'EM_ANDAMENTO'), entregas);
+  return (await pararEntregas(tx, id, gravado(i), linhas.filter((l) => entregaDe(l, entregas)?.status === 'EM_ANDAMENTO'), entregas)).saem;
 }

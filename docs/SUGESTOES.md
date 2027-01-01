@@ -14,6 +14,8 @@ Ideias do PM para a Coops, à espera da decisão do Gabriel. O que ele aceita vi
 | 20 | **Aba antiga não recria a skill renomeada** | Manager | Se a skill é renomeada em uma aba e outra, aberta antes, é salva depois, o nome antigo volta como skill vazia. As notas ficam na renomeada, mas em "Editar categoria" ela sai da categoria. | Pequeno | `docs/iniciativas/renomear-skill/qa.md`, problema 1 |
 | 21 | **"Definir objetivo" já abre o objetivo** | IC e manager | Na Jornada vazia, o botão leva à tela, e ainda é preciso tocar em "+ Carta" e escolher "Objetivo". Abrir direto na primeira pergunta poupa dois toques. | Pequeno | QA da Jornada vazia |
 | 23 | **Avisar que o parecer ficou velho** | IC e manager | O contexto muda depois da análise, e nada indica que o parecer não o considerou. | Pequeno | Teste do QA em Iniciativas, 28/12/2026 |
+| 35 | **Ver o detalhe de cada mês em Sinais de uso** | Manager e equipe da Coops | O que continua, o que não vale mais e cada parte das iniciativas só aparecem no mês atual. No começo do mês, falta o detalhe do último mês completo. | Pequeno | `docs/iniciativas/sinais-de-uso/qa.md` |
+| 36 | **Ir de Sinais de uso para Time** | Manager | A tela diz quantas pessoas estão há 30 dias ou mais sem check-in, mas não leva a elas. Time já tem o filtro "Precisam de atenção". | Pequeno | `docs/iniciativas/sinais-de-uso/qa.md` |
 
 O que já entrou na fila ou foi entregue saiu desta tabela.
 

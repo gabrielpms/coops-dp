@@ -20,7 +20,6 @@ Ordem revista com a [lente estratégica do PM](../.claude/skills/produto/estrate
 | Ordem | Atividade | O que muda | Tamanho | Depende de | Evidência |
 |---|---|---|---|---|---|
 | 1 | **Segurança e privacidade antes do beta** | Termos de uso, política de privacidade e aceite no cadastro. Obrigatória antes de receber gente de fora. Já entregues: os ajustes de segurança (`limites-e-acesso`) e baixar e excluir os próprios dados (`dados-da-pessoa`). | Pequeno | Dados do responsável e revisão de um advogado | `docs/PRD-Coops.md`, item sobre LGPD, e a revisão de segurança, que não fica no repositório |
-| 2 | **Contar os sinais de uso** | Quantas pessoas tiveram check-in no mês, quantos combinados foram retomados e quantas iniciativas têm mais de uma pessoa e resultado registrado. Sem esse ponto de partida, o beta não mostra se algo melhorou. | Médio | | Os dados já são gravados, mas nada os conta |
 
 ### Durante o beta
 
@@ -28,15 +27,15 @@ Melhoram o uso, mas não impedem a abertura.
 
 | Ordem | Atividade | O que muda | Tamanho | Depende de | Evidência |
 |---|---|---|---|---|---|
-| 3 | **Pessoa ligada a posição e nível** | Cada pessoa ganha uma posição e um nível, e o perfil mostra o que falta para o próximo. O IC e o manager veem a mesma coisa. | Médio | | Decisão do Gabriel em 27/12/2026; `docs/iniciativas/posicoes-e-niveis/especificacao.md`, que deixou isso de fora |
-| 4 | **O ano da pessoa em uma linha do tempo** | Saúde, power ups, estudos e promoções da pessoa em uma linha só, como a landing já mostra. Hoje é preciso abrir um deck por vez. A saúde só aparece para quem pode vê-la. | Médio | | Decisão do Gabriel em 27/12/2026; bloco "O que mudou desde a última conversa?" da landing |
-| 5 | **Avatares animados na plataforma** | Estudo, pedido pelo Gabriel: levar para os avatares da plataforma a animação da hero da landing quando o mouse passa por cima (olhar, sorriso, leve movimento da cabeça). O estudo mostra onde ela ajuda e onde atrapalha (cabeçalho, cartas do Time, banner do perfil, listas com muita gente), como fica no celular e com movimento reduzido, e o peso em telas cheias. Sai com um protótipo para ele escolher. | Médio | | Pedido do Gabriel em 26/12/2026; `docs/iniciativas/landing-refino/prototipo.html`; `components/avatar/avatarSvg.ts` precisa ter cabeça, olhos e boca em camadas |
-| 6 | **Avisar quando um cancelamento tira ou pausa a entrega** | Ao cancelar uma iniciativa, a entrega em andamento sai do perfil de quem participa, ou fica pausada, sem aviso. A pessoa passa a receber uma Novidade. | Pequeno | | Aprovado pelo Gabriel em 29/12/2026; `docs/iniciativas/iniciativa-como-entrega/especificacao.md` |
-| 7 | **Sugerir conteúdo direto da skill com nota baixa** | O manager dá a nota em Skills e já indica dali o que estudar, com a sugestão ligada à skill. Hoje precisa ir ao Brain gym. | Pequeno | | Aprovado pelo Gabriel em 01/01/2027; `docs/iniciativas/sugerir-conteudo/especificacao.md` |
-| 8 | **A novidade abre o registro certo** | A Novidade de um comentário leva ao registro comentado. Hoje abre a lista de Eventos, e a pessoa procura qual foi. | Pequeno | | Aprovado pelo Gabriel em 01/01/2027; QA das Novidades |
-| 9 | **Aprendizado da iniciativa no Ecossistema** | O que se aprendeu em uma iniciativa chega a quem começa a próxima no mesmo produto. Hoje fica guardado só na iniciativa, que não tem ligação com o produto do Ecossistema. | Médio | | Aprovado pelo Gabriel em 01/01/2027; `docs/iniciativas/fechar-o-ciclo/especificacao.md`, "O que fica de fora" |
-| 10 | **Pacote de acertos pequenos** | Textos, mensagens de erro e detalhes de tela em uma entrega só. Os itens estão em "Pacote de acertos pequenos", abaixo. | Médio | | Aprovado pelo Gabriel em 01/01/2027; relatórios de QA citados em cada item |
-| 11 | **Estudo: resultados da análise das iniciativas** | O PM e o designer comparam formas de mostrar melhor o resultado da análise, para o Gabriel escolher. É só estudo: nada muda na plataforma. | Médio | | Pedido do Gabriel em 01/01/2027 |
+| 2 | **Pessoa ligada a posição e nível** | Cada pessoa ganha uma posição e um nível, e o perfil mostra o que falta para o próximo. O IC e o manager veem a mesma coisa. | Médio | | Decisão do Gabriel em 27/12/2026; `docs/iniciativas/posicoes-e-niveis/especificacao.md`, que deixou isso de fora |
+| 3 | **O ano da pessoa em uma linha do tempo** | Saúde, power ups, estudos e promoções da pessoa em uma linha só, como a landing já mostra. Hoje é preciso abrir um deck por vez. A saúde só aparece para quem pode vê-la. | Médio | | Decisão do Gabriel em 27/12/2026; bloco "O que mudou desde a última conversa?" da landing |
+| 4 | **Avatares animados na plataforma** | Estudo, pedido pelo Gabriel: levar para os avatares da plataforma a animação da hero da landing quando o mouse passa por cima (olhar, sorriso, leve movimento da cabeça). O estudo mostra onde ela ajuda e onde atrapalha (cabeçalho, cartas do Time, banner do perfil, listas com muita gente), como fica no celular e com movimento reduzido, e o peso em telas cheias. Sai com um protótipo para ele escolher. | Médio | | Pedido do Gabriel em 26/12/2026; `docs/iniciativas/landing-refino/prototipo.html`; `components/avatar/avatarSvg.ts` precisa ter cabeça, olhos e boca em camadas |
+| 5 | **Sugerir conteúdo direto da skill com nota baixa** | O manager dá a nota em Skills e já indica dali o que estudar, com a sugestão ligada à skill. Hoje precisa ir ao Brain gym. | Pequeno | | Aprovado pelo Gabriel em 01/01/2027; `docs/iniciativas/sugerir-conteudo/especificacao.md` |
+| 6 | **A novidade abre o registro certo** | A Novidade de um comentário leva ao registro comentado. Hoje abre a lista de Eventos, e a pessoa procura qual foi. | Pequeno | | Aprovado pelo Gabriel em 01/01/2027; QA das Novidades |
+| 7 | **Aprendizado da iniciativa no Ecossistema** | O que se aprendeu em uma iniciativa chega a quem começa a próxima no mesmo produto. Hoje fica guardado só na iniciativa, que não tem ligação com o produto do Ecossistema. | Médio | | Aprovado pelo Gabriel em 01/01/2027; `docs/iniciativas/fechar-o-ciclo/especificacao.md`, "O que fica de fora" |
+| 8 | **Pacote de acertos pequenos** | Textos, mensagens de erro e detalhes de tela em uma entrega só. Os itens estão em "Pacote de acertos pequenos", abaixo. | Médio | | Aprovado pelo Gabriel em 01/01/2027; relatórios de QA citados em cada item |
+| 9 | **Estudo: resultados da análise das iniciativas** | O PM e o designer comparam formas de mostrar melhor o resultado da análise, para o Gabriel escolher. É só estudo: nada muda na plataforma. | Médio | | Pedido do Gabriel em 01/01/2027 |
+| 10 | **Avisar quando a iniciativa reabre e a entrega volta** | Quem teve a entrega tirada do perfil ou pausada por um cancelamento recebe uma Novidade quando a iniciativa reabre e a entrega volta. Hoje só o cancelamento avisa. | Pequeno | | Aprovado pelo Gabriel em 01/01/2027; `docs/iniciativas/aviso-de-cancelamento/especificacao.md` |
 
 #### Pacote de acertos pequenos
 
@@ -61,6 +60,8 @@ Melhoram o uso, mas não impedem a abertura.
 
 ## Feitas
 
+- **Avisar quando um cancelamento tira ou pausa a entrega**: quem perde a entrega do perfil, ou fica com ela pausada, recebe uma Novidade. [Especificação](iniciativas/aviso-de-cancelamento/especificacao.md).
+- **Contar os sinais de uso**: uma tela soma check-ins, combinados retomados e iniciativas com resultado, mês a mês. [Especificação](iniciativas/sinais-de-uso/especificacao.md).
 - **Toque e leitura no celular**: botões e textos em tamanho confortável. [Especificação](iniciativas/toque-no-celular/especificacao.md).
 - **Mostrar na lista quais iniciativas têm conversa**: a carta diz quantos comentários a iniciativa tem. [Especificação](iniciativas/conversa-na-lista/especificacao.md).
 - **Acertos em perfil e registros**: saíram um botão que levava a uma tela sem ação e um texto sobre editar o que não se edita, e o título dos decks serve a qualquer nome. [Especificação](iniciativas/acertos-perfil/especificacao.md).
