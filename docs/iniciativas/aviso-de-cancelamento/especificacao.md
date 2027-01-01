@@ -1,6 +1,6 @@
 # Avisar quando um cancelamento tira ou pausa a entrega
 
-Status: pronto para merge
+Status: no ar
 Pedido em: 01/01/2027 · Branch: claude/project-thread-z031ij · PR: https://github.com/gabrielpms/coops-dp/pull/198
 
 ## Pedido
