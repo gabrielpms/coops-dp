@@ -1,6 +1,6 @@
 # Acertos pequenos
 
-Status: design
+Status: desenvolvimento
 Pedido em: 01/01/2027 · Branch: claude/project-thread-9q1bbl · PR: (a abrir)
 
 ## Pedido
@@ -52,7 +52,110 @@ Em onze pontos a plataforma diz algo que não é verdade, esconde a explicação
 
 ## Design
 
-(designer)
+Ajustes em telas que já existem, sem protótipo. Vistos na plataforma rodando em 1280 e 390 px: A, B, C (só a pílula), E, I e K, com a versão nova simulada na própria tela. H só em 390 px e até o envio. D, F, G e J saem do código. Nenhum token e nenhum componente novo. Nada aqui abre em dropdown.
+
+### A · Foco na lista de espera
+
+- **Reproduzido** nas duas larguras e versões, no estado do formulário: uma vez por volta, o foco sai do `dialog` e vai para fora da página.
+- **Muda:** só o teclado, com `trapTab` (`components/ds/trapTab.ts`). A volta inclui o X de "Fechar", nos três estados. Esc e o retorno do foco seguem o critério 1.
+
+### B · Erro junto do campo
+
+- **Peça:** o próprio `.erro` da landing (laranja, texto escuro), logo abaixo do campo, com `margin-top: var(--sp-8)` no lugar de `--sp-20`. Funciona igual na clara e na escura. Alternativa: só texto laranja, sem fundo. Recusada porque laranja sobre papel tem pouco contraste na clara.
+- **Textos:** os de hoje. "Precisamos de um e-mail válido." · "Escolha o seu papel para entrar na lista." · "Marque o aceite de comunicações para entrar na lista."
+- **Onde:** sempre **fora** do `.campo`, porque o filtro do Samsung (`landing-filtro.css`) pinta o fundo do campo a partir da base dele, e uma mensagem ali dentro deslocaria a pintura.
+  - E-mail: um `div` envolve o `.campo` e a mensagem, na mesma coluna do `.par`.
+  - Papel: dentro de `#wl-papeis`, depois das opções.
+  - Aceite: depois do rótulo `.marca-ok`.
+- **Ao enviar:** aparecem de uma vez todas as mensagens que faltam, e o foco vai ao primeiro campo com erro. Uma por vez obrigaria a subir e descer o formulário a cada tentativa no celular.
+- **Posição:** depois de focar, `scrollIntoView({ block: 'center' })` no conjunto campo + mensagem, sem animação. Só o foco pode deixar a mensagem abaixo da borda.
+- **Leitor de tela:** `aria-describedby` no e-mail, no aceite e na primeira opção de papel; `aria-invalid` no e-mail e no aceite. Só a mensagem do campo focado leva `role="alert"`.
+- **Some** quando aquele campo é mexido; as outras ficam. Fechar e reabrir a lista limpa todas.
+- **Servidor ou conexão:** continuam no `.erro` acima dos botões, com os textos de hoje.
+
+### C · "Avisar o manager"
+
+- **Texto:** "Aviso enviado para {nome completo}." O nome é o `to` da resposta. A frase não usa "avisado/avisada", para não supor o gênero. Alternativa: só o primeiro nome. Recusada porque duas pessoas do projeto podem ter o mesmo.
+- **Nome longo:** hoje a pílula (`.coops-atoast`, `styles/avisos.css`) só usa metade da tela, e em 390 px o nome longo ocupa quatro linhas. Passa a ter `width: max-content`, `max-width: min(440px, calc(100vw - 32px))`, `box-sizing: border-box`, texto centralizado, `overflow-wrap: anywhere` e raio `var(--r-22)`. O nome quebra em linhas e nunca é cortado.
+- **Tempo:** esta confirmação fica 4 s (as outras seguem com 2 s).
+- **Erro:** "Não deu para avisar agora. Tente de novo.", como hoje.
+
+### D · Nova liderança
+
+| Onde (`LeadershipDeck.tsx`) | Texto |
+|---|---|
+| Primeira carta, outra pessoa | "A pessoa entra como manager deste projeto. Crie uma senha provisória e passe o e-mail e a senha para ela." |
+| Primeira carta, "Eu serei a liderança" | "Você usa a sua própria carta do Time e continua entrando com a sua conta." |
+| Resumo, outra pessoa | "Ao confirmar, a pessoa já pode entrar com {e-mail} e a senha provisória **{senha}**. Passe os dois para ela: a Coops não envia e-mail. Squads e pessoas escolhidos saem da liderança anterior." |
+| Botão final, outra pessoa | "Adicionar liderança" |
+
+- A senha à vista no resumo segue o deck de nova pessoa (`MemberDeck.tsx`): mesma fonte `JetBrains Mono`, com quebra em qualquer ponto. Senha vazia: "definida", como lá. É a última chance de copiá-la.
+- Editar e "Salvar liderança" não mudam. Alternativa para o botão: "Criar e liberar acesso", do deck de nova pessoa. Recusada porque aqui a carta fala da liderança, e o acesso já está explicado no resumo.
+
+### E · Limite de 20 itens
+
+`ListEditor` mora em `components/person/EventDeck.tsx` (não em `wizard/parts.tsx`) e serve às quatro listas e aos anexos do feedback. Ganha um `max` opcional: as quatro listas passam 20; sem ele, nada muda.
+
+- **Até 19 itens:** igual a hoje, sem contador. Mostrar "3 de 20" desde o início só faria barulho.
+- **Ao adicionar o 20º:** o campo e o botão "+ Adicionar" dão lugar a uma caixa na mesma posição: borda tracejada `1.5px var(--ink-900)`, raio `var(--r-12)`, `padding: var(--sp-12)`, fundo transparente, `--fs-14`, peso 600.
+  - Texto: "Esta lista chegou a 20 itens, o limite. Para incluir outro, remova um."
+  - Com itens que continuam do último check-in acima: "Esta lista chegou a 20 itens novos, o limite. Para incluir outro, remova um." Os que continuam não contam, embora a numeração siga a partir deles.
+- **Foco:** a caixa recebe o foco (`tabIndex={-1}`, `role="status"`), porque o campo saiu. Ao remover um item e voltar a 19, o campo reaparece com o foco nele.
+- **Rascunho antigo com mais de 20:** todos os itens aparecem, e a caixa diz "Esta lista tem {n} itens, e o limite é 20. Remova {n − 20} para registrar." ("itens novos", no mesmo caso acima). "Registrar" volta à primeira lista acima do limite, com o foco na caixa, sem chamar a API.
+- **Servidor:** "A lista “{nome}” aceita até 20 itens." Nomes: **Pedidos**, **Radar**, **Combinados**, **Próximo encontro**, os mesmos do resumo. Aparece onde o erro do deck já aparece.
+- Alternativa: deixar o campo à vista e recusar o 21º. Recusada porque a pessoa escreveria um texto para só então saber.
+
+### F · Teclas ← e → na aba "Conversa"
+
+- Com `facet === 'talk'`, os dois `.s11-key` ficam com `visibility: hidden`: somem para todos e guardam o lugar, então os botões não mudam de tamanho.
+- As setas dos rótulos "← Descartar" e "Para a mesa →" ficam: indicam a direção, não a tecla. Até 900 px as teclas já não aparecem.
+- Alternativa: trocar a tecla por um aviso de que ela não funciona ali. Recusada porque explica algo que a pessoa não pediu.
+
+### G · Agir no instante da exclusão
+
+Sem mudança visual. "Iniciativa não encontrada. Ela pode ter sido excluída." aparece onde cada ação já mostra o erro. Rascunho recusado com 404 não mostra nada: o cliente só para de tentar.
+
+### H · Dúvida já respondida
+
+Hoje só a dúvida do problema pode sair, e só quando alguém preenche o problema em "Editar". Por isso a frase diz exatamente isso.
+
+- **Frase do servidor** (`DOUBT_GONE`, em `messages` e `resolve`): **"Esta dúvida já foi respondida: alguém preencheu o problema em “Editar”."**
+- **Ao enviar e receber `DOUBT_GONE`:** a página se atualiza e a folha **continua aberta**, com o que a pessoa escreveu. De cima para baixo:
+  1. A pergunta, como hoje (a tela guarda uma cópia da dúvida aberta, porque ela sai da lista).
+  2. `InlineNotice severity="info"` com a frase do servidor.
+  3. Rótulo "PROBLEMA, COMO FICOU" e o texto novo do problema.
+  4. Rótulo "O QUE VOCÊ ESCREVEU", o mesmo `TextArea` só leitura, e abaixo: "Copie se quiser aproveitar. Ao fechar, este texto é descartado."
+  5. Botões: "Copiar texto" (`outline`, vira "Copiado ✓", como em `AccessFields.tsx`) e "Fechar" (`primary`). "Enviar" e "Sim, resolver dúvida" saem.
+- **Fechar** pelo botão, X, Esc ou fora apaga o rascunho daquela dúvida.
+- **Resolver ou reabrir, sem texto escrito:** a folha fecha, a página se atualiza e a frase aparece onde a página já mostra erros.
+- **Foco:** vai ao aviso quando ele aparece. Ao fechar, volta às cartas.
+
+### I · Registro sem espaço vazio
+
+- `.coops-fx-foot` só existe quando tem botão: `comOpen || isManager || cur.mine`. Sem ele, a carta termina em Comentários, com o respiro normal de 28 px embaixo.
+- Com "Comentar" aberto, a faixa e "Publicar" aparecem como hoje. Alternativa: manter a faixa e tirar só a sombra. Recusada porque o vão continuaria.
+
+### J · "1 skill"
+
+| | Uma skill | Duas ou mais (como hoje) |
+|---|---|---|
+| Manager | "1 skill do projeto esperando sua avaliação." | "{n} skills do projeto esperando sua avaliação." |
+| Própria pessoa | "Faça sua autoavaliação na skill do projeto." | "Faça sua autoavaliação nas {n} skills do projeto." |
+
+"Na 1 skill" soa errado, por isso a versão da própria pessoa não traz o número. Usar `plural` de `lib/format`, que já está no arquivo.
+
+### K · "Estudando" com o mesmo número
+
+O número grande da carta do Brain gym no perfil:
+
+| Situação | Número e rótulo |
+|---|---|
+| Há algo em andamento | `active` · ESTUDANDO |
+| Nada em andamento, algo na fila | `queued` · **NA FILA** |
+| Tudo concluído | 0 · ESTUDANDO, como hoje |
+
+- Os dois primeiros batem com os filtros "Estudando" e "Na fila" do Brain gym. Precisa de `queued` em `studySummary` (`progress === 0`).
+- Título, barra e rodapé ("0% · 3 conteúdos") não mudam. Alternativa: mostrar "0 ESTUDANDO" com tudo na fila. É verdade, mas parece deck vazio e esconde o que a pessoa já separou.
 
 ## Contrato
 
@@ -65,5 +168,7 @@ Em onze pontos a plataforma diz algo que não é verdade, esconde a explicação
 
 ## Decisões
 
+- 01/01/2027 (PM): o item H ficou menor do que a proposta do designer, que levava o texto para a conversa da iniciativa e criava uma carta para guardá-lo. É um caso raro, e uma carta nova na tela pesaria mais do que o problema. A folha mostra o texto, oferece copiar e avisa que ele sai ao fechar.
+- 01/01/2027 (PM): `PATCH` e `DELETE` de `attachments/[id]` entram no item G: é o passo que confirma o envio do arquivo e tinha a mesma falha.
 - 01/01/2027 (PM): correções com causa conhecida: sem discovery nem protótipo. O designer define textos e comportamento antes do desenvolvimento e revê o resultado.
 - 01/01/2027 (PM): o item E mudou desde a sugestão: o inglês já foi corrigido. O que resta é avisar na própria lista e dizer qual passou.

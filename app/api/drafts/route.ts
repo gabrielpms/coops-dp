@@ -1,5 +1,8 @@
 import { db } from '@/lib/db';
 import { draftSchema } from '@/lib/validation';
+import { holdInitiative, ofInitiative } from '@/lib/drafts';
+import { TX } from '@/lib/initiativeClose';
+import { NAO_ENCONTRADA } from '@/lib/initiatives';
 import { hasHealthConsent, NO_CONSENT_MSG } from '@/lib/privacy/consent';
 import { again } from '@/lib/privacy/retry';
 import { fail, isResponse, json, parse, requireUser } from '@/lib/api/http';
@@ -28,6 +31,9 @@ export async function PUT(req: Request) {
     // o rascunho já traz as respostas: também depende do acordo
     const saved = await again(() => db.$transaction(async (tx) => ((await hasHealthConsent(tx, b.entityId, u.id)) ? save(tx) : null)));
     if (!saved) return fail(409, NO_CONSENT_MSG, { code: 'NO_CONSENT' });
+  } else if (ofInitiative(b.scope)) {
+    const saved = await db.$transaction(async (tx) => ((await holdInitiative(tx, b.entityId, u.id)) ? save(tx) : null), TX);
+    if (!saved) return fail(404, NAO_ENCONTRADA);
   } else await save(db);
   return json({ ok: true });
 }

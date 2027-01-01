@@ -13,6 +13,10 @@ export const canDelete = (user: Pick<SessionUser, 'id' | 'role'>, i: { createdBy
 /** Iniciativa encerrada só se lê ou se reabre. A tela reconhece o caso pelo `code`. */
 export const closedFail = () => fail(409, 'Esta iniciativa foi encerrada. Reabra para fazer mudanças.', { code: 'CLOSED' });
 
+/** A dúvida saiu com a iniciativa aberta: alguém preencheu o problema em "Editar". A tela reconhece o caso pelo `code`. */
+export const DUVIDA_RESPONDIDA = 'Essa dúvida já foi respondida por outra pessoa. Atualizamos a tela para você.';
+export const doubtGone = () => fail(404, DUVIDA_RESPONDIDA, { code: 'DOUBT_GONE' });
+
 /** Iniciativa de um projeto a que a pessoa tem acesso. Quem tem acesso ao projeto, IC ou manager, lê e conduz. */
 export async function initiativeAccess(id: string): Promise<{ user: SessionUser; initiative: { id: string; projectId: string; product: string; status: InitiativeStatus; tableOpenedAt: Date | null; createdById: string | null } } | NextResponse> {
   const user = await requireUser();
