@@ -334,6 +334,8 @@ button.wz-skill-name{text-decoration:underline dotted;text-underline-offset:4px}
 .coops-sig .coops-info.coops-info:is(:hover,[aria-expanded="true"])::before{background:color-mix(in srgb,var(--ink-900) 14%,transparent)}
 .coops-sig .coops-info.coops-info:focus-visible{outline:none}
 .coops-sig .coops-info.coops-info:focus-visible::before{outline:2px solid var(--ink-900)}
+/* avatar que reage: as contas do gesto usam o desenho inteiro como referência. Banners e cartas põem fill-box em todo svg, e a sobrancelha sairia do rosto */
+svg [data-g]{transform-box:view-box!important}
 /* movimento reduzido: a carta não salta, para nenhum rosto sair do lugar; a borda e a sombra já mostram o destaque */
 @media (prefers-reduced-motion:reduce){.coops-sig{transition:none}:is(.coops-m,.coops-sig):is(:hover,:focus-visible,:active,:has(:focus-visible)){transform:none!important}}
 

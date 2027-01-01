@@ -1,6 +1,6 @@
 # Avatares animados na plataforma
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 26/12/2026 · Branch: claude/project-thread-o15m0x · PR: ainda não aberto
 
 ## Pedido
