@@ -24,6 +24,8 @@ Ideias do PM para a Coops, à espera da decisão do Gabriel. O que ele aceita vi
 | 28 | **Teclas ← e → somem na aba "Conversa"** | IC e manager | Ali as setas não decidem a carta, de propósito, mas os botões ainda mostram as teclas. | Pequeno | `docs/iniciativas/decidir-em-conjunto/qa.md`, rodada 2 |
 | 29 | **Mensagem certa ao agir no instante da exclusão** | IC e manager | Abrir a mesa, reabrir uma dúvida, salvar uma carta ou enviar um arquivo no mesmo instante em que outra pessoa exclui a iniciativa às vezes dá um erro genérico, e um rascunho sem dono pode ficar no banco. Nada se perde. | Pequeno | `docs/iniciativas/editar-excluir-iniciativa/qa.md`, problemas 1 e 2 |
 | 30 | **Dizer que a dúvida já foi respondida** | IC e manager | Se alguém preenche o problema em "Editar" enquanto outra pessoa responde a essa dúvida, ela recebe "Dúvida não encontrada", sem saber o motivo. | Pequeno | `docs/iniciativas/editar-excluir-iniciativa/qa.md`, problema 3 |
+| 31 | **Registro aberto sem espaço vazio** | IC | Quando a pessoa abre um registro que não pode arquivar, sobram uma sombra e um vão abaixo de Comentários, onde ficaria o botão. | Pequeno | `docs/iniciativas/acertos-perfil/qa.md` |
+| 32 | **"1 skill", no singular** | Manager e IC | A carta vazia de Skills diz "1 skills do projeto" quando há uma só. | Pequeno | Revisão do designer em `acertos-perfil` |
 
 O que já entrou na fila ou foi entregue saiu desta tabela.
 
