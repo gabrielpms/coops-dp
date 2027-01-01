@@ -10,13 +10,13 @@ const ICONS: Record<EmptyDeckKind, string[]> = {
   jornada: ['M8 54c10 0 10-14 20-14s8-14 18-14', 'M46 26V8l10 5-10 5'],
 };
 
-/** Estado vazio de um deck (Coops16): mesmo formato e cor do deck, em contorno tracejado, com a primeira ação. */
+/** Estado vazio de um deck (Coops16): mesmo formato e cor do deck, em contorno tracejado, com a primeira ação. Sem botão no Brain gym de outra pessoa, que o manager só lê. */
 export function EmptyDeckCard({ kind, asManager, skillCount, href, carry }: { kind: EmptyDeckKind; asManager: boolean; skillCount: number; href: string; /** jornada: "2 cartas ficaram do Q4 2026"; vira o título, e a ação passa a ser decidir o que continua */ carry?: string | null }) {
   const m = asManager;
   const base = {
     eventos: { label: 'REGISTROS', color: 'var(--lilac-300)', tint: 'color-mix(in srgb, var(--lilac-300) 6%, transparent)', title: m ? 'Nenhum check-in ainda' : 'Nenhum registro ainda', hint: m ? 'Registre o primeiro check-in. Feedbacks e entregas também moram aqui.' : 'Adicione feedbacks recebidos e entregas de destaque. Check-ins vêm do manager.', cta: m ? '+ Primeiro check-in' : '+ Feedback ou entrega' },
     skills: { label: 'SKILLS', color: 'var(--deck-skills)', tint: 'rgba(243,211,107,0.06)', title: 'Skills ainda sem nota', hint: m ? `${skillCount} skills do projeto esperando sua avaliação.` : `Faça sua autoavaliação nas ${skillCount} skills do projeto.`, cta: m ? 'Avaliar skills' : 'Fazer autoavaliação' },
-    gym: { label: 'BRAIN GYM', color: 'var(--deck-brain)', tint: 'rgba(245,169,214,0.06)', title: 'Nada em estudo', hint: 'Livros, vídeos, artigos e cursos, com o progresso de cada um.', cta: m ? 'Sugerir conteúdo' : '+ Primeiro estudo' },
+    gym: { label: 'BRAIN GYM', color: 'var(--deck-brain)', tint: 'rgba(245,169,214,0.06)', title: 'Nada em estudo', hint: m ? 'O que a pessoa estudar aparece aqui, com o progresso. Curso criado como power up também entra.' : 'Livros, vídeos, artigos e cursos, com o progresso de cada um.', cta: m ? null : '+ Primeiro estudo' },
     jornada: { label: 'JORNADA', color: 'var(--deck-jornada)', tint: 'rgba(255,138,91,0.06)', title: 'Sem objetivo no ciclo', hint: m ? 'Defina com a pessoa o objetivo, os sinais e o foco do ciclo.' : 'Escreva aonde você quer chegar no ciclo. O check-in é um bom momento para alinhar.', cta: 'Definir objetivo' },
   }[kind];
   const pending = kind === 'jornada' && !!carry;
@@ -29,7 +29,7 @@ export function EmptyDeckCard({ kind, asManager, skillCount, href, carry }: { ki
       </span>
       <span style={{ fontSize: 'var(--fs-20)', fontWeight: 700, lineHeight: 1.2 }}>{d.title}</span>
       <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.45, color: 'var(--ink-300)' }}>{d.hint}</span>
-      <ButtonLink variant="accent" color={d.color} size="compact" href={href}>{d.cta}</ButtonLink>
+      {d.cta && <ButtonLink variant="accent" color={d.color} size="compact" href={href}>{d.cta}</ButtonLink>}
     </article>
   );
 }
