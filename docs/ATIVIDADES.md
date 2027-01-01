@@ -35,6 +35,7 @@ Melhoram o uso, mas não impedem a abertura.
 | 7 | **Aprendizado da iniciativa no Ecossistema** | O que se aprendeu em uma iniciativa chega a quem começa a próxima no mesmo produto. Hoje fica guardado só na iniciativa, que não tem ligação com o produto do Ecossistema. | Médio | | Aprovado pelo Gabriel em 01/01/2027; `docs/iniciativas/fechar-o-ciclo/especificacao.md`, "O que fica de fora" |
 | 8 | **Pacote de acertos pequenos** | Textos, mensagens de erro e detalhes de tela em uma entrega só. Os itens estão em "Pacote de acertos pequenos", abaixo. | Médio | | Aprovado pelo Gabriel em 01/01/2027; relatórios de QA citados em cada item |
 | 9 | **Estudo: resultados da análise das iniciativas** | O PM e o designer comparam formas de mostrar melhor o resultado da análise, para o Gabriel escolher. É só estudo: nada muda na plataforma. | Médio | | Pedido do Gabriel em 01/01/2027 |
+| 10 | **Avisar quando a iniciativa reabre e a entrega volta** | Quem teve a entrega tirada do perfil ou pausada por um cancelamento recebe uma Novidade quando a iniciativa reabre e a entrega volta. Hoje só o cancelamento avisa. | Pequeno | | Aprovado pelo Gabriel em 01/01/2027; `docs/iniciativas/aviso-de-cancelamento/especificacao.md` |
 
 #### Pacote de acertos pequenos
 
