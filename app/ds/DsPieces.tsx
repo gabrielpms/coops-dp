@@ -78,9 +78,9 @@ export function SuggestionDemo() {
   return (
     <div style={col}><Name>SuggestionCard: para a própria pessoa; para quem sugeriu, à espera e “Agora não”</Name>
       <div style={{ ...grid, gap: 'var(--sp-20)' }}>
-        <SuggestionCard s={s} isOwn onAct={noop} />
-        <SuggestionCard s={{ ...s, id: 'ds-sug-2', isMine: true, reason: null }} isOwn={false} onAct={noop} />
-        <SuggestionCard s={{ ...s, id: 'ds-sug-3', isMine: true, reason: null, url: null, status: 'RECUSADA' }} isOwn={false} onAct={noop} />
+        <SuggestionCard s={s} isOwn onAct={noop} onOpen={noop} />
+        <SuggestionCard s={{ ...s, id: 'ds-sug-2', isMine: true, reason: null }} isOwn={false} onAct={noop} onOpen={noop} />
+        <SuggestionCard s={{ ...s, id: 'ds-sug-3', isMine: true, reason: null, url: null, status: 'RECUSADA' }} isOwn={false} onAct={noop} onOpen={noop} />
       </div>
     </div>
   );
