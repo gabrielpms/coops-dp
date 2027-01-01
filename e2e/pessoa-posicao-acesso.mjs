@@ -53,8 +53,8 @@ await put(ana, marina, null); confere('tirar não avisa', (await avisos()).reduc
 await put(ana, marina, L[2]); const av = await avisos(); confere('mudar avisa de novo', av.reduce((n, a) => n + a.count, 0), 2); confere('nada do nível guardado no aviso', /ZQ/.test(JSON.stringify(av)), false); confere('só a pessoa recebe', new Set(av.map((a) => a.userId)).size === 1 && av[0].userId === (await db.person.findUnique({ where: { id: marina } })).userId);
 await put(ana, marina, L[1]); await put(ana, idBia, L[3]);
 
-// ---- Vazamento para outro IC
-const ids = [A.pid, B.pid, ...L, B.levels[0].id], achou = (t) => [...new Set([...(t.match(/ZQ\w+/g) ?? []), ...ids.filter((i) => t.includes(i))])].join();
+// ---- Vazamento para outro IC (só "ZQ" não basta: o id aleatório que o Next põe em cada resposta RSC pode ter essas letras)
+const ids = [A.pid, B.pid, ...L, B.levels[0].id], achou = (t) => [...new Set([...(t.match(/ZQ(?:POS|NIV|BETA|FORA|RENO)[A-Z]+/g) ?? []), ...ids.filter((i) => t.includes(i))])].join();
 const le = (p, url, rsc) => p.evaluate(async ([u, h]) => { const r = await fetch(u, { headers: h ? { RSC: '1' } : {} }); return { s: r.status, u: r.url, t: await r.text() }; }, [url, rsc]);
 const P = `/p/${pr}`, decks = ['', '/skills', '/jornada', '/brain-gym', '/entregas', '/eventos', '/saude', '/ciclos'];
 const paginas = ['/hub', '/admin', `/admin/${pr}`, `/admin/${pr}?aba=posicoes`, `${P}/time`, `${P}/iniciativas`, `${P}/ecossistema`, ...(sq ? [`${P}/squads/${sq.id}`, `${P}/squads/${sq.id}/ciclos`] : []), ...[marina, caio, idBia].flatMap((i) => decks.map((d) => `${P}/pessoas/${i}${d}`))];

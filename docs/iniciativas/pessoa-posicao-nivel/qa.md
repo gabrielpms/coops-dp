@@ -54,3 +54,7 @@ Roteiros: `e2e/pessoa-posicao.mjs` (do dev) e `e2e/pessoa-posicao-acesso.mjs` (n
 - Depois de "Esse nível não existe mais", o manager precisa recarregar a página e refazer o deck.
 - A confirmação da Administração usa a contagem de quando a página abriu: se outro manager definir alguém nesse meio tempo, o número sai desatualizado.
 - Se o manager define o nível e logo tira a posição, a pessoa ainda recebe a novidade, abre o perfil e lê que nada foi definido.
+
+### Depois da rodada 1
+
+No GitHub, `pessoa-posicao-acesso` acusou um vazamento que não existe: o texto achado era o id aleatório que o Next põe em cada resposta RSC (`nanoid`, com "v" ou "m" no fim), que por acaso tinha "ZQ", o prefixo dos nomes de teste. A busca passou a usar os nomes de verdade e continua a reconhecer os 11. Rodado de novo com `next build` e `next start`: passou.
