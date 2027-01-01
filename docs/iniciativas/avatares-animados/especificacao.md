@@ -1,7 +1,7 @@
 # Avatares animados na plataforma
 
-Status: design
-Pedido em: 26/12/2026 · Branch: claude/project-thread-o15m0x · PR: (estudo, ainda sem código do app)
+Status: desenvolvimento
+Pedido em: 26/12/2026 · Branch: claude/project-thread-o15m0x · PR: ainda não aberto
 
 ## Pedido
 
@@ -32,7 +32,7 @@ Na landing as pessoas parecem vivas. Dentro da plataforma o mesmo time vira figu
 
 ## O que fica de fora
 
-- Mudar o código do app. A construção começa depois da escolha do Gabriel.
+- As opções 1 e 3 e o "como é hoje": só existem no protótipo.
 - Mudar o desenho do avatar ou o editor.
 
 ## Riscos
@@ -53,6 +53,20 @@ Na landing as pessoas parecem vivas. Dentro da plataforma o mesmo time vira figu
 6. Com movimento reduzido, nada se mexe. O protótipo tem um controle para ver isso.
 7. Uma lista com 40 pessoas permite sentir o peso.
 8. Funciona em 1280 px e 390 px.
+
+## Critérios de aceite da construção (opção 2)
+
+1. Em Time, apontar qualquer parte da carta faz só aquela pessoa olhar para o mouse, sorrir e inclinar a cabeça. Ao sair, ela volta ao rosto de sempre. As outras não se mexem.
+2. Parado, e depois do gesto, o avatar é o mesmo `avatarSvg` de hoje, com tudo que a pessoa escolheu.
+3. Reagem: carta de pessoa em Time, carta do squad, banner do perfil, banner dos decks e o avatar do cabeçalho. Na carta do squad, a mesa olha e sorri quem está mais perto do mouse; no teclado, a primeira pessoa.
+4. Ficam parados: listas e escolhas de 28 a 40 px, administração, editor de avatar, cadastro, celebração, o banner do deck de saúde, e a carta de quem tem convite pendente.
+5. Em Time, o gesto é igual com ou sem sinal de atenção, e o rosto volta ao repouso enquanto se lê o ícone do sinal.
+6. Foco por teclado dispara o mesmo gesto. No toque, ele dura 0,8 s, é cancelado na rolagem e não atrasa a abertura da carta.
+7. Com movimento reduzido, nenhum rosto se mexe, e mudar a preferência com a página aberta vale na hora.
+8. No perfil, o balanço em laço do círculo (`h06Wave`) sai. Os outros movimentos do banner continuam.
+9. Trocar o avatar, filtrar o time, navegar entre telas ou salvar não deixa rosto preso no meio do gesto nem com o desenho antigo.
+10. Em repouso não há laço rodando. Com a aba oculta, também não.
+11. A landing e os avatares que ficam parados não mudam.
 
 ## Design
 
@@ -84,10 +98,18 @@ Protótipo: [`prototipo.html`](prototipo.html). Abre direto, sem rede. Recomenda
 
 **Novo:** um avatar que reage com o rosto da própria pessoa. `AvatarVivo` não serve, porque troca as feições e o enquadramento. Ele usa uma escuta de ponteiro para a página e um laço que para em repouso. Nenhum token novo.
 
+**Construção**
+
+- `components/avatar/gesto.ts`: as contas e o desenho em camadas, sem navegador, com testes de unidade. `components/avatar/reage.ts`: o motor. A base dos dois está no protótipo; sai dela tudo que só serve às opções 1 e 3.
+- `Avatar` ganha uma forma explícita de reagir, que cada tela liga. O padrão é ficar parado. A área que dispara e o "parado" são marcados no código da tela, nunca deduzidos do texto da carta.
+- Uma escuta só para a página, ligada com o primeiro avatar que reage e desligada com o último.
+
 **Medido** (Chromium sem tela; falta conferir em celular de verdade, Safari e Firefox): com 40 pessoas, as três opções ficam em 16,7 ms por quadro. Com o processador 6 vezes mais lento, a mediana é 33 ms nas três, contra 16,7 ms hoje. Em repouso, o laço para.
 
 ## Decisões
 
 - 01/01/2027: o estudo traz a atividade para antes, a pedido do Gabriel. (Gabriel)
 - 01/01/2027: sem discovery separado. O problema e as perguntas já vieram na atividade, e o protótipo responde a elas. (PM)
-- 01/01/2027: recomendação da opção 2. A escolha da opção e do balanço do perfil espera o Gabriel. (PM)
+- 01/01/2027: recomendação da opção 2. (PM)
+- 01/01/2027: opção 2 escolhida ("Apontada aprovada"). (Gabriel)
+- 01/01/2027: no perfil, o gesto do rosto entra no lugar do balanço do círculo. Foi proposto ao Gabriel junto com as opções, e ele não pediu para manter. (PM)
