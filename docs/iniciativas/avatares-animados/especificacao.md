@@ -59,10 +59,10 @@ Na landing as pessoas parecem vivas. Dentro da plataforma o mesmo time vira figu
 1. Em Time, apontar qualquer parte da carta faz só aquela pessoa olhar para o mouse, sorrir e inclinar a cabeça. Ao sair, ela volta ao rosto de sempre. As outras não se mexem.
 2. Parado, e depois do gesto, o avatar é o mesmo `avatarSvg` de hoje, com tudo que a pessoa escolheu.
 3. Reagem: carta de pessoa em Time, carta do squad, banner do perfil, banner dos decks e o avatar do cabeçalho. Na carta do squad, a mesa olha e sorri quem está mais perto do mouse; no teclado, a primeira pessoa.
-4. Ficam parados: listas e escolhas de 28 a 40 px, administração, editor de avatar, cadastro, celebração, o banner do deck de saúde, e a carta de quem tem convite pendente.
+4. Ficam parados: listas e escolhas de 28 a 40 px, administração, editor de avatar, cadastro, celebração, o banner do deck de saúde e o do histórico de ciclos (que também lista respostas de saúde), a mesa grande da página do squad, a barra fixa do perfil, e quem tem convite pendente, em qualquer tela.
 5. Em Time, o gesto é igual com ou sem sinal de atenção, e o rosto volta ao repouso enquanto se lê o ícone do sinal.
 6. Foco por teclado dispara o mesmo gesto. No toque, ele dura 0,8 s, é cancelado na rolagem e não atrasa a abertura da carta.
-7. Com movimento reduzido, nenhum rosto se mexe, e mudar a preferência com a página aberta vale na hora.
+7. Com movimento reduzido, nenhum rosto se mexe, a carta não salta no hover, e mudar a preferência com a página aberta vale na hora.
 8. No perfil, o balanço em laço do círculo (`h06Wave`) sai. Os outros movimentos do banner continuam.
 9. Trocar o avatar, filtrar o time, navegar entre telas ou salvar não deixa rosto preso no meio do gesto nem com o desenho antigo.
 10. Em repouso não há laço rodando. Com a aba oculta, também não.
@@ -113,3 +113,4 @@ Protótipo: [`prototipo.html`](prototipo.html). Abre direto, sem rede. Recomenda
 - 01/01/2027: recomendação da opção 2. (PM)
 - 01/01/2027: opção 2 escolhida ("Apontada aprovada"). (Gabriel)
 - 01/01/2027: no perfil, o gesto do rosto entra no lugar do balanço do círculo. Foi proposto ao Gabriel junto com as opções, e ele não pediu para manter. (PM)
+- 01/01/2027: convite pendente fica parado em todas as telas, como dito ao Gabriel, e não só na carta de Time. O histórico de ciclos entra na regra da saúde. (PM)
