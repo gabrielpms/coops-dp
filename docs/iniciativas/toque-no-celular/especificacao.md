@@ -1,6 +1,6 @@
 # Toque e leitura no celular
 
-Status: teste
+Status: pronto para merge
 Pedido em: 01/01/2027 · Branch: claude/project-thread-m2eqbn · PR:
 
 ## Pedido

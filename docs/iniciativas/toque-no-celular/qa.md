@@ -1,5 +1,36 @@
 # QA: Toque e leitura no celular
 
+## Rodada 2 · 01/01/2027 · APROVADO
+
+Os 8 critérios passaram em `7e357d0`. O commit precisa levar também `e2e/iniciativas-acabamento.mjs`, ajustado nesta rodada: sem ele, a conferência do GitHub falha.
+
+Base: `npm test` com 883 testes passando, rodado de novo; `typecheck` e build não repeti, são os do PM. `JUNTOS=4 node e2e/rodar.mjs`: 40 de 41 roteiros passaram. O `iniciativas-acabamento` falhou, e falhou de novo sozinho, porque esperava que a carta aberta do Ecossistema rolasse, e agora ela cabe inteira. O roteiro passou a tocar em "Ver tudo" antes de rolar e, sozinho, passou: nada aparece por cima do topo fixo.
+
+| Ponto | Resultado | Como foi verificado |
+|---|---|---|
+| "Editar" do impacto | Passou | Todos os pontos de 44 × 44 respondem em 360, 390 e 1280 px. Um clique a 2 px da borda de baixo, o ponto que falhou, abre a edição |
+| Carta nova: conteúdo | Passou | 15 cartas nos 8 decks, como manager e como IC, em 360, 390 e 1280 px: valor longo, sem direção, meta atingida, sem meta, sem descrição, nome sem espaços e dimensão com alvo batido. Valor, meta e barra sempre à vista sem rolar. Só o manager vê "Editar carta" e a dica de direção |
+| Carta nova: toque | Passou | Fechada, com o texto aberto e com a ficha aberta: nada abaixo de 44 px ou 11 px, nenhum alvo coberto, nada passa da borda. A ficha aberta aparece inteira acima do rodapé |
+| Carta nova: teclado e leitor de tela | Passou, com um detalhe | Tab percorre Fechar, Ver tudo, Ficha, Anterior, Próxima e Editar com contorno de 3 px e não sai da carta. Enter e Espaço abrem e fecham a ficha. Setas passam as cartas. Esc fecha e o foco volta à carta. Título, botões e "VALOR DE HOJE" têm nome na árvore de acessibilidade |
+| Abas do cadastro | Passou, com um detalhe | Alvo de 44 px. Traço ativo e inativo: 70 e 30 px em 390, 44 e 30 em 360, 234 e 45 em 1280 |
+| Total de comentários em Iniciativas | Passou | "2 comentários" em 12 px, como manager e como IC, nas três larguras, sem nada pequeno nem coberto |
+
+### Problemas
+
+1. **Detalhe · `dev-frontend` · O foco sai da carta ao trocar com a seta.** Abrir um indicador, levar o foco até "Ficha da carta" e apertar →. Esperado: o foco continua na carta aberta. Obtido: vai para o corpo da página. O Tab seguinte volta para "Fechar" e as setas seguem funcionando. Com o foco em "Próxima", não acontece. Na `main`, pelo código, já valia para "Fechar"; a ficha e "Ver tudo" abrem mais dois caminhos.
+2. **Detalhe · `designer` · Abas do cadastro em 360 px.** A ativa tem 44 px e as outras 30: dá para distinguir, mas menos que em 390.
+
+Da rodada 1, estão resolvidos os problemas 1, 2 e 3. O 4 (o roteiro não vê alvo coberto e não abre algumas telas) continua como sugestão.
+
+Já era assim na `main`: em 360 px, "Próxima" cai sozinha para a segunda linha do rodapé da carta.
+
+### Não testado
+
+- Aparelho real, Safari e leitor de tela: conferi os nomes, não a fala.
+- Rodada completa depois do ajuste no roteiro: repeti só ele.
+- As telas da rodada 1 que não mudaram foram conferidas agora só pelos roteiros.
+- Deck de 8 cartas em 360 px e análise com resultado em 360 px.
+
 ## Rodada 1 · 01/01/2027 · REPROVADO
 
 Um critério falha, em um botão só: "Editar" do impacto, na entrega aberta. O texto de baixo cobre 5 px dele e sobram 39 dos 44 px. A correção é de uma linha. O resto passou, sem regressão.

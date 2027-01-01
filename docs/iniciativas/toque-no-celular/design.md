@@ -75,6 +75,8 @@ O respiro ocupa o vão que já existe, e o nome fica no mesmo lugar. O foco cont
 
 ## 6. Carta de indicador e de dimensão (`EcoFocus`)
 
+> Substituída pelo caminho B, na seção seguinte. Fica como registro da primeira versão.
+
 Até 680 px, a ordem passa a ser título, valor (ou notas de 1 a 5), descrição e ficha. Acima disso continuam as duas colunas. Classes: `eco-fx-cols` na linha das colunas, `eco-fx-desc` na descrição, `eco-fx-side` na coluna da direita e `eco-fx-box` nas duas caixas (`face.big` e `rule.score`).
 
 ```css
@@ -97,7 +99,7 @@ Com título de 4 linhas, "R$ 1.250.000" e 900 caracteres de descrição, a caixa
 
 Montados sobre a página real, com a mesma carta (título de 3 linhas, "R$ 1.250.000", descrição longa). Imagens em `/mnt/project-files/toque-no-celular/`: `opcoes-carta.png` (390 px) e `opcoes-carta-1280.png`.
 
-| | A. Caixa antes da descrição (hoje) | B. Valor no topo, com o título | C. O valor abre a carta | D. Valor na pílula |
+| | A. Caixa antes da descrição (primeira versão) | B. Valor no topo, com o título | C. O valor abre a carta | D. Valor na pílula |
 |---|---|---|---|---|
 | Lê de relance | Sim, mas a caixa compete com o título | Sim: nome, número e barra numa leitura só | O número vem antes de dizer o que é | Não: a barra e quanto falta só ao toque |
 | Cabe em 390 × 844 | O valor sim; a carta rola 427 px | Tudo, sem rolar | Tudo, sem rolar | Não: rola 79 px |
@@ -109,9 +111,9 @@ Montados sobre a página real, com a mesma carta (título de 3 linhas, "R$ 1.250
 
 B também valeu com valor e descrição curtos, sem direção, meta atingida, dimensão e a visão do IC. Em 360 × 740, o valor cabe sem rolar; o fim da descrição e a ficha, não.
 
-**Decisão do PM:** B muda também 1280, e o critério 6 pede telas iguais ali. Em 1280 o valor fica à direita do título, e some a coluna vazia que a descrição curta deixa hoje. Vale para os 8 decks, porque a peça é a mesma; nos que não têm valor nem notas, o título ocupa a linha toda (não montei esses).
+**Decisão do PM:** B muda também 1280, e o critério 6 pede telas iguais ali. Em 1280 o valor fica à direita do título, e some a coluna vazia que a descrição curta deixa hoje. Vale para os 8 decks, porque a peça é a mesma; nos que não têm valor nem notas, o título ocupa a linha toda.
 
-### Medidas de B (substituem a seção 6, se aprovado)
+### Medidas de B (aplicadas; substituem a seção 6)
 
 Ordem dentro de `.coops-fx-body`, que ganha a classe `eco-fx`:
 
@@ -130,9 +132,9 @@ O rodapé não muda. Saem `eco-fx-cols`, `eco-fx-side`, `eco-fx-box`, `eco-fx-he
 .coops-focus .eco-fx>.eco-fx-top{display:flex;align-items:center;gap:var(--sp-12);padding-bottom:8px;margin-bottom:0;border-bottom:0}
 .eco-fx-hero{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--sp-16) var(--sp-28)}
 .eco-fx-t{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:var(--sp-10)}
-.eco-fx-v{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:var(--sp-10)}
+.eco-fx-v{position:relative;flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:var(--sp-10)}
 .eco-fx-desc{display:flex;flex-direction:column;gap:var(--sp-8);padding-top:14px;border-top:1.5px solid color-mix(in srgb,var(--ink-900) 25%,transparent)}
-.eco-fx-ficha{border-top:1.5px solid color-mix(in srgb,var(--ink-900) 25%,transparent)}
+.eco-fx-ficha{scroll-margin:100px 0 150px;border-top:1.5px solid color-mix(in srgb,var(--ink-900) 25%,transparent)}
 .eco-fx-ficha>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:var(--fs-14);font-weight:600;list-style:none;cursor:pointer}
 .eco-fx-ficha>summary::-webkit-details-marker{display:none}
 .eco-fx-ficha>summary:focus-visible{outline:3px solid var(--ink-900);outline-offset:2px}
@@ -140,7 +142,7 @@ O rodapé não muda. Saem `eco-fx-cols`, `eco-fx-side`, `eco-fx-box`, `eco-fx-he
 @media (max-width:680px){.coops-focus .eco-fx{gap:var(--sp-12)!important}}
 ```
 
-Em 1280 a carta continua com 760 px de largura: título e valor lado a lado, descrição na largura toda. Até 680 px as duas partes do topo se empilham sozinhas. Ao passar de carta, a descrição e a ficha voltam recolhidas (o `key={card.id}` já faz isso).
+Em 1280 a carta continua com 760 px de largura: título e valor lado a lado, descrição na largura toda. Até 680 px as duas partes do topo se empilham sozinhas. Ao passar de carta, a descrição e a ficha voltam recolhidas (o `key={card.id}` já faz isso). Ao abrir, a ficha rola até ficar acima do rodapé preso (`scrollIntoView({ block: 'nearest' })` no `onToggle`, com o `scroll-margin` acima).
 
 ## 7. Outros controles
 
@@ -157,7 +159,7 @@ Em 1280 a carta continua com 760 px de largura: título e valor lado a lado, des
 | "Ver todas as cartas" | `minHeight: 44` |
 | "Suposições do agente" | `<details>` com `padding: '0 16px'`; `<summary>` com `padding: '12px 0', lineHeight: '20px'`; a lista ganha `paddingBottom: 12` |
 | Remover link (folha da mesa) | `minHeight: 44` |
-| Abas do painel do cadastro e do convite | Trocam o destaque, então são controles. Botão `height: 44, minWidth: 44`, transparente, com a barra de 10 px dentro; a fila ganha `margin: '-17px 0'` |
+| Abas do painel do cadastro e do convite | Trocam o destaque, então são controles. Botão `height: 44, minWidth: 44`, transparente, com a barra de 10 px dentro. A barra ativa ocupa o botão todo e as outras têm `max(30px, 100% - 14px)`, para a ativa se destacar (70 e 30 px em 390). A fila ganha `margin: '-17px 0'` |
 | Botões da carta de projeto no hub | `padding: '0 8px'`. Em 360 px, "Gestão de time" não cabe com 18 |
 | `.coops-mban-btn` | `max-width: 100%` |
 
@@ -198,3 +200,15 @@ No roteiro, em 390 px, só `.bg-blk` fica fora da regra de 44, com mínimo de 24
 | Bloqueia (critério 1) | "Editar" do impacto, na entrega aberta (`EntregasClient.tsx`, só aparece com impacto preenchido) | Está com 37 × 24. Usar `minHeight: 44, minWidth: 44, padding: 0, margin: '-10px 0', textAlign: 'right'`: a caixa não cresce. Incluir a entrega aberta com impacto no roteiro |
 | Detalhe | Abas do cabeçalho acima de 480 px (`AppHeader.tsx`) | Têm 40 de altura, como na `main`. `padding: '12px 16px'` leva a 44. Não fere o critério 1, que é de 390 px |
 | Detalhe, já era assim | Ficha atrás da pilha (`.coops-peek`) | Com o cursor em cima, as camadas da pilha e o selo cobrem quase todo o rótulo e o título. Fica para outra atividade |
+
+### Carta aberta do Ecossistema (caminho B) e abas do cadastro
+
+01/01/2027, em 390 × 844, 360 × 740 e 1280 × 800, como manager. **Aprovado, com um detalhe que não bloqueia.** O código segue as medidas de B.
+
+- **Valor, meta e barra:** à vista sem rolar nas três larguras, com título de 3 linhas, "R$ 1.250.000" e descrição longa. Em 390 e 1280 a carta fechada não rola. Nada rola para o lado.
+- **Ficha ao toque:** termina 12 px acima do rodapé preso nas três larguras, e o nome dela não some atrás do topo. O ajuste do front-end fica e entrou nas medidas.
+- **Troca de carta:** a ficha volta recolhida.
+- **Deck sem valor (Visão):** o título ocupa a linha toda, sem buraco, em 390 e 1280.
+- **Abas do cadastro:** alvos de 44 de altura e 44 ou mais de largura. A ativa se destaca: 70 contra 30 px em 390, e 234 contra 45 em 1280.
+
+**Detalhe, não bloqueia.** Em 360 px, "Próxima" cai sozinha para outra linha e o rodapé ocupa três. B não mexeu no rodapé. Sugestão pela conta das larguras, ainda não testada: `@media (max-width:389px){.coops-fx-foot{gap:6px!important}.coops-fx-foot>.coops-btn--outline{padding:0 10px}}`.
