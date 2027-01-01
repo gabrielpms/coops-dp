@@ -1,6 +1,6 @@
 'use client';
 import { Input, TextArea } from '@/components/ds/Field';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
@@ -57,6 +57,9 @@ export function StudyDeck({ personId, suggestTo, type, skills, draft, onDraftCha
   const sending = useRef(false); // trava na hora: o segundo toque chega antes de `busy` aparecer na tela
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const sheet = useRef<HTMLElement>(null);
+  // com o resumo longo, a mensagem e o botão de tentar de novo ficariam abaixo da dobra
+  useEffect(() => { if (serverError) sheet.current?.querySelector('.wz-nav')?.scrollIntoView({ block: 'nearest' }); }, [serverError]);
   const TAG = `BRAIN GYM · ${suggestTo ? 'SUGERIR' : 'NOVO CONTEÚDO'} · ${m.label.toUpperCase()}`;
 
   const submit = async () => {
@@ -115,7 +118,7 @@ export function StudyDeck({ personId, suggestTo, type, skills, draft, onDraftCha
     </>) },
   ];
   return (
-    <BottomSheet tag={TAG} title={`${suggestTo ? 'Sugerir' : 'Novo'} ${m.label.toLowerCase()}`} onClose={unlessSending(onClose)}>
+    <BottomSheet tag={TAG} title={`${suggestTo ? 'Sugerir' : 'Novo'} ${m.label.toLowerCase()}`} onClose={unlessSending(onClose)} sheetRef={sheet}>
       <button type="button" onClick={unlessSending(onChangeType)} style={{ alignSelf: 'flex-start', fontFamily: 'inherit', fontSize: 'var(--fs-14)', color: 'var(--lilac-300)', background: 'none', border: 0, minHeight: 44, cursor: 'pointer', padding: 0 }}>Trocar o tipo</button>
       <QuestionDeck tag={TAG} cards={cards} step={d.step} onGo={go} busy={busy} busyLabel={suggestTo ? 'Enviando…' : 'Criando carta…'} error={serverError} nextLabel={d.step < last ? 'Próxima' : suggestTo ? 'Enviar' : 'Criar carta'} />
     </BottomSheet>

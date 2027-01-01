@@ -146,15 +146,15 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
         <OpenDeckBanner bg="var(--deck-brain)" icon={<BannerBrain />} avatar={{ ...DEFAULT_AVATAR_CFG, ...(person.avatar ?? {}) }} tileBg="#D987B8" tileHref={`/p/${projectId}/pessoas/${person.id}`} back={{ href: `/p/${projectId}/pessoas/${person.id}`, label: `${isOwn ? 'Meu perfil' : person.name}` }}
           title="Brain gym" desc={isOwn ? ownDesc : `O que ${fn} está estudando, com o progresso de cada conteúdo. Você sugere, e ${fn} escolhe o que entra no deck.`} cta={{ label: isOwn ? '+ Conteúdo' : '+ Sugerir conteúdo', onClick: () => setSheet({ k: 'pick' }) }} />
-        {notice && <div ref={noticeRef}><InlineNotice severity={notice.severity} role={notice.severity === 'info' ? 'status' : 'alert'}>{notice.text}</InlineNotice></div>}
+        {notice && <div ref={noticeRef} style={{ scrollMarginTop: 'var(--sp-20)' }}><InlineNotice severity={notice.severity} role={notice.severity === 'info' ? 'status' : 'alert'}>{notice.text}</InlineNotice></div>}
         {(pending.length > 0 || refused.length > 0) && (
           <section aria-label={isOwn ? 'Sugestões à espera da sua resposta' : `Sugestões para ${fn}`} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
             {pending.length > 0 && <div ref={sugRef} id="bg-sugestoes" className="sg-grid" data-closed={allOpen ? undefined : ''} style={cards}>{pending.map(sugCard)}</div>}
-            {refusedOpen && refused.length > 0 && <div id="bg-agora-nao" style={cards}>{refused.map(sugCard)}</div>}
             {(pending.length > MORE.narrow || refused.length > 0) && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
               {pending.length > MORE.narrow && <Button variant="ghost" size="compact" className="sg-more" data-few={pending.length <= MORE.wide ? '' : undefined} aria-expanded={allOpen} aria-controls="bg-sugestoes" onClick={toggleAll}>{allOpen ? 'Mostrar menos' : `Ver as ${pending.length} sugestões`}</Button>}
               {refused.length > 0 && <Button variant="ghost" size="compact" aria-expanded={refusedOpen} aria-controls="bg-agora-nao" onClick={() => setRefusedOpen(!refusedOpen)}>{refusedOpen ? 'Esconder “Agora não”' : `Ver “Agora não” · ${refused.length}`}</Button>}
             </div>}
+            {refusedOpen && refused.length > 0 && <div id="bg-agora-nao" style={cards}>{refused.map(sugCard)}</div>}
           </section>
         )}
         <div ref={tabsRef} role="tablist" aria-label="Filtrar conteúdos" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>

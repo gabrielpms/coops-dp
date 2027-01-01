@@ -26,6 +26,8 @@ Ideias do PM para a Coops, à espera da decisão do Gabriel. O que ele aceita vi
 | 30 | **Dizer que a dúvida já foi respondida** | IC e manager | Se alguém preenche o problema em "Editar" enquanto outra pessoa responde a essa dúvida, ela recebe "Dúvida não encontrada", sem saber o motivo. | Pequeno | `docs/iniciativas/editar-excluir-iniciativa/qa.md`, problema 3 |
 | 31 | **Registro aberto sem espaço vazio** | IC | Quando a pessoa abre um registro que não pode arquivar, sobram uma sombra e um vão abaixo de Comentários, onde ficaria o botão. | Pequeno | `docs/iniciativas/acertos-perfil/qa.md` |
 | 32 | **"1 skill", no singular** | Manager e IC | A carta vazia de Skills diz "1 skills do projeto" quando há uma só. | Pequeno | Revisão do designer em `acertos-perfil` |
+| 33 | **Sugerir direto da skill com nota baixa** | Manager | O manager dá a nota em Skills e precisa ir ao Brain gym para indicar o que estudar. Abrir a sugestão dali, já ligada à skill, junta os dois passos. | Pequeno | `docs/iniciativas/sugerir-conteudo/especificacao.md` |
+| 34 | **"Estudando" com o mesmo número no perfil e no Brain gym** | IC e manager | O perfil conta como "estudando" também o que ainda está na fila, com 0%; o Brain gym separa os dois. | Pequeno | Revisão do designer em `sugerir-conteudo` |
 
 O que já entrou na fila ou foi entregue saiu desta tabela.
 

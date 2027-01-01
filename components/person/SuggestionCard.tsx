@@ -29,14 +29,14 @@ export function SuggestionCard({ s, isOwn, busy, error, onAct }: { s: Suggestion
         </span>
       </CardTop>
       <span style={{ marginTop: 'auto', paddingTop: 'var(--sp-10)', fontSize: 'var(--fs-20)', fontWeight: 700, lineHeight: 1.15, overflowWrap: 'anywhere' }}>{s.title}</span>
-      <span style={soft}>{STUDY_META[s.type].label}{s.skillName ? ` · ${s.skillName}` : ''} · {s.total}{'\u00a0'}blocos</span>
+      <span style={soft}>{STUDY_META[s.type].label}{s.skillName ? ` · ${s.skillName}` : ''} ·{'\u00a0'}{s.total}{'\u00a0'}blocos</span>
       {s.reason && <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.45 }}><LongText lines={4} tone="desk" about={`motivo de ${s.title}`}>{s.reason}</LongText></span>}
       {s.url && <a href={/^https?:\/\//i.test(s.url) ? s.url : `https://${s.url}`} target="_blank" rel="noopener noreferrer" aria-label={`Abrir conteúdo: ${s.title}, em outra aba`} style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', minHeight: 44, margin: '-8px 0', fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--paper)' }}>abrir conteúdo ↗</a>}
       <CardFoot dashed lines={0}>
         {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600 }}>{error}</span>}
         {isOwn ? (
           <span className="sg-acts">
-            <Button variant="accent" color="var(--deck-brain)" size="compact" aria-label={`${busy === 'ACEITAR' ? 'Pondo na fila…' : 'Pôr na fila'}: ${s.title}`} {...act('ACEITAR')}>{busy === 'ACEITAR' ? 'Pondo na fila…' : 'Pôr na fila'}</Button>
+            <Button variant="accent" color="var(--deck-brain)" size="compact" aria-busy={busy === 'ACEITAR' || undefined} aria-label={`${busy === 'ACEITAR' ? 'Pondo na fila…' : 'Pôr na fila'}: ${s.title}`} {...act('ACEITAR')}>{busy === 'ACEITAR' ? 'Pondo na fila…' : 'Pôr na fila'}</Button>
             <Button variant="ghost" size="compact" aria-label={`Agora não: ${s.title}`} {...act('RECUSAR')}>Agora não</Button>
           </span>
         ) : (

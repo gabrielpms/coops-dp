@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coops · Lista do Brain gym · proposta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ===== styles/tokens.css (cópia) ===== */
+:root{
+  --lilac-100:#EEE9FF;--lilac-200:#D9CFFF;--lilac-300:#B7A6FF;--lilac-500:#8B74F2;--lilac-700:#4B36B0;
+  --ink-900:#0E0E12;--ink-800:#17171D;--ink-700:#212129;--ink-600:#2C2C36;--ink-500:#3A3846;--ink-400:#4A4858;--ink-300:#A3A1AD;--paper:#F5F2EC;
+  --deck-skills:#F3D36B;--deck-brain:#F5A9D6;--deck-jornada:#FF8A5B;--deck-agente:#8FE3C8;--deck-saude:#A9D8F5;--deck-alavancas:#C9F0B8;--deck-promocao:#E8C46A;
+  /* landing no escuro (só ela usa): o que cada cor substitui está em styles/landing.css, no bloco "temas" */
+  --noite-lilas:#301C62;--noite-papel:#1C1730;--noite-apoio:#C3BCD6;--noite-dica:#B3ABC9;
+  --noite-carta:#4B368F;--noite-carta-quieta:#3B2873;--noite-registro:#33295A;--noite-registro-falta:#251E41;--noite-ficha:#241D40;--noite-opcao:#3D3169;--noite-sobre:#43386F;
+  --noite-msg:#26302D;--noite-balao:#3A4642;--noite-balao-eu:#1F5A41;--noite-plan:#23272A;--noite-plan-linha:#3B4145;--noite-plan-cel:#234A39;--noite-cad:#312D24;--noite-cad-linha:#465260;--noite-cad-riscado:#ABA596;
+  --r-input:10px;--r-button:14px;--r-card:22px;--r-card-lg:26px;--r-sheet:32px;
+  /* escala de raios, tipografia e espaço (px): use var(--r-14), var(--fs-14), var(--sp-8). Valores fora da escala são barrados por tests/tokens-escala.test.ts */
+  --r-3:3px;--r-4:4px;--r-5:5px;--r-10:10px;--r-12:12px;--r-14:14px;--r-18:18px;--r-22:22px;--r-26:26px;--r-32:32px;--r-pill:999px;
+  --fs-9:9px;--fs-9-5:9.5px;--fs-10-5:10.5px;--fs-12-5:12.5px;--fs-10:10px;--fs-11:11px;--fs-12:12px;--fs-13:13px;--fs-14:14px;--fs-15:15px;--fs-16:16px;--fs-18:18px;--fs-20:20px;--fs-22:22px;--fs-28:28px;--fs-34:34px;--fs-38:38px;--fs-40:40px;--fs-44:44px;--fs-48:48px;--fs-52:52px;
+  --sp-4:4px;--sp-6:6px;--sp-8:8px;--sp-10:10px;--sp-12:12px;--sp-16:16px;--sp-20:20px;--sp-28:28px;--sp-40:40px;--sp-48:48px;--sp-56:56px;--sp-96:96px;
+  --font-text:'Schibsted Grotesk',system-ui,sans-serif;--font-mono:'JetBrains Mono',monospace;
+}
+
+/* ===== styles/motion.css (cópia parcial) ===== */
+/* Copiado dos protótipos — mesmos nomes e valores de @keyframes. */
+
+/* Coops · transição entre páginas */
+/* Coops · scroll */
+/* Coops · interações padrão (DS) */
+.coops-m{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease,border-color .25s ease}
+.coops-m:hover,.coops-m:focus-visible{transform:translateY(-8px) rotate(-1.5deg)!important;box-shadow:8px 8px 0 var(--lilac-700)!important;border-color:var(--lilac-300)!important;outline:none}
+.coops-m:active{transform:translateY(-2px) scale(.97)!important;box-shadow:3px 3px 0 var(--lilac-700)!important;transition-duration:80ms}
+.coops-av{display:block;line-height:0;transform-origin:50% 90%}
+.coops-m:focus .coops-av,.coops-m:active .coops-av{animation:coopsWave .5s cubic-bezier(.34,1.4,.64,1) 1}
+@keyframes coopsWave{30%{transform:translateY(-12px) rotate(-6deg)}60%{transform:translateY(-6px) rotate(5deg)}100%{transform:none}}
+.coops-pile .coops-front,.coops-card{transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease}
+.coops-pile .coops-b1,.coops-pile .coops-b2{transition:transform .45s cubic-bezier(.34,1.3,.64,1)}
+.coops-pile:hover .coops-front,.coops-pile .coops-front:focus-visible{transform:translateY(-16px) rotate(-2deg)!important;outline:none}
+.coops-pile:hover .coops-b1{transform:rotate(6deg) translateX(10px)!important}
+.coops-pile:hover .coops-b2{transform:rotate(11deg) translateX(20px)!important}
+.coops-card:hover,.coops-card:focus-visible{transform:translateY(-10px) rotate(-1.5deg)!important;outline:none}
+.coops-pile .coops-front:active,.coops-pile .coops-front:focus{animation:coopsPull .55s cubic-bezier(.65,0,.25,1) 1}
+/* a entrada (coopsRise) fica na lista de animações: sem isso, ao soltar o clique a carta reiniciava a entrada e sumia por um instante */
+.coops-card:active,.coops-card:focus{animation:coopsRise 460ms cubic-bezier(.22,1,.36,1) var(--ed,var(--enter-base)) backwards,coopsPull .55s cubic-bezier(.65,0,.25,1) 1}
+@keyframes coopsPull{0%{transform:translateY(-16px) rotate(-2deg)}50%{transform:translateY(-44px) scale(1.04) rotate(0)}100%{transform:translateY(-16px) rotate(-2deg)}}
+.coops-m.coops-go{animation:coopsPress .5s cubic-bezier(.2,.8,.2,1) 1}
+.coops-m.coops-enter.coops-go{animation:coopsRise 460ms cubic-bezier(.22,1,.36,1) var(--ed,var(--enter-base)) backwards,coopsPress .5s cubic-bezier(.2,.8,.2,1) 1}
+.coops-m.coops-go .coops-av{animation:coopsWave .5s cubic-bezier(.34,1.4,.64,1) 1}
+@keyframes coopsPress{0%{transform:translateY(-8px) rotate(-1.5deg)}25%{transform:translateY(-2px) scale(.97)}100%{transform:translateY(-8px) rotate(-1.5deg)}}
+.coops-front.coops-go{animation:coopsPull .55s cubic-bezier(.65,0,.25,1) 1}
+.coops-card.coops-go{animation:coopsRise 460ms cubic-bezier(.22,1,.36,1) var(--ed,var(--enter-base)) backwards,coopsPull .55s cubic-bezier(.65,0,.25,1) 1}
+@media (prefers-reduced-motion: reduce){.coops-m,.coops-av,.coops-front,.coops-b1,.coops-b2,.coops-card{transition:none!important;animation:none!important}}
+@keyframes coopsSheetIn{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes coopsFadeIn{from{opacity:0}to{opacity:1}}
+
+/* Coops · cadastro de membro e squad */
+.tw-chip{transition:transform .16s ease,background .2s ease}.tw-chip:hover{transform:translateY(-2px)}.tw-chip:active{transform:scale(.96)}
+.tw-sw{transition:transform .16s ease,box-shadow .2s ease}.tw-sw:hover{transform:scale(1.08)}
+.tw-row:focus-visible,.tw-crown:focus-visible,.tw-chip:focus-visible,.tw-sw:focus-visible{outline:3px solid var(--ink-900);outline-offset:2px}
+.tw-add{transition:border-color .2s ease,transform .3s cubic-bezier(.34,1.56,.64,1)}.tw-add:hover{border-color:var(--lilac-300)!important;transform:translateY(-6px)}
+@media (prefers-reduced-motion:reduce){.tw-chip,.tw-sw,.tw-add{transition:none}}
+.hb-av{transition:transform .2s ease,box-shadow .2s ease}.hb-av:hover{transform:scale(1.06)}.hb-av:focus-visible{outline:3px solid var(--lilac-300);outline-offset:3px}
+.hb-item{transition:background .18s ease}.hb-item:hover,.hb-item:focus-visible{background:var(--ink-700);outline:none}
+@keyframes hbPop{from{opacity:0;transform:scale(.9) translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.hb-av,.hb-item{transition:none}}
+
+/* Coops · cadastro de projeto (deck de perguntas) */
+@media (max-width:520px){.wz-nav[data-wide]{flex-wrap:wrap}.wz-nav[data-wide] .wz-dots{order:-1;flex:1 0 100%;justify-content:center}}
+/* skill salva: o nome (abre a edição) e o × são dois botões no mesmo chip, com 44 px cada */
+.wz-skill{display:inline-flex;align-items:stretch;max-width:100%;box-sizing:border-box;background:var(--ink-900);color:var(--paper);border-radius:var(--r-pill);font-weight:600;font-size:var(--fs-14)}
+.wz-skill button{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer;border-radius:var(--r-pill);transition:background .2s ease}
+.wz-skill button:hover{background:var(--ink-600)}.wz-skill button:focus-visible{outline:3px solid var(--lilac-300);outline-offset:-3px}
+.wz-skill .wz-skill-name{display:flex;align-items:center;min-width:44px;min-height:44px;box-sizing:border-box;padding:6px 8px 6px 16px;text-align:left;overflow-wrap:anywhere}
+button.wz-skill-name{text-decoration:underline dotted;text-underline-offset:4px}
+.wz-skill-x{flex:none;width:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center}
+@media (prefers-reduced-motion:reduce){.wz-skill button{transition:none}}
+.hb-new{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}.hb-new:hover{transform:translateY(-2px)}.hb-new:active{transform:scale(.96)}.hb-new:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+.hb-add{transition:border-color .2s ease,transform .3s cubic-bezier(.34,1.56,.64,1)}.hb-add:hover{border-color:var(--lilac-300)!important;transform:translateY(-6px)}.hb-add:focus-visible{outline:3px solid var(--lilac-300);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.hb-new,.hb-add{transition:none}}
+
+/* Coops · primeiro acesso */
+.fa-in{animation:faIn .5s cubic-bezier(.22,1,.36,1) both}@keyframes faIn{from{opacity:0;transform:translateY(16px)}}
+.fa-pop{animation:faPop .7s cubic-bezier(.34,1.56,.64,1) .1s both}@keyframes faPop{from{opacity:0;transform:translateY(60px) rotate(-6deg) scale(.85)}}
+.fa-next{animation:faIn .5s cubic-bezier(.22,1,.36,1) both}.fa-next:nth-of-type(2){animation-delay:.25s}.fa-next:nth-of-type(3){animation-delay:.38s}
+.fa-start:hover .fa-arrow{transform:translateX(6px)}.fa-arrow{display:inline-block;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.fa-ic .fa-a{transform-box:view-box;transform-origin:32px 32px;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.fa-start:hover .fa-ic .fa-a{transform:translateY(-3px) rotate(-4deg)}
+.fa-next:hover .fa-ic .fa-a{transform:scale(1.08)}
+.fa-next:hover .fa-flag{animation:faWave .6s ease-in-out 2}@keyframes faWave{50%{transform:skewY(-6deg)}}
+.fa-flag{transform-box:view-box;transform-origin:18px 21px}
+@media (prefers-reduced-motion:reduce){.fa-in,.fa-pop,.fa-next,.fa-arrow,.fa-ic .fa-a,.fa-flag{animation:none!important;transition:none!important}}
+
+@keyframes coopsCurtainIn{from{opacity:1}to{opacity:0}}
+@keyframes coopsRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes coopsFocusIn{from{transform:translate(var(--fdx),var(--fdy)) scale(var(--fs));opacity:.35}to{transform:none;opacity:1}}
+@keyframes coopsFocusOut{from{transform:none;opacity:1}to{transform:translate(var(--fdx),var(--fdy)) scale(var(--fs));opacity:0}}
+@keyframes coopsFill{from{width:0}to{width:100%}}
+.coops-overlay{animation:coopsFadeIn 320ms ease both}
+
+/* Coops · carregamento de tela (ScreenLoader / Spinner) */
+.coops-tg{transition:transform .18s cubic-bezier(.34,1.56,.64,1),background-color .2s ease}
+@media (prefers-reduced-motion:reduce){.coops-tg{transition:none}}
+
+/* Botão "Voltar" padrão (components/nav/BackLink): pílula visível, sempre acima do banner, à esquerda */
+.coops-back{align-self:flex-start;max-width:100%;display:inline-flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:8px 18px 8px 14px;border-radius:999px;border:1.5px solid var(--ink-400);background:var(--ink-800);color:var(--paper);font-size:15px;text-decoration:none;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.coops-back span{min-width:0;overflow-wrap:anywhere}
+.coops-back b{font-weight:600}
+.coops-back svg{flex:none;transition:transform .2s ease}
+.coops-back:hover{background:#22222B;border-color:var(--lilac-300)}
+.coops-back:hover svg{transform:translateX(-3px)}
+.coops-back:focus-visible{outline:3px solid var(--lilac-300);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.coops-back,.coops-back svg{transition:none}.coops-back:hover svg{transform:none}}
+
+/* Ícone de mais informação (components/ds/InfoTip): alvo de toque de 44 px com círculo visual de 28 px */
+.coops-info{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-8px 0;padding:0;border:0;background:transparent;color:var(--ink-300);cursor:pointer;border-radius:50%;transition:color .2s ease}
+.coops-info::before{content:"";position:absolute;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink-500);transition:border-color .2s ease,background .2s ease}
+:root{--enter-base:300ms}
+.coops-enter,.coops-card{animation:coopsRise 460ms cubic-bezier(.22,1,.36,1) var(--ed,var(--enter-base)) backwards}
+.coops-enter:nth-child(2),.coops-card:nth-child(2){--ed:calc(var(--enter-base) + 70ms)}
+.coops-enter:nth-child(3),.coops-card:nth-child(3){--ed:calc(var(--enter-base) + 140ms)}
+.coops-enter:nth-child(4),.coops-card:nth-child(4){--ed:calc(var(--enter-base) + 210ms)}
+.coops-enter:nth-child(5),.coops-card:nth-child(5){--ed:calc(var(--enter-base) + 280ms)}
+.coops-enter:nth-child(6),.coops-card:nth-child(6){--ed:calc(var(--enter-base) + 350ms)}
+.coops-enter:nth-child(7),.coops-card:nth-child(7){--ed:calc(var(--enter-base) + 420ms)}
+.coops-enter:nth-child(n+8),.coops-card:nth-child(n+8){--ed:calc(var(--enter-base) + 490ms)}
+@media (prefers-reduced-motion: reduce){.coops-enter,.coops-card{animation:none!important}}
+/* ===== styles/deck-motion.css (cópia) ===== */
+/* Coops · Motion · Carta nova no deck (pacote coops-motion-deck). Usado por lib/motion/deckMotion.ts. */
+/* Coops · Motion · Carta nova no deck
+   Tokens e classes usados por deck-motion.js. Cores do DS Coops. */
+:root {
+  --coops-ink: var(--ink-900);
+  --coops-paper: var(--paper);
+  --coops-mint: var(--deck-agente);      /* anel e selo de "novo" */
+  --coops-ring: 0 0 0 3px var(--coops-ink), 0 0 0 7px var(--coops-mint), 0 16px 36px rgba(0,0,0,.45);
+  --coops-ease-out: cubic-bezier(.22,1,.36,1);
+  --coops-ease-spring: cubic-bezier(.34,1.56,.64,1);
+  --coops-ease-inout: cubic-bezier(.65,0,.25,1);
+}
+
+/* ---------- Deck aberto ---------- */
+[data-card-id], .coops-card { position: relative; }  /* a carta precisa ser referência para o selo */
+.coops-ringed-card { box-shadow: var(--coops-ring) !important; }
+.coops-newtag {
+  position: absolute; top: -12px; left: 18px; z-index: 2;
+  font: 700 10px/1 'JetBrains Mono', monospace; letter-spacing: .08em;
+  color: var(--coops-ink); background: var(--coops-mint);
+  border: 2px solid var(--coops-ink); border-radius: 999px; padding: 3px 9px;
+  transition: opacity .5s ease, transform .5s ease; pointer-events: none;
+}
+/* camadas da pilha atrás do ícone do banner (aparecem com 1 e com 3+ cartas) */
+.coops-dkly { position: absolute; inset: 0; border-radius: 24px; border: 2px solid var(--coops-ink); transition: opacity .4s ease; }
+
+/* ---------- Lista de decks ---------- */
+.coops-nbadge {
+  position: absolute; top: 6px; left: 16px; z-index: 6;
+  display: inline-flex; align-items: center; gap: 6px;
+  font: 700 10px/1 'JetBrains Mono', monospace; letter-spacing: .08em;
+  color: var(--coops-ink); background: var(--coops-mint);
+  border: 2px solid var(--coops-ink); border-radius: 999px; padding: 4px 10px; pointer-events: none;
+}
+.coops-nbadge i { width: 7px; height: 7px; border-radius: 50%; background: var(--coops-ink); animation: coopsNPulse 1.6s ease-in-out infinite; }
+@keyframes coopsNPulse { 50% { transform: scale(1.6); opacity: .4; } }
+
+.coops-peek {
+  position: absolute; left: 18px; right: 44px; top: 2px; height: 76px; box-sizing: border-box;
+  border-radius: 16px 16px 0 0; border: 2px solid var(--coops-ink); border-bottom: 0;
+  color: var(--coops-ink); padding: 10px 14px; font-size: 13px; font-weight: 600; line-height: 1.25;
+  transition: transform .45s var(--coops-ease-spring); pointer-events: none;
+}
+.coops-peek span { display: block; font: 9.5px 'JetBrains Mono', monospace; letter-spacing: .08em; margin-bottom: 2px; }
+.coops-pile:hover .coops-peek, .coops-pile:focus-within .coops-peek { transform: translateY(-26px) rotate(-3deg); }
+.coops-pile.coops-ringed .coops-front { box-shadow: var(--coops-ring) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .coops-nbadge i, .coops-peek, .coops-newtag, .coops-dkly { animation: none !important; transition: none !important; }
+}
+
+/* ===== styles/base.css (cópia) ===== */
+body{margin:0;background:var(--ink-900);color:var(--paper);font-family:var(--font-text);overflow-wrap:break-word}
+/* :where não pesa: a cor de carta e botão que são link continua valendo ao passar o mouse */
+:where(a){color:var(--lilac-300)}:where(a:hover){color:var(--lilac-200)}
+button,input,textarea{font-family:inherit}
+:focus-visible{outline:3px solid var(--lilac-300);outline-offset:2px}
+/* Coops · transição entre páginas */
+body::after{content:"";position:fixed;inset:0;z-index:9999;background:var(--ink-900);pointer-events:none;animation:coopsCurtainIn .5s cubic-bezier(.22,1,.36,1) .05s both}
+body::before{content:"";position:fixed;inset:0;z-index:9998;background:var(--ink-900);pointer-events:none;opacity:0;transition:opacity .26s ease}
+html.coops-leaving body::before{opacity:1}
+@media (prefers-reduced-motion: reduce){body::after,body::before{animation:none!important;transition:none!important;opacity:0!important}}
+/* Mesa · a carta da iniciativa ocupa duas colunas só quando elas cabem (senão cria uma coluna extra e a tela rola para o lado) */
+.ms-ini{grid-column:span 2}
+@media (max-width:620px){.ms-ini{grid-column:auto}}
+
+/* Coops · scroll */
+*{scrollbar-width:thin;scrollbar-color:rgba(127,124,140,.55) transparent}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:rgba(127,124,140,.55);border-radius:999px;border:3px solid transparent;background-clip:padding-box}
+*::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb, var(--lilac-300) 80%, transparent);background-clip:padding-box;border:3px solid transparent}
+*::-webkit-scrollbar-corner{background:transparent}
+.coops-wz-card{scrollbar-color:color-mix(in srgb, var(--ink-900) 35%, transparent) transparent}
+.coops-wz-card::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--ink-900) 30%, transparent);background-clip:padding-box}
+.coops-wz-card::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb, var(--ink-900) 55%, transparent);background-clip:padding-box}
+.coops-wz-card::-webkit-scrollbar-track{margin:18px 0}
+.coops-wz-card>*{flex-shrink:0}
+@media (max-width:900px){.coops-sheet{padding:12px 16px 32px!important;max-height:100%!important;border-radius:24px 24px 0 0!important}}
+/* Rolagem suave nos links da mesma página */
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+/* Cabeçalho do projeto: em telas estreitas as três abas dividem a largura (sem rolagem horizontal) */
+.coops-nav a{white-space:nowrap}
+@media (max-width:480px){.coops-nav{width:100%;box-sizing:border-box}.coops-nav a{flex:1 1 auto;text-align:center;padding:10px 6px!important;font-size:var(--fs-13)!important}}
+@media (max-width:359px){.coops-nav{flex-wrap:wrap}}
+
+/* ===== styles/button.css (cópia) ===== */
+/* Botão compartilhado (components/ds/Button.tsx). Mudou aqui, muda na página /ds e em todas as telas que usam <Button> ou <ButtonLink>. */
+.coops-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-8);box-sizing:border-box;text-align:center;text-decoration:none;font-family:inherit;font-weight:600;font-size:var(--fs-15);min-height:52px;padding:0 18px;border:0;border-radius:var(--r-12);cursor:pointer}
+/* tamanhos: lg é o padrão */
+.coops-btn--md{min-height:48px}
+.coops-btn--sm{min-height:44px}
+.coops-btn--compact{flex:0 1 auto;min-height:44px;padding:0 16px;font-size:var(--fs-14)}
+/* variantes */
+.coops-btn--dark{color:var(--paper);background:var(--ink-900)}
+.coops-btn--accent{color:var(--ink-900);background:var(--btn,var(--lilac-300))}
+.coops-btn--outline{color:var(--ink-900);background:transparent;border:1.5px solid var(--ink-900)}
+.coops-btn--ghost{color:var(--paper);background:transparent;border:1.5px solid var(--ink-400)}
+.coops-btn--primary{flex:0 1 auto;color:var(--ink-900);background:var(--lilac-300);border:2px solid var(--ink-900);padding:0 20px}
+
+/* ===== styles/field.css (cópia) ===== */
+/* Campo compartilhado (Input e TextArea de components/ds/Field.tsx). Mudou aqui, muda na página /ds e em todas as telas que usam os dois. */
+.coops-field{font-family:inherit;font-size:var(--fs-16);min-height:52px;width:100%;box-sizing:border-box}
+textarea.coops-field{line-height:1.5;padding:12px 14px;border-radius:var(--r-12);resize:vertical}
+/* sobre carta clara (decks de perguntas, cartas em foco) */
+.coops-field--card{line-height:1.5;color:var(--ink-900);background:color-mix(in srgb, var(--paper) 65%, transparent);border:1.5px solid color-mix(in srgb, var(--ink-900) 30%, transparent);border-radius:var(--r-12);padding:12px 14px}
+/* sobre a mesa (formulários escuros) */
+.coops-field--desk{color:var(--paper);background:var(--ink-800);border:1.5px solid var(--ink-600);border-radius:var(--r-10);padding:0 14px}
+.coops-field--desk:focus{border-color:var(--lilac-300);box-shadow:0 0 0 4px color-mix(in srgb, var(--lilac-300) 18%, transparent)}
+/* resposta curta dentro de uma carta já aberta */
+textarea.coops-field--compact{font-size:var(--fs-15);line-height:normal;background:var(--paper);border-radius:var(--r-10);padding:10px 12px}
+
+/* ===== styles/filter.css (cópia) ===== */
+/* Filtro e aba em pílula (components/ds/FilterPill.tsx). Mudou aqui, muda na página /ds e em todas as telas que usam <FilterPill>. */
+.coops-filter{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-8);min-height:44px;padding:0 16px;border:1px solid var(--ink-400);border-radius:var(--r-pill);background:transparent;color:var(--paper);font-family:inherit;font-weight:400;font-size:var(--fs-14);text-decoration:none;cursor:pointer}
+.coops-filter:hover{border-color:var(--paper)}
+.coops-filter:focus-visible{outline:3px solid var(--lilac-300);outline-offset:3px}
+.coops-filter:is([aria-selected=true],[aria-checked=true],[aria-pressed=true]){background:var(--paper);border-color:var(--paper);color:var(--ink-900);font-weight:600}
+/* opção sobre carta clara: a escolhida é cheia e leva um ✓, para não depender só da cor */
+.coops-filter--card{max-width:100%;padding:6px 16px;border-radius:var(--r-22);line-height:1.3;text-align:left;overflow-wrap:anywhere;border:1.5px solid var(--ink-900);color:var(--ink-900);font-weight:600;transition:transform .16s ease,background .2s ease}
+.coops-filter--card:hover{border-color:var(--ink-900)}
+.coops-filter--card:focus-visible{outline-color:var(--ink-900);outline-offset:2px}
+.coops-filter--card:is([aria-selected=true],[aria-checked=true],[aria-pressed=true]){background:var(--ink-900);border-color:var(--ink-900);color:var(--paper)}
+.coops-filter--card:is([aria-selected=true],[aria-checked=true],[aria-pressed=true])::before{content:'✓' / '';font-weight:700}
+@media (prefers-reduced-motion:reduce){.coops-filter--card{transition:none}}
+
+/* ===== styles/banner.css (cópia) ===== */
+/* Banner compartilhado (components/ds/OpenDeckBanner.tsx). Mudou aqui, muda na página /ds e em todas as telas com banner. */
+.coops-mban{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:24px 28px;padding:26px 30px;overflow:hidden;color:var(--ink-900);background:var(--bg);border:2px solid var(--ink-900);border-radius:var(--r-26);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.coops-mban-ring{position:absolute;right:-70px;bottom:-110px;width:320px;height:320px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink-900) 18%,transparent);box-shadow:0 0 0 44px color-mix(in srgb,var(--ink-900) 4%,transparent);pointer-events:none;transition:transform .8s cubic-bezier(.22,1,.36,1)}
+.coops-mban:hover .coops-mban-ring{transform:scale(1.12) translate(-14px,-10px)}
+/* ícone e pilha atrás dele */
+.coops-mban-pile{position:relative;flex:none;width:116px;height:116px}
+.coops-mban-ic{position:relative;width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:var(--fs-52);font-weight:800;letter-spacing:-.05em;border:2px solid var(--ink-900);border-radius:var(--r-22);background:color-mix(in srgb,var(--paper) 55%,var(--bg));transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.coops-mban-ic[data-empty]{border-style:dashed}
+.coops-mban:hover .coops-mban-ic{transform:rotate(-4deg) scale(1.04)}
+.coops-mban .coops-dkly[data-layer="1"]{background:color-mix(in srgb,var(--bg) 80%,black);transform:rotate(3deg) translate(3px,-3px)}
+.coops-mban .coops-dkly[data-layer="2"]{background:color-mix(in srgb,var(--bg) 62%,black);transform:rotate(6deg) translate(7px,-7px)}
+/* textos */
+.coops-mban-text{position:relative;flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:var(--sp-6)}
+.coops-mban-text h1{margin:0;font-size:clamp(34px,6vw,52px);font-weight:800;letter-spacing:-.035em;line-height:1;overflow-wrap:anywhere}
+.coops-mban-text p{margin:0;max-width:640px;font-size:var(--fs-16);line-height:1.45;overflow-wrap:anywhere}
+.coops-mban-kicker{font-family:'JetBrains Mono',monospace;font-size:var(--fs-12);letter-spacing:.1em}
+.coops-mban-stats{display:flex;flex-wrap:wrap;gap:var(--sp-8);margin-top:6px}
+.coops-mban-stat,.coops-mban-chip{display:inline-flex;gap:var(--sp-6);font-size:var(--fs-13);font-weight:600;border:1.5px solid var(--ink-900);border-radius:var(--r-pill);background:color-mix(in srgb,var(--paper) 55%,transparent)}
+.coops-mban-stat{align-items:baseline;padding:6px 12px}
+.coops-mban-stat b{font-family:'JetBrains Mono',monospace;font-weight:inherit}
+.coops-mban-chip{align-items:center;padding:5px 11px;background:color-mix(in srgb,var(--paper) 60%,transparent)}
+/* quadro à direita e ação */
+.coops-mban-side{position:relative;flex:0 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:var(--sp-12)}
+.coops-mban-me{flex:none;width:112px;height:84px;box-sizing:border-box;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-4);overflow:hidden;font-family:inherit;color:inherit;text-decoration:none;background:var(--tile,var(--paper));border:2px solid var(--ink-900);border-radius:var(--r-18);transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.coops-mban-me--avatar{justify-content:flex-end;line-height:0}
+button.coops-mban-me{cursor:pointer}
+.coops-mban:hover .coops-mban-me{transform:translateY(-3px) rotate(3deg)}
+.coops-mban-btn{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+.coops-mban-btn:hover{transform:translateY(-2px)}
+.coops-mban-btn:active{transform:scale(.96)}
+.coops-mban-lock{display:inline-flex;align-items:center;gap:var(--sp-8);min-height:48px;box-sizing:border-box;padding:0 14px;font-size:var(--fs-13);border:1.5px solid var(--ink-900);border-radius:var(--r-12);background:color-mix(in srgb,var(--paper) 55%,transparent)}
+.coops-mban a:focus-visible,.coops-mban button:focus-visible{outline:3px solid var(--ink-900);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.coops-mban-ring,.coops-mban-ic,.coops-mban-me,.coops-mban-btn{transition:none!important;transform:none!important}}
+
+/* ===== styles/card.css (cópia) ===== */
+/* Carta, pilha, carta de criar e estado vazio (components/ds/Card.tsx e EmptyState.tsx). Mudou aqui, muda na página /ds e em todas as telas. */
+.ds-card{box-sizing:border-box;min-width:0;height:340px;padding:var(--sp-20);display:flex;flex-direction:column;gap:var(--sp-10);font-family:inherit;text-align:left;text-decoration:none;color:var(--ink-900);background:var(--card);border:2px solid var(--ink-900);border-radius:var(--r-22);box-shadow:0 16px 36px rgba(0,0,0,.45)}
+button.ds-card,a.ds-card{cursor:pointer}
+/* alturas: baixa (listas com pouco texto), livre (cresce com o conteúdo) e cheia (340 no mínimo) */
+.ds-card[data-size="low"],.ds-add[data-size="low"]{height:260px}
+.ds-card[data-size="free"],.ds-add[data-size="free"]{height:auto;min-height:200px}
+.ds-card[data-size="grow"],.ds-add[data-size="grow"]{height:auto;min-height:340px}
+.ds-card-top{width:100%;display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-8)}
+.ds-card-num{min-width:0;display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.ds-card-num b{font-size:var(--fs-44);font-weight:600;line-height:1;letter-spacing:-.03em;overflow-wrap:anywhere}
+.ds-card-num b[data-len="mid"]{font-size:var(--fs-22)}
+.ds-card-num b[data-len="long"]{font-size:var(--fs-16)}
+.ds-card-num span{margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:var(--fs-11)}
+.ds-card-kicker{margin-top:auto;font-family:'JetBrains Mono',monospace;font-size:var(--fs-11);letter-spacing:.08em;line-height:1.4}
+.ds-card-tag{align-self:flex-start;font-family:'JetBrains Mono',monospace;font-size:var(--fs-10);letter-spacing:.06em;border:1.5px dashed var(--ink-900);border-radius:var(--r-pill);padding:2px 8px}
+.ds-card-tag:has(+ .ds-card-kicker){margin-top:auto}
+.ds-card-tag + .ds-card-kicker{margin-top:0}
+.ds-card-title{flex:none;font-size:var(--fs-20);font-weight:600;line-height:1.2}
+.ds-card-foot{display:flex;flex-direction:column;gap:var(--sp-6);width:100%;box-sizing:border-box;border-top:1.5px solid currentColor;padding-top:10px;font-size:var(--fs-13);line-height:1.4}
+.ds-card-foot[data-dashed]{border-top-style:dashed}
+.ds-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--lines);overflow:hidden;overflow-wrap:anywhere}
+/* texto que pode ser longo: recolhido com .ds-clamp, aberto sem ela (LongText.tsx) */
+.ds-long{min-width:0;display:flex;flex-direction:column;gap:var(--sp-8)}
+.ds-long-text{overflow-wrap:anywhere;white-space:pre-line}
+/* lendo o texto inteiro, a carta fica parada: a inclinação é para cartas baixas */
+.ds-card.coops-card:has(.ds-long [aria-expanded="true"]):is(:hover,:focus-visible){transform:none!important}
+/* pilha: a carta da frente e até duas camadas atrás */
+.ds-pile{position:relative;height:380px}
+.ds-pile>.ds-card{position:absolute;left:0;top:24px;right:22px}
+.ds-pile-layer{position:absolute;height:340px;box-sizing:border-box;background:var(--layer);border:2px solid var(--ink-900);border-radius:var(--r-22)}
+.ds-pile-layer[data-layer="1"]{left:12px;top:10px;right:10px;transform:rotate(2.5deg)}
+.ds-pile-layer[data-layer="2"]{left:22px;top:0;right:0;transform:rotate(5deg)}
+/* carta de criar */
+.ds-add{box-sizing:border-box;min-width:0;height:340px;padding:var(--sp-20);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-12);font-family:inherit;text-align:center;color:var(--paper);background:transparent;border:1.5px dashed var(--ink-400);border-radius:var(--r-22);cursor:pointer;transition:border-color .2s ease,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.ds-add:hover{border-color:var(--lilac-300);transform:translateY(-6px)}
+.ds-add:focus-visible{outline:3px solid var(--lilac-300);outline-offset:3px}
+.ds-add[data-in-pile]{margin-top:24px}
+.ds-add-plus{flex:none;width:52px;height:52px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--ink-400);border-radius:50%}
+.ds-add-title{font-size:var(--fs-16);font-weight:600}
+.ds-add-sub{max-width:220px;font-size:var(--fs-13);line-height:1.4;color:var(--ink-300)}
+.ds-add-cta{padding:10px 16px;font-size:var(--fs-14);font-weight:600;color:var(--ink-900);background:var(--lilac-300);border-radius:var(--r-12)}
+/* estado vazio: o quadro tracejado e o painel com ilustração e primeira ação */
+.ds-empty{box-sizing:border-box;max-width:560px;padding:var(--sp-28);display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-8);color:var(--ink-300);border:1.5px dashed var(--ink-400);border-radius:var(--r-22)}
+.ds-empty b{font-size:var(--fs-20);color:var(--paper)}
+.ds-empty p{margin:0;line-height:1.5}
+.ds-empty[data-card]{max-width:none;min-height:340px;align-items:center;justify-content:center;gap:var(--sp-12);text-align:center;padding:var(--sp-20);font-size:var(--fs-13)}
+.ds-empty[data-card] b{font-size:var(--fs-16);font-weight:600}
+.ds-empty[data-line]{max-width:none;padding:16px 18px;font-size:var(--fs-15)}
+.ds-empty-panel{box-sizing:border-box;flex:1 1 420px;padding:var(--sp-28);display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-20);background:var(--ink-800);border:1px solid var(--ink-600);border-radius:var(--r-32)}
+.ds-empty-panel>div:last-child{flex:1 1 220px;display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-10)}
+.ds-empty-panel>div:first-child{flex:0 0 auto}
+.ds-empty-kicker{font-family:'JetBrains Mono',monospace;font-size:var(--fs-11);letter-spacing:.06em;color:var(--lilac-300)}
+.ds-empty-panel h2{margin:0;font-size:var(--fs-28);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.ds-empty-panel p{margin:0;font-size:var(--fs-15);line-height:1.5;color:var(--ink-300)}
+@media (prefers-reduced-motion:reduce){.ds-add{transition:none}}
+
+/* ===== styles/profile.css (cópia) ===== */
+/* Perfil da pessoa · copiado dos protótipos Coops06/07 (ícones animados, hero, barra fixa, power ups) */
+/* Coops · micro-interações dos ícones (DS) · em loop enquanto o card está em foco */
+.coops-pile svg,.coops-card svg,.coops-icdemo svg{overflow:visible}
+.coops-pile svg *,.coops-card svg *,.coops-icdemo svg *{transform-box:fill-box}
+.ic-arm,.ic-w,.ic-ring{transform-box:view-box!important;transform-origin:32px 32px}
+.ic-heart{transform-origin:50% 60%}.ic-ecg{stroke-dasharray:60}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-heart{animation:icBeat 1s ease-in-out infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-ecg{animation:icDraw60 1s ease-in-out infinite}
+@keyframes icBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}30%{transform:scale(.98)}45%{transform:scale(1.08)}}
+@keyframes icDraw60{0%{stroke-dashoffset:60}60%,100%{stroke-dashoffset:0}}
+.ic-peg{transform-origin:50% 100%}.ic-day{fill:none;stroke-width:1.75;opacity:0;transform-origin:50% 50%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-peg{animation:icPeg 1.2s cubic-bezier(.34,1.6,.64,1) infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-peg2{animation-delay:.1s}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-day{animation:icDay 2.6s cubic-bezier(.34,1.6,.64,1) infinite both}
+@keyframes icDay{0%,3%{opacity:0;transform:scale(.2)}12%,70%{opacity:1;transform:scale(1)}80%,100%{opacity:0;transform:scale(.6)}}
+@keyframes icPeg{0%,60%,100%{transform:none}25%{transform:translateY(-4px)}}
+.ic-star{transform-origin:50% 55%}.ic-shard{opacity:0;transform-origin:50% 50%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-star{animation:icBurst 1.8s cubic-bezier(.34,1.4,.64,1) infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-shard{animation:icShard 1.8s cubic-bezier(.2,.8,.3,1) infinite}
+@keyframes icBurst{0%{transform:scale(1);opacity:1}18%{transform:scale(1.18) rotate(-8deg);opacity:1}26%{transform:scale(.2);opacity:0}72%{transform:scale(.2);opacity:0}88%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes icShard{0%,22%{opacity:0;transform:translate(0,0) scale(.4) rotate(0)}28%{opacity:1}62%{opacity:1;transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--rt))}74%,100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.6) rotate(var(--rt))}}
+.ic-leaf{transform-box:view-box!important;transform-origin:32px 32px;opacity:0}.ic-leafp{fill:rgba(255,255,255,.6)}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-leaf{animation:icLeaf 1.3s cubic-bezier(.45,0,.35,1) infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-leaf2{animation-delay:.45s}
+@keyframes icLeaf{0%{opacity:0;transform:scaleX(1) skewY(0)}6%{opacity:1}40%{transform:scaleX(.15) skewY(-10deg)}75%{opacity:1;transform:scaleX(-1) skewY(0)}85%,100%{opacity:0;transform:scaleX(-1)}}
+.ic-bgx{transform-box:view-box!important;transform-origin:32px 32px}.ic-bgx2,.ic-bgx3{opacity:0}.ic-knob{stroke-width:6}.ic-playt{transform-origin:50% 50%}.ic-wave{transform-origin:50% 50%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-bgx{animation:icRot 4.2s cubic-bezier(.34,1.3,.64,1) infinite both}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-bgx2{animation-delay:1.4s}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-bgx3{animation-delay:2.8s}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-knob{animation:icKnob 1.4s linear 1.4s infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-playt{animation:icPlay .7s ease-in-out infinite alternate}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-wave{animation:icWav .7s ease-in-out infinite alternate}
+@keyframes icRot{0%{opacity:0;transform:translateY(10px) rotate(-10deg) scale(.7)}6%,30%{opacity:1;transform:none}36%,100%{opacity:0;transform:translateY(-10px) rotate(10deg) scale(.7)}}
+@keyframes icKnob{from{transform:translateX(0)}to{transform:translateX(30px)}}
+@keyframes icPlay{to{transform:scale(1.15)}}
+@keyframes icWav{from{opacity:.3;transform:scale(.92)}to{opacity:1;transform:scale(1.04)}}
+.ic-path{stroke-dasharray:70}.ic-jflag,.ic-flag{transform-origin:0% 50%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-path{animation:icDraw70 1.2s cubic-bezier(.65,0,.25,1) both}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-jflag{animation:icWave .5s ease-in-out .6s infinite}
+@keyframes icDraw70{0%{stroke-dashoffset:70}50%,100%{stroke-dashoffset:0}}
+@keyframes icWave{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(-12deg) scaleX(.85)}}
+.ic-fire{opacity:0;transform-origin:50% 0%}.ic-tw{opacity:0}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-rocket{animation:icRocket .9s ease-in-out infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-fire{animation:icFire .32s ease-in-out infinite alternate}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-fire2{animation-duration:.24s}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-tw{animation:icTw 1.1s linear infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-tw2{animation-delay:.3s}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-tw3{animation-delay:.55s}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-tw4{animation-delay:.8s}
+@keyframes icFire{from{opacity:.85;transform:translateY(-6px) scaleY(.8) scaleX(1.1)}to{opacity:1;transform:translateY(-6px) scaleY(1.2) scaleX(.9)}}
+@keyframes icTw{0%{opacity:0;transform:translateY(-10px)}20%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(22px)}}
+@keyframes icRocket{0%,100%{transform:translate(0,-6px)}25%{transform:translate(1px,-8px)}50%{transform:translate(0,-10px)}75%{transform:translate(-1px,-8px)}}
+.ic-mount{transition:transform .4s cubic-bezier(.34,1.4,.64,1)}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-flag{animation:icWave .45s ease-in-out infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-mount{transform:translateY(-2px)}
+.ic-fb{transform-origin:0% 50%}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-fb{animation:icFb 1.4s cubic-bezier(.34,1.5,.64,1) infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-fb2{animation-delay:.1s}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-fb3{animation-delay:.2s}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-fb1{--s:.8}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-fb2{--s:1.3}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-fb3{--s:2}
+@keyframes icFb{0%,100%{transform:scaleX(1)}40%,60%{transform:scaleX(var(--s))}}
+.ic-sweep{transform-box:view-box!important;transform-origin:32px 32px}.ic-blip{stroke-width:5;opacity:0}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-sweep{animation:icSweep 1.8s linear infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-blip{animation:icBlip 1.8s ease-out infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-ring{animation:icPing 1.8s ease-out infinite}
+@keyframes icSweep{to{transform:rotate(360deg)}}
+@keyframes icBlip{0%,2%{opacity:0}6%{opacity:1}45%,100%{opacity:0}}
+@keyframes icPing{0%,4%,100%{transform:scale(1)}12%{transform:scale(1.05)}}
+.ic-ib{transform-origin:50% 100%}.ic-ib1{--a:1.8;--b:.6}.ic-ib2{--a:.55;--b:1.4}.ic-ib3{--a:1.6;--b:.5}.ic-ib4{--a:.55;--b:1.15}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-ib{animation:icBars 1.6s ease-in-out infinite}
+@keyframes icBars{0%,100%{transform:scaleY(1)}30%{transform:scaleY(var(--a))}65%{transform:scaleY(var(--b))}}
+:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-arm{animation:icSee 1.6s cubic-bezier(.45,0,.55,1) infinite}:is(.coops-pile:hover,.coops-card:hover,.coops-front:focus-visible,.coops-card:focus-visible,.coops-icdemo:hover) .ic-w{animation:icSeeW 1.6s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes icSee{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(14deg)}}
+@keyframes icSeeW{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(14deg) translateY(4px)}}
+@media (prefers-reduced-motion: reduce){.coops-pile svg *,.coops-card svg *,.coops-icdemo svg *{animation:none!important;transition:none!important}}
+/* Frame 07 · hero do membro (mesmo do manager) animado no hover */
+.h06-ring{transition:transform .9s cubic-bezier(.22,1,.36,1)}
+.h06:hover .h06-ring{transform:scale(1.18) translate(14px,14px)}
+.h06:hover .h06-ring2{transform:scale(1.12) translate(-14px,-10px)}
+.h06-av{transition:box-shadow .4s ease}
+.h06:hover .h06-av{box-shadow:12px 12px 0 var(--ink-900);animation:h06Wave 1.8s ease-in-out infinite}
+@keyframes h06Wave{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-10px) rotate(-4deg)}55%{transform:translateY(-4px) rotate(3deg)}}
+.h06-chip{position:absolute;left:50%;top:50%;width:30px;height:40px;margin:-20px 0 0 -15px;z-index:0;opacity:0;transform:translate(0,0) scale(.3);transition:transform .6s cubic-bezier(.34,1.5,.64,1) var(--d),opacity .25s ease var(--d)}
+.h06-chipin{display:block;width:100%;height:100%;box-sizing:border-box;border-radius:8px;border:2px solid var(--ink-900);box-shadow:3px 3px 0 var(--ink-900)}
+.h06:hover .h06-chip{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1)}
+.h06:hover .h06-chipin{animation:h06Float 1.6s ease-in-out infinite}
+@keyframes h06Float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.h06-pill{display:inline-block;transition:transform .45s cubic-bezier(.34,1.6,.64,1)}
+.h06:hover .h06-pill{transform:translateY(-3px) rotate(-2deg)}
+.h06:hover .h06-pill2{transform:translateY(-3px) rotate(2deg);transition-delay:.06s}
+.h06 h1{transition:letter-spacing .5s ease}
+.h06:hover h1{letter-spacing:-0.03em}
+@media (prefers-reduced-motion: reduce){.h06 *{animation:none!important;transition:none!important}}
+
+/* Coops · barra fixa do perfil (aparece na altura dos decks) */
+#mb-bar{position:fixed;left:0;right:0;top:0;z-index:50;transform:translateY(-110%);opacity:0;visibility:hidden;transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .3s ease,visibility 0s linear .45s}
+#mb-bar.on{transform:translateY(0);opacity:1;visibility:visible;transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .3s ease,visibility 0s}
+#mb-bar .mb-av{transition:transform .4s cubic-bezier(.34,1.56,.64,1)}#mb-bar.on .mb-av{animation:mbPop .5s cubic-bezier(.34,1.56,.64,1) .15s both}
+@keyframes mbPop{from{transform:scale(.6) rotate(-10deg)}to{transform:none}}
+#mb-bar a:focus-visible,#mb-bar button:focus-visible{outline:3px solid var(--ink-900);outline-offset:2px}
+.mb-btn{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}.mb-btn:hover{transform:translateY(-2px)}.mb-btn:active{transform:scale(.96)}
+@media (max-width:860px){#mb-bar .mb-hide{display:none!important}}
+@media (prefers-reduced-motion:reduce){#mb-bar,#mb-bar.on,#mb-bar .mb-av{transition:none!important;animation:none!important}}
+
+/* Power ups (Coops06) */
+.coops-pu{transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .25s ease;cursor:pointer}
+.coops-pu:hover,.coops-pu:focus-visible{transform:translateY(-4px);border-color:var(--deck-agente)!important;outline:none}
+.coops-pu svg{overflow:visible}
+.coops-pu:hover .pu-tile,.coops-pu:focus-visible .pu-tile{animation:puGlow .9s ease-in-out infinite}
+@keyframes puGlow{0%,100%{box-shadow:0 0 0 0 rgba(143,227,200,0)}50%{box-shadow:0 0 0 5px rgba(143,227,200,.22),0 0 22px rgba(143,227,200,.75)}}
+.pu-bolt{transform-box:fill-box;transform-origin:50% 50%}
+.coops-pu:hover .pu-bolt,.coops-pu:focus-visible .pu-bolt{animation:puZap 1.4s steps(1,end) infinite,puShake .14s linear infinite}
+@keyframes puZap{0%{fill:transparent}6%{fill:var(--paper)}11%{fill:transparent}17%{fill:#D4F7EA}23%{fill:transparent}28%,82%{fill:#D4F7EA}88%{fill:var(--paper)}94%,100%{fill:#D4F7EA}}
+@keyframes puShake{0%,100%{transform:scale(1.14) translate(0,0) rotate(0)}25%{transform:scale(1.14) translate(.5px,-.4px) rotate(3deg)}50%{transform:scale(1.14) translate(-.5px,.4px) rotate(-3deg)}75%{transform:scale(1.14) translate(.4px,.5px) rotate(1deg)}}
+.pu-spk{opacity:0;transform-box:fill-box;transform-origin:50% 50%}
+.coops-pu:hover .pu-spk,.coops-pu:focus-visible .pu-spk{animation:puSpark .7s ease-out infinite}
+.coops-pu:hover .pu-spk2{animation-delay:.18s}.coops-pu:hover .pu-spk3{animation-delay:.36s}.coops-pu:hover .pu-spk4{animation-delay:.52s}
+@keyframes puSpark{0%{opacity:0;transform:scale(.3)}30%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(.6)}}
+@media (prefers-reduced-motion: reduce){.coops-pu,.coops-pu *{animation:none!important;transition:none!important}}
+/* Cabeçalho no celular, dentro de um projeto: marca, projeto e conta em uma linha; a navegação na segunda. O papel e o manager ficam só nas telas largas. */
+@media (max-width:640px){
+  .coops-hd--proj{gap:12px!important;flex-wrap:wrap}
+  .coops-hd--proj .coops-hd-l{display:contents!important}
+  .coops-hd--proj .coops-hd-proj{flex:1 1 0!important;min-width:0;flex-wrap:nowrap!important;overflow:hidden}
+  .coops-hd--proj .coops-hd-proj>span:first-child{min-width:0}
+  .coops-hd--proj .coops-hd-proj>span:first-child>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .coops-hd--proj .coops-hd-proj>span:not(:first-child),.coops-hd--proj .coops-hd-role{display:none!important}
+  .coops-hd--proj .coops-hd-nav{order:3;flex:1 0 100%;box-sizing:border-box}
+  .coops-hd--proj .coops-hd-nav a{flex:1;white-space:nowrap;padding:10px 8px!important;text-align:center;box-sizing:border-box;min-height:44px!important;display:flex;align-items:center;justify-content:center}
+}
+
+/* ===== styles/prototype.css (cópia parcial) ===== */
+/* ── Coops01f-Landing-WishList.dc.html ── */
+.coops-sheet-body{animation:coopsRise 420ms cubic-bezier(.22,1,.36,1) 160ms both}
+@media (prefers-reduced-motion: reduce){[role=dialog],.coops-overlay,.coops-sheet-body{animation:none!important}}
+/* ── Coops02-Cadastro.dc.html ── */
+@media (prefers-reduced-motion: reduce){aside *{transition:none!important;animation:none!important}}
+/* ── Coops02b-PrimeiroAcesso.dc.html ── */
+.coops-wz-card input:focus-visible,.coops-wz-card textarea:focus-visible{outline:3px solid var(--ink-900);outline-offset:2px}
+/* ── Coops05-Time.dc.html ── */
+.tw-day{transition:transform .14s ease,background .18s ease}
+.coops-focus .coops-fx-body{animation:coopsFadeIn 260ms 200ms ease both}
+.coops-x{transition:background-color .2s ease,color .2s ease,transform .18s cubic-bezier(.34,1.56,.64,1)}
+.coops-x svg{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.coops-x:hover,.coops-x:focus-visible{background:var(--ink-900)!important;color:var(--fbg,var(--paper))!important}
+.coops-x:hover svg,.coops-x:focus-visible svg{transform:rotate(90deg)}
+.coops-x:active{transform:scale(.88)}
+.coops-x:active svg{transform:rotate(90deg) scale(.9)}
+.coops-x:focus-visible{outline:3px solid var(--ink-900);outline-offset:2px}
+.coops-focus button:not(.coops-x):focus-visible,.coops-focus a:focus-visible{outline:3px solid var(--ink-900);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.coops-focus,.coops-focus .coops-fx-body{animation:none!important}.coops-x,.coops-x svg{transition:none!important;transform:none!important}}
+.ev-opt{transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .3s ease}
+.ev-opt:hover,.ev-opt:focus-visible{transform:translateY(-6px) rotate(-1.5deg)!important;box-shadow:6px 6px 0 var(--evs,var(--lilac-700))}
+.ev-opt:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+@media (prefers-reduced-motion: reduce){.ev-opt{transition:none!important;transform:none!important}}
+.bg-blk{transition:transform .18s cubic-bezier(.34,1.56,.64,1),background-color .16s ease}
+.bg-blk:hover{transform:translateY(-3px)}
+.bg-blk:active{transform:scale(.9)}
+.bg-step{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+.bg-step:hover{transform:translateY(-2px)}
+.bg-step:active{transform:scale(.92)}
+.bg-blk:focus-visible,.bg-step:focus-visible{outline:3px solid var(--ink-900);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.bg-blk,.bg-step{transition:none!important;transform:none!important}}
+.bgi *{transform-box:fill-box}
+.coops-card:is(:hover,:focus-within) .bgi-pg{animation:bgiPg 1.8s cubic-bezier(.45,0,.55,1) infinite}
+.bgi-pg{transform-origin:0 50%}
+@keyframes bgiPg{0%,15%{transform:scaleX(1)}50%{transform:scaleX(-1)}50.01%,100%{transform:scaleX(-1);opacity:0}}
+.coops-card:is(:hover,:focus-within) .bgi-ln{animation:bgiBlink 1.8s steps(1) infinite}
+@keyframes bgiBlink{0%,49%{opacity:1}50%,100%{opacity:.35}}
+.bgi-play{transform-origin:50% 50%}
+.coops-card:is(:hover,:focus-within) .bgi-play{animation:bgiPlay 1s ease-in-out infinite}
+@keyframes bgiPlay{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.bgi-bar{stroke-dasharray:40;stroke-dashoffset:40}
+.coops-card:is(:hover,:focus-within) .bgi-bar{animation:bgiBar 2.4s linear infinite}
+@keyframes bgiBar{to{stroke-dashoffset:0}}
+.coops-card:is(:hover,:focus-within) .bgi-dot{animation:bgiDot 2.4s linear infinite}
+@keyframes bgiDot{to{transform:translateX(40px)}}
+.bgi-w{stroke-dasharray:24;stroke-dashoffset:0}
+.coops-card:is(:hover,:focus-within) .bgi-w{animation:bgiW 2.4s ease infinite}
+.coops-card:is(:hover,:focus-within) .bgi-w2{animation-delay:.25s}
+.coops-card:is(:hover,:focus-within) .bgi-w3{animation-delay:.5s}
+.coops-card:is(:hover,:focus-within) .bgi-w4{animation-delay:.75s}
+@keyframes bgiW{0%{stroke-dashoffset:24}30%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+.bgi-cap{transform-origin:50% 100%}
+.coops-card:is(:hover,:focus-within) .bgi-cap{animation:bgiCap 1.6s cubic-bezier(.34,1.4,.64,1) infinite}
+@keyframes bgiCap{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-6px) rotate(-6deg)}55%{transform:translateY(0) rotate(0)}}
+.bgi-ts{transform-origin:50% 0}
+.coops-card:is(:hover,:focus-within) .bgi-ts{animation:bgiTs .8s ease-in-out infinite alternate}
+@keyframes bgiTs{from{transform:rotate(14deg)}to{transform:rotate(-14deg)}}
+.coops-card:is(:hover,:focus-within) .bgi-l1{animation:bgiL1 1.6s cubic-bezier(.45,0,.55,1) infinite}
+.coops-card:is(:hover,:focus-within) .bgi-l2{animation:bgiL2 1.6s cubic-bezier(.45,0,.55,1) infinite}
+.coops-card:is(:hover,:focus-within) .bgi-mid{animation:bgiMid 1.6s ease infinite}
+.bgi-sp{opacity:0;transform-origin:50% 50%}
+.coops-card:is(:hover,:focus-within) .bgi-sp{animation:bgiSp 1.6s ease infinite}
+@keyframes bgiL1{0%,100%{transform:translate(0,0)}40%,55%{transform:translate(-4px,4px)}}
+@keyframes bgiL2{0%,100%{transform:translate(0,0)}40%,55%{transform:translate(4px,-4px)}}
+@keyframes bgiMid{0%,30%{opacity:1}40%,60%{opacity:0}75%,100%{opacity:1}}
+@keyframes bgiSp{0%,70%{opacity:0;transform:scale(.6)}80%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.bgi *{animation:none!important}}
+.bgi-wv{opacity:.35;transform-origin:50% 50%}
+.coops-card:is(:hover,:focus-within) .bgi-wv{animation:bgiWv 1.2s ease-out infinite}
+.coops-card:is(:hover,:focus-within) .bgi-wv2{animation-delay:.25s}
+@keyframes bgiWv{0%{opacity:0;transform:scale(.85)}35%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}
+.bgi-mic{transform-origin:50% 100%}
+.coops-card:is(:hover,:focus-within) .bgi-mic{animation:bgiMic .6s ease-in-out infinite alternate}
+@keyframes bgiMic{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.bgi-wv,.bgi-mic{animation:none!important;opacity:1}}
+/* ===== styles/avisos.css (cópia parcial) ===== */
+/* =====================================================================
+   Coops · DS · Avisos (Opção C · pill agrupado + bottom sheet)
+   Depende só destes tokens. Fontes: Schibsted Grotesk + JetBrains Mono.
+   ===================================================================== */
+:root {
+  /* base do DS */
+  --coops-ink: var(--ink-900);          /* fundo da app, contornos, texto sobre cor */
+  --coops-paper: var(--paper);        /* texto sobre preto */
+  --coops-surface: var(--ink-800);      /* sheet, cards de fundo */
+  --coops-line: var(--ink-600);         /* bordas sutis no preto */
+  --coops-dash: var(--ink-500);         /* pills inativos, tracejados */
+  --coops-mute: var(--ink-300);         /* texto secundário */
+  --coops-lilac: var(--lilac-300);        /* acento / pill ativo */
+  --coops-mint: var(--deck-agente);         /* sucesso, "tudo certo", foco */
+
+  /* níveis de aviso: SEMPRE fundo cheio + texto preto (nunca contorno colorido no preto) */
+  --coops-alert-block: var(--deck-jornada);  /* 1 · Bloqueio */
+  --coops-alert-warn:  var(--deck-skills);  /* 2 · Atenção  */
+  --coops-alert-info:  var(--lilac-300);  /* 3 · Info     */
+  --coops-icon-plate: color-mix(in srgb, var(--paper) 55%, transparent); /* caixa clara do ícone sobre a cor */
+
+  /* raio, sombra, movimento */
+  --coops-r-pill: 999px;
+  --coops-r-card: 22px;
+  --coops-r-sheet: 30px;
+  --coops-r-icon: 14px;
+  --coops-shadow-card: 0 12px 26px rgba(0, 0, 0, .4);
+  --coops-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --coops-ease-inout: cubic-bezier(.65, 0, .25, 1);
+  --coops-ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+
+  --coops-font: 'Schibsted Grotesk', system-ui, sans-serif;
+  --coops-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* ---------- utilitários ---------- */
+.coops-amono { font-family: var(--coops-mono); letter-spacing: .08em; text-transform: uppercase; }
+.coops-adot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--coops-ink); flex: none; }
+.coops-adot[data-sev="block"] { background: var(--coops-alert-block); }
+.coops-adot[data-sev="warn"]  { background: var(--coops-alert-warn); }
+.coops-adot[data-sev="info"]  { background: var(--coops-alert-info); }
+.coops-asr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- ícone · grid 64 · contorno preto 2px · anima no hover ---------- */
+.coops-aic { width: 100%; height: 100%; fill: none; stroke: var(--coops-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; transition: transform .4s var(--coops-ease-spring); }
+.coops-aicbox { width: 52px; height: 52px; flex: none; display: grid; place-items: center; padding: 8px; box-sizing: border-box; border: 2px solid var(--coops-ink); border-radius: var(--coops-r-icon); background: var(--coops-icon-plate); }
+.coops-acard:hover .coops-aic, .coops-acard:focus-within .coops-aic { transform: rotate(-8deg) scale(1.08); }
+
+/* ---------- botões ---------- */
+.coops-abtn { font: 600 13px/1 var(--coops-font); min-height: 40px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--coops-ink); background: var(--coops-ink); color: var(--coops-paper); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.coops-abtn--ghost { background: transparent; color: inherit; border-color: currentColor; }
+.coops-abtn:focus-visible, .coops-apill:focus-visible { outline: 3px solid var(--coops-mint); outline-offset: 2px; }
+.coops-anotice { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; box-sizing: border-box; padding: 12px 16px; border-radius: 16px; border: 2px solid var(--coops-ink); color: var(--coops-ink); font: 500 14px/1.4 var(--coops-font); box-shadow: var(--coops-shadow-card); }
+.coops-anotice[data-sev="block"] { background: var(--coops-alert-block); }
+.coops-anotice[data-sev="warn"]  { background: var(--coops-alert-warn); }
+.coops-anotice[data-sev="info"]  { background: var(--coops-alert-info); }
+.coops-anotice .coops-abtn { min-height: 44px; }
+/* ===== NOVO nesta iniciativa: o único CSS a levar para o app (styles/card.css) ===== */
+/* carta que ainda não é do deck: contorno tracejado na cor dele, como a carta vazia */
+.ds-card[data-pending]{color:var(--paper);background:color-mix(in srgb,var(--card) 6%,var(--ink-900));border:2px dashed var(--card);box-shadow:none}
+.sg-tile{flex:none;width:56px;height:56px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-14);background:var(--card);line-height:0}
+.sg-tile svg{width:38px;height:38px}
+.sg-acts{display:flex;flex-wrap:wrap;gap:var(--sp-8);width:100%}
+.sg-acts>.coops-btn{flex:1 1 auto;padding:0 12px}
+/* muitas sugestões: 4 à vista (uma linha em 1280 px) e 2 no celular; o resto abre no botão */
+.sg-grid[data-closed]>:nth-child(n+5){display:none}
+.sg-more{align-self:flex-start}
+.sg-more[data-few]{display:none}
+@media (max-width:620px){.sg-grid[data-closed]>:nth-child(n+3){display:none}.sg-more[data-few]{display:inline-flex}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pg{min-height:100vh;box-sizing:border-box;padding:24px 32px 64px}.pg>div{max-width:1216px;margin:0 auto;display:flex;flex-direction:column;gap:var(--sp-28)}
+.coops-btn[hidden]{display:none}
+.mono{font-family:var(--font-mono)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--sp-20)}
+/* ===== PROPOSTA: o único CSS novo (styles/card.css) ===== */
+/* Brain gym: título sempre logo abaixo do topo, pé sempre embaixo. Vale para sugestão e conteúdo. */
+.bg-item .ds-card-num{min-height:64px}
+.bg-open{font-family:inherit;text-align:left;background:transparent;border:0;color:inherit;padding:0;display:flex;flex-direction:column;gap:var(--sp-6);cursor:pointer}
+.bg-open .ds-card-title{font-weight:700;line-height:1.15;min-width:0}
+.bg-open svg{width:16px;height:16px;margin-left:4px;vertical-align:-1px}
+.bg-sub{font-size:var(--fs-13);line-height:1.45;overflow-wrap:anywhere;opacity:.85}
+.bg-item[data-pending] .bg-sub{opacity:1;color:var(--ink-300)}
+.bg-end{margin-top:auto;display:flex;flex-direction:column;gap:var(--sp-10)}
+.bg-item[data-pending] .ds-card-foot{border-color:var(--card)}
+@media(max-width:620px){.ds-card.bg-item{min-height:0}}
+/* ===== só desta página ===== */
+.barra{position:sticky;top:0;z-index:80;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:12px 32px;background:var(--ink-800);border-bottom:1px solid var(--ink-600)}
+.barra div{display:flex;gap:8px;align-items:center}
+.nota{max-width:760px;margin:0;color:var(--ink-300);font-size:var(--fs-15);line-height:1.5}
+.limpo .barra,.limpo .nota{display:none}.limpo *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<div class="barra" role="group" aria-label="Opções da proposta"><div id="modo"></div><div id="papel"></div></div>
+<main id="app"></main><div id="layer"></div>
+<script>
+const ICON={"LIVRO":"<svg class=\"bgi\" width=\"56\" height=\"56\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"var(--ink-900)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"overflow:visible\"><path d=\"M32 18c-6-4-14-5-22-4v34c8-1 16 0 22 4\"></path><path d=\"M32 18c6-4 14-5 22-4v34c-8-1-16 0-22 4\"></path><path d=\"M32 18v34\"></path><path class=\"bgi-pg\" d=\"M32 18c5-3.5 12-4.5 19-3.8v33.6c-7-.7-14 .3-19 4z\" fill=\"var(--deck-brain)\"></path><path class=\"bgi-ln\" d=\"M16 24h10M16 30h10M16 36h8\"></path></svg>","VIDEO":"<svg class=\"bgi\" width=\"56\" height=\"56\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"var(--ink-900)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"overflow:visible\"><rect x=\"8\" y=\"12\" width=\"48\" height=\"34\" rx=\"5\"></rect><path class=\"bgi-play\" d=\"M28 22v14l11-7z\" fill=\"var(--deck-brain)\"></path><path d=\"M12 54h40\" stroke-opacity=\".35\"></path><path class=\"bgi-bar\" d=\"M12 54h40\"></path><circle class=\"bgi-dot\" cx=\"12\" cy=\"54\" r=\"2.5\" fill=\"var(--ink-900)\"></circle></svg>","ARTIGO":"<svg class=\"bgi\" width=\"56\" height=\"56\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"var(--ink-900)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"overflow:visible\"><path d=\"M16 8h22l12 12v36H16z\" fill=\"var(--deck-brain)\"></path><path d=\"M38 8v12h12\"></path><path class=\"bgi-w bgi-w1\" d=\"M22 28h20\"></path><path class=\"bgi-w bgi-w2\" d=\"M22 35h22\"></path><path class=\"bgi-w bgi-w3\" d=\"M22 42h16\"></path><path class=\"bgi-w bgi-w4\" d=\"M22 49h10\"></path></svg>","CURSO":"<svg class=\"bgi\" width=\"56\" height=\"56\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"var(--ink-900)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"overflow:visible\"><g class=\"bgi-cap\"><path d=\"M6 26l26-12 26 12-26 12z\" fill=\"var(--deck-brain)\"></path><path d=\"M16 31v10c0 4 7 8 16 8s16-4 16-8V31\"></path><g class=\"bgi-ts\"><path d=\"M52 28v14\"></path><path d=\"M50 42h4l1 6h-6z\" fill=\"var(--ink-900)\"></path></g></g></svg>","PODCAST":"<svg class=\"bgi\" width=\"56\" height=\"56\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"var(--ink-900)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"overflow:visible\"><path class=\"bgi-wv bgi-wv1\" d=\"M15 16c-3.5 4.5-3.5 11.5 0 16\"></path><path class=\"bgi-wv bgi-wv2\" d=\"M9 11c-6.5 7.5-6.5 18.5 0 26\"></path><path class=\"bgi-wv bgi-wv1\" d=\"M49 16c3.5 4.5 3.5 11.5 0 16\"></path><path class=\"bgi-wv bgi-wv2\" d=\"M55 11c6.5 7.5 6.5 18.5 0 26\"></path><g class=\"bgi-mic\"><rect x=\"24\" y=\"6\" width=\"16\" height=\"28\" rx=\"8\" fill=\"var(--deck-brain)\"></rect><path d=\"M24 17h5M24 23h5M35 17h5M35 23h5\"></path></g><path d=\"M18 28c0 8 6.3 14 14 14s14-6 14-14\"></path><path d=\"M32 42v10M23 54h18\"></path></svg>","LINK":"<svg class=\"bgi\" width=\"56\" height=\"56\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"var(--ink-900)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"overflow:visible\"><g class=\"bgi-l1\"><path d=\"M28 36l-6 6a7 7 0 0 1-10-10l8-8a7 7 0 0 1 10 0\"></path></g><g class=\"bgi-l2\"><path d=\"M36 28l6-6a7 7 0 0 1 10 10l-8 8a7 7 0 0 1-10 0\"></path></g><path class=\"bgi-mid\" d=\"M26 38l12-12\"></path><path class=\"bgi-sp\" d=\"M20 16l-2-4M14 22l-4-2M44 48l2 4M50 42l4 2\"></path></svg>","banner":"<svg aria-hidden=\"true\" width=\"84\" height=\"84\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"var(--ink-900)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"overflow:visible\"><g class=\"ic-bgx ic-bgx1\"><path d=\"M12 14h16a4 4 0 0 1 4 4v36a4 4 0 0 0-4-4H12zM17 24h9M17 31h9\"></path><path d=\"M52 14H36a4 4 0 0 0-4 4v36a4 4 0 0 1 4-4h16z\"></path><path d=\"M38 24h9M38 31h9\"></path><g class=\"ic-leaf\"><path class=\"ic-leafp\" d=\"M52 14H36a4 4 0 0 0-4 4v36a4 4 0 0 1 4-4h16z\"></path><path d=\"M38 24h9M38 31h9\"></path></g><g class=\"ic-leaf ic-leaf2\"><path class=\"ic-leafp\" d=\"M52 14H36a4 4 0 0 0-4 4v36a4 4 0 0 1 4-4h16z\"></path></g></g><g class=\"ic-bgx ic-bgx2\"><rect x=\"8\" y=\"12\" width=\"48\" height=\"34\" rx=\"6\"></rect><path class=\"ic-playt\" d=\"M28 22v14l12-7z\"></path><path d=\"M8 54h48\"></path><path class=\"ic-knob\" d=\"M20 54h.01\"></path></g><g class=\"ic-bgx ic-bgx3\"><path d=\"M26 10a6 6 0 0 1 12 0v18a6 6 0 0 1-12 0z\"></path><path d=\"M18 26a14 14 0 0 0 28 0M32 40v12M24 54h16\"></path><path class=\"ic-wave\" d=\"M11 16a22 22 0 0 0 0 20M53 16a22 22 0 0 1 0 20\"></path></g></svg>","brain":"<svg width=\"56\" height=\"56\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"var(--ink-900)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g class=\"ic-bgx ic-bgx1\"><path d=\"M12 14h16a4 4 0 0 1 4 4v36a4 4 0 0 0-4-4H12zM17 24h9M17 31h9\"></path><path d=\"M52 14H36a4 4 0 0 0-4 4v36a4 4 0 0 1 4-4h16z\"></path><path d=\"M38 24h9M38 31h9\"></path><g class=\"ic-leaf\"><path class=\"ic-leafp\" d=\"M52 14H36a4 4 0 0 0-4 4v36a4 4 0 0 1 4-4h16z\"></path><path d=\"M38 24h9M38 31h9\"></path></g><g class=\"ic-leaf ic-leaf2\"><path class=\"ic-leafp\" d=\"M52 14H36a4 4 0 0 0-4 4v36a4 4 0 0 1 4-4h16z\"></path></g></g><g class=\"ic-bgx ic-bgx2\"><rect x=\"8\" y=\"12\" width=\"48\" height=\"34\" rx=\"6\"></rect><path class=\"ic-playt\" d=\"M28 22v14l12-7z\"></path><path d=\"M8 54h48\"></path><path class=\"ic-knob\" d=\"M20 54h.01\"></path></g><g class=\"ic-bgx ic-bgx3\"><path d=\"M26 10a6 6 0 0 1 12 0v18a6 6 0 0 1-12 0z\"></path><path d=\"M18 26a14 14 0 0 0 28 0M32 40v12M24 54h16\"></path><path class=\"ic-wave\" d=\"M11 16a22 22 0 0 0 0 20M53 16a22 22 0 0 1 0 20\"></path></g></svg>","skills":"<svg width=\"56\" height=\"56\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"var(--ink-900)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path class=\"ic-star\" d=\"M32 6l7 15 16 2-12 11 3 16-14-8-14 8 3-16L9 23l16-2z\"></path><path class=\"ic-shard\" style=\"--dx:0px;--dy:-22px;--rt:-120deg\" d=\"M32.0 23.5 33.6 27.7 38.2 28.0 34.7 30.9 35.8 35.3 32.0 32.8 28.2 35.3 29.3 30.9 25.8 28.0 30.4 27.7z\"></path><path class=\"ic-shard\" style=\"--dx:21px;--dy:-7px;--rt:120deg\" d=\"M32.0 23.5 33.6 27.7 38.2 28.0 34.7 30.9 35.8 35.3 32.0 32.8 28.2 35.3 29.3 30.9 25.8 28.0 30.4 27.7z\"></path><path class=\"ic-shard\" style=\"--dx:13px;--dy:18px;--rt:-120deg\" d=\"M32.0 23.5 33.6 27.7 38.2 28.0 34.7 30.9 35.8 35.3 32.0 32.8 28.2 35.3 29.3 30.9 25.8 28.0 30.4 27.7z\"></path><path class=\"ic-shard\" style=\"--dx:-13px;--dy:18px;--rt:120deg\" d=\"M32.0 23.5 33.6 27.7 38.2 28.0 34.7 30.9 35.8 35.3 32.0 32.8 28.2 35.3 29.3 30.9 25.8 28.0 30.4 27.7z\"></path><path class=\"ic-shard\" style=\"--dx:-21px;--dy:-7px;--rt:-120deg\" d=\"M32.0 23.5 33.6 27.7 38.2 28.0 34.7 30.9 35.8 35.3 32.0 32.8 28.2 35.3 29.3 30.9 25.8 28.0 30.4 27.7z\"></path></svg>","entregas":"<svg width=\"56\" height=\"56\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"var(--ink-900)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path class=\"ic-tw\" d=\"M12 10v6M9 13h6\"></path><path class=\"ic-tw ic-tw2\" d=\"M53 26v5M50.5 28.5h5\"></path><path class=\"ic-tw ic-tw3\" d=\"M10 36h.01\"></path><path class=\"ic-tw ic-tw4\" d=\"M55 8h.01\"></path><g class=\"ic-rocket\"><path d=\"M32 6c10 8 14 20 10 34H22C18 26 22 14 32 6z\"></path><circle cx=\"32\" cy=\"24\" r=\"5\"></circle><path d=\"M22 40l-8 10h12M42 40l8 10H38\"></path></g><path class=\"ic-fire\" d=\"M26 42c0 7 3 11 6 19 3-8 6-12 6-19\"></path><path class=\"ic-fire ic-fire2\" d=\"M29.5 42c0 4 1 7 2.5 11 1.5-4 2.5-7 2.5-11\"></path></svg>"};
+const META={LIVRO:{label:'Livro',hint:'Um livro, capítulo a capítulo.',q:'Qual é o livro?',unit:'capítulos'},VIDEO:{label:'Vídeo',hint:'Palestra, aula gravada ou vídeo de referência.',q:'Qual é o vídeo?',unit:'partes'},ARTIGO:{label:'Artigo',hint:'Um texto ou estudo para ler com calma.',q:'Qual é o artigo?',unit:'seções'},CURSO:{label:'Curso',hint:'Um curso com módulos.',q:'Qual é o curso?',unit:'módulos'},PODCAST:{label:'Podcast',hint:'Episódios para ouvir aos poucos.',q:'Qual é o podcast?',unit:'episódios'},LINK:{label:'Link',hint:'Qualquer outro material que vale guardar.',q:'Qual é o material?',unit:'blocos'}};
+
+/* mesmos dados da plataforma de teste usada para a imagem "Hoje" */
+const R='O capítulo de árvore de oportunidades responde à dúvida que você trouxe no último check-in, sobre como escolher o que testar primeiro. Comece pelos capítulos 5 e 6 e depois me conte o que faria diferente na sua iniciativa.';
+const S=(id,type,title,skill,total,when,reason,url)=>({id,type,title,skill,total,when,reason,url,author:'Marina Duarte',status:'PENDENTE'});
+const SUGS=[S('s1','LIVRO','Continuous Discovery Habits','Pesquisa com usuários',10,'há 2 h',R,'producttalk.org'),S('s2','CURSO','Métricas de produto na prática','Métricas de produto',10,'ontem',R,'coursera.org'),S('s3','ARTIGO','Quando cinco usuários bastam','Pesquisa com usuários',5,'há 3 dias','Curto e direto.',''),S('s4','VIDEO','Como apresentar pesquisa para quem decide, sem perder a nuance do que as pessoas disseram','Facilitação',5,'há 5 dias','','youtube.com'),S('s5','LINK','Notion','',5,'23 dez','','')];
+const ITEMS=[{id:'i1',type:'PODCAST',title:'Produto em conversa',skill:'Métricas de produto',progress:0,total:10,by:'Marina Duarte'},{id:'i2',type:'PODCAST',title:'Lenny',skill:'',progress:0,total:20},{id:'i3',type:'LIVRO',title:'Não me faça pensar',skill:'Design de interface',progress:4,total:10},{id:'i4',type:'CURSO',title:'Facilitação de workshops remotos para times que nunca trabalharam juntos',skill:'Facilitação',progress:2,total:5,pu:true},{id:'i5',type:'ARTIGO',title:'Jobs to be done sem mistério',skill:'Design de interface',progress:5,total:5}];
+const q=new URLSearchParams(location.search);if(q.has('limpo'))document.body.classList.add('limpo');
+let modo=q.get('modo')==='hoje'?'hoje':'proposta',st={own:q.get('papel')!=='manager'},open=false,errs={},ring=null,busyId=null;
+const $=(s)=>document.querySelector(s),$$=(s)=>[...document.querySelectorAll(s)];
+const TABS=`<div role="tablist" aria-label="Filtrar conteúdos" style="display:flex;flex-wrap:wrap;gap:var(--sp-8)"><button type="button" role="tab" aria-selected="true" class="coops-filter">Todos<!-- --> · <!-- -->5</button><button type="button" role="tab" aria-selected="false" class="coops-filter">Na fila<!-- --> · <!-- -->2</button><button type="button" role="tab" aria-selected="false" class="coops-filter">Estudando<!-- --> · <!-- -->2</button><button type="button" role="tab" aria-selected="false" class="coops-filter">Concluídos<!-- --> · <!-- -->1</button></div>`;
+const h=(s)=>String(s??'').replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const href=(u)=>/^https?:\/\//i.test(u)?u:'https://'+u;
+const btn=(t,v,s,x='')=>`<button type="button" class="coops-btn coops-btn--${s} coops-btn--${v}" ${x}>${t}</button>`;
+const stOf=(i)=>i.progress===0?'fila':i.progress>=i.total?'concluido':'estudando';
+/* ---------- HOJE (como está no app) ---------- */
+function item(i){const s=stOf(i),p=Math.round(i.progress/i.total*100);
+ return `<article class="ds-card coops-card${ring===i.id?' coops-ringed-card':''}" data-size="grow" data-card-id="${i.id}" style="--card:${s==='concluido'?'var(--ink-300)':'var(--deck-brain)'}">${ring===i.id?'<span class="coops-newtag" aria-hidden="true">NOVA</span>':''}
+ <span class="ds-card-top"><span style="flex:none;width:56px;height:56px;line-height:0"><span class="sr">${META[i.type].label}</span>${ICON[i.type]}</span><span class="ds-card-num"><b>${p}%</b><span>${{fila:'NA FILA',estudando:'ESTUDANDO',concluido:'CONCLUÍDO'}[s]}</span></span></span>
+ <button type="button" aria-label="Abrir ${h(i.title)}" style="font-family:inherit;text-align:left;background:transparent;border:0;color:var(--ink-900);padding:0;display:flex;flex-direction:column;gap:var(--sp-6);cursor:pointer;margin-top:auto"><span style="display:flex;align-items:center;gap:var(--sp-6);font-size:var(--fs-20);font-weight:700;line-height:1.15">${h(i.title)}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span><span style="font-size:var(--fs-13);line-height:1.45;opacity:.85">${META[i.type].label}${i.skill?' · '+h(i.skill):''}</span>${i.pu?'<span class="ds-card-tag" style="margin:0">VEM DE UM POWER UP</span>':''}${i.by?`<span style="font-size:var(--fs-13);line-height:1.45;opacity:.85">Sugerido por ${h(i.by)}</span>`:''}</button>
+ <div role="group" aria-label="Progresso de ${h(i.title)}" style="display:grid;grid-template-columns:repeat(${i.total},minmax(0,1fr));gap:var(--sp-4)">${Array.from({length:i.total},(_,k)=>{const c=`height:30px;box-sizing:${st.own?'border-box':'content-box'};padding:0;border-radius:var(--r-10);background:${k<i.progress?'var(--ink-900)':'transparent'};border:2px solid var(--ink-900)`;return st.own?`<button type="button" class="bg-blk" aria-label="Marcar ${k+1} de ${i.total}" data-set="${i.id}:${k+1}" style="${c};cursor:pointer"></button>`:`<span style="${c}"></span>`}).join('')}</div>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--sp-8);border-top:1.5px solid var(--ink-900);padding-top:10px"><span class="mono" style="font-size:var(--fs-11)">${i.progress} de ${i.total} ${META[i.type].unit}</span>${st.own?`<span style="display:flex;gap:var(--sp-6)">${[['−',-1,'transparent','var(--ink-900)'],['+',1,'var(--ink-900)','var(--deck-brain)']].map(([t,d,b,c])=>`<button type="button" class="bg-step" aria-label="${d>0?'Aumentar':'Diminuir'} progresso de ${h(i.title)}" data-set="${i.id}:${i.progress+d}" style="width:40px;height:40px;border-radius:var(--r-10);background:${b};border:2px solid var(--ink-900);color:${c};font-family:inherit;font-size:var(--fs-18);font-weight:600;cursor:pointer">${t}</button>`).join('')}</span>`:''}</div></article>`}
+function sug(s){const no=s.status==='RECUSADA',who=s.mine?'Você':s.author,b=busyId===s.id;
+ return `<article class="ds-card coops-card" data-size="grow" data-pending data-sug="${s.id}" aria-label="Sugestão: ${h(s.title)}" style="--card:${no?'var(--ink-300)':'var(--deck-brain)'}">
+ <span class="ds-card-top"><span class="sg-tile"><span class="sr">${META[s.type].label}</span>${ICON[s.type]}</span><span class="ds-card-num"><span style="margin:0;color:var(--card);letter-spacing:.08em">SUGESTÃO DE</span><span style="font:600 var(--fs-16)/1.25 var(--font-text);overflow-wrap:anywhere;margin-top:4px">${h(who)}</span><span style="color:var(--ink-300);margin-top:4px">${s.when}</span></span></span>
+ <span style="margin-top:auto;padding-top:var(--sp-10);font-size:var(--fs-20);font-weight:700;line-height:1.15;overflow-wrap:anywhere">${h(s.title)}</span>
+ <span style="font-size:var(--fs-13);line-height:1.45;color:var(--ink-300)">${META[s.type].label}${s.skill?' · '+h(s.skill):''} · ${s.total}&nbsp;blocos</span>
+ ${s.reason?`<span class="ds-long" style="font-size:var(--fs-14);line-height:1.45"><span class="ds-long-text ds-clamp" id="m-${s.id}" style="--lines:4">${h(s.reason)}</span>${btn('Ver tudo','ghost','compact',`hidden data-long aria-expanded="false" aria-controls="m-${s.id}" aria-label="Ver tudo: motivo de ${h(s.title)}" style="align-self:flex-start"`)}</span>`:''}
+ ${s.url?`<a href="${h(href(s.url))}" target="_blank" rel="noopener noreferrer" aria-label="Abrir conteúdo: ${h(s.title)}, em outra aba" style="align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;margin:-8px 0;font-size:var(--fs-14);font-weight:600;color:var(--paper)">abrir conteúdo ↗</a>`:''}
+ <span class="ds-card-foot" data-dashed="true" style="border-color:var(--card)">${errs[s.id]?`<span role="alert" class="qd-e">${errs[s.id]}</span>`:''}${st.own
+  ?`<span class="sg-acts">${btn(b?'Pondo na fila…':'Pôr na fila','accent','compact',`data-ans="ACEITAR:${s.id}" ${b?'disabled':''} aria-label="Pôr na fila: ${h(s.title)}" style="--btn:var(--deck-brain)"`)}${btn('Agora não','ghost','compact',`data-ans="RECUSAR:${s.id}" ${b?'disabled':''} aria-label="Agora não: ${h(s.title)}"`)}</span>`
+  :`<span style="display:flex;align-items:center;justify-content:space-between;gap:var(--sp-8);min-height:44px"><span class="mono" style="font-size:var(--fs-11);color:${no?'var(--ink-300)':'var(--card)'}">${no?'AGORA NÃO · SÓ VOCÊ VÊ':'À ESPERA'}</span>${s.mine&&!no?btn('Retirar','ghost','compact',`data-ret="${s.id}" aria-label="Retirar a sugestão ${h(s.title)}"`):''}</span>`}</span></article>`}
+/* ---------- PROPOSTA ---------- */
+const CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+/* a última palavra leva o › junto: ele nunca fica solto na margem */
+const titulo=(t)=>{const w=t.split(' '),u=w.pop();return `<span class="ds-card-title ds-clamp" style="--lines:4">${h(w.join(' '))} <span style="white-space:nowrap">${h(u)}${CHEV}</span></span>`};
+const meta=(x)=>`<span class="bg-sub">${META[x.type].label}${x.skill?' · '+h(x.skill):''}</span>`;
+const topo=(ic,big,lab)=>`<span class="ds-card-top">${ic}<span class="ds-card-num"><b ${big.length>6?'data-len="mid"':''}>${big}</b><span>${lab}</span></span></span>`;
+function itemP(i){const s=stOf(i),n=Math.min(i.total,10);
+ return `<article class="ds-card coops-card bg-item" data-size="grow" style="--card:${s==='concluido'?'var(--ink-300)':'var(--deck-brain)'}">
+ ${topo(`<span style="flex:none;width:56px;height:56px;line-height:0"><span class="sr">${META[i.type].label}</span>${ICON[i.type]}</span>`,Math.round(i.progress/i.total*100)+'%',{fila:'NA FILA',estudando:'ESTUDANDO',concluido:'CONCLUÍDO'}[s])}
+ <button type="button" class="bg-open" aria-label="Abrir ${h(i.title)}">${titulo(i.title)}${meta(i)}${i.by?`<span class="bg-sub">Sugerido por ${h(i.by)}</span>`:''}${i.pu?'<span class="ds-card-tag">VEM DE UM POWER UP</span>':''}</button>
+ <div class="bg-end"><div role="group" aria-label="Progresso de ${h(i.title)}" style="display:grid;grid-template-columns:repeat(${n},minmax(0,1fr));gap:var(--sp-4)">${Array.from({length:i.total},(_,k)=>`<span style="height:${i.total>10?14:30}px;box-sizing:border-box;border-radius:var(--r-10);border:2px solid var(--ink-900);background:${k<i.progress?'var(--ink-900)':'transparent'}"></span>`).join('')}</div>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--sp-8);border-top:1.5px solid var(--ink-900);padding-top:10px"><span class="mono" style="font-size:var(--fs-11)">${i.progress} de ${i.total} ${META[i.type].unit}</span>${st.own?`<span style="display:flex;gap:var(--sp-6)"><button type="button" class="bg-step" aria-label="Diminuir progresso" style="width:44px;height:44px;border-radius:var(--r-10);background:transparent;border:2px solid var(--ink-900);color:var(--ink-900);font:600 var(--fs-18) var(--font-text)">−</button><button type="button" class="bg-step" aria-label="Aumentar progresso" style="width:44px;height:44px;border-radius:var(--r-10);background:var(--ink-900);border:2px solid var(--ink-900);color:var(--deck-brain);font:600 var(--fs-18) var(--font-text)">+</button></span>`:''}</div></div></article>`}
+const acoes=(s,card)=>st.own?`<span class="sg-acts">${btn('Pôr na fila',card?'accent':'dark',card?'compact':'md',card?'style="--btn:var(--deck-brain)"':'')}${btn('Agora não',card?'ghost':'outline',card?'compact':'md')}</span>`:`<span class="sg-acts">${btn('Retirar',card?'ghost':'outline',card?'compact':'md')}</span>`;
+function sugP(s){return `<article class="ds-card coops-card bg-item" data-size="grow" data-pending aria-label="Sugestão: ${h(s.title)}" style="--card:var(--deck-brain)">
+ ${topo(`<span class="sg-tile"><span class="sr">${META[s.type].label}</span>${ICON[s.type]}</span>`,st.own?'Sugestão':'À espera',s.when)}
+ <button type="button" class="bg-open" data-abre="${s.id}" aria-label="Abrir sugestão ${h(s.title)}">${titulo(s.title)}${meta(s)}<span class="bg-sub">Sugerido por ${st.own?h(s.author):'você'}</span>${s.reason?`<span class="ds-clamp" style="--lines:2;font-size:var(--fs-14);line-height:1.45">${h(s.reason)}</span>`:''}</button>
+ <div class="bg-end"><span class="ds-card-foot" data-dashed="true">${acoes(s,1)}</span></div></article>`}
+function abre(id,de){const s=SUGS.find((x)=>x.id===id);$('#layer').innerHTML=`<button type="button" data-fecha aria-label="Fechar" class="coops-overlay" style="position:fixed;inset:0;z-index:90;border:0;background:color-mix(in srgb,var(--ink-900) 78%,transparent);backdrop-filter:blur(3px)"></button><div style="position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:var(--sp-16);pointer-events:none"><div role="dialog" aria-modal="true" aria-label="${h(s.title)}" tabindex="-1" class="coops-focus" style="pointer-events:auto;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;border-radius:var(--r-26);background:var(--deck-brain);color:var(--ink-900);border:2px solid var(--ink-900);padding:var(--sp-28);display:flex;flex-direction:column;gap:var(--sp-16);outline:none">
+ <div style="display:flex;justify-content:space-between;gap:var(--sp-12)"><div style="display:flex;flex-direction:column;gap:var(--sp-6)"><span class="mono" style="font-size:var(--fs-12)">BRAIN GYM › SUGESTÃO › ${META[s.type].label.toUpperCase()}</span><h2 style="margin:0;font-size:var(--fs-28);font-weight:800;letter-spacing:-.025em;line-height:1.1">${h(s.title)}</h2></div><button type="button" data-fecha class="coops-x" aria-label="Fechar" style="flex:0 0 44px;height:44px;border-radius:var(--r-14);background:transparent;border:1.5px solid var(--ink-900);color:var(--ink-900);font-size:var(--fs-18)">×</button></div>
+ <span style="font-size:var(--fs-14)"><b>Skill </b>${h(s.skill||'nenhuma')} · ${s.total} ${META[s.type].unit}${s.url?` · <a href="${h(href(s.url))}" target="_blank" rel="noopener noreferrer" style="color:var(--ink-900);font-weight:600">abrir conteúdo ↗</a>`:''}</span>
+ ${s.reason?`<div style="display:flex;flex-direction:column;gap:var(--sp-6)"><span class="mono" style="font-size:var(--fs-11)">${st.own?'POR QUE MARINA SUGERIU':'POR QUE VOCÊ SUGERIU'}</span><span style="font-size:var(--fs-15);line-height:1.5">${h(s.reason)}</span></div>`:''}${acoes(s,0)}</div></div>`;
+ const d=$('[role=dialog]');d.focus();const f=()=>{$('#layer').innerHTML='';removeEventListener('keydown',k);de.focus()},k=(e)=>{if(e.key==='Escape')f();if(e.key==='Tab'){const l=[...d.querySelectorAll('a,button')],a=document.activeElement;if(e.shiftKey&&(a===l[0]||a===d)){e.preventDefault();l.at(-1).focus()}else if(!e.shiftKey&&a===l.at(-1)){e.preventDefault();l[0].focus()}}};addEventListener('keydown',k);$$('[data-fecha]').forEach((b)=>b.onclick=f)}
+function render(){const P=modo==='proposta',op=(id,l,v,set)=>{$(id).innerHTML=l.map(([k,t])=>btn(t,k===v?'primary':'ghost','compact',`data-k="${k}" aria-pressed="${k===v}"`)).join('');$$(id+' button').forEach((b)=>b.onclick=()=>{set(b.dataset.k);render();$(`${id} [data-k="${b.dataset.k}"]`).focus()})};
+ op('#modo',[['hoje','Hoje'],['proposta','Proposta']],modo,(k)=>modo=k);op('#papel',[['pessoa','Pessoa'],['manager','Manager']],st.own?'pessoa':'manager',(k)=>st.own=k==='pessoa');
+ const data=SUGS.map((s)=>({...s,mine:!st.own}));
+ $('#app').innerHTML=`<div class="pg"><div><p class="nota">${P?'Proposta: as duas listas usam a mesma carta. O título fica sempre no mesmo lugar, o pé também, e o motivo inteiro e o link abrem ao tocar na carta.':'Hoje: o título começa numa altura diferente em cada carta, e sugestão e conteúdo têm tamanhos e partes diferentes.'}</p>
+ <section id="sug" aria-label="Sugestões" style="display:flex;flex-direction:column;gap:var(--sp-16)"><div class="grid sg-grid" ${open?'':'data-closed'}>${data.map(P?sugP:sug).join('')}</div><div>${btn(open?'Mostrar menos':'Ver as 5 sugestões','ghost','compact',`data-mais aria-expanded="${open}"`)}</div></section>${TABS}
+ <div class="grid" id="itens">${ITEMS.map(P?itemP:item).join('')}</div></div></div>`;
+ $$('[data-long]').forEach((b)=>{const t=b.previousElementSibling;b.hidden=t.scrollHeight<=t.clientHeight+2;b.onclick=()=>{t.classList.toggle('ds-clamp');b.textContent=t.classList.contains('ds-clamp')?'Ver tudo':'Ver menos'}});
+ $$('[data-abre]').forEach((b)=>b.onclick=()=>abre(b.dataset.abre,b));$('[data-mais]').onclick=()=>{open=!open;render();$('[data-mais]').focus()}}
+render();document.fonts?.ready.then(render);
+</script>
+</body>
+</html>

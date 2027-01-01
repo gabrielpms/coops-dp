@@ -56,10 +56,13 @@ button.ds-card,a.ds-card{cursor:pointer}
 .ds-card[data-pending]{color:var(--paper);background:color-mix(in srgb,var(--card) 6%,var(--ink-900));border:2px dashed var(--card);box-shadow:none}
 .ds-card[data-pending] .ds-card-foot{border-color:var(--card)}
 /* sugestão de conteúdo (components/person/SuggestionCard.tsx) */
-.sg-tile{flex:none;width:56px;height:56px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-14);background:var(--card);line-height:0}
+.sg-tile{flex:none;width:56px;height:56px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-14);background:var(--card);--bgi:var(--card);line-height:0}
 .sg-tile svg{width:38px;height:38px}
 .sg-acts{display:flex;flex-wrap:wrap;gap:var(--sp-8);width:100%}
 .sg-acts>.coops-btn{flex:1 1 auto;padding:0 12px}
+/* travado enquanto a resposta vai; o que diz "Pondo na fila…" continua cheio */
+.ds-card[data-pending] .coops-btn:disabled{opacity:.55;cursor:default}
+.ds-card[data-pending] .coops-btn[aria-busy]{opacity:1;cursor:wait}
 /* muitas sugestões: 4 à vista (uma linha em 1280 px) e 2 no celular; o resto abre no botão */
 .sg-grid[data-closed]>:nth-child(n+5){display:none}
 .sg-more[data-few]{display:none}
