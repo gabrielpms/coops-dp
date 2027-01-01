@@ -5,8 +5,8 @@ import type { AvatarConfig } from '../avatar/Avatar';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { BannerIcon } from '@/components/ds/icons/AdminIcons';
 
-export type BannerView = 'admin' | 'me' | 'lid' | 'hab' | 'dados' | 'usr' | 'int' | 'pos';
-export const BANNER_BG: Record<BannerView, string> = { pos: 'var(--deck-agente)', int: 'var(--deck-saude)', usr: 'var(--lilac-300)', admin: 'var(--lilac-300)', me: 'var(--deck-agente)', lid: 'var(--deck-skills)', hab: 'var(--deck-brain)', dados: 'var(--deck-saude)' };
+export type BannerView = 'admin' | 'me' | 'lid' | 'hab' | 'dados' | 'usr' | 'int' | 'pos' | 'uso';
+export const BANNER_BG: Record<BannerView, string> = { uso: 'var(--paper)', pos: 'var(--deck-agente)', int: 'var(--deck-saude)', usr: 'var(--lilac-300)', admin: 'var(--lilac-300)', me: 'var(--deck-agente)', lid: 'var(--deck-skills)', hab: 'var(--deck-brain)', dados: 'var(--deck-saude)' };
 
 /** Banner da Administração: o OpenDeckBanner com a cor e o ícone de cada área e o avatar de quem está logado. */
 export function AdminBanner({ view, title, desc, back, meAvatar, onMe, cta }: {
