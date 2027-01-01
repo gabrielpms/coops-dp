@@ -102,12 +102,34 @@ async function outros() {
   await p.keyboard.press('Escape'); ok('5 ao fechar, está na lista de arquivados', await naLista(p, arq) && /Arquivados/.test(await aba(p)) && await salvo(p) === 'CHECKIN', await aba(p));
   a = await toca(p, N.promo, 'De Pleno para Sênior'); c = await carta(p); ok('8 promoção abre em foco, no comentário novo', a && c.avista && c.selos.length === 1, c); await p.screenshot({ path: S + 'promocao.png' });
   const r = (await joana.api('GET', '/api/notifications')).t; ok('8 a caixa não diz o tipo, o título nem o registro', !r.includes(promo) && !/Sênior|PROMOCAO|promoção/i.test(r));
-  for (const [n, q] of [['de outra pessoa', N.teo.id], ['que não existe', 'nao-existe'], ['repetida', `${N.longo.id}&novidade=${N.curto.id}`], ['vazia', '']]) { await vai(p, `${joana.page}/eventos?novidade=${q}`); ok(`9 novidade ${n}: lista normal`, await p.getByRole('heading', { name: 'Registros' }).isVisible() && await p.locator('.coops-focus').count() === 0 && /Check-in/.test(await aba(p))); }
+  for (const [n, q] of [['de outra pessoa', N.teo.id], ['que não existe', 'nao-existe'], ['repetida', `${N.longo.id}&novidade=${N.curto.id}`], ['vazia', ''], ['com caractere nulo', '%00']]) { await vai(p, `${joana.page}/eventos?novidade=${q}`); ok(`9 novidade ${n}: lista normal`, await p.getByRole('heading', { name: 'Registros' }).isVisible() && await p.locator('.coops-focus').count() === 0 && /Check-in/.test(await aba(p))); }
   await vai(p, joana.page); await p.locator(`a[href="${joana.page}/eventos"]`).first().click(); await p.waitForURL('**/eventos'); await assentada(p); ok('10 pelo perfil, abre a lista no filtro salvo', await p.locator('.coops-focus').count() === 0 && /Check-in/.test(await aba(p)));
   await vai(p, `${joana.page}/eventos?novidade=${N.curto.id}`); await parada(p); c = await carta(p); ok('1 endereço aberto em outra aba: abre no comentário novo', c.avista && c.foco === 'novo' && await until(async () => (await carta(p)).url === ''), c); await p.keyboard.press('Escape'); await naLista(p, curto);
   await p.evaluate(() => window.next.router.refresh()); await p.waitForTimeout(1200); ok('6 outra aba: a atualização da tela não abre de novo', await p.locator('.coops-focus').count() === 0 && new URL(p.url()).search === '');
   const m = await abre(lia); await vai(m, `${teo.page}/eventos?novidade=${N.longo.id}`); ok('9 novidade de outro perfil: lista normal', await m.getByRole('heading', { name: 'Registros' }).isVisible() && await m.locator('.coops-focus').count() === 0 && !(await m.content()).includes(longo));
   await Promise.all([p, m].map((x) => x.context().close()));
+}
+
+// ---------------------------------------------------------------- Voltar do navegador e novo registro começado enquanto a novidade chega
+async function encontros() {
+  const p = await abre(joana, {}, 'PROMOCAO'), rola = () => p.evaluate(() => { scrollTo({ top: 0, behavior: 'instant' }); scrollTo({ top: 300, behavior: 'instant' }); return document.body.style.overflow !== 'hidden' && scrollY > 0; });
+  const fechada = async () => { await p.waitForTimeout(1200); return await p.locator('.coops-focus').count() === 0 && await p.getByRole('heading', { name: 'Registros' }).isVisible(); };
+  await vai(p, joana.page); await toca(p, N.longo, 'Prioridades do trimestre'); await p.keyboard.press('Escape'); await naLista(p, longo);
+  await p.locator(`a[href="${joana.page}"]`).first().click(); await p.waitForURL((u) => u.pathname === joana.page); await assentada(p); await p.goBack(); await p.waitForURL((u) => u.pathname === `${joana.page}/eventos`);
+  ok('6 Voltar do navegador, vindo do perfil: não abre de novo', await fechada()); ok('4 Voltar: o filtro salvo é o de antes', /Promoção/.test(await aba(p)), await aba(p));
+  ok('6 depois do Voltar, tocar na mesma novidade abre', await toca(p, N.longo, 'Prioridades do trimestre')); await p.keyboard.press('Escape'); await naLista(p, longo);
+  await toca(p, N.curto, 'Ritmo da semana'); await p.keyboard.press('Escape'); await naLista(p, curto); await p.goBack(); ok('6 Voltar depois de duas novidades em Registros: não abre de novo', await fechada());
+  // a resposta da novidade demora, e a pessoa começa um registro nesse meio-tempo
+  await p.route((u) => u.searchParams.has('novidade'), async (r) => { const q = await r.fetch(); await new Promise((f) => setTimeout(f, 3000)); await r.fulfill({ response: q }).catch(() => {}); });
+  await p.locator('.coops-nvb').click(); await p.locator(`.coops-nvc[href$="novidade=${N.longo.id}"]`).click(); await until(async () => await p.locator('.coops-sheet').count() === 0);
+  await p.getByRole('button', { name: '+ Registro' }).click(); const campo = p.getByLabel('Título do registro'); await campo.fill('Escrito antes'); const aberto = await p.locator('.coops-focus').count() === 0;
+  // continua a escrever até a chegada: a última letra é de menos de 600 ms antes, sem tempo para o salvamento automático
+  let texto = 'Escrito antes'; while (await p.locator('.coops-focus').count() === 0 && texto.length < 200) { await campo.press('a', { timeout: 300 }).then(() => { texto += 'a'; }, () => {}); await p.waitForTimeout(80); }
+  await parada(p); const c = await carta(p); ok('7 a novidade chega com um novo registro aberto: o registro toma o lugar dele', aberto && await p.locator('.coops-sheet').count() === 0 && c.foco === 'novo' && c.avista, c);
+  await p.keyboard.press('Escape'); ok('6 ao fechar, a carta está na lista e a página rola', await naLista(p, longo) && await rola());
+  const guardado = await until(async () => { const d = await db.draft.findFirst({ where: { userId: joana.uid, scope: 'event:FEEDBACK', entityId: joana.pid } }); return d?.payload?.form?.title?.length >= texto.length - 1 && d.payload.form.title; }, 5000);
+  await p.getByRole('button', { name: '+ Registro' }).click(); const volta = await campo.inputValue(); ok('o rascunho guarda o que foi escrito até a chegada, na tela e no banco', volta.length >= texto.length - 1 && volta === guardado, { texto, volta, guardado });
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300); ok('a página rola depois de fechar o novo registro', await rola()); await p.context().close();
 }
 
 // ---------------------------------------------------------------- manager: só o que a pessoa escreveu é novo
@@ -137,7 +159,7 @@ async function varios() {
   }));
 }
 
-await Promise.all([ic('1280', {}), ic('390', { viewport: { width: 390, height: 844 }, hasTouch: true }), outros()]);
+await Promise.all([ic('1280', {}), ic('390', { viewport: { width: 390, height: 844 }, hasTouch: true }), outros(), encontros()]);
 await manager(); await varios();
 console.log('ERROS NO CONSOLE:', errors.length ? [...new Set(errors)] : 'nenhum'); console.log(bad ? `${bad} FALHAS` : 'TUDO CERTO');
 await br.close(); await db.$disconnect(); process.exitCode = bad || errors.length ? 1 : 0;

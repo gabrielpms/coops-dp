@@ -1,7 +1,7 @@
 # A novidade abre o registro certo
 
 Status: teste
-Pedido em: 01/01/2027 · Branch: claude/project-thread-44kmvq · PR:
+Pedido em: 01/01/2027 · Branch: claude/project-thread-44kmvq · PR: https://github.com/gabrielpms/coops-dp/pull/209
 
 ## Pedido
 

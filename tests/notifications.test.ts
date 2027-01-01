@@ -198,43 +198,50 @@ describe('novidades · rotas', () => {
 });
 
 describe('novidades · a chegada no registro', () => {
+  const N1 = '11111111-1111-4111-8111-111111111111';
   const at = (min: number) => new Date(Date.UTC(2027, 0, 1, 12, min));
-  const nota = (o: object = {}) => { s.rows = [{ id: 'n1', userId: 'designer', personId: 'pe1', type: 'COMENTARIO', targetId: 'ev1', count: 1, lastAt: at(10), ...o }]; };
+  const nota = (o: object = {}) => { s.rows = [{ id: N1, userId: 'designer', personId: 'pe1', type: 'COMENTARIO', targetId: 'ev1', count: 1, lastAt: at(10), ...o }]; };
   const c = (id: string, min: number, authorId = 'gestor', eventId = 'ev1') => ({ id, eventId, authorId, createdAt: at(min) });
   beforeEach(() => { nota(); s.events = [{ id: 'ev1', personId: 'pe1', person: { userId: 'designer' } }, { id: 'ev2', personId: 'pe2', person: { userId: 'outro' } }]; s.comments = [c('c1', 1), c('c2', 2)]; });
 
   it('a dona da novidade recebe o registro e o comentário novo', async () => {
-    expect(await arrivalOf('designer', 'pe1', 'n1')).toEqual({ id: 'n1', eventId: 'ev1', newComments: ['c2'] });
+    expect(await arrivalOf('designer', 'pe1', N1)).toEqual({ id: N1, eventId: 'ev1', newComments: ['c2'] });
   });
   it('registro novo não traz comentários', async () => {
     nota({ type: 'EVENTO' });
-    expect(await arrivalOf('designer', 'pe1', 'n1')).toEqual({ id: 'n1', eventId: 'ev1', newComments: [] });
+    expect(await arrivalOf('designer', 'pe1', N1)).toEqual({ id: N1, eventId: 'ev1', newComments: [] });
   });
   it.each([
     ['de outra pessoa', { userId: 'outro' }], ['de outro perfil', { personId: 'pe2' }], ['de outro tipo', { type: 'ENTREGA' }],
-    ['que não existe', { id: 'n2' }], ['sem registro', { targetId: null }], ['de um registro excluído', { targetId: 'sumiu' }], ['com o registro de outra pessoa', { targetId: 'ev2' }],
+    ['que não existe', { id: N1.replace('1', '2') }], ['sem registro', { targetId: null }], ['de um registro excluído', { targetId: 'sumiu' }], ['com o registro de outra pessoa', { targetId: 'ev2' }],
   ])('novidade %s: nulo', async (_, o) => {
     nota(o);
-    expect(await arrivalOf('designer', 'pe1', 'n1')).toBeNull();
+    expect(await arrivalOf('designer', 'pe1', N1)).toBeNull();
+  });
+  it.each(['\0', '', 'n1', `${'1'.repeat(8)}\0`])('endereço que não é de novidade (%j): nulo, sem consultar o banco', async (id) => {
+    const { db } = await import('@/lib/db');
+    vi.mocked(db.notification.findFirst).mockClear();
+    expect(await arrivalOf('designer', 'pe1', id)).toBeNull();
+    expect(db.notification.findFirst).not.toHaveBeenCalled();
   });
   it('conta só os últimos `count` de outras pessoas neste registro, em ordem', async () => {
     nota({ count: 2 });
     s.comments = [c('c1', 1), c('c2', 2), c('meu', 3, 'designer'), c('c3', 4), c('meu2', 5, 'designer'), c('fora', 6, 'gestor', 'ev2')];
-    expect((await arrivalOf('designer', 'pe1', 'n1'))?.newComments).toEqual(['c2', 'c3']);
+    expect((await arrivalOf('designer', 'pe1', N1))?.newComments).toEqual(['c2', 'c3']);
   });
   it('quem não é a pessoa do perfil só recebe os comentários dela, e não os de outro manager', async () => {
     nota({ userId: 'gestor', count: 2 });
     s.comments = [c('c1', 1, 'designer'), c('meu', 2), c('c2', 3, 'designer'), c('c3', 4, 'designer'), c('caio', 5, 'outro-gestor')];
-    expect((await arrivalOf('gestor', 'pe1', 'n1'))?.newComments).toEqual(['c2', 'c3']);
+    expect((await arrivalOf('gestor', 'pe1', N1))?.newComments).toEqual(['c2', 'c3']);
   });
   it('perfil sem conta: abre o registro, sem comentário novo', async () => {
     nota({ userId: 'gestor' }); s.events[0].person.userId = null;
-    expect(await arrivalOf('gestor', 'pe1', 'n1')).toEqual({ id: 'n1', eventId: 'ev1', newComments: [] });
+    expect(await arrivalOf('gestor', 'pe1', N1)).toEqual({ id: N1, eventId: 'ev1', newComments: [] });
   });
   it('o comentário gravado no instante de `lastAt` entra; o posterior, não', async () => {
     nota({ count: 2 });
     s.comments = [c('c1', 1), c('c2', 10), c('c3', 11)];
-    expect((await arrivalOf('designer', 'pe1', 'n1'))?.newComments).toEqual(['c1', 'c2']);
+    expect((await arrivalOf('designer', 'pe1', N1))?.newComments).toEqual(['c1', 'c2']);
   });
   it('promoção e mérito: a lista leva à novidade, sem o identificador do registro', async () => {
     s.rows = [];

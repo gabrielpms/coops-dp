@@ -33,6 +33,8 @@ const feedbackAuthor = (e: EventView) => `${e.selfRecorded ? `Registrado por ${e
 /** "CHECK-IN · 28 DEZ", no topo da carta aberta. */
 const kicker = (e: EventView) => `${EVENT_TYPE_LABEL[e.type].toUpperCase()} · ${e.date.slice(8, 10)} ${MONTHS[Number(e.date.slice(5, 7)) - 1]}${e.archived ? ' · ARQUIVADO' : ''}`;
 const LS = 'coops.filter.eventos';
+/** Chegadas que já abriram o registro: no Voltar do navegador, o Next devolve a página guardada, com o mesmo objeto. */
+const opened = new WeakSet<Arrival>();
 
 export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, isManager, events, arrival, drafts, retomada }: {
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null }; /** avatar do líder da pessoa (sem líder, o dela mesma) */ leaderAvatar: AvatarConfig | null; projectId: string; isOwn: boolean; isManager: boolean; events: EventView[]; /** a novidade que trouxe a pessoa até aqui */ arrival: Arrival | null; drafts: Record<string, EventDraft | null>; /** o que o último check-in deixou em aberto (só para o manager) */ retomada: Retomada | null;
@@ -57,13 +59,14 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
   useLayoutEffect(() => {
     let f = filter;
     if (!loaded.current) { loaded.current = true; try { f = localStorage.getItem(LS) || f; } catch {} }
-    const e = arrival && events.find((x) => x.id === arrival.eventId);
+    const fresh = arrival && !opened.has(arrival) ? arrival : null;
+    const e = fresh && events.find((x) => x.id === fresh.eventId);
     if (e && !(f === 'arquivados' ? e.archived : !e.archived && (f === 'todos' || f === e.type))) f = e.archived ? 'arquivados' : 'todos';
     if (f !== filter) setFilter(f);
-    if (e) setLanding(arrival);
-    if (!arrival) return;
+    if (e) setLanding(fresh);
+    if (!fresh) return;
     // depois da montagem, quando o Next já acompanha o histórico: senão refresh() pediria a novidade de novo
-    const t = window.setTimeout(() => { const u = new URL(window.location.href); u.searchParams.delete('novidade'); window.history.replaceState(null, '', u); }, 0);
+    const t = window.setTimeout(() => { opened.add(fresh); const u = new URL(window.location.href); u.searchParams.delete('novidade'); window.history.replaceState(null, '', u); }, 0);
     return () => window.clearTimeout(t);
     // só `arrival`: a mesma novidade, tocada de novo, chega em outro objeto
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -82,6 +85,7 @@ export function EventosClient({ user, person, leaderAvatar, projectId, isOwn, is
     if (!el) return;
     el.scrollIntoView({ block: 'center', behavior: 'instant' });
     el.focus({ preventScroll: true });
+    setSheet(null); // um novo registro começado enquanto a novidade chegava: o rascunho fica guardado
     openCard(landing.eventId, el, landing.newComments);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [landing]);

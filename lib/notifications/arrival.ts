@@ -3,8 +3,11 @@ import { db } from '../db';
 /** O registro que a novidade abre. `id` é o da novidade: outro valor é outra chegada. `newComments` vem do mais antigo para o mais novo. */
 export type Arrival = { id: string; eventId: string; newComments: string[] };
 
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
 /** De uma novidade para o registro dela. Nulo em qualquer desencontro, sem dizer qual: o endereço pode ter vindo de outra pessoa. */
 export async function arrivalOf(userId: string, personId: string, id: string): Promise<Arrival | null> {
+  if (!UUID.test(id)) return null; // vem do endereço: o banco recusa com erro o que não é texto comum, como %00
   const n = await db.notification.findFirst({ where: { id, userId, personId, type: { in: ['EVENTO', 'COMENTARIO'] } }, select: { id: true, type: true, targetId: true, count: true, lastAt: true } });
   if (!n?.targetId) return null;
   const event = await db.personEvent.findFirst({ where: { id: n.targetId, personId }, select: { id: true, person: { select: { userId: true } } } });
