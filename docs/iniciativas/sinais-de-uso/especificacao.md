@@ -1,6 +1,6 @@
 # Contar os sinais de uso
 
-Status: desenvolvimento
+Status: pronto para merge
 Pedido em: 01/01/2027 · Branch: claude/project-thread-2wzi4i · PR: 
 
 ## Pedido
@@ -143,3 +143,4 @@ export function isCoopsTeam(user: { email: string; managedLogin: boolean }): boo
 - 01/01/2027 (PM): um item que continua em vários check-ins conta uma vez em cada um. Assim o número responde "do que voltou à conversa, quanto andou?". A tela explica isso.
 - 01/01/2027 (PM): a data padrão de um registro era calculada em UTC e, depois das 21h, já era o dia seguinte. Corrigido aqui em `EventDeck.tsx`, porque mudava o mês do check-in.
 - 01/01/2027 (PM): passar o projeto a outro dono ou excluir uma conta muda os meses passados, porque a Coops não guarda quem era o dono antes. Aceito.
+- 01/01/2027 (PM): depois do parecer, entraram os dois ajustes do designer (comparação junto do título e duas frases do painel) e a variável no ambiente de teste. O roteiro passou de novo, com "Toda a Coops".

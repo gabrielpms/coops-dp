@@ -28,8 +28,10 @@ function Signal({ title, icon, months, parts, label, noneLabel, what, none, foot
     <Card as="article" size="grow" bg={LILAC} className="us-card coops-enter ad-hv coops-icdemo" aria-labelledby={id}>
       <CardTop icon={icon} big={now.total ? String(now.n) : '–'} bigLabel={now.total ? label : noneLabel} />
       <CardKicker>{current.name.toUpperCase()} DE {current.y} · ATÉ HOJE</CardKicker>
-      <h2 id={id}><CardTitle>{title}</CardTitle></h2>
-      <span className="us-before">Em {monthOf(months[last - 1]).name}: {before.total ? <>{before.n} de {before.total}<span className="us-sr"> {what}</span></> : 'sem registro'}</span>
+      <div className="us-head">
+        <h2 id={id}><CardTitle>{title}</CardTitle></h2>
+        <span className="us-before">Em {monthOf(months[last - 1]).name}: {before.total ? <>{before.n} de {before.total}<span className="us-sr"> {what}</span></> : 'sem registro'}</span>
+      </div>
       <UsageBars label="Últimos seis meses" bars={months.map((iso, i) => {
         const m = monthOf(iso), { n, total } = parts[i], isNow = i === last;
         return { label: m.short, note: isNow ? 'até hoje' : m.january ? String(m.y) : undefined, n, total, now: isNow, text: `${m.name} de ${m.y}${isNow ? ', até hoje' : ''}: ${total ? `${n} de ${total} ${what}` : none}` };
@@ -67,9 +69,9 @@ function Signals({ usage, all }: { usage: Usage; all: boolean }) {
 
 /** Cada frase repete uma regra de lib/usage.ts: mudou lá, muda aqui. */
 const HOW: [string, string][] = [
-  [TITLES.checkins, 'Cada pessoa conta uma vez por projeto, mesmo com dois check-ins. O total é quem estava no projeto em algum momento do mês, a partir do cadastro nele, ou teve check-in no mês. Inclui quem já saiu. O dono do projeto não entra. Os 30 dias sem check-in valem para quem está no projeto hoje; quem nunca teve um conta desde o cadastro.'],
+  [TITLES.checkins, 'Cada pessoa conta uma vez por projeto, mesmo com dois check-ins. O total é quem estava no projeto em algum momento do mês, contando do cadastro da pessoa no projeto, ou teve check-in no mês. Inclui quem já saiu. O dono do projeto não entra. Os 30 dias sem check-in valem para quem está no projeto hoje. Para quem nunca teve check-in, eles começam no cadastro.'],
   [TITLES.items, 'São os pedidos e combinados que voltaram em um check-in do mês. A barra mostra os que foram feitos. Um item que continua volta no check-in seguinte e conta de novo, uma vez em cada um. Check-ins registrados antes de 29/12/2026 não guardavam a retomada e ficam fora deste sinal.'],
-  [TITLES.initiatives, 'O total são as encerradas no mês, sem as canceladas. Contam as que têm mais de uma pessoa e resultado: veio, veio em parte ou não veio. “Ainda é cedo” ou sem resposta não vale como resultado. Se ele for registrado depois, muda o número do mês do encerramento. Iniciativa reaberta sai da conta.'],
+  [TITLES.initiatives, 'O total são as encerradas no mês, sem as canceladas. Contam as que têm mais de uma pessoa e resultado: veio, veio em parte ou não veio. “Ainda é cedo” ou sem resposta não vale como resultado. Se o resultado for registrado depois, o número do mês do encerramento muda. Iniciativa reaberta sai da conta.'],
   ['Como ler as barras', 'A altura toda é o total do mês. Barra sem preenchimento é zero. Traço é mês sem nada a contar. Listras são o mês em andamento, até hoje. Os meses seguem o horário de Brasília. Check-in arquivado e projeto excluído não entram, nem nos meses que já passaram.'],
 ];
 

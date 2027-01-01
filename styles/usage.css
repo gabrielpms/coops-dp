@@ -5,8 +5,9 @@
 .us-card .ds-card-kicker{margin-top:var(--sp-8)}
 .us-card .ds-card-foot{margin-top:auto}
 .us-card h2{margin:0;font:inherit}
-/* as barras das três cartas ficam na mesma linha, com título de uma ou duas linhas */
-@media (min-width:768px){.us-card .ds-card-title{min-height:2.4em}}
+.us-head{display:flex;flex-direction:column;gap:var(--sp-10)}
+/* as barras das três cartas ficam na mesma linha: a altura reservada é a do título de duas linhas mais a comparação */
+@media (min-width:768px){.us-head{min-height:calc(2.4 * var(--fs-20) + var(--sp-10) + 1.4 * var(--fs-14))}}
 .us-before{font-size:var(--fs-14);font-weight:600;line-height:1.4}
 .us-empty{max-width:300px;font-size:var(--fs-14);line-height:1.5}
 .us-bars{list-style:none;margin:var(--sp-6) 0 var(--sp-4);padding:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--sp-6);font-family:var(--font-mono);font-size:var(--fs-11);line-height:1.3;text-align:center}

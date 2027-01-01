@@ -28,6 +28,8 @@ Ideias do PM para a Coops, à espera da decisão do Gabriel. O que ele aceita vi
 | 32 | **"1 skill", no singular** | Manager e IC | A carta vazia de Skills diz "1 skills do projeto" quando há uma só. | Pequeno | Revisão do designer em `acertos-perfil` |
 | 33 | **Sugerir direto da skill com nota baixa** | Manager | O manager dá a nota em Skills e precisa ir ao Brain gym para indicar o que estudar. Abrir a sugestão dali, já ligada à skill, junta os dois passos. | Pequeno | `docs/iniciativas/sugerir-conteudo/especificacao.md` |
 | 34 | **"Estudando" com o mesmo número no perfil e no Brain gym** | IC e manager | O perfil conta como "estudando" também o que ainda está na fila, com 0%; o Brain gym separa os dois. | Pequeno | Revisão do designer em `sugerir-conteudo` |
+| 35 | **Ver o detalhe de cada mês em Sinais de uso** | Manager e equipe da Coops | O que continua, o que não vale mais e cada parte das iniciativas só aparecem no mês atual. No começo do mês, falta o detalhe do último mês completo. | Pequeno | `docs/iniciativas/sinais-de-uso/qa.md` |
+| 36 | **Ir de Sinais de uso para Time** | Manager | A tela diz quantas pessoas estão há 30 dias ou mais sem check-in, mas não leva a elas. Time já tem o filtro "Precisam de atenção". | Pequeno | `docs/iniciativas/sinais-de-uso/qa.md` |
 
 O que já entrou na fila ou foi entregue saiu desta tabela.
 
