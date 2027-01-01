@@ -16,6 +16,11 @@
 .tw-calnav:hover{background:color-mix(in srgb, var(--ink-900) 10%, transparent)!important}
 .tw-calnav:active{transform:scale(.92)}
 @media (prefers-reduced-motion:reduce){.tw-day,.tw-calnav{transition:none}}
+/* no celular, o calendário vai de ponta a ponta da carta (28 px de respiro), para o dia ter 44 px */
+@media (max-width:520px){
+  .coops-wz-card .tw-cal{margin:0 -28px;border-left:0!important;border-right:0!important;border-radius:0!important;padding:12px 4px!important}
+  .coops-wz-card .tw-cal>div{gap:0!important}
+}
 .tw-mk{position:absolute;left:50%;top:50%;width:52px;height:46px;margin:-23px 0 0 -26px;overflow:visible;z-index:1;pointer-events:none}
 .tw-mk path{stroke-dasharray:170;stroke-dashoffset:170;animation:twDraw .55s cubic-bezier(.6,0,.3,1) forwards}
 @keyframes twDraw{to{stroke-dashoffset:0}}
@@ -277,12 +282,12 @@ li:last-child>.s11-sep{display:none}
 .s11-mini{position:relative;width:92px;height:112px;box-sizing:border-box;border-radius:14px;border:2px solid var(--ink-900);color:var(--ink-900);padding:9px;display:flex;flex-direction:column;gap:4px;text-align:left;font-family:inherit;cursor:pointer;transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s}
 .s11-mini:hover{transform:translateY(-6px)}
 .s11-mini[aria-selected="true"]{transform:translateY(-10px);box-shadow:0 0 0 3px var(--ink-900),0 0 0 6px var(--lilac-300)}
-.s11-minit{margin-top:auto;font-size:10.5px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.s11-minit{margin-top:auto;font-size:11px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 @media (max-width:900px){
 .s11-fanwrap{--sp:46px;height:360px}.s11-fan{width:190px;height:270px;margin-left:-95px;top:20px;padding:14px}.s11-fanbody{display:none}
 .s11-stage{grid-template-columns:1fr 1fr;gap:12px}.s11-focus{grid-column:1/-1;grid-row:1}.s11-side{position:static;margin:0;height:auto;min-height:64px;flex-direction:row}.s11-sidetx,.s11-key{display:none}.s11-side .s11-ico{width:26px;height:26px}
 .s11-kpis{grid-template-columns:1fr 1fr}.s11-kpis>:last-child{grid-column:1/-1}
-section[role=dialog]{padding-left:16px!important;padding-right:16px!important}.s11-dock{margin:8px -16px -40px;padding:12px 16px 22px;gap:8px}.s11-pile{flex:0 0 auto}.s11-stk{display:none}.s11-mini{width:52px;height:70px;padding:6px}.s11-minit{display:none}.s11-mk{top:auto!important;bottom:5px;right:5px!important;width:15px!important;height:15px!important;font-size:8px!important}.s11-minis{gap:6px}}
+section[role=dialog]{padding-left:16px!important;padding-right:16px!important}.s11-dock{margin:8px -16px -40px;padding:12px 16px 22px;gap:8px}.s11-pile{flex:0 0 auto}.s11-stk{display:none}.s11-mini{width:52px;height:70px;padding:6px}.s11-minit{display:none}.s11-mk{top:auto!important;bottom:5px;right:5px!important;width:15px!important;height:15px!important;font-size:11px!important}.s11-minis{gap:6px}}
 @media (prefers-reduced-motion:reduce){.s11-fan,.s11-focus,.s11-mini,.s11-side,.s11-btn,#s11-fbody>*,.s11-stk{animation:none!important;transition:none!important}}
 /* ── Coops12-Deck-Eventos.dc.html ── */
 #fb-file:focus-visible + .fb-drop { outline: 3px solid var(--ink-900); outline-offset: 3px; }
@@ -507,14 +512,15 @@ section[role=dialog]{padding-left:16px!important;padding-right:16px!important}.s
 .coops-focus .coops-fx-foot{position:sticky;bottom:var(--fx-sb,0px);z-index:5;background:var(--fbg);padding-bottom:2px;box-shadow:0 -12px 12px -12px color-mix(in srgb, var(--ink-900) 28%, transparent),0 28px 0 var(--fbg)}
 /* o fixo para no respiro de 28 px da carta: a sombra cheia cobre essa faixa, onde o texto rolado aparecia */
 /* ── Coops14-BrainGym.dc.html ── */
-.bg-blk{transition:transform .18s cubic-bezier(.34,1.56,.64,1),background-color .16s ease}
+/* o botão é a área de toque; o <span> dentro dele é o desenho */
+.bg-blk{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}.bg-blk>span{transition:background-color .16s ease}
 .bg-blk:hover{transform:translateY(-3px)}
 .bg-blk:active{transform:scale(.9)}
 .bg-step{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
 .bg-step:hover{transform:translateY(-2px)}
 .bg-step:active{transform:scale(.92)}
 .bg-blk:focus-visible,.bg-step:focus-visible{outline:3px solid var(--ink-900);outline-offset:2px}
-@media (prefers-reduced-motion: reduce){.bg-blk,.bg-step{transition:none!important;transform:none!important}}
+@media (prefers-reduced-motion: reduce){.bg-blk,.bg-blk>span,.bg-step{transition:none!important;transform:none!important}}
 .bgi *{transform-box:fill-box}
 .coops-card:is(:hover,:focus-within) .bgi-pg{animation:bgiPg 1.8s cubic-bezier(.45,0,.55,1) infinite}
 .bgi-pg{transform-origin:0 50%}

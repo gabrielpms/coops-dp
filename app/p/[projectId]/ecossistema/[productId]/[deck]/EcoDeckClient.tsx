@@ -81,7 +81,7 @@ export function EcoDeckClient({ user, isManager, projectId, product, deck, cards
         <div ref={gridRef} style={gridStyle}>
           {shown.map((c) => { const f = cardFace(c, cycle); return (
             <Card key={c.id} data-card-id={c.id} className="coops-card coops-enter" bg={m.bg} aria-label={`Ver ${m.noun.toLowerCase()}: ${c.title}`} onClick={(e) => setFocus({ id: c.id, rect: e.currentTarget.getBoundingClientRect() })}>
-              <CardTop icon={<EcoIcon name={ecoCardIcon(deck, c.kind)} />} big={f.big} bigLabel={f.bigLabel}>{f.tag && <span style={{ ...label(10), fontWeight: 700, border: '1.5px dashed var(--ink-900)', borderRadius: f.tag.length > 22 ? 'var(--r-12)' : 'var(--r-pill)', padding: '3px 8px', textAlign: 'right', overflowWrap: 'anywhere' }}>{f.tag}</span>}</CardTop>
+              <CardTop icon={<EcoIcon name={ecoCardIcon(deck, c.kind)} />} big={f.big} bigLabel={f.bigLabel}>{f.tag && <span style={{ ...label(11), fontWeight: 700, border: '1.5px dashed var(--ink-900)', borderRadius: f.tag.length > 22 ? 'var(--r-12)' : 'var(--r-pill)', padding: '3px 8px', textAlign: 'right', overflowWrap: 'anywhere' }}>{f.tag}</span>}</CardTop>
               <CardKicker>{f.kicker}</CardKicker>
               <CardTitle>{f.title}</CardTitle>
               {c.description && <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.45, flex: 'none', ...clamp(c.scoreNow || c.title.length > 60 ? 2 : 3) }}>{c.description}</span>}

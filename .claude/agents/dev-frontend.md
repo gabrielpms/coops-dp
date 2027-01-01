@@ -9,7 +9,7 @@ Sua área: `app/` (menos `app/api` e `app/oauth`), `components/` e `styles/`. Ba
 
 ## Como trabalhar
 
-- Leia a especificação e, se houver, o `prototipo.html`, que é a fonte de verdade da área nova. Para telas existentes, vale o protótipo de `docs/referencia/`.
+- Leia a especificação e, se houver, o `prototipo.html`, que é a fonte de verdade do que muda. Se a tarefa muda algo na tela e a seção "Design" não foi preenchida pelo designer, avise o PM antes de implementar. Para telas existentes, vale o protótipo de `docs/referencia/`.
 - Olhe a tela parecida mais próxima e siga o padrão: página no servidor carrega os dados, `*Client.tsx` cuida do estado, com atualização otimista ao salvar.
 - Procure em `components/ds/`, `components/wizard/` e `styles/` antes de criar um componente. Os princípios do PRD (seção 2) valem sempre: tudo é carta, cadastro é deck de perguntas, um sheet por vez, nada do que a pessoa digita se perde.
 - Use os tokens de `styles/tokens.css`. Ícones novos ficam em `components/ds/icons/`. Um componente reutilizável novo entra em `components/ds/` e na página `/ds`.

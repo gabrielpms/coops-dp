@@ -69,7 +69,7 @@ for (const [id, add, f, face, rotulo] of DECKS) {
   const c = p.locator(`[data-card-id][aria-label$="${f.titulo}"]`); await c.waitFor(); await p.waitForTimeout(1400); await p.reload(); await c.waitFor();
   const t = await txt(c); ok(`${id}: carta salva e mantida`, face.test(t), t);
   await c.click(); await p.waitForSelector(modal); const m = await txt(p.locator(modal));
-  ok(`${id}: carta em foco`, m.includes(rotulo) && m.includes(`Detalhe de ${id}.`) && m.includes('PRODUTO Nimbo Conta') && (id !== 'indicadores' || m.includes('Falta subir de 42% para 55% 76% da meta do ciclo') && m.includes('MELHORA Subindo')) && (id !== 'dims' || m.includes('Hoje 3 · alvo 5 · faltam 2 pontos')), m);
+  ok(`${id}: carta em foco`, m.includes(rotulo) && m.includes(`Detalhe de ${id}.`) && m.includes('Produto Nimbo Conta') && (id !== 'indicadores' || m.includes('Falta subir de 42% para 55% 76% da meta do ciclo') && m.includes('Melhora Subindo')) && (id !== 'dims' || m.includes('Hoje 3 · alvo 5 · faltam 2 pontos')), m);
 }
 
 // ---- direção do indicador: o que cai, com rascunho retomado, e o que já existia sem direção
@@ -80,11 +80,11 @@ const guardado = p.waitForResponse((r) => r.url().includes('/api/drafts') && (r.
 await p.keyboard.press('Escape'); await p.waitForSelector(sheet, { state: 'detached' }); await p.waitForLoadState('networkidle'); await p.reload(); await p.waitForLoadState('networkidle'); await p.click('button:text-is("+ Indicador")');
 ok('direção volta no rascunho', await p.locator(`${card} [role=radio]:text-is("Caindo")`).getAttribute('aria-checked') === 'true');
 await next(); ok('resumo diz que melhora caindo', (await txt(p.locator(card))).includes('Diário · melhora caindo · meta 5%')); await p.click('button:text-is("Colocar no deck")'); await p.waitForSelector('[data-card-id][aria-label$="Contas canceladas"]'); await p.waitForTimeout(1400);
-let ind = await abrir(p, 'Contas canceladas'); ok('caindo: 8% com meta 5%', ind.includes('Falta cair de 8% para 5%') && !ind.includes('da meta do ciclo') && ind.includes('MELHORA Caindo') && !ind.includes(convite) && await barra(p) === '63%', ind); await p.screenshot({ path: S + '5-caindo.png' });
+let ind = await abrir(p, 'Contas canceladas'); ok('caindo: 8% com meta 5%', ind.includes('Falta cair de 8% para 5%') && !ind.includes('da meta do ciclo') && ind.includes('Melhora Caindo') && !ind.includes(convite) && await barra(p) === '63%', ind); await p.screenshot({ path: S + '5-caindo.png' });
 await p.click('button:text-is("Editar carta")'); await next(); await p.fill('#eco-value', '3%'); await next(); await p.click('button:text-is("Salvar carta")'); await p.waitForSelector(sheet, { state: 'detached' });
-ind = await abrir(p, 'Contas canceladas'); ok('caindo: 3% bate a meta, e a edição mantém a direção', ind.includes('Meta atingida') && ind.includes('MELHORA Caindo') && await barra(p) === '100%', ind);
+ind = await abrir(p, 'Contas canceladas'); ok('caindo: 3% bate a meta, e a edição mantém a direção', ind.includes('Meta atingida') && ind.includes('Melhora Caindo') && await barra(p) === '100%', ind);
 await call(p, 'POST', `/api/products/${pid}/cards`, { deck: 'indicadores', kind: 'Mensal', title: 'Indicador antigo', value: '3%', target: '5%' });
-ind = await abrir(p, 'Indicador antigo'); ok('sem direção: leitura de antes e convite ao manager', ind.includes('60% da meta do ciclo') && !ind.includes('Falta') && !ind.includes('MELHORA') && ind.includes(convite) && await barra(p) === '60%', ind);
+ind = await abrir(p, 'Indicador antigo'); ok('sem direção: leitura de antes e convite ao manager', ind.includes('60% da meta do ciclo') && !ind.includes('Falta') && !ind.includes('Melhora ') && ind.includes(convite) && await barra(p) === '60%', ind);
 await p.click('button:text-is("Editar carta")'); await next(2); await p.click('button:text-is("Salvar carta")'); await p.waitForSelector(sheet, { state: 'detached' });
 ind = await abrir(p, 'Indicador antigo'); ok('sem direção: editar sem escolher não perde nada', ind.includes('60% da meta do ciclo') && ind.includes(convite), ind);
 

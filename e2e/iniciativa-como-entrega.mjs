@@ -1,6 +1,6 @@
 // Iniciativa como entrega desde a criação (docs/iniciativas/iniciativa-como-entrega): a entrega de cada participante, da criação ao encerramento, pela API.
 // Uma parte só: node e2e/iniciativa-como-entrega.mjs concluir. Os números entre parênteses são os critérios de aceite.
-import { BASE, confere, db, dona, joana, pessoa, pr, roda, st, teo } from './apoio/iniciativas.mjs';
+import { ate, BASE, confere, db, dona, joana, pessoa, pr, roda, st, teo } from './apoio/iniciativas.mjs';
 
 const igual = (nome, veio, quer) => confere(nome, JSON.stringify(veio), JSON.stringify(quer));
 for (const [w, nome] of [[dona, 'Marina Alves'], [joana, 'Joana Reis'], [teo, 'Téo Martins']]) w.pid = (await db.person.findFirstOrThrow({ where: { projectId: pr, name: nome } })).id;
@@ -75,6 +75,49 @@ async function concluir() {
   confere('finalizar ao mesmo tempo: um vale', rs.slice(0, 3).filter((r) => r.status === 200).length, 1); igual('e cada pessoa segue com uma só', [(await de(joana, dois)).length, (await de(teo, dois)).length], [1, 1]);
 }
 
+/** As Novidades do cancelamento (docs/iniciativas/aviso-de-cancelamento). Os números com "A" são os critérios daquela especificação. */
+async function avisos() {
+  const chave = (id) => ({ groupKey: `iniciativa-cancelada:${id}` }), naoLidas = (id) => db.notification.count({ where: { ...chave(id), readAt: null } });
+  const avisosDe = async (w, nome) => (await w.api('GET', '/api/notifications')).d.items.filter((n) => n.title.includes('cancelou uma iniciativa') && n.detail.endsWith(` · ${nome}`)).map((n) => [n.title, n.detail, n.href]);
+  const conta = async (w) => (await w.api('GET', '/api/notifications?count=1')).d.unread, le = (w) => w.api('POST', '/api/notifications/read', { all: true });
+  const entregas = (w) => `/p/${pr}/pessoas/${w.pid}/entregas`, mesa = (id) => `/p/${pr}/iniciativas/${id}/mesa`, QUEM = 'Joana Reis cancelou uma iniciativa', SAIU = 'A entrega saiu do seu perfil', PAUSOU = 'A sua entrega ficou pausada';
+
+  // quem recebe: a Marina não mexeu, o Téo completou. A Joana cancela, o Caio não tem conta
+  const id = await nova('Câmbio', [dona, joana, teo, caio]); await muda(teo, id, { role: 'Pesquisa' }); await cancela(id);
+  igual('(A1 e A2) quem perdeu a entrega vai à mesa; quem ficou com ela pausada, às Entregas', [await avisosDe(dona, 'Câmbio'), await avisosDe(teo, 'Câmbio')], [[[QUEM, `${SAIU} · Câmbio`, mesa(id)]], [[QUEM, `${PAUSOU} · Câmbio`, entregas(teo)]]]);
+  igual('(A3) quem cancelou e quem não tem conta não recebem', [await avisosDe(joana, 'Câmbio'), await db.notification.count({ where: chave(id) })], [[], 2]);
+  const r = await dona.ctx.request.get(BASE + mesa(id), { maxRedirects: 0 }); igual('(A1) a mesa nunca aberta abre sem redirecionar', [r.status(), (await db.initiative.findUniqueOrThrow({ where: { id } })).tableOpenedAt], [200, null]);
+  // reabrir: a lida fica, a não lida sai com o contador
+  await le(dona); const antes = await conta(teo); await reabre(id);
+  igual('(A5) reabrir apaga a não lida, e o contador acompanha; a lida fica', [await avisosDe(teo, 'Câmbio'), await conta(teo), (await avisosDe(dona, 'Câmbio')).length], [[], antes - 1, 1]);
+  await cancela(id); igual('(A5) cancelar de novo gera outra, com uma não lida por pessoa', [(await avisosDe(dona, 'Câmbio')).length, (await avisosDe(teo, 'Câmbio')).length, await naoLidas(id)], [2, 1, 2]);
+  await dona.api('DELETE', `/api/initiatives/${id}`); igual('(A6) excluir tira todas, e só fica a de exclusão', [await db.notification.count({ where: chave(id) }), (await teo.api('GET', '/api/notifications')).d.items.filter((n) => n.detail?.includes('Câmbio')).map((n) => n.title)], [0, ['Marina Alves excluiu uma iniciativa']]);
+
+  // quem não teve a entrega mudada: pausada por ela, entregue por ela, tirada antes e registrada à mão
+  const quieta = await nova('Cheque', [dona, teo]); await muda(dona, quieta, { status: 'PAUSADA' }); await muda(teo, quieta, { status: 'ENTREGUE' }); await cancela(quieta);
+  const outra = await nova('Cofrinho', [joana, dona]); await tira(dona, outra); await teo.api('POST', `/api/people/${teo.pid}/deliveries`, { title: 'A minha', status: 'EM_ANDAMENTO', initiativeId: outra }); await edita(outra, [teo]); await cancela(outra);
+  igual('(A3) já pausada, já entregue, tirada antes ou registrada à mão: ninguém recebe', [await db.notification.count({ where: chave(quieta) }), await db.notification.count({ where: chave(outra) })], [0, 0]);
+  const fora = await nova('Saiu do projeto', [dona, teo]); await db.person.update({ where: { id: teo.pid }, data: { deletedAt: new Date() } }); await cancela(fora); await db.person.update({ where: { id: teo.pid }, data: { deletedAt: null } });
+  igual('(A3) quem saiu do projeto não recebe', (await db.notification.findMany({ where: chave(fora) })).map((n) => n.personId), [dona.pid]);
+  const boas = []; for (const outcome of ['ENTREGUE', 'PARCIAL']) { const x = await nova(`Fim ${outcome}`, [dona, teo]); await fecha(x, [dona], { outcome }); boas.push(await db.notification.count({ where: chave(x) })); } igual('(A4) entregue, ou em parte, não gera aviso, nem para quem foi desmarcado', boas, [0, 0]);
+
+  // ao mesmo tempo
+  const dois = await nova('Duplo', [dona, teo, joana]), rs = await Promise.all([cancela(dois), cancela(dois)]);
+  igual('(A7) dois cancelamentos juntos: um vale, e cada pessoa tem uma Novidade', [rs.map((x) => x.status).sort(), (await db.notification.findMany({ where: chave(dois) })).map((n) => [n.personId, n.count]).sort()], [[200, 409], [[dona.pid, 1], [teo.pid, 1]].sort()]);
+  const sobras = []; for (let k = 0; k < 16; k++) { const x = await nova(`Vai e volta ${k}`, [dona, teo]); await Promise.all([cancela(x), new Promise((ok) => setTimeout(ok, k * 3)).then(() => reabre(x, dona))]); const aberta = (await db.initiative.findUniqueOrThrow({ where: { id: x } })).status === 'ABERTA', n = await naoLidas(x); sobras.push([aberta, n]); }
+  console.log('       cancelar e reabrir juntos [aberta, não lidas]:', JSON.stringify(sobras)); confere('(A5) cancelar e reabrir juntos: aberta não deixa não lida, e cancelada avisa as duas', sobras.every(([aberta, n]) => n === (aberta ? 0 : 2)));
+
+  // reaberta entre o cancelamento e a gravação do aviso: o teste segura a trava da carta (`lockGroup`) até a iniciativa reabrir
+  const meio = await nova('Reaberta no meio', [teo]), conta1 = await db.user.findUniqueOrThrow({ where: { email: teo.email } }); let fim1;
+  await db.$transaction(async (tx) => { await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`novidade|${conta1.id}|iniciativa-cancelada:${meio}`}, 0))`; fim1 = cancela(meio); confere('(A5) o cancelamento já vale antes do aviso', await ate(async () => (await db.initiative.findUniqueOrThrow({ where: { id: meio } })).status === 'ENCERRADA')); await reabre(meio, dona); }, { timeout: 15_000 });
+  igual('(A5) reaberta antes de o aviso ser gravado: ele não entra', [(await fim1).status, await db.notification.count({ where: chave(meio) })], [200, 0]);
+
+  // a Novidade não pode ser gravada
+  const falha = await nova('Sem aviso', [dona]); await db.$executeRawUnsafe(`CREATE FUNCTION coops_aviso_${st}() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW."groupKey" = 'iniciativa-cancelada:${falha}' THEN RAISE EXCEPTION 'falha de teste'; END IF; RETURN NEW; END $$`); await db.$executeRawUnsafe(`CREATE TRIGGER coops_aviso_${st} BEFORE INSERT ON "Notification" FOR EACH ROW EXECUTE FUNCTION coops_aviso_${st}()`);
+  try { igual('(A8) sem conseguir gravar a Novidade, o cancelamento vale', [(await cancela(falha)).status, (await de(dona, falha)).length, await db.notification.count({ where: chave(falha) })], [200, 0, 0]); }
+  finally { await db.$executeRawUnsafe(`DROP FUNCTION coops_aviso_${st}() CASCADE`); }
+}
+
 async function cancelar() {
   const id = await nova('Seguro', [dona, joana, teo, caio]); await muda(joana, id, { role: 'Pesquisa' }); await muda(dona, id, { status: 'PAUSADA' }); await muda(teo, id, { impact: 'Já dá sinal' }); await cancela(id);
   igual('(8) cancelar: intocada sai, completada pausa, a que a pessoa pausou fica', await estados(id, dona, joana, teo, caio), ['PAUSADA', 'PAUSADA', 'PAUSADA', '']); igual('(8) e o que ela escreveu fica', [(await de(joana, id))[0].role, (await de(teo, id))[0].impact], ['Pesquisa', 'Já dá sinal']);
@@ -82,6 +125,7 @@ async function cancelar() {
   await fecha(id, [dona, joana, teo, caio]); igual('(9) e finalizar completa as mesmas', await estados(id, dona, joana, teo, caio), ['PAUSADA', 'ENTREGUE', 'ENTREGUE', 'ENTREGUE']); await reabre(id); await cancela(id); igual('(8) cancelar depois de concluída: a intocada sai, a completada segue entregue', await estados(id, joana, teo, caio), ['ENTREGUE', 'ENTREGUE', '']);
   // pausada pelo cancelamento, e a pessoa registra o impacto antes de reabrirem: quem pausou segue sendo a Coops
   const pausa = await nova('Consórcio', [teo]); await muda(teo, pausa, { role: 'Pesquisa' }); await cancela(pausa); const [dp] = await de(teo, pausa); await teo.api('PATCH', `/api/people/${teo.pid}/deliveries/${dp.id}`, { impact: 'Ficou o aprendizado' }); await reabre(pausa); confere('(9) pausada pelo cancelamento volta a andar, mesmo se a pessoa registrou o impacto no meio', await estados(pausa, teo).then(String), 'EM_ANDAMENTO'); await fecha(pausa, [teo]); confere('(6) e finalizar a conclui', await estados(pausa, teo).then(String), 'ENTREGUE');
+  await avisos();
   // cancelar enquanto a pessoa edita: o que ela salvou nunca se perde
   for (let k = 0; k < 12; k++) { const x = await nova(`Corrida ${k}`, [teo]), [r] = await Promise.all([muda(teo, x, { role: `Papel ${k}` }), cancela(x)]), d = await db.delivery.findFirst({ where: { initiativeId: x } }); confere(`cancelar durante uma edição (${k}): ou fica com o texto dela, ou ela é avisada`, r.status === 200 ? d.role === `Papel ${k}` && !d.deletedAt : r.status === 404 && !!d.deletedAt); }
 }

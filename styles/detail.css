@@ -8,8 +8,8 @@
 /* a tag tem 34 px à vista e 44 px de toque */
 .ds-open[data-look="tag"]::after{content:"";position:absolute;inset:-6.5px 0}
 .ds-open[data-look="text"]{min-height:44px;padding:0;color:inherit;background:transparent;border:0;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
-:is(.ds-open:hover,.ds-open:focus-visible,.ds-long:hover) .ds-mark path:first-child{transform:translate(1.5px,-1.5px)}
-:is(.ds-open:hover,.ds-open:focus-visible,.ds-long:hover) .ds-mark path:last-child{transform:translate(-1.5px,1.5px)}
+:is(.ds-open:hover,.ds-open:focus-visible,.ds-long:hover,.yt:hover,.yt:focus-visible) .ds-mark path:first-child{transform:translate(1.5px,-1.5px)}
+:is(.ds-open:hover,.ds-open:focus-visible,.ds-long:hover,.yt:hover,.yt:focus-visible) .ds-mark path:last-child{transform:translate(-1.5px,1.5px)}
 .ds-card .ds-open:focus-visible{outline-color:var(--ink-900)}
 @media (prefers-reduced-motion:reduce){.ds-mark path{transition:none;transform:none!important}}
 /* lista numerada dentro da carta em foco */

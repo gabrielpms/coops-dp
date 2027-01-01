@@ -28,7 +28,7 @@ const MCP_MODEL = 'claude (usuário)';
 // Texto do agente: mantém as quebras de linha e quebra palavra longa em vez de vazar.
 const PROSE = { whiteSpace: 'pre-line', overflowWrap: 'anywhere' } as const;
 
-const Pill = ({ children, bg = 'transparent', fg = 'var(--ink-900)' }: { children: ReactNode; bg?: string; fg?: string }) => <span style={{ ...label(10, '0.06em'), background: bg, color: fg, border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', padding: '2px 8px', display: 'inline-block', alignSelf: 'flex-start', maxWidth: '100%', boxSizing: 'border-box' }}>{children}</span>;
+const Pill = ({ children, bg = 'transparent', fg = 'var(--ink-900)' }: { children: ReactNode; bg?: string; fg?: string }) => <span style={{ ...label(11, '0.06em'), background: bg, color: fg, border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', padding: '2px 8px', display: 'inline-block', alignSelf: 'flex-start', maxWidth: '100%', boxSizing: 'border-box' }}>{children}</span>;
 const Sec = ({ title, children }: { title: string; children: ReactNode }) => <section style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}><span style={label(11, '0.08em')}>{title}</span>{children}</section>;
 const Item = ({ children }: { children: ReactNode }) => <div style={{ borderRadius: 'var(--r-12)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)', border: '1.5px solid var(--ink-900)', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)', fontSize: 'var(--fs-14)', lineHeight: 1.45 }}>{children}</div>;
 const Tela = ({ nome }: { nome?: string }) => (nome?.trim() && !SEM_TELA.test(nome.trim()) ? <Pill>{nome.toUpperCase()}</Pill> : null);

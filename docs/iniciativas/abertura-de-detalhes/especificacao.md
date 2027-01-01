@@ -1,6 +1,6 @@
 # Abertura de detalhes
 
-Status: desenvolvimento
+Status: teste
 Pedido em: 01/01/2027 · Branch: claude/project-thread-hnbmc3 · PR:
 
 ## Pedido
@@ -162,3 +162,4 @@ Menu lateral: cada `<details>` vira `<div className="ds-nav-g">` com o nome do g
 - 01/01/2027: o balão `InfoTip` continua. O próprio Gabriel pediu a explicação ao passar o mouse nos sinais do Time (PM).
 - 01/01/2027: o texto longo na mesa continua cortado em 6 linhas. O designer propôs 3, mas o pedido é sobre como abre, não sobre quanto aparece (PM).
 - 01/01/2027: o sinal de "há mais para ver" é a seta de ampliar, igual em tags e textos; a seta para a direita continua a significar outra tela (designer e PM).
+- 01/01/2027: a etiqueta da conversa no hero do perfil, que entrou na `main` durante este trabalho (PR 208), já abre a carta em foco e ganhou o sinal. A tag do nível recebe o mesmo sinal no PR 200 (PM).
