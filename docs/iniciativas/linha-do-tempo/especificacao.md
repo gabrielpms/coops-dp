@@ -61,13 +61,60 @@ Antes de uma conversa, o manager quer lembrar o que mudou com a pessoa. A histó
 10. Concluir um estudo ou power up cria o fato no dia. Voltar o progresso tira o fato, e concluir de novo usa a data nova. Editar a anotação não muda a data. O que já estava concluído antes desta entrega aparece só na entrada.
 11. Um curso cadastrado como power up aparece uma vez. O que foi removido ou arquivado, e a promoção com data futura, não aparecem.
 12. IC vê só a própria lista e continua sem abrir o perfil de outra pessoa.
-13. A carta abre e fecha por toque, mouse e teclado (Esc inclusive), e o foco volta à etiqueta. Com muitos fatos, a lista rola dentro da carta, com o título e o botão sempre à vista. Textos longos quebram, sem cortar nem vazar.
+13. Nada abre como dropdown: a etiqueta não tem seta para baixo, e dentro da carta nada se expande. A carta abre e fecha por toque, mouse e teclado (Esc inclusive), e o foco volta à etiqueta. Com muitos fatos, a lista rola dentro da carta, com o título e o botão sempre à vista. Textos longos quebram, sem cortar nem vazar.
 14. Em 1280 e 390 px, com leitor de tela e movimento reduzido. Alvos de 44 px e textos com 11 px ou mais. As outras etiquetas do hero não mudam de lugar entre si.
 15. A data de conclusão entra nos dados que a pessoa baixa.
 
 ## Design
 
-Parte da opção A de [opcoes.html](opcoes.html). O `prototipo.html` mostra só ela, pronta.
+[prototipo.html](prototipo.html): o seletor do topo troca o estado e a largura. O bloco "NOVO" do CSS pode ir para `styles/year-tag.css` como está; só usa tokens que já existem.
+
+**Componentes:** `FocusCard` e `FocusClose` (`components/ds/FocusCard.tsx`), sem exceção: 560 px, `bg="var(--paper)"`, `origin` com a posição da etiqueta. Conteúdo em `.coops-fx-body`; o primeiro filho é o topo fixo e o pé usa `.coops-fx-foot`. `ButtonLink` `dark` `md` no pé, `CoopsLink` nas linhas, `SIGNAL_ICONS` para saúde e conversa (entram ali `POWERUP`, `ESTUDO` e `PROMOCAO`, com os traços do protótipo). Novo: só `YearTag`.
+
+**Etiqueta**
+
+- Ordem: skill principal, tempo de casa, **conversa**, "Mudar de squad". Primeiro o que informa, depois o que abre.
+- 36 px à vista e 44 px de toque, fundo `--paper`, borda 1,5 px, texto 14/600, ícones de 16 px sem cor. **Sem seta**: nada na plataforma abre como dropdown (Gabriel), e a seta para baixo prometia isso. Quem mostra que dá para tocar é o fundo claro com borda e o movimento no hover. Se o texto não couber, quebra em duas linhas; os ícones não quebram. Não gira com o hover do hero, porque é clicável.
+- Até 620 px, a linha das etiquetas ganha `margin-inline: -20px`. Com isso, "Meu ano" fica ao lado do tempo de casa, sem linha nova. Para o manager, a etiqueta soma uma linha de 44 px.
+- Promoção é uma escada: as duas setas para cima da exploração pareciam um controle.
+- Nome para o leitor de tela: "Conversa há 56 dias. Desde então: promoção, power up e estudo". `aria-haspopup="dialog"`, sem `aria-expanded`.
+
+**Lista** (um só `<ol>`, com a conversa como item)
+
+| | Data | Ícone | Texto | Linha |
+|---|---|---|---|---|
+| Com destaque | 13 px | 32 px, na cor do deck, com borda | 16/700 e detalhe 13, embaixo | respiro de 10 px |
+| Antes da conversa | 13 px | 16 px, sem cor nem caixa | 14/600 e detalhe 13, ao lado se couber | respiro de 6 px, mínimo 44 px, tudo em 66% de `--ink-900` |
+| Última conversa | 13 px | 18 px, `--lilac-300` | 15/700 e detalhe 13 `--lilac-200` | barra `--ink-900`, mínimo 56 px, avança 12 px de cada lado |
+
+- Colunas: data 52 px, ícone 32, texto livre, seta 16, vãos de 12. Até 620 px: data 44 e vãos de 8.
+- Com destaque: `isNew`, e **todas** as linhas quando não há conversa ou quando é a própria pessoa. Para ela, a conversa só marca o ponto.
+- Data "24 nov". Na conversa com mais de 330 dias, o ano vai embaixo ("6 nov" e "2025"), para não confundir com o mesmo mês deste ano.
+- Detalhe: "Entrou · " ou "Concluiu · " antes do `detail`. Espaço fixo em "20% hoje". Promoção: só o `detail`; sem ele, sem segunda linha.
+- Saúde: cadeado e a mesma frase do deck de Saúde no perfil ("Só Davi e você veem"; "Só você e Helena Prado veem"; "Só você vê", sem liderança).
+- Nome lido: "24 de novembro: Guilda de acessibilidade. Entrou · Projeto paralelo · 20% hoje. Ir para Power ups". Nos outros: "Abrir Brain gym", "Abrir Registros", "Abrir Saúde". Conversa: "6 de novembro: última conversa. 2 combinados em aberto. Abrir Registros".
+
+**Textos da carta**
+
+| Quem e quando | Título | Frase acima da lista | Botão do pé |
+|---|---|---|---|
+| Manager, com novidades | O que mudou desde a conversa | nenhuma | + Novo registro |
+| Manager, sem novidades | O ano de Davi | Nada novo em power ups, estudos e promoções desde a conversa. | + Novo registro |
+| Manager, sem conversa | O ano de Davi | Depois do primeiro check-in, o que mudar fica no topo. | Fazer o primeiro check-in |
+| Manager, sem conversa e sem fatos | O ano de Davi | Power ups, estudos e promoções de Davi aparecem aqui. Depois do primeiro check-in, o que mudar fica no topo. | Fazer o primeiro check-in |
+| A própria pessoa | Meu ano | nenhuma | sem pé |
+| A própria pessoa, só com a conversa | Meu ano | Seus power ups, estudos, promoções e check-ins de saúde aparecem aqui, do mais novo ao mais antigo. | sem pé |
+
+- Título e frase seguem `news`, nunca a saúde. Se só ela mudou, vale "sem novidades", e a linha da saúde aparece com destaque para quem pode ver.
+- Acima do título, 11 px mono: "DAVI ROCHA · ÚLTIMOS 12 MESES"; para a pessoa, "ÚLTIMOS 12 MESES". Título 28/800; até 620 px, 22.
+
+**Comportamento**
+
+- Fechar pelo X passa pelo overlay, como em `EcoFocus`, para a carta voltar à etiqueta com a animação. Esc, clique fora e volta do foco já vêm do `FocusCard`.
+- **Power ups não tem deck:** a linha fecha a carta e, depois de o foco voltar, rola até a seção do perfil e a foca. Por isso o `id="power-ups"` e o `tabIndex={-1}` ficam. Saúde, Brain gym e Registros abrem o deck.
+- O botão do pé leva a Registros com o deck aberto: `eventos?novo=1` abre a escolha do tipo e `eventos?novo=checkin`, as perguntas do check-in. Só para quem pode registrar. `EventosClient` ainda não lê esse parâmetro. Ele sai do endereço depois de lido, para não reabrir ao atualizar.
+- Carregando e erro: não há estado próprio, porque os dados vêm com a página.
+- Movimento: `coopsFocusIn` e `coopsFocusOut`, do `FocusCard`; no hover, a etiqueta sobe 2 px e a seta da linha anda 3 px. Com movimento reduzido, nada se move.
 
 ## Contrato
 
@@ -96,7 +143,7 @@ type YearLine = {
 
 **Servidor:** `personYear(personId, { isOwn, canSeeHealth })`, em `lib/yearLineData.ts`. Não busca notas nem observação da saúde, só data e id.
 
-**Tela:** `components/person/YearLine.tsx` e `styles/year-line.css` (a seção) dão lugar a `components/person/YearTag.tsx`, com a etiqueta e a carta, e o CSS dela. No `ProfileClient`, entra só na linha das etiquetas do hero; sai o `id="power-ups"`. A tag de nível do PR 200 fica fora dessa linha, ao lado do cargo.
+**Tela:** `components/person/YearLine.tsx` e `styles/year-line.css` (a seção) dão lugar a `components/person/YearTag.tsx`, com a etiqueta e a carta, e o CSS dela. No `ProfileClient`, entra só na linha das etiquetas do hero; fica o `id="power-ups"`, para onde a linha de power up leva. `EventosClient` passa a ler `?novo=1` e `?novo=checkin`. A tag de nível do PR 200 fica fora dessa linha, ao lado do cargo.
 
 ## Decisões
 
@@ -112,3 +159,5 @@ type YearLine = {
 - 01/01/2027: a saúde aparece na lista sem nota nem observação, para a carta poder ser aberta em uma conversa com a tela compartilhada (PM).
 - 01/01/2027: combinados e pedidos em aberto entram agora. Era a informação a mais mostrada na proposta (PM).
 - 01/01/2027: a tela não espera o PR 200, porque as duas etiquetas ficam em lugares diferentes do hero (PM).
+- 01/01/2027: informação adicional ou detalhada abre como as demais da plataforma, nunca em dropdown (Gabriel). A carta em foco já seguia; saiu a seta da etiqueta.
+- 01/01/2027: o botão do pé abre direto a escolha do registro, para não pedir um segundo toque em Registros (PM).

@@ -1,41 +1,43 @@
 import type { StudyType } from '@prisma/client';
-import { lowHealth } from './signals';
+import { retomadaDe, ultimoCheckin, type CheckinRow } from './checkin';
 
 // O ano da pessoa em uma linha (docs/iniciativas/linha-do-tempo/especificacao.md). Funções puras; quem vê a saúde é decidido antes, em lib/yearLineData.ts.
 
 export type YearKind = 'SAUDE' | 'POWERUP' | 'ESTUDO' | 'PROMOCAO';
 export type YearItem = {
   id: string; kind: YearKind;
-  /** AAAA-MM-DD; o mês é `day.slice(0, 7)` */
+  /** AAAA-MM-DD, em Brasília */
   day: string;
   /** só em POWERUP e ESTUDO */
   step: 'ENTRADA' | 'CONCLUSAO' | null;
   title: string; detail: string | null;
+  /** de um dia posterior ao da última conversa; falso se não há conversa */
+  isNew: boolean;
 };
 export type YearLine = {
-  /** 12 × AAAA-MM, do mais antigo ao atual */
-  months: string[];
-  /** assuntos que este usuário vê; sem 'SAUDE' quando não pode */
-  kinds: YearKind[];
-  /** do mais antigo ao mais novo, só dentro de `months` */
+  /** dos últimos 12 meses, do mais novo ao mais antigo */
   items: YearItem[];
-  /** AAAA-MM-DD, se dentro de `months` */
-  lastCheckin: string | null;
+  /** última conversa, de qualquer época, com o que ela deixou em aberto */
+  talk: { day: string; days: number; combinados: number; pedidos: number } | null;
+  /** tipos com fato novo desde a última conversa; a saúde nunca entra, nem para quem pode vê-la */
+  news: Exclude<YearKind, 'SAUDE'>[];
 };
 
 type Steps = { id: string; createdAt: Date; completedAt: Date | null; progress: number };
 export type YearSource = {
   /** nulo: este usuário não vê a saúde */
-  health: { id: string; createdAt: Date; saude: number; design: number; produto: number; negocio: number; note: string | null }[] | null;
+  health: { id: string; createdAt: Date }[] | null;
   powerUps: (Steps & { type: string; name: string; frequency: string | null })[];
   studies: (Steps & { type: StudyType; title: string; total: number; powerUpId: string | null })[];
   promotions: { id: string; date: Date; createdAt: Date; title: string; data: unknown }[];
-  lastCheckin: Date | null;
+  checkins: CheckinRow[];
 };
 
 const brasilia = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' });
 /** O dia (AAAA-MM-DD) de um instante, no horário de Brasília. */
 export const dayInBrasilia = (d: Date) => brasilia.format(d);
+
+const utcDay = (d: Date) => d.toISOString().slice(0, 10);
 
 /** Os últimos 12 meses, do mais antigo ao atual, no horário de Brasília. */
 export function yearMonths(now = new Date()): string[] {
@@ -62,26 +64,34 @@ function promotionDetail(data: unknown): string | null {
 }
 
 export function yearLine(src: YearSource, now = new Date()): YearLine {
-  const months = yearMonths(now), today = dayInBrasilia(now), utcToday = now.toISOString().slice(0, 10);
-  const inside = (day: string) => day.slice(0, 7) >= months[0] && day <= today;
+  const first = yearMonths(now)[0], today = dayInBrasilia(now);
+  const inside = (day: string) => day.slice(0, 7) >= first && day <= today;
   /**
    * O dia de um registro, gravado à meia-noite UTC. A tela de registros usa a data UTC, que depois das 21h em Brasília já é a de amanhã:
-   * até a meia-noite daqui, esse registro conta como de hoje. Data futura de verdade: nulo.
+   * por isso, o registro com a data UTC em que foi criado vale no dia de Brasília em que foi criado. Data futura: nulo.
    */
-  const recorded = (d: Date) => { const day = d.toISOString().slice(0, 10); return day > utcToday ? null : day > today ? today : day; };
+  const recorded = (e: { date: Date; createdAt: Date }) => {
+    const date = utcDay(e.date), day = date === utcDay(e.createdAt) ? dayInBrasilia(e.createdAt) : date;
+    return day > today ? null : day;
+  };
+
+  const checkins = src.checkins.filter(recorded), last = ultimoCheckin(checkins), lastDay = last && recorded(last);
+  const open = retomadaDe(checkins)?.itens ?? [], count = (lista: 'COMBINADO' | 'PEDIDO') => open.filter((x) => x.lista === lista).length;
+  const talk = lastDay ? { day: lastDay, days: (Date.parse(today) - Date.parse(lastDay)) / 86_400_000, combinados: count('COMBINADO'), pedidos: count('PEDIDO') } : null;
 
   const rows: { at: number; item: YearItem }[] = [];
-  const add = (at: Date, item: YearItem) => { if (inside(item.day)) rows.push({ at: at.getTime(), item }); };
+  const add = (at: Date, fact: Omit<YearItem, 'isNew'>) => {
+    const item = { ...fact, isNew: !!talk && fact.day > talk.day };
+    if (inside(item.day)) rows.push({ at: at.getTime(), item });
+  };
 
   const byMonth = new Map<string, NonNullable<YearSource['health']>[number]>(); // vale a última resposta do mês
   for (const h of src.health ?? []) {
     const month = dayInBrasilia(h.createdAt).slice(0, 7), cur = byMonth.get(month);
     if (!cur || h.createdAt > cur.createdAt) byMonth.set(month, h);
   }
-  for (const h of byMonth.values()) {
-    const avg = ((h.saude + h.design + h.produto + h.negocio) / 4).toFixed(1).replace('.', ',');
-    add(h.createdAt, { id: h.id, kind: 'SAUDE', day: dayInBrasilia(h.createdAt), step: null, title: `Média ${avg} de 5`, detail: h.note?.trim() || lowHealth(h) });
-  }
+  // só que houve: a nota e a observação ficam no deck
+  for (const h of byMonth.values()) add(h.createdAt, { id: h.id, kind: 'SAUDE', day: dayInBrasilia(h.createdAt), step: null, title: 'Check-in de saúde', detail: null });
 
   const steps = (kind: 'POWERUP' | 'ESTUDO', s: Steps, title: string, detail: string) => {
     const start = dayInBrasilia(s.createdAt), end = s.completedAt && dayInBrasilia(s.completedAt);
@@ -95,15 +105,10 @@ export function yearLine(src: YearSource, now = new Date()): YearLine {
   for (const s of src.studies) if (!s.powerUpId || !linked.has(s.powerUpId)) steps('ESTUDO', s, s.title, withProgress(STUDY[s.type], percent(s.progress, s.total)));
 
   for (const e of src.promotions) {
-    const day = recorded(e.date);
+    const day = recorded(e);
     if (day) add(e.createdAt, { id: e.id, kind: 'PROMOCAO', day, step: null, title: e.title, detail: promotionDetail(e.data) });
   }
 
-  const last = src.lastCheckin && recorded(src.lastCheckin);
-  return {
-    months,
-    kinds: [...(src.health ? ['SAUDE' as const] : []), 'POWERUP', 'ESTUDO', 'PROMOCAO'],
-    items: rows.sort((a, b) => (a.item.day < b.item.day ? -1 : a.item.day > b.item.day ? 1 : a.at - b.at)).map((r) => r.item),
-    lastCheckin: last && inside(last) ? last : null,
-  };
+  const items = rows.sort((a, b) => b.item.day.localeCompare(a.item.day) || b.at - a.at).map((r) => r.item);
+  return { items, talk, news: (['PROMOCAO', 'POWERUP', 'ESTUDO'] as const).filter((k) => items.some((i) => i.kind === k && i.isNew)) };
 }
