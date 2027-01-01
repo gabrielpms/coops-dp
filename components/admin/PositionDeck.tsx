@@ -40,8 +40,8 @@ const SuggestButton = ({ onClick }: { onClick: () => void }) => (
 );
 const RowButton = ({ icon, name, aria, off, onClick }: { icon: keyof typeof ARROW; name?: string; aria: string; off?: boolean; onClick: () => void }) => (
   <button type="button" className="pw-mini" data-act={name} aria-label={aria} aria-disabled={off || undefined} onClick={() => { if (!off) onClick(); }}
-    style={{ flex: 'none', width: 36, height: 36, borderRadius: 'var(--r-10)', background: 'transparent', border: '1.5px solid var(--ink-900)', color: 'var(--ink-900)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: off ? 'default' : 'pointer', padding: 0, opacity: off ? 0.35 : 1 }}>
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ARROW[icon]} /></svg>
+    style={{ flex: 'none', width: 44, height: 44, borderRadius: 'var(--r-10)', background: 'transparent', border: 0, color: 'var(--ink-900)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: off ? 'default' : 'pointer', padding: 0, opacity: off ? 0.35 : 1 }}>
+    <span aria-hidden="true" style={{ width: 36, height: 36, boxSizing: 'border-box', borderRadius: 'var(--r-10)', border: '1.5px solid var(--ink-900)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ARROW[icon]} /></svg></span>
   </button>
 );
 const PreLine = ({ children }: { children: ReactNode }) => <span style={{ fontSize: 'var(--fs-14)', lineHeight: 1.5, whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{children}</span>;
@@ -170,12 +170,14 @@ export function PositionDeck({ projectId, editing, positions, draft, onDraftChan
       <span style={label()}>ESCADA · {nLevels(levels.length)}</span>
       <ol ref={ladderRef} tabIndex={-1} aria-label="Ordem dos níveis" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)', outline: 'none' }}>
         {levels.map((l, i) => (
-          <li key={nameKey(l.name)} className="pw-row" style={{ '--i': Math.min(i, 3), display: 'flex', alignItems: 'center', borderRadius: 'var(--r-14)', background: 'var(--paper)', border: '1.5px solid var(--ink-900)', padding: '6px 6px 6px 12px' } as CSSProperties}>
+          <li key={nameKey(l.name)} className="pw-row" style={{ '--i': Math.min(i, 3), display: 'flex', alignItems: 'center', borderRadius: 'var(--r-14)', background: 'var(--paper)', border: '1.5px solid var(--ink-900)', padding: '4px 0 4px 10px' } as CSSProperties}>
             <span aria-hidden="true" style={{ ...label(12, '0'), flex: 'none', fontWeight: 700 }}>{pad(i + 1)}</span>
             <span style={{ flex: '1 1 0', minWidth: 0, fontWeight: 600, fontSize: 'var(--fs-15)', overflowWrap: 'anywhere' }}>{l.name}</span>
-            <RowButton icon="up" aria={`Subir ${l.name}`} off={i === 0} onClick={() => move(i, -1)} />
-            <RowButton icon="down" aria={`Descer ${l.name}`} off={i === levels.length - 1} onClick={() => move(i, 1)} />
-            <RowButton icon="remove" name="remove" aria={`Remover ${l.name}`} onClick={() => removeRow(i)} />
+            <span style={{ flex: 'none', display: 'flex', gap: 0 }}>
+              <RowButton icon="up" aria={`Subir ${l.name}`} off={i === 0} onClick={() => move(i, -1)} />
+              <RowButton icon="down" aria={`Descer ${l.name}`} off={i === levels.length - 1} onClick={() => move(i, 1)} />
+              <RowButton icon="remove" name="remove" aria={`Remover ${l.name}`} onClick={() => removeRow(i)} />
+            </span>
           </li>
         ))}
       </ol>
@@ -187,7 +189,7 @@ export function PositionDeck({ projectId, editing, positions, draft, onDraftChan
       <div role="tablist" aria-label="Nível" onKeyDown={arrowKeys} style={wrap}>
         {levels.map((l, i) => { const on = i === cur, ink = on ? 'var(--paper)' : 'var(--ink-900)'; return (
           <button key={nameKey(l.name)} type="button" role="tab" id={`pw-tab-${i}`} aria-selected={on} aria-controls="pw-painel" className="pw-seg" onClick={() => setCurKey(nameKey(l.name))}
-            style={{ ...chipStyle(on), fontSize: 'var(--fs-14)', borderRadius: 'var(--r-pill)', minHeight: 40, padding: '0 14px', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)', overflowWrap: 'anywhere' }}>
+            style={{ ...chipStyle(on), fontSize: 'var(--fs-14)', borderRadius: 'var(--r-pill)', minHeight: 44, padding: '0 14px', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)', overflowWrap: 'anywhere' }}>
             {l.name}<span style={srOnly}>{l.responsibilities.trim() ? ', com descrição' : ', sem descrição'}</span>
             <span aria-hidden="true" style={{ flex: 'none', boxSizing: 'border-box', width: 10, height: 10, borderRadius: '50%', border: `1.5px solid ${ink}`, background: l.responsibilities.trim() ? (on ? BG : ink) : 'transparent' }} />
           </button>
@@ -196,7 +198,7 @@ export function PositionDeck({ projectId, editing, positions, draft, onDraftChan
       <div role="tabpanel" id="pw-painel" aria-labelledby={`pw-tab-${cur}`} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
         {prev && (
           <div style={{ borderRadius: 'var(--r-14)', border: '1.5px dashed var(--ink-900)', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}>
-            <span style={{ ...label(10.5), overflowWrap: 'anywhere' }}>NÍVEL ANTERIOR · {prev.name.toUpperCase()}</span><PreLine>{prev.responsibilities.trim() || 'Ainda sem descrição.'}</PreLine>
+            <span style={{ ...label(11), overflowWrap: 'anywhere' }}>NÍVEL ANTERIOR · {prev.name.toUpperCase()}</span><PreLine>{prev.responsibilities.trim() || 'Ainda sem descrição.'}</PreLine>
           </div>
         )}
         <label htmlFor="pw-lv" style={{ fontSize: 'var(--fs-15)', fontWeight: 700, overflowWrap: 'anywhere' }}>Responsabilidades de {level?.name ?? 'o nível'}</label>
@@ -214,10 +216,10 @@ export function PositionDeck({ projectId, editing, positions, draft, onDraftChan
       </div>
       <ol aria-label="Níveis e responsabilidades" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
         {levels.map((l, i) => { const has = !!l.responsibilities.trim(), action = has ? 'Editar' : 'Descrever'; return (
-          <li key={nameKey(l.name)} style={{ borderRadius: 'var(--r-14)', background: has ? 'var(--paper)' : 'transparent', border: `1.5px ${has ? 'solid' : 'dashed'} var(--ink-900)`, padding: '4px 14px 12px', display: 'flex', flexDirection: 'column' }}>
+          <li key={nameKey(l.name)} style={{ borderRadius: 'var(--r-14)', background: has ? 'var(--paper)' : 'transparent', border: `1.5px ${has ? 'solid' : 'dashed'} var(--ink-900)`, padding: '0 14px 12px', display: 'flex', flexDirection: 'column' }}>
             <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--sp-8)' }}>
               <span style={{ ...label(), fontWeight: 700, minWidth: 0, overflowWrap: 'anywhere' }}>{pad(i + 1)} · {l.name.toUpperCase()}</span>
-              <button type="button" className="pw-link" aria-label={`${action} ${l.name}`} onClick={() => describe(l.name)} style={{ ...linkStyle, flex: 'none', fontSize: 'var(--fs-13)', minHeight: 36 }}>{action}</button>
+              <button type="button" className="pw-link" aria-label={`${action} ${l.name}`} onClick={() => describe(l.name)} style={{ ...linkStyle, flex: 'none', fontSize: 'var(--fs-13)', minHeight: 44, minWidth: 44 }}>{action}</button>
             </span>
             <PreLine>{has ? l.responsibilities.trim() : 'Sem descrição ainda.'}</PreLine>
           </li>
