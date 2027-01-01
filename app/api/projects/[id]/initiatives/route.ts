@@ -1,5 +1,6 @@
 import { db } from '@/lib/db';
 import { fail, isResponse, json, parse, requireUser } from '@/lib/api/http';
+import { podeLigar, PRODUCT_CODE, PRODUTO_INDISPONIVEL } from '@/lib/ecosystemData';
 import { initiativeSchema } from '@/lib/validation';
 import { iniciarEntregas } from '@/lib/initiativeDelivery';
 import { NAO_ESTA_NO_PROJETO, pessoasDoProjeto } from '@/lib/initiativeTeam';
@@ -24,15 +25,17 @@ export async function POST(req: Request, { params }: Ctx) {
   if (!people) return fail(400, NAO_ESTA_NO_PROJETO);
   // tudo ou nada: sem a entrega em andamento de quem participa, a iniciativa também não nasce
   const i = await db.$transaction(async (tx) => {
+    if (!(await podeLigar(tx, id, body.ecoProductId))) return null;
     const nova = await tx.initiative.create({
       data: {
-        projectId: id, product: body.product, problem: body.problem || null, need: body.need || null, deducedNeed: deduceNeed(body), createdById: user.id,
+        projectId: id, product: body.product, problem: body.problem || null, need: body.need || null, deducedNeed: deduceNeed(body), createdById: user.id, ecoProductId: body.ecoProductId,
         doubts: { create: initialDoubts(body).map((question, position) => ({ question, position })) },
       },
     });
     await iniciarEntregas(tx, user.id, nova, people.map((p) => p.id));
     return nova;
   }, { maxWait: 5000, timeout: 15000 });
+  if (!i) return fail(400, PRODUTO_INDISPONIVEL, { code: PRODUCT_CODE });
   await db.draft.deleteMany({ where: { userId: user.id, scope: 'initiative', entityId: id } });
   const called = people.map((p) => p.userId);
   await notifyParticipants(user, id, i, called);

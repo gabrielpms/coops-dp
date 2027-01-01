@@ -48,8 +48,8 @@ Depois: o Claude lê os aprendizados do produto na análise.
 ## Critérios de aceite
 
 1. Dado um projeto com produtos, ao criar uma iniciativa dá para escolher um produto, trocar e desmarcar. Sem escolher, tudo funciona como hoje.
-2. Dado um projeto sem produtos, a criação, a edição e o encerramento ficam iguais aos de hoje, sem pergunta vazia.
-3. Dado um produto com aprendizados, quando é escolhido na criação, então os mais recentes aparecem ali, com o nome da iniciativa de origem e como ela terminou, e dá para ler cada um inteiro sem perder o que já foi escrito. Sem aprendizados, a tela não promete nada que não existe.
+2. Dado um projeto sem produtos, a criação, a edição e o encerramento ficam iguais aos de hoje, sem pergunta vazia. Só muda o nome da primeira pergunta, que vale para todos (ver Decisões).
+3. Dado um produto com aprendizados, quando é escolhido na criação, então os mais recentes aparecem na pergunta do problema (dois; um em 390 px), com o nome da iniciativa de origem e como ela terminou, e dá para ler cada um inteiro sem perder o que já foi escrito. Sem aprendizados, a tela não promete nada que não existe.
 4. Dada uma iniciativa ligada a um produto, quando é finalizada com aprendizado (Entregue, Em parte ou Cancelada), então ele aparece no deck Insights do produto para manager e IC, com o texto inteiro, a origem, como terminou e o resultado (quando houver), e um caminho para a mesa.
 5. Finalizada sem aprendizado, ou sem produto, nada aparece no Ecossistema e nada dá erro.
 6. Ao finalizar, a pessoa vê em qual produto o aprendizado vai aparecer, e pode escolher ou trocar o produto ali.
@@ -79,7 +79,7 @@ export type EcoOrigin = { initiativeId: string; outcome: 'ENTREGUE' | 'PARCIAL' 
 origin: EcoOrigin | null; // null nas cartas comuns
 /** Produto como opção de escolha, com o que já se aprendeu nele, do mais novo ao mais antigo. */
 export type EcoLearning = { initiativeId: string; name: string; text: string } & Omit<EcoOrigin, 'initiativeId'>;
-export type EcoChoice = { id: string; name: string; color: EcoColor; learnings: EcoLearning[] };
+export type EcoChoice = { id: string; name: string; color: EcoColor; insights: boolean /* o deck está ligado */; learnings: EcoLearning[] };
 ```
 
 Carta de aprendizado: `id: 'iniciativa-<id>'`, `deck: 'insights'`, `kind: 'Iniciativa'`, `title` = nome da iniciativa, `description` = aprendizado, `cycle` = ciclo de `closedAt`. O tipo `Iniciativa` não entra em `ECO_RULES.insights.kinds`: não pode ser escolhido ao criar carta, e a API o recusa.
@@ -109,3 +109,7 @@ Carta de aprendizado: `id: 'iniciativa-<id>'`, `deck: 'insights'`, `kind: 'Inici
 - 01/01/2027 (PM): iniciativa cancelada também ensina, então entra.
 - 01/01/2027 (PM): sem discovery, porque o problema e a causa estão claros. A exploração de interface acontece na etapa de design.
 - 01/01/2027 (PM): é iniciativa, não aposta; não pede a análise estratégica completa.
+- 01/01/2027 (PM e designer): entre quatro soluções, vence a que mostra os aprendizados na pergunta do problema, abaixo do campo: a leitura fica junto do que ela deve mudar, sem passo nem área nova. Perde-se a garantia de que todos leem, que uma carta própria no deck daria.
+- 01/01/2027 (PM): a primeira pergunta passa de "Qual é o produto?" para "Como se chama a iniciativa?", em todos os projetos. O campo sempre foi o nome, e com a escolha do produto haveria duas perguntas com a mesma palavra. O resumo do deck e a tela "Confere se entendi?" seguem o mesmo nome. Nada muda no banco.
+- 01/01/2027 (PM): em 390 px aparece um aprendizado, e não dois, para "Próxima" não sair da tela. O botão diz "Ler todos os N", que serve às duas larguras.
+- 01/01/2027 (PM): desafios abertos do produto na mesma pergunta e preencher "Tentativas anteriores" ficam como sugestão.

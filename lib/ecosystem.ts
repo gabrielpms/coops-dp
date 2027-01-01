@@ -30,9 +30,23 @@ export const ECO_RULES: Record<EcoDeckId, EcoRule> = {
   insights: { kinds: ['Pesquisa', 'Dados', 'Experimento', 'Suporte', 'Mercado'] },
 };
 
+/** De onde veio a carta de aprendizado: a iniciativa encerrada. */
+export type EcoOrigin = { initiativeId: string; outcome: 'ENTREGUE' | 'PARCIAL' | 'CANCELADA'; result: 'VEIO' | 'PARTE' | 'NAO' | 'CEDO' | null; impact: string; closedAt: string };
+/** Tipo da carta de aprendizado. Fica fora de ECO_RULES de propósito: ninguém o escolhe ao criar carta, e a API o recusa. */
+export const LEARNING_KIND = 'Iniciativa';
+
 export type EcoCardView = {
   id: string; deck: EcoDeckId; kind: string; title: string; description: string; level: string; value: string; target: string;
   direction: EcoDirection;
   scoreNow: number | null; scoreTarget: number | null; cycle: string;
+  /** null nas cartas comuns */
+  origin: EcoOrigin | null;
 };
 export type EcoProductView = { id: string; name: string; tagline: string; stage: EcoStage; color: EcoColor; decks: EcoDeckId[] };
+
+/** O que se aprendeu em uma iniciativa encerrada. */
+export type EcoLearning = { initiativeId: string; name: string; text: string } & Omit<EcoOrigin, 'initiativeId'>;
+/** Produto como opção de escolha, com o que já se aprendeu nele, do mais novo ao mais antigo. `insights`: o deck está ligado, e o aprendizado aparece no produto. */
+export type EcoChoice = { id: string; name: string; color: EcoColor; insights: boolean; learnings: EcoLearning[] };
+/** O produto ligado à iniciativa, como a tela o recebe: o removido não está entre as opções e vale como sem produto. */
+export const linkedProductId = (choices: EcoChoice[], ecoProductId: string | null): string | null => (choices.some((c) => c.id === ecoProductId) ? ecoProductId : null);

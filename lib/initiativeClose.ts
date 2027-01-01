@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Prisma } from '@prisma/client';
 import { db } from './db';
+import { podeLigar, PRODUCT_CODE, PRODUTO_INDISPONIVEL } from './ecosystemData';
 import { decidir, entregaDe, gravado, lerEntregas, ligadasDe, ligarEntregas, novoImpacto, pararEntregas, retomarEntregas, tirarEntregas, type EntregaDoPerfil, type Gravado, type Linha, type Mudanca } from './initiativeDelivery';
 import { NAO_ENCONTRADA } from './initiatives';
 import { notifyDeliveryDone, notifyEach, notifyInitiativeDelivery } from './notifications/events';
@@ -16,9 +17,9 @@ export const SEM_RESULTADO = 'Uma iniciativa cancelada não tem resultado.';
 
 type Actor = { id: string; name: string };
 type ParaAvisar = { id: string; title: string; personId: string; userId: string | null };
-type Resposta = { ok: true } | { ok: false; status: 400 | 404 | 409; error: string };
+type Resposta = { ok: true } | { ok: false; status: 400 | 404 | 409; error: string; code?: string };
 export const TX = { maxWait: 5000, timeout: 15000 };
-const recusa = (status: 400 | 404 | 409, error: string): Resposta & { ok: false } => ({ ok: false, status, error });
+const recusa = (status: 400 | 404 | 409, error: string, code?: string): Resposta & { ok: false } => ({ ok: false, status, error, code });
 
 /** Trava a iniciativa e devolve como ela está. Quem chega junto espera aqui e encontra o que o primeiro gravou. */
 export async function travar(tx: Prisma.TransactionClient, id: string) {
@@ -45,6 +46,7 @@ export async function finalizar(actor: Actor, id: string, b: CloseInput): Promis
     if (i.status === 'ENCERRADA') return recusa(409, JA_FINALIZADA);
     const marcadas = await tx.person.findMany({ where: { id: { in: b.participants }, projectId: i.projectId, deletedAt: null }, select: { id: true, userId: true } });
     if (marcadas.length !== b.participants.length) return recusa(400, FORA_DO_PROJETO);
+    if (!(await podeLigar(tx, i.projectId, b.ecoProductId))) return recusa(400, PRODUTO_INDISPONIVEL, PRODUCT_CODE);
 
     // linhas de quem saiu do projeto ficam como estão
     const linhas = await tx.initiativeParticipant.findMany({ where: { initiativeId: id, person: { deletedAt: null } }, select: { personId: true, deliveryId: true, deliveryDate: true } });
@@ -76,7 +78,7 @@ export async function finalizar(actor: Actor, id: string, b: CloseInput): Promis
     }
     if (b.outcome === 'CANCELADA') await pararEntregas(tx, id, antes, linhas, entregas);
     else await tirarPessoas(tx, id, antes, linhas.filter((l) => !b.participants.includes(l.personId)), entregas);
-    await tx.initiative.update({ where: { id }, data: { status: 'ENCERRADA', closeOutcome: b.outcome, closeNote: b.note || null, closeResult: b.result, closeImpact: impact, closeDelivery: b.delivery || null, closedAt: now } });
+    await tx.initiative.update({ where: { id }, data: { status: 'ENCERRADA', closeOutcome: b.outcome, closeNote: b.note || null, closeResult: b.result, closeImpact: impact, closeDelivery: b.delivery || null, closedAt: now, ecoProductId: b.ecoProductId } });
     await tx.draft.deleteMany({ where: { userId: actor.id, scope: 'initiative-close', entityId: id } });
     return { ok: true as const, projectId: i.projectId, novas, concluidas };
   }, TX);

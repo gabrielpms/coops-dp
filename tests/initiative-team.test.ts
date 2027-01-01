@@ -27,7 +27,8 @@ vi.mock('@/lib/db', () => {
   const model = (m: string) => {
     const rows = () => (s.t[m] ??= []);
     const add = (data: any) => { const { participants, doubts: _, ...d } = data; const r = { id: `${m}-${++s.seq}`, createdAt: new Date(2026, 0, 1, 0, 0, s.seq), ...d }; if (m !== 'person') r.deletedAt ??= null; rows().push(r); for (const p of participants?.create ?? []) s.t.initiativeParticipant.push({ initiativeId: r.id, deliveryId: null, ...p }); return r; };
-    const set = (w: any, data: any) => { const hit = rows().filter((r) => fits(r, w)); hit.forEach((r) => Object.assign(r, data)); return { count: hit.length }; };
+    const set = (w: any, given: any) => { const data = Object.fromEntries(Object.entries(given).filter(([, v]) => v !== undefined)); // como no Prisma, undefined não mexe no campo
+       const hit = rows().filter((r) => fits(r, w)); hit.forEach((r) => Object.assign(r, data)); return { count: hit.length }; };
     return {
       findMany: async ({ where, take, distinct }: any) => rows().filter((r) => fits(r, where)).filter((r, i, a) => !distinct || a.findIndex((x) => x[distinct[0]] === r[distinct[0]]) === i).slice(0, take).map(out),
       findFirst: async ({ where }: any) => { const r = rows().find((x) => fits(x, where)); return r ? out(r) : null; },
@@ -342,12 +343,64 @@ describe('editar os textos', () => {
   });
   it('dado inválido, encerrada, de fora e sem sessão: nada muda', async () => {
     const antes = JSON.stringify(s.t);
-    for (const [body, error] of [[{}, 'Mude algum texto para salvar.'], [{ participants: [] }, 'Mude algum texto para salvar.'], [{ product: ' ' }, 'Diga qual é o produto da iniciativa para seguir.'], [{ product: 'a'.repeat(161) }, 'O produto pode ter até 160 caracteres.'], [{ problem: 'a'.repeat(1001) }, 'O problema pode ter até 1.000 caracteres.'], [{ need: 'a'.repeat(1001) }, 'A necessidade pode ter até 1.000 caracteres.'], [{ need: null }, 'Um dos campos veio em um formato que não é aceito.']] as const) expect(await texto(body)).toEqual([400, error]);
+    for (const [body, error] of [[{}, 'Mude algo para salvar.'], [{ participants: [] }, 'Mude algo para salvar.'], [{ product: ' ' }, 'Diga qual é o produto da iniciativa para seguir.'], [{ product: 'a'.repeat(161) }, 'O produto pode ter até 160 caracteres.'], [{ problem: 'a'.repeat(1001) }, 'O problema pode ter até 1.000 caracteres.'], [{ need: 'a'.repeat(1001) }, 'A necessidade pode ter até 1.000 caracteres.'], [{ need: null }, 'Um dos campos veio em um formato que não é aceito.']] as const) expect(await texto(body)).toEqual([400, error]);
     como('fora'); expect(await texto({ product: 'Z' })).toEqual([404, SUMIU]);
     s.user = null; expect((await texto({ product: 'Z' }))[0]).toBe(401);
     como('ana'); s.t.initiative[0].status = 'ENCERRADA';
     const r = await iniciativa.PATCH(req({ product: 'Z' }), i1); expect([r.status, (await r.json()).code]).toEqual([409, 'CLOSED']);
     s.t.initiative[0].status = 'ABERTA'; expect(JSON.stringify(s.t)).toBe(antes);
+  });
+});
+
+describe('o produto do Ecossistema que recebe o aprendizado', () => {
+  const CONTA = uid(7), CARTAO = uid(8), REMOVIDO = uid(9), ALHEIO = '3f2b8c1e-6d4a-4b7e-9c55-0a1b2c3d4e10';
+  const SEM = { error: 'Esse produto não está mais no Ecossistema. Escolha outro ou siga sem produto.', code: 'PRODUCT' };
+  const ler = async (r: Response) => [r.status, await r.json()];
+  const muda = async (body: object) => ler(await iniciativa.PATCH(req(body), i1));
+  const fecha = async (body: object) => ler(await close.POST(req({ outcome: 'ENTREGUE', participants: [ANA], delivery: 'Cadastro', result: 'VEIO', note: 'Aprendemos', ...body }), i1));
+  const nova = async (body: object) => ler(await criar(req({ product: 'Z', ...body }), at({ id: 'p1' })));
+  const ligada = () => s.t.initiative[0].ecoProductId;
+  const foto = () => JSON.stringify([s.t, s.notas]);
+  beforeEach(() => {
+    s.t.ecoProduct = [[CONTA, 'p1'], [CARTAO, 'p1'], [REMOVIDO, 'p1', new Date()], [ALHEIO, 'p2']].map(([id, projectId, deletedAt = null]) => ({ id, projectId, deletedAt }));
+    s.t.initiative[0].ecoProductId = CONTA;
+  });
+  it('criar: liga o escolhido; ausente e null ficam sem produto', async () => {
+    const criadas = [await nova({ ecoProductId: CARTAO }), await nova({}), await nova({ ecoProductId: null })];
+    expect(criadas.map((c) => c[0])).toEqual([201, 201, 201]);
+    expect(s.t.initiative.slice(2).map((i) => i.ecoProductId ?? null)).toEqual([CARTAO, null, null]);
+  });
+  it('editar: só o produto já é mudança; ausente não desliga; null desliga', async () => {
+    expect(await muda({ ecoProductId: CARTAO })).toEqual([200, { ok: true }]); expect([ligada(), s.t.initiative[0].product]).toEqual([CARTAO, 'X']);
+    await muda({ problem: 'Abandono' }); expect(ligada()).toBe(CARTAO);
+    expect((await muda({ ecoProductId: null }))[0]).toBe(200); expect(ligada()).toBeNull();
+  });
+  it('finalizar, entregue ou cancelada: ausente não desliga, null desliga, outro troca; reabrir mantém', async () => {
+    for (const fim of [{}, { outcome: 'CANCELADA' }]) {
+      s.t.initiative[0].ecoProductId = CONTA;
+      for (const [body, fica] of [[{}, CONTA], [{ ecoProductId: CARTAO }, CARTAO], [{ ecoProductId: null }, null]] as const) {
+        expect((await fecha({ ...fim, ...body }))[0]).toBe(200); expect(ligada()).toBe(fica);
+        await reabrir(); expect(ligada()).toBe(fica);
+      }
+    }
+  });
+  it('produto removido, de outro projeto ou que não existe: 400 com o código, sem gravar nem avisar', async () => {
+    s.t.draft = [{ userId: 'ana', scope: 'initiative', entityId: 'p1' }, { userId: 'ana', scope: 'initiative-edit', entityId: 'i1' }, { userId: 'ana', scope: 'initiative-close', entityId: 'i1' }];
+    const antes = foto();
+    for (const ecoProductId of [REMOVIDO, ALHEIO, FORA]) for (const acao of [() => nova({ ecoProductId, participants: [ANA, BRUNO] }), () => muda({ product: 'Novo', ecoProductId }), () => fecha({ ecoProductId, participants: [ANA, BRUNO] })]) expect(await acao()).toEqual([400, SEM]);
+    for (const acao of [nova, muda, fecha]) for (const ecoProductId of ['', 'x', 1]) { const [status, d] = await acao({ ecoProductId }); expect([status, d.code]).toEqual([400, undefined]); }
+    expect(foto()).toBe(antes);
+  });
+  it('quem já estava ligado a um produto removido segue editando e finalizando sem mandar o campo', async () => {
+    s.t.initiative[0].ecoProductId = REMOVIDO;
+    expect([(await muda({ problem: 'Abandono' }))[0], (await fecha({}))[0]]).toEqual([200, 200]);
+  });
+  it('encerrada não muda de produto pela edição (409), nem com um produto que não vale; de fora, 404; sem sessão, 401', async () => {
+    s.t.initiative[0].status = 'ENCERRADA';
+    for (const ecoProductId of [CARTAO, null, REMOVIDO]) for (const acao of [muda, fecha]) expect(await acao({ ecoProductId })).toMatchObject([409, { code: 'CLOSED' }]);
+    como('fora'); expect((await muda({ ecoProductId: ALHEIO }))[0]).toBe(404);
+    s.user = null; expect((await muda({ ecoProductId: null }))[0]).toBe(401);
+    expect(ligada()).toBe(CONTA);
   });
 });
 

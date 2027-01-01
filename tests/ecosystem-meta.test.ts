@@ -41,7 +41,7 @@ describe('goalProgress com direção', () => {
 });
 
 describe('cardFace do indicador', () => {
-  const foot = (direction: EcoDirection, target = '5%') => cardFace({ deck: 'indicadores', kind: 'Semanal', title: 'x', description: '', level: '', value: '8%', target, direction, scoreNow: null, scoreTarget: null, cycle: '2026-Q4' }, { id: '2026-Q4', short: 'Q4', week: 1, total: 13 }).foot;
+  const foot = (direction: EcoDirection, target = '5%') => cardFace({ deck: 'indicadores', kind: 'Semanal', title: 'x', description: '', level: '', value: '8%', target, direction, scoreNow: null, scoreTarget: null, cycle: '2026-Q4', origin: null }, { id: '2026-Q4', short: 'Q4', week: 1, total: 13 }).foot;
   it('só avisa quando melhora caindo, e antes da meta', () => {
     expect(foot('cai')).toBe('Semanal · melhora caindo · meta 5%');
     expect(foot('cai', '')).toBe('Semanal · melhora caindo · sem meta');
@@ -51,7 +51,7 @@ describe('cardFace do indicador', () => {
 });
 
 describe('deckFoot', () => {
-  const foot = (deck: EcoDeckId, ...kinds: string[]) => deckFoot(deck, kinds.map((kind, i) => ({ id: String(i), deck, kind, title: 'x', description: '', level: '', value: '', target: '', direction: '', scoreNow: null, scoreTarget: null, cycle: '2026-Q4' }) satisfies EcoCardView));
+  const foot = (deck: EcoDeckId, ...kinds: string[]) => deckFoot(deck, kinds.map((kind, i) => ({ id: String(i), deck, kind, title: 'x', description: '', level: '', value: '', target: '', direction: '', scoreNow: null, scoreTarget: null, cycle: '2026-Q4', origin: null }) satisfies EcoCardView));
   it('usa o singular com 1 e o plural com 2 ou mais', () => {
     expect(foot('desafios', 'Problema')).toBe('1 problema');
     expect(foot('desafios', 'Problema', 'Gap', 'Problema')).toBe('2 problemas · 1 gap');

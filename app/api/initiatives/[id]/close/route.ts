@@ -14,7 +14,7 @@ export async function POST(req: Request, { params }: Ctx) {
   if (isResponse(body)) return body;
   const r = await finalizar(ctx.user, id, body);
   if (r.ok) return json({ ok: true });
-  return r.status === 409 ? closedFail() : fail(r.status, r.error); // 409: outra pessoa finalizou antes, mesma recusa das outras rotas
+  return r.status === 409 ? closedFail() : fail(r.status, r.error, r.code ? { code: r.code } : undefined); // 409: outra pessoa finalizou antes, mesma recusa das outras rotas
 }
 
 /** "Contar o resultado" (ou mudar), com a iniciativa já encerrada. */

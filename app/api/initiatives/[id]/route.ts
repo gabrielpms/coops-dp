@@ -5,7 +5,7 @@ import { initiativePatchSchema } from '@/lib/validation';
 
 type Ctx = { params: Promise<{ id: string }> };
 
-/** "Salvar mudanças": manda só os textos que a pessoa mudou. */
+/** "Salvar mudanças": manda só os textos e o produto do Ecossistema que a pessoa mudou. */
 export async function PATCH(req: Request, { params }: Ctx) {
   const { id } = await params;
   const ctx = await openInitiativeAccess(id);
@@ -14,7 +14,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
   if (isResponse(body)) return body;
   const r = await editarIniciativa(ctx.user, id, body);
   if (r.ok) return json({ ok: true });
-  return r.status === 409 ? closedFail() : fail(r.status, r.error);
+  return r.status === 409 ? closedFail() : fail(r.status, r.error, 'code' in r ? { code: r.code } : undefined);
 }
 
 /** "Excluir iniciativa": vale também na encerrada. */

@@ -707,3 +707,12 @@ ALTER TABLE "StudySuggestion" ADD CONSTRAINT "StudySuggestion_personId_fkey" FOR
 
 -- AddForeignKey
 ALTER TABLE "StudySuggestion" ADD CONSTRAINT "StudySuggestion_skillId_fkey" FOREIGN KEY ("skillId") REFERENCES "Skill"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AlterTable
+ALTER TABLE "Initiative" ADD COLUMN "ecoProductId" TEXT;
+
+-- CreateIndex
+CREATE INDEX "Initiative_ecoProductId_idx" ON "Initiative"("ecoProductId");
+
+-- AddForeignKey
+ALTER TABLE "Initiative" ADD CONSTRAINT "Initiative_ecoProductId_fkey" FOREIGN KEY ("ecoProductId") REFERENCES "EcoProduct"("id") ON DELETE SET NULL ON UPDATE CASCADE;

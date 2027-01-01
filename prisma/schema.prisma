@@ -368,8 +368,12 @@ model Initiative {
   participants  InitiativeParticipant[]
   comments      InitiativeComment[]
   createdById   String? // quem abriu; nulo nas iniciativas anteriores às Novidades
+  ecoProductId  String? // produto do Ecossistema que recebe o aprendizado; pode apontar para um removido, que vale como sem produto
+  ecoProduct    EcoProduct?      @relation(fields: [ecoProductId], references: [id], onDelete: SetNull)
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
+
+  @@index([ecoProductId])
 }
 
 // Quem participa, desde o começo; no encerramento, quem participou. Reabrir e cancelar não apagam as linhas.
@@ -864,8 +868,9 @@ model EcoProduct {
   updatedAt   DateTime  @updatedAt
   deletedAt   DateTime?
 
-  cards    EcoCard[]
-  deckSeen EcoDeckSeen[]
+  cards       EcoCard[]
+  deckSeen    EcoDeckSeen[]
+  initiatives Initiative[] // as encerradas com aprendizado viram cartas de Insights (lib/ecosystemData.ts)
 
   @@index([projectId])
 }
