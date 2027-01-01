@@ -1,6 +1,6 @@
 # Contar os sinais de uso
 
-Status: design
+Status: desenvolvimento
 Pedido em: 01/01/2027 · Branch: claude/project-thread-2wzi4i · PR: 
 
 ## Pedido
@@ -60,12 +60,46 @@ Abre a avaliação do beta: o retrato de antes fica guardado nos próprios dados
 9. "Toda a Coops" só aparece, e só é calculado, para conta cujo e-mail está em `COOPS_EQUIPE`. Com a variável vazia, ninguém vê. A carta aparece para a equipe mesmo sem projeto próprio.
 10. Projeto excluído não entra em nada.
 11. Sem dados, cada sinal diz o que falta para ele existir, sem "0%" nem barra quebrada. Sem nenhum projeto, a tela leva a criar um. Mês sem total aparece como vazio, diferente de zero.
-12. Nenhum nome de pessoa e nada de saúde chega ao navegador.
-13. 1280 px e 390 px sem rolagem lateral, alvos de 44 px, textos com 11 px ou mais, teclado, foco visível. Cada gráfico tem os valores em texto para leitor de tela.
+12. Cada carta compara com o mês anterior em texto, logo abaixo do título: "Em abril: 18 de 22" (ou "Em abril: sem registro"). No dia 1º, o último mês completo se lê sem procurar na barra.
+13. Registrar um check-in às 22h do último dia do mês, em Brasília, grava esse dia, e não o seguinte.
+14. Nenhum nome de pessoa e nada de saúde chega ao navegador.
+15. 1280 px e 390 px sem rolagem lateral, alvos de 44 px, textos com 11 px ou mais, teclado, foco visível. Cada gráfico tem os valores em texto para leitor de tela.
 
 ## Design
 
-Tela nova, com protótipo. Irmã da Administração: mesmo cabeçalho, banner e filtros; cada sinal é uma carta. O protótipo mostra a carta de entrada, os três sinais com seis meses, o recorte, "Toda a Coops", vazio, só um mês com dado e a explicação da contagem.
+Protótipo: [prototipo.html](prototipo.html). Abre na Administração; a faixa do topo troca o cenário (beta, um mês com dado, sem registros, sem projeto) e liga a conta da equipe Coops.
+
+**Componentes existentes**
+
+- **Entrada:** `AdminCard` na aba Projetos de `app/admin/AdminClient.tsx`, depois dos projetos e antes de "Novo projeto". Fundo `--paper`, `IconBars`, "3 SINAIS". Aparece para quem tem projeto ou é da equipe. Não entra na conta de "Projetos · N".
+- **Topo:** `AppHeader` e `AdminBanner` com uma `view` nova, `uso`: fundo `--paper`, o desenho de `IconBars` em 84 px no `BannerIcon`, sem ação, volta para Administração.
+- **Recorte:** `FilterPill` com `href`, em um `tablist`. Ordem: "Todos os seus projetos", cada projeto, "Toda a Coops". Com uma opção só, o filtro não aparece. Quem tem um projeto vê só "Todos os seus projetos", sem repetir o projeto em outra pílula. Nomes longos quebram linha.
+- **Sinais:** `Card` com `as="article"` e `size="grow"`, `CardTop`, `CardKicker`, `CardTitle` e `CardFoot` com `lines={0}`. As três em `--lilac-300`, a cor de check-in e de iniciativa. Ícones: `EventTypeIcon` (CHECKIN), `DeliveryCardIcon` e `InitiativeIcon`. A carta só informa: não é botão nem inclina; o ícone anima ao passar o mouse.
+- **Vazios:** `EmptyBox card` no lugar do sinal; `EmptyPanel` sem projeto, com o botão para `/admin`. Sem projeto, o painel "Como cada número é contado" não aparece.
+
+**Componentes novos**
+
+- **`UsageBars`** (`components/admin/UsageBars.tsx`, `styles/usage.css`): não há gráfico de série no design system, e `SegBar` mostra atividades, não meses. Recebe rótulo, parte e total de cada coluna, então serve a outra série curta. A altura toda é 100% do total do mês.
+- **Painel "Como cada número é contado":** sempre aberto, abaixo das cartas, com um `dl`. Não é balão porque o texto precisa ser relido ao comparar.
+
+**O que a imagem não mostra**
+
+| Mês | Barra | Texto |
+|---|---|---|
+| Com valor | contorno contínuo, preenchida | "9" e "de 19" |
+| Zero | contorno contínuo, sem preenchimento | "0" e "de 2" |
+| Sem total | sem barra, só a base tracejada | "–" |
+| Em andamento | contorno tracejado, preenchimento em listras | valor e "até hoje" |
+
+- O número grande é o do mês atual. Sem total, vira "–" com "NADA RETOMADO", "NENHUMA ENCERRADA" ou "NINGUÉM NO PROJETO".
+- Um sinal fica vazio quando os seis meses não têm total. Check-in também fica vazio com pessoas no projeto e nenhum check-in nos seis meses; o texto muda se não há ninguém no time. Nos outros dois, zero com total é zero e aparece.
+- "2 continuam" é `total − n − dropped`, igual a `open`. Singular e plural seguem o número. Valor acima de zero tem ao menos 4 px de barra.
+- Em "Toda a Coops", a carta de check-in ganha uma linha: "Houve check-in em 16 de 26 projetos neste mês".
+- O ano aparece sob janeiro. As barras das três cartas ficam na mesma linha em telas largas.
+- **Leitor de tela:** as barras são uma lista ordenada, com uma frase por mês ("março de 2027: 0 de 2 encerradas com mais de uma pessoa e resultado"); o desenho fica oculto. O título de cada sinal é `h2` e nomeia a carta.
+- **Movimento:** entrada das cartas (`coopsRise`), gesto dos ícones e cortina entre páginas, todos já existentes e desligados com `prefers-reduced-motion`. As barras não animam.
+
+Nenhum token novo.
 
 ## Contrato
 
@@ -88,6 +122,8 @@ export async function usageFor(scope: UsageScope, now?: Date): Promise<Usage>;
 export function isCoopsTeam(user: { email: string; managedLogin: boolean }): boolean; // COOPS_EQUIPE, e-mails separados por vírgula
 ```
 
+`usageFor` não confere permissão: a página passa só os projetos com `ownerId` da conta, e `all` só depois de `isCoopsTeam`. `app/admin/page.tsx` passa a `AdminClient` o campo `coopsTeam: boolean`, para a carta de entrada.
+
 `/admin/uso?projeto=<id>` mostra um projeto; `?projeto=coops`, toda a Coops; sem nada ou com valor inválido, todos os seus projetos. A página passa ao cliente:
 
 ```ts
@@ -103,3 +139,7 @@ export function isCoopsTeam(user: { email: string; managedLogin: boolean }): boo
 - 01/01/2027 (PM): "Toda a Coops" depende de uma variável no servidor, porque não existe papel de administrador da plataforma e o repositório é público. Conta com login criado pela liderança nunca vale. Só listar e-mail que já tem conta, já que o cadastro não confirma o e-mail.
 - 01/01/2027 (PM): pedidos entram com combinados, como em Fechar o ciclo. A retomada só existe desde 29/12/2026; antes disso o mês aparece vazio.
 - 01/01/2027 (PM): iniciativas contam no mês do encerramento, porque só ali o resultado é perguntado.
+- 01/01/2027 (PM): a comparação com o mês anterior entrou depois do protótipo, porque nos primeiros dias o número grande é quase sempre zero.
+- 01/01/2027 (PM): um item que continua em vários check-ins conta uma vez em cada um. Assim o número responde "do que voltou à conversa, quanto andou?". A tela explica isso.
+- 01/01/2027 (PM): a data padrão de um registro era calculada em UTC e, depois das 21h, já era o dia seguinte. Corrigido aqui em `EventDeck.tsx`, porque mudava o mês do check-in.
+- 01/01/2027 (PM): passar o projeto a outro dono ou excluir uma conta muda os meses passados, porque a Coops não guarda quem era o dono antes. Aceito.
