@@ -12,7 +12,9 @@ import { BottomSheet } from '@/components/ds/BottomSheet';
 import { Button } from '@/components/ds/Button';
 import { LongText } from '@/components/ds/LongText';
 import { SuggestionCard } from '@/components/person/SuggestionCard';
+import { YearTag } from '@/components/person/YearTag';
 import type { SuggestionView } from '@/lib/suggestions';
+import type { YearItem, YearLine } from '@/lib/yearLine';
 import { FocusClose } from '@/components/ds/FocusCard';
 import { PasswordField } from '@/components/ds/PasswordField';
 import { ProjectProvider } from '@/components/ds/ProjectContext';
@@ -84,6 +86,18 @@ export function SuggestionDemo() {
       </div>
     </div>
   );
+}
+
+/** Etiqueta do ano da pessoa: com novidades, sem conversa e no perfil da própria pessoa. */
+export function YearTagDemo() {
+  const items: YearItem[] = [
+    { id: 'y1', kind: 'POWERUP', day: '2026-11-24', step: 'ENTRADA', title: 'Guilda de acessibilidade', detail: 'Projeto paralelo · 20% hoje', isNew: true },
+    { id: 'y2', kind: 'PROMOCAO', day: '2026-11-16', step: null, title: 'Promoção a sênior', detail: 'De pleno para sênior', isNew: true },
+    { id: 'y3', kind: 'SAUDE', day: '2026-11-12', step: null, title: 'Check-in de saúde', detail: null, isNew: true },
+    { id: 'y4', kind: 'ESTUDO', day: '2026-06-22', step: 'CONCLUSAO', title: 'Escrita para interfaces', detail: 'Livro', isNew: false },
+  ];
+  const year: YearLine = { items, talk: { day: '2026-11-06', days: 56, combinados: 2, pedidos: 0 }, news: ['PROMOCAO', 'POWERUP'] }, p = { name: 'Davi Rocha', leader: 'Helena Prado', base: '#' };
+  return <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--sp-8)', background: 'var(--lilac-300)', borderRadius: 'var(--r-22)', padding: 'var(--sp-20)' }}><YearTag {...p} isOwn={false} year={year} /><YearTag {...p} isOwn={false} year={{ items: items.map((x) => ({ ...x, isNew: false })), talk: null, news: [] }} /><YearTag {...p} isOwn year={year} /></div>;
 }
 
 /** O mesmo OpenDeckBanner nas outras telas; o de deck pessoal fica em BannerDemo. */
