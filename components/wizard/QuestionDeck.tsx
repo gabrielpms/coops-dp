@@ -54,12 +54,12 @@ export function QuestionDeck({ tag, cards, step, onGo, nextLabel, busy, busyLabe
       </div>
       {busy && <span role="status" aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{busyLabel}</span>}
       {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
-      {/* em tela estreita, com muitas cartas ou um rótulo longo, os marcadores sobem para uma linha só deles e os botões cabem */}
-      <div className="wz-nav" data-wide={cards.length > 6 || nextLabel.length > 16 || undefined} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-12)', marginTop: 8 }}>
+      {/* em tela estreita, os marcadores sobem para uma linha só deles e os botões cabem (.wz-dots em styles/motion.css) */}
+      <div className="wz-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-12)', marginTop: 8 }}>
         <Button variant="ghost" size="md" onClick={() => step > 0 && onGo(step - 1)} style={{ opacity: step === 0 ? 0.4 : 1 }}>Voltar</Button>
-        <div className="wz-dots" style={{ display: 'flex', gap: 'var(--sp-4)' }}>
+        <div className="wz-dots" style={{ display: 'flex' }}>
           {cards.map((c, k) => (
-            <button key={c.id} type="button" aria-label={`Ir para a pergunta ${k + 1}`} onClick={() => onGo(k)} style={{ width: 28, height: 44, padding: 0, border: 0, background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <button key={c.id} type="button" aria-label={`Ir para a pergunta ${k + 1}`} onClick={() => onGo(k)} style={{ width: 44, height: 44, padding: 0, border: 0, background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <span style={{ width: 22, height: 6, borderRadius: 'var(--r-3)', background: k <= step ? 'var(--lilac-300)' : 'var(--ink-600)' }} />
             </button>
           ))}

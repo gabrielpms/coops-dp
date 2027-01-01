@@ -3,6 +3,7 @@ import { currentUser } from '@/lib/session';
 import { db } from '@/lib/db';
 import { accessibleWhere, projectInclude, serializeProject } from '@/lib/projects';
 import { readDraft, readProjectDraft } from '@/lib/drafts';
+import { isCoopsTeam } from '@/lib/usage';
 import { AdminClient } from './AdminClient';
 import { hasMcpConnection } from '@/lib/mcp/token';
 import type { UserDraft } from '@/components/admin/UserDeck';
@@ -24,7 +25,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   return (
     <AdminClient
       user={{ id: u.id, name: u.name, email: u.email, title: u.title ?? '', phone: u.phone ?? '', avatar: u.avatar as any, role: u.role }}
-      claude={claude} startOnMe={q.dados === '1'} projects={projects} projectDraft={projectDraft} userDraft={userDraft as UserDraft | null}
+      claude={claude} startOnMe={q.dados === '1'} coopsTeam={isManager && isCoopsTeam(u)} projects={projects} projectDraft={projectDraft} userDraft={userDraft as UserDraft | null}
     />
   );
 }

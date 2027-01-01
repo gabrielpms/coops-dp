@@ -119,7 +119,10 @@ export function CloseDeck({ initiativeId, product, people, suggested, closing, d
         <label htmlFor="cd-entrega" style={label()}>NOME DA ENTREGA</label>
         <Input id="cd-entrega" type="text" maxLength={160} value={form.delivery} aria-invalid={err === 'delivery'} onChange={(e) => { set({ delivery: e.target.value }); setErr(null); }} />
         <Err show={err === 'delivery'}>Dê um nome à entrega para seguir.</Err>
-      </>) : <Help>Nada vai para o perfil de ninguém. As entregas em andamento saem, e a que a pessoa já completou fica pausada.</Help>}
+      </>) : cancelled ? (<>
+        <Help>Nada vai para o perfil de ninguém. As entregas em andamento saem, e a que a pessoa já completou fica pausada.</Help>
+        <Help>Se isso mudar o perfil de outra pessoa com conta na Coops, ela recebe uma novidade.</Help>
+      </>) : <Help>Nada vai para o perfil de ninguém. As entregas em andamento saem, e a que a pessoa já completou fica como está.</Help>}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', overflowWrap: 'anywhere' }}>
         {toProfile && <SummaryRow k="QUEM RECEBE" v={chosen.map((p) => p.name).join(', ')} />}
         <SummaryRow k="COMO TERMINOU" v={OUTCOMES[form.outcome]} />

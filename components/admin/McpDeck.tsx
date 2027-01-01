@@ -82,7 +82,7 @@ export function McpDeck({ onClose }: { onClose: () => void }) {
           {tokens === null ? <span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>Carregando…</span> : tokens.length === 0 ? <span style={{ fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>Nenhum token ativo.</span> : tokens.map((t) => (
             <div key={t.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--sp-12)', flexWrap: 'wrap' }}>
               <span style={{ display: 'flex', flexDirection: 'column' }}><b style={{ fontSize: 'var(--fs-15)' }}>{t.name}</b><span style={{ fontSize: 'var(--fs-12)', color: 'var(--ink-300)' }}>•••• {t.last4} · criado em {dayLong(t.createdAt)} · {t.lastUsedAt ? `usado em ${dayLong(t.lastUsedAt)}` : 'nunca usado'}</span></span>
-              <Button variant="ghost" disabled={busy} onClick={() => send('DELETE', { id: t.id })} aria-label={`Revogar o token ${t.name}`} style={{ minHeight: 40 }}>Revogar</Button>
+              <Button variant="ghost" disabled={busy} onClick={() => send('DELETE', { id: t.id })} aria-label={`Revogar o token ${t.name}`} size="sm">Revogar</Button>
             </div>
           ))}
         </div>

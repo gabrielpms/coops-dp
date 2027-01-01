@@ -28,7 +28,7 @@ const LASTS: Record<SquadDeckId, number> = { DESAFIO: 5, FRENTE: 7, ESTRATEGIA: 
 function Bars({ value, onPick, aria, lo, hi }: { value: number; onPick: (n: number) => void; aria: string; lo: string; hi: string }) {
   return (<>
     <div role="radiogroup" aria-label={aria} style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 'var(--sp-6)' }}>{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`Nível ${n} de 5`} onClick={() => onPick(n)} style={{ height: 52, borderRadius: 'var(--r-10)', border: '2px solid var(--ink-900)', background: n <= value ? 'var(--ink-900)' : 'transparent', cursor: 'pointer', padding: 0 }} />)}</div>
-    <span style={{ display: 'flex', justifyContent: 'space-between', ...label(10, '0') }}><span>{lo}</span><span>{hi}</span></span>
+    <span style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--sp-8)', ...label(11, '0') }}><span>{lo}</span><span style={{ textAlign: 'right' }}>{hi}</span></span>
   </>);
 }
 function EvidenceEditor({ items, onChange }: { items: Evidence[]; onChange: (v: Evidence[]) => void }) {
@@ -37,7 +37,7 @@ function EvidenceEditor({ items, onChange }: { items: Evidence[]; onChange: (v: 
   return (<>
     <div role="group" aria-label="Tipo de evidência" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{EVIDENCE_TYPES.map((t) => <button key={t} type="button" aria-pressed={tipo === t} className="tw-chip" onClick={() => setTipo(t)} style={chipStyle(tipo === t)}>{t}</button>)}</div>
     <form onSubmit={(e) => { e.preventDefault(); add(); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}><Input type="text" aria-label="Evidência" value={texto} onChange={(e) => setTexto(e.target.value)} style={{ flex: '1 1 auto' }} /><Button variant="dark" type="submit">+ Adicionar</Button></form>
-    {items.map((e, i) => <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', borderRadius: 'var(--r-12)', border: '1.5px solid var(--ink-900)', background: 'var(--paper)', padding: '6px 6px 6px 12px' }}><span style={{ ...label(10), border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '2px 8px' }}>{e.tipo.toUpperCase()}</span><span style={{ flex: 1, fontSize: 'var(--fs-14)' }}>{e.texto}</span><button type="button" aria-label={`Remover evidência ${e.texto}`} onClick={() => onChange(items.filter((_, j) => j !== i))} style={{ width: 44, height: 44, border: 0, background: 'transparent', cursor: 'pointer' }}>✕</button></div>)}
+    {items.map((e, i) => <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', borderRadius: 'var(--r-12)', border: '1.5px solid var(--ink-900)', background: 'var(--paper)', padding: '6px 6px 6px 12px' }}><span style={{ ...label(11), border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '2px 8px' }}>{e.tipo.toUpperCase()}</span><span style={{ flex: 1, fontSize: 'var(--fs-14)' }}>{e.texto}</span><button type="button" aria-label={`Remover evidência ${e.texto}`} onClick={() => onChange(items.filter((_, j) => j !== i))} style={{ width: 44, height: 44, border: 0, background: 'transparent', cursor: 'pointer' }}>✕</button></div>)}
   </>);
 }
 function ActionEditor({ items, onChange, people }: { items: Action[]; onChange: (v: Action[]) => void; people: SquadPerson[] }) {

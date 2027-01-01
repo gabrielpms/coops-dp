@@ -122,5 +122,7 @@ await bia.fill('input[aria-label="E-mail da pessoa"]', em('eva')); await bia.fil
 confere('"+ Membro" no filtro cria, e a carta nova aparece em Todos', await aparece(bia, 'a[aria-label="Abrir Eva Nova"]') && /^Todos · 9/.test(await bia.locator('[role=tab][aria-selected=true]').innerText()));
 await db.person.updateMany({ where: { projectId: pr }, data: { createdAt: new Date() } }); await db.personEvent.updateMany({ where: { person: { projectId: pr } }, data: { date: new Date() } }); await db.healthCheckin.deleteMany({ where: { person: { projectId: pr } } });
 await time(caio); await db.person.update({ where: { id: nina }, data: { createdAt: dia(50) } }); await time(caio); await aba(caio).click(); await db.person.update({ where: { id: nina }, data: { createdAt: new Date() } });
-await caio.evaluate(() => window.next.router.refresh()); await aba(caio).waitFor({ state: 'detached' }); confere('o último sinal some com o filtro aberto: volta para Todos', await caio.locator('[role=tab][aria-selected=true]').innerText(), /^Todos · 9/); confere('com todas as cartas', (await nomes(caio)).length, 9);
+// O React às vezes recebe a página nova e só a mostra na renderização seguinte. Na plataforma, `useCoopsRouter` cuida disso; aqui o roteador é chamado direto, então o pedido se repete até a tela mudar.
+await aba(caio).waitFor(); for (let i = 0; i < 20 && await aba(caio).count(); i++) { await caio.evaluate(() => window.next.router.refresh()); await caio.waitForTimeout(500); }
+confere('o último sinal some com o filtro aberto: volta para Todos', await caio.locator('[role=tab][aria-selected=true]').innerText(), /^Todos · 9/); confere('com todas as cartas', (await nomes(caio)).length, 9);
 await db.$disconnect(); await fim(b, errors);

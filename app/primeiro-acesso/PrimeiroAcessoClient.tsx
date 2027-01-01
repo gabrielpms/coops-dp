@@ -22,7 +22,7 @@ function Steps({ now, projectName }: { now: 2 | 3; projectName?: string }) {
           <div role="listitem" key={t} style={{ flex: '1 1 220px', display: 'flex', alignItems: 'center', gap: 'var(--sp-12)', borderRadius: 'var(--r-18)', background: bg, color: state === 'later' ? 'var(--ink-300)' : 'var(--ink-900)', border: state === 'later' ? '2px dashed var(--ink-400)' : '2px solid var(--ink-900)', padding: '14px 16px' }}>
             <span style={{ flex: 'none', width: 40, height: 40, borderRadius: 'var(--r-12)', border: `2px solid ${state === 'later' ? 'var(--ink-400)' : 'var(--ink-900)'}`, background: state === 'later' ? 'transparent' : 'var(--paper)', color: state === 'later' ? 'var(--ink-300)' : 'var(--ink-900)', display: 'flex', alignItems: 'center', justifyContent: 'center', ...label(13, '0'), fontWeight: 700 }}>{n}</span>
             <span style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', minWidth: 0, flex: 1 }}><b style={{ fontSize: 'var(--fs-16)' }}>{t}</b><span style={{ fontSize: 'var(--fs-13)' }}>{subs[i]}</span></span>
-            <span style={{ flex: 'none', ...label(10, '0.06em'), fontWeight: 700, border: `1.5px solid ${state === 'later' ? 'var(--ink-400)' : 'var(--ink-900)'}`, borderRadius: 'var(--r-pill)', padding: '3px 8px', background: state === 'done' ? 'var(--paper)' : 'transparent' }}>{state === 'done' ? 'FEITO ✓' : state === 'now' ? 'AGORA' : 'DEPOIS'}</span>
+            <span style={{ flex: 'none', ...label(11, '0.06em'), fontWeight: 700, border: `1.5px solid ${state === 'later' ? 'var(--ink-400)' : 'var(--ink-900)'}`, borderRadius: 'var(--r-pill)', padding: '3px 8px', background: state === 'done' ? 'var(--paper)' : 'transparent' }}>{state === 'done' ? 'FEITO ✓' : state === 'now' ? 'AGORA' : 'DEPOIS'}</span>
           </div>
         );
       })}
@@ -76,7 +76,7 @@ export function PrimeiroAcessoClient({ user, project: initial, createDraft: init
                   {[['Empresa e segmento', true], ['Estratégia'], ['Indicadores-chave'], ['Concorrentes e referências'], ['Skills do time', true], ['Convites'], ['Resumo']].map(([t, req], i) => (
                     <li key={String(t)} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-12)', padding: '10px 0', borderTop: '1px solid var(--ink-600)' }}>
                       <span style={{ ...label(11, '0'), color: 'var(--lilac-300)' }}>{String(i + 1).padStart(2, '0')}</span><span style={{ flex: 1, fontSize: 'var(--fs-15)' }}>{t}</span>
-                      {req && <span style={{ ...label(9.5), color: 'var(--ink-300)' }}>OBRIGATÓRIO</span>}
+                      {req && <span style={{ ...label(11), color: 'var(--ink-300)' }}>OBRIGATÓRIO</span>}
                     </li>
                   ))}
                 </ol>
@@ -95,7 +95,7 @@ export function PrimeiroAcessoClient({ user, project: initial, createDraft: init
                 <article style={{ position: 'relative', height: 330, boxSizing: 'border-box', borderRadius: 'var(--r-26)', background: 'var(--lilac-300)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)', boxShadow: '0 20px 40px rgba(0,0,0,0.45)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     {ico(<path d={segmentIcon(project.segment)} />)}
-                    <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 'var(--sp-6)' }}><span style={label(11, '0')}>{project.segment.toUpperCase()}</span><span style={{ ...label(10, '0'), background: 'var(--paper)', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '2px 8px' }}>PROJETO CRIADO ✓</span></span>
+                    <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 'var(--sp-6)' }}><span style={label(11, '0')}>{project.segment.toUpperCase()}</span><span style={{ ...label(11, '0'), background: 'var(--paper)', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '2px 8px' }}>PROJETO CRIADO ✓</span></span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><h2 style={{ margin: 0, fontSize: 'var(--fs-28)', fontWeight: 800, letterSpacing: '-0.03em' }}>{project.name}</h2><span style={{ fontSize: 'var(--fs-14)' }}>{project.tagline || 'Projeto novo'}</span></div>
                   <div style={{ marginTop: 'auto', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 'var(--sp-8)', borderTop: '1.5px solid var(--ink-900)', paddingTop: 12 }}>

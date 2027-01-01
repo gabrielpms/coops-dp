@@ -5,11 +5,11 @@ export const label = (size = 11, ls = '0.06em'): CSSProperties => ({ ...mono, fo
 
 export const chipStyle = (on: boolean): CSSProperties => ({
   fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-13)', textAlign: 'left', color: on ? 'var(--paper)' : 'var(--ink-900)', background: on ? 'var(--ink-900)' : 'transparent',
-  border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 38, padding: '6px 12px', cursor: 'pointer',
+  border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', minHeight: 44, minWidth: 44, padding: '6px 10px', cursor: 'pointer',
 });
 export const removableChip: CSSProperties = {
   fontFamily: 'inherit', fontWeight: 600, fontSize: 'var(--fs-14)', color: 'var(--paper)', background: 'var(--ink-900)', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)',
-  minHeight: 40, padding: '6px 10px 6px 14px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)',
+  minHeight: 44, padding: '6px 10px 6px 14px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)',
 };
 
 export const SEGMENT_ICON: Record<string, string> = {
