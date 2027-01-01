@@ -47,3 +47,7 @@ Regressão: rodada completa de `e2e/` no build de produção, 43 de 43 passaram,
 - Firefox e Safari: não há nenhum instalado aqui.
 - Celular de verdade: o toque foi simulado no Chromium, em 390 px.
 - Leitor de tela de verdade, caneta e lentidão em aparelho simples.
+
+## Depois da rodada 1 · conferido pelo PM
+
+A revisão do designer achou um defeito que esta rodada não viu: no banner dos decks, as sobrancelhas saíam do rosto durante o gesto, porque o banner muda o ponto de referência de todo SVG dentro dele. Corrigido em `styles/motion.css`. O roteiro ganhou uma conferência da posição das sobrancelhas na tela, que falha sem a correção e passa com ela. Depois disso e de trazer a main, passaram typecheck, testes, build e `avatares-reagem`. A rodada completa de `e2e/` fica com o GitHub, no pull request.
