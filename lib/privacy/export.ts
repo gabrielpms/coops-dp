@@ -11,6 +11,8 @@ import { GONE_NAME } from './erase';
 const day = (d: Date | null) => d?.toISOString().slice(0, 10) ?? null;
 /** O que ela escreveu em decks sobre si mesma ou em iniciativas. Os demais podem ter dados de outra pessoa: vai só o nome do deck e a data. */
 const OWN_DRAFT = /^(health|study|delivery|powerup|journey:.+|event:.+)$/, TEXT_DRAFT = /^(initiative|initiative-edit|initiative:.+)$/;
+/** O deck de um rascunho, sem o id da skill que vem no fim do nome da sugestão. */
+const draftDeck = (scope: string) => scope.replace(/^(study-suggestion):.+$/, '$1');
 /** Tira do rascunho a marcação de quem participa e o que tiver nome de segredo. */
 export function cleanDraft(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(cleanDraft);
@@ -94,7 +96,7 @@ export async function loadMyData(userId: string) {
       integracoes: { anthropicLigada: !!u.anthropicKey, modelo: u.anthropicModel, skillsDesligadas: u.anthropicSkillsOff, figmaLigado: !!u.figmaToken },
       conexoesDoClaude: u.mcpTokens.map((t) => ({ nome: t.name, criadaEm: t.createdAt, ultimoUsoEm: t.lastUsedAt, encerradaEm: t.revokedAt })),
       pedidoDeExclusao: u.deletion && { pedidoEm: u.deletion.createdAt, respostas: u.deletion.answers.map((a) => ({ projeto: names.get(a.projectId) ?? null, resposta: a.approved ? 'Aprovado' : 'Recusado', motivo: a.reason, em: a.answeredAt })) },
-      rascunhos: u.drafts.map((d) => ({ deck: d.scope, atualizadoEm: d.updatedAt, conteudo: (OWN_DRAFT.test(d.scope) && mine.has(d.entityId)) || TEXT_DRAFT.test(d.scope) ? cleanDraft((d.payload as { form?: unknown } | null)?.form ?? d.payload) : null })),
+      rascunhos: u.drafts.map((d) => ({ deck: draftDeck(d.scope), atualizadoEm: d.updatedAt, conteudo: (OWN_DRAFT.test(d.scope) && mine.has(d.entityId)) || TEXT_DRAFT.test(d.scope) ? cleanDraft((d.payload as { form?: unknown } | null)?.form ?? d.payload) : null })),
     },
     projetos: ids.map((id) => {
       const here = <T,>(list: T[], of: (x: T) => string) => list.filter((x) => of(x) === id);

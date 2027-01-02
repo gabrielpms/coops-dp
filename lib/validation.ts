@@ -219,7 +219,11 @@ export const studySchema = z.object({
   total: z.number().int().min(1).max(60).default(10),
 });
 /** Conteúdo que o manager sugere: os mesmos campos do conteúdo, mais o motivo. */
-export const suggestionSchema = studySchema.extend({ reason: text(500, 'O motivo pode ter até 500 caracteres.').optional().default('') });
+export const suggestionSchema = studySchema.extend({
+  reason: text(500, 'O motivo pode ter até 500 caracteres.').optional().default(''),
+  /** sugerida a partir de uma skill, que passa a ser obrigatória */
+  fromSkill: z.boolean().optional(),
+}).refine((b) => !b.fromSkill || !!b.skillId, { path: ['skillId'], message: 'Escolha a skill para seguir.' });
 export const suggestionAnswerSchema = z.object({ answer: z.enum(['ACEITAR', 'RECUSAR']) });
 export const studyPatchSchema = z.object({ progress: z.number().int().min(0).max(60).optional(), notes: text(2000).optional() });
 export const ratingSchema = z.object({ skillId: z.string().uuid(), selfScore: z.number().int().min(1).max(5).nullable().optional(), managerScore: z.number().int().min(1).max(5).nullable().optional() });

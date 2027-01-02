@@ -29,6 +29,7 @@ vi.mock('@/lib/db', () => {
 });
 vi.mock('@/lib/notifications/recipients', async (orig) => ({ ...(await orig<object>()), isActiveManager: async () => s.active }));
 
+import SkillsPage from '@/app/p/[projectId]/pessoas/[personId]/skills/page';
 import BrainGymPage from '@/app/p/[projectId]/pessoas/[personId]/brain-gym/page';
 import { POST } from '@/app/api/people/[personId]/suggestions/route';
 import { DELETE, PATCH } from '@/app/api/people/[personId]/suggestions/[id]/route';
@@ -87,6 +88,49 @@ describe('sugerir', () => {
     as(ana); expect((await suggest({}, 'pAna')).status).toBe(403);
     s.project = false; expect((await suggest()).status).toBe(404);
     expect(s.t.studySuggestion ?? []).toEqual([]);
+  });
+});
+
+describe('sugerir a partir da skill', () => {
+  const SK2 = '8f1c1f0e-7b1e-4d0c-9a51-0d6c1c1f0e7b', own = `study-suggestion:${SKILL}`;
+  it('liga à skill e apaga só o rascunho dela; pelo Brain gym, o da skill fica', async () => {
+    const draft = (userId: string, scope: string, entityId = 'pBia') => ({ userId, scope, entityId });
+    const rest = [draft('ana', 'study-suggestion'), draft('ana', `study-suggestion:${SK2}`), draft('ana', own, 'pNova'), draft('caio', own)];
+    s.t.draft = [draft('ana', own), ...rest];
+    expect((await suggest({ skillId: SKILL, fromSkill: true })).status).toBe(201);
+    expect(s.t.studySuggestion[0]).toMatchObject({ skillId: SKILL, status: 'PENDENTE' });
+    expect(s.t.studySuggestion[0]).not.toHaveProperty('fromSkill');
+    expect(s.t.draft).toEqual(rest);
+    await suggest({ skillId: SKILL });
+    expect(s.t.draft).toEqual(rest.slice(1));
+  });
+  it.each([['sem skill', {}], ['skill nula', { skillId: null }], ['skill de outro projeto', { skillId: OUTRA }]])('%s: 400, e nada muda', async (_, body) => {
+    s.t.draft = [{ userId: 'ana', scope: 'study-suggestion', entityId: 'pBia' }];
+    const r = await suggest({ ...body, fromSkill: true });
+    expect([r.status, await error(r)]).toEqual([400, expect.stringMatching(/skill/i)]);
+    expect([s.t.studySuggestion ?? [], s.t.draft.length]).toEqual([[], 1]);
+  });
+  it('IC não sugere', async () => { as(teo); expect((await suggest({ skillId: SKILL, fromSkill: true })).status).toBe(403); });
+
+  const open = async (personId = 'pBia') => ((await SkillsPage({ params: Promise.resolve({ projectId: 'p1', personId }) })) as { props: Row }).props;
+  const pending = async (personId?: string) => (await open(personId)).skills[0].pending;
+  it('a página leva o que espera resposta naquela skill, da mais nova para a mais antiga, e só isso', async () => {
+    const send = async (by: unknown, body: object) => { as(by); return (await (await suggest({ skillId: SKILL, ...body })).json()).suggestion.id as string; };
+    const a = await send(ana, { title: 'A', reason: 'Motivo' }), b = await send(caio, { title: 'B' });
+    await send(ana, { title: 'Sem skill', skillId: null });
+    const gone = [await send(ana, { title: 'Aceita' }), await send(ana, { title: 'Recusada' }), await send(ana, { title: 'Retirada' })];
+    as(bia); await answer(gone[0], 'ACEITAR'); await answer(gone[1], 'RECUSAR'); as(ana); await DELETE(req({}), ctx(gone[2]));
+    const list = (me: string) => [{ id: b, title: 'B', authorName: 'Caio', isMine: me === 'caio' }, { id: a, title: 'A', authorName: 'Ana', isMine: me === 'ana' }];
+    for (const u of [ana, caio, bia]) { as(u); expect(await pending()).toEqual(list(u.id)); }
+    expect((await open()).skills[0].gym).toBe(1); // só a aceita é estudo ligado
+    as(teo); await expect(open()).rejects.toThrow('NEXT_REDIRECT');
+  });
+  it('os rascunhos por skill vão só para quem pode sugerir', async () => {
+    const d = (userId: string, scope: string, entityId: string, title: string) => ({ userId, scope, entityId, payload: { form: { title }, step: 1 } });
+    s.t.draft = [d('ana', own, 'pBia', 'Meu'), d('ana', own, 'pAna', 'De outra página'), d('caio', own, 'pBia', 'Do Caio')];
+    as(ana); expect(await open()).toMatchObject({ canGrade: true, drafts: { [SKILL]: { form: { title: 'Meu' }, step: 1 } } });
+    expect(await open('pAna')).toMatchObject({ canGrade: false, drafts: {} });
+    as(bia); expect(await open()).toMatchObject({ canGrade: false, drafts: {} });
   });
 });
 
@@ -229,15 +273,20 @@ describe('dados da pessoa', () => {
   });
   it('o rascunho de uma sugestão sobre outra pessoa sai sem o conteúdo', async () => {
     const d = { payload: { form: { title: 'Segredo' } }, updatedAt: new Date() };
-    s.t.user = [{ ...account, drafts: [{ ...d, scope: 'study-suggestion', entityId: 'pTeo' }, { ...d, scope: 'study', entityId: 'pBia' }] }];
+    s.t.user = [{ ...account, drafts: [{ ...d, scope: 'study-suggestion', entityId: 'pTeo' }, { ...d, scope: 'study', entityId: 'pBia' }, { ...d, scope: `study-suggestion:${SKILL}`, entityId: 'pTeo' }] }];
     s.t.person = [{ ...card, suggestions: [], studyItems: [] }];
-    expect((await loadMyData('bia')).conta.rascunhos.map((r) => r.conteudo)).toEqual([null, { title: 'Segredo' }]);
+    const data = await loadMyData('bia'), html = toHtml(data);
+    expect(data.conta.rascunhos.map((r) => [r.deck, r.conteudo])).toEqual([['study-suggestion', null], ['study', { title: 'Segredo' }], ['study-suggestion', null]]);
+    expect(html.match(/Sugestão de conteúdo/g)).toHaveLength(2);
+    expect(html).not.toContain(SKILL);
   });
   it('a exclusão de quem sugeriu tira o nome e mantém a sugestão', async () => {
+    s.t.draft = [{ userId: 'caio', scope: `study-suggestion:${SKILL}`, entityId: 'pAna' }, { userId: 'caio', scope: `study-suggestion:${SKILL}`, entityId: 'pBia' }];
     await create(); s.t.studyItem = [{ id: 'i', personId: 'pBia', suggestionId: 'x', suggestedById: 'ana' }];
     const { db } = await import('@/lib/db');
     await eraseAccount(db as never, 'ana', new Set());
     expect([s.t.studySuggestion[0].createdById, s.t.studyItem[0].suggestedById]).toEqual([null, null]);
+    expect(s.t.draft.map((d) => d.entityId)).toEqual(['pBia']);
     expect(await loadSuggestions('pBia', { userId: 'bia', isOwn: true, isManager: false })).toMatchObject([{ authorName: 'Conta excluída' }]);
   });
 });

@@ -8,7 +8,7 @@ import { GONE_NAME } from './privacy/erase';
 // Só `PENDENTE` muda de situação, sempre por um `updateMany` com essa condição: entre duas ações simultâneas, uma ganha.
 
 export type SuggestionView = {
-  id: string; type: StudyType; title: string; url: string | null; skillName: string | null; total: number; reason: string | null;
+  id: string; type: StudyType; title: string; url: string | null; skillId: string | null; skillName: string | null; total: number; reason: string | null;
   status: 'PENDENTE' | 'RECUSADA'; authorName: string; isMine: boolean; createdAt: string;
 };
 export type SuggestionViewer = { userId: string; isOwn: boolean; isManager: boolean };
@@ -36,7 +36,7 @@ export async function loadSuggestions(personId: string, viewer: SuggestionViewer
   });
   const names = await authorNames(rows.map((s) => s.createdById));
   return rows.map((s) => ({
-    id: s.id, type: s.type, title: s.title, url: s.url, skillName: s.skill?.name ?? null, total: s.total, reason: s.reason,
+    id: s.id, type: s.type, title: s.title, url: s.url, skillId: s.skillId, skillName: s.skill?.name ?? null, total: s.total, reason: s.reason,
     status: s.status as SuggestionView['status'], authorName: names.get(s.createdById ?? '') ?? GONE_NAME, isMine: s.createdById === viewer.userId, createdAt: s.createdAt.toISOString(),
   }));
 }

@@ -78,7 +78,7 @@ export function PileDemo() {
 
 /** Sugestão de conteúdo no Brain gym: a da pessoa, com as respostas, e as do manager, à espera e recusada. */
 export function SuggestionDemo() {
-  const s: SuggestionView = { id: 'ds-sug', type: 'LIVRO', title: 'Continuous Discovery Habits', url: 'producttalk.org', skillName: 'Pesquisa com usuários', total: 10, status: 'PENDENTE', authorName: 'Marina Duarte', isMine: false, createdAt: '2026-12-12T12:00:00.000Z',
+  const s: SuggestionView = { id: 'ds-sug', type: 'LIVRO', title: 'Continuous Discovery Habits', url: 'producttalk.org', skillId: null, skillName: 'Pesquisa com usuários', total: 10, status: 'PENDENTE', authorName: 'Marina Duarte', isMine: false, createdAt: '2026-12-12T12:00:00.000Z',
     reason: 'O capítulo de árvore de oportunidades responde à dúvida que você trouxe no último check-in, sobre como escolher o que pesquisar primeiro. O resto pode ficar para depois, e no nosso próximo check-in a gente conversa sobre o que fez sentido para o seu dia a dia e o que não fez.' };
   return (
     <div style={col}><Name>SuggestionCard: para a própria pessoa; para quem sugeriu, à espera e “Agora não”</Name>

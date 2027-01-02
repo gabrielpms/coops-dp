@@ -11,5 +11,8 @@ export function trapTab(e: KeyboardEvent, root: HTMLElement | null) {
   const at = document.activeElement;
   const outside = !at || at === root || !root.contains(at);
   const first = items[0], last = items[items.length - 1];
-  if (e.shiftKey ? outside || at === first : at === last || (outside && at !== root)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+  // o foco pode estar em algo que o Tab não alcança (ex.: um comentário): sem mais nada adiante, também dá a volta
+  const side = e.shiftKey ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
+  const edge = !outside && !items.some((el) => el === at || at.compareDocumentPosition(el) & side);
+  if (edge || (e.shiftKey ? outside || at === first : at === last || (outside && at !== root))) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
 }

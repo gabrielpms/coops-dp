@@ -1,38 +1,61 @@
 'use client';
-import { Card } from '@/components/ds/Card';
+import { Card, CardTag } from '@/components/ds/Card';
 import { EmptyBox } from '@/components/ds/EmptyState';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { InlineNotice } from '@/components/ds/InlineNotice';
-import { useRef, useState } from 'react';
+import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { FocusCard, FocusClose } from '@/components/ds/FocusCard';
 import { BannerStar } from '@/components/ds/icons/BannerIcons';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
-import { CoopsLink } from '@/components/nav/useCoopsRouter';
+import { Button, ButtonLink } from '@/components/ds/Button';
+import { Toast, type ToastMessage } from '@/components/ds/Toast';
+import { StudyDeck, TypePicker, type StudyDraft, type StudyType } from '@/components/person/StudyDecks';
+import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { mono } from '@/components/ds/tokens';
-import { firstName } from '@/lib/format';
+import { firstName, plural } from '@/lib/format';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { settleMarks, withMarks, type GradeKind, type Mark } from './gradeMarks';
+import { settleSent, withSent, type Pending, type Sent } from './sentSuggestions';
 
-type SK = { id: string; name: string; categoryId: string | null; self: number; manager: number; gym: number };
+type SK = { id: string; name: string; categoryId: string | null; self: number; manager: number; gym: number; /** à espera de resposta, da mais nova para a mais antiga */ pending: Pending[] };
 const RUBRIC = ['Ainda não pratica', 'Pratica com apoio', 'Pratica sozinho(a)', 'Referência no squad', 'Referência na empresa e ensina'];
 const fmt = (n: number) => n.toFixed(1).replace('.', ',');
 const YEL = 'var(--deck-skills)';
+const count = (n: number) => `${n} ${plural(n, 'sugestão', 'sugestões')}`;
+const short = (t: string) => (t.length > 60 ? `${t.slice(0, 60).trimEnd()}…` : t);
+const Kicker = ({ id, children }: { id?: string; children: ReactNode }) => <h3 id={id} style={{ ...mono, margin: 0, fontWeight: 400, fontSize: 'var(--fs-11)', color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>{children}</h3>;
 
-export function SkillsClient({ user, person, projectId, cycle, isOwn, canGrade, categories, skills: initial }: {
+export function SkillsClient({ user, person, projectId, cycle, isOwn, canGrade, categories, skills: initial, drafts: d0 }: {
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null; invited: boolean }; projectId: string; cycle: string; isOwn: boolean; canGrade: boolean;
-  categories: { id: string; name: string }[]; skills: SK[];
+  categories: { id: string; name: string }[]; skills: SK[]; /** rascunho de sugestão de cada skill, só para quem pode sugerir */ drafts: Record<string, StudyDraft>;
 }) {
+  const { refresh } = useCoopsRouter();
   const [server, setServer] = useState(initial);
   const [marks, setMarks] = useState<Mark[]>([]);
+  const [sent, setSent] = useState<Sent[]>([]);
   const seq = useRef(0), latest = useRef(new Map<string, number>());
   // dados novos do servidor, por exemplo ao abrir uma novidade desta mesma tela: entram sem apagar notas que eles ainda não trazem
-  if (server !== initial) { setServer(initial); setMarks(settleMarks(marks, server, initial)); }
-  const skills = withMarks(initial, marks);
+  if (server !== initial) { setServer(initial); setMarks(settleMarks(marks, server, initial)); setSent(settleSent(sent, initial)); }
+  const skills = withSent(withMarks(initial, marks), sent);
   const [cat, setCat] = useState<string>('todas');
   const [warn, setWarn] = useState<{ msg: string; retry: () => void } | null>(null);
   const [open, setOpen] = useState<{ id: string; rect: DOMRect | null } | null>(null);
+  // sugerir: a skill já vem definida; a carta em foco fecha, e a folha devolve o foco ao nome da skill na lista
+  const [suggest, setSuggest] = useState<{ skill: { id: string; name: string }; type: StudyType | null } | null>(null);
+  const [drafts, setDrafts] = useState<Record<string, StudyDraft | null>>(d0);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const openSkill = (s: SK, e: MouseEvent<HTMLElement>) => {
+    opener.current = e.currentTarget; setToast(null);
+    setOpen({ id: s.id, rect: (e.currentTarget.closest('.coops-card') ?? e.currentTarget).getBoundingClientRect() });
+  };
+  const startSuggest = ({ id, name }: SK) => { setOpen(null); setSuggest({ skill: { id, name }, type: null }); };
+  const onSent = (skillId: string, title: string, id?: string) => {
+    if (id) setSent((all) => [{ id, skillId, title, authorName: user.name, isMine: true }, ...all]);
+    setSuggest(null); setToast({ text: `Sugestão enviada. “${short(title)}” espera a resposta de ${fn}.` }); refresh();
+  };
   const fn = firstName(person.name);
   const catName = (id: string | null) => categories.find((c) => c.id === id)?.name ?? '';
 
@@ -62,6 +85,8 @@ export function SkillsClient({ user, person, projectId, cycle, isOwn, canGrade, 
   const tabs: [string, string, number][] = [['todas', 'Todas', skills.length], ...categories.map((c) => [c.id, c.name, skills.filter((s) => s.categoryId === c.id).length] as [string, string, number])];
   if (skills.some((s) => !s.categoryId) && categories.length) tabs.push(['sem', 'Sem categoria', skills.filter((s) => !s.categoryId).length]);
   const cur = open ? skills.find((s) => s.id === open.id) ?? null : null;
+  // a ação mora no nível que o manager marcou; sem nota dele, é o botão solto depois dos níveis e da lista
+  const loose = canGrade && !cur?.manager, suggestText = cur?.pending.length ? 'Sugerir outro conteúdo' : 'Sugerir conteúdo';
 
   return (
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
@@ -88,14 +113,14 @@ export function SkillsClient({ user, person, projectId, cycle, isOwn, canGrade, 
                   const v = s.self, on = v > 0, ink = on ? 'var(--ink-900)' : 'var(--paper)', bg = on ? YEL : 'var(--ink-800)';
                   const diff = on && s.manager > 0 ? v - s.manager : null;
                   const gapBg = diff === null ? 'var(--ink-300)' : diff === 0 ? 'var(--deck-agente)' : diff > 0 ? 'var(--lilac-300)' : 'var(--deck-jornada)';
-                  const tag = catName(s.categoryId);
+                  const tag = catName(s.categoryId), waiting = canGrade ? s.pending.length : 0;
                   return (
-                    <Card as="article" key={s.id} size="grow" bg={bg} style={{ padding: 'var(--sp-16)', ...(on ? {} : { border: `2px dashed ${YEL}`, boxShadow: 'none' }) }}>
+                    <Card as="article" key={s.id} size="grow" data-skill={s.id} bg={bg} style={{ padding: 'var(--sp-16)', ...(on ? {} : { border: `2px dashed ${YEL}`, boxShadow: 'none' }) }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--sp-8)' }}>
-                        <span style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{tag && <span style={{ ...mono, fontSize: 'var(--fs-11)', fontWeight: 700, letterSpacing: '0.06em', color: on ? YEL : 'var(--ink-900)', background: ink, border: `1.5px solid ${ink}`, borderRadius: 'var(--r-pill)', padding: '4px 8px' }}>{tag.toUpperCase()}</span>}</span>
-                        <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', minWidth: 0, color: ink }}><span style={{ fontSize: 'var(--fs-38)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{on ? v : '—'}</span><span style={{ ...mono, fontSize: 'var(--fs-11)', textAlign: 'right', overflowWrap: 'anywhere' }}>{isOwn ? 'SUA NOTA' : `NOTA DE ${fn.toUpperCase()}`}</span></span>
+                        <span className="sk-topo" style={{ color: ink }}>{tag && <span style={{ ...mono, fontSize: 'var(--fs-11)', fontWeight: 700, letterSpacing: '0.06em', color: on ? YEL : 'var(--ink-900)', background: ink, border: `1.5px solid ${ink}`, borderRadius: 'var(--r-pill)', padding: '4px 8px' }}>{tag.toUpperCase()}</span>}{waiting > 0 && <span className="sk-tag" aria-hidden="true"><CardTag>{count(waiting).toUpperCase()}</CardTag></span>}</span>
+                        <span className={canGrade ? 'sk-nota' : undefined} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', minWidth: 0, color: ink }}><span style={{ fontSize: 'var(--fs-38)', fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em' }}>{on ? v : '—'}</span><span style={{ ...mono, fontSize: 'var(--fs-11)', textAlign: 'right', overflowWrap: 'anywhere' }}>{isOwn ? 'SUA NOTA' : `NOTA DE ${fn.toUpperCase()}`}</span></span>
                       </div>
-                      <button type="button" className="ds-card-open" onClick={(e) => setOpen({ id: s.id, rect: (e.currentTarget.closest('.coops-card') ?? e.currentTarget).getBoundingClientRect() })} style={{ fontFamily: 'inherit', textAlign: 'left', background: 'transparent', border: 0, color: ink, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)', cursor: 'pointer', marginTop: 'auto' }}>
+                      <button type="button" className="ds-card-open" aria-haspopup="dialog" aria-label={waiting ? `${s.name}. ${count(waiting)} à espera` : undefined} onClick={(e) => openSkill(s, e)} style={{ fontFamily: 'inherit', textAlign: 'left', background: 'transparent', border: 0, color: ink, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)', cursor: 'pointer', marginTop: 'auto' }}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-6)', fontSize: 'var(--fs-20)', fontWeight: 700, lineHeight: 1.15 }}>{s.name}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></span>
                       </button>
                       <div role="group" aria-label={`Nota para ${s.name}`} style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 'var(--sp-4)' }}>
@@ -108,7 +133,7 @@ export function SkillsClient({ user, person, projectId, cycle, isOwn, canGrade, 
                           <span style={{ ...mono, fontSize: 'var(--fs-11)', fontWeight: 700, color: 'var(--ink-900)', background: gapBg, border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-10)', padding: '3px 6px' }}>{diff === null ? '—' : diff === 0 ? '=' : diff > 0 ? `+${diff}` : String(diff)}</span>
                         </span>
                         {canGrade && <div role="group" aria-label={`Nota do manager para ${s.name}`} style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 'var(--sp-4)' }}>
-                          {[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" aria-label={`Manager em ${s.name}: nota ${n}`} aria-pressed={s.manager === n} onClick={() => grade(s, 'manager', s.manager === n ? 0 : n)} style={{ fontFamily: mono.fontFamily, fontSize: 'var(--fs-12)', fontWeight: 700, height: 44, borderRadius: 'var(--r-10)', background: n <= s.manager ? 'var(--ink-900)' : 'transparent', color: n <= s.manager ? YEL : ink, border: `2px solid ${ink}`, padding: 0, cursor: 'pointer' }}>{n}</button>)}
+                          {[1, 2, 3, 4, 5].map((n) => { const f = n <= s.manager; return <button key={n} type="button" aria-label={`Manager em ${s.name}: nota ${n}`} aria-pressed={s.manager === n} onClick={() => grade(s, 'manager', s.manager === n ? 0 : n)} style={{ fontFamily: mono.fontFamily, fontSize: 'var(--fs-12)', fontWeight: 700, height: 44, borderRadius: 'var(--r-10)', background: f ? (on ? 'var(--ink-900)' : YEL) : 'transparent', color: f ? (on ? YEL : 'var(--ink-900)') : ink, border: `2px solid ${f && !on ? YEL : ink}`, padding: 0, cursor: 'pointer' }}>{n}</button>; })}
                         </div>}
                       </div>
                     </Card>
@@ -142,14 +167,29 @@ export function SkillsClient({ user, person, projectId, cycle, isOwn, canGrade, 
               <FocusClose onClick={() => setOpen(null)} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
-              <span style={{ ...mono, fontSize: 'var(--fs-11)', color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>O QUE CADA NÍVEL SIGNIFICA</span>
+              <Kicker>O QUE CADA NÍVEL SIGNIFICA</Kicker>
               {RUBRIC.map((t, i) => { const k = i + 1, me = cur.self === k, mg = cur.manager === k, hl = me || mg; const who = me && mg ? (isOwn ? 'VOCÊ + MANAGER' : `${fn.toUpperCase()} + MANAGER`) : me ? (isOwn ? 'VOCÊ' : fn.toUpperCase()) : mg ? 'MANAGER' : '';
-                return <div key={k} style={{ display: 'flex', gap: 'var(--sp-12)', alignItems: 'center', borderRadius: 'var(--r-14)', background: hl ? 'color-mix(in srgb, var(--paper) 70%, transparent)' : 'transparent', border: `1.5px solid ${hl ? 'var(--ink-900)' : 'color-mix(in srgb, var(--ink-900) 30%, transparent)'}`, padding: '12px 14px' }}>
+                return <div key={k} style={{ borderRadius: 'var(--r-14)', background: hl ? 'color-mix(in srgb, var(--paper) 70%, transparent)' : 'transparent', border: `1.5px solid ${hl ? 'var(--ink-900)' : 'color-mix(in srgb, var(--ink-900) 30%, transparent)'}` }}>
+                  <div style={{ display: 'flex', gap: 'var(--sp-12)', alignItems: 'center', padding: '12px 14px' }}>
                   <span style={{ flex: '0 0 36px', height: 36, borderRadius: 'var(--r-10)', background: hl ? 'var(--ink-900)' : 'transparent', color: hl ? YEL : 'var(--ink-900)', border: '1.5px solid var(--ink-900)', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', ...mono, fontWeight: 700 }}>{k}</span>
-                  <span style={{ flex: 1, fontSize: 'var(--fs-15)', lineHeight: 1.4 }}>{t}</span><span style={{ ...mono, fontSize: 'var(--fs-11)' }}>{who}</span></div>; })}
+                  <span style={{ flex: 1, fontSize: 'var(--fs-15)', lineHeight: 1.4 }}>{t}</span><span style={{ ...mono, fontSize: 'var(--fs-11)' }}>{who}</span></div>
+                  {canGrade && mg && <button type="button" className="sk-acao" aria-haspopup="dialog" onClick={() => startSuggest(cur)}>
+                    <svg width="22" height="22" viewBox="0 0 25 25" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12.5 8.5C10 6.8 6.5 6.4 2.5 6.8v13.4c4-.4 7.5 0 10 1.7 2.5-1.7 6-2.1 10-1.7V6.8c-4-.4-7.5 0-10 1.7z" fill="var(--deck-brain)" /><path d="M12.5 8.5v13.4" /></svg>
+                    <span><strong>{suggestText}</strong>{cur.pending.length > 0 && <small>Já há {count(cur.pending.length)} à espera</small>}</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                  </button>}
+                </div>; })}
             </div>
+            {(loose || cur.pending.length > 0) && <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
+              {cur.pending.length > 0 && <>
+                <Kicker id="sk-espera">{count(cur.pending.length).toUpperCase()} À ESPERA</Kicker>
+                <ul className="sk-espera" role="list" aria-labelledby="sk-espera">{cur.pending.map((p) => <li key={p.id}><strong>{p.title}</strong><span>Sugerido por {p.isMine ? 'você' : p.authorName}</span></li>)}</ul>
+              </>}
+              {isOwn && <ButtonLink size="md" href={`/p/${projectId}/pessoas/${person.id}/brain-gym`}>Responder no Brain gym</ButtonLink>}
+              {loose && <Button size="md" aria-haspopup="dialog" onClick={() => startSuggest(cur)}>{suggestText}</Button>}
+            </div>}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
-              <span style={{ ...mono, fontSize: 'var(--fs-11)', color: 'color-mix(in srgb, var(--ink-900) 68%, transparent)' }}>EVIDÊNCIAS NO CICLO</span>
+              <Kicker>EVIDÊNCIAS NO CICLO</Kicker>
               <div style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap' }}>
                 <CoopsLink href={`/p/${projectId}/pessoas/${person.id}/eventos`} style={{ flex: '1 1 140px', textDecoration: 'none', color: 'var(--ink-900)', borderRadius: 'var(--r-14)', background: 'var(--lilac-300)', border: '2px solid var(--ink-900)', padding: 'var(--sp-12)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><span style={{ ...mono, fontSize: 'var(--fs-11)' }}>REGISTROS</span><span style={{ fontSize: 'var(--fs-14)', fontWeight: 600 }}>Ver eventos</span></CoopsLink>
                 <CoopsLink href={`/p/${projectId}/pessoas/${person.id}/brain-gym`} style={{ flex: '1 1 140px', textDecoration: 'none', color: 'var(--ink-900)', borderRadius: 'var(--r-14)', background: 'var(--deck-brain)', border: '2px solid var(--ink-900)', padding: 'var(--sp-12)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><span style={{ ...mono, fontSize: 'var(--fs-11)' }}>BRAIN GYM</span><span style={{ fontSize: 'var(--fs-14)', fontWeight: 600 }}>{cur.gym ? `${cur.gym} ${cur.gym === 1 ? 'estudo ligado' : 'estudos ligados'}` : 'Nenhum estudo ligado'}</span></CoopsLink>
@@ -158,6 +198,10 @@ export function SkillsClient({ user, person, projectId, cycle, isOwn, canGrade, 
           </div>
         </FocusCard>
       )}
+      {suggest && !suggest.type && <TypePicker suggest skill={suggest.skill} returnFocus={opener} onPick={(type) => setSuggest({ ...suggest, type })} onClose={() => setSuggest(null)} />}
+      {suggest?.type && <StudyDeck personId={person.id} suggestTo={fn} skill={suggest.skill} returnFocus={opener} type={suggest.type} skills={[]} draft={drafts[suggest.skill.id] ?? null}
+        onDraftChange={(d) => setDrafts((all) => ({ ...all, [suggest.skill.id]: d }))} onChangeType={() => setSuggest({ ...suggest, type: null })} onClose={() => setSuggest(null)} onSaved={(title, id) => onSent(suggest.skill.id, title, id)} />}
+      <Toast message={toast} onEnd={() => setToast(null)} />
     </div>
   );
 }

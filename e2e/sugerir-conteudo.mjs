@@ -182,6 +182,17 @@ async function conteudos() {
   confere('o manager não muda o progresso', await m.locator('.bg-blk, .bg-step').count(), 0);
   // progresso: −, + e blocos, com o foco e o dado no lugar
   await larg(a, 1280); await a.goto(ana.gym); const mais = (t) => `[aria-label="Aumentar progresso de ${t}"]`, menos = (t) => `[aria-label="Diminuir progresso de ${t}"]`, no = async (t) => (await db.studyItem.findFirstOrThrow({ where: { personId: ana.pid, title: t } })).progress;
+  // rede lenta: a segunda gravação de "Vinte blocos" demora, e a que chega por último ainda tem de ser a do último toque
+  const V = (await db.studyItem.findFirstOrThrow({ where: { personId: ana.pid, title: 'Vinte blocos' } })).id, idas = []; let juntas = 0, maximo = 0, regra = async () => {};
+  const progresso = (r) => JSON.parse(r.request().postData()).progress, parou = () => ate(async () => { const n = idas.length; await a.waitForTimeout(300); return !juntas && n === idas.length; }), naTela = async (t) => (await a.locator(conteudo(t)).innerText()).match(/\d+ de \d+/)?.[0];
+  await a.route('**/study/*', async (r) => { if (!r.request().url().endsWith(V)) return r.continue(); idas.push(progresso(r)); maximo = Math.max(maximo, ++juntas); const s = await regra(idas.length, r); await (s ? r.fulfill({ status: s, body: '{}' }) : r.fulfill({ response: await r.fetch() })); juntas--; });
+  const toca = (t, n) => a.locator(mais(t)).evaluate((e, k) => { for (let i = 0; i < k; i++) e.click(); }, n); // os toques saem juntos, sem esperar a rede
+  regra = (n) => (n === 2 ? new Promise((f) => setTimeout(f, 800)) : undefined); await toca('Vinte blocos', 3);
+  confere('a segunda gravação atrasa: a tela não espera', await naTela('Vinte blocos'), '3 de 20'); await parou(); confere('e o banco fica com o último toque', `${await no('Vinte blocos')}, ${await naTela('Vinte blocos')}`, '3, 3 de 20'); confere('uma gravação por vez em cada conteúdo, e a última leva o valor mais recente', `${maximo} ${idas.at(-1)}`, '1 3');
+  let abre1; const presa = new Promise((f) => { abre1 = f; }), antes = idas.length; regra = (n) => (n === antes + 1 ? presa : 500); await toca('Vinte blocos', 1); await ate(async () => juntas === 1); await toca('Vinte blocos', 1); await toca('Dez blocos', 1);
+  confere('outro conteúdo não espera a gravação presa', `${!!(await ate(async () => (await no('Dez blocos')) === 1))} ${await no('Vinte blocos')}`, 'true 3'); abre1(); await parou();
+  confere('a seguinte falha: avisa e volta ao último valor confirmado', `${await aparece(a, '.coops-anotice >> text=Não deu para salvar o progresso.')} ${await naTela('Vinte blocos')} ${await no('Vinte blocos')}`, 'true 4 de 20 4'); await a.unroute('**/study/*');
+  await db.studyItem.updateMany({ where: { personId: ana.pid }, data: { progress: 0 } }); await a.goto(ana.gym);
   await a.focus(mais('Vinte blocos')); for (let i = 0; i < 3; i++) await a.keyboard.press('Enter'); confere('+ três vezes, seguidas: grava 3 e mantém o foco', `${!!(await ate(async () => (await no('Vinte blocos')) === 3))} ${await foco(a)}`, 'true Aumentar progresso de Vinte blocos');
   await a.click(menos('Vinte blocos')); confere('− volta um', await ate(async () => (await no('Vinte blocos')) === 2)); await a.click(`${conteudo('Vinte blocos')} [aria-label="Marcar 12 de 20"]`); confere('tocar no bloco 12, na segunda linha', await ate(async () => (await no('Vinte blocos')) === 12)); await a.click(`${conteudo('Vinte blocos')} [aria-label="Marcar 12 de 20"]`); confere('tocar de novo desmarca', await ate(async () => (await no('Vinte blocos')) === 11));
   await a.click(menos('Dez blocos')); confere('− em zero não desce', await no('Dez blocos'), 0); await a.click(`${conteudo('Sessenta blocos')} [aria-label="Marcar 60 de 60"]`); confere('60 de 60', await ate(async () => (await no('Sessenta blocos')) === 60)); await a.click(mais('Sessenta blocos')); confere('+ no fim não passa', await no('Sessenta blocos'), 60);
@@ -255,7 +266,7 @@ async function contagens() {
   const { pr, marina, ana, skills } = await cena(), a = await abre(ana), m = await abre(marina);
   const ve = async (p, quem) => {
     await p.goto(ana.perfil); const perfil = (await p.locator('#mb-decks').innerText()).includes('Da sugestão');
-    await p.goto(`${ana.perfil}/skills`); await p.locator(`[data-card-id="${skills[0].id}"], article:has-text("${skills[0].name}") button, button:has-text("${skills[0].name}")`).first().click(); const sk = (await p.locator(`a[href$="/brain-gym"]:has-text("BRAIN GYM")`).innerText()).split('\n').pop(); await foto(p, `skills-${quem}-${sk.slice(0, 3)}`);
+    await p.goto(`${ana.perfil}/skills`); await p.locator(`[data-card-id="${skills[0].id}"], article:has-text("${skills[0].name}") button, button:has-text("${skills[0].name}")`).first().click(); const sk = (await p.locator(`a[href$="/brain-gym"]:not(.coops-btn):has-text("BRAIN GYM")`).innerText()).split('\n').pop(); await foto(p, `skills-${quem}-${sk.slice(0, 3)}`);
     await p.goto(`${ana.perfil}/ciclos`); await p.click('[role=tab]:has-text("EM ANDAMENTO")'); await p.waitForURL('**c=*'); await p.waitForLoadState('networkidle'); const ci = p.locator('section[aria-label="Brain gym"]'), ciclo = await ci.locator('article').count(); await ci.scrollIntoViewIfNeeded(); await foto(p, `ciclos-${quem}-${ciclo}`);
     return `${perfil} | ${sk} | ${ciclo}`;
   };
