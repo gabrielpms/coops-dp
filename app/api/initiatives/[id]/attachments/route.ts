@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
 import { fail, isResponse, json, parse } from '@/lib/api/http';
-import { openInitiativeAccess } from '@/lib/initiatives';
+import { travar, TX } from '@/lib/initiativeClose';
+import { closedFail, isClosed, NAO_ENCONTRADA, openInitiativeAccess } from '@/lib/initiatives';
 import { mimeOf } from '@/lib/material';
 import { ALLOWED_MIME, MAX_FILE_BYTES, objectKey, presignUpload, storageConfigured } from '@/lib/storage';
 import { dropStaleUploads } from '@/lib/staleUploads';
@@ -25,6 +26,12 @@ export async function POST(req: Request, { params }: Ctx) {
   if (wait) return wait;
   await dropStaleUploads(ctx.initiative.projectId);
   const key = objectKey(id, body.name);
-  const a = await db.attachment.create({ data: { initiativeId: id, kind: body.kind, name: body.name, mime, size: body.size, key, uploadedById: ctx.user.id } });
+  const a = await db.$transaction(async (tx) => {
+    const i = await travar(tx, id);
+    if (!i) return fail(404, NAO_ENCONTRADA);
+    if (isClosed(i)) return closedFail();
+    return tx.attachment.create({ data: { initiativeId: id, kind: body.kind, name: body.name, mime, size: body.size, key, uploadedById: ctx.user.id } });
+  }, TX);
+  if (isResponse(a)) return a;
   return json({ attachment: { id: a.id }, uploadUrl: await presignUpload(key, mime) }, 201);
 }

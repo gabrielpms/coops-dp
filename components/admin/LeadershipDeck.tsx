@@ -80,7 +80,7 @@ export function LeadershipDeck({ projectId, editing, squads, people, draft, onDr
 
   const cards: DeckCard[] = [
     { id: 'quem', size: 'sm', bg: 'var(--deck-skills)', node: (<>
-      <Title>Quem vai liderar?</Title><Help>{editing ? 'Dá para ajustar nome, cargo, avatar, squads e pessoas.' : self ? 'Você usa a sua própria carta do Time. Não precisa de convite.' : 'A pessoa recebe um convite para entrar como manager deste projeto.'}</Help>
+      <Title>Quem vai liderar?</Title><Help>{editing ? 'Dá para ajustar nome, cargo, avatar, squads e pessoas.' : self ? 'Você usa a sua própria carta do Time e continua entrando com a sua conta.' : 'A pessoa entra como manager deste projeto. Crie uma senha provisória e passe o e-mail e a senha para ela.'}</Help>
       {canBeSelf && <button type="button" aria-pressed={self} onClick={toggleSelf} style={{ ...chipStyle(self), alignSelf: 'flex-start', minHeight: 44, padding: '0 16px' }}>{self ? '✓ Eu serei a liderança' : 'Eu serei a liderança'}</button>}
       <Input type="text" aria-label="Nome da liderança" placeholder="Ex.: Marina Lopes" value={form.name} onChange={(e) => { set({ name: e.target.value }); setErrs((x) => ({ ...x, name: false })); }} />
       <Err show={errs.name}>Escreva o nome para seguir.</Err>
@@ -117,7 +117,7 @@ export function LeadershipDeck({ projectId, editing, squads, people, draft, onDr
     </>) },
     { id: 'resumo', size: 'sm', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>Confere a liderança?</Title>
-      <Help>{editing ? 'Squads e pessoas escolhidos saem da liderança anterior.' : self ? 'Squads e pessoas escolhidos saem da liderança anterior.' : `Ao confirmar, a pessoa já pode entrar com ${form.email.trim() || 'o e-mail informado'} e a senha que você criou. Squads e pessoas escolhidos saem da liderança anterior.`}</Help>
+      <Help>{!editing && !self && <>Ao confirmar, a pessoa já pode entrar com <span style={{ overflowWrap: 'anywhere' }}>{form.email.trim() || 'o e-mail informado'}</span> e a senha provisória <b style={{ fontFamily: "'JetBrains Mono', monospace", overflowWrap: 'anywhere' }}>{password || 'definida'}</b>. Passe os dois para ela: a Coops não envia e-mail. </>}Squads e pessoas escolhidos saem da liderança anterior.</Help>
       <div style={{ display: 'flex', gap: 'var(--sp-16)', flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <span style={{ lineHeight: 0, borderRadius: '50%', border: '2px solid var(--ink-900)' }} aria-hidden="true"><Avatar {...form.avatar} crown size={110} label="" /></span>
         <div style={{ flex: '1 1 220px', display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
@@ -131,7 +131,7 @@ export function LeadershipDeck({ projectId, editing, squads, people, draft, onDr
   ];
   return (
     <BottomSheet tag={TAG} title={editing ? 'Editar liderança' : 'Nova liderança'} onClose={onClose}>
-      <QuestionDeck tag={TAG} cards={cards} step={d.step} onGo={go} busy={busy} busyLabel="Salvando…" error={serverError} nextLabel={d.step === LAST ? (editing || self ? 'Salvar liderança' : 'Adicionar e enviar convite') : 'Próxima'} />
+      <QuestionDeck tag={TAG} cards={cards} step={d.step} onGo={go} busy={busy} busyLabel="Salvando…" error={serverError} nextLabel={d.step === LAST ? (editing || self ? 'Salvar liderança' : 'Adicionar liderança') : 'Próxima'} />
     </BottomSheet>
   );
 }
