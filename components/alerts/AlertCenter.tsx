@@ -133,7 +133,8 @@ export function AlertCenter({ page }: { page: AlertPage }) {
       return;
     }
     // o passo a passo vive em outra tela do app; o aviso some quando o backend deixar de devolvê-lo
-    const to: Record<string, string> = { 'open-integrations': '/admin/integracoes', 'open-team': `/p/${projectId}/time`, 'open-admin': `/admin/${projectId}` };
+    // o IC não tem Integrações: vai direto ao deck do próprio Claude, porque o redirecionamento do servidor às vezes deixava a tela em branco
+    const to: Record<string, string> = { 'open-integrations': viewerRole === 'manager' ? '/admin/integracoes' : '/admin?claude=1', 'open-team': `/p/${projectId}/time`, 'open-admin': `/admin/${projectId}` };
     if (to[act.key]) { setOpenSheet(false); go(to[act.key]); }
   };
 
