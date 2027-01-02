@@ -11,6 +11,8 @@ Ajuste pedido pelo Gabriel em 01/01/2027, ao ver a área pronta: "Acho que a pos
 
 Resposta do Gabriel em 01/01/2027 à proposta da tag que abria uma carta dentro do banner: "Nada deve abrir em drop down informações adicionais ou detalhadas devem abrir como demais informações na plataforma. Esse comportamento deve estar no design system tb". A regra no design system é de outra iniciativa; aqui fica o ajuste da posição e do nível.
 
+Em 02/01/2027, a forma do hero mudou: papel e nível ficam em uma tag só, e a carta ganhou squad, empresa e skill. Vale o desenho de [hero-no-celular](../hero-no-celular/especificacao.md); aqui continuam valendo as regras, o conteúdo sobre níveis, o deck e a Administração.
+
 ## Problema e objetivo
 
 O manager já cadastra posições, níveis e o que cada nível entrega, mas esse texto fica na Administração, onde o IC não entra. A causa é que nada liga a pessoa à escada: a conversa sobre crescer acontece sem uma referência comum.

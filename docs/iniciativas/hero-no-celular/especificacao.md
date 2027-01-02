@@ -1,6 +1,6 @@
 # Hero do perfil, simples no celular e no computador
 
-Status: em desenvolvimento
+Status: pronto para o merge
 Pedido em: 01/01/2027 (Gabriel, ao ver o PR 200 no celular) · Branch: claude/project-thread-maywov · PR: https://github.com/gabrielpms/coops-dp/pull/200
 
 ## Pedido

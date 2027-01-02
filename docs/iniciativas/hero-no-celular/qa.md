@@ -1,5 +1,29 @@
 # QA: hero do perfil
 
+## Rodada 2 · 01/01/2027 · APROVADO
+
+Commit `5bb79e3`, em modo produção. Conferido só o que mudou desde `bc2dff4`; os outros critérios valem pela rodada 1. Os 12 passam. **O merge espera o GitHub ficar verde:** o roteiro `avatares-reagem` falhou de novo, por um defeito do próprio roteiro.
+
+| O que | Resultado | Como foi conferido |
+| --- | --- | --- |
+| Problema 1, champion de outro squad (critério 3) | Resolvido | Pessoa no squad da frente, mudada para outro pelo lápis, sem squad e de volta. Fora do squad, a pessoa vê a mesma carta sem link, seta nem foco, e tocar não sai da página. De volta, abre. O manager abre sempre. Imagem em 390 px conferida |
+| Problema 4, nome sem espaço (critério 8) | Resolvido | 25 e 120 letras, com e sem posição, em 360, 390 e 1280 px, como manager e pessoa: a carta não rola para o lado |
+| `hero-do-perfil` | Passou | 184 checagens, sem erro no console |
+| `avatares-reagem` | Passou 5 de 5 aqui, **falhou no GitHub** | Problema 6 |
+| Diff desde `bc2dff4` | Sem achados | Só a carta, o CSS, os roteiros e a especificação. `canOpen` segue a mesma regra de `loadSquadPage` e vem do servidor |
+
+### Problema novo
+
+**Importante, antes do merge**
+
+6. **`avatares-reagem` para no meio no GitHub.** Responsável: `dev-frontend`, no roteiro.
+   - Obtido: `response.text: Protocol error (Network.getResponseBody): No data found for resource with given identifier`, na linha 73. O roteiro morre ali e não chega ao resto. Não é erro da plataforma.
+   - Causa: a checagem nova lê o corpo da resposta RSC pelo navegador, que às vezes já o descartou.
+   - Sugestão: ler o corpo sem depender do navegador, com `page.route` e `route.fetch()`, ou com um `fetch` da página com o cabeçalho `RSC: 1`.
+   - **A verificação não ficou frouxa:** ainda exige que o servidor mande o avatar novo no primeiro pedido, que ele apareça com o mouse em cima e que continue reagindo. Só deixou de exigir que um único `router.refresh()` direto baste, o que a plataforma não usa sozinho.
+
+Seguem abertos, sem reprovar, os detalhes 3 e 5 da rodada 1. Não foram repetidos os demais itens, a pedido do PM.
+
 ## Rodada 1 · 01/01/2027 · REPROVADO
 
 Commit `bc2dff4` (PR 200), em modo produção (`next build` e `next start`), com banco descartável. Um problema segura: a pessoa que é champion de uma frente de outro squad toca na carta e cai no hub, sem aviso. O resto passou.

@@ -70,8 +70,9 @@ const semId = (h) => h.replace(/av[\w]+?(?=[ct]["')])/g, 'av'), CABECALHO = '.hb
 await p.locator(CABECALHO).hover(); confere('o avatar do cabeçalho reage', await reage(p, CABECALHO)); confere('e só ele', (await rostos(p, 'body')).filter((r) => r.gesto).length, 1); const velho = (await um(p, CABECALHO)).html;
 await j(p, 'PATCH', '/api/me', { avatar: { hairStyle: 'blackpower', skin: '#5A3825', headwear: 'flor' } }); 
 // O React às vezes recebe a página nova e só a mostra na renderização seguinte. Na plataforma, `useCoopsRouter` cuida disso; aqui o roteador é chamado direto. Por isso: o servidor tem de mandar o avatar novo no primeiro pedido, e o pedido se repete até a tela mudar.
-const trouxe = p.waitForResponse((r) => r.request().headers().rsc && !r.request().headers()['next-router-prefetch'] && new URL(r.url()).pathname === `/p/${pr}/time`).then(async (r) => (await r.text()).includes('#5A3825')), trocou = async () => (await um(p, CABECALHO)).html.includes('#5A3825');
-await p.evaluate(() => window.next.router.refresh()); confere('avatar novo: o servidor manda já no primeiro pedido', await trouxe);
+// O pedido é feito pela página: ler depois o corpo da resposta do roteador falha quando o navegador já o descartou.
+const trouxe = await p.evaluate(async () => (await (await fetch(location.pathname, { headers: { RSC: '1' } })).text()).includes('#5A3825')), trocou = async () => (await um(p, CABECALHO)).html.includes('#5A3825');
+confere('avatar novo: o servidor manda já no primeiro pedido', trouxe); await p.evaluate(() => window.next.router.refresh());
 for (let i = 0; i < 20 && !(await espera(p, trocou, 700)); i++) await p.evaluate(() => window.next.router.refresh());
 confere('avatar novo com o mouse em cima: aparece', await trocou() && !velho.includes('#5A3825'));
 confere('e segue reagindo', await reage(p, CABECALHO)); await fora(p); confere('ao sair, para', await parou(p, CABECALHO)); const novo = semId((await um(p, CABECALHO)).html); await time(p); confere('no desenho novo', semId((await um(p, CABECALHO)).html) === novo);
