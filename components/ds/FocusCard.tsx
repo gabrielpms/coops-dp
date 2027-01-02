@@ -1,12 +1,14 @@
 'use client';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { inAnotherDialog, trapTab } from './trapTab';
 
 /**
  * Carta em foco: abre a partir da posição da carta clicada (`coopsFocusIn`/`coopsFocusOut` com --fdx, --fdy, --fs)
  * e volta para ela ao fechar. Esc e clique fora fecham.
+ * `startAt`: a carta já abre rolada até este elemento, que recebe o foco. Sem ele, abre do começo, com o foco na carta.
+ * `returnFocus`: quem recebe o foco ao fechar. Sem ele, volta para o que estava em foco ao abrir.
  */
-export function FocusCard({ origin, bg, ariaLabel, onClose, children, extraClass, width = 560 }: { origin: DOMRect | null; bg: string; ariaLabel: string; onClose: () => void; children: ReactNode; extraClass?: string; /** largura máxima, em px */ width?: number }) {
+export function FocusCard({ origin, bg, ariaLabel, onClose, children, extraClass, width = 560, startAt, returnFocus }: { origin: DOMRect | null; bg: string; ariaLabel: string; onClose: () => void; children: ReactNode; extraClass?: string; /** largura máxima, em px */ width?: number; startAt?: RefObject<HTMLElement | null>; returnFocus?: RefObject<HTMLElement | null> }) {
   const ref = useRef<HTMLDivElement>(null);
   const [vars, setVars] = useState<CSSProperties>({});
   const [leaving, setLeaving] = useState(false);
@@ -19,6 +21,9 @@ export function FocusCard({ origin, bg, ariaLabel, onClose, children, extraClass
     setVars({ ['--fdx' as string]: `${Math.round(dx)}px`, ['--fdy' as string]: `${Math.round(dy)}px`, ['--fs' as string]: String(Math.min(1, origin.width / r.width).toFixed(3)) } as CSSProperties);
   }, [origin]);
 
+  // antes da pintura: a carta já aparece no ponto certo
+  useLayoutEffect(() => { startAt?.current?.scrollIntoView({ block: 'start', behavior: 'instant' }); }, [startAt]);
+
   const close = () => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce || !origin) { onClose(); return; }
@@ -27,10 +32,10 @@ export function FocusCard({ origin, bg, ariaLabel, onClose, children, extraClass
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     const ov = document.body.style.overflow; document.body.style.overflow = 'hidden';
-    ref.current?.focus();
+    if (startAt?.current) startAt.current.focus({ preventScroll: true }); else ref.current?.focus();
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && ref.current && !inAnotherDialog(ref.current)) close(); trapTab(e, ref.current); };
     window.addEventListener('keydown', esc);
-    return () => { document.body.style.overflow = ov; window.removeEventListener('keydown', esc); prev?.focus?.(); };
+    return () => { document.body.style.overflow = ov; window.removeEventListener('keydown', esc); (returnFocus?.current ?? prev)?.focus?.(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
