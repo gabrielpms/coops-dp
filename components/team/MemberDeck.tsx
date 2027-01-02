@@ -2,7 +2,7 @@
 import { Input } from '@/components/ds/Field';
 import { AccessFields, MIN_PASSWORD } from './AccessFields';
 import { DateCalendar } from '@/components/ds/DateCalendar';
-import { tenureLong } from '@/lib/format';
+import { tenureFull, todayIso } from '@/lib/format';
 import { useState, type ReactNode } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
@@ -77,9 +77,9 @@ export function MemberDeck({ projectId, skills, squads = [], defaultSquadId = nu
         <div role="group" aria-label="Sugestões de skill" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{skills.map((s) => <button key={s} type="button" aria-pressed={form.mainSkill === s} className="tw-chip" onClick={() => set({ mainSkill: s })} style={chipStyle(form.mainSkill === s)}>{s}</button>)}</div></>}
     </>) },
     { id: 'entrada', size: 'sm', bg: 'var(--deck-brain)', optional: true, node: (<>
-      <Title>Quando a pessoa entrou?</Title><Help>Escolha o dia no calendário. A data calcula o tempo de casa na carta.</Help>
-      <DateCalendar value={form.joinedAt} onChange={(iso) => set({ joinedAt: iso })} max={new Date().toISOString().slice(0, 10)} />
-      <span style={{ fontSize: 'var(--fs-14)', fontWeight: 600 }}>{form.joinedAt ? `Tempo de casa: ${tenureLong(form.joinedAt).replace(' de casa', '')}` : 'Escolha a data para calcular o tempo de casa.'}</span>
+      <Title>Quando a pessoa entrou na empresa?</Title><Help>Escolha o dia no calendário. A data calcula o tempo de empresa.</Help>
+      <DateCalendar value={form.joinedAt} onChange={(iso) => set({ joinedAt: iso })} max={todayIso()} />
+      <span style={{ fontSize: 'var(--fs-14)', fontWeight: 600 }}>{form.joinedAt ? `Tempo de empresa: ${tenureFull(form.joinedAt)}` : 'Escolha a data para calcular o tempo de empresa.'}</span>
     </>) },
     ...(askSquad ? [{ id: 'squad', size: 'sm' as const, bg: 'var(--deck-agente)', optional: true, node: (<>
       <Title>Em qual squad entra?</Title><Help>A pessoa senta à mesa do squad escolhido. Quem já estava em outro squad muda para este. Dá para mudar depois.</Help>

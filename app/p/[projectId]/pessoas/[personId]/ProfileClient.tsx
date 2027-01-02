@@ -9,12 +9,15 @@ import { Avatar, type AvatarConfig } from '@/components/avatar/Avatar';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { PowerUpDeck, type PowerUpDraft } from '@/components/person/PowerUpDeck';
+import { PositionTag, roleText } from '@/components/person/PositionTag';
 import { YearTag } from '@/components/person/YearTag';
+import type { PersonPosition, PositionView } from '@/lib/positions';
 import type { YearLine as Year } from '@/lib/yearLine';
 import { EmptyDeckCard } from '@/components/ds/EmptyDeckCard';
+import { Crown } from '@/components/ds/icons/PersonTagIcons';
 import { PiBrain, PiEntregas, PiEventos, PiJornada, PiSaude, PiSkills } from '@/components/ds/icons/ProfileIcons';
 import { label } from '@/components/ds/tokens';
-import { clip, firstName, plural, tenureLong } from '@/lib/format';
+import { clip, firstName, plural, tenureTag } from '@/lib/format';
 import { PersonSquadDeck } from '@/components/team/PersonSquadDeck';
 import type { SquadOpt } from '@/components/team/SquadChoice';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
@@ -25,13 +28,14 @@ type PU = { id: string; type: string; name: string; skill: string; frequency: st
 const TYPE_LABEL: Record<string, string> = { MENTORIA: 'MENTORIA', CURSO: 'CURSO', PROJETO: 'PROJETO PARALELO' };
 const STUDY_LABEL: Record<string, string> = { CURSO: 'CURSO', LIVRO: 'LIVRO', VIDEO: 'VÍDEO', ARTIGO: 'ARTIGO', PODCAST: 'PODCAST', LINK: 'LINK' };
 
-export function ProfileClient({ user, project, person, champions, isOwn, isManager, powerUps, skillsSummary, studySummary, deliverySummary, journeySummary, healthSummary, healthLocked, healthLeader, eventSummary, squadOptions, year, draft: d0, roleLine }: {
-  /** o cargo no banner, com a tag do nível (components/person/PositionTag.tsx) */ roleLine: ReactNode;
+export function ProfileClient({ user, project, person, champions, isOwn, isManager, powerUps, skillsSummary, studySummary, deliverySummary, journeySummary, healthSummary, healthLocked, healthLeader, eventSummary, squadOptions, year, draft: d0, position: savedPosition, positions, projectHasPositions, today }: {
+  /** posição e nível; `positions` só vem para o manager em outro perfil (components/person/PositionTag.tsx) */ position: PersonPosition | null; positions: PositionView[] | null; projectHasPositions: boolean;
+  /** hoje em Brasília, dado pelo servidor: os dois lados contam o tempo de empresa até o mesmo dia */ today: string;
   /** os últimos 12 meses; já sem a saúde para quem não pode vê-la */ year: Year;
   /** quem está vendo não é a pessoa nem a liderança direta dela */ healthLocked: boolean; healthLeader: string | null;
-  /** squads do projeto (só o manager recebe): alimenta o botão de colocar a pessoa em um squad */ squadOptions: SquadOpt[];
+  /** squads do projeto (só o manager recebe): alimenta a folha de squad */ squadOptions: SquadOpt[];
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; project: { id: string; name: string; skills: string[] };
-  person: { id: string; name: string; title: string; avatar: AvatarConfig | null; invited: boolean; mainSkill: string; joinedAt: string | null; createdAt: string; squads: { id: string; name: string; color: string; crown: boolean }[] };
+  person: { id: string; name: string; title: string; hasAccount: boolean; avatar: AvatarConfig | null; invited: boolean; mainSkill: string; /** dia de entrada na empresa, AAAA-MM-DD */ joinedAt: string | null; squads: { id: string; name: string; color: string; crown: boolean }[] };
   champions: { id: string; title: string; pct: number; squadId: string; squadName: string }[];
   isOwn: boolean; isManager: boolean; powerUps: PU[];
   skillsSummary: { cycle: string; total: number; top: { name: string; self: number }[]; avg: number; rated: number };
@@ -45,7 +49,16 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
   const [deck, setDeck] = useState(false);
   const { gridRef, capture } = useDeckEntry(powerUps.map((u) => u.id)); // power up novo voa da sheet até a lista
   const [squadDeck, setSquadDeck] = useState(false);
+  const squadSaved = useRef(false);
   const [draft, setDraft] = useState(d0);
+  // o que o manager salva aparece na hora; o valor do servidor entra quando a página se atualiza
+  const [position, setPosition] = useState(savedPosition);
+  const [joinedAt, setJoinedAt] = useState(person.joinedAt);
+  useEffect(() => setPosition(savedPosition), [savedPosition]);
+  useEffect(() => setJoinedAt(person.joinedAt), [person.joinedAt]);
+  const tag = useRef<HTMLButtonElement>(null); // a do papel: recebe o foco das folhas que a carta abre
+  // "+ Squad" some depois de salvar: o foco que estava nele vai para a tag do papel
+  useEffect(() => { if (person.squads.length && document.activeElement === document.body && squadSaved.current) tag.current?.focus({ preventScroll: true }); squadSaved.current = false; }, [person.squads.length]);
   const [sticky, setSticky] = useState(false);
   const decksRef = useRef<HTMLElement>(null);
   const fn = firstName(person.name);
@@ -63,6 +76,10 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
 
   // cada carta de power up (e cada espaço vazio) ocupa a metade da linha menos o botão de adicionar, como no protótipo
   const slot = { flex: '1 1 260px', minWidth: 0, maxWidth: 'max(260px, calc((100% - 224px) / 2))' } as const;
+  const puCard = { ...slot, borderRadius: 'var(--r-18)', background: 'var(--ink-800)', border: '1px solid var(--ink-600)', padding: 'var(--sp-16)', display: 'flex', gap: 'var(--sp-12)', alignItems: 'center' } as const;
+  const puTile = { flex: '0 0 44px', height: 44, borderRadius: 'var(--r-12)', background: 'var(--deck-agente)', display: 'flex', alignItems: 'center', justifyContent: 'center' } as const;
+  const puText = { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' } as const;
+  const puCount = champions.length + powerUps.length;
   const removePU = async (id: string) => { if (!window.confirm('Remover este power up?')) return; await fetch(`/api/people/${person.id}/powerups/${id}`, { method: 'DELETE' }); refresh(); };
   const mono = (size: number, ls = '0.08em') => ({ fontFamily: "'JetBrains Mono', monospace", fontSize: size, letterSpacing: ls }) as const;
   const pile = (href: string, aria: string, bg: string, layers: { b2?: string; b1?: string }, icon: ReactNode, big: string, bigLabel: string, kids: ReactNode, badge?: string) => (
@@ -71,12 +88,9 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
   const waiting = studySummary.pendingSuggestions, waitingText = waiting ? `${waiting} ${plural(waiting, 'sugestão', 'sugestões')}` : '';
   const soFila = !studySummary.active && studySummary.queued > 0; // nada em andamento: o número é o da fila
   const dec = (n: number) => n.toFixed(1).replace('.', ',');
-  const squadLine = person.squads.length ? person.squads.map((q) => q.name.toUpperCase()).join(' · ') : project.name.toUpperCase();
+  const squadLine = `${plural(person.squads.length, 'Squad', 'Squads')} ${person.squads.map((q) => q.name).join(' · ')}`; // maiúsculas por CSS
+  const role = roleText(person.title, position), tenure = tenureTag(joinedAt, today);
   const chips = [['-156px', '-12px', '-16deg', '0ms', 'var(--deck-saude)', '0ms'], ['-128px', '48px', '-6deg', '50ms', 'var(--deck-skills)', '180ms'], ['-118px', '-72px', '-24deg', '100ms', 'var(--deck-agente)', '360ms'], ['128px', '-52px', '12deg', '150ms', 'var(--deck-brain)', '540ms'], ['126px', '62px', '20deg', '200ms', 'var(--deck-jornada)', '720ms'], ['172px', '22px', '8deg', '250ms', 'var(--lilac-200)', '900ms']];
-  // Sem data de entrada definida pelo manager, mostra o tempo de Coops (a partir do cadastro) para o tempo de casa nunca ficar vazio.
-  const pillTenure = person.joinedAt ? tenureLong(person.joinedAt) : tenureLong(person.createdAt).replace(/ de casa$/, ' no Coops');
-  const leads = person.squads.some((q) => q.crown);
-  const pillMain = person.mainSkill ? `Skill principal · ${person.mainSkill}` : null;
   const back = isManager && !isOwn ? { href: `/p/${project.id}/time`, text: 'Gestão de time' } : { href: '/hub', text: 'Hub de projetos' };
   // Ação do header fixo: só aparece quando há algo a fazer. Para a própria pessoa, o check-in de saúde do ciclo (se ainda não respondido);
   // para o manager, registrar um novo item (check-in 1:1, feedback…). Os rótulos dizem exatamente o que abre.
@@ -88,11 +102,9 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
       <div id="mb-bar" className={sticky ? 'on' : undefined} role="region" aria-label={`Resumo do perfil de ${person.name}`} aria-hidden={!sticky}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-12)', background: 'var(--lilac-300)', color: 'var(--ink-900)', borderBottom: '2px solid var(--ink-900)', padding: '10px max(16px, calc((100% - 1216px) / 2))', boxShadow: '0 14px 34px rgba(0,0,0,0.45)' }}>
           <span className="mb-av" style={{ flex: 'none', width: 48, height: 48, borderRadius: '50%', border: '2px solid var(--ink-900)', background: 'var(--paper)', overflow: 'hidden', lineHeight: 0, boxSizing: 'border-box' }}><Avatar {...cfg} bg="var(--paper)" size={44} label="" /></span>
-          <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}><span style={mono(11)}>{isOwn ? 'MEU PERFIL' : `SQUAD ${squadLine}`}</span><span style={{ fontSize: 'var(--fs-18)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.15 }}>{person.name}</span><span style={{ fontSize: 'var(--fs-12)' }}>{person.title || 'Sem cargo'}</span></span>
-          <span className="mb-hide" style={{ display: 'flex', gap: 'var(--sp-6)', flexWrap: 'wrap', marginLeft: 6 }}>
-            {pillMain && <span style={{ fontSize: 'var(--fs-12)', fontWeight: 600, background: 'var(--deck-skills)', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '5px 10px' }}>{pillMain}</span>}
-            {pillTenure && <span style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--paper)', background: 'var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '5px 10px' }}>{pillTenure}</span>}
-          </span>
+          <span className="hp-barra">{person.squads.length > 0 && <span style={{ ...mono(11), textTransform: 'uppercase' }}>{squadLine}</span>}<span style={{ fontSize: 'var(--fs-18)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.15 }}>{person.name}</span><span style={{ fontSize: 'var(--fs-12)' }}>{role}{position?.level && ` · ${position.level.name}`}</span></span>
+          {person.mainSkill && <span className="hp-info hp-skill mb-hide"><span className="hp-nome">Skill principal · {person.mainSkill}</span></span>}
+          {tenure && <span className="hp-info mb-hide">{tenure}</span>}
           <span aria-hidden="true" style={{ flex: '1 1 auto' }} />
           {barCta && <ButtonLink size="compact" href={barCta.href} className="coops-card mb-btn" style={{ flex: 'none' }}>{barCta.text}</ButtonLink>}
         </div>
@@ -104,38 +116,44 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
         <section className="h06" data-reage={person.invited ? undefined : ''} aria-label={`Perfil de ${person.name}`} style={{ position: 'relative', overflow: 'hidden', borderRadius: 'var(--r-32)', background: 'var(--lilac-300)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: '44px 28px 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 'var(--sp-12)' }}>
           <div className="h06-ring" aria-hidden="true" style={{ position: 'absolute', left: -60, top: -60, width: 220, height: 220, borderRadius: '50%', border: '1.5px solid color-mix(in srgb, var(--ink-900) 25%, transparent)' }} />
           <div className="h06-ring h06-ring2" aria-hidden="true" style={{ position: 'absolute', right: -80, bottom: -90, width: 280, height: 280, borderRadius: '50%', border: '1.5px solid color-mix(in srgb, var(--ink-900) 25%, transparent)' }} />
-          <span style={{ position: 'relative', ...mono(12, '0.1em') }}>{(isOwn ? 'MEU PERFIL · ' : '') + (person.squads.length ? `SQUAD ${squadLine}` : squadLine) + (leads ? ' · LIDERADA' : '')}</span>
+          {person.squads.length > 0 ? <div className="hp-top"><span className="hp-squad">{squadLine}</span></div>
+            : asManager && <div className="hp-top"><button type="button" className="yt hp-mais" aria-haspopup="dialog" aria-label="+ Squad. Colocar em um squad" onClick={(e) => { e.currentTarget.focus({ preventScroll: true }); setSquadDeck(true); }}>+ Squad</button></div>}
           <div className="h06-stage" style={{ position: 'relative' }}>
             {chips.map(([x, y, r, d, c, ad], i) => <span key={i} className="h06-chip" aria-hidden="true" style={{ '--x': x, '--y': y, '--r': r, '--d': d } as React.CSSProperties}><span className="h06-chipin" style={{ background: c, animationDelay: ad }} /></span>)}
             <div className="h06-av" style={{ position: 'relative', zIndex: 1, borderRadius: '50%', border: '2px solid var(--ink-900)', boxShadow: '8px 8px 0 var(--ink-900)', lineHeight: 0 }}><Avatar {...cfg} bg="var(--paper)" size={168} label={person.name} reage={!person.invited} /></div>
           </div>
-          <h1 style={{ position: 'relative', margin: '10px 0 0', fontSize: 'clamp(36px, 6vw, 56px)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1 }}>{person.name}</h1>
-          {roleLine}
-          <div className="yt-tags" style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-8)', marginTop: 4 }}>
-            {pillMain && <span className="h06-pill" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--ink-900)', background: 'var(--deck-skills)', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '7px 14px' }}>{pillMain}</span>}
-            {pillTenure && <span className="h06-pill h06-pill2" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--paper)', background: 'var(--ink-900)', borderRadius: 'var(--r-pill)', padding: '8px 14px' }}>{pillTenure}</span>}
-            <YearTag year={year} name={person.name} isOwn={isOwn} leader={healthLeader} base={base} />
-            {asManager && <button type="button" onClick={() => setSquadDeck(true)} className="coops-card" style={{ fontFamily: 'inherit', fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--ink-900)', background: 'transparent', border: '1.5px dashed var(--ink-900)', borderRadius: 'var(--r-pill)', minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>{person.squads.length ? 'Mudar de squad' : '+ Colocar em um squad'}</button>}
+          <h1 style={{ position: 'relative', margin: '10px 0 0', fontSize: 'clamp(36px, 6vw, 56px)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1, overflowWrap: 'anywhere' }}>{person.name}</h1>
+          <div className="hp-tags">
+            <PositionTag projectId={project.id} person={person} goals={journeySummary.goals} position={position} positions={positions} projectHasPositions={projectHasPositions} joinedAt={joinedAt} today={today} tag={tag} onPosition={setPosition} onJoined={setJoinedAt} onSquad={() => setSquadDeck(true)} />
+            <div className="hp-dupla">
+              <YearTag year={year} name={person.name} isOwn={isOwn} leader={healthLeader} base={base} />
+              {tenure && <span className="hp-info">{tenure}</span>}
+            </div>
           </div>
-          {champions.map((c) => (
-            <CoopsLink key={c.id} href={`/p/${project.id}/squads/${c.squadId}/frentes`} className="coops-card" aria-label={`Ver a frente ${c.title}`} style={{ position: 'relative', marginTop: 12, width: '100%', maxWidth: 620, boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: 'var(--deck-brain)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: '14px 16px', textDecoration: 'none', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--sp-12)', textAlign: 'left' }}>
-              <span aria-hidden="true" style={{ flex: '0 0 44px', height: 44, borderRadius: 'var(--r-12)', border: '1.5px solid currentColor', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M3 18 5 7l5 5 2-7 2 7 5-5 2 11z" /></svg></span>
-              <span style={{ flex: '1 1 260px', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', minWidth: 0 }}><span style={{ ...mono(11, '0.08em') }}>CHAMPION DA FRENTE · {c.squadName.toUpperCase()}</span><span style={{ fontSize: 'var(--fs-16)', fontWeight: 700, lineHeight: 1.25 }}>{c.title} · {c.pct}%</span></span>
-              <span style={{ fontWeight: 600, fontSize: 'var(--fs-14)', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-6)', padding: '0 6px' }}>Ver frente <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
-            </CoopsLink>
-          ))}
         </section>
 
-
         <section id="power-ups" tabIndex={-1} aria-label="Power ups" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 'var(--sp-8)' }}><h2 style={{ margin: 0, fontSize: 'var(--fs-22)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-6)' }}>Power ups<InfoTip label="O que são power ups">Ações para acelerar o desenvolvimento: mentorias, cursos e projetos paralelos. Cursos aqui também entram no Brain gym, com o mesmo progresso.</InfoTip></h2></div>
-          <div ref={gridRef} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-12)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 'var(--sp-8)' }}><h2 style={{ margin: 0, fontSize: 'var(--fs-22)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-6)' }}>Power ups<InfoTip label="O que são power ups">Ações para acelerar o desenvolvimento: mentorias, cursos, projetos paralelos e as frentes em que a pessoa é champion. Cursos aqui também entram no Brain gym, com o mesmo progresso.</InfoTip></h2></div>
+          <div ref={gridRef} className="hp-lista" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-12)' }}>
+            {/* as frentes abertas que a pessoa conduz: vêm do squad, e por aqui só se abrem */}
+            {champions.map((c) => (
+              <CoopsLink key={c.id} href={`/p/${project.id}/squads/${c.squadId}/frentes`} className="coops-pu hp-pu" aria-label={`Champion da frente ${c.title}, squad ${c.squadName}, ${c.pct}%. Abrir a frente`} style={puCard}>
+                <span className="pu-tile" aria-hidden="true" style={{ ...puTile, color: 'var(--ink-900)' }}><Crown /></span>
+                <span style={puText}>
+                  <span style={{ ...mono(11), color: 'var(--deck-brain)' }}>CHAMPION · {c.squadName.toUpperCase()}</span>
+                  <span style={{ fontWeight: 600 }}>{c.title}</span>
+                  <span aria-hidden="true" style={{ height: 6, borderRadius: 'var(--r-3)', background: 'var(--ink-600)' }}><span style={{ display: 'block', width: `${c.pct}%`, height: 6, borderRadius: 'var(--r-3)', background: 'var(--deck-brain)' }} /></span>
+                </span>
+                <span style={{ ...mono(12, '0') }}>{c.pct}%</span>
+                <span className="hp-pu-vai" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+              </CoopsLink>
+            ))}
             {powerUps.map((u) => (
-              <div key={u.id} data-card-id={u.id} className="coops-pu" tabIndex={0} style={{ ...slot, borderRadius: 'var(--r-18)', background: 'var(--ink-800)', border: '1px solid var(--ink-600)', padding: 'var(--sp-16)', display: 'flex', gap: 'var(--sp-12)', alignItems: 'center' }}>
-                <span className="pu-tile" aria-hidden="true" style={{ flex: '0 0 44px', height: 44, borderRadius: 'var(--r-12)', background: 'var(--deck-agente)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div key={u.id} data-card-id={u.id} className="coops-pu" tabIndex={0} style={puCard}>
+                <span className="pu-tile" aria-hidden="true" style={puTile}>
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ink-900)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path className="pu-spk" d="M3.5 5.5 6 7" /><path className="pu-spk pu-spk2" d="M20.5 3.5 18.5 6" /><path className="pu-spk pu-spk3" d="M21 17.5 18.5 16.5" /><path className="pu-spk pu-spk4" d="M3 18.5 5.5 17" /><path className="pu-bolt" d="M13 2 4 14h7l-1 8 9-12h-7z" /></svg>
                 </span>
-                <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
+                <div style={puText}>
                   <span style={{ ...mono(11), color: 'var(--deck-agente)' }}>{TYPE_LABEL[u.type] ?? u.type}{u.skill ? ` · ${u.skill.toUpperCase()}` : ''}</span>
                   <span style={{ fontWeight: 600 }}>{u.name}</span>
                   {u.type === 'MENTORIA' ? <span style={{ fontSize: 'var(--fs-13)', color: 'var(--ink-300)' }}>{u.frequency || 'Sem frequência'}</span> : <div aria-hidden="true" style={{ height: 6, borderRadius: 'var(--r-3)', background: 'var(--ink-600)' }}><div style={{ width: `${u.progress}%`, height: 6, borderRadius: 'var(--r-3)', background: 'var(--deck-agente)' }} /></div>}
@@ -145,9 +163,9 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
               </div>
             ))}
             {/* espaços vazios do mesmo tamanho (duas posições por linha, como no protótipo) e o botão de adicionar no fim */}
-            {Array.from({ length: powerUps.length === 0 ? 2 : powerUps.length % 2 }, (_, i) => (
-              <div key={`ph${i}`} aria-hidden={powerUps.length > 0} style={{ ...slot, minHeight: 76, boxSizing: 'border-box', borderRadius: 'var(--r-18)', border: '1.5px dashed var(--ink-600)', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 'var(--sp-12)', color: 'var(--ink-300)' }}>
-                {powerUps.length === 0 && i === 0 ? (<>
+            {Array.from({ length: puCount === 0 ? 2 : puCount % 2 }, (_, i) => (
+              <div key={`ph${i}`} className={puCount === 0 && i === 0 ? undefined : 'hp-vago'} aria-hidden={puCount > 0 || i > 0} style={{ ...slot, minHeight: 76, boxSizing: 'border-box', borderRadius: 'var(--r-18)', border: '1.5px dashed var(--ink-600)', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 'var(--sp-12)', color: 'var(--ink-300)' }}>
+                {puCount === 0 && i === 0 ? (<>
                   <span aria-hidden="true" style={{ flex: '0 0 40px', height: 40, borderRadius: 'var(--r-12)', border: '1.5px dashed var(--deck-agente)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--deck-agente)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z" /></svg></span>
                   <span style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}><span style={{ fontWeight: 600, color: 'var(--paper)' }}>Nenhum power up ainda</span><span style={{ fontSize: 'var(--fs-13)' }}>Cursos e mentorias em andamento aparecem aqui.</span></span>
                 </>) : <span aria-hidden="true" style={{ flex: '0 0 40px', height: 40, borderRadius: 'var(--r-12)', border: '1.5px dashed var(--ink-600)' }} />}
@@ -192,7 +210,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
         </section>
       </div>
       {deck && <PowerUpDeck personId={person.id} personName={person.name} skills={project.skills} draft={draft} onDraftChange={setDraft} onClose={() => setDeck(false)} onSaved={() => { capture(); setDeck(false); refresh(); }} />}
-      {squadDeck && asManager && <PersonSquadDeck projectId={project.id} person={{ id: person.id, name: person.name }} squads={squadOptions} currentSquadId={person.squads[0]?.id ?? null} onClose={() => setSquadDeck(false)} onSaved={() => { setSquadDeck(false); refresh(); }} />}
+      {squadDeck && asManager && <PersonSquadDeck projectId={project.id} person={{ id: person.id, name: person.name }} squads={squadOptions} currentSquadId={person.squads[0]?.id ?? null} onClose={() => setSquadDeck(false)} onSaved={() => { squadSaved.current = true; setSquadDeck(false); refresh(); }} />}
     </div>
   );
 }

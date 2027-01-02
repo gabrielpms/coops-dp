@@ -6,16 +6,6 @@ export const MONTHS_LONG = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', '
 export const plural = (n: number, a: string, b: string) => (n === 1 ? a : b);
 export const pad2 = (n: number) => String(n).padStart(2, '0');
 
-/** "2 anos e 4 meses de casa" / "8 meses de casa" / "menos de 1 mês de casa" */
-export function tenureLong(iso: string | null | undefined, now = new Date()): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  const m = Math.max(0, (now.getFullYear() - d.getFullYear()) * 12 + now.getMonth() - d.getMonth());
-  if (m < 1) return 'menos de 1 mês de casa';
-  const y = Math.floor(m / 12), r = m % 12;
-  const parts = [y ? `${y} ${plural(y, 'ano', 'anos')}` : '', r ? `${r} ${plural(r, 'mês', 'meses')}` : ''].filter(Boolean);
-  return `${parts.join(' e ')} de casa`;
-}
 const brasilia = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' });
 /** AAAA-MM-DD de hoje em Brasília, a data padrão de um registro. Em UTC, depois das 21h já seria o dia seguinte. */
 export const todayIso = (now = new Date()) => brasilia.format(now);

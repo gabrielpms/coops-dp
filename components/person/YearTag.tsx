@@ -1,8 +1,9 @@
 'use client';
-import { Fragment, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { ButtonLink } from '@/components/ds/Button';
 import { FocusCard, FocusClose } from '@/components/ds/FocusCard';
+import { DetailMark } from '@/components/ds/icons/DetailMark';
 import { SIGNAL_ICONS } from '@/components/ds/icons/SignalIcons';
 import { CoopsLink } from '@/components/nav/useCoopsRouter';
 import { MONTHS_LONG, firstName, plural } from '@/lib/format';
@@ -16,12 +17,11 @@ const KINDS: Record<YearKind, { color: string; deck?: string; go: string }> = {
   PROMOCAO: { color: 'var(--deck-promocao)', deck: 'eventos', go: 'Abrir Registros' },
 };
 const STEP = { ENTRADA: 'Entrou', CONCLUSAO: 'Concluiu' } as const;
-const SPOKEN = { PROMOCAO: 'promoção', POWERUP: 'power up', ESTUDO: 'estudo' } as const;
 const month = (day: string) => MONTHS_LONG[Number(day.slice(5, 7)) - 1];
 const dayShort = (day: string) => `${Number(day.slice(8))} ${month(day).slice(0, 3)}`;
 const daySpoken = (day: string) => `${Number(day.slice(8))} de ${month(day)}`;
-const join = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}`);
-const since = (days: number) => (days === 0 ? 'Conversa hoje' : days === 1 ? 'Conversa ontem' : days > 365 ? 'Conversa há mais de um ano' : `Conversa há ${days} dias`);
+const since = (days: number) => (days === 0 ? 'hoje' : days === 1 ? 'ontem' : days > 365 ? 'há mais de um ano' : `há ${days} dias`);
+const sinceShort = (days: number) => (days > 365 ? 'Há +1 ano' : since(days).replace(/^./, (c) => c.toUpperCase()));
 const Go = () => <svg className="yt-go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
 const Lock = () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>;
 
@@ -50,8 +50,8 @@ function Talk({ talk, base }: { talk: NonNullable<YearLine['talk']>; base: strin
 }
 
 /**
- * O ano da pessoa no hero do perfil: a etiqueta com a última conversa e, ao tocar, a carta em foco com os últimos 12 meses.
- * Etiqueta, título e frase seguem `news`, nunca a saúde. O servidor já tira a saúde de `year` para quem não pode vê-la.
+ * O ano da pessoa no hero do perfil: a tag com a última conversa e, ao tocar, a carta em foco com os últimos 12 meses.
+ * A tag só diz a conversa; título e frase da carta seguem `news`, nunca a saúde. O servidor já tira a saúde de `year` para quem não pode vê-la.
  */
 export function YearTag({ year, name, isOwn, leader, base }: { year: YearLine; name: string; isOwn: boolean; /** quem, além da pessoa, vê a saúde dela */ leader: string | null; /** endereço do perfil, para os decks */ base: string }) {
   const { items, talk, news } = year, fn = firstName(name), empty = !items.length;
@@ -66,7 +66,7 @@ export function YearTag({ year, name, isOwn, leader, base }: { year: YearLine; n
   }, [origin]);
   if (isOwn && empty && !talk) return null;
 
-  const text = isOwn ? 'Meu ano' : talk ? since(talk.days) : 'Nenhuma conversa ainda', icons = isOwn ? [] : news;
+  const long = talk ? `Conversa ${since(talk.days)}` : 'Sem conversa', short = talk ? sinceShort(talk.days) : long;
   const title = isOwn ? 'Meu ano' : news.length ? 'O que mudou desde a conversa' : `O ano de ${fn}`;
   const later = 'Depois do primeiro check-in, o que mudar fica no topo.';
   const message = isOwn ? empty && 'Seus power ups, estudos, promoções e check-ins de saúde aparecem aqui, do mais novo ao mais antigo.'
@@ -80,8 +80,8 @@ export function YearTag({ year, name, isOwn, leader, base }: { year: YearLine; n
   const row = (x: YearItem) => <Row key={x.id} x={x} before={!isOwn && !!talk && !x.isNew} whoSees={whoSees} base={base} onPowerUps={powerUps} />;
   return (
     <>
-      <button ref={tag} type="button" className="yt" aria-haspopup="dialog" aria-label={icons.length ? `${text}. Desde então: ${join(icons.map((k) => SPOKEN[k]))}` : undefined} onClick={(e) => setOrigin(e.currentTarget.getBoundingClientRect())}>
-        <span>{text}</span>{icons.length > 0 && <span className="yt-news">{icons.map((k) => <Fragment key={k}>{SIGNAL_ICONS[k]}</Fragment>)}</span>}
+      <button ref={tag} type="button" className="yt" aria-haspopup="dialog" aria-label={`${isOwn ? 'Meu ano' : talk ? long : 'Sem conversa ainda'}. Ver detalhes`} onClick={(e) => setOrigin(e.currentTarget.getBoundingClientRect())}>
+        {isOwn ? 'Meu ano' : <>{SIGNAL_ICONS.CHECKIN}<span className="hp-longo">{long}</span><span className="hp-curto">{short}</span></>}<DetailMark />
       </button>
       {/* fora do hero: dentro dele, a carta herdaria o texto centralizado e manteria o hover ligado */}
       {origin && createPortal(

@@ -5,7 +5,7 @@ Pedido em: 01/01/2027 (Gabriel, ao ver o PR 200 no celular) · Branch: claude/pr
 
 ## Pedido
 
-Nas palavras do Gabriel, em ordem: "No mobile precisamos pensar em uma solução melhor"; "Será que não vale combinar o papel e o nível de senioridade numa mesma coisa? O tempo de Coops não importa tanto e sim o tempo de empresa"; "a ideia era usar tags para ser uma visão simplificada"; "Desktop e mobile podem ter visualizações diferentes"; "Vamos listar as 4 infos mais importantes?"; "Acho que o champion é mais importante que tempo de casa. Ou mantemos o nome da squad e o ícone acima do avatar". Entre os dois caminhos, ele escolheu o segundo. Em 02/01: "Se champion for um power up? Faz sentido?" e "A skill principal poderia voltar".
+Nas palavras do Gabriel, em ordem: "No mobile precisamos pensar em uma solução melhor"; "Será que não vale combinar o papel e o nível de senioridade numa mesma coisa? O tempo de Coops não importa tanto e sim o tempo de empresa"; "a ideia era usar tags para ser uma visão simplificada"; "Desktop e mobile podem ter visualizações diferentes"; "Vamos listar as 4 infos mais importantes?"; "Acho que o champion é mais importante que tempo de casa. Ou mantemos o nome da squad e o ícone acima do avatar". Entre os dois caminhos, ele escolheu o segundo. Em 02/01: "Se champion for um power up? Faz sentido?" e "A skill principal poderia voltar". Ao ver o desenho: "No desktop não precisa mostrar o label skill principal, só o nome da skill e o ícone" e "Falta o ícone para editar o squad ao lado do nome da squad".
 
 ## Problema e objetivo
 
@@ -16,10 +16,10 @@ O hero juntou, com o tempo, sete coisas de pesos diferentes: linha do squad, car
 
 ## O que entra
 
-1. **Acima do avatar:** "SQUAD PAGAMENTOS". Sem squad, o manager, em perfil de outra pessoa, vê "+ Squad", que abre a folha de squad; os demais não veem nada.
+1. **Acima do avatar:** "SQUAD PAGAMENTOS". Para o manager, em perfil de outra pessoa, nome e lápis formam um botão que abre a folha de squad; sem squad, "+ Squad" abre a mesma folha. Os demais só leem o nome, ou nada.
 2. **Abaixo do nome, quatro tags:** papel e nível em uma só, que abre a carta; skill principal, que só informa; última conversa, que abre a carta do ano (sem mudança na carta); tempo de empresa, que só informa. No computador, em uma linha; no celular, em até duas.
 3. **Champion é power up.** Cada frente aberta que a pessoa conduz vira uma carta em Power ups, antes das outras, com squad, nome e progresso, que leva à frente. Vem da frente: ninguém cadastra nem remove pelo perfil.
-4. **A carta do papel** passa a trazer, antes do que falta para o próximo nível, os fatos: squad (manager: Mudar), empresa (tempo e data; manager: Informar ou Mudar) e skill principal inteira.
+4. **A carta do papel** passa a trazer, antes do que falta para o próximo nível, os fatos: squad, empresa (tempo e data; manager: Informar ou Mudar) e skill principal inteira.
 5. **Data de entrada na empresa:** o manager informa, corrige ou tira pela carta. Até aqui, só dava para informar no cadastro da pessoa.
 6. **Textos:** "de casa" vira "de empresa" onde o tempo aparece por extenso, e o cadastro pergunta quando a pessoa entrou na empresa.
 
@@ -36,11 +36,11 @@ Mudar o cargo pelo perfil; a própria pessoa ou um IC mudar a data de entrada; a
 1. Em 390 px, com o nome em uma linha, o hero completo tem até 450 px de altura, e as quatro tags ocupam no máximo duas linhas. De 901 px para cima, uma linha. Em 360, 390, 768, 901, 1024 e 1280 px não há rolagem lateral.
 2. Papel e nível estão em uma tag só, que abre a carta em foco. Os estados da especificação de posição e nível valem na nova tag: completa, nível mais alto, falta o nível, sem posição, projeto sem posições. Sem posição, o manager em outro perfil lê "Sem nível" quando o projeto tem posições, e a carta abre com os fatos e a ação de definir.
 3. O squad aparece acima do avatar. Cada frente aberta de que a pessoa é champion aparece em Power ups, antes dos outros, com squad, nome inteiro e o mesmo progresso da frente; tocar leva à frente, e não há como remover por ali. A pessoa e o manager veem igual. Frente encerrada ou removida sai. Sem champion, a seção é a de hoje.
-4. O manager muda o squad pela carta: Mudar fecha a carta e abre a folha de squad de hoje. Sem squad, "+ Squad" acima do avatar abre a mesma folha. A própria pessoa e ICs não veem ações.
+4. Em perfil de outra pessoa, o manager muda o squad em um lugar só: a linha acima do avatar, com o nome e um lápis, é um botão e abre a folha de squad de hoje. O lápis aparece sempre, mesmo com nome longo ou vários squads. Sem squad, "+ Squad" ocupa o mesmo lugar e abre a mesma folha. Ao fechar, com ou sem salvar, o foco volta a esse botão. A carta do papel mostra o squad, sem ação. A própria pessoa e ICs leem só o nome, sem lápis.
 5. O tempo usa só a data de entrada na empresa. Sem data, a tag não aparece, e o tempo de Coops não aparece em lugar nenhum do perfil. Com menos de um mês: "1º mês de empresa". De 1 a 11 meses: "8 meses de empresa". Depois, anos inteiros: "1 ano de empresa". A carta mostra anos e meses, e a data.
 6. O manager informa, muda e tira a data pela carta; a tag e a carta mudam sem recarregar. Data futura ou inválida é recusada, na tela e na API. A data escolhida é a que aparece, em qualquer fuso do navegador.
 7. Na API da data: sem sessão, 401; IC, 403; manager de fora do projeto, 404; pessoa de outro projeto ou removida, 404; manager no próprio perfil, 403.
-8. Papel, nível, squad e skill longos cortam com reticências na tag, sem partir palavra no meio, e aparecem inteiros na carta. Nada passa por cima de nada.
+8. Papel, nível, squad e skill longos cortam com reticências na tag, sem quebrar uma palavra entre linhas, e aparecem inteiros na carta. Nada passa por cima de nada.
 9. Uma janela por vez, e ao fechar o foco volta a quem abriu. Teclado, foco visível, Esc, 44 px de toque, 11 px de texto e movimento reduzido.
 10. Permissões e privacidade de hoje continuam: nível só para a pessoa e os managers; saúde nunca muda a tag da conversa.
 11. A barra que aparece ao rolar segue as mesmas regras: squad, cargo, skill principal e tempo de empresa; sem tempo de Coops.
@@ -64,7 +64,8 @@ Mudar o cargo pelo perfil; a própria pessoa ou um IC mudar a data de entrada; a
 | Conversa | `components/person/YearTag.tsx` | Só o texto da tag. Os ícones de novidade saem dela e ficam na carta |
 | Tempo de empresa | Novo `.hp-info`, um `<span>` | Lisa, sem borda, sombra nem sinal, porque não abre nada |
 | Skill principal | Novo `.hp-info.hp-skill`, um `<span>` com a estrela do deck de Skills | Lisa, em `--deck-skills`. Sai a pílula de hoje |
-| Linha de cima | Novo `.hp-top`, no `ProfileClient` | Squad ou "+ Squad" |
+| Linha de cima | Novo `.hp-top`, no `ProfileClient` | Para o manager em outro perfil, o botão `.hp-muda`: nome e lápis, ou "+ Squad". Para os demais, só o nome |
+| Lápis | Novo `Pencil` em `components/ds/icons/PersonTagIcons.tsx` | O mesmo traço de "Editar carta", em `components/ecosystem/EcoFocus.tsx` |
 | Champion | Novo `.coops-pu.hp-pu`, um `CoopsLink` em Power ups | Sai a caixa do hero |
 | Fatos | Novo `.hp-fatos`, um `<dl>` | Serve a outras cartas com pares de nome e valor |
 | Folha de squad | `components/team/PersonSquadDeck.tsx` | Não muda |
@@ -72,22 +73,25 @@ Mudar o cargo pelo perfil; a própria pessoa ou um IC mudar a data de entrada; a
 
 ### Medidas
 
-- **Linha de cima:** texto em `--font-mono` `--fs-12`, maiúsculas por CSS, 20 px de altura. Com ela, o hero começa a 28 px da borda; sem ela, a 44 px. Com "+ Squad", que tem 36 px de altura e 48 de toque, o hero começa a 20 px.
+- **Linha de cima:** texto em `--font-mono` `--fs-12`, maiúsculas por CSS, 20 px de altura. Com ela, o hero começa a 28 px da borda; sem ela, a 44 px.
+- **Botão do squad:** pílula de 32 px com borda, toque de 47, em `--lilac-200`; no hover e no foco, `--paper`. Lápis de 14 px depois do nome; quem corta é o nome. Nome e lápis ficam centrados como uma peça só. Sem squad, a mesma pílula, tracejada e sem fundo. Com ela, o hero começa a 22 px da borda.
 - **Tags, na ordem:** papel e nível, skill principal, última conversa, tempo de empresa. Papel em menta, ou `--paper` sem posição; skill em `--deck-skills`; conversa em `--paper`; tempo em `--lilac-200`. Quem abre algo tem borda e sombra; skill e tempo são lisas. 36 px de altura, toque de 48.
 - **Até 900 px:** duas duplas (`.hp-dupla`), uma por linha, em `--fs-13`. Na primeira, papel e skill têm 48 px e dois andares: cargo em cima, nível embaixo; a skill quebra em até duas linhas. Na segunda, conversa e tempo, com textos curtos. Sem skill, o papel volta a um andar.
 - **Até 374 px:** sem a estrela da skill e com menos espaço interno.
-- **De 901 px para cima:** uma linha. Até 1099 px, `--fs-14`, conversa com texto curto e skill só com o nome. De 1100 em diante, `--fs-15`, "Conversa há 12 dias" e "Skill principal: Pesquisa com usuários". "Skill principal: " está sempre no texto, e abaixo de 1100 px só o leitor de tela o recebe.
-- **Cortes:** cargo e skill cedem juntos; o nível, só depois da metade da tag.
-- **Altura em 390 px, com nome em uma linha:** 438 px; com "+ Squad", 446. Com nome em duas linhas, 474.
+- **De 901 px para cima:** uma linha. Até 1099 px, `--fs-14`, conversa com texto curto. De 1100 em diante, `--fs-15` e "Conversa há 12 dias".
+- **Skill:** estrela e nome em qualquer largura, também na barra ao rolar. Até 374 px, só o nome. "Skill principal: " fica no texto só para o leitor de tela.
+- **Cortes:** cargo e nível cortam na letra, com `white-space: nowrap` e reticências, sem vão antes da escada. No celular, a skill quebra entre palavras. De 901 px para cima, a tag do papel encolhe antes da skill.
+- **Altura em 390 px, com nome em uma linha:** 444 px para o manager em outro perfil e 438 para a própria pessoa. Com nome em duas linhas, 36 a mais.
 
 ### Estados do hero
 
 | Estado | Linha de cima | Tags |
 | --- | --- | --- |
-| Com ou sem champion | "SQUAD PAGAMENTOS" | Papel, skill, conversa, tempo |
+| Manager em outro perfil | "SQUAD PAGAMENTOS" e lápis, em um botão | Papel, skill, conversa, tempo |
+| A própria pessoa | "SQUAD PAGAMENTOS", só texto | "Meu ano" no lugar da conversa, nas regras de hoje |
 | Sem squad, manager | "+ Squad" | As mesmas |
 | Sem squad, a própria pessoa | Nada | As mesmas |
-| Vários squads | "SQUADS PAGAMENTOS · CADASTRO", com reticências | As mesmas |
+| Vários squads | "SQUADS PAGAMENTOS · CADASTRO", com reticências; o lápis fica | As mesmas |
 | Referência no squad (hoje "LIDERADA") | Igual a quem não é; a palavra sai | As mesmas; o fato vai para a carta |
 | Falta o nível | Sem mudança | "Product Designer Falta o nível", menta, sem escada |
 | Sem posição, manager, projeto com posições | Sem mudança | "Product Designer Sem nível", em `--paper` |
@@ -96,7 +100,6 @@ Mudar o cargo pelo perfil; a própria pessoa ou um IC mudar a data de entrada; a
 | A própria pessoa, sem nada para a carta mostrar | Nada | Cargo em `.hp-info`, que não toca |
 | Sem data | Sem mudança | Sem a tag de tempo; a conversa fica centrada |
 | Sem conversa | Sem mudança | "Sem conversa" |
-| A própria pessoa | Sem mudança | "Meu ano" no lugar da conversa, nas regras de hoje |
 
 Conversa no celular: "Hoje", "Ontem", "Há 12 dias", "Há +1 ano". No computador: "Conversa hoje", "Conversa há 12 dias", "Conversa há mais de um ano".
 
@@ -111,8 +114,8 @@ Menta com posição, `--paper` sem. Nesta ordem:
 
 | Fato | Valor | Apoio | Botão |
 | --- | --- | --- | --- |
-| Squad ou Squads | "Pagamentos", um por linha | "Referência no squad"; em vários, "Referência em Pagamentos" | "Mudar" |
-| Squad, sem nenhum (só manager) | "Sem squad" | | "Escolher" |
+| Squad ou Squads | "Pagamentos", um por linha | "Referência no squad"; em vários, "Referência em Pagamentos" | |
+| Squad, sem nenhum (só manager) | "Sem squad" | | |
 | Empresa | "1 ano e 5 meses"; antes de um mês, "Menos de 1 mês" | "Desde 2 de agosto de 2025" | "Mudar" |
 | Empresa, sem data (só manager) | "Sem data de entrada" | | "Informar" |
 | Skill principal | "Pesquisa com usuários" | | |
@@ -124,7 +127,7 @@ Menta com posição, `--paper` sem. Nesta ordem:
 | A própria pessoa, projeto com posições | "A liderança ainda não definiu o seu nível" / "Quando definir, você vê aqui o que falta para o próximo." | |
 | A própria pessoa, projeto sem posições; manager no próprio perfil | Sem caixa, só os fatos | |
 
-"Mudar", "Informar" e as ações do pé fecham a carta antes de abrir a folha. Ao fechar a folha, o foco volta à tag do papel; se ela foi aberta por "+ Squad", volta a "+ Squad" ou, se ele sumiu, à tag.
+"Mudar", "Informar" e as ações do pé fecham a carta antes de abrir a folha. Ao fechar a folha, o foco volta à tag do papel. A folha de squad só abre pela linha de cima, e o foco volta a ela: nome com lápis e "+ Squad" são o mesmo botão, que só muda de texto ao salvar.
 
 O champion não está nesta carta: fica em Power ups, logo abaixo do hero. A skill entra porque a tag corta nomes longos.
 
@@ -132,7 +135,7 @@ O champion não está nesta carta: fica em Power ups, logo abaixo do hero. A ski
 
 - **De onde vem:** uma carta por frente aberta em que a pessoa é champion (`champions`, que a página já recebe). Ninguém cadastra, edita nem remove por aqui. Frente encerrada ou champion trocado: a carta some.
 - **Ordem:** champion primeiro, da frente mais antiga para a mais nova; depois os power ups, como hoje. "+ Power up" continua no fim.
-- **Desenho:** a carta de power up de hoje, com três trocas: quadrado em `--deck-brain` com a coroa, rótulo e barra em `--deck-brain`, e uma seta no lugar do x, na mesma coluna. Mantém a animação de hover, sem o raio.
+- **Desenho:** a carta de power up de hoje, com três trocas: quadrado em `--deck-brain` com a coroa, rótulo e barra em `--deck-brain`, e uma seta no lugar do x, na mesma coluna. No hover e no foco, borda e brilho do quadrado em `--deck-brain`, não em menta.
 - **Textos:** rótulo "CHAMPION · PAGAMENTOS", nome da frente inteiro, barra e "60%".
 - **Toque:** a carta inteira é o link para `/p/[projectId]/squads/[squadId]/frentes`. Nome acessível: "Champion da frente Checkout em um passo, squad Pagamentos, 60%. Abrir a frente".
 - **Espaço vazio:** a conta passa a somar frentes e power ups. Com soma ímpar, um espaço tracejado; com zero, "Nenhum power up ainda", como hoje.
@@ -159,12 +162,12 @@ O champion não está nesta carta: fica em Power ups, logo abaixo do hero. A ski
 - **Papel:** "Product Designer, Pleno. Ver detalhes"; "Product Designer, falta o nível. Ver detalhes"; "Product Designer, sem nível. Ver detalhes"; "Product Designer. Ver detalhes".
 - **Conversa:** "Conversa há 12 dias. Ver detalhes"; "Sem conversa ainda. Ver detalhes"; "Meu ano. Ver detalhes".
 - **Skill:** lida como texto, "Skill principal: Pesquisa com usuários".
-- **Linha de cima:** "+ Squad. Colocar em um squad".
-- **Carta:** "Mudar de squad"; "Escolher um squad"; "Mudar a data de entrada na empresa"; "Informar a data de entrada na empresa"; "Mudar nível e posição".
+- **Linha de cima:** "Squad Pagamentos. Mudar de squad"; "Squads Pagamentos e Cadastro. Mudar de squad"; "+ Squad. Colocar em um squad".
+- **Carta:** "Mudar a data de entrada na empresa"; "Informar a data de entrada na empresa"; "Mudar nível e posição".
 
 ### Barra ao rolar
 
-Linha 1, "SQUAD PAGAMENTOS"; sem squad, a linha some. Linha 2, o nome. Linha 3, "Product Designer · Pleno"; sem nível, só o cargo. Cada uma corta com reticências. Duas pílulas, a skill principal (como hoje) e "1 ano de empresa", em `.hp-info.mb-hide`, que somem até 860 px. Sem coroa, "MEU PERFIL" nem nome do projeto. O botão e o momento em que ela aparece não mudam.
+Linha 1, "SQUAD PAGAMENTOS"; sem squad, a linha some. Linha 2, o nome. Linha 3, "Product Designer · Pleno"; sem nível, só o cargo. Cada uma corta com reticências. Duas pílulas lisas em `.hp-info.mb-hide`, que somem até 860 px: estrela e "Pesquisa com usuários", em `--deck-skills`, e "1 ano de empresa". Sem lápis, coroa, "MEU PERFIL" nem nome do projeto. O botão e o momento em que ela aparece não mudam.
 
 ### Movimento
 

@@ -496,8 +496,11 @@ li:last-child > .yt-row[data-antes]::before { bottom: calc(100% - 20px); }
 .hp-top{position:relative;z-index:2;max-width:100%;min-height:20px;display:flex;align-items:center;justify-content:center}
 .h06:has(.hp-top){padding-top:28px!important}.h06:has(.hp-mais){padding-top:20px!important}
 .hp-squad{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 var(--fs-12)/20px var(--font-mono);letter-spacing:.1em;text-transform:uppercase}
-.hp-top .yt{flex:none;min-height:36px}.hp-top .yt::after{inset:-6px}
-.hp-mais{border-style:dashed;background:none;box-shadow:none;font-size:var(--fs-13);padding-inline:var(--sp-10)}
+/* Quem pode mudar o squad toca na linha toda: nome e lápis, ou "+ Squad". 32 px à vista, 44 de toque */
+.h06:has(.hp-muda){padding-top:22px!important}
+.hp-muda{position:relative;box-sizing:border-box;min-width:0;max-width:100%;min-height:32px;display:flex;align-items:center;gap:var(--sp-8);padding:4px 12px;border:1.5px solid var(--ink-900);border-radius:var(--r-pill);background:var(--lilac-200);color:var(--ink-900);font-family:inherit;font-size:var(--fs-13);font-weight:600;cursor:pointer;transition:background .2s ease}
+.hp-muda::after{content:"";position:absolute;inset:-7.5px}.hp-muda:is(:hover,:focus-visible){background:var(--paper)}.hp-muda:focus-visible{outline:3px solid var(--ink-900);outline-offset:2px}
+.hp-muda svg{flex:none;width:14px;height:14px}.hp-muda[data-sem]{border-style:dashed;background:none}
 /* As quatro tags, em duas duplas: quem é (papel e skill) e como está (conversa e tempo). De 901 px para cima, uma linha */
 .hp-tags{position:relative;width:100%;margin-top:var(--sp-6);display:flex;align-items:center;justify-content:center;gap:var(--sp-8)}
 .hp-dupla{display:contents}.hp-dupla>*{flex:none}
@@ -511,9 +514,11 @@ li:last-child > .yt-row[data-antes]::before { bottom: calc(100% - 20px); }
 .hp-info{display:inline-flex;align-items:center;min-height:36px;min-width:0;box-sizing:border-box;padding:5px 14px;border-radius:var(--r-pill);background:var(--lilac-200);font-size:var(--fs-15);font-weight:600;line-height:1.3;white-space:nowrap}
 .hp-skill{flex:0 1 auto!important;max-width:320px;gap:var(--sp-6);border-radius:var(--r-18);background:var(--deck-skills);text-align:left}.hp-skill svg{flex:none;width:14px;height:14px}
 .hp-nome{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hp-rotulo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .hp-curto{display:none}
+@media (min-width:901px){.hp-tags .pn-tag{flex-shrink:5}}
 @media (max-width:1099px){
-  .hp-rotulo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .hp-skill{max-width:210px}
   .hp-longo{display:none}.hp-curto{display:inline}
   .hp-tags :is(.pn-tag,.yt,.hp-info){font-size:var(--fs-14)}
 }
@@ -531,12 +536,13 @@ li:last-child > .yt-row[data-antes]::before { bottom: calc(100% - 20px); }
 @media (max-width:374px){.hp-dupla>.hp-skill{min-width:108px}.hp-skill svg{display:none}.hp-dupla{gap:var(--sp-4)}.hp-dupla :is(.yt,.hp-info){padding-inline:var(--sp-6);gap:var(--sp-4)}}
 /* Champion, a carta em Power ups: mesma forma, na cor do champion e com seta no lugar do x */
 .hp-pu{text-decoration:none;color:var(--paper)}.hp-pu .pu-tile{background:var(--deck-brain)!important}.hp-pu:hover{border-color:var(--deck-brain)!important;color:var(--paper)}
+.hp-pu:is(:hover,:focus-visible) .pu-tile{animation-name:hpGlow!important}@keyframes hpGlow{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--deck-brain) 22%,transparent),0 0 22px color-mix(in srgb,var(--deck-brain) 75%,transparent)}}
 .hp-pu-vai{flex:none;width:44px;margin-right:-8px;display:flex;justify-content:center;color:var(--ink-300)}
 /* no celular, a lista é uma coluna: cartas na largura toda e sem o espaço vazio, que só completa a segunda coluna */
 @media (max-width:620px){#power-ups .hp-lista>*{flex:1 1 100%!important;max-width:none!important}#power-ups .hp-lista>.hp-vago{display:none!important}}
 /* A carta: os fatos antes do nível */
 .hp-fatos{margin:0;display:flex;flex-direction:column}
-.hp-fatos>*{display:grid;grid-template-columns:84px minmax(0,1fr) auto;align-items:center;column-gap:var(--sp-10);min-height:52px;box-sizing:border-box;border-bottom:1.5px solid color-mix(in srgb,var(--ink-900) 20%,transparent)}
+.hp-fatos>*{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;column-gap:var(--sp-10);min-height:52px;box-sizing:border-box;border-bottom:1.5px solid color-mix(in srgb,var(--ink-900) 20%,transparent)}
 .hp-fatos>:last-child{border-bottom:0}
 .hp-fatos dt{font-size:var(--fs-13)}.hp-fatos dd{margin:0;padding:var(--sp-6) 0;min-width:0;overflow-wrap:anywhere}.hp-fatos dd:last-child:not(:nth-child(2)){padding:var(--sp-4) 0}
 .hp-fatos b{display:block;font-size:var(--fs-15);line-height:1.3}.hp-fatos small{display:block;font-size:var(--fs-13);line-height:1.35}
@@ -548,14 +554,14 @@ li:last-child > .yt-row[data-antes]::before { bottom: calc(100% - 20px); }
 .hp-data-pe{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-12)}#erro:empty,#conta:empty{display:none}.hp-data-pe>:last-child{margin-left:auto}
 /* A barra ao rolar */
 #mb-bar .hp-barra{min-width:0;display:flex;flex-direction:column}#mb-bar .hp-barra>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#mb-bar .hp-info{min-height:28px;padding:3px 10px;font-size:var(--fs-12)}
+#mb-bar .hp-skill{border-radius:var(--r-pill)}#mb-bar .hp-info{min-height:28px;padding:3px 10px;font-size:var(--fs-12)}
 /* ===== fim do NOVO ===== */
 </script>
 <script type="text/plain" id="app">
 /* Hoje, no protótipo: 2 de janeiro de 2027 */
 const HOJE='2027-01-02',$=(q,d=document)=>d.querySelector(q),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const sv=(d,w=2.2,c='')=>`<svg class="${c}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const ABRE=sv('<path d="M14 4h6v6M20 4l-6.5 6.5"/><path d="M10 20H4v-6M4 20l6.5-6.5"/>',2.4,'ds-mark'),COROA=sv('<path d="M3 18 5 7l5 5 2-7 2 7 5-5 2 11z"/>',2),VAI=sv('<path d="M5 12h14M13 6l6 6-6 6"/>'),ESTRELA=sv('<path d="m12 3 2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2-5.6 3.2 1.3-6.2L3 9.500l6.300-.7z"/>'),BALAO=sv('<path d="M3 5h18v11h-10l-4 4v-4H3z"/>'),X='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',CADEADO='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const ABRE=sv('<path d="M14 4h6v6M20 4l-6.5 6.5"/><path d="M10 20H4v-6M4 20l6.5-6.5"/>',2.4,'ds-mark'),COROA=sv('<path d="M3 18 5 7l5 5 2-7 2 7 5-5 2 11z"/>',2),VAI=sv('<path d="M5 12h14M13 6l6 6-6 6"/>'),ESTRELA=sv('<path d="m12 3 2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2-5.6 3.2 1.3-6.2L3 9.500l6.300-.7z"/>'),LAPIS=sv('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),BALAO=sv('<path d="M3 5h18v11h-10l-4 4v-4H3z"/>'),X='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',CADEADO='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],pl=(n,a,b)=>`${n} ${n===1?a:b}`,cap=t=>t[0].toUpperCase()+t.slice(1);
 /* meses completos entre dois dias AAAA-MM-DD */
 const meses=d=>{const [a,b,c]=d.split('-').map(Number),[y,m,x]=HOJE.split('-').map(Number);return Math.max(0,(y-a)*12+m-b-(x<c?1:0))};
@@ -568,7 +574,8 @@ const btn=(a,t,f='',v='outline',s='compact')=>`<button type="button" class="coop
 const mini=passo&&total>1&&total<=6?`<span class="pn-mini" aria-hidden="true">${NIV.map((_,k)=>`<i ${k<passo?'data-on':''} style="height:${Math.round(5+9*k/(total-1))}px"></i>`).join('')}</span>`:'';
 const nomes=C.squads.join(' · '),frases=C.squads.length>1?'Squads':'Squad';
 const temCarta=()=>m||C.pos||C.squads.length||C.data||C.skill||C.posNoProjeto;
-function topo(){const s=C.squads.length?`<span class="hp-squad">${frases} ${nomes}</span>`:m?`<button type="button" class="yt hp-mais" data-a="squad" aria-haspopup="dialog" aria-label="+ Squad. Colocar em um squad">+ Squad</button>`:'';return s?`<div class="hp-top">${s}</div>`:''}
+function topo(){const n=C.squads,t=n.length?`<span class="hp-squad">${frases} ${nomes}</span>`:'',lista=n.length>1?n.slice(0,-1).join(', ')+' e '+n.at(-1):n[0];
+ const s=m?`<button type="button" class="hp-muda" ${t?'':'data-sem'} data-a="squad" aria-haspopup="dialog" aria-label="${t?`${frases} ${lista}. Mudar de squad`:'+ Squad. Colocar em um squad'}">${t?t+LAPIS:'+ Squad'}</button>`:t;return s?`<div class="hp-top">${s}</div>`:''}
 /* Power ups: as frentes abertas em que a pessoa é champion vêm primeiro; depois, os power ups, como hoje */
 function powerUps(){const g=$('#power-ups').children[1],slot='flex:1 1 260px;min-width:0;max-width:max(260px, calc((100% - 224px) / 2));border-radius:var(--r-18);',linha='display:flex;align-items:center;gap:var(--sp-12);',mono='font-family:var(--font-mono);font-size:var(--fs-11);letter-spacing:.08em;',cor=slot+linha+'background:var(--ink-800);border:1px solid var(--ink-600);padding:var(--sp-16)';
  const barra=(p,c)=>`<div aria-hidden="true" style="height:6px;border-radius:var(--r-3);background:var(--ink-600)"><div style="width:${p}%;height:6px;border-radius:var(--r-3);background:var(--${c})"></div></div>`,meio=(k,t,p,c)=>`<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--sp-6)"><span style="${mono}color:var(--${c});overflow-wrap:anywhere">${k}</span><span style="font-weight:600;overflow-wrap:anywhere">${t}</span>${barra(p,c)}</div><span style="font-family:var(--font-mono);font-size:var(--fs-12)">${p}%</span>`;
@@ -582,10 +589,10 @@ function tags(){const nivel=C.nivel??(C.pos?'Falta o nível':m&&C.posNoProjeto?'
  const d=C.dias,conv=m?`<button type="button" class="yt" data-a="ano" aria-haspopup="dialog" aria-label="${d===null?'Sem conversa ainda':`Conversa ${d}`}. Ver detalhes">${BALAO}<span class="hp-longo">${d===null?'Sem conversa':`Conversa ${d}`}</span><span class="hp-curto">${d===null?'Sem conversa':d==='há mais de um ano'?'Há +1 ano':cap(d)}</span>${ABRE}</button>`:C.ano===false?'':`<button type="button" class="yt" data-a="ano" aria-haspopup="dialog" aria-label="Meu ano. Ver detalhes">Meu ano${ABRE}</button>`;
  const skill=C.skill?`<span class="hp-info hp-skill">${ESTRELA}<span class="hp-nome"><span class="hp-rotulo">Skill principal: </span>${C.skill}</span></span>`:'';const tempo=C.data?`<span class="hp-info">${tempoCurto(C.data)}</span>`:'';return `<div class="hp-tags"><div class="hp-dupla">${papel}${skill}</div>${conv||tempo?`<div class="hp-dupla">${conv}${tempo}</div>`:''}</div><span role="status" id="dito" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>`}
 function desenha(){const h=$('#hero');h.innerHTML=`<section class="h06" aria-label="Perfil de ${C.nome}" style="position:relative;overflow:hidden;border-radius:var(--r-32);background:var(--lilac-300);color:var(--ink-900);border:2px solid var(--ink-900);padding:44px 28px 32px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--sp-12)">${RINGS}${topo()}${AV}<h1 style="position:relative;margin:10px 0 0;font-size:clamp(36px,6vw,56px);font-weight:800;letter-spacing:-.04em;line-height:1;overflow-wrap:anywhere">${C.nome}</h1>${tags()}</section>`;powerUps();
- const b=$('#mb-bar>div'),av=$('.mb-av',b);[...b.children].forEach(x=>{if(x!==av&&!x.matches('.mb-btn'))x.remove()});av.insertAdjacentHTML('afterend',`<span class="hp-barra">${C.squads.length?`<span style="font:400 var(--fs-11)/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase">${frases} ${nomes}</span>`:''}<span style="font-size:var(--fs-18);font-weight:800;letter-spacing:-.02em;line-height:1.15">${C.nome}</span><span style="font-size:var(--fs-12)">${C.cargo}${C.nivel?` · ${C.nivel}`:''}</span></span>${C.data?`<span class="hp-info mb-hide">${tempoCurto(C.data)}</span>`:''}<span aria-hidden="true" style="flex:1 1 auto"></span>`)}
+ const b=$('#mb-bar>div'),av=$('.mb-av',b);[...b.children].forEach(x=>{if(x!==av&&!x.matches('.mb-btn'))x.remove()});av.insertAdjacentHTML('afterend',`<span class="hp-barra">${C.squads.length?`<span style="font:400 var(--fs-11)/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase">${frases} ${nomes}</span>`:''}<span style="font-size:var(--fs-18);font-weight:800;letter-spacing:-.02em;line-height:1.15">${C.nome}</span><span style="font-size:var(--fs-12)">${C.cargo}${C.nivel?` · ${C.nivel}`:''}</span></span>${C.skill?`<span class="hp-info hp-skill mb-hide">${ESTRELA}<span class="hp-nome"><span class="hp-rotulo">Skill principal: </span>${C.skill}</span></span>`:''}${C.data?`<span class="hp-info mb-hide">${tempoCurto(C.data)}</span>`:''}<span aria-hidden="true" style="flex:1 1 auto"></span>`)}
 function carta(){const fato=(k,v,s='',b='')=>`<div><dt>${k}</dt><dd><b>${v}</b>${s?`<small>${s}</small>`:''}</dd>${b?`<dd>${b}</dd>`:''}</div>`;
  const ref=(C.referencia??[]),sq=C.squads,um=sq.length<2;
- const f=[sq.length||m?fato(um?'Squad':'Squads',sq.length?sq.join('<br>'):'Sem squad',ref.length?(um?'Referência no squad':`Referência em ${ref.join(' e ')}`):'',m?btn('squad',sq.length?'Mudar':'Escolher',sq.length?'Mudar de squad':'Escolher um squad'):''):'',
+ const f=[sq.length||m?fato(um?'Squad':'Squads',sq.length?sq.join('<br>'):'Sem squad',ref.length?(um?'Referência no squad':`Referência em ${ref.join(' e ')}`):'',''):'',
   C.data?fato('Empresa',tempoLongo(C.data),`Desde ${porExtenso(C.data)}`,m?btn('data','Mudar','Mudar a data de entrada na empresa'):''):m?fato('Empresa','Sem data de entrada','',btn('data','Informar','Informar a data de entrada na empresa')):'',
   C.skill?fato('Skill principal',C.skill):''].join('');
  const sec=(cls,k,t,x)=>`<section class="pn-sec ${cls}">${k?`<span class="pn-k">${k}</span>`:''}${t?`<h3>${t}</h3>`:''}<p>${x}</p></section>`,lista=(k,l)=>l.length?`<section class="pn-sec pn-more"><span class="pn-k">${k}</span><ul class="pn-list" role="list">${l.map(n=>`<li><span>${NIV.indexOf(n)+1}</span><div><b>${n}</b><p>${TEXTO[n]??'Sem descrição ainda.'}</p></div></li>`).join('')}</ul></section>`:'';
@@ -622,7 +629,7 @@ desenha();const barra=()=>{const t=[...document.querySelectorAll('h2')].find(x=>
 const PU1=[['CURSO · PESQUISA COM USUÁRIOS','Entrevistas em profundidade',70],['PROJETO PARALELO','Guilda de acessibilidade',20]],PU3=[...PU1,['CURSO · FACILITAÇÃO','Oficinas remotas',45]];
 const B={skill:'Pesquisa com usuários',quem:'m',nome:'Marina Duarte',cargo:'Product Designer',pos:'Product Designer',posNoProjeto:true,nivel:'Pleno',squads:['Pagamentos'],frentes:[['Checkout em um passo','Pagamentos',60]],dias:'há 12 dias',data:'2025-08-02'},IC={...B,quem:'ic'},F2=[...B.frentes,['Pix recorrente','Cadastro',20]];
 const GRUPOS={'Champion, em Power ups':{um:['Champion de uma frente',B],sem:['Sem champion',{...B,frentes:[]}],duas:['Champion de duas frentes',{...B,frentes:F2}],pessoa:['A própria pessoa, champion',IC],varios3:['Duas frentes e três power ups',{...B,frentes:F2,pu:PU3}],sozinho:['Champion, sem outros power ups',{...B,pu:[]}],vazio:['Sem champion nem power ups',{...B,frentes:[],pu:[]}],champsemic:['A própria pessoa, champion sem squad',{...IC,squads:[]}],champsem:['Manager, champion sem squad',{...B,squads:[]}]},
-'Squad':{semsquad:['Manager, sem squad',{...B,squads:[],frentes:[]}],semsquadic:['A própria pessoa, sem squad',{...IC,squads:[],frentes:[]}],varios:['Dois squads',{...B,squads:['Pagamentos','Cadastro'],frentes:[]}],ref:['Referência no squad',{...B,referencia:['Pagamentos'],frentes:[]}]},
+'Squad':{semsquad:['Manager, sem squad',{...B,squads:[],frentes:[]}],semsquadic:['A própria pessoa, sem squad',{...IC,squads:[],frentes:[]}],longosquad:['Squad de nome longo',{...B,squads:['Ecossistema, Parcerias e Integrações com Bancos'],frentes:[]}],propria:['A própria pessoa: sem lápis',{...IC,frentes:[]}],varios:['Dois squads',{...B,squads:['Pagamentos','Cadastro'],frentes:[]}],ref:['Referência no squad',{...B,referencia:['Pagamentos'],frentes:[]}]},
 'Posição e nível':{falta:['Manager, falta o nível',{...B,nivel:null,frentes:[]}],faltaic:['A própria pessoa, falta o nível',{...IC,nivel:null,frentes:[]}],sempos:['Manager, sem posição',{...B,pos:null,nivel:null,frentes:[]}],semposic:['A própria pessoa, sem posição',{...IC,pos:null,nivel:null,frentes:[]}],projeto:['Manager, projeto sem posições',{...B,pos:null,nivel:null,posNoProjeto:false,frentes:[]}],projetoic:['A própria pessoa, projeto sem posições',{...IC,pos:null,nivel:null,posNoProjeto:false,frentes:[]}],nada:['A própria pessoa, só com o cargo',{...IC,pos:null,nivel:null,posNoProjeto:false,frentes:[],squads:[],data:null,skill:'',pu:[],ano:false}],alto:['Nível mais alto',{...B,nivel:'Sênior',frentes:[]}],outro:['Cargo diferente da posição',{...B,cargo:'Designer de Pagamentos',frentes:[]}]},
 'Tempo e conversa':{semdata:['Manager, sem data',{...B,data:null}],semdataic:['A própria pessoa, sem data',{...IC,data:null}],novo:['Primeiro mês',{...B,data:'2026-12-14',dias:'hoje',frentes:[]}],mesesc:['Oito meses',{...B,data:'2026-04-20',frentes:[]}],semconversa:['Sem conversa ainda',{...B,dias:null,frentes:[]}],antiga:['Conversa há mais de um ano',{...B,dias:'há mais de um ano',data:'2015-02-02'}]},
 'Skill principal':{semskill:['Sem skill',{...B,skill:''}],curta:['Skill curta',{...B,skill:'Facilitação'}],outra:['Interação e protótipo',{...B,skill:'Interação e protótipo'}]},

@@ -6,7 +6,7 @@ import { lowHealth } from '@/lib/signals';
 import { personYear } from '@/lib/yearLineData';
 import { projectCycle } from '@/lib/projectCycle';
 import { ProfileClient } from './ProfileClient';
-import { PositionTag } from '@/components/person/PositionTag';
+import { todayIso } from '@/lib/format';
 import { loadPersonPosition, loadPositionOptions } from '@/lib/positionData';
 import { carryTitle, pendingCarry } from '@/lib/journeyCarry';
 import { cycleProgress, parseActivities } from '@/lib/journeyProgress';
@@ -58,10 +58,10 @@ export default async function PessoaPage({ params }: { params: Promise<{ project
   const studying = study.filter((s) => s.progress > 0 && s.progress < s.total), queued = study.filter((s) => s.progress === 0), latest = studying[0] ?? queued[0] ?? study[0];
   return (
     <ProfileClient
-      roleLine={<PositionTag key="cargo" projectId={projectId} person={{ id: person.id, name: person.name, title: person.title ?? '', hasAccount: !!person.userId }} goals={objectivesOf(goalsAll).length} {...positionData} />}
+      {...positionData} today={todayIso()}
       user={{ name: user.name, email: user.email, role: user.role, avatar: user.avatar as any }}
       project={{ id: projectId, name: project.name, skills: project.skills.map((s) => s.name) }}
-      person={{ id: person.id, name: person.name, title: person.title ?? '', avatar: (person.avatar as any) ?? null, invited, mainSkill: person.mainSkill ?? '', joinedAt: person.joinedAt ? person.joinedAt.toISOString() : null, createdAt: person.createdAt.toISOString(), squads: person.squads.filter((m) => !m.squad.deletedAt).map((m) => ({ id: m.squad.id, name: m.squad.name, color: m.squad.color, crown: m.crown })) }}
+      person={{ id: person.id, name: person.name, title: person.title ?? '', avatar: (person.avatar as any) ?? null, invited, mainSkill: person.mainSkill ?? '', hasAccount: !!person.userId, joinedAt: person.joinedAt?.toISOString().slice(0, 10) ?? null, squads: person.squads.filter((m) => !m.squad.deletedAt).map((m) => ({ id: m.squad.id, name: m.squad.name, color: m.squad.color, crown: m.crown })) }}
       champions={champFrentes.map((c) => ({ id: c.id, title: c.title, pct: (c.level ?? 1) * 20, squadId: c.squad.id, squadName: c.squad.name }))}
       isOwn={isOwn} isManager={isManager} squadOptions={squadOptions}
       powerUps={powerUps.map((p) => ({ id: p.id, type: p.type, name: p.name, skill: p.skill ?? '', frequency: p.frequency ?? '', progress: p.progress }))}
