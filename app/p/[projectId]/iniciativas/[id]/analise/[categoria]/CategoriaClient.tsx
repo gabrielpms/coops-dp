@@ -92,7 +92,7 @@ export function CategoriaClient({ user, base, initiative, results, telas, rean: 
         {(filtros.length > 1 || comContexto.length > 0) && <div role="group" aria-label="Filtrar cartas" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
           {[{ g: TODOS, n: vale(todos) }, ...(filtros.length > 1 ? filtros : []), ...(comContexto.length ? [{ g: CONTEXTO, n: comContexto.length }] : [])].map(({ g, n }) => <FilterPill key={g} as="toggle" on={g === on} onClick={() => setFiltro(g)}>{g} · {n}</FilterPill>)}
         </div>}
-        {antigos.length > 0 && <InlineNotice severity="info" role="status">{antigos.length === 1 ? 'Um contexto seu ficou do parecer anterior e não foi salvo. Abra o ponto em que ele vale' : `${antigos.length} contextos seus ficaram de um parecer anterior e não foram salvos. Abra o ponto em que cada um vale`} e toque em “Discorda? Dê mais contexto”.</InlineNotice>}
+        {antigos.length > 0 && <InlineNotice severity="info" role="status">{antigos.length === 1 ? 'Um contexto seu ficou do parecer anterior e não foi salvo. Abra o ponto em que ele vale' : `${antigos.length} contextos seus ficaram de um parecer anterior e não foram salvos. Abra o ponto em que cada um vale`} e toque em “Adicionar contexto”.</InlineNotice>}
         {faltam > 0 && <AvisoEsperando n={faltam} onPedir={() => abrirFolha('pedido', null)} />}
         {vistos.length > 0 && grade(vistos)}
         {on === TODOS && apoio.length > 0 && <section aria-labelledby="an-apoio" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-20)' }}><SectionHead id="an-apoio" title="Para a conversa" hint="O que levar para o time" />{grade(apoio)}</section>}

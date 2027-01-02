@@ -46,7 +46,7 @@ export function ParecerFocus({ carta: c, icon, bg, origin, rean, nome, telas, or
         {espera && <Button size="md" onClick={() => onAcao('pedido')}>{x.estado === 'FALHOU' ? 'Pedir de novo' : 'Pedir a reanálise'}</Button>}
         {espera && x.meu && <Button variant="outline" size="md" onClick={() => onAcao('contexto')}>Editar</Button>}
         {x?.estado === 'REAVALIANDO' && <Button variant="outline" size="md" className="eco-fx-edit" onClick={() => onAcao('pedido')}>Acompanhar a reanálise</Button>}
-        {!espera && x?.estado !== 'REAVALIANDO' && <Button variant="outline" size="md" className="eco-fx-edit" onClick={() => onAcao('contexto')}>{x ? 'Ainda discorda? Dê mais contexto' : 'Discorda? Dê mais contexto'}</Button>}
+        {!espera && x?.estado !== 'REAVALIANDO' && <Button variant="outline" size="md" className="eco-fx-edit" onClick={() => onAcao('contexto')}>Adicionar contexto</Button>}
       </FocusBar>}
     </FocusCard>
   );

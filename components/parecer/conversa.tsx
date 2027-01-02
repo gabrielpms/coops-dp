@@ -12,7 +12,7 @@ const Conversa = ({ rotulo, children }: { rotulo: string; children: ReactNode })
 const Troca = ({ x, encerrada }: { x: Rodada; encerrada: boolean }) => (<>
   {x.resposta && <Msg quem="Resposta do Claude" quando={x.resposta.quando}><Mudou l={x.resposta.mudou.filter((m) => m.agora)} /><p>{x.resposta.texto}</p><Mudou l={x.resposta.mudou.filter((m) => !m.agora)} /></Msg>}
   <Msg quem={x.resposta ? `Contexto de ${x.autor}` : x.autor} quando={x.quando}><p>{x.contexto}</p></Msg>
-  {!x.resposta && <span className="co-talk-quiet" role="status">{encerrada ? 'A iniciativa foi encerrada antes da reanálise. O contexto fica guardado aqui.' : x.estado === 'REAVALIANDO' ? 'O Claude está reavaliando este ponto. Pode fechar e voltar depois.' : x.estado === 'FALHOU' ? 'A reanálise não foi concluída. O contexto continua salvo, e você pode pedir de novo.' : 'O contexto está salvo. Falta pedir a reanálise ao seu Claude.'}</span>}
+  {!x.resposta && <span className="co-talk-quiet" role="status">{encerrada ? 'A iniciativa foi encerrada antes da reanálise. O contexto fica guardado aqui.' : x.estado === 'REAVALIANDO' ? 'O Claude está reavaliando este ponto. Pode fechar e voltar depois.' : x.estado === 'FALHOU' ? 'A reanálise não foi concluída. O contexto continua salvo, e você pode pedir de novo.' : 'O contexto está salvo. Você já pode pedir a reanálise ao seu Claude.'}</span>}
 </>);
 
 /** A última rodada, no alto da carta: é o que a pessoa voltou para ver. */

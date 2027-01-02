@@ -174,7 +174,7 @@ A tela segue o caminho que o Ecossistema já usa: pilhas, deck aberto e carta em
 
 1. **Abertura.** Quatro pilhas, uma por categoria. Cada uma traz a pergunta que responde, o nome, um número com o que ele mede e a conclusão.
 2. **Página da categoria.** Banner com a conclusão, pílulas para trocar de categoria e as cartas do deck.
-3. **Detalhe.** Toda carta abre na carta em foco, com a tela do material ao lado, as setas para passar de uma a outra no topo e uma ação embaixo: dar mais contexto.
+3. **Detalhe.** Toda carta abre na carta em foco, com a tela do material ao lado, as setas para passar de uma a outra no topo e uma ação embaixo: adicionar contexto.
 
 **Topo da abertura: o título simples de hoje, e não o banner.** Montamos os dois. Com `OpenDeckBanner`, a primeira pilha vai de 787 a 1127 px no celular de 844 px, e a pessoa não lê nenhum resumo sem rolar. Com o título simples, ela vai de 489 a 829 px e cabe inteira. As páginas de categoria usam o banner, como os decks.
 
@@ -197,10 +197,10 @@ A tela segue o caminho que o Ecossistema já usa: pilhas, deck aberto e carta em
 
 | Estado do ponto | O que a barra mostra |
 |---|---|
-| Sem contexto | "Discorda? Dê mais contexto" |
+| Sem contexto | "Adicionar contexto" |
 | Contexto salvo | "Pedir a reanálise" e "Editar" (só para quem escreveu) |
 | Reavaliando | "Acompanhar a reanálise" |
-| Mantido, ajustado ou descartado | "Ainda discorda? Dê mais contexto" |
+| Mantido, ajustado ou descartado | "Adicionar contexto", que abre outra rodada |
 | Não concluída | "Pedir de novo" e "Editar" (só para quem escreveu) |
 | Iniciativa encerrada, e cartas de "Para a conversa" | Não há barra |
 
@@ -221,7 +221,7 @@ A tela segue o caminho que o Ecossistema já usa: pilhas, deck aberto e carta em
 - Um ponto que mudou por causa de outro mostra "Ajuste pela reanálise do achado 1".
 
 **Na lista, na nota e na abertura**
-- **Carta:** uma segunda etiqueta, cheia, com o estado, e o rodapé com o resumo ("Gravidade era crítica", "Falta pedir a reanálise").
+- **Carta:** uma segunda etiqueta, cheia, com o estado, e o rodapé com o resumo ("Gravidade era crítica", "Já dá para pedir a reanálise").
 - **Descartado:** vai para o fim, tracejado, e sai das contagens.
 - **Filtro "Reanálise":** aparece quando algum ponto tem contexto ou mudou.
 - **Aviso com "Pedir a reanálise":** acima das cartas da categoria e, na abertura, abaixo das pilhas, para a primeira continuar inteira no celular.
@@ -232,7 +232,7 @@ A tela segue o caminho que o Ecossistema já usa: pilhas, deck aberto e carta em
 
 **Com a iniciativa Abertura de detalhes** (`OpenDetail` e `FocusBody`, ainda fora da `main`):
 - "Suposições do agente" passa a ser `OpenDetail look="tag"`. Aqui ela fica no fim da abertura, porque as notas moram nas pilhas.
-- "Dê mais contexto" continua `Button`: abre uma folha para escrever, e não um detalhe.
+- "Adicionar contexto" continua `Button`: abre uma folha para escrever, e não um detalhe.
 - O protótipo não usa `<details>` nem `aria-expanded`, então passa na regra do teste novo. `FocusBody` não tem lugar para as setas: a proposta é aceitá-las no topo dele.
 
 ### As categorias
@@ -391,8 +391,8 @@ Texto antigo é todo rascunho de `initiative:reanalysis` cuja chave começa com 
 - Fechar pelo X ou por Esc também leva ao parecer novo, com a mesma espera.
 
 *b) Na página da categoria* (`CategoriaClient.tsx`): um `InlineNotice` `info`, com `role="status"`, acima das cartas, onde já fica o aviso de pontos que esperam a reanálise. Com os dois, este vem primeiro. Aparece em todas as categorias, até o texto ser usado ou descartado:
-- Um texto: "Um contexto seu ficou do parecer anterior e não foi salvo. Abra o ponto em que ele vale e toque em “Discorda? Dê mais contexto”."
-- Dois ou mais: "2 contextos seus ficaram de um parecer anterior e não foram salvos. Abra o ponto em que cada um vale e toque em “Discorda? Dê mais contexto”."
+- Um texto: "Um contexto seu ficou do parecer anterior e não foi salvo. Abra o ponto em que ele vale e toque em “Adicionar contexto”."
+- Dois ou mais: "2 contextos seus ficaram de um parecer anterior e não foram salvos. Abra o ponto em que cada um vale e toque em “Adicionar contexto”."
 
 *c) Na folha de qualquer ponto do parecer novo*, enquanto o campo está vazio: a caixa que a folha já usa (`box`), entre o campo e "O que acontece depois", uma para cada texto:
 - Rótulo: "DO PARECER ANTERIOR, NÃO SALVO"
@@ -419,6 +419,30 @@ Quando há resposta, ela vem primeiro, e o contexto fica logo abaixo. É a respo
 - **Nomes nas mensagens:** "Resposta do Claude" e "Contexto de Joana Reis". Sem eles, a ordem invertida pareceria uma conversa fora de ordem.
 - **Sem resposta ainda:** nada muda. O contexto aparece com o nome da pessoa, e a etiqueta e a barra já dizem o que falta.
 - **Alternativa descartada:** cortar o contexto com um "ler inteiro". Ou o texto cresceria no lugar, o que a regra do Gabriel proíbe, ou abriria uma carta por cima de outra.
+
+### Tom dos textos
+
+Ajuste pedido pelo Gabriel em 02/01/2027, ao ver a tela pronta: "Texfo do botao ficou passivo agressivo, ajuste".
+
+**O botão é "Adicionar contexto", antes e depois da resposta.** Ele diz o que a pessoa vai fazer, sem supor que ela discorda. Depois da resposta, o bloco "Reanálise" no alto da carta já mostra que é uma nova rodada.
+
+- **"Adicionar contexto"** (escolhida): neutra, curta e verdadeira nos dois momentos.
+- **"Dar mais contexto"** (descartada): o "mais" sugere que o que a pessoa deu não bastou.
+- **"Reavaliar este ponto"** (descartada): promete a reanálise no toque, e ela só vem depois do pedido ao Claude.
+
+| De | Para | Arquivo |
+|---|---|---|
+| "Discorda? Dê mais contexto" | "Adicionar contexto" | `components/parecer/ParecerFocus.tsx` |
+| "Ainda discorda? Dê mais contexto" | "Adicionar contexto" | `components/parecer/ParecerFocus.tsx` |
+| "…e toque em “Discorda? Dê mais contexto”." (um texto ou vários) | "…e toque em “Adicionar contexto”." | `CategoriaClient.tsx`, na página da categoria |
+| "O que a análise não sabia?" (título da folha) e "O que a análise não sabia" (`aria-label` do campo) | "Contexto para a reanálise" | `components/parecer/folhas.tsx` |
+| "Nenhum ponto espera a reanálise. Abra um ponto e dê mais contexto para pedir." | "Nenhum ponto espera a reanálise. Para pedir, abra um ponto e toque em “Adicionar contexto”." | `components/parecer/folhas.tsx` |
+| "O contexto está salvo. Falta pedir a reanálise ao seu Claude." | "O contexto está salvo. Você já pode pedir a reanálise ao seu Claude." | `components/parecer/conversa.tsx` |
+| "Falta pedir a reanálise" (rodapé da carta na lista) | "Já dá para pedir a reanálise" | `components/parecer/estado.ts` |
+
+- **Sem mudança:** as etiquetas, os avisos de espera, as respostas, os erros e as mensagens de `lib/reanalysisData.ts`. Eles contam o que aconteceu e o que dá para fazer.
+- **Roteiros que citam os textos antigos:** `e2e/parecer-reanalise.mjs` e `e2e/toque-no-celular.mjs`.
+- **Protótipo:** `prototipo.html` e `fonte/` ficam com os textos antigos. Para os textos, vale esta tabela.
 
 ### Onde foi parar cada campo
 
@@ -466,3 +490,4 @@ Quando há resposta, ela vem primeiro, e o contexto fica logo abaixo. É a respo
 - 02/01/2027: o número da prioridade é o da análise, e não a posição na tela, para bater com o que o Claude cita (front-end e PM).
 - 02/01/2027: o aviso de cada categoria conta só os pontos dela, e o pedido leva todos. A folha lista quais vão (PM).
 - 02/01/2027: aprovado pelo QA na rodada 2. Ficam dois detalhes: apagar um contexto salvo depois que alguém analisou de novo traz o texto de volta como não salvo ("Descartar" resolve), e um campo de tela como "3 telas do fluxo" entra no filtro da Tela 3 (PM).
+- 02/01/2027: o botão deixou de perguntar se a pessoa discorda e diz só a ação, "Adicionar contexto" (Gabriel: "Texfo do botao ficou passivo agressivo, ajuste").

@@ -33,5 +33,5 @@ export function resumoDoEstado(r: Reanalise, id: string, nome: NomeDoPonto) {
   const p = r.pontos[id], x = rodadaDe(r, id);
   if (!x) return p?.origem ? `Pela reanálise ${doPonto(nome(p.origem.de)?.nome ?? 'outro ponto')}` : null;
   const curta = (x.resposta?.mudou ?? []).find((m: Mudanca) => m.agora);
-  return { SALVO: r.encerrada ? 'Ficou sem reanálise' : 'Falta pedir a reanálise', REAVALIANDO: r.encerrada ? 'Ficou sem reanálise' : 'O Claude está trabalhando', MANTIDO: 'Continua como estava', AJUSTADO: curta ? `${curta.campo} era ${curta.antes}` : 'Texto ajustado', DESCARTADO: 'Fora das contagens', FALHOU: r.encerrada ? 'Ficou sem reanálise' : 'O contexto continua salvo' }[x.estado];
+  return { SALVO: r.encerrada ? 'Ficou sem reanálise' : 'Já dá para pedir a reanálise', REAVALIANDO: r.encerrada ? 'Ficou sem reanálise' : 'O Claude está trabalhando', MANTIDO: 'Continua como estava', AJUSTADO: curta ? `${curta.campo} era ${curta.antes}` : 'Texto ajustado', DESCARTADO: 'Fora das contagens', FALHOU: r.encerrada ? 'Ficou sem reanálise' : 'O contexto continua salvo' }[x.estado];
 }

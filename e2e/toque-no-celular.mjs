@@ -65,7 +65,7 @@ for (const [deck, nome] of [['indicadores', 'Contas canceladas'], ['dims', 'Conf
 
 // ---------- o parecer: a carta aberta, a folha do contexto e a do pedido
 await m.goto(`${BASE}${P}/iniciativas/${ini}/analise/usabilidade`);
-for (const [id, botao, nome] of [['h0', 'Pedir a reanálise', 'pedido da reanálise'], ['h0', 'Editar', 'contexto salvo'], ['h1', 'Discorda? Dê mais contexto', 'contexto novo']]) {
+for (const [id, botao, nome] of [['h0', 'Pedir a reanálise', 'pedido da reanálise'], ['h0', 'Editar', 'contexto salvo'], ['h1', 'Adicionar contexto', 'contexto novo']]) {
   await m.click(`[data-card-id=${id}]`); await m.waitForSelector(FOCO); await mede(m, `ponto do parecer, antes de ${nome}`);
   await m.click(`.coops-fx-foot button:text-is("${botao}")`); await m.waitForSelector(SHEET); await mede(m, `folha do ${nome}`); await m.keyboard.press('Escape'); await m.waitForSelector(FOCO); await m.keyboard.press('Escape'); await m.waitForSelector(FOCO, { state: 'detached' });
 }

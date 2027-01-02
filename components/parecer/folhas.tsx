@@ -48,9 +48,9 @@ export function ContextoSheet({ alvo, texto, antigos, onTexto, onUsar, onDescart
   };
   const escolher = (f: (a: Antigo) => void, a: Antigo) => { f(a); setErro(null); campo.current?.focus(); };
   return (
-    <BottomSheet portal tag={`REANÁLISE · ${alvo.nome.toUpperCase()}`} title="O que a análise não sabia?" sub={null} onClose={() => (velho && !tentou.current ? void abrir() : onClose())}>
+    <BottomSheet portal tag={`REANÁLISE · ${alvo.nome.toUpperCase()}`} title="Contexto para a reanálise" sub={null} onClose={() => (velho && !tentou.current ? void abrir() : onClose())}>
       <p style={{ margin: 0, fontSize: 'var(--fs-16)', lineHeight: 1.5, overflowWrap: 'anywhere' }}>{alvo.titulo}</p>
-      <TextArea ref={campo} tone="desk" aria-label="O que a análise não sabia" aria-invalid={!!erro || undefined} aria-describedby={erro || velho ? 'rean-erro' : 'rean-dica'} readOnly={!!fazendo} maxLength={CONTEXT_MAX} placeholder="Escreva o contexto" value={texto} onChange={(e) => { onTexto(e.target.value); setErro(null); }} style={{ minHeight: 130 }} />
+      <TextArea ref={campo} tone="desk" aria-label="Contexto para a reanálise" aria-invalid={!!erro || undefined} aria-describedby={erro || velho ? 'rean-erro' : 'rean-dica'} readOnly={!!fazendo} maxLength={CONTEXT_MAX} placeholder="Escreva o contexto" value={texto} onChange={(e) => { onTexto(e.target.value); setErro(null); }} style={{ minHeight: 130 }} />
       {erro || velho ? <span id="rean-erro" role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, lineHeight: 1.5, color: 'var(--deck-jornada)' }}>{erro ?? 'Alguém analisou esta iniciativa de novo enquanto você escrevia. O seu texto está guardado: abra o parecer novo e escolha o ponto em que ele vale.'}</span>
         : <span id="rean-dica" style={passo}>Serve um dado de uso, uma regra, uma decisão já tomada ou algo que não aparece nas telas.</span>}
       {!texto && !velho && antigos.map((a) => (
@@ -103,7 +103,7 @@ export function PedidoSheet({ initiative, rean, nome, semRede, onConnect, onVer,
       <div style={box}>
         <Rotulo>{`${n} ${plural(n, 'PONTO', 'PONTOS')} COM CONTEXTO`}</Rotulo>
         {n > 0 ? <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', fontSize: 'var(--fs-15)', lineHeight: 1.45, overflowWrap: 'anywhere' }}>{pontos.map((p) => <li key={p.id}><b>{p.nome}:</b> {p.titulo}{fase === 'pronto' && <span style={{ color: 'var(--deck-agente)', fontWeight: 600 }}> {etiqueta(rean, p.id)?.toLowerCase()}</span>}</li>)}</ul>
-          : <span style={passo}>Nenhum ponto espera a reanálise. Abra um ponto e dê mais contexto para pedir.</span>}
+          : <span style={passo}>Nenhum ponto espera a reanálise. Para pedir, abra um ponto e toque em “Adicionar contexto”.</span>}
       </div>
       {fase === 'pedir' && n > 0 && <div style={box}>
         <Rotulo>1 · NO SEU CLAUDE, PEÇA</Rotulo>
