@@ -42,7 +42,7 @@ const fecha = async (p) => { await p.keyboard.press('Escape'); await p.waitForSe
 const eventos = (pid, projeto = pr) => `${BASE}/p/${projeto}/pessoas/${pid}/eventos`;
 const abreCheckin = async (p, pid) => { if (pid) await p.goto(eventos(pid)); await p.click('button:text-is("+ Registro")'); await p.click(`${D} button.coops-card:has-text("Check-in")`); await p.waitForSelector(ATIVA); await p.waitForTimeout(300); };
 const registra = async (p, titulo) => { await p.click(`${D} button:text-is("Registrar")`); await p.waitForSelector(D, { state: 'detached' }); await p.waitForSelector(`button[aria-label="Abrir o registro ${titulo}"]`); await p.waitForTimeout(500); };
-// com a data de Brasília, como a tela manda: sem data, o servidor usa a de UTC, que depois das 21h já é a de amanhã
+// a data de hoje em Brasília, como o app manda (components/person/todayIso.ts): sem ela, das 21h à meia-noite o servidor grava o dia seguinte e este check-in passa na frente dos feitos na tela
 const hoje = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const checkin = async (w, pid, body) => (await w.api('POST', `/api/people/${pid}/events`, { type: 'CHECKIN', date: hoje(), ...body }));
 const dados = async (id) => (await db.personEvent.findUniqueOrThrow({ where: { id } })).data;
