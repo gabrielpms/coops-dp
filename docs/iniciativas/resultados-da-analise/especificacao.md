@@ -1,6 +1,6 @@
 # Resultados da análise das iniciativas
 
-Status: desenvolvimento
+Status: pronto para merge
 Pedido em: 01/01/2027 · Branch: claude/project-thread-kvd1ca · PR: ainda não há
 
 ## Pedido
@@ -465,3 +465,4 @@ Quando há resposta, ela vem primeiro, e o contexto fica logo abaixo. É a respo
 - 02/01/2027: 30 minutos sem resposta viram "não concluída". É uma estimativa: a análise inteira leva minutos, e a resposta atrasada continua valendo (PM).
 - 02/01/2027: o número da prioridade é o da análise, e não a posição na tela, para bater com o que o Claude cita (front-end e PM).
 - 02/01/2027: o aviso de cada categoria conta só os pontos dela, e o pedido leva todos. A folha lista quais vão (PM).
+- 02/01/2027: aprovado pelo QA na rodada 2. Ficam dois detalhes: apagar um contexto salvo depois que alguém analisou de novo traz o texto de volta como não salvo ("Descartar" resolve), e um campo de tela como "3 telas do fluxo" entra no filtro da Tela 3 (PM).
