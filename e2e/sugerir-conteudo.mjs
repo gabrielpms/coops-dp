@@ -255,7 +255,7 @@ async function contagens() {
   const { pr, marina, ana, skills } = await cena(), a = await abre(ana), m = await abre(marina);
   const ve = async (p, quem) => {
     await p.goto(ana.perfil); const perfil = (await p.locator('#mb-decks').innerText()).includes('Da sugestão');
-    await p.goto(`${ana.perfil}/skills`); await p.locator(`[data-card-id="${skills[0].id}"], article:has-text("${skills[0].name}") button, button:has-text("${skills[0].name}")`).first().click(); const sk = (await p.locator(`a[href$="/brain-gym"]:has-text("BRAIN GYM")`).innerText()).split('\n').pop(); await foto(p, `skills-${quem}-${sk.slice(0, 3)}`);
+    await p.goto(`${ana.perfil}/skills`); await p.locator(`[data-card-id="${skills[0].id}"], article:has-text("${skills[0].name}") button, button:has-text("${skills[0].name}")`).first().click(); const sk = (await p.locator(`a[href$="/brain-gym"]:not(.coops-btn):has-text("BRAIN GYM")`).innerText()).split('\n').pop(); await foto(p, `skills-${quem}-${sk.slice(0, 3)}`);
     await p.goto(`${ana.perfil}/ciclos`); await p.click('[role=tab]:has-text("EM ANDAMENTO")'); await p.waitForURL('**c=*'); await p.waitForLoadState('networkidle'); const ci = p.locator('section[aria-label="Brain gym"]'), ciclo = await ci.locator('article').count(); await ci.scrollIntoViewIfNeeded(); await foto(p, `ciclos-${quem}-${ciclo}`);
     return `${perfil} | ${sk} | ${ciclo}`;
   };

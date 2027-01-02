@@ -11,7 +11,7 @@ let openSheets = 0;
 type Props = {
   tag: string; title: string; onClose: () => void; children: ReactNode;
   /** Linha de apoio. O padrão é a dos decks de perguntas; `null` nas folhas que não são um deck. */
-  sub?: string | null;
+  sub?: ReactNode;
   /** Largura do conteúdo, em px. */
   width?: number;
   /** Renderiza no `body`, para a folha não depender de quem a abriu. Só para folhas abertas por uma ação, nunca na primeira renderização. */

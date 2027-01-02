@@ -11,6 +11,7 @@ O Gabriel pediu, em 01/01/2027, que o PM e o designer explorem mais e melhores s
 | As sugestões de conteúdo entram na própria lista, com uma tag entre as pílulas, e não em uma área separada | **Encaixar onde a pessoa já olha.** Seção nova é o último recurso. |
 | A posição fica no hero do perfil, e o próximo nível aparece ao clicar na tag: o nível atual e o que falta | **O essencial à vista, o detalhe ao tocar.** |
 | Os sinais em Time viram ícones pequenos abaixo dos anos, com a explicação ao passar o mouse, e sem discos pesados | **Discreto e alinhado ao que já está na tela.** |
+| O "+ Sugerir" na linha da nota da skill "ficou estranho ali"; entre cinco lugares, escolheu a ação só dentro da skill aberta, com a carta como era | **Carta da lista mostra, carta aberta age.** Não somar uma ação a uma carta que já está cheia. |
 | "Tem mais alguma informação relevante que poderia estar aqui?" | **Pensar no conteúdo, não só na forma.** O que mais ajuda a pessoa naquele momento, e o que pode sair? |
 
 ## Como explorar
