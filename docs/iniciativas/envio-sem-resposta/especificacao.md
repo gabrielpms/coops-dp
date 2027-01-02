@@ -102,3 +102,4 @@ Sem mudança no servidor nem no banco. No cliente:
 - 01/01/2027 (PM): passado o limite do rascunho, não enviamos assim mesmo. Uma conexão parada por 8 s levaria a mais 20 s de espera, e parar antes de enviar garante que nada foi gravado.
 - 01/01/2027 (PM): aceita a proposta do designer de segurar a folha durante o envio em finalizar, editar e resultado, como já fazem a exclusão e o Brain gym. Fechada no meio, a falha não avisava em lugar nenhum.
 - 01/01/2027 (PM): o foco do teclado que se perde quando o botão desliga durante o envio fica para `docs/SUGESTOES.md`: já era assim e vale para todos os decks.
+- 02/01/2027 (PM): incluída a correção de um defeito que já estava na `main` e derrubou o teste deste PR: reabrir uma iniciativa encerrada ainda nas dúvidas deixava a tela em branco em 2 a 3% das vezes. A mesa agora vai às dúvidas por conta própria, sem depender do redirecionamento do servidor. Zero em 450 reaberturas depois disso.

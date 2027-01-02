@@ -40,7 +40,7 @@ export default async function MesaPage({ params, searchParams }: { params: Promi
   return (
     <MesaClient
       user={{ name: u.name, email: u.email, role: u.role, avatar: u.avatar as any }} projectId={projectId}
-      initiative={{ id: i.id, product: i.product, problem: i.problem ?? '', need: i.need || i.deducedNeed || '', writtenNeed: i.need ?? '', status: i.status, moment: i.moment, momentReason: i.momentReason ?? '' }}
+      initiative={{ id: i.id, product: i.product, problem: i.problem ?? '', need: i.need || i.deducedNeed || '', writtenNeed: i.need ?? '', status: i.status, moment: i.moment, momentReason: i.momentReason ?? '', tableOpened: !!i.tableOpenedAt }}
       people={people.map(({ id, name }) => ({ id, name }))} suggested={people.filter((p) => p.userId && (p.userId === i.createdById || p.userId === u.id)).map((p) => p.id)} closeDraft={closeDraft as CloseDraft | null}
       closing={{ outcome: i.closeOutcome, note: i.closeNote ?? '', result: i.closeResult, impact: i.closeImpact ?? '', delivery: i.closeDelivery ?? '', participants: team.map(({ id, name }) => ({ id, name })) }}
       canDelete={canDelete(u, i)} editDraft={editDraft as { form: Partial<InitiativeForm>; step: number } | null} holds={{ ...stored, comments: totalDe(counts) }}

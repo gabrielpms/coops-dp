@@ -47,7 +47,7 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
   readiness: Readiness;
   /** já existe uma análise concluída do agente para esta iniciativa */ hasAnalysis: boolean;
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; projectId: string;
-  initiative: { id: string; product: string; problem: string; need: string; /** a necessidade escrita pela pessoa; `need` pode ser a que o agente deduziu */ writtenNeed: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; momentReason: string };
+  initiative: { id: string; product: string; problem: string; need: string; /** a necessidade escrita pela pessoa; `need` pode ser a que o agente deduziu */ writtenNeed: string; status: 'ABERTA' | 'ENCERRADA'; moment: number | null; momentReason: string; /** já esteve na mesa; falso em quem foi encerrada ainda nas dúvidas */ tableOpened: boolean };
   cards: Card[]; attachments: Att[]; paths: MesaPath[]; deliveries: MesaDelivery[]; resolved: { question: string; summary: string }[];
   /** pessoas ativas do projeto */ people: { id: string; name: string }[]; /** quem abriu e quem está vendo, para o encerramento sem ninguém na mesa */ suggested: string[]; closing: Closing; closeDraft: CloseDraft | null;
 }) {
@@ -130,7 +130,8 @@ export function MesaClient({ user, projectId, initiative, cards, attachments, pa
   const identify = () => { retriggerAlerts('run-analysis'); setError(null); setClaude('panel'); refresh(); }; // regra 04: tentar a ação afetada traz de volta o aviso dispensado
   // O pedido da análise vai pelo Claude, sem passar por uma rota que recuse: abrir o painel confere a situação, e ele não fica aberto na encerrada.
   useEffect(() => { if (closed && claude !== 'off') { setClaude('off'); setError(CLOSED_MSG); } }, [closed, claude]);
-  const reopen = async () => { if (await call(`${api}/close`, 'DELETE')) refresh(); };
+  // encerrada antes de abrir a mesa: volta às dúvidas por aqui, sem esperar o redirecionamento do servidor, que às vezes deixava a tela em branco
+  const reopen = async () => { if (!await call(`${api}/close`, 'DELETE')) return; if (initiative.tableOpened) refresh(); else go(`/p/${projectId}/iniciativas/${initiative.id}`, { replace: true }); };
 
 
   return (
