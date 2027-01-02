@@ -1,6 +1,6 @@
 # Sugerir conteúdo a partir da skill
 
-Status: teste
+Status: pronto para merge
 Pedido em: 01/01/2027 · Branch: claude/project-thread-pw4f2x · PR: https://github.com/gabrielpms/coops-dp/pull/213
 
 ## Pedido
@@ -98,7 +98,7 @@ Os demais textos e erros do deck são os do Brain gym.
 
 **O que a imagem não mostra**
 
-- **Etiqueta:** é um `CardTag` com `aria-hidden`, porque o botão da skill já diz o mesmo; o toque nela não faz nada. Não conta na altura: 22 px com `margin-bottom: -28px`, no vão que já existe antes do nome. O bloco "3 / NOTA DE ANA" fica com 52 px fixos no manager, para uma quebra de linha causada pela etiqueta também não empurrar nada.
+- **Etiqueta:** é um `CardTag` com `aria-hidden`, porque o botão da skill já diz o mesmo; o toque nela não faz nada. Mede 22 px e ocupa o vão que já existe antes do nome (`margin-bottom: -20px`). A carta só cresce, até 8 px, com categoria e nome longos ao mesmo tempo. O bloco "3 / NOTA DE ANA" segue a mesma regra no manager, para uma quebra de linha não empurrar as cartas.
 - **Carta de 250 px:** "12 SUGESTÕES" cabe ao lado da nota. A categoria longa quebra dentro da própria pílula, e a etiqueta desce junto.
 - **Ação à vista:** com nota 1 ou 2, aparece sem rolar em 390 px, mesmo com nome de skill em seis linhas (termina a 492 px do topo).
 - **Uma camada por vez:** a ação fecha a carta em foco e abre a folha.
