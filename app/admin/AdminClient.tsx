@@ -16,6 +16,7 @@ import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
 import type { DeletionStatus } from '@/lib/privacy/types';
+import { request } from '@/components/net/request';
 
 type AdminProject = { id: string; name: string; segment: string; tagline: string; counts: { squads: number; people: number; initiatives: number }; leaderships: number; positions: number; categories: number };
 const plural = (n: number, a: string, b: string) => (n === 1 ? a : b);
@@ -38,7 +39,7 @@ export function AdminClient({ user, projects, claude, startOnMe, coopsTeam, proj
   const [deletion, setDeletion] = useState<DeletionStatus | null>(null), [deletionFailed, setDeletionFailed] = useState(false);
   const loadDeletion = useCallback(async () => {
     setDeletionFailed(false);
-    try { const r = await fetch('/api/me/deletion', { cache: 'no-store' }); if (!r.ok) throw new Error(); setDeletion(await r.json()); } catch { setDeletion(null); setDeletionFailed(true); }
+    try { const r = await request('/api/me/deletion', { cache: 'no-store' }); if (!r.ok) throw new Error(); setDeletion(await r.json()); } catch { setDeletion(null); setDeletionFailed(true); }
   }, []);
   // a novidade aberta com a Administração já na tela
   useEffect(() => { if (startOnMe) setTab('meus-dados'); }, [startOnMe]);

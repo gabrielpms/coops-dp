@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { Button } from '@/components/ds/Button';
+import { request } from '@/components/net/request';
 
 type Format = 'html' | 'json';
 const FORMATS: { id: Format; bg: string; title: string; text: string; cta: string }[] = [
@@ -19,7 +20,7 @@ export function MyDataSheet({ onClose }: { onClose: () => void }) {
     if (busy) return;
     setBusy(format); setError(null); setSaved(false);
     try {
-      const r = await fetch(`/api/me/export?formato=${format}`);
+      const r = await request(`/api/me/export?formato=${format}`, {}, 60_000);
       if (!r.ok) { setError((await r.json().catch(() => ({}))).error ?? 'Não deu para montar o arquivo. Tente de novo.'); return; }
       const url = URL.createObjectURL(await r.blob()), a = document.createElement('a');
       a.href = url; a.download = /filename="([^"]+)"/.exec(r.headers.get('content-disposition') ?? '')?.[1] ?? `coops-meus-dados.${format}`;

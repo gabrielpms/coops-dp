@@ -23,6 +23,7 @@ import { ACTIVITY_STATUSES, STATUS_LABEL, cycleProgress, goalFraction, goalPerce
 import { carryTitle, pendingCarry } from '@/lib/journeyCarry';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
+import { request } from '@/components/net/request';
 
 type Filter = 'todas' | 'OBJETIVO' | 'FOCO' | 'anteriores';
 const FILTERS: [Filter, string][] = [['todas', 'Ciclo atual'], ['OBJETIVO', 'Objetivos'], ['FOCO', 'Focos'], ['anteriores', 'Ciclos anteriores']];
@@ -31,7 +32,7 @@ const PROG = ['COMEÇANDO', '', '', '', 'SINAL ATINGIDO'];
 
 export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, skillLevels, goals: initial, drafts, carryDraft }: {
   /** autoavaliação atual de cada skill do projeto (nome → 1-5) */ skillLevels: Record<string, number>;
-  user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null }; projectId: string; isOwn: boolean; cycle: string; skills: string[];
+  user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null; invited: boolean }; projectId: string; isOwn: boolean; cycle: string; skills: string[];
   goals: JourneyView[]; drafts: Record<JourneyKind, JourneyDraft | null>; carryDraft: CarryDraft | null;
 }) {
   const { refresh } = useCoopsRouter();
@@ -91,7 +92,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
     const name = clip(g.title, 80);
     const failed = (text: string) => { if (action !== 'DESFAZER') { setNote(previous); return text; } say(text, { bad: true, undo: g }); return null; };
     try {
-      const r = await fetch(`/api/people/${person.id}/journey/${g.id}/carry`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, ...(measure === undefined ? {} : { measure }) }) });
+      const r = await request(`/api/people/${person.id}/journey/${g.id}/carry`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, ...(measure === undefined ? {} : { measure }) }) });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) {
         const text = data.error ?? 'Não deu para salvar. Tente de novo.';
@@ -144,7 +145,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
-        <OpenDeckBanner bg="var(--deck-jornada)" icon={<BannerJourney />} avatar={{ ...DEFAULT_AVATAR_CFG, ...(person.avatar ?? {}) }} tileBg="#E06A3C" tileHref={`/p/${projectId}/pessoas/${person.id}`} back={{ href: `/p/${projectId}/pessoas/${person.id}`, label: `${isOwn ? 'Meu perfil' : person.name}` }}
+        <OpenDeckBanner bg="var(--deck-jornada)" icon={<BannerJourney />} avatar={{ ...DEFAULT_AVATAR_CFG, ...(person.avatar ?? {}) }} parado={person.invited} tileBg="#E06A3C" tileHref={`/p/${projectId}/pessoas/${person.id}`} back={{ href: `/p/${projectId}/pessoas/${person.id}`, label: `${isOwn ? 'Meu perfil' : person.name}` }}
           title="Jornada" desc={isOwn ? `Para onde você está indo no ciclo ${cycleLabel(cycle)}: objetivos com sinal, focos de desenvolvimento e os ciclos anteriores.` : `Para onde ${fn} está indo no ciclo ${cycleLabel(cycle)}.`} cta={isOwn ? { label: '+ Carta', onClick: () => setSheet({ k: 'pick' }) } : null} />
         {warn && <InlineNotice>{warn}</InlineNotice>}
         {noteBox && !carryOpen && <div ref={noteRef} tabIndex={-1} style={{ outline: 0, scrollMargin: 'var(--sp-20)' }}>{noteBox}</div>}

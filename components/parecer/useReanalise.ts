@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { request } from '@/components/net/request';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import type { Resultados } from '@/lib/agent/schemas';
 import type { Reanalise } from '@/lib/reanalysis';
@@ -35,7 +36,7 @@ export function useReanalise({ initiativeId, results, rean, pedido, escrevendo }
   const mudar = async (method: 'POST' | 'PATCH' | 'DELETE', url: string, body?: object): Promise<Gravou> => {
     vez.current++;
     try {
-      const r = await fetch(url, { method, headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body) }), d = await r.json().catch(() => ({}));
+      const r = await request(url, { method, headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body) }), d = await r.json().catch(() => ({}));
       if (!r.ok || !d.review) { void buscar(); return { ok: false, erro: d.error ?? `Não deu para ${method === 'DELETE' ? 'apagar' : 'salvar'}. Tente de novo.` }; }
       vez.current++;
       if (vivo.current) setDados((x) => ({ ...x, rean: d.review }));

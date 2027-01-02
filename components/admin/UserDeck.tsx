@@ -9,6 +9,7 @@ import { Avatar, type AvatarConfig } from '../avatar/Avatar';
 import { AvatarEditor, DEFAULT_AVATAR_CFG } from '../avatar/AvatarEditor';
 import { chipStyle, label } from '../ds/tokens';
 import { EMAIL_RE, LEADER_TITLES } from '@/lib/validation';
+import { request } from '@/components/net/request';
 
 export type UserForm = { name: string; title: string; phone: string; avatar: AvatarConfig; email: string };
 export type UserDraft = Draft<UserForm>;
@@ -43,10 +44,10 @@ export function UserDeck({ user, draft, onDraftChange, onClose, onSaved }: { use
   const submit = async () => {
     setBusy(true); setServerError(null);
     try {
-      const r = await fetch('/api/me', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: form.name.trim(), title: form.title.trim(), phone: form.phone.trim(), avatar: form.avatar, email: form.email.trim(), ...(emailChanged || changingPw ? { currentPassword: pw.current } : {}), ...(changingPw ? { newPassword: pw.next } : {}) }) });
+      const r = await request('/api/me', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: form.name.trim(), title: form.title.trim(), phone: form.phone.trim(), avatar: form.avatar, email: form.email.trim(), ...(emailChanged || changingPw ? { currentPassword: pw.current } : {}), ...(changingPw ? { newPassword: pw.next } : {}) }) });
       const data = await r.json();
       if (!r.ok) { setServerError(data.error ?? 'Não deu para salvar. Tente de novo.'); return; }
-      d.done(); await fetch(`/api/drafts?scope=udata&entityId=${user.id}`, { method: 'DELETE' }).catch(() => {}); onSaved();
+      d.done(); await request(`/api/drafts?scope=udata&entityId=${user.id}`, { method: 'DELETE' }, 8000).catch(() => {}); onSaved();
     } catch { setServerError('Sem conexão. Tente de novo.'); } finally { setBusy(false); }
   };
   const go = (k: number) => {

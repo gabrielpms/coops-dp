@@ -20,6 +20,7 @@ import { firstName, GONE_NAME, plural } from '@/lib/format';
 import type { SuggestionView } from '@/lib/suggestions';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
+import { request } from '@/components/net/request';
 
 type State = 'fila' | 'estudando' | 'concluido';
 type Filter = 'todos' | 'sugestoes' | State;
@@ -32,7 +33,7 @@ type Notice = { severity: 'block' | 'warn' | 'info'; text: string };
 const STATE_LABEL = { fila: 'NA FILA', estudando: 'ESTUDANDO', concluido: 'CONCLUÍDO' };
 
 export function BrainGymClient({ user, person, projectId, isOwn, skills, items: initial, suggestions, draft: d0 }: {
-  user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null }; projectId: string; isOwn: boolean;
+  user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null; invited: boolean }; projectId: string; isOwn: boolean;
   skills: { id: string; name: string }[]; items: StudyView[]; suggestions: SuggestionView[]; draft: StudyDraft | null;
 }) {
   const { refresh } = useCoopsRouter();
@@ -78,7 +79,7 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
     locked.current.add(s.id); setNotice(null);
     setActing((a) => ({ ...a, [s.id]: action })); setErrors((e) => ({ ...e, [s.id]: undefined }));
     let status = 0;
-    try { status = (await fetch(`/api/people/${person.id}/suggestions/${s.id}`, action === 'RETIRAR' ? { method: 'DELETE' } : { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ answer: action }) })).status; } catch { /* sem conexão: status 0 */ }
+    try { status = (await request(`/api/people/${person.id}/suggestions/${s.id}`, action === 'RETIRAR' ? { method: 'DELETE' } : { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ answer: action }) })).status; } catch { /* sem conexão: status 0 */ }
     locked.current.delete(s.id); setActing((a) => ({ ...a, [s.id]: undefined }));
     // o foco só anda se ainda está nesta sugestão, na lista ou aberta, ou se sumiu quando o botão travou
     const at = document.activeElement, mine = !at || at === document.body || !!cardOf(s.id)?.contains(at) || !!detailOf(s.id)?.contains(at);
@@ -143,7 +144,7 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
-        <OpenDeckBanner bg="var(--deck-brain)" icon={<BannerBrain />} avatar={{ ...DEFAULT_AVATAR_CFG, ...(person.avatar ?? {}) }} tileBg="#D987B8" tileHref={`/p/${projectId}/pessoas/${person.id}`} back={{ href: `/p/${projectId}/pessoas/${person.id}`, label: `${isOwn ? 'Meu perfil' : person.name}` }}
+        <OpenDeckBanner bg="var(--deck-brain)" icon={<BannerBrain />} avatar={{ ...DEFAULT_AVATAR_CFG, ...(person.avatar ?? {}) }} parado={person.invited} tileBg="#D987B8" tileHref={`/p/${projectId}/pessoas/${person.id}`} back={{ href: `/p/${projectId}/pessoas/${person.id}`, label: `${isOwn ? 'Meu perfil' : person.name}` }}
           title="Brain gym" desc={isOwn ? ownDesc : `O que ${fn} está estudando, com o progresso de cada conteúdo. Você sugere, e ${fn} escolhe o que entra no deck.`} cta={{ label: isOwn ? '+ Conteúdo' : '+ Sugerir conteúdo', onClick: () => setSheet({ k: 'pick' }) }} />
         {notice && <div ref={noticeRef} style={{ scrollMarginTop: 'var(--sp-20)' }}><InlineNotice severity={notice.severity} role={notice.severity === 'info' ? 'status' : 'alert'}>{notice.text}</InlineNotice></div>}
         <div ref={tabsRef} role="tablist" aria-label="Filtrar conteúdos" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>

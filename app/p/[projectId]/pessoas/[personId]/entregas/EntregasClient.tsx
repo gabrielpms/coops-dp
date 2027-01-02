@@ -17,13 +17,14 @@ import { MONTHS, STATUS_LABEL, STATUS_LONG, firstName, plural } from '@/lib/form
 import { hostOf } from '@/lib/validation';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
+import { request } from '@/components/net/request';
 
 type Filter = 'todas' | 'ENTREGUE' | 'EM_ANDAMENTO' | 'PAUSADA';
 const FILTERS: [Filter, string][] = [['todas', 'Todas'], ['ENTREGUE', 'Entregues'], ['EM_ANDAMENTO', 'Em andamento'], ['PAUSADA', 'Pausadas']];
 const LS = 'coops.filter.entregas';
 
 export function EntregasClient({ user, person, projectId, isOwn, initiatives, deliveries, draft: d0 }: {
-  user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null; squad: string };
+  user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null; invited: boolean; squad: string };
   projectId: string; isOwn: boolean; initiatives: { id: string; title: string }[]; deliveries: DeliveryView[]; draft: DeliveryDraft | null;
 }) {
   const { refresh } = useCoopsRouter();
@@ -57,7 +58,7 @@ export function EntregasClient({ user, person, projectId, isOwn, initiatives, de
   const removeDelivery = async (d: DeliveryView) => {
     setRemoving('busy'); setRemoveErr('');
     try {
-      const r = await fetch(`/api/people/${person.id}/deliveries/${d.id}`, { method: 'DELETE' });
+      const r = await request(`/api/people/${person.id}/deliveries/${d.id}`, { method: 'DELETE' });
       // 404: já tinha saído do perfil, em outra aba
       if (!r.ok && r.status !== 404) { setRemoveErr((await r.json().catch(() => ({}))).error ?? 'Não deu para tirar. Tente de novo.'); setRemoving('ask'); return; }
       setRemoving(null); setFocus(null); refresh();
@@ -72,7 +73,7 @@ export function EntregasClient({ user, person, projectId, isOwn, initiatives, de
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
-        <OpenDeckBanner bg="var(--deck-agente)" icon={<BannerDelivery />} avatar={{ ...DEFAULT_AVATAR_CFG, ...(person.avatar ?? {}) }} tileBg="#5FC4A6" tileHref={`/p/${projectId}/pessoas/${person.id}`} back={{ href: `/p/${projectId}/pessoas/${person.id}`, label: `${isOwn ? 'Meu perfil' : person.name}` }}
+        <OpenDeckBanner bg="var(--deck-agente)" icon={<BannerDelivery />} avatar={{ ...DEFAULT_AVATAR_CFG, ...(person.avatar ?? {}) }} parado={person.invited} tileBg="#5FC4A6" tileHref={`/p/${projectId}/pessoas/${person.id}`} back={{ href: `/p/${projectId}/pessoas/${person.id}`, label: `${isOwn ? 'Meu perfil' : person.name}` }}
           title={isOwn ? 'Suas entregas' : `Entregas ${fn.endsWith('a') ? 'da' : 'do'} ${fn}`} desc={isOwn ? 'O que você faz e entrega nas iniciativas do squad, com o impacto de cada entrega.' : `O que ${fn} faz e entrega nas iniciativas do squad, com o impacto de cada entrega.`}
           cta={isOwn ? { label: '+ Nova entrega', onClick: () => setDeck({ editing: null }) } : null} />
         <div role="tablist" aria-label="Filtrar entregas" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>

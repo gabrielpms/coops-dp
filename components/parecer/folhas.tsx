@@ -1,4 +1,5 @@
 'use client';
+import { useWaitLabel } from '@/components/net/Waiting';
 import { useEffect, useRef, useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { Button } from '@/components/ds/Button';
@@ -20,6 +21,7 @@ export function ContextoSheet({ alvo, texto, onTexto, onSalvar, onApagar, onFeit
 }) {
   const [erro, setErro] = useState<string | null>(null);
   const [fazendo, setFazendo] = useState<'salvar' | 'apagar' | null>(null);
+  const espera = useWaitLabel(!!fazendo, fazendo === 'apagar' ? 'Apagando…' : 'Salvando…');
   const campo = useRef<HTMLTextAreaElement>(null), ocupado = useRef(false), vivo = useRef(true);
   useEffect(() => { vivo.current = true; return () => { vivo.current = false; }; }, []);
   const grava = async (qual: 'salvar' | 'apagar', f: () => Promise<Gravou>) => {
@@ -43,8 +45,8 @@ export function ContextoSheet({ alvo, texto, onTexto, onSalvar, onApagar, onFeit
         <span style={passo}>O contexto fica salvo neste ponto, e quem participa da iniciativa vê. Depois, você leva o pedido ao seu Claude. Ele pode manter, ajustar ou descartar o ponto, e explica o motivo aqui.</span>
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
-        <Button variant="accent" aria-disabled={!!fazendo} onClick={() => void grava('salvar', onSalvar)}>{fazendo === 'salvar' ? 'Salvando…' : 'Salvar contexto'}</Button>
-        {onApagar && <Button variant="ghost" aria-disabled={!!fazendo} onClick={() => void grava('apagar', onApagar)}>{fazendo === 'apagar' ? 'Apagando…' : 'Apagar contexto'}</Button>}
+        <Button variant="accent" aria-disabled={!!fazendo} onClick={() => void grava('salvar', onSalvar)}>{fazendo === 'salvar' ? espera : 'Salvar contexto'}</Button>
+        {onApagar && <Button variant="ghost" aria-disabled={!!fazendo} onClick={() => void grava('apagar', onApagar)}>{fazendo === 'apagar' ? espera : 'Apagar contexto'}</Button>}
       </div>
     </BottomSheet>
   );
