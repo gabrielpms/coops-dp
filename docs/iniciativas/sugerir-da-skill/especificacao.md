@@ -1,6 +1,6 @@
 # Sugerir conteúdo a partir da skill
 
-Status: pronto para merge
+Status: design
 Pedido em: 01/01/2027 · Branch: claude/project-thread-pw4f2x · PR: https://github.com/gabrielpms/coops-dp/pull/213
 
 ## Pedido
@@ -127,3 +127,4 @@ Sem mudança no banco.
 - 01/01/2027: a skill aberta mostra título e quem sugeriu, porque só o número não diz se é o mesmo material (PM, da proposta do designer).
 - 01/01/2027: a própria pessoa ganha "Responder no Brain gym" na skill aberta, só quando há sugestão à espera, porque a lista sem caminho para responder seria um beco (PM, da proposta do designer).
 - 01/01/2027: o aviso verde vira peça compartilhada (`Toast`), porque o atual some em 2 s e pode não ser lido por leitor de tela (PM, da proposta do designer).
+- 02/01/2027: o convite na linha da nota foi recusado: "O sugerir ficou estranho ali, quero ver.mais opçoes" (Gabriel). Nova rodada de exploração. Leitura do PM: uma ação em outra cor, espremida em uma linha que só tinha dados.
