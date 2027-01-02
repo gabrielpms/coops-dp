@@ -1,5 +1,6 @@
 import { db } from './db';
 import { accessibleWhere } from './projects';
+import { invitePending } from './invites';
 import { isLeader } from './leadership';
 import { fail, requireUser, isResponse } from './api/http';
 import type { SessionUser } from './session';
@@ -43,5 +44,5 @@ export async function loadPersonPage(projectId: string, personId: string) {
   // A coroa marca liderança (PRD 4.5): vem do papel ou da liderança cadastrada, não do que ficou salvo no avatar.
   const crown = isLeader(person);
   const avatar = person.avatar || crown ? { ...((person.avatar as object | null) ?? {}), crown } : null;
-  return { user, person: { ...person, avatar }, isOwn, isManager };
+  return { user, person: { ...person, avatar }, isOwn, isManager, /** convite pendente: o avatar fica parado */ invited: invitePending(person) };
 }

@@ -12,7 +12,7 @@ const KINDS = ['CHECKIN', 'FEEDBACK', 'PROMOCAO', 'MERITO', 'MUDANCA_TIME'] as c
 export default async function EventosPage({ params, searchParams }: { params: Promise<{ projectId: string; personId: string }>; searchParams: Promise<{ novidade?: string | string[] }> }) {
   const { projectId, personId } = await params;
   const { novidade } = await searchParams;
-  const { user, person, isOwn, isManager } = await loadPersonPage(projectId, personId);
+  const { user, person, isOwn, isManager, invited } = await loadPersonPage(projectId, personId);
   const [events, deliveries, drafts, arrival] = await Promise.all([
     db.personEvent.findMany({ where: { personId }, orderBy: { date: 'desc' }, include: { comments: { orderBy: { createdAt: 'asc' } } } }),
     db.delivery.findMany({ where: { personId, deletedAt: null, status: 'ENTREGUE' }, orderBy: { date: 'desc' }, select: { id: true, title: true, description: true, date: true } }),
@@ -31,7 +31,7 @@ export default async function EventosPage({ params, searchParams }: { params: Pr
   return (
     <EventosClient
       user={{ name: user.name, email: user.email, role: user.role, avatar: user.avatar as any }}
-      person={{ id: person.id, name: person.name, avatar: (person.avatar as any) ?? null }} leaderAvatar={(leaderRow?.avatar as any) ?? null} projectId={projectId} isOwn={isOwn} isManager={isManager} events={list} arrival={arrival} retomada={isManager ? retomadaDe(events) : null}
+      person={{ id: person.id, name: person.name, avatar: (person.avatar as any) ?? null, invited }} leaderAvatar={(leaderRow?.avatar as any) ?? null} projectId={projectId} isOwn={isOwn} isManager={isManager} events={list} arrival={arrival} retomada={isManager ? retomadaDe(events) : null}
       drafts={Object.fromEntries(KINDS.map((k, i) => [k, (drafts as any[])[i] ?? null]))}
     />
   );
