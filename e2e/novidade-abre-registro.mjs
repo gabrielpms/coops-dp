@@ -66,6 +66,8 @@ const carta = (p) => p.evaluate(() => {
 });
 const naLista = (p, id) => until(() => p.evaluate((i) => { const c = document.querySelector(`[data-card-id="${i}"] .coops-front`), r = c?.getBoundingClientRect(); return !document.querySelector('.coops-focus') && !!c && document.activeElement === c && r.top >= 0 && r.bottom <= innerHeight; }, id), 4000);
 const aba = (p) => p.locator('[role=tab][aria-selected=true], [role=tab][aria-pressed=true]').first().innerText();
+/** O filtro salvo só entra quando a tela acorda no navegador, no mesmo passo em que um registro abriria: esperar por ele é o que prova que nada abriu. */
+const noFiltro = (p, re) => until(async () => re.test(await aba(p)));
 const salvo = (p) => p.evaluate(() => localStorage.getItem('coops.filter.eventos'));
 
 // ---------------------------------------------------------------- do perfil ao comentário, e de volta
@@ -87,7 +89,7 @@ async function ic(nome, o) {
   a = await toca(p, N.curto, 'Ritmo da semana'); c = await carta(p); ok(`7 ${nome}: outra novidade abre o outro registro`, a && c.avista && c.foco === 'novo' && /seguimos assim/.test(c.selos.join()), c); ok(`1 ${nome}: registro curto, sem rolagem e sem trocar o topo`, c.rolou === 0 && !c.mini, c); await p.screenshot({ path: S + `curto-${nome}.png` });
   await p.mouse.click(4, 4); ok(`6 ${nome}: toque fora volta à carta na lista`, await naLista(p, curto));
   await p.locator(`[data-card-id="${curto}"] .coops-front`).click(); await parada(p); c = await carta(p); ok(`2 ${nome}: aberto pela lista, sem selo`, c.selos.length === 0 && c.foco === 'carta', c); await p.keyboard.press('Escape'); await naLista(p, curto);
-  await p.reload(); await p.waitForLoadState('networkidle'); ok(`4/6 ${nome}: recarregar não abre, e o filtro salvo voltou`, await p.locator('.coops-focus').count() === 0 && /Promoção/.test(await aba(p)), await aba(p));
+  await p.reload(); await p.waitForLoadState('networkidle'); ok(`4/6 ${nome}: recarregar não abre, e o filtro salvo voltou`, await noFiltro(p, /Promoção/) && await p.locator('.coops-focus').count() === 0, await aba(p));
   await p.context().close();
 }
 
@@ -102,11 +104,11 @@ async function outros() {
   await p.keyboard.press('Escape'); ok('5 ao fechar, está na lista de arquivados', await naLista(p, arq) && /Arquivados/.test(await aba(p)) && await salvo(p) === 'CHECKIN', await aba(p));
   a = await toca(p, N.promo, 'De Pleno para Sênior'); c = await carta(p); ok('8 promoção abre em foco, no comentário novo', a && c.avista && c.selos.length === 1, c); await p.screenshot({ path: S + 'promocao.png' });
   const r = (await joana.api('GET', '/api/notifications')).t; ok('8 a caixa não diz o tipo, o título nem o registro', !r.includes(promo) && !/Sênior|PROMOCAO|promoção/i.test(r));
-  for (const [n, q] of [['de outra pessoa', N.teo.id], ['que não existe', 'nao-existe'], ['repetida', `${N.longo.id}&novidade=${N.curto.id}`], ['vazia', ''], ['com caractere nulo', '%00']]) { await vai(p, `${joana.page}/eventos?novidade=${q}`); ok(`9 novidade ${n}: lista normal`, await p.getByRole('heading', { name: 'Registros' }).isVisible() && await p.locator('.coops-focus').count() === 0 && /Check-in/.test(await aba(p))); }
-  await vai(p, joana.page); await p.locator(`a[href="${joana.page}/eventos"]`).first().click(); await p.waitForURL('**/eventos'); await assentada(p); ok('10 pelo perfil, abre a lista no filtro salvo', await p.locator('.coops-focus').count() === 0 && /Check-in/.test(await aba(p)));
+  for (const [n, q] of [['de outra pessoa', N.teo.id], ['que não existe', 'nao-existe'], ['repetida', `${N.longo.id}&novidade=${N.curto.id}`], ['vazia', ''], ['com caractere nulo', '%00']]) { await vai(p, `${joana.page}/eventos?novidade=${q}`); ok(`9 novidade ${n}: lista normal`, await noFiltro(p, /Check-in/) && await p.getByRole('heading', { name: 'Registros' }).isVisible() && await p.locator('.coops-focus').count() === 0, await aba(p)); }
+  await vai(p, joana.page); await p.locator(`a[href="${joana.page}/eventos"]`).first().click(); await p.waitForURL('**/eventos'); await assentada(p); ok('10 pelo perfil, abre a lista no filtro salvo', await noFiltro(p, /Check-in/) && await p.locator('.coops-focus').count() === 0);
   await vai(p, `${joana.page}/eventos?novidade=${N.curto.id}`); await parada(p); c = await carta(p); ok('1 endereço aberto em outra aba: abre no comentário novo', c.avista && c.foco === 'novo' && await until(async () => (await carta(p)).url === ''), c); await p.keyboard.press('Escape'); await naLista(p, curto);
   await p.evaluate(() => window.next.router.refresh()); await p.waitForTimeout(1200); ok('6 outra aba: a atualização da tela não abre de novo', await p.locator('.coops-focus').count() === 0 && new URL(p.url()).search === '');
-  const m = await abre(lia); await vai(m, `${teo.page}/eventos?novidade=${N.longo.id}`); ok('9 novidade de outro perfil: lista normal', await m.getByRole('heading', { name: 'Registros' }).isVisible() && await m.locator('.coops-focus').count() === 0 && !(await m.content()).includes(longo));
+  const m = await abre(lia); await vai(m, `${teo.page}/eventos?novidade=${N.longo.id}`); ok('9 novidade de outro perfil: lista normal', await until(() => m.getByRole('heading', { name: 'Registros' }).isVisible()) && await m.locator('.coops-focus').count() === 0 && !(await m.content()).includes(longo));
   await Promise.all([p, m].map((x) => x.context().close()));
 }
 
