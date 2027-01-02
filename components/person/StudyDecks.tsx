@@ -1,6 +1,6 @@
 'use client';
 import { Input, TextArea } from '@/components/ds/Field';
-import { useRef, useState } from 'react';
+import { useRef, useState, type RefObject } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
@@ -30,10 +30,14 @@ const linkOk = (text: string) => {
   try { const u = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`); return u.hostname.includes('.') && !u.username; } catch { return false; }
 };
 
+/** Sugestão que nasce em Skills: a skill já está definida, e a folha diz qual é. `returnFocus` é de quem abriu a folha. */
+type FromSkill = { skill?: { id: string; name: string }; returnFocus?: RefObject<HTMLElement | null> };
+const ForSkill = ({ name, children }: { name: string; children?: string }) => <span style={{ lineHeight: 1.4, overflowWrap: 'anywhere' }}>Para a skill <strong style={{ color: 'var(--paper)' }}>{name}</strong>.{children}</span>;
+
 /** `suggest`: o manager escolhe o tipo do que vai sugerir. */
-export function TypePicker({ suggest, onPick, onClose }: { suggest?: boolean; onPick: (t: StudyType) => void; onClose: () => void }) {
+export function TypePicker({ suggest, skill, returnFocus, onPick, onClose }: FromSkill & { suggest?: boolean; onPick: (t: StudyType) => void; onClose: () => void }) {
   return (
-    <BottomSheet tag={suggest ? 'BRAIN GYM · SUGERIR CONTEÚDO' : 'BRAIN GYM · NOVO CONTEÚDO'} title={suggest ? 'O que você quer sugerir?' : 'O que você vai estudar?'} sub={null} onClose={onClose}>
+    <BottomSheet tag={suggest ? 'BRAIN GYM · SUGERIR CONTEÚDO' : 'BRAIN GYM · NOVO CONTEÚDO'} title={suggest ? 'O que você quer sugerir?' : 'O que você vai estudar?'} sub={skill ? <ForSkill name={skill.name} /> : null} onClose={onClose} returnFocus={returnFocus}>
       <p style={{ margin: 0, fontSize: 'var(--fs-14)', color: 'var(--ink-300)' }}>Escolha uma carta. Depois vêm as perguntas, uma por carta.</p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 'var(--sp-12)' }}>
         {(Object.keys(STUDY_META) as StudyType[]).map((t) => (
@@ -46,12 +50,12 @@ export function TypePicker({ suggest, onPick, onClose }: { suggest?: boolean; on
   );
 }
 
-/** Conteúdo novo no próprio deck ou, com `suggestTo` (o primeiro nome da pessoa), sugestão de um manager: outra rota, outro rascunho e a carta do motivo. */
-export function StudyDeck({ personId, suggestTo, type, skills, draft, onDraftChange, onChangeType, onClose, onSaved }: {
-  personId: string; suggestTo?: string; type: StudyType; skills: { id: string; name: string }[]; draft: StudyDraft | null; onDraftChange: (d: StudyDraft | null) => void; onChangeType: () => void; onClose: () => void; onSaved: (title: string) => void;
+/** Conteúdo novo no próprio deck ou, com `suggestTo` (o primeiro nome da pessoa), sugestão de um manager: outra rota, outro rascunho e a carta do motivo. Com `skill`, a sugestão já nasce ligada a ela: não pergunta qual é e guarda um rascunho por skill. */
+export function StudyDeck({ personId, suggestTo, skill, returnFocus, type, skills, draft, onDraftChange, onChangeType, onClose, onSaved }: FromSkill & {
+  personId: string; suggestTo?: string; type: StudyType; skills: { id: string; name: string }[]; draft: StudyDraft | null; onDraftChange: (d: StudyDraft | null) => void; onChangeType: () => void; onClose: () => void; onSaved: (title: string, /** só na sugestão */ id?: string) => void;
 }) {
   const m = STUDY_META[type], last = suggestTo ? 3 : 2;
-  const d = useDeckDraft<StudyForm>({ scope: suggestTo ? 'study-suggestion' : 'study', entityId: personId, empty: { title: '', total: 10, url: '', skillId: '', reason: '' }, draft, last, onDraftChange });
+  const d = useDeckDraft<StudyForm>({ scope: !suggestTo ? 'study' : skill ? `study-suggestion:${skill.id}` : 'study-suggestion', entityId: personId, empty: { title: '', total: 10, url: '', skillId: '', reason: '' }, draft, last, onDraftChange });
   const { form, set } = d;
   const reason = form.reason ?? '';
   const [err, setErr] = useState<'title' | 'url' | null>(null);
@@ -63,18 +67,18 @@ export function StudyDeck({ personId, suggestTo, type, skills, draft, onDraftCha
   const submit = async () => {
     sending.current = true; setBusy(true); setServerError(null);
     const title = form.title.trim();
-    let error: string | null = null;
+    let error: string | null = null, id: string | undefined;
     try {
       if (!(await d.hold())) throw new Error('rascunho'); // um rascunho ainda a caminho chegaria depois do envio, que o apaga, e voltaria
-      const r = await request(`/api/people/${personId}/${suggestTo ? 'suggestions' : 'study'}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type, title, total: form.total, url: form.url.trim(), skillId: form.skillId || null, ...(suggestTo ? { reason: reason.trim() } : {}) }) });
+      const r = await request(`/api/people/${personId}/${suggestTo ? 'suggestions' : 'study'}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type, title, total: form.total, url: form.url.trim(), skillId: skill?.id ?? (form.skillId || null), ...(suggestTo ? { reason: reason.trim(), ...(skill ? { fromSkill: true } : {}) } : {}) }) });
       if (!r.ok) {
         const said = r.status < 500 ? ((await r.json().catch(() => null)) as { error?: string } | null)?.error : null;
         error = said ?? (suggestTo ? 'Não deu para enviar. O que você escreveu continua aqui. Tente de novo.' : 'Não deu para salvar. Tente de novo.');
-      }
+      } else if (suggestTo) id = ((await r.json().catch(() => null)) as { suggestion?: { id: string } } | null)?.suggestion?.id;
     } catch { error = 'Sem conexão. Tente de novo.'; }
     // no sucesso a trava fica: a folha fecha em seguida
     if (error) { sending.current = false; setBusy(false); d.release(); setServerError(error); return; }
-    d.done(); onSaved(title);
+    d.done(); onSaved(title, id);
   };
   const go = (k: number) => {
     if (sending.current) return;
@@ -95,15 +99,15 @@ export function StudyDeck({ personId, suggestTo, type, skills, draft, onDraftCha
       <div role="radiogroup" aria-label="Tamanho" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>{SIZES.map((n) => <button key={n} type="button" role="radio" aria-checked={form.total === n} className="tw-chip" onClick={() => set({ total: n })} style={chipStyle(form.total === n)}>{n} blocos</button>)}</div>
     </>) },
     { id: 'extra', bg: 'var(--deck-skills)', optional: true, node: (<>
-      <Title>{suggestTo ? 'Quer completar a sugestão?' : 'Quer completar a carta?'}</Title><Help>{suggestTo ? 'Tudo aqui é opcional. Dá para pular.' : 'Tudo aqui é opcional. Dá para pular e adicionar depois.'}</Help>
-      <label htmlFor="sw-link" style={label()}>LINK</label>
-      <Input id="sw-link" type="text" placeholder="https://" aria-invalid={err === 'url'} aria-describedby={err === 'url' ? 'sw-link-erro' : undefined} value={form.url} onChange={(e) => { set({ url: e.target.value }); setErr(null); }} />
+      <Title>{skill ? 'Tem um link?' : suggestTo ? 'Quer completar a sugestão?' : 'Quer completar a carta?'}</Title><Help>{skill ? 'É opcional. Dá para pular.' : suggestTo ? 'Tudo aqui é opcional. Dá para pular.' : 'Tudo aqui é opcional. Dá para pular e adicionar depois.'}</Help>
+      {!skill && <label htmlFor="sw-link" style={label()}>LINK</label>}
+      <Input id="sw-link" type="text" aria-label={skill ? 'Link' : undefined} placeholder="https://" aria-invalid={err === 'url'} aria-describedby={err === 'url' ? 'sw-link-erro' : undefined} value={form.url} onChange={(e) => { set({ url: e.target.value }); setErr(null); }} />
       {err === 'url' && <span id="sw-link-erro"><Err show>{ERR.url}</Err></span>}
-      <span style={label()}>{suggestTo ? 'LIGADA' : 'LIGADO'} A UMA SKILL</span>
+      {!skill && <><span style={label()}>{suggestTo ? 'LIGADA' : 'LIGADO'} A UMA SKILL</span>
       <div role="radiogroup" aria-label="Skill" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)' }}>
         <button type="button" role="radio" aria-checked={!form.skillId} className="tw-chip" onClick={() => set({ skillId: '' })} style={chipStyle(!form.skillId)}>Nenhuma</button>
         {skills.map((s) => <button key={s.id} type="button" role="radio" aria-checked={form.skillId === s.id} className="tw-chip" onClick={() => set({ skillId: s.id })} style={chipStyle(form.skillId === s.id)}>{s.name}</button>)}
-      </div>
+      </div></>}
     </>) },
     ...(suggestTo ? [{ id: 'motivo', bg: 'var(--deck-agente)', optional: true, node: (<>
       <Title>Por que esta sugestão?</Title><Help>{suggestTo} lê junto com a sugestão. Conte o que chamou a sua atenção ou por onde começar.</Help>
@@ -112,11 +116,11 @@ export function StudyDeck({ personId, suggestTo, type, skills, draft, onDraftCha
     </>) }] satisfies DeckCard[] : []),
     { id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<>
       <Title>{suggestTo ? 'Confere a sugestão?' : 'Confere a carta?'}</Title><Help>{suggestTo ? `${suggestTo} vê no Brain gym e escolhe se põe na fila.` : `Ela entra no seu Brain gym na fila, com 0 de ${form.total} blocos.`}</Help>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', overflowWrap: 'anywhere' }}><SummaryRow k={m.label.toUpperCase()} v={form.title || '—'} /><SummaryRow k="SKILL" v={skills.find((s) => s.id === form.skillId)?.name ?? 'Nenhuma'} /><SummaryRow k="LINK" v={form.url || 'Sem link'} />{suggestTo && <SummaryRow k="MOTIVO" v={reason || 'Sem motivo'} />}</div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', overflowWrap: 'anywhere' }}><SummaryRow k={m.label.toUpperCase()} v={form.title || '—'} /><SummaryRow k="SKILL" v={skill?.name ?? skills.find((s) => s.id === form.skillId)?.name ?? 'Nenhuma'} /><SummaryRow k="LINK" v={form.url || 'Sem link'} />{suggestTo && <SummaryRow k="MOTIVO" v={reason || 'Sem motivo'} />}</div>
     </>) },
   ];
   return (
-    <BottomSheet tag={TAG} title={`${suggestTo ? 'Sugerir' : 'Novo'} ${m.label.toLowerCase()}`} onClose={unlessSending(onClose)}>
+    <BottomSheet tag={TAG} title={`${suggestTo ? 'Sugerir' : 'Novo'} ${m.label.toLowerCase()}`} onClose={unlessSending(onClose)} {...(skill ? { sub: <ForSkill name={skill.name}> Uma pergunta por carta.</ForSkill> } : {})} returnFocus={returnFocus}>
       <button type="button" onClick={unlessSending(onChangeType)} style={{ alignSelf: 'flex-start', fontFamily: 'inherit', fontSize: 'var(--fs-14)', color: 'var(--lilac-300)', background: 'none', border: 0, minHeight: 44, cursor: 'pointer', padding: 0 }}>Trocar o tipo</button>
       <QuestionDeck tag={TAG} cards={cards} step={d.step} onGo={go} busy={busy} busyLabel={suggestTo ? 'Enviando…' : 'Criando carta…'} error={serverError} nextLabel={d.step < last ? 'Próxima' : suggestTo ? 'Enviar' : 'Criar carta'} />
     </BottomSheet>

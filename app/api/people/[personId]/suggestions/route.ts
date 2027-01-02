@@ -17,7 +17,7 @@ export async function POST(req: Request, { params }: Ctx) {
   if (isResponse(body)) return body;
   if (body.skillId && !(await db.skill.findFirst({ where: { id: body.skillId, projectId: ctx.person.projectId } }))) return fail(400, 'Skill não encontrada neste projeto.');
   const s = await db.studySuggestion.create({ data: { personId, type: body.type, title: body.title, url: body.url || null, skillId: body.skillId, total: body.total, reason: body.reason || null, createdById: ctx.user.id } });
-  await db.draft.deleteMany({ where: { userId: ctx.user.id, scope: 'study-suggestion', entityId: personId } });
+  await db.draft.deleteMany({ where: { userId: ctx.user.id, scope: body.fromSkill ? `study-suggestion:${body.skillId}` : 'study-suggestion', entityId: personId } });
   await notifySuggestion(ctx.user, ctx.person, s);
   return json({ suggestion: { id: s.id } }, 201);
 }

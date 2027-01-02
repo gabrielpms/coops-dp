@@ -78,3 +78,22 @@ button.ds-card,a.ds-card{cursor:pointer}
 .sg-acts>.coops-btn:disabled{opacity:.55;cursor:default}
 .sg-acts>.coops-btn[aria-busy]{opacity:1;cursor:wait}
 @media (prefers-reduced-motion:reduce){.ds-add{transition:none}}
+/* Skills: a etiqueta "1 SUGESTÃO" ocupa o vão entre a categoria e o nome. Os 20 px negativos são quase todo o vão (10 entre as linhas e 14 do botão do nome):
+   ela só faz a carta crescer quando ficaria a menos de 4 px do nome. A nota faz o mesmo se a etiqueta a estreitar e "NOTA DE …" quebrar. */
+.sk-topo{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-6)}
+.sk-tag{display:flex;margin-bottom:-20px}
+.sk-tag .ds-card-tag{box-sizing:border-box;height:22px;line-height:15px;border-color:currentColor}
+.sk-nota{min-height:72px;margin-bottom:-20px}
+/* skill aberta: a ação dentro da caixa do nível que o manager marcou */
+.sk-acao{box-sizing:border-box;width:100%;min-height:48px;padding:6px 14px;display:flex;align-items:center;gap:var(--sp-10);font-family:inherit;font-size:var(--fs-15);font-weight:600;line-height:1.3;text-align:left;color:inherit;background:none;border:0;border-top:1.5px solid var(--ink-900);border-radius:0 0 var(--r-12) var(--r-12);cursor:pointer}
+.sk-acao span{flex:1;min-width:0}
+.sk-acao strong{font-weight:600}
+.sk-acao small{display:block;font-size:var(--fs-13);font-weight:400}
+.sk-acao svg{flex:none}
+.sk-acao:hover strong{text-decoration:underline;text-underline-offset:3px}
+.sk-acao:focus-visible{outline:3px solid var(--ink-900);outline-offset:-5px!important}
+/* skill aberta: sugestões que ainda não são do deck */
+.sk-espera{margin:0;padding:0 14px;list-style:none;border:1.5px dashed var(--ink-900);border-radius:var(--r-14)}
+.sk-espera li{padding:10px 0;display:flex;flex-direction:column;gap:2px;font-size:var(--fs-13);line-height:1.4}
+.sk-espera li+li{border-top:1.5px dashed color-mix(in srgb,var(--ink-900) 30%,transparent)}
+.sk-espera strong{font-size:var(--fs-15);line-height:1.3;overflow-wrap:anywhere}

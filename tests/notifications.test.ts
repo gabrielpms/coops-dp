@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 process.env.SESSION_SECRET = 'a'.repeat(40);
 const s = vi.hoisted(() => ({
   me: { id: 'gestor', name: 'Ana Gestora', role: 'MANAGER' } as any,
-  rows: [] as any[], broken: false, lead: null as string | null, active: true, seq: 0,
+  rows: [] as any[], events: [] as any[], comments: [] as any[], broken: false, lead: null as string | null, active: true, seq: 0,
 }));
 const matches = (r: any, w: any) => r.userId === w.userId && (w.groupKey === undefined || r.groupKey === w.groupKey) && (w.id === undefined || (w.id.in ? w.id.in.includes(r.id) : r.id === w.id))
-  && (w.type === undefined || r.type === w.type) && (w.readAt === undefined || r.readAt === w.readAt);
+  && (w.type === undefined || (w.type.in ? w.type.in.includes(r.type) : r.type === w.type)) && (w.personId === undefined || r.personId === w.personId) && (w.readAt === undefined || r.readAt === w.readAt);
 vi.mock('@/lib/session', () => ({ sessionUser: vi.fn(async () => s.me) }));
 vi.mock('@/lib/alerts/generate', () => ({ projectAlerts: vi.fn(async () => [{ id: 'a1', title: 'Conecte o Figma', action: { key: 'open-integrations' } }]) }));
 vi.mock('@/lib/db', () => {
@@ -25,7 +25,8 @@ vi.mock('@/lib/db', () => {
     project: { findFirst: vi.fn(async () => ({ id: 'p1', ownerId: 'dono', owner: { name: 'Caio Dono' } })) },
     user: { findFirst: vi.fn(async () => (s.active ? { id: 'x' } : null)) },
     person: { findFirst: vi.fn(async () => ({ id: 'pe1', projectId: 'p1', userId: 'designer', name: 'Bia', reportsTo: s.lead ? [{ leadership: { person: { userId: s.lead } } }] : [] })) },
-    personEvent: { findMany: vi.fn(async () => []), create: vi.fn(async ({ data }: any) => ({ id: 'ev1', ...data })) },
+    eventComment: { findMany: vi.fn(async ({ where: w, take }: any) => s.comments.filter((c) => c.eventId === w.eventId && (typeof w.authorId === 'string' ? c.authorId === w.authorId : c.authorId !== w.authorId.not) && c.createdAt <= w.createdAt.lte).sort((a, b) => b.createdAt - a.createdAt).slice(0, take)) },
+    personEvent: { findFirst: vi.fn(async ({ where: w }: any) => s.events.find((e) => e.id === w.id && e.personId === w.personId) ?? null), findMany: vi.fn(async () => []), create: vi.fn(async ({ data }: any) => ({ id: 'ev1', ...data })) },
     delivery: { findMany: vi.fn(async () => []) },
     draft: { deleteMany: vi.fn(async () => ({})) },
   };
@@ -36,6 +37,7 @@ import { POST as NOTIFY } from '@/app/api/projects/[id]/alerts/notify/route';
 import { GET } from '@/app/api/notifications/route';
 import { POST as READ } from '@/app/api/notifications/read/route';
 import { POST as EVENT } from '@/app/api/people/[personId]/events/route';
+import { arrivalOf } from '@/lib/notifications/arrival';
 import { notifyComment, notifyEvent, notifyJourney, notifyRating } from '@/lib/notifications/events';
 import { notify, saveNotification } from '@/lib/notifications/notify';
 import { present } from '@/lib/notifications/present';
@@ -45,16 +47,20 @@ const ana = { id: 'gestor', name: 'Ana Gestora' }, bia = { id: 'designer', name:
 const person = { id: 'pe1', projectId: 'p1', userId: 'designer' };
 const card = { type: 'EVENTO', projectId: 'p1', actorName: 'Ana', personId: 'pe1', targetId: 't1', title: 'Conversa de março', meta: {}, count: 1 };
 const post = (body: unknown) => new Request('http://x', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) });
-beforeEach(() => { Object.assign(s, { me: { ...ana, role: 'MANAGER' }, rows: [], broken: false, lead: null, active: true, seq: 0 }); });
+beforeEach(() => { Object.assign(s, { me: { ...ana, role: 'MANAGER' }, rows: [], events: [], comments: [], broken: false, lead: null, active: true, seq: 0 }); });
 
 describe('novidades · textos e destino', () => {
   it.each([
-    ['EVENTO', '/p/p1/pessoas/pe1/eventos'], ['COMENTARIO', '/p/p1/pessoas/pe1/eventos'], ['NOTA_SKILL', '/p/p1/pessoas/pe1/skills'],
+    ['EVENTO', '/p/p1/pessoas/pe1/eventos?novidade=n1'], ['COMENTARIO', '/p/p1/pessoas/pe1/eventos?novidade=n1'], ['NOTA_SKILL', '/p/p1/pessoas/pe1/skills'],
     ['JORNADA', '/p/p1/pessoas/pe1/jornada'], ['INICIATIVA', '/p/p1/iniciativas/t1'], ['ENTREGA', '/p/p1/pessoas/pe1/entregas'],
   ])('%s abre %s e diz quem fez', (type, href) => {
-    const r = present({ ...card, type });
+    const r = present({ ...card, id: 'n1', type });
     expect(r.href).toBe(href);
     expect(r.title).toMatch(/^Ana /);
+  });
+  it.each(['EVENTO', 'COMENTARIO'])('%s sem id, ou sem a pessoa, abre o endereço simples', (type) => {
+    expect(present({ ...card, type }).href).toBe('/p/p1/pessoas/pe1/eventos');
+    expect(present({ ...card, id: 'n1', type, personId: null }).href).toBe('/p/p1/time');
   });
   it.each([['open-integrations', '/admin/integracoes'], ['open-team', '/p/p1/time'], ['open-admin', '/admin/p1']])('PEDIDO com ação %s abre %s', (action, href) => {
     expect(present({ ...card, type: 'PEDIDO', meta: { action } }).href).toBe(href);
@@ -189,6 +195,62 @@ describe('novidades · rotas', () => {
     expect(await (await READ(post({ ids: [s.rows[1].id] }))).json()).toEqual({ ok: true, unread: 1 });
     expect(s.rows[1].readAt).toBeNull();
     expect(await (await READ(post({ ids: [s.rows[0].id] }))).json()).toEqual({ ok: true, unread: 0 });
+  });
+});
+
+describe('novidades · a chegada no registro', () => {
+  const N1 = '11111111-1111-4111-8111-111111111111';
+  const at = (min: number) => new Date(Date.UTC(2027, 0, 1, 12, min));
+  const nota = (o: object = {}) => { s.rows = [{ id: N1, userId: 'designer', personId: 'pe1', type: 'COMENTARIO', targetId: 'ev1', count: 1, lastAt: at(10), ...o }]; };
+  const c = (id: string, min: number, authorId = 'gestor', eventId = 'ev1') => ({ id, eventId, authorId, createdAt: at(min) });
+  beforeEach(() => { nota(); s.events = [{ id: 'ev1', personId: 'pe1', person: { userId: 'designer' } }, { id: 'ev2', personId: 'pe2', person: { userId: 'outro' } }]; s.comments = [c('c1', 1), c('c2', 2)]; });
+
+  it('a dona da novidade recebe o registro e o comentário novo', async () => {
+    expect(await arrivalOf('designer', 'pe1', N1)).toEqual({ id: N1, eventId: 'ev1', newComments: ['c2'] });
+  });
+  it('registro novo não traz comentários', async () => {
+    nota({ type: 'EVENTO' });
+    expect(await arrivalOf('designer', 'pe1', N1)).toEqual({ id: N1, eventId: 'ev1', newComments: [] });
+  });
+  it.each([
+    ['de outra pessoa', { userId: 'outro' }], ['de outro perfil', { personId: 'pe2' }], ['de outro tipo', { type: 'ENTREGA' }],
+    ['que não existe', { id: N1.replace('1', '2') }], ['sem registro', { targetId: null }], ['de um registro excluído', { targetId: 'sumiu' }], ['com o registro de outra pessoa', { targetId: 'ev2' }],
+  ])('novidade %s: nulo', async (_, o) => {
+    nota(o);
+    expect(await arrivalOf('designer', 'pe1', N1)).toBeNull();
+  });
+  it.each(['\0', '', 'n1', `${'1'.repeat(8)}\0`])('endereço que não é de novidade (%j): nulo, sem consultar o banco', async (id) => {
+    const { db } = await import('@/lib/db');
+    vi.mocked(db.notification.findFirst).mockClear();
+    expect(await arrivalOf('designer', 'pe1', id)).toBeNull();
+    expect(db.notification.findFirst).not.toHaveBeenCalled();
+  });
+  it('conta só os últimos `count` de outras pessoas neste registro, em ordem', async () => {
+    nota({ count: 2 });
+    s.comments = [c('c1', 1), c('c2', 2), c('meu', 3, 'designer'), c('c3', 4), c('meu2', 5, 'designer'), c('fora', 6, 'gestor', 'ev2')];
+    expect((await arrivalOf('designer', 'pe1', N1))?.newComments).toEqual(['c2', 'c3']);
+  });
+  it('quem não é a pessoa do perfil só recebe os comentários dela, e não os de outro manager', async () => {
+    nota({ userId: 'gestor', count: 2 });
+    s.comments = [c('c1', 1, 'designer'), c('meu', 2), c('c2', 3, 'designer'), c('c3', 4, 'designer'), c('caio', 5, 'outro-gestor')];
+    expect((await arrivalOf('gestor', 'pe1', N1))?.newComments).toEqual(['c2', 'c3']);
+  });
+  it('perfil sem conta: abre o registro, sem comentário novo', async () => {
+    nota({ userId: 'gestor' }); s.events[0].person.userId = null;
+    expect(await arrivalOf('gestor', 'pe1', N1)).toEqual({ id: N1, eventId: 'ev1', newComments: [] });
+  });
+  it('o comentário gravado no instante de `lastAt` entra; o posterior, não', async () => {
+    nota({ count: 2 });
+    s.comments = [c('c1', 1), c('c2', 10), c('c3', 11)];
+    expect((await arrivalOf('designer', 'pe1', N1))?.newComments).toEqual(['c1', 'c2']);
+  });
+  it('promoção e mérito: a lista leva à novidade, sem o identificador do registro', async () => {
+    s.rows = [];
+    await notifyComment(ana, person, { id: 'reg-secreto', type: 'PROMOCAO', title: 'Agora sênior', createdById: 'outro' });
+    s.me = { ...bia, role: 'IC' };
+    const body = await (await GET(new Request('http://x/api/notifications'))).text();
+    expect(JSON.parse(body).items[0].href).toBe(`/p/p1/pessoas/pe1/eventos?novidade=${s.rows[0].id}`);
+    expect(body).not.toMatch(/reg-secreto|sênior|PROMOCAO/);
   });
 });
 
