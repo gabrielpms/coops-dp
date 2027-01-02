@@ -84,7 +84,7 @@ export function SaudeClient({ user, person, projectId, isOwn, leader, consentAt,
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
-        <OpenDeckBanner bg="var(--deck-saude)" icon={<BannerHeart />} avatar={{ ...DEFAULT_AVATAR_CFG, ...(person.avatar ?? {}) }} tileBg="#7FB8DD" tileHref={`/p/${projectId}/pessoas/${person.id}`}
+        <OpenDeckBanner bg="var(--deck-saude)" icon={<BannerHeart />} avatar={{ ...DEFAULT_AVATAR_CFG, ...(person.avatar ?? {}) }} parado tileBg="#7FB8DD" tileHref={`/p/${projectId}/pessoas/${person.id}`}
           back={{ href: `/p/${projectId}/pessoas/${person.id}`, label: `${isOwn ? 'Meu perfil' : person.name}` }}
           title={isOwn ? 'Check-in de saúde' : `Saúde de ${fn}`}
           desc={isOwn ? `Dê sua nota de 1 a 5 em cada carta. ${leader ? `Só você e ${leader} veem as respostas.${agreed ? ' Uma nota 1 ou 2 também aparece na sua carta em Time, só para a liderança direta.' : ''}` : 'Só você vê as respostas.'}` : `O que ${fn} respondeu no período. Use como ponto de partida do próximo 1:1, não como avaliação.`}

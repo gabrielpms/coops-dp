@@ -23,7 +23,7 @@ export function CycleHistory({ user, title, desc, back, cycles, current, selecte
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
-        <OpenDeckBanner bg={accent} icon={<Icon />} back={back} title={title} desc={desc} avatar={avatar ?? undefined} tileBg="#5FC4A6" />
+        <OpenDeckBanner bg={accent} icon={<Icon />} back={back} title={title} desc={desc} avatar={avatar ?? undefined} parado tileBg="#5FC4A6" />
         <div role="tablist" aria-label="Ciclos" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
           {cycles.map((c) => { const on = c === selected; return (
             <FilterPill key={c} href={hrefFor(c)} on={on}>

@@ -122,7 +122,7 @@ export function TimeClient({ user, project, persons, squads, memberDraft: md0, s
         <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(196px, 1fr))', gap: 'var(--sp-20)' }}>
           {squads.filter((s) => s.id === filter).map((s) => (
             <SquadTableCard key={s.id} cardId={`squad-${s.id}`} href={`/p/${project.id}/squads/${s.id}`} squad={s}
-              seats={[...s.members].sort((x, y) => Number(y.crown) - Number(x.crown)).map((m) => ({ avatar: persons.find((p) => p.id === m.personId)?.avatar ?? null, crown: m.crown }))} />
+              seats={[...s.members].sort((x, y) => Number(y.crown) - Number(x.crown)).map((m) => { const p = persons.find((x) => x.id === m.personId); return { avatar: p?.avatar ?? null, crown: m.crown, invited: p?.invited }; })} />
           ))}
           {shown.map((p) => (
             <PersonCard key={p.id} cardId={`person-${p.id}`} href={`/p/${project.id}/pessoas/${p.id}`} ariaLabel={cardName(p.name, p.signals)} signals={p.signals}
