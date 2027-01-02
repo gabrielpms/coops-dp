@@ -9,6 +9,7 @@ import { SkillChips } from './parts';
 import { useSkillEditor } from './useSkillEditor';
 import { reapplySkillEdits, removalLines, renameLines, skillChanges, skillNames, type SkillEdits, type SkillItem } from './skillEdits';
 import { DEFAULT_SKILLS, EMAIL_RE, INDICATOR_SUGGESTIONS, SEGMENTS } from '@/lib/validation';
+import { request } from '@/components/net/request';
 
 export type ProjectForm = {
   name: string; segment: string; tagline: string; strategy: string;
@@ -84,7 +85,7 @@ export function ProjectDeck({ mode, projectId, initial, skillItems, draft, title
   const submit = async () => {
     setBusy(true); setServerError(null);
     try {
-      const res = await fetch(mode === 'edit' ? `/api/projects/${projectId}` : '/api/projects', {
+      const res = await request(mode === 'edit' ? `/api/projects/${projectId}` : '/api/projects', {
         method: mode === 'edit' ? 'PATCH' : 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(trimmed(form)),
       });
       const data = await res.json();

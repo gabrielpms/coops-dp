@@ -10,6 +10,7 @@ import { useSkillEditor } from '../wizard/useSkillEditor';
 import { noSkillEdits, renameLines, skillChanges, skillNames, type SkillEdits, type SkillItem } from '../wizard/skillEdits';
 import { chipStyle, label } from '../ds/tokens';
 import { CATEGORY_SUGGESTIONS } from '@/lib/validation';
+import { request } from '@/components/net/request';
 
 export type CategoryForm = { name: string; skills: string[]; /** Só ao editar: o que mudou nas skills salvas. */ skillEdits?: SkillEdits };
 export type CategoryDraft = Draft<CategoryForm>;
@@ -46,7 +47,7 @@ export function CategoryDeck({ projectId, editing, loose, looseItems, otherSkill
     setBusy(true); setServerError(null);
     try {
       const url = editing ? `/api/projects/${projectId}/categories/${editing.id}` : `/api/projects/${projectId}/categories`;
-      const r = await fetch(url, { method, headers: { 'content-type': 'application/json' }, ...(method === 'DELETE' ? {} : { body: JSON.stringify({ name: form.name.trim(), skills: form.skills, ...(editing && { skillRenames: skillChanges(edits).skillRenames }) }) }) });
+      const r = await request(url, { method, headers: { 'content-type': 'application/json' }, ...(method === 'DELETE' ? {} : { body: JSON.stringify({ name: form.name.trim(), skills: form.skills, ...(editing && { skillRenames: skillChanges(edits).skillRenames }) }) }) });
       const data = await r.json();
       if (!r.ok) { setServerError(data.error ?? 'Não deu para salvar. Tente de novo.'); return; }
       d.done(); onSaved();

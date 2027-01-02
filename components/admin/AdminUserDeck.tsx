@@ -12,6 +12,7 @@ import { AccessFields, MIN_PASSWORD } from '../team/AccessFields';
 import { chipStyle, label } from '../ds/tokens';
 import { EMAIL_RE, LEADER_TITLES } from '@/lib/validation';
 import { SquadChoice, type SquadOpt } from '../team/SquadChoice';
+import { request } from '@/components/net/request';
 
 export type ManagedUser = { id: string; name: string; email: string; title: string; phone: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null; blocked: boolean; /** squad atual (um só por pessoa) */ squadId: string | null; /** pessoa do projeto que ainda não tem conta: o id é o da pessoa */ pending?: boolean; /** ainda usa a senha provisória, criada pela liderança */ provisional?: boolean; /** a conta também é usada em outro projeto: aqui só muda a carta da pessoa */ shared?: boolean; /** a própria pessoa criou a conta: e-mail e senha são dela */ ownLogin?: boolean; /** caminho do link de convite, enquanto ele está pendente */ inviteLink?: string };
 type Form = { name: string; title: string; avatar: AvatarConfig; email: string; phone: string; role: 'IC' | 'MANAGER'; squadId: string | null };
@@ -38,7 +39,7 @@ export function AdminUserDeck({ projectId, user, squads, onClose, onSaved }: { p
   const call = async (method: 'PATCH' | 'POST' | 'DELETE', body?: object) => {
     setBusy(true); setServerError(null);
     try {
-      const r = await fetch(url, { method, headers: { 'content-type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
+      const r = await request(url, { method, headers: { 'content-type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) { setServerError(data.error ?? 'Não deu para salvar. Tente de novo.'); return false; }
       return true;

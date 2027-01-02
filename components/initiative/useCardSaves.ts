@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { request } from '@/components/net/request';
 
 export type Decision = 'KEPT' | 'DISCARDED';
 type Saved = { id: string; decision: Decision | null; note: string };
@@ -7,7 +8,6 @@ type Saved = { id: string; decision: Decision | null; note: string };
 type NoteDraft = { text: string; error: string | null; saving: boolean };
 type Reply = { ok: true } | { ok: false; closed: boolean; reason: string };
 
-const WAIT_MS = 20_000; // sem resposta até aqui, a gravação conta como falha e a pessoa é avisada
 const without = <T,>(r: Record<string, T>, ids: string[]) => Object.fromEntries(Object.entries(r).filter(([k]) => !ids.includes(k)));
 
 /**
@@ -31,7 +31,7 @@ export function useCardSaves({ cards, closed, storageKey, onClosed }: { cards: S
 
   const inLine = <T,>(job: () => Promise<T>): Promise<T> => { const p = line.current.then(job); line.current = p.catch(() => {}); return p; };
   const send = async (url: string, method: string, body?: object): Promise<Reply> => {
-    const res = await fetch(url, { method, headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(WAIT_MS) }).catch(() => null);
+    const res = await request(url, { method, headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body) }).catch(() => null);
     if (res?.ok) return { ok: true };
     const data = await res?.json().catch(() => null);
     const isClosed = data?.code === 'CLOSED';

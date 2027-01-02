@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { Button } from '@/components/ds/Button';
+import { request } from '@/components/net/request';
 
 /** Remove a chave da Anthropic de quem a cadastrou quando a análise ainda podia rodar por ela. */
 export function OldKeySheet({ last4, onClose, onRemoved }: { last4: string | null; onClose: () => void; onRemoved: () => void }) {
@@ -10,7 +11,7 @@ export function OldKeySheet({ last4, onClose, onRemoved }: { last4: string | nul
   const remove = async () => {
     setBusy(true); setError(null);
     try {
-      const r = await fetch('/api/me/integrations/anthropic', { method: 'DELETE' });
+      const r = await request('/api/me/integrations/anthropic', { method: 'DELETE' });
       if (r.ok) { onRemoved(); return; }
       setError((await r.json().catch(() => ({}))).error ?? 'Não deu para remover. Tente de novo.');
     } catch { setError('Sem conexão. Tente de novo.'); }

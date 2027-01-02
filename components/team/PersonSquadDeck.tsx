@@ -4,6 +4,7 @@ import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { Help, SummaryRow, Title } from '../wizard/parts';
 import { SquadChoice, type SquadOpt } from './SquadChoice';
+import { request } from '@/components/net/request';
 
 const TAG = 'PESSOA · SQUAD';
 
@@ -21,7 +22,7 @@ export function PersonSquadDeck({ projectId, person, squads, currentSquadId, onC
   const submit = async () => {
     setBusy(true); setError(null);
     try {
-      const r = await fetch(`/api/projects/${projectId}/people/${person.id}/squad`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ squadId }) });
+      const r = await request(`/api/projects/${projectId}/people/${person.id}/squad`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ squadId }) });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) { setError(data.error ?? 'Não deu para salvar. Tente de novo.'); return; }
       onSaved();

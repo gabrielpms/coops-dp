@@ -11,6 +11,7 @@ import { Avatar, type AvatarConfig } from '../avatar/Avatar';
 import { AvatarEditor, DEFAULT_AVATAR_CFG } from '../avatar/AvatarEditor';
 import { chipStyle, label } from '../ds/tokens';
 import { EMAIL_RE, LEADER_TITLES } from '@/lib/validation';
+import { request } from '@/components/net/request';
 
 export type LeadershipForm = { name: string; title: string; email: string; avatar: AvatarConfig; squadIds: string[]; memberIds: string[]; self?: boolean };
 export type LeadershipDraft = Draft<LeadershipForm>;
@@ -53,7 +54,7 @@ export function LeadershipDeck({ projectId, editing, squads, people, draft, onDr
     setBusy(true); setServerError(null);
     try {
       const url = editing ? `/api/projects/${projectId}/leaderships/${editing.id}` : `/api/projects/${projectId}/leaderships`;
-      const r = await fetch(url, { method, headers: { 'content-type': 'application/json' }, ...(method === 'DELETE' ? {} : { body: JSON.stringify({ name: form.name.trim(), title: form.title.trim(), ...(editing || self ? {} : { email: form.email.trim(), password }), ...(self ? { self: true } : {}), avatar: { ...form.avatar, crown: true }, squadIds: form.squadIds, memberIds: form.memberIds }) }) });
+      const r = await request(url, { method, headers: { 'content-type': 'application/json' }, ...(method === 'DELETE' ? {} : { body: JSON.stringify({ name: form.name.trim(), title: form.title.trim(), ...(editing || self ? {} : { email: form.email.trim(), password }), ...(self ? { self: true } : {}), avatar: { ...form.avatar, crown: true }, squadIds: form.squadIds, memberIds: form.memberIds }) }) });
       const data = await r.json();
       if (!r.ok) { setServerError(data.error ?? 'Não deu para salvar. Tente de novo.'); return; }
       d.done(); onSaved();

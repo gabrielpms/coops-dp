@@ -6,6 +6,7 @@ import { label } from '@/components/ds/tokens';
 import { QuestionDeck, type DeckCard } from '@/components/wizard/QuestionDeck';
 import { Err, Help, SummaryRow, Title } from '@/components/wizard/parts';
 import type { OwnedProject } from '@/lib/privacy/types';
+import { request } from '@/components/net/request';
 
 /** Passa um projeto a outro manager dele. A senha fica só neste estado. */
 export function PassProjectDeck({ project, onPassed }: { project: OwnedProject; onPassed: () => void }) {
@@ -19,7 +20,7 @@ export function PassProjectDeck({ project, onPassed }: { project: OwnedProject; 
   const pass = async () => {
     setBusy(true); setError(null);
     try {
-      const r = await fetch(`/api/projects/${project.id}/owner`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ userId: to, currentPassword: password }) });
+      const r = await request(`/api/projects/${project.id}/owner`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ userId: to, currentPassword: password }) });
       if (!r.ok) { setError((await r.json().catch(() => ({}))).error ?? 'Não deu para passar o projeto. Tente de novo.'); return; }
       onPassed();
     } catch { setError('Sem conexão. Tente de novo.'); } finally { setBusy(false); }

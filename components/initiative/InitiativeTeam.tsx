@@ -8,6 +8,7 @@ import { label } from '@/components/ds/tokens';
 import { CONVERSA_GERAL, type Participante } from '@/lib/initiativeThreads';
 import { PeoplePicker, toggled, type Pessoa } from './PeoplePicker';
 import type { Conversations } from './useConversations';
+import { request } from '@/components/net/request';
 
 const SHOWN = 6;
 
@@ -25,7 +26,7 @@ function TeamSheet({ initiativeId, team, people, onClose, onSaved, onStale }: { 
     if (!add.length && !remove.length) { onClose(); return; }
     setBusy(true); setError(null);
     try {
-      const r = await fetch(`/api/initiatives/${initiativeId}/participants`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ add, remove }) });
+      const r = await request(`/api/initiatives/${initiativeId}/participants`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ add, remove }) });
       if (r.ok) { onSaved(); return; }
       const d = await r.json().catch(() => ({}));
       setError(d.error ?? 'Não deu para salvar. Tente de novo.');
