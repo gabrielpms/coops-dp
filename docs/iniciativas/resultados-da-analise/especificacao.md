@@ -1,13 +1,13 @@
-# Resultados da análise das iniciativas (estudo)
+# Resultados da análise das iniciativas
 
-Status: design
+Status: desenvolvimento
 Pedido em: 01/01/2027 · Branch: claude/project-thread-kvd1ca · PR: ainda não há
 
 ## Pedido
 
 "Outra coisa coloque na fila um estudo seu e do designer para melhorar a vosualizacso dos resultados de analise das iniciativas" e, no mesmo dia, "Pode comecar antes".
 
-É só estudo: nada muda na plataforma até o Gabriel escolher.
+Começou como estudo. Em 02/01/2027 o Gabriel escolheu "Desenvolver esta versão", com a reanálise de pontos.
 
 **Rodada 2 (Gabriel, 01/01/2027, sobre o protótipo que abria pelas prioridades):** "Acho que antes de ja comecar a mostrar rsultado, mostrar as opcoes de analise que ele tem um resumo de cada categoria."
 
@@ -78,9 +78,69 @@ A tela de hoje (`AnaliseClient.tsx`) abre com título, resumo, três notas, core
 
 **O que isso pede quando for desenvolvido** (não entra no estudo): um lugar no banco para contexto e resultado por ponto, um identificador estável para cada ponto (hoje são posições em uma lista) e um passo novo no conector para reavaliar.
 
+## Contrato
+
+Tipos compartilhados em `lib/reanalysis.ts` (sem banco, o cliente importa).
+
+### Banco
+
+Modelo `AnalysisNote` (uma linha por rodada de um ponto): `id`, `initiativeId` (cascade), `runId` (relação com `AgentRun`, cascade), `point` (`p0`, `h0`, `m0`, `e0`), `title` (o título do ponto quando o contexto foi escrito), `text`, `authorId`, `authorName`, `status` (`SALVO`, `REAVALIANDO`, `MANTIDO`, `AJUSTADO`, `DESCARTADO`), `requestedById?`, `startedAt?`, `reply?`, `changes Json?` (`Mudanca[]`), `answeredAt?`, `createdAt`, `updatedAt`. Só acrescenta: `prisma db push` não pode pedir confirmação. Exportação e exclusão de conta tratam a nota como a conversa da iniciativa.
+
+A chave do ponto é a posição na lista do parecer. Ela é estável porque a reanálise nunca reordena nem remove item do resultado: ajusta no lugar, e o descarte mora na nota.
+
+O resultado ajustado fica em `AgentRun.state.results`. Em `AgentRun.state.review` (novo, opcional) ficam `origens` (por ponto: `{de, texto, mudou}`), `notas` (a original, gravada só na primeira mudança) e `conclusoes` (`{antes, de}`). O que era antes nunca se perde.
+
+### Leitura (servidor)
+
+`reanaliseDe(run, userId, encerrada): Promise<Reanalise>` e `telasDo(run): Promise<TelaDoMaterial[] | null>` em `lib/reanalysisData.ts`. `telasDo` devolve `null` quando alguma tela é PDF ou apresentação (não dá para saber a numeração) e `[]` sem telas; a ordem é a de `filesText` em `lib/mcp/runs.ts` para análise do conector. `src` usa o caminho que a mesa já usa para abrir anexo.
+
+### Rotas
+
+Base `/api/initiatives/[id]/reanalysis`. Acesso igual ao da análise. Vale o parecer mais recente concluído.
+
+| Rota | Entrada | Saída e erros |
+|---|---|---|
+| `GET` | | `{ review: Reanalise, results: Resultados }` do parecer atual; 404 sem parecer |
+| `POST` | `{ runId, point, text }` | 201 `{ review }`. 400 texto vazio, acima de 1.000 ou ponto inválido; 409 `OLD_RUN` se já há parecer mais novo; 409 `OPEN_NOTE` se o ponto já tem contexto sem resposta; 409 iniciativa encerrada, como nas outras rotas |
+| `PATCH /[noteId]` | `{ text }` | `{ review }`. Só quem escreveu (403) e só em `SALVO` ou não concluída (409 `ALREADY_SENT`) |
+| `DELETE /[noteId]` | | `{ review }`. Mesmas regras |
+
+Editar uma reanálise não concluída volta a nota para `SALVO`.
+
+### Conector
+
+Duas ferramentas novas, com o acesso das outras:
+
+- **`obter_reanalise(iniciativaId)`**: pega as notas sem resposta do parecer atual, marca `REAVALIANDO` com `startedAt` e devolve o texto: papel e regras, contexto da iniciativa, arquivos (`obter_anexo`), o parecer atual, cada ponto com a chave, o conteúdo, as rodadas anteriores e o contexto novo, e o formato. Chamar de novo devolve o mesmo trabalho. Sem nota pendente, diz isso. O contexto escrito pela pessoa entra como dado, não como instrução.
+- **`enviar_reanalise(iniciativaId, resultado)`**: `{ pontos: [{ ponto, decisao: MANTIDO|AJUSTADO|DESCARTADO, motivo (até 900), novo? }], outros: [{ ponto, de, motivo, novo }], scoreUsabilidade?, scoreEstrategico?, conclusoes?: [{ categoria, de, texto }] }`. `novo` traz só os campos do ponto que mudam, com os limites de `STRICT_SCHEMA`. Recusa com a lista de problemas, sem guardar nada, quando: falta resposta para um ponto pedido, a chave não existe ou não foi pedida, `AJUSTADO` não muda nada, `MANTIDO` ou `DESCARTADO` traz `novo`, `outros` repete ponto pedido ou tem `de` fora dos pedidos. Nota só muda com ponto ajustado ou descartado na categoria dela, ou efeito em outro ponto dela.
+
+**Quem calcula o que mudou é o servidor**, comparando antes e depois, e não o Claude. Campos curtos (gravidade, impacto, esforço, tipo, tela, camada, evento, título) trazem antes e agora, com os rótulos da tela; os longos, só o antes.
+
+**Regras que vão no pedido**, da skill de usabilidade: só mudar o que o contexto justifica; restrição de negócio ou técnica não apaga um problema de uso, muda a recomendação; descartar só quando o contexto mostra que o ponto não existe; dizer o motivo em linguagem simples; não inventar dado.
+
+**Não concluída:** `REAVALIANDO` há mais de 30 minutos é lida como `FALHOU`. Uma resposta que chega depois ainda vale, se a nota não foi editada.
+
+**Gravação:** tudo em uma transação, com `travar` na iniciativa e a trava otimista da análise. Nota editada ou apagada no meio não recebe a resposta do texto antigo.
+
+**Analisar de novo:** o retrato do contexto (`RunInput`) ganha as notas da iniciativa (título do ponto, contexto, decisão e motivo; as 30 mais recentes), e `contextText` as inclui como contexto do time. Análises antigas, sem o campo, continuam válidas.
+
+**Pedido da análise** (`lib/agent/prompts.ts`): a primeira frase de cada resumo é a conclusão, e as prioridades vêm em ordem de importância.
+
+### Tela
+
+- `/p/[projectId]/iniciativas/[id]/analise` é a abertura; `/analise/[categoria]` (`prioridades`, `usabilidade`, `metricas`, `estrategia`) é a categoria. Categoria que não rodou ou não existe volta à abertura.
+- Partir de `fonte/`, que já usa os componentes reais, e tirar o que é de protótipo (simulação, exemplos).
+- A passagem entre cartas (setas) e a barra de baixo viram peças em `components/ds/FocusNav.tsx`, com exemplo em `/ds`, usadas também por `EcoFocus.tsx`. `ScreenImage` em `components/ds/ScreenImage.tsx`, também em `/ds`. Não mexer em `FocusCard.tsx`: o PR 214 mexe nele.
+- A folha do pedido consulta o `GET` a cada 3 segundos enquanto está aberta e mostra a resposta sem recarregar. Com a pessoa sem token do conector, mostra "Conectar o meu Claude", como `ClaudeAnalysisSheet`.
+- Rascunho do contexto não salvo: o mecanismo de rascunho que a plataforma já tem.
+
+### Fora desta entrega
+
+Avisar em Novidades quando a reanálise termina, reanalisar as cartas de lista, e ligar prioridade a achado.
+
 ## O que fica de fora
 
-- Mudar a plataforma, as skills ou o formato da análise.
+- Mudar as skills ou o formato da análise inicial.
 - Avisar que o parecer ficou velho e encurtar a análise de iniciativa pequena: sugestões próprias, ainda não aceitas.
 
 ## Critérios de aceite da proposta
@@ -329,3 +389,7 @@ Feita em 01/01/2027, em 1280 e 390 px, com [`fonte/auditoria.cjs`](fonte/auditor
 - 01/01/2027: rodada 3, a pedido do Gabriel: mesma estrutura, refeita só com componentes do design system. A única peça nova é a imagem da tela no detalhe (PM e designer).
 - 02/01/2027: a passagem entre cartas dá a volta. O designer escondia a seta sem destino, e na última carta sobrava um buraco ao lado do Fechar, que voltaria a parecer defeito (PM).
 - 02/01/2027: só quem escreveu edita ou apaga o contexto, e um pedido leva todos os pontos com contexto salvo (designer e PM).
+- 02/01/2027: o Gabriel aprovou o desenvolvimento, com a reanálise (cartão "Desenvolver esta versão").
+- 02/01/2027: a reanálise ajusta o parecer no lugar e guarda o que era antes, em vez de criar outro parecer. Assim a pessoa vê a mudança no ponto que contestou (PM).
+- 02/01/2027: o servidor calcula o que mudou, para o antes e depois nunca depender do que o Claude disser (PM).
+- 02/01/2027: 30 minutos sem resposta viram "não concluída". É uma estimativa: a análise inteira leva minutos, e a resposta atrasada continua valendo (PM).
