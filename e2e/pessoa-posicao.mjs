@@ -85,7 +85,7 @@ await g.route('**/position', (r) => r.fulfill({ status: 503, body: 'x' })); awai
 await gravando(g, '/position', () => g.locator('[role=dialog]').getByRole('button', { name: 'Salvar', exact: true }).click()); await fechou(g);
 const PLENO = 'Product Designer, Pleno. Ver detalhes';
 confere('salvar leva o foco à tag', await ativo(g), PLENO); confere('anuncia que salvou', await dito(g), 'Posição e nível salvos.');
-const ABRE = 'PERFIL › PAPEL E NÍVEL Product Designer, Pleno Nível 2 de 3', FATOS = ' Squad Sem squad Escolher Empresa Sem data de entrada Informar';
+const ABRE = 'PERFIL › PAPEL E NÍVEL Product Designer, Pleno Nível 2 de 3', FATOS = ' Squad Sem squad Empresa Sem data de entrada Informar';
 const LIDO = ' PRÓXIMO NÍVEL O que falta para Sênior Lidera problemas ambíguos de ponta a ponta. NÍVEL ATUAL O que Pleno entrega Conduz uma frente sem acompanhamento próximo, do problema ao handoff. RESPONSABILIDADES, EM TODOS OS NÍVEIS Desenha fluxos e telas. Testa soluções com usuários. OUTRO NÍVEL 1 Júnior Executa telas e fluxos de uma frente com apoio.';
 const COMPLETA = `${ABRE}${FATOS}${LIDO} Mudar nível Só Marina e os managers do projeto veem`;
 confere('mostra sem recarregar: a tag', await texto(linha(g)), 'Product Designer Pleno'); confere('… e a carta', await detalhe(g), COMPLETA);

@@ -5,6 +5,7 @@ import { Button } from '@/components/ds/Button';
 import { DateCalendar } from '@/components/ds/DateCalendar';
 import { Err, Help, Title } from '@/components/wizard/parts';
 import { firstName, tenureFull, todayIso } from '@/lib/format';
+import { request } from '@/components/net/request';
 
 const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
@@ -24,7 +25,7 @@ export function JoinedSheet({ projectId, person, joinedAt, returnFocus, onClose,
   const send = async (to: string | null, button: HTMLButtonElement) => {
     pressed.current = button; setError(null); setBusy(to ? 'salvar' : 'tirar');
     try {
-      const r = await fetch(`/api/projects/${projectId}/people/${person.id}/joined`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ joinedAt: to }) });
+      const r = await request(`/api/projects/${projectId}/people/${person.id}/joined`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ joinedAt: to }) });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) { setError(data.error ?? 'Não deu para salvar. Tente de novo.'); return; }
       onSaved(to);

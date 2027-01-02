@@ -9,12 +9,12 @@ import { Avatar, type AvatarConfig } from '@/components/avatar/Avatar';
 import { DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { PowerUpDeck, type PowerUpDraft } from '@/components/person/PowerUpDeck';
-import { PositionTag, roleText } from '@/components/person/PositionTag';
+import { PositionTag, list, roleText } from '@/components/person/PositionTag';
 import { YearTag } from '@/components/person/YearTag';
 import type { PersonPosition, PositionView } from '@/lib/positions';
 import type { YearLine as Year } from '@/lib/yearLine';
 import { EmptyDeckCard } from '@/components/ds/EmptyDeckCard';
-import { Crown } from '@/components/ds/icons/PersonTagIcons';
+import { Crown, Pencil, SkillStar } from '@/components/ds/icons/PersonTagIcons';
 import { PiBrain, PiEntregas, PiEventos, PiJornada, PiSaude, PiSkills } from '@/components/ds/icons/ProfileIcons';
 import { label } from '@/components/ds/tokens';
 import { clip, firstName, plural, tenureTag } from '@/lib/format';
@@ -49,7 +49,6 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
   const [deck, setDeck] = useState(false);
   const { gridRef, capture } = useDeckEntry(powerUps.map((u) => u.id)); // power up novo voa da sheet até a lista
   const [squadDeck, setSquadDeck] = useState(false);
-  const squadSaved = useRef(false);
   const [draft, setDraft] = useState(d0);
   // o que o manager salva aparece na hora; o valor do servidor entra quando a página se atualiza
   const [position, setPosition] = useState(savedPosition);
@@ -57,8 +56,6 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
   useEffect(() => setPosition(savedPosition), [savedPosition]);
   useEffect(() => setJoinedAt(person.joinedAt), [person.joinedAt]);
   const tag = useRef<HTMLButtonElement>(null); // a do papel: recebe o foco das folhas que a carta abre
-  // "+ Squad" some depois de salvar: o foco que estava nele vai para a tag do papel
-  useEffect(() => { if (person.squads.length && document.activeElement === document.body && squadSaved.current) tag.current?.focus({ preventScroll: true }); squadSaved.current = false; }, [person.squads.length]);
   const [sticky, setSticky] = useState(false);
   const decksRef = useRef<HTMLElement>(null);
   const fn = firstName(person.name);
@@ -103,7 +100,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-12)', background: 'var(--lilac-300)', color: 'var(--ink-900)', borderBottom: '2px solid var(--ink-900)', padding: '10px max(16px, calc((100% - 1216px) / 2))', boxShadow: '0 14px 34px rgba(0,0,0,0.45)' }}>
           <span className="mb-av" style={{ flex: 'none', width: 48, height: 48, borderRadius: '50%', border: '2px solid var(--ink-900)', background: 'var(--paper)', overflow: 'hidden', lineHeight: 0, boxSizing: 'border-box' }}><Avatar {...cfg} bg="var(--paper)" size={44} label="" /></span>
           <span className="hp-barra">{person.squads.length > 0 && <span style={{ ...mono(11), textTransform: 'uppercase' }}>{squadLine}</span>}<span style={{ fontSize: 'var(--fs-18)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.15 }}>{person.name}</span><span style={{ fontSize: 'var(--fs-12)' }}>{role}{position?.level && ` · ${position.level.name}`}</span></span>
-          {person.mainSkill && <span className="hp-info hp-skill mb-hide"><span className="hp-nome">Skill principal · {person.mainSkill}</span></span>}
+          {person.mainSkill && <span className="hp-info hp-skill mb-hide"><SkillStar /><span className="hp-nome"><span className="hp-rotulo">Skill principal: </span>{person.mainSkill}</span></span>}
           {tenure && <span className="hp-info mb-hide">{tenure}</span>}
           <span aria-hidden="true" style={{ flex: '1 1 auto' }} />
           {barCta && <ButtonLink size="compact" href={barCta.href} className="coops-card mb-btn" style={{ flex: 'none' }}>{barCta.text}</ButtonLink>}
@@ -116,15 +113,17 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
         <section className="h06" data-reage={person.invited ? undefined : ''} aria-label={`Perfil de ${person.name}`} style={{ position: 'relative', overflow: 'hidden', borderRadius: 'var(--r-32)', background: 'var(--lilac-300)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: '44px 28px 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 'var(--sp-12)' }}>
           <div className="h06-ring" aria-hidden="true" style={{ position: 'absolute', left: -60, top: -60, width: 220, height: 220, borderRadius: '50%', border: '1.5px solid color-mix(in srgb, var(--ink-900) 25%, transparent)' }} />
           <div className="h06-ring h06-ring2" aria-hidden="true" style={{ position: 'absolute', right: -80, bottom: -90, width: 280, height: 280, borderRadius: '50%', border: '1.5px solid color-mix(in srgb, var(--ink-900) 25%, transparent)' }} />
-          {person.squads.length > 0 ? <div className="hp-top"><span className="hp-squad">{squadLine}</span></div>
-            : asManager && <div className="hp-top"><button type="button" className="yt hp-mais" aria-haspopup="dialog" aria-label="+ Squad. Colocar em um squad" onClick={(e) => { e.currentTarget.focus({ preventScroll: true }); setSquadDeck(true); }}>+ Squad</button></div>}
+          {(asManager || person.squads.length > 0) && <div className="hp-top">{asManager
+            // um botão só, com ou sem squad: ao salvar muda o texto, e o foco fica nele
+            ? <button type="button" className="hp-muda" data-sem={person.squads.length ? undefined : ''} aria-haspopup="dialog" aria-label={person.squads.length ? `${plural(person.squads.length, 'Squad', 'Squads')} ${list(person.squads.map((q) => q.name))}. Mudar de squad` : '+ Squad. Colocar em um squad'} onClick={(e) => { e.currentTarget.focus({ preventScroll: true }); setSquadDeck(true); }}>{person.squads.length ? <><span className="hp-squad">{squadLine}</span><Pencil /></> : '+ Squad'}</button>
+            : <span className="hp-squad">{squadLine}</span>}</div>}
           <div className="h06-stage" style={{ position: 'relative' }}>
             {chips.map(([x, y, r, d, c, ad], i) => <span key={i} className="h06-chip" aria-hidden="true" style={{ '--x': x, '--y': y, '--r': r, '--d': d } as React.CSSProperties}><span className="h06-chipin" style={{ background: c, animationDelay: ad }} /></span>)}
             <div className="h06-av" style={{ position: 'relative', zIndex: 1, borderRadius: '50%', border: '2px solid var(--ink-900)', boxShadow: '8px 8px 0 var(--ink-900)', lineHeight: 0 }}><Avatar {...cfg} bg="var(--paper)" size={168} label={person.name} reage={!person.invited} /></div>
           </div>
           <h1 style={{ position: 'relative', margin: '10px 0 0', fontSize: 'clamp(36px, 6vw, 56px)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1, overflowWrap: 'anywhere' }}>{person.name}</h1>
           <div className="hp-tags">
-            <PositionTag projectId={project.id} person={person} goals={journeySummary.goals} position={position} positions={positions} projectHasPositions={projectHasPositions} joinedAt={joinedAt} today={today} tag={tag} onPosition={setPosition} onJoined={setJoinedAt} onSquad={() => setSquadDeck(true)} />
+            <PositionTag projectId={project.id} person={person} goals={journeySummary.goals} position={position} positions={positions} projectHasPositions={projectHasPositions} joinedAt={joinedAt} today={today} tag={tag} onPosition={setPosition} onJoined={setJoinedAt} />
             <div className="hp-dupla">
               <YearTag year={year} name={person.name} isOwn={isOwn} leader={healthLeader} base={base} />
               {tenure && <span className="hp-info">{tenure}</span>}
@@ -210,7 +209,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
         </section>
       </div>
       {deck && <PowerUpDeck personId={person.id} personName={person.name} skills={project.skills} draft={draft} onDraftChange={setDraft} onClose={() => setDeck(false)} onSaved={() => { capture(); setDeck(false); refresh(); }} />}
-      {squadDeck && asManager && <PersonSquadDeck projectId={project.id} person={{ id: person.id, name: person.name }} squads={squadOptions} currentSquadId={person.squads[0]?.id ?? null} onClose={() => setSquadDeck(false)} onSaved={() => { squadSaved.current = true; setSquadDeck(false); refresh(); }} />}
+      {squadDeck && asManager && <PersonSquadDeck projectId={project.id} person={{ id: person.id, name: person.name }} squads={squadOptions} currentSquadId={person.squads[0]?.id ?? null} onClose={() => setSquadDeck(false)} onSaved={() => { setSquadDeck(false); refresh(); }} />}
     </div>
   );
 }

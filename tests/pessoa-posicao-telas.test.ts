@@ -31,7 +31,7 @@ const person: TagPerson = { id: 'm', name: 'Marina Duarte', title: 'Product Desi
 const noop = () => {};
 
 describe('perfil · tag do papel no hero', () => {
-  const html = (over: Partial<ComponentProps<typeof PositionTag>>, who: Partial<TagPerson> = {}) => renderToStaticMarkup(createElement(PositionTag, { projectId: 'p1', person: { ...person, ...who }, goals: 0, position: null, positions: null, projectHasPositions: false, joinedAt: null, today: '2027-01-02', tag: { current: null }, onPosition: noop, onJoined: noop, onSquad: noop, ...over }));
+  const html = (over: Partial<ComponentProps<typeof PositionTag>>, who: Partial<TagPerson> = {}) => renderToStaticMarkup(createElement(PositionTag, { projectId: 'p1', person: { ...person, ...who }, goals: 0, position: null, positions: null, projectHasPositions: false, joinedAt: null, today: '2027-01-02', tag: { current: null }, onPosition: noop, onJoined: noop, ...over }));
   const role = (title: string, level: string | null = 'p') => html({ position: personPosition(pd, level) }, { title }).match(/<b>(.*?)<\/b>/)?.[1];
   const name = (h: string) => h.match(/<button[^>]*aria-label="(.*?)"/)?.[1];
   it('sem nada para a carta mostrar, só o cargo; com um fato, a tag abre', () => {
@@ -61,7 +61,7 @@ describe('perfil · tag do papel no hero', () => {
 });
 
 describe('perfil · carta Papel e nível', () => {
-  const html = (position: PositionView | null, level: string | null, over: Partial<ComponentProps<typeof PositionDetail>> = {}) => renderToStaticMarkup(createElement(PositionDetail, { position: personPosition(position, level), person, joinedAt: null, today: '2027-01-02', first: null, positionsInProject: true, goals: 0, jornada: '/jornada', admin: '/admin/p1?aba=posicoes', onClose: noop, onChange: noop, onSquad: noop, onJoined: noop, ...over }));
+  const html = (position: PositionView | null, level: string | null, over: Partial<ComponentProps<typeof PositionDetail>> = {}) => renderToStaticMarkup(createElement(PositionDetail, { position: personPosition(position, level), person, joinedAt: null, today: '2027-01-02', first: null, positionsInProject: true, goals: 0, jornada: '/jornada', admin: '/admin/p1?aba=posicoes', onClose: noop, onChange: noop, onJoined: noop, ...over }));
   const count = (h: string, t: string) => h.split(t).length - 1;
   const full = { ...pd, responsibilities: 'Desenha fluxos.\nTesta soluções.' };
   it('a pessoa e o manager leem o mesmo; só o manager vê ações', () => {
@@ -110,13 +110,13 @@ describe('perfil · carta Papel e nível', () => {
     const who = { ...person, mainSkill: 'Pesquisa com usuários', squads: [{ id: 'a', name: 'Pagamentos', crown: true }, { id: 'b', name: 'Cadastro', crown: false }] }, over = { person: who, joinedAt: '2025-08-01' };
     const own = plain(html(pd, 'p', over)), manager = html(pd, 'p', { ...over, first: 'Marina' });
     expect(own).toContain('Squads Pagamentos Cadastro Referência em Pagamentos Empresa 1 ano e 5 meses Desde 1º de agosto de 2025 Skill principal Pesquisa com usuários');
-    for (const t of ['Mudar de squad', 'Mudar a data de entrada na empresa']) { expect(manager).toContain(`aria-label="${t}"`); expect(html(pd, 'p', over)).not.toContain(t); }
+    for (const t of ['Mudar a data de entrada na empresa']) { expect(manager).toContain(`aria-label="${t}"`); expect(html(pd, 'p', over)).not.toContain(t); }
     expect(plain(html(pd, 'p', { ...over, person: { ...who, squads: who.squads.slice(0, 1) } }))).toContain('Squad Pagamentos Referência no squad Empresa');
     expect(plain(html(pd, 'p', { joinedAt: '2026-12-14' }))).toContain('Empresa Menos de 1 mês Desde 14 de dezembro de 2026');
   });
   it('sem squad nem data: o manager informa, a pessoa não vê a linha', () => {
     const manager = html(pd, 'p', { first: 'Marina' });
-    for (const t of ['Sem squad', 'aria-label="Escolher um squad"', 'Sem data de entrada', 'aria-label="Informar a data de entrada na empresa"']) expect(manager).toContain(t);
+    for (const t of ['Sem squad', 'Sem data de entrada', 'aria-label="Informar a data de entrada na empresa"']) expect(manager).toContain(t);
     expect(html(pd, 'p')).not.toContain('<dl');
   });
   it('a posição aparece quando o cargo diz outra coisa', () => {

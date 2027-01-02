@@ -5,6 +5,7 @@ import { LongText } from '@/components/ds/LongText';
 import { RadioPills } from '@/components/ds/RadioPills';
 import { firstName } from '@/lib/format';
 import type { PersonPosition, PositionView } from '@/lib/positions';
+import { request } from '@/components/net/request';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
 
@@ -31,7 +32,7 @@ export function PersonPositionDeck({ projectId, person, positions, current, star
   const submit = async () => {
     setBusy(true);
     try {
-      const r = await fetch(`/api/projects/${projectId}/people/${person.id}/position`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ levelId: level?.id ?? null }) });
+      const r = await request(`/api/projects/${projectId}/people/${person.id}/position`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ levelId: level?.id ?? null }) });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) { setError(data.error ?? 'Não deu para salvar. Tente de novo.'); return; }
       onSaved(position?.id ?? null, level?.id ?? null);
