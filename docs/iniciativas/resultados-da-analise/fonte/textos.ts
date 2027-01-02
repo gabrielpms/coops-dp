@@ -1,14 +1,18 @@
 import { stat } from '@/components/ecosystem/meta';
 import type { Frente, Resultados } from '@/lib/agent/schemas';
+import { descartado, type Reanalise } from './reanalise';
 import { pad2, plural } from '@/lib/format';
 
 export type Categoria = 'prioridades' | 'usabilidade' | 'metricas' | 'estrategia';
-type Meta = { nome: string; pergunta: string; /** chave no resultado; Prioridades vem da consolidação */ frente?: Frente; /** número grande da pilha e o que ele mede */ numero: (r: Resultados) => [string, string]; stats: (r: Resultados, veredito: Record<string, string>) => [string, string][] };
+/** Sem os descartados. */
+const conta = (l: unknown[], pre: string, rean: Reanalise) => l.filter((_, i) => !descartado(rean, pre + i)).length;
+const era = (k: Categoria, rean: Reanalise) => (rean.notas?.[k] != null ? ` · era ${rean.notas[k]}` : '');
+type Meta = { nome: string; pergunta: string; /** chave no resultado; Prioridades vem da consolidação */ frente?: Frente; /** número grande da pilha e o que ele mede */ numero: (r: Resultados, rean: Reanalise) => [string, string]; stats: (r: Resultados, veredito: Record<string, string>, rean: Reanalise) => [string, string][] };
 export const CATEGORIAS: Record<Categoria, Meta> = {
-  prioridades: { nome: 'Prioridades', pergunta: 'O que fazer primeiro?', numero: (r) => { const n = r.consolidar!.prioridades.length; return [pad2(n), plural(n, 'PRIORIDADE', 'PRIORIDADES')]; }, stats: (r) => [stat(r.consolidar!.prioridades.length, 'prioridade', 'prioridades'), stat(r.consolidar!.proximosPassos.length, 'próximo passo', 'próximos passos')] },
-  usabilidade: { nome: 'Usabilidade', pergunta: 'É fácil de usar?', frente: 'heuristica', numero: (r) => [String(r.heuristica!.score), 'FACILIDADE / 100'], stats: (r) => [[String(r.heuristica!.score), 'de 100 em facilidade de uso'], stat(r.heuristica!.achados.length, 'achado', 'achados')] },
-  metricas: { nome: 'Métricas', pergunta: 'O que medir?', frente: 'metricas', numero: (r) => { const n = r.metricas!.pontos.length; return [pad2(n), plural(n, 'PONTO', 'PONTOS')]; }, stats: (r) => [stat(r.metricas!.pontos.length, 'ponto', 'pontos'), stat(r.metricas!.lacunas.length, 'lacuna', 'lacunas')] },
-  estrategia: { nome: 'Estratégia', pergunta: 'Resolve o problema certo?', frente: 'estrategia', numero: (r) => [String(r.estrategia!.score), 'MATURIDADE / 100'], stats: (r, v) => [[String(r.estrategia!.score), `de 100 em maturidade · ${v[r.estrategia!.problema.veredito]}`], stat(r.estrategia!.gaps.length, 'gap', 'gaps')] },
+  prioridades: { nome: 'Prioridades', pergunta: 'O que fazer primeiro?', numero: (r, x) => { const n = conta(r.consolidar!.prioridades, 'p', x); return [pad2(n), plural(n, 'PRIORIDADE', 'PRIORIDADES')]; }, stats: (r, _v, x) => [stat(conta(r.consolidar!.prioridades, 'p', x), 'prioridade', 'prioridades'), stat(r.consolidar!.proximosPassos.length, 'próximo passo', 'próximos passos')] },
+  usabilidade: { nome: 'Usabilidade', pergunta: 'É fácil de usar?', frente: 'heuristica', numero: (r) => [String(r.heuristica!.score), 'FACILIDADE / 100'], stats: (r, _v, x) => [[String(r.heuristica!.score), `de 100 em facilidade de uso${era('usabilidade', x)}`], stat(conta(r.heuristica!.achados, 'h', x), 'achado', 'achados')] },
+  metricas: { nome: 'Métricas', pergunta: 'O que medir?', frente: 'metricas', numero: (r, x) => { const n = conta(r.metricas!.pontos, 'm', x); return [pad2(n), plural(n, 'PONTO', 'PONTOS')]; }, stats: (r, _v, x) => [stat(conta(r.metricas!.pontos, 'm', x), 'ponto', 'pontos'), stat(r.metricas!.lacunas.length, 'lacuna', 'lacunas')] },
+  estrategia: { nome: 'Estratégia', pergunta: 'Resolve o problema certo?', frente: 'estrategia', numero: (r) => [String(r.estrategia!.score), 'MATURIDADE / 100'], stats: (r, v, x) => [[String(r.estrategia!.score), `de 100 em maturidade${era('estrategia', x)} · ${v[r.estrategia!.problema.veredito]}`], stat(conta(r.estrategia!.gaps, 'e', x), 'gap', 'gaps')] },
 };
 export const rodou = (r: Resultados, k: Categoria) => { const f = CATEGORIAS[k].frente; return !!(f ? r[f] : r.consolidar); };
 export const motivo = (r: Resultados, k: Categoria) => { const f = CATEGORIAS[k].frente, w = f && r.skipped?.[f]; return w === 'DESLIGADA' ? 'Não analisada: estava desligada em Integrações, pelo manager do projeto.' : w === 'SEM_TELAS' ? 'Não analisada: não havia telas que o Claude conseguisse abrir.' : 'Não fez parte desta análise.'; };

@@ -17,6 +17,10 @@ Nossa leitura: a tela abre pelas categorias da análise, cada uma com um resumo 
 
 Nossa leitura: a estrutura fica, e a tela passa a ser montada com os componentes reais, sem peça parecida nem variação própria. O protótipo da rodada 2 imitava o CSS e criou peças que não existem: pilha larga, carta da prioridade 1, linha de lista, miniatura da tela, carta pequena, troca de categoria e medidor.
 
+**Rodada 4 (Gabriel, 01/01/2027, sobre o detalhe da rodada 3):** "Os botoes de anterior e proximo estao estranhos. Alem disso falta a opcao e fornecer mais contexto pra uma re-analise do ponto contestado"
+
+Nossa leitura: (a) o rodapé da carta em foco precisa ser redesenhado. Em 390 px ele corta o texto e a imagem com uma faixa chapada, o "Anterior" apagado parece defeito, a contagem aparece duas vezes ("Achado 1 de 9" e "1 de 9") e os dois botões pesam mais que o conteúdo. O rodapé é o mesmo da carta do Ecossistema. (b) Quem discorda de um ponto escreve o que a análise não sabia, e só aquele ponto é reavaliado. É o que a skill de usabilidade do próprio Gabriel já faz ("Responder ou adicionar contexto"), e a plataforma não trouxe.
+
 ## Problema e objetivo
 
 A tela de hoje (`AnaliseClient.tsx`) abre com título, resumo, três notas, core action, suposições e, abaixo, quatro cartas grandes: Resumo, Usabilidade, Tagueamento e Leitura estratégica. Tudo o que é útil mora dentro delas.
@@ -47,6 +51,33 @@ A tela de hoje (`AnaliseClient.tsx`) abre com título, resumo, três notas, core
 - Pelo menos três soluções de fato diferentes, na tela real, em 1280 e 390 px, com um parecer cheio e um sem telas.
 - A comparação, uma recomendação e um protótipo dela.
 
+### Reanálise de um ponto (rodada 4)
+
+**O que pode receber contexto:** prioridade, achado, ponto de métrica e gap. As cartas de lista (acertos, perguntas, próximos passos) ficam de fora.
+
+**Como roda:** a análise só roda no Claude da própria pessoa, pelo conector. A plataforma guarda o contexto, e a pessoa leva o pedido ao Claude, como na análise de hoje (`ClaudeAnalysisSheet`: copiar o pedido e acompanhar). A interface não pode dar a entender que a resposta sai na hora. Dá para contextualizar vários pontos e mandar um pedido só.
+
+**Estados do ponto:**
+
+| Estado | O que a pessoa vê |
+|---|---|
+| Sem contexto | O caminho para dar contexto |
+| Contexto salvo | O texto, quem escreveu e quando, e que falta pedir a reanálise. Dá para editar e apagar |
+| Reavaliando | Que o Claude está trabalhando |
+| Mantido | O motivo, e por que o contexto não mudou o ponto |
+| Ajustado | O motivo e o que mudou, com antes e depois (ex.: gravidade crítica para média) |
+| Descartado | O motivo. O ponto continua acessível, no fim da lista, e sai das contagens |
+| Não concluída | O contexto continua salvo, e dá para pedir de novo |
+
+**Regras:**
+- Só muda o que o contexto justifica. Restrição de negócio não apaga um problema de uso: muda a recomendação (regra da skill).
+- Se o contexto afeta outro ponto, a nota ou a conclusão da categoria, a mudança aparece lá com a origem ("Ajustado pela reanálise do achado 1"). A nota mostra a anterior e a atual.
+- O histórico fica no ponto: contexto, resposta e, se a pessoa discordar de novo, outra rodada.
+- Quem tem acesso à iniciativa pode dar contexto, manager ou IC, e todos veem. Com a iniciativa encerrada, só leitura.
+- "Analisar de novo" cria outro parecer. Os contextos já dados seguem com ele como informação da mesa, para a análise não repetir o que foi descartado.
+
+**O que isso pede quando for desenvolvido** (não entra no estudo): um lugar no banco para contexto e resultado por ponto, um identificador estável para cada ponto (hoje são posições em uma lista) e um passo novo no conector para reavaliar.
+
 ## O que fica de fora
 
 - Mudar a plataforma, as skills ou o formato da análise.
@@ -62,9 +93,12 @@ A tela de hoje (`AnaliseClient.tsx`) abre com título, resumo, três notas, core
 6. Alvos de toque de 44 px e texto de 11 px ou mais no celular. Cor nunca é o único sinal de gravidade.
 7. Tudo vem do design system: o protótipo é montado com os componentes de `components/ds/` e os estilos de `styles/`, sem imitação. Peça nova só se nenhuma existente resolver, com o motivo escrito, desenhada para entrar em `components/ds/` e na página `/ds`. Cores, raios, fontes e espaços só por token.
 
+8. Anterior e próxima não cobrem nem cortam o conteúdo de um jeito que pareça defeito, e nenhum controle parece quebrado no primeiro e no último item. A contagem aparece uma vez só. A solução vale para a carta do Ecossistema também.
+9. De qualquer ponto, a pessoa acha sem procurar como dar contexto, e entende antes de escrever o que vai acontecer. O protótipo mostra todos os estados da tabela, e a lista mostra quais pontos têm contexto esperando ou foram reavaliados.
+
 ## Design
 
-Protótipo: [`prototipo.html`](prototipo.html), gerado a partir de [`fonte/`](fonte/) com os componentes e os estilos reais da plataforma. Abre em `#cheio`, `#sem-telas` ou `#limite` (10 prioridades, 15 achados, métricas desligadas, imagem removida). Cada categoria tem endereço: `#prioridades`, `#usabilidade`, `#metricas` e `#estrategia`, e também `#limite-usabilidade` ou `#sem-telas-estrategia`. Rodadas anteriores, só como histórico: [`opcoes-rodada-2.html`](opcoes-rodada-2.html) e [`opcoes.html`](opcoes.html).
+Protótipo: [`prototipo.html`](prototipo.html), gerado a partir de [`fonte/`](fonte/) com os componentes e os estilos reais da plataforma. Abre em `#cheio`, `#sem-telas` ou `#limite` (10 prioridades, 15 achados, métricas desligadas, imagem removida). Cada categoria tem endereço: `#prioridades`, `#usabilidade`, `#metricas` e `#estrategia`, e também `#limite-usabilidade` ou `#sem-telas-estrategia`. Os pontos já reavaliados estão em `#reanalise` (também `#reanalise-usabilidade` e `#reanalise-prioridades`), e a iniciativa encerrada, em `#encerrada-usabilidade`. Comparação desta rodada: [`opcoes-rodada-4.html`](opcoes-rodada-4.html). Rodadas anteriores, só como histórico: [`opcoes-rodada-2.html`](opcoes-rodada-2.html) e [`opcoes.html`](opcoes.html).
 
 ### Solução
 
@@ -72,11 +106,66 @@ A tela segue o caminho que o Ecossistema já usa: pilhas, deck aberto e carta em
 
 1. **Abertura.** Quatro pilhas, uma por categoria. Cada uma traz a pergunta que responde, o nome, um número com o que ele mede e a conclusão.
 2. **Página da categoria.** Banner com a conclusão, pílulas para trocar de categoria e as cartas do deck.
-3. **Detalhe.** Toda carta abre na carta em foco, com a tela do material ao lado e a passagem para a anterior e a próxima.
+3. **Detalhe.** Toda carta abre na carta em foco, com a tela do material ao lado, as setas para passar de uma a outra no topo e uma ação embaixo: dar mais contexto.
 
 **Topo da abertura: o título simples de hoje, e não o banner.** Montamos os dois. Com `OpenDeckBanner`, a primeira pilha vai de 787 a 1127 px no celular de 844 px, e a pessoa não lê nenhum resumo sem rolar. Com o título simples, ela vai de 489 a 829 px e cabe inteira. As páginas de categoria usam o banner, como os decks.
 
 **O que se perde:** a prioridade 1 tem o mesmo tamanho das outras, e só a ordem dá o destaque. Não há mais uma visão que junte, por tela, o que todas as categorias disseram: a tela virou filtro dentro de Usabilidade, e a carta da prioridade mostra o que foi apontado naquela tela.
+
+### Passar de carta e dar contexto (rodada 4)
+
+**Escolhida: A · Setas no topo, contexto embaixo.** As setas ficam ao lado do Fechar. A barra de baixo tem uma ação só, e é a mesma que depois serve para pedir, editar e acompanhar a reanálise.
+
+- **B · Tudo no fim da leitura** (descartada): nada cobre o texto, mas quem abre a carta não vê que pode dar contexto, e passar por 9 achados pede rolar 9 cartas.
+- **C · Setas embaixo, "Discordo" em cada trecho** (descartada): mantém o rodapé que o Gabriel estranhou, e "Discordo" repetido parece um voto.
+- **O que se perde com a A:** no celular, as setas ficam longe do polegar.
+
+**Topo da carta**
+- O nome do ponto ("Achado 5") e, embaixo, a posição na lista ("5 de 9"). A contagem aparece só aqui. O nome é o número que a análise deu; a posição acompanha o filtro ligado.
+- A passagem dá a volta: da última carta, a próxima é a primeira. Assim as duas setas estão sempre no mesmo lugar e nenhuma fica apagada ou some. As setas do teclado fazem o mesmo.
+
+**Barra de baixo**
+- Vai de ponta a ponta da carta, com um fio em cima.
+
+| Estado do ponto | O que a barra mostra |
+|---|---|
+| Sem contexto | "Discorda? Dê mais contexto" |
+| Contexto salvo | "Pedir a reanálise" e "Editar" (só para quem escreveu) |
+| Reavaliando | "Acompanhar a reanálise" |
+| Mantido, ajustado ou descartado | "Ainda discorda? Dê mais contexto" |
+| Não concluída | "Pedir de novo" e "Editar" (só para quem escreveu) |
+| Iniciativa encerrada, e cartas de "Para a conversa" | Não há barra |
+
+**Escrever o contexto**
+- A carta dá lugar a uma folha, como em "Editar carta" no Ecossistema. Ela traz o ponto, um campo de até 1.000 caracteres e, antes de salvar, o que vai acontecer.
+- Salvar volta para a carta, já com o contexto. Fechar sem salvar também volta, e o texto fica como rascunho. No app, use os rascunhos que a plataforma já tem.
+- "Apagar contexto" fica nesta folha e só vale enquanto não há resposta.
+
+**Pedir a reanálise**
+- Uma folha no arranjo de `ClaudeAnalysisSheet`: os pontos que vão, o pedido para copiar e o acompanhamento. Um pedido leva todos os pontos com contexto salvo, de todas as categorias.
+- A folha diz que dá para fechar e voltar depois. Em nenhum lugar a resposta é prometida na hora.
+- O texto do pedido chama `obter_reanalise`, que ainda não existe no conector. É o passo novo citado em "O que isso pede quando for desenvolvido".
+- O protótipo tem os botões "Simular o início" e "Simular a resposta", com o aviso de que a resposta é simulada. Eles não vão para o app. No achado 1 a resposta é "ajustado"; nos outros, "mantido", com um texto genérico.
+
+**A resposta**
+- Fica no alto da carta, no desenho das conversas da iniciativa: o contexto de quem escreveu e a resposta do Claude. Mudanças curtas vêm primeiro ("Gravidade: antes crítica, agora alta"). De texto longo, mostra só o de antes, porque o novo já está na carta.
+- As rodadas de antes ficam no fim da carta, todas à vista.
+- Um ponto que mudou por causa de outro mostra "Ajuste pela reanálise do achado 1".
+
+**Na lista, na nota e na abertura**
+- **Carta:** uma segunda etiqueta, cheia, com o estado, e o rodapé com o resumo ("Gravidade era crítica", "Falta pedir a reanálise").
+- **Descartado:** vai para o fim, tracejado, e sai das contagens.
+- **Filtro "Reanálise":** aparece quando algum ponto tem contexto ou mudou.
+- **Aviso com "Pedir a reanálise":** acima das cartas da categoria e, na abertura, abaixo das pilhas, para a primeira continuar inteira no celular.
+- **Nota:** "62 de 100 em facilidade de uso · era 54", no banner. Na pilha, "Nota 54 antes da reanálise. 2 esperam a reanálise."
+- **Conclusão que mudou:** a carta da conclusão inteira mostra a de antes e de onde veio a mudança.
+
+**Na carta do Ecossistema** (`components/ecosystem/EcoFocus.tsx`), quando for desenvolvido: as setas vão para o topo, no lugar de `Hop`; o topo mostra "Desafio" e "1 de 5"; e a barra fica só com "Editar carta". Para quem não edita, não há barra. As setas e a barra viram partes de `components/ds/FocusCard.tsx`, usadas pelas duas telas.
+
+**Com a iniciativa Abertura de detalhes** (`OpenDetail` e `FocusBody`, ainda fora da `main`):
+- "Suposições do agente" passa a ser `OpenDetail look="tag"`. Aqui ela fica no fim da abertura, porque as notas moram nas pilhas.
+- "Dê mais contexto" continua `Button`: abre uma folha para escrever, e não um detalhe.
+- O protótipo não usa `<details>` nem `aria-expanded`, então passa na regra do teste novo. `FocusBody` não tem lugar para as setas: a proposta é aceitá-las no topo dele.
 
 ### As categorias
 
@@ -93,6 +182,7 @@ A tela segue o caminho que o Ecossistema já usa: pilhas, deck aberto e carta em
 
 - **Abertura:** `app/p/[projectId]/iniciativas/[id]/analise/AnaliseClient.tsx`. Base: `ParecerClient`, em [`fonte/AnaliseClient.tsx`](fonte/AnaliseClient.tsx).
 - **Página da categoria:** rota nova `app/p/[projectId]/iniciativas/[id]/analise/[categoria]/`, como a de `ecossistema/[productId]/[deck]`. Base: `CategoriaClient`, no mesmo arquivo.
+- **Reanálise:** [`fonte/reanalise.tsx`](fonte/reanalise.tsx) tem os estados, a conversa, a folha de contexto e a folha do pedido. O objeto `simular` é só do protótipo.
 - **Textos e regras:** [`fonte/textos.ts`](fonte/textos.ts) já usa os tipos de `lib/agent/schemas.ts`. `exemplos.ts`, `stubs.tsx`, `app.tsx` e `build.cjs` só servem ao protótipo e não vão para o app.
 
 ### De onde vem cada elemento
@@ -119,12 +209,19 @@ A tela segue o caminho que o Ecossistema já usa: pilhas, deck aberto e carta em
 | Carta em foco e o X | `FocusCard` (760 px) e `FocusClose` | `components/ds/FocusCard.tsx` |
 | Topo, título, pílulas, dados e blocos do detalhe | Classes `eco-fx-*` | `components/ecosystem/EcoFocus.tsx` e os estilos dele em `styles/` |
 | Selos e itens das listas do detalhe | `Pill`, `Pills`, `Item` e `Linha`, sem mudança | `analise/AnaliseClient.tsx`, de hoje |
-| Anterior e Próxima | `Button` `outline` em `coops-fx-foot` | `components/ecosystem/EcoFocus.tsx` |
+| Setas para passar de carta | O botão de trocar de mês do calendário (`tw-calnav`), com o raio do Fechar | `components/ds/DateCalendar.tsx` |
+| Barra da ação | `Button` em `coops-fx-foot`, de ponta a ponta | `components/ds/Button.tsx`, `styles/prototype.css` |
+| Contexto e resposta | `co-talk` e `co-msg`, das conversas | `components/initiative/Conversation.tsx`, `styles/conversa.css` |
+| Folha de contexto | `BottomSheet`, `TextArea` e `Button` | `components/ds/` |
+| Folha do pedido | `BottomSheet`, com a caixa e a área do pedido de hoje | `components/initiative/ClaudeAnalysisSheet.tsx` |
+| Pontos que esperam a reanálise | `InlineNotice` `info` | `components/ds/InlineNotice.tsx` |
+| Etiqueta do estado | A etiqueta de gravidade, com fundo cheio | `EcoDeckClient.tsx` |
+| Ponto descartado | `Card` com `data-pending` | `components/ds/Card.tsx` |
 | **Imagem da tela no detalhe** | **Peça nova** | Ver abaixo |
 
 ### Peça nova: a imagem da tela
 
-É a única. Nenhum componente da plataforma mostra a imagem de um anexo: a mesa traz só o link com o nome do arquivo. Sem ela, "Tela 2" continua sendo algo que a pessoa precisa lembrar.
+É a única, e vem da rodada 3. A rodada 4 não trouxe peça nova. Nenhum componente da plataforma mostra a imagem de um anexo: a mesa traz só o link com o nome do arquivo. Sem ela, "Tela 2" continua sendo algo que a pessoa precisa lembrar.
 
 - **Nome e lugar:** `ScreenImage`, em `components/ds/ScreenImage.tsx`, com exemplo na página `/ds`.
 - **Forma:** imagem inteira, sem corte, com até 320 px de altura, raio `--r-12`, borda de 1,5 px em `--ink-900` e legenda em `--fs-13`. Só usa tokens e a borda que a carta em foco já tem.
@@ -145,7 +242,7 @@ A tela segue o caminho que o Ecossistema já usa: pilhas, deck aberto e carta em
 
 **Detalhe**
 - **Abre e fecha:** a carta nasce do elemento tocado. Esc, o X e o clique fora fecham, e o foco volta para a carta. Nada abre em drop down nem cresce no lugar.
-- **Anterior e Próxima:** pelos botões ou pelas setas do teclado, dentro do filtro ligado.
+- **Passar de carta:** pelas setas do topo ou do teclado, dentro do filtro ligado.
 - **Prioridade:** mostra o que as frentes dela apontaram na mesma tela, com o aviso de que a análise não liga cada achado a uma prioridade.
 - **Campo `tela`:** "Tela 2" e "Telas 2 e 3" encontram as imagens; com mais de uma, aparece a primeira. Texto que não casa vira selo, sem imagem.
 - **De onde vem a imagem:** dos anexos em `AgentRun.input`, na ordem em que foram enviados. **Só vale quando todas as telas são imagens.** Com PDF ou apresentação, "Tela 3" pode ser uma página: nesse caso, o filtro por tela e as imagens não aparecem. O protótipo não traz esse caso.
@@ -165,6 +262,18 @@ Feita em 01/01/2027, em 1280 e 390 px, com [`fonte/auditoria.cjs`](fonte/auditor
 | As 4 sem par nas telas visitadas | O quadrado de cor (do deck do squad), `Pill` e `Item` (da tela de análise de hoje, comparados linha a linha) e a imagem da tela, que é a peça nova |
 | Regra de `tests/tokens-escala.test.ts` aplicada à fonte | 0 valores soltos e nenhuma cor escrita à mão |
 | `npm run typecheck`, `npm test` e `next build` | Sem erros; 935 testes passaram |
+
+**Rodada 4.** O script rodou de novo nas telas que mudaram: Usabilidade, as de reanálise, as cartas em foco e as folhas.
+
+| O que foi medido | Resultado |
+|---|---|
+| Elementos lidos | 4.242, sendo 1.602 com aparência própria |
+| Valores diferentes | 91: 68 são tokens, 17 aparecem iguais na plataforma, 5 são misturas de cor de `styles/` e 1 é a fonte do pedido, copiada de `ClaudeAnalysisSheet` |
+| Combinações | 41: 32 iguais às das telas visitadas |
+| As 9 sem par | O quadrado de cor, `Pill`, `Item` e a imagem da tela, já explicados; a mensagem (`co-msg`); as duas caixas de `ClaudeAnalysisSheet`, comparadas linha a linha; e duas adaptações: a etiqueta de gravidade com borda contínua e a barra de ponta a ponta |
+| Regra de tokens, cor escrita à mão, `<details>` e `aria-expanded` na fonte | Nenhum caso |
+| Alvos de 44 px, texto de 11 px, nada fora da tela | Sem falhas em 1280 e 390 px |
+| `npm run typecheck` e `npm test` | Sem erros; 935 testes passaram |
 
 **Lado a lado com o perfil e o Ecossistema:** medidas iguais nas duas larguras.
 
@@ -204,6 +313,7 @@ Feita em 01/01/2027, em 1280 e 390 px, com [`fonte/auditoria.cjs`](fonte/auditor
 | Estratégia: gap, gravidade, tela, fonte | Carta Leitura estratégica | Carta do gap |
 | Estratégia: descrição inteira e recomendação | Carta Leitura estratégica | Carta em foco do gap |
 | Estratégia: cenários, horizontes, dicas, provocações, acertos, leituras | Carta Leitura estratégica | Estratégia, uma carta para cada |
+| Contexto e reanálise de um ponto | Não existe | Carta em foco do ponto; etiqueta na lista |
 | Suposições do agente | Drop down no topo | Carta em foco, pelo botão no fim da abertura |
 | Frente que não rodou e o motivo | Uma caixa por frente | A própria pilha, tracejada, com o motivo |
 | Data e modelo | Topo | Fim da abertura |
@@ -217,3 +327,5 @@ Feita em 01/01/2027, em 1280 e 390 px, com [`fonte/auditoria.cjs`](fonte/auditor
 - 01/01/2027: a ligação exata entre prioridade e achados e um "porquê" escrito pela análise dariam o maior ganho, mas pedem um campo novo no resultado. Fica como segundo passo, se o Gabriel quiser (PM).
 - 01/01/2027: a abertura pelas prioridades caiu. A tela abre pelas categorias com um resumo de cada uma, e os resultados vêm depois da escolha (Gabriel, rodada 2). As prioridades continuam, dentro de uma das categorias (PM).
 - 01/01/2027: rodada 3, a pedido do Gabriel: mesma estrutura, refeita só com componentes do design system. A única peça nova é a imagem da tela no detalhe (PM e designer).
+- 02/01/2027: a passagem entre cartas dá a volta. O designer escondia a seta sem destino, e na última carta sobrava um buraco ao lado do Fechar, que voltaria a parecer defeito (PM).
+- 02/01/2027: só quem escreveu edita ou apaga o contexto, e um pedido leva todos os pontos com contexto salvo (designer e PM).

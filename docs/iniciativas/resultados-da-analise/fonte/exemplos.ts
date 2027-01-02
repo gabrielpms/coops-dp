@@ -4,6 +4,7 @@
 // @ts-nocheck: dados de exemplo, sem uso no app
 import type { Resultados } from '@/lib/agent/schemas';
 import type { TelaDoMaterial } from './AnaliseClient';
+import type { Reanalise } from './reanalise';
 
 /* ============================================================
    PARECERES DE EXEMPLO, no formato de `Resultados` (lib/agent/schemas.ts).
@@ -197,9 +198,52 @@ const SVG = [
 ];
 
 const telas = (sumiu?: number): TelaDoMaterial[] => MATERIAL.map((m, i) => ({ nome: m.nome, arquivo: m.arquivo, src: i === sumiu ? null : `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 360" width="360" height="720">${SVG[i]}</svg>`)}` }));
-export const EXEMPLOS: Record<string, { results: Resultados; telas: TelaDoMaterial[] }> = {
-  cheio: { results: CHEIO, telas: telas() },
-  'sem-telas': { results: SEM_TELAS, telas: [] },
-  limite: { results: LIMITE, telas: telas(2) },
-  minimo: { results: MINIMO, telas: telas() },
+
+/* ============================================================
+   REANÁLISE: pontos em todos os estados. Textos fictícios.
+   ============================================================ */
+const J = { autor: 'Joana Reis', meu: true }, M = { autor: 'Marina Gestora', meu: false }, d = (n) => `2026-12-${n}T15:00:00.000Z`;
+const AJUSTE_H0 = {
+  texto: 'A exigência dos 14 dados explica por que eles estão ali, mas não muda o esforço de preencher tudo em uma tela só. O problema continua, com gravidade menor, e a recomendação deixa de sugerir que algum campo saia.',
+  antes: CHEIO.heuristica.achados[0].recomendacao,
+  agora: 'Manter os 14 dados e dividir em três etapas curtas: quem é você, onde mora e trabalho e renda. Dizer no começo de cada etapa que o dado é uma exigência do regulador, mostrar o progresso e salvar a cada etapa.',
+};
+const AJUSTE_P2 = { antes: CHEIO.consolidar.prioridades[2].item, agora: 'Explicar em cada etapa por que os dados são obrigatórios, com o texto validado por Compliance.' };
+/** O que muda no parecer quando a resposta do achado 1 chega. Serve ao protótipo e ao exemplo pronto. */
+export const aplicarH0 = (r, rean, quando) => {
+  const x = structuredClone(r), y = structuredClone(rean);
+  Object.assign(x.heuristica.achados[0], { severidade: 'ALTO', recomendacao: AJUSTE_H0.agora });
+  x.heuristica.score = 58; y.notas = { ...y.notas, usabilidade: 54 };
+  x.consolidar.prioridades[2].item = AJUSTE_P2.agora; x.consolidar.prioridades[2].tipo = 'CORRECAO';
+  Object.assign(y.pontos.h0.rodadas.at(-1), { estado: 'AJUSTADO', resposta: { quando, texto: AJUSTE_H0.texto, mudou: [['Gravidade', 'crítica', 'alta'], ['Recomendação', AJUSTE_H0.antes]] } });
+  y.pontos.p2 = { rodadas: y.pontos.p2?.rodadas ?? [], origem: { de: 'Achado 1', texto: 'A lista de dados obrigatórios já está definida. A decisão com Compliance sai, e o que resta é explicar o motivo para quem preenche.', mudou: [['Prioridade', AJUSTE_P2.antes], ['Tipo', 'decisão do time', 'correção']] } };
+  return { results: x, rean: y };
+};
+const REANALISE = (() => {
+  const base: Reanalise = { pontos: {
+    h0: { rodadas: [{ ...J, quando: d(29), estado: 'SALVO', contexto: 'Os 14 campos são exigidos pelo regulador para abrir conta de pagamento. Compliance já confirmou que nenhum pode sair.' }] },
+    h1: { rodadas: [{ ...J, quando: d(29), estado: 'DESCARTADO', contexto: 'A validação por campo já existe no aplicativo. O material enviado era de uma versão antiga.', resposta: { quando: d(30), texto: 'Com a validação por campo já no ar, o erro não aparece mais só no fim. O achado descrevia a versão antiga e deixa de valer.' } }] },
+    h2: { rodadas: [
+      { ...J, quando: d(28), estado: 'MANTIDO', contexto: 'O fornecedor da câmera já mostra um contorno para encaixar o documento.', resposta: { quando: d(28), texto: 'O contorno ajuda no enquadramento, mas não fala de reflexo, de capa nem de qual lado vem primeiro. O achado continua.' } },
+      { ...M, quando: d(30), estado: 'MANTIDO', contexto: 'O fornecedor também recusa a foto escura na hora.', resposta: { quando: d(30), texto: 'A recusa na hora evita parte das fotos ruins, mas a pessoa só descobre o que fazer depois de errar. A recomendação de orientar antes de abrir a câmera continua igual.' } } ] },
+    h3: { rodadas: [{ ...J, quando: d(30), estado: 'SALVO', contexto: 'A operação se comprometeu com resposta em até 1 dia útil, por push e por e-mail.' }] },
+    h4: { rodadas: [{ ...M, quando: d(30), estado: 'REAVALIANDO', contexto: 'Renda e profissão definem o limite inicial da conta. Não é avaliação de crédito.' }] },
+    h5: { rodadas: [{ ...J, quando: d(29), estado: 'FALHOU', contexto: 'A selfie só é pedida quando o documento é antigo. Para a maioria das pessoas, ela não aparece.' }] },
+    p3: { rodadas: [{ ...M, quando: d(30), estado: 'SALVO', contexto: 'O prazo de 1 dia útil já foi aprovado pela operação.' }] },
+  } };
+  const r = aplicarH0(CHEIO, base, d(30));
+  r.results.heuristica.score = 62; // o achado 2 descartado também pesa na nota
+  const antes = r.results.heuristica.resumo;
+  r.results.heuristica.resumo = 'O fluxo tem boa hierarquia visual e uma ação principal clara em cada tela, mas concentra o esforço em um único ponto. A Tela 2 pede 14 informações de uma vez. Todas são exigidas pelo regulador, então o caminho é dividir e explicar, e não cortar. Quem passa por ela encontra orientação insuficiente na hora da foto e, no fim, uma espera sem prazo.';
+  r.rean.conclusoes = { usabilidade: { antes, de: 'Achado 1' } };
+  return r;
+})();
+const SEM: Reanalise = { pontos: {} };
+export const EXEMPLOS: Record<string, { results: Resultados; telas: TelaDoMaterial[]; rean: Reanalise }> = {
+  cheio: { results: CHEIO, telas: telas(), rean: SEM },
+  'sem-telas': { results: SEM_TELAS, telas: [], rean: SEM },
+  limite: { results: LIMITE, telas: telas(2), rean: SEM },
+  minimo: { results: MINIMO, telas: telas(), rean: SEM },
+  reanalise: { ...REANALISE, telas: telas() },
+  encerrada: { results: REANALISE.results, rean: { ...REANALISE.rean, pontos: { ...REANALISE.rean.pontos, h4: { rodadas: [{ ...REANALISE.rean.pontos.h4.rodadas[0], estado: 'SALVO' }] } }, encerrada: true }, telas: telas() },
 };
