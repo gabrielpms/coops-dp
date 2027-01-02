@@ -45,6 +45,8 @@ export default async function PessoaPage({ params }: { params: Promise<{ project
   const healthPrev = healthLast ? healthRows.find((h) => h.cycle !== healthLast.cycle) ?? null : null;
   const skills = project.skills.map((s) => ({ name: s.name, self: ratings.find((r) => r.skillId === s.id)?.selfScore ?? 0 }));
   const rated = skills.filter((s) => s.self > 0);
+  // a carta do Brain gym fala do mesmo grupo que o número dela conta: em andamento; senão, na fila; senão, o mais recente
+  const studying = study.filter((s) => s.progress > 0 && s.progress < s.total), queued = study.filter((s) => s.progress === 0), latest = studying[0] ?? queued[0] ?? study[0];
   return (
     <ProfileClient
       user={{ name: user.name, email: user.email, role: user.role, avatar: user.avatar as any }}
@@ -54,7 +56,7 @@ export default async function PessoaPage({ params }: { params: Promise<{ project
       isOwn={isOwn} isManager={isManager} squadOptions={squadOptions}
       powerUps={powerUps.map((p) => ({ id: p.id, type: p.type, name: p.name, skill: p.skill ?? '', frequency: p.frequency ?? '', progress: p.progress }))}
       skillsSummary={{ cycle, total: skills.length, top: rated.slice(0, 3), avg: rated.length ? rated.reduce((a, s) => a + s.self, 0) / rated.length : 0, rated: rated.length }}
-      studySummary={{ pendingSuggestions, total: study.length, active: study.filter((s) => s.progress < s.total).length, latest: study[0] ? { title: study[0].title, type: study[0].type, pct: Math.round((study[0].progress / study[0].total) * 100) } : null }}
+      studySummary={{ pendingSuggestions, total: study.length, active: studying.length, queued: queued.length, latest: latest ? { title: latest.title, type: latest.type, pct: Math.round((latest.progress / latest.total) * 100) } : null }}
       deliverySummary={{ total: deliveries.length, delivered: deliveries.filter((d) => d.status === 'ENTREGUE').length, ongoing: deliveries.filter((d) => d.status === 'EM_ANDAMENTO').length, paused: deliveries.filter((d) => d.status === 'PAUSADA').length, latest: deliveries[0] ? { title: deliveries[0].title } : null }}
       journeySummary={{ done: cycleProgress(objectivesOf(goalsAll)).reached, focos: focos.map((x) => x.title),  total: goalsAll.length, goals: objectivesOf(goalsAll).length, avg: cycleProgress(objectivesOf(goalsAll)).percent, first: goalsAll[0]?.title ?? null, carry: carry?.cycle && carry.goals.length ? carryTitle(carry.goals.length, carry.cycle) : null }}
       healthLocked={!healthSeen.canSee} healthLeader={healthSeen.leader}

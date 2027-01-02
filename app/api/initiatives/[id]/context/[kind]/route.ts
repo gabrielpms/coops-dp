@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
 import { fail, isResponse, json, parse } from '@/lib/api/http';
-import { openInitiativeAccess } from '@/lib/initiatives';
+import { travar, TX } from '@/lib/initiativeClose';
+import { closedFail, isClosed, NAO_ENCONTRADA, openInitiativeAccess } from '@/lib/initiatives';
 import { removeObject, storageConfigured } from '@/lib/storage';
 import { CONTEXT_KINDS, contextCardSchema } from '@/lib/validation';
 
@@ -15,8 +16,13 @@ export async function PUT(req: Request, { params }: Ctx) {
   if (!ctx.initiative.tableOpenedAt) return fail(409, 'Abra a mesa antes de adicionar cartas.');
   const body = await parse(req, contextCardSchema);
   if (isResponse(body)) return body;
-  await db.contextCard.upsert({ where: { initiativeId_kind: { initiativeId: id, kind } }, create: { initiativeId: id, kind, ...body }, update: body });
-  return json({ ok: true });
+  return db.$transaction(async (tx) => {
+    const i = await travar(tx, id);
+    if (!i) return fail(404, NAO_ENCONTRADA);
+    if (isClosed(i)) return closedFail();
+    await tx.contextCard.upsert({ where: { initiativeId_kind: { initiativeId: id, kind } }, create: { initiativeId: id, kind, ...body }, update: body });
+    return json({ ok: true });
+  }, TX);
 }
 
 /** "Tirar da mesa". */

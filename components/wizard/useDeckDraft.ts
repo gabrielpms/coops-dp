@@ -22,12 +22,12 @@ export function useDeckDraft<T>({ scope, entityId, empty, draft, last, onDraftCh
   // a função do pai pode mudar a cada renderização: guardada em ref para não realimentar o salvamento
   const notify = useRef(onDraftChange);
   notify.current = onDraftChange;
-  const held = useRef(false);
+  const held = useRef(false), gone = useRef(false); // gone: a iniciativa do rascunho foi excluída
   const save = useCallback((f: T, s: number) => {
     if (!persist) return;
     notify.current?.({ form: f, step: s });
-    if (held.current) return;
-    trackDraft(fetch('/api/drafts', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ scope, entityId, payload: { form: f, step: s } }) })).catch(() => {});
+    if (held.current || gone.current) return;
+    trackDraft(fetch('/api/drafts', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ scope, entityId, payload: { form: f, step: s } }) })).then((r) => { if (r.status === 404) gone.current = true; }).catch(() => {});
   }, [scope, entityId, persist]);
 
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

@@ -20,6 +20,7 @@ Ordem revista com a [lente estratégica do PM](../.claude/skills/produto/estrate
 | Ordem | Atividade | O que muda | Tamanho | Depende de | Evidência |
 |---|---|---|---|---|---|
 | 1 | **Segurança e privacidade antes do beta** | Termos de uso, política de privacidade e aceite no cadastro. Obrigatória antes de receber gente de fora. Já entregues: os ajustes de segurança (`limites-e-acesso`) e baixar e excluir os próprios dados (`dados-da-pessoa`). | Pequeno | Dados do responsável e revisão de um advogado | `docs/PRD-Coops.md`, item sobre LGPD, e a revisão de segurança, que não fica no repositório |
+| 2 | **Brain gym avisa quando não salvou** | Se o servidor falha ao salvar uma anotação ou ao remover um conteúdo, a tela avisa e mantém o que a pessoa escreveu. Hoje a carta fecha como se tivesse dado certo, e a anotação se perde. | Pequeno | | Aprovado pelo Gabriel em 01/01/2027; QA de "Pessoa ligada a posição e nível"; `saveNotes` e `remove` em `BrainGymClient.tsx` |
 
 ### Durante o beta
 
@@ -27,8 +28,7 @@ Melhoram o uso, mas não impedem a abertura.
 
 | Ordem | Atividade | O que muda | Tamanho | Depende de | Evidência |
 |---|---|---|---|---|---|
-| 2 | **Pessoa ligada a posição e nível** | Cada pessoa ganha uma posição e um nível, e o perfil mostra o que falta para o próximo. O IC e o manager veem a mesma coisa. | Médio | | Decisão do Gabriel em 27/12/2026; `docs/iniciativas/posicoes-e-niveis/especificacao.md`, que deixou isso de fora |
-| 3 | **O ano da pessoa em uma linha do tempo** | Saúde, power ups, estudos e promoções da pessoa em uma linha só, como a landing já mostra. Hoje é preciso abrir um deck por vez. A saúde só aparece para quem pode vê-la. | Médio | | Decisão do Gabriel em 27/12/2026; bloco "O que mudou desde a última conversa?" da landing |
+| 3 | **Pessoa ligada a posição e nível** | Cada pessoa ganha uma posição e um nível, e o perfil mostra o que falta para o próximo. O IC e o manager veem a mesma coisa. | Médio | | Decisão do Gabriel em 27/12/2026; `docs/iniciativas/posicoes-e-niveis/especificacao.md`, que deixou isso de fora |
 | 4 | **Avatares animados na plataforma** | Estudo, pedido pelo Gabriel: levar para os avatares da plataforma a animação da hero da landing quando o mouse passa por cima (olhar, sorriso, leve movimento da cabeça). O estudo mostra onde ela ajuda e onde atrapalha (cabeçalho, cartas do Time, banner do perfil, listas com muita gente), como fica no celular e com movimento reduzido, e o peso em telas cheias. Sai com um protótipo para ele escolher. | Médio | | Pedido do Gabriel em 26/12/2026; `docs/iniciativas/landing-refino/prototipo.html`; `components/avatar/avatarSvg.ts` precisa ter cabeça, olhos e boca em camadas |
 | 5 | **Sugerir conteúdo direto da skill com nota baixa** | O manager dá a nota em Skills e já indica dali o que estudar, com a sugestão ligada à skill. Hoje precisa ir ao Brain gym. | Pequeno | | Aprovado pelo Gabriel em 01/01/2027; `docs/iniciativas/sugerir-conteudo/especificacao.md` |
 | 6 | **A novidade abre o registro certo** | A Novidade de um comentário leva ao registro comentado. Hoje abre a lista de Eventos, e a pessoa procura qual foi. | Pequeno | | Aprovado pelo Gabriel em 01/01/2027; QA das Novidades |
@@ -60,6 +60,7 @@ Melhoram o uso, mas não impedem a abertura.
 
 ## Feitas
 
+- **O ano da pessoa em uma linha do tempo**: uma etiqueta no perfil abre a lista do que mudou desde a última conversa e no resto do ano. [Especificação](iniciativas/linha-do-tempo/especificacao.md).
 - **Avisar quando um cancelamento tira ou pausa a entrega**: quem perde a entrega do perfil, ou fica com ela pausada, recebe uma Novidade. [Especificação](iniciativas/aviso-de-cancelamento/especificacao.md).
 - **Contar os sinais de uso**: uma tela soma check-ins, combinados retomados e iniciativas com resultado, mês a mês. [Especificação](iniciativas/sinais-de-uso/especificacao.md).
 - **Toque e leitura no celular**: botões e textos em tamanho confortável. [Especificação](iniciativas/toque-no-celular/especificacao.md).

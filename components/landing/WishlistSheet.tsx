@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { WISH_CHANNELS, WISH_ROLES, WISH_TEAM_SIZES, EMAIL_RE, type WishRole } from '@/lib/validation';
+import { trapTab } from '../ds/trapTab';
 import { useCena } from '../avatar/AvatarVivo';
 import { NINA, PESSOA_DO_PAPEL, ROLE_OPTIONS } from './data';
 import { Cara } from './pecas';
@@ -9,7 +10,10 @@ const LS = 'coops.wishlist';
 type Form = { name: string; email: string; role: WishRole | null; teamSize: string; focus: number; pains: number[]; channels: number[]; beta: boolean; consent: boolean };
 /** Pedido para abrir a lista. `papel` já vem marcado; null = a pessoa escolhe. */
 export type Pedido = { papel: WishRole | null };
-const SEM_PAPEL = 'Escolha o seu papel para entrar na lista.', SEM_ACEITE = 'Marque o aceite de comunicações para entrar na lista.', SEM_EMAIL = 'Precisamos de um e-mail válido.';
+/** o que falta preencher, na ordem da tela */
+const FALTA = { email: 'Precisamos de um e-mail válido.', papel: 'Escolha o seu papel para entrar na lista.', aceite: 'Marque o aceite de comunicações para entrar na lista.' };
+type Campo = keyof typeof FALTA;
+const ALVO: Record<Campo, string> = { email: '#wl-email', papel: '#wl-papeis button', aceite: '#wl-aceite' };
 const ETAPAS = [['Beta fechado', 'Primeiras mesas, com times escolhidos a dedo.'], ['Beta aberto', 'Novas ondas a cada mês, por ordem da lista.'], ['Lançamento', 'Quem está na lista entra antes e com power up.']];
 
 const VAZIO: Form = { name: '', email: '', role: null, teamSize: WISH_TEAM_SIZES[0], focus: 0, pains: [], channels: [0], beta: true, consent: false };
@@ -18,15 +22,15 @@ const guardado = (): { email?: string; token?: string } => { try { return JSON.p
 const useAntesDePintar = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 /** Uma pergunta respondida com botões. */
-function Escolhas({ id, titulo, itens, on, escolhe }: { id: string; titulo: string; itens: readonly string[]; on: (i: number) => boolean; escolhe: (i: number) => void }) {
+function Escolhas({ id, titulo, itens, on, escolhe, erro }: { id: string; titulo: string; itens: readonly string[]; on: (i: number) => boolean; escolhe: (i: number) => void; /** id da mensagem que fala desta pergunta */ erro?: string }) {
   return (
     <div className="campo"><span className="rot" id={id}>{titulo}</span>
-      <div className="chips" role="group" aria-labelledby={id}>{itens.map((x, i) => <button key={x} className="chip" type="button" aria-pressed={on(i)} onClick={() => escolhe(i)}><span>{x}</span></button>)}</div>
+      <div className="chips" role="group" aria-labelledby={id}>{itens.map((x, i) => <button key={x} className="chip" type="button" aria-pressed={on(i)} aria-describedby={i ? undefined : erro} onClick={() => escolhe(i)}><span>{x}</span></button>)}</div>
     </div>
   );
 }
-const Aceite = ({ on, muda, obrigatorio, children }: { on: boolean; muda: () => void; obrigatorio?: boolean; children: ReactNode }) => (
-  <label className="marca-ok"><input type="checkbox" id={obrigatorio ? 'wl-aceite' : 'wl-beta'} checked={on} aria-required={obrigatorio} onChange={muda} />{children}</label>
+const Aceite = ({ on, muda, obrigatorio, erro, children }: { on: boolean; muda: () => void; obrigatorio?: boolean; erro?: string; children: ReactNode }) => (
+  <label className="marca-ok"><input type="checkbox" id={obrigatorio ? 'wl-aceite' : 'wl-beta'} checked={on} aria-required={obrigatorio} aria-invalid={erro ? true : undefined} aria-describedby={erro} onChange={muda} />{children}</label>
 );
 
 /** Lista de espera. Fica montada com a página, para o que a pessoa digitou continuar ali se ela fechar e abrir de novo. */
@@ -34,6 +38,7 @@ export function WishlistSheet({ pedido, onClose }: { pedido: Pedido | null; onCl
   const [f, setF] = useState<Form>(VAZIO);
   const [sent, setSent] = useState(false);
   const [err, setErr] = useState('');
+  /** campos com a mensagem à vista; `foco` é o que recebeu o foco, o único anunciado */ const [falta, setFalta] = useState<{ campos: Campo[]; foco?: Campo }>({ campos: [] });
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   /** saída da lista: a pergunta na tela, ou já fora */ const [saida, setSaida] = useState<'pergunta' | 'fora' | null>(null);
@@ -47,14 +52,25 @@ export function WishlistSheet({ pedido, onClose }: { pedido: Pedido | null; onCl
     const el = ref.current!;
     if (!pedido) return;
     if (!sent && pedido.papel && pedido.papel !== f.role) { set({ role: pedido.papel, focus: 0, pains: [] }); }
-    setErr(''); setSaida(null);
+    setErr(''); setFalta({ campos: [] }); setSaida(null);
     const ov = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
     if (!el.open) el.showModal();
     el.scrollTop = 0;
     return () => { document.documentElement.style.overflow = ov; };
     // só quando a lista abre: depois disso, quem manda no papel é a pessoa
   }, [pedido]);
-  useAntesDePintar(() => { if (foco.current) { ref.current?.querySelector<HTMLElement>(foco.current)?.focus(); foco.current = null; } }, [sent, saida]);
+  useAntesDePintar(() => {
+    if (!foco.current) return;
+    const el = ref.current?.querySelector<HTMLElement>(foco.current); foco.current = null;
+    el?.focus();
+    el?.closest('[data-campo]')?.scrollIntoView({ block: 'center', behavior: 'instant' }); // só o foco pode deixar a mensagem abaixo da borda
+  }, [sent, saida, falta]);
+  useEffect(() => {
+    if (!aberta) return;
+    const tab = (e: KeyboardEvent) => trapTab(e, ref.current);
+    document.addEventListener('keydown', tab);
+    return () => document.removeEventListener('keydown', tab);
+  }, [aberta]);
 
   // Reabrir no mesmo navegador traz as respostas de volta (e-mail + token guardados).
   useEffect(() => {
@@ -72,12 +88,17 @@ export function WishlistSheet({ pedido, onClose }: { pedido: Pedido | null; onCl
   }, [aberta]);
 
   const o = f.role && ROLE_OPTIONS[f.role];
-  const recusa = (texto: string, alvo: string) => { setErr(texto); ref.current?.querySelector<HTMLElement>(alvo)?.focus(); };
+  const idErro = (c: Campo) => (falta.campos.includes(c) ? `wl-erro-${c}` : undefined);
+  const mensagem = (c: Campo) => idErro(c) && <p className="erro" id={idErro(c)} role={falta.foco === c ? 'alert' : undefined}><span>{FALTA[c]}</span></p>;
+  const corrigiu = (c: Campo) => setFalta((x) => (x.campos.includes(c) ? { ...x, campos: x.campos.filter((y) => y !== c) } : x));
   const submit = async () => {
-    if (!EMAIL_RE.test(f.email.trim())) return recusa(SEM_EMAIL, '#wl-email');
-    if (!f.role || !o) return recusa(SEM_PAPEL, '#wl-papeis button');
-    if (!f.consent) return recusa(SEM_ACEITE, '#wl-aceite');
-    setBusy(true); setErr('');
+    const campos: Campo[] = [];
+    if (!EMAIL_RE.test(f.email.trim())) campos.push('email');
+    if (!f.role || !o) campos.push('papel');
+    if (!f.consent) campos.push('aceite');
+    setErr(''); setFalta({ campos, foco: campos[0] });
+    if (campos.length || !f.role || !o) { foco.current = ALVO[campos[0]]; return; }
+    setBusy(true);
     const saved = guardado();
     try {
       const r = await fetch('/api/wishlist', {
@@ -108,7 +129,7 @@ export function WishlistSheet({ pedido, onClose }: { pedido: Pedido | null; onCl
   const canais = f.channels.length ? f.channels.map((i) => (i ? WISH_CHANNELS[i] : 'e-mail')).join(' e ') : 'e-mail';
 
   return (
-    <dialog ref={ref} className="lista" id="lista" aria-label="Lista de espera" onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) fecha(); }}>
+    <dialog ref={ref} className="lista" id="lista" aria-label="Lista de espera" onClose={() => { if (!ref.current?.open) onClose(); /* o aviso de fechar pode chegar depois de a pessoa já ter reaberto */ }} onClick={(e) => { if (e.target === e.currentTarget) fecha(); }}>
       {aberta && <>
         <div className="fecha"><button type="button" aria-label="Fechar" onClick={fecha}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
         {saida === 'fora' ? (
@@ -143,9 +164,9 @@ export function WishlistSheet({ pedido, onClose }: { pedido: Pedido | null; onCl
               <section><h3>Sobre você</h3>
                 <div className="par">
                   <div className="campo"><label htmlFor="wl-nome">Nome</label><input id="wl-nome" type="text" autoComplete="name" placeholder="Como te chamamos?" maxLength={120} value={f.name} onChange={(e) => set({ name: e.target.value })} /></div>
-                  <div className="campo"><label htmlFor="wl-email">E-mail de trabalho</label><input id="wl-email" type="email" autoComplete="email" placeholder="voce@empresa.com" maxLength={200} required aria-invalid={err === SEM_EMAIL} aria-describedby={err === SEM_EMAIL ? 'wl-erro' : undefined} value={f.email} onChange={(e) => { set({ email: e.target.value }); setErr(''); }} /></div>
+                  <div data-campo><div className="campo"><label htmlFor="wl-email">E-mail de trabalho</label><input id="wl-email" type="email" autoComplete="email" placeholder="voce@empresa.com" maxLength={200} required aria-invalid={!!idErro('email')} aria-describedby={idErro('email')} value={f.email} onChange={(e) => { set({ email: e.target.value }); setErr(''); corrigiu('email'); }} /></div>{mensagem('email')}</div>
                 </div>
-                <div id="wl-papeis"><Escolhas id="wl-papel" titulo="Seu papel" itens={WISH_ROLES.map((r) => ROLE_OPTIONS[r].nome)} on={(i) => f.role === WISH_ROLES[i]} escolhe={(i) => { if (f.role === WISH_ROLES[i]) return; set({ role: WISH_ROLES[i], focus: 0, pains: [] }); if (err === SEM_PAPEL) setErr(''); }} /></div>
+                <div id="wl-papeis" data-campo><Escolhas id="wl-papel" erro={idErro('papel')} titulo="Seu papel" itens={WISH_ROLES.map((r) => ROLE_OPTIONS[r].nome)} on={(i) => f.role === WISH_ROLES[i]} escolhe={(i) => { if (f.role === WISH_ROLES[i]) return; set({ role: WISH_ROLES[i], focus: 0, pains: [] }); corrigiu('papel'); }} />{mensagem('papel')}</div>
                 <div className="campo curto"><label htmlFor="wl-time">Tamanho do time de design</label><select id="wl-time" value={f.teamSize} onChange={(e) => set({ teamSize: e.target.value })}>{WISH_TEAM_SIZES.map((t) => <option key={t}>{t}</option>)}</select></div>
               </section>
               <section><h3>Seu interesse</h3>
@@ -157,7 +178,7 @@ export function WishlistSheet({ pedido, onClose }: { pedido: Pedido | null; onCl
               <section><h3>Novidades</h3>
                 <Escolhas id="wl-canais" titulo="Onde prefere receber o andamento?" itens={WISH_CHANNELS} on={(i) => f.channels.includes(i)} escolhe={(i) => set({ channels: toggle(f.channels, i) })} />
                 <Aceite on={f.beta} muda={() => set({ beta: !f.beta })}>Topo testar o beta e conversar 30 min com o time.</Aceite>
-                <Aceite obrigatorio on={f.consent} muda={() => { set({ consent: !f.consent }); if (err === SEM_ACEITE) setErr(''); }}>Aceito receber comunicações sobre o lançamento. Dá para sair quando quiser.</Aceite>
+                <div data-campo><Aceite obrigatorio erro={idErro('aceite')} on={f.consent} muda={() => { set({ consent: !f.consent }); corrigiu('aceite'); }}>Aceito receber comunicações sobre o lançamento. Dá para sair quando quiser.</Aceite>{mensagem('aceite')}</div>
               </section>
               {err && <p className="erro" id="wl-erro" role="alert"><span>{err}</span></p>}
               <div className="envia"><span>Leva menos de 1 minuto.</span><button className="btn sec" type="button" onClick={fecha}>Agora não</button><button className="btn" type="submit" disabled={busy}><span>{busy ? 'Enviando…' : 'Entrar na lista'}</span></button></div>
