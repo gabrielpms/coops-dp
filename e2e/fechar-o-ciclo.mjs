@@ -4,7 +4,7 @@ import { createHmac } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { PrismaClient } from '@prisma/client';
 import { placar } from './apoio/placar.mjs';
-import { aparece, esperaPronta } from './apoio/pagina.mjs';
+import { aparece, buscaSemRede, esperaPronta } from './apoio/pagina.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 if (!/127\.0\.0\.1|localhost/.test(process.env.DATABASE_URL ?? '')) { console.error('Rode só no banco descartável: source scripts/ambiente-teste.sh'); process.exit(1); }
 const BASE = process.env.BASE ?? 'http://localhost:3000', S = process.env.SHOTS ?? '/tmp/coops-fc-', SO = process.argv.slice(2);
@@ -24,7 +24,7 @@ for (const [w, p] of [[bruno, pr], [ana, pr], [caio, pr], [duda, pr], [fora, prF
 const tela = async (w, width = 1280, height = 900) => {
   const c = await b.newContext({ viewport: { width, height } }); const [name, value] = w.cookie.split(/=(.*)/s); await c.addCookies([{ name, value, url: BASE }]);
   const p = esperaPronta(await c.newPage()); p.setDefaultTimeout(15000);
-  p.on('pageerror', (e) => errors.push(`pageerror ${p.url()} ${e.message}`)); p.on('console', (m) => { if (m.type() === 'error' && !/status of (40[0-9]|500)|ERR_FAILED|ERR_INTERNET_DISCONNECTED/.test(m.text())) errors.push('console ' + m.text().slice(0, 300)); }); return p;
+  p.on('pageerror', (e) => errors.push(`pageerror ${p.url()} ${e.message}`)); p.on('console', (m) => { if (m.type() === 'error' && !/status of (40[0-9]|500)|ERR_FAILED|ERR_INTERNET_DISCONNECTED/.test(m.text()) && !buscaSemRede(p, m)) errors.push('console ' + m.text().slice(0, 300)); }); return p;
 };
 const foto = (p, n) => p.screenshot({ path: `${S}${n}.png` });
 const semRolagem = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);

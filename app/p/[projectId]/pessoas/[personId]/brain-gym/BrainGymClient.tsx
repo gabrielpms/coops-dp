@@ -36,10 +36,17 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null; invited: boolean }; projectId: string; isOwn: boolean;
   skills: { id: string; name: string }[]; items: StudyView[]; suggestions: SuggestionView[]; draft: StudyDraft | null;
 }) {
-  const { refresh } = useCoopsRouter();
+  const { refresh: reload } = useCoopsRouter();
   const [items, setItems] = useState(initial);
   const latest = useRef(initial); // sempre o valor mais recente: cliques rápidos não perdem incrementos
-  useEffect(() => { setItems(initial); latest.current = initial; }, [initial]);
+  const put = (id: string, change: Partial<StudyView>) => { latest.current = latest.current.map((x) => (x.id === id ? { ...x, ...change } : x)); setItems(latest.current); };
+  const saving = useRef(new Map<string, number>()); // conteúdo com gravação em curso e o valor que foi
+  const touched = useRef(new Set<string>()); // mexidos depois do último pedido de atualização: a lista que chega pode ser de antes do toque
+  const refresh = () => { touched.current = new Set(saving.current.keys()); reload(); };
+  useEffect(() => {
+    latest.current = initial.map((x) => { const mine = touched.current.has(x.id) ? latest.current.find((y) => y.id === x.id) : undefined; return mine ? { ...x, progress: mine.progress } : x; });
+    setItems(latest.current);
+  }, [initial]);
   const [filter, setFilter] = useState<Filter>('todos');
   const [sheet, setSheet] = useState<{ k: 'pick' } | { k: 'new'; type: StudyType } | { k: 'detail'; id: string; rect: DOMRect | null } | null>(null);
   const [draft, setDraft] = useState(d0);
@@ -107,15 +114,29 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
   const actionsOf = (s: SuggestionView) => ({ s, isOwn, busy: acting[s.id], onAct: (action: SuggestionAction) => void act(s, action) });
   const ownDesc = pending.length ? `${pending.length === 1 ? 'Uma sugestão espera' : `${pending.length} sugestões esperam`} a sua resposta. Só entra no deck o que você puser na fila, e “Agora não” aparece só para quem sugeriu.` : 'Livros, cursos e vídeos ligados às skills que você quer subir. Avance em blocos. Cursos criados como power up aparecem aqui sozinhos.';
 
-  // progresso (+/−): otimista e salvo na hora
+  // progresso (+/−): otimista e salvo na hora. Cada conteúdo grava um valor por vez, para a resposta que chega por último ser a do último toque
+  const patch = (id: string, progress: number, keepalive = false) => fetch(`/api/people/${person.id}/study/${id}`, { method: 'PATCH', keepalive, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ progress }) }).then((r) => r.ok, () => false);
+  const progressOf = (id: string) => latest.current.find((x) => x.id === id)?.progress;
   const step = async (it: StudyView, delta: number) => {
     const curItem = latest.current.find((x) => x.id === it.id) ?? it;
     const next = Math.max(0, Math.min(curItem.total, curItem.progress + delta)); if (next === curItem.progress) return;
-    const prev = latest.current; latest.current = prev.map((x) => (x.id === it.id ? { ...x, progress: next } : x)); setItems(latest.current); setNotice(null);
-    try { const r = await fetch(`/api/people/${person.id}/study/${it.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ progress: next }) }); if (!r.ok) throw new Error(); }
-    catch { latest.current = latest.current.map((x) => (x.id === it.id ? { ...x, progress: prev.find((y) => y.id === it.id)?.progress ?? x.progress } : x)); setItems(latest.current); setNotice({ severity: 'block', text: 'Não deu para salvar o progresso.' }); }
+    put(it.id, { progress: next }); touched.current.add(it.id); setNotice(null);
+    if (saving.current.has(it.id)) return; // a gravação em curso leva o valor mais recente quando terminar
+    let saved = curItem.progress; // sem gravação em curso, o que está na tela é o que o servidor confirmou
+    for (let v = next; ;) {
+      saving.current.set(it.id, v);
+      const ok = await patch(it.id, v), now = progressOf(it.id);
+      if (ok) saved = v;
+      if (now !== undefined && now !== v) { v = now; continue; }
+      saving.current.delete(it.id);
+      if (!ok) { put(it.id, { progress: saved }); setNotice({ severity: 'block', text: 'Não deu para salvar o progresso.' }); }
+      return;
+    }
   };
-  const saveNotes = async () => { if (!cur) return; await fetch(`/api/people/${person.id}/study/${cur.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ notes }) }); setItems((all) => all.map((x) => (x.id === cur.id ? { ...x, notes } : x))); setSheet(null); };
+  // fechar ou recarregar a página com um toque ainda na vez: ele vai agora
+  const leave = useRef(() => {}); leave.current = () => saving.current.forEach((v, id) => { const now = progressOf(id); if (now !== undefined && now !== v) void patch(id, now, true); });
+  useEffect(() => { const f = () => leave.current(); window.addEventListener('pagehide', f); return () => window.removeEventListener('pagehide', f); }, []);
+  const saveNotes = async () => { if (!cur) return; await fetch(`/api/people/${person.id}/study/${cur.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ notes }) }); put(cur.id, { notes }); setSheet(null); };
   const remove = async () => { if (!cur || !window.confirm(cur.fromPowerUp ? 'Este curso vem de um power up: remover aqui também remove o power up. Continuar?' : 'Remover este conteúdo do deck?')) return; await fetch(`/api/people/${person.id}/study/${cur.id}`, { method: 'DELETE' }); setSheet(null); refresh(); };
   const setTo = (it: StudyView, n: number) => { const c = latest.current.find((x) => x.id === it.id) ?? it; void step(it, (c.progress === n ? n - 1 : n) - c.progress); };
   // função, e não componente: assim os botões não são recriados a cada toque, e o foco fica

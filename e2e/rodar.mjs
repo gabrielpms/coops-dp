@@ -1,6 +1,8 @@
 // Roda os roteiros de e2e/ e resume o resultado. Para rodar todos, use o servidor de produção: o de desenvolvimento recompila as
 // páginas a toda hora e reinicia por falta de memória no meio. Ele serve para um roteiro por vez.
-//   source scripts/ambiente-teste.sh && npx next build && npx next start -p 3000
+//   source scripts/ambiente-teste.sh && npx next build && npm run start:teste
+// O start:teste segura as conexões paradas por mais tempo que um roteiro inteiro. Com os 5 s de fábrica, o servidor às vezes fecha uma conexão
+// no instante em que o roteiro a usa de novo, e ele cai com "ECONNRESET" ou "socket hang up" sem haver defeito.
 // Em outro terminal, também depois de carregar scripts/ambiente-teste.sh:
 //   node e2e/rodar.mjs                      todos
 //   node e2e/rodar.mjs time-flow convites   só esses
