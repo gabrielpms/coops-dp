@@ -62,7 +62,7 @@ export default async function PessoaPage({ params }: { params: Promise<{ project
       user={{ name: user.name, email: user.email, role: user.role, avatar: user.avatar as any }}
       project={{ id: projectId, name: project.name, skills: project.skills.map((s) => s.name) }}
       person={{ id: person.id, name: person.name, title: person.title ?? '', avatar: (person.avatar as any) ?? null, invited, mainSkill: person.mainSkill ?? '', hasAccount: !!person.userId, joinedAt: person.joinedAt?.toISOString().slice(0, 10) ?? null, squads: person.squads.filter((m) => !m.squad.deletedAt).map((m) => ({ id: m.squad.id, name: m.squad.name, color: m.squad.color, crown: m.crown })) }}
-      champions={champFrentes.map((c) => ({ id: c.id, title: c.title, pct: (c.level ?? 1) * 20, squadId: c.squad.id, squadName: c.squad.name }))}
+      champions={champFrentes.map((c) => ({ id: c.id, title: c.title, pct: (c.level ?? 1) * 20, squadId: c.squad.id, squadName: c.squad.name, canOpen: isManager || person.squads.some((m) => m.squad.id === c.squad.id) }))}
       isOwn={isOwn} isManager={isManager} squadOptions={squadOptions}
       powerUps={powerUps.map((p) => ({ id: p.id, type: p.type, name: p.name, skill: p.skill ?? '', frequency: p.frequency ?? '', progress: p.progress }))}
       skillsSummary={{ cycle, total: skills.length, top: rated.slice(0, 3), avg: rated.length ? rated.reduce((a, s) => a + s.self, 0) / rated.length : 0, rated: rated.length }}

@@ -139,7 +139,7 @@
 .pn-list b{font-size:var(--fs-15);line-height:1.5}
 .pn-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-8) var(--sp-12);padding-top:var(--sp-16);border-top:1.5px solid color-mix(in srgb,var(--ink-900) 25%,transparent)}
 .pn-foot .coops-btn{margin-left:auto}
-.pn-see{flex:1 1 100%;display:flex;align-items:center;gap:var(--sp-6);font-size:var(--fs-13);line-height:1.4}.pn-see svg{flex:none}
+.pn-see{flex:1 1 100%;display:flex;align-items:center;gap:var(--sp-6);min-width:0;overflow-wrap:anywhere;font-size:var(--fs-13);line-height:1.4}.pn-see svg{flex:none}
 .pn-link{display:inline-flex;align-items:center;min-height:44px;font-size:var(--fs-14);font-weight:600;color:var(--ink-900);text-underline-offset:3px}.pn-link:hover{color:var(--ink-900)}
 @media (prefers-reduced-motion:reduce){.pn-tag,.pn-tag>svg path{transition:none}.pn-tag:is(:hover,:active),.pn-tag:is(:hover,:focus-visible)>svg path{transform:none!important}}
 /* Deck de posição e nível (components/person/PersonPositionDeck.tsx) */
@@ -194,8 +194,8 @@
 }
 @media (max-width:374px){.hp-dupla>.hp-skill{grid-template-columns:fit-content(7.4em)}.hp-skill svg{display:none}.hp-dupla{gap:var(--sp-4)}.hp-dupla :is(.yt,.hp-info){padding-inline:var(--sp-6);gap:var(--sp-4)}}
 /* Champion, a carta em Power ups: mesma forma, na cor do champion e com seta no lugar do x */
-.hp-pu{text-decoration:none;color:var(--paper)}.hp-pu .pu-tile{background:var(--deck-brain)!important}.hp-pu>span{overflow-wrap:anywhere}.hp-pu:is(:hover,:focus-visible){border-color:var(--deck-brain)!important;color:var(--paper)}.hp-pu:focus-visible{outline:3px solid var(--deck-brain);outline-offset:2px}
-.hp-pu:is(:hover,:focus-visible) .pu-tile{animation-name:hpGlow}@keyframes hpGlow{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--deck-brain) 22%,transparent),0 0 22px color-mix(in srgb,var(--deck-brain) 75%,transparent)}}
+.hp-pu{text-decoration:none;color:var(--paper)}.hp-pu .pu-tile{background:var(--deck-brain)!important}.hp-pu>span{overflow-wrap:anywhere}.coops-pu.hp-pu:is(:hover,:focus-visible){border-color:var(--deck-brain)!important;color:var(--paper)}.coops-pu.hp-pu:focus-visible{outline:3px solid var(--deck-brain);outline-offset:2px}
+.coops-pu.hp-pu:is(:hover,:focus-visible) .pu-tile{animation-name:hpGlow}@keyframes hpGlow{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--deck-brain) 22%,transparent),0 0 22px color-mix(in srgb,var(--deck-brain) 75%,transparent)}}
 .hp-pu-vai{flex:none;width:44px;margin-right:-8px;display:flex;justify-content:center;color:var(--ink-300)}
 /* no celular, a lista é uma coluna: cartas na largura toda e sem o espaço vazio, que só completa a segunda coluna */
 @media (max-width:620px){#power-ups .hp-lista>*{flex:1 1 100%!important;max-width:none!important}#power-ups .hp-lista>.hp-vago{display:none!important}}

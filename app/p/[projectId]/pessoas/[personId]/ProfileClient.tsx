@@ -36,7 +36,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
   /** squads do projeto (só o manager recebe): alimenta a folha de squad */ squadOptions: SquadOpt[];
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; project: { id: string; name: string; skills: string[] };
   person: { id: string; name: string; title: string; hasAccount: boolean; avatar: AvatarConfig | null; invited: boolean; mainSkill: string; /** dia de entrada na empresa, AAAA-MM-DD */ joinedAt: string | null; squads: { id: string; name: string; color: string; crown: boolean }[] };
-  champions: { id: string; title: string; pct: number; squadId: string; squadName: string }[];
+  champions: { id: string; title: string; pct: number; squadId: string; squadName: string; /** quem está vendo pode abrir a frente: o manager, ou a pessoa que é do squad */ canOpen: boolean }[];
   isOwn: boolean; isManager: boolean; powerUps: PU[];
   skillsSummary: { cycle: string; total: number; top: { name: string; self: number }[]; avg: number; rated: number };
   studySummary: { /** sugestões à espera de resposta; 0 para quem não é a própria pessoa */ pendingSuggestions: number; total: number; /** em andamento, como no Brain gym */ active: number; /** na fila, com 0% */ queued: number; latest: { title: string; type: string; pct: number } | null };
@@ -135,8 +135,9 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 'var(--sp-8)' }}><h2 style={{ margin: 0, fontSize: 'var(--fs-22)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-6)' }}>Power ups<InfoTip label="O que são power ups">Ações para acelerar o desenvolvimento: mentorias, cursos, projetos paralelos e as frentes em que a pessoa é champion. Cursos aqui também entram no Brain gym, com o mesmo progresso.</InfoTip></h2></div>
           <div ref={gridRef} className="hp-lista" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-12)' }}>
             {/* as frentes abertas que a pessoa conduz: vêm do squad, e por aqui só se abrem */}
-            {champions.map((c) => (
-              <CoopsLink key={c.id} href={`/p/${project.id}/squads/${c.squadId}/frentes`} className="coops-pu hp-pu" aria-label={`Champion da frente ${c.title}, squad ${c.squadName}, ${c.pct}%. Abrir a frente`} style={puCard}>
+            {champions.map((c) => {
+              const label = `Champion da frente ${c.title}, squad ${c.squadName}, ${c.pct}%`;
+              const inside = (<>
                 <span className="pu-tile" aria-hidden="true" style={{ ...puTile, color: 'var(--ink-900)' }}><Crown /></span>
                 <span style={puText}>
                   <span style={{ ...mono(11), color: 'var(--deck-brain)' }}>CHAMPION · {c.squadName.toUpperCase()}</span>
@@ -144,9 +145,11 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
                   <span aria-hidden="true" style={{ height: 6, borderRadius: 'var(--r-3)', background: 'var(--ink-600)' }}><span style={{ display: 'block', width: `${c.pct}%`, height: 6, borderRadius: 'var(--r-3)', background: 'var(--deck-brain)' }} /></span>
                 </span>
                 <span style={{ ...mono(12, '0') }}>{c.pct}%</span>
-                <span className="hp-pu-vai" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
-              </CoopsLink>
-            ))}
+                {c.canOpen && <span className="hp-pu-vai" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>}
+              </>);
+              return c.canOpen ? <CoopsLink key={c.id} href={`/p/${project.id}/squads/${c.squadId}/frentes`} className="coops-pu hp-pu" aria-label={`${label}. Abrir a frente`} style={puCard}>{inside}</CoopsLink>
+                : <div key={c.id} role="group" className="hp-pu" aria-label={label} style={puCard}>{inside}</div>; // champion de um squad em que não está: a frente não abre para ela
+            })}
             {powerUps.map((u) => (
               <div key={u.id} data-card-id={u.id} className="coops-pu" tabIndex={0} style={puCard}>
                 <span className="pu-tile" aria-hidden="true" style={puTile}>
