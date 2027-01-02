@@ -6,7 +6,7 @@ import { matchLevelIds, nameKey } from '@/lib/positions';
 
 type Ctx = { params: Promise<{ id: string; pid: string }> };
 
-// Os níveis que continuam mantêm o id (o vínculo das pessoas vai depender dele); os que saíram são apagados.
+// Os níveis que continuam mantêm o id (o vínculo das pessoas depende dele); os que saíram são apagados.
 export async function PATCH(req: Request, { params }: Ctx) {
   const { id, pid } = await params;
   const ctx = await requireManagerOfProject(id);

@@ -151,7 +151,7 @@ for (const largura of [1280, 390]) {
     if (i === 0) await m.screenshot({ path: `${S}ciclos-${c}.png`, fullPage: true });
   }
   const perfil = await corpo(m, base(jo)); await m.screenshot({ path: `${S}perfil.png`, fullPage: true });
-  confere('perfil · skill principal e power up', /Skill principal · Entrevistas/.test(perfil) && /MENTORIA · ENTREVISTAS/i.test(perfil) && !/· PESQUISA/i.test(perfil));
+  confere('perfil · skill principal e power up', /Skill principal:\s+Entrevistas/.test(perfil) && /MENTORIA · ENTREVISTAS/i.test(perfil) && !/· PESQUISA/i.test(perfil));
   confere('Time · skill principal na carta', /Entrevistas/.test(await corpo(m, `${BASE}/p/${A.pr}/time`)));
   confere('Jornada · foco com o nome novo e o mesmo nível', await textos(jo), 'Entrevistas|Entrevistas|F:Entrevistas|O:Pesquisa|F:Entrevistas');
   confere('quem usa outra skill não muda', await textos(caio), 'Visual|Visual|F:Entrevistas|F:Entrevistas');

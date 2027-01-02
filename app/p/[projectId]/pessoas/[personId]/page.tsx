@@ -6,11 +6,19 @@ import { lowHealth } from '@/lib/signals';
 import { personYear } from '@/lib/yearLineData';
 import { projectCycle } from '@/lib/projectCycle';
 import { ProfileClient } from './ProfileClient';
+import { todayIso } from '@/lib/format';
+import { loadPersonPosition, loadPositionOptions } from '@/lib/positionData';
 import { carryTitle, pendingCarry } from '@/lib/journeyCarry';
 import { cycleProgress, parseActivities } from '@/lib/journeyProgress';
 
 /** Objetivos do ciclo com as atividades já lidas, para calcular o progresso. */
 const objectivesOf = (goals: { kind: string; progress: number; activities: unknown }[]) => goals.filter((g) => g.kind === 'OBJETIVO').map((g) => ({ progress: g.progress, activities: parseActivities(g.activities) }));
+
+/** Posição e nível. A lista de posições do projeto só sai daqui para o manager no perfil de outra pessoa. */
+const positionProps = async (projectId: string, personId: string, isOwn: boolean, isManager: boolean) => {
+  const [position, positions, count] = await Promise.all([loadPersonPosition(personId), isManager && !isOwn ? loadPositionOptions(projectId) : null, isOwn && !isManager ? db.jobPosition.count({ where: { projectId } }) : 0]);
+  return { position, positions, projectHasPositions: count > 0 };
+};
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +27,7 @@ export default async function PessoaPage({ params }: { params: Promise<{ project
   const { user, person, isOwn, isManager, invited } = await loadPersonPage(projectId, personId);
   const healthSeen = await healthAccess(personId, user.id);
   const { cycle } = await projectCycle(projectId);
-  const [squadOptions, project, powerUps, deliveries, study, ratings, draft, goalsAll, healthRows, eventsByType, lastEvent, focos, champFrentes, allGoals, pendingSuggestions, year] = await Promise.all([
+  const [squadOptions, project, powerUps, deliveries, study, ratings, draft, goalsAll, healthRows, eventsByType, lastEvent, focos, champFrentes, allGoals, pendingSuggestions, positionData, year] = await Promise.all([
     isManager && !isOwn ? db.squad.findMany({ where: { projectId, deletedAt: null }, orderBy: { createdAt: 'asc' }, select: { id: true, name: true, color: true } }) : Promise.resolve([] as { id: string; name: string; color: string }[]),
     db.project.findUniqueOrThrow({ where: { id: projectId }, include: { skills: { orderBy: { position: 'asc' } } } }),
     db.powerUp.findMany({ where: { personId, deletedAt: null }, orderBy: { createdAt: 'desc' } }),
@@ -35,6 +43,7 @@ export default async function PessoaPage({ params }: { params: Promise<{ project
     db.squadCard.findMany({ where: { deck: 'FRENTE', championPersonId: personId, deletedAt: null, status: 'ABERTA', squad: { projectId, deletedAt: null } }, orderBy: { createdAt: 'asc' }, select: { id: true, title: true, level: true, squad: { select: { id: true, name: true } } } }),
     db.journeyGoal.findMany({ where: { personId, deletedAt: null }, select: { id: true, kind: true, cycle: true, progress: true, activities: true, outcome: true, continuedFromId: true } }),
     isOwn ? db.studySuggestion.count({ where: { personId, status: 'PENDENTE' } }) : 0,
+    positionProps(projectId, personId, isOwn, isManager),
     personYear(personId, { isOwn, canSeeHealth: healthSeen.canSee }),
   ]);
   const carry = isOwn || isManager ? pendingCarry(allGoals.map((g) => ({ ...g, activities: parseActivities(g.activities) })), cycle) : null;
@@ -49,10 +58,11 @@ export default async function PessoaPage({ params }: { params: Promise<{ project
   const studying = study.filter((s) => s.progress > 0 && s.progress < s.total), queued = study.filter((s) => s.progress === 0), latest = studying[0] ?? queued[0] ?? study[0];
   return (
     <ProfileClient
+      {...positionData} today={todayIso()}
       user={{ name: user.name, email: user.email, role: user.role, avatar: user.avatar as any }}
       project={{ id: projectId, name: project.name, skills: project.skills.map((s) => s.name) }}
-      person={{ id: person.id, name: person.name, title: person.title ?? '', avatar: (person.avatar as any) ?? null, invited, mainSkill: person.mainSkill ?? '', joinedAt: person.joinedAt ? person.joinedAt.toISOString() : null, createdAt: person.createdAt.toISOString(), squads: person.squads.filter((m) => !m.squad.deletedAt).map((m) => ({ id: m.squad.id, name: m.squad.name, color: m.squad.color, crown: m.crown })) }}
-      champions={champFrentes.map((c) => ({ id: c.id, title: c.title, pct: (c.level ?? 1) * 20, squadId: c.squad.id, squadName: c.squad.name }))}
+      person={{ id: person.id, name: person.name, title: person.title ?? '', avatar: (person.avatar as any) ?? null, invited, mainSkill: person.mainSkill ?? '', hasAccount: !!person.userId, joinedAt: person.joinedAt?.toISOString().slice(0, 10) ?? null, squads: person.squads.filter((m) => !m.squad.deletedAt).map((m) => ({ id: m.squad.id, name: m.squad.name, color: m.squad.color, crown: m.crown })) }}
+      champions={champFrentes.map((c) => ({ id: c.id, title: c.title, pct: (c.level ?? 1) * 20, squadId: c.squad.id, squadName: c.squad.name, canOpen: isManager || person.squads.some((m) => m.squad.id === c.squad.id) }))}
       isOwn={isOwn} isManager={isManager} squadOptions={squadOptions}
       powerUps={powerUps.map((p) => ({ id: p.id, type: p.type, name: p.name, skill: p.skill ?? '', frequency: p.frequency ?? '', progress: p.progress }))}
       skillsSummary={{ cycle, total: skills.length, top: rated.slice(0, 3), avg: rated.length ? rated.reduce((a, s) => a + s.self, 0) / rated.length : 0, rated: rated.length }}

@@ -39,6 +39,7 @@ try {
   await confereTema('aparelho escuro: abre na escura, sem piscar', p, true, true);
   confere('a lista de espera acompanha', await (async () => { await p.click('.promessa .btn >> nth=0'); const c = await p.locator('dialog[open]').evaluate((e) => getComputedStyle(e).backgroundColor); await p.keyboard.press('Escape'); return c === 'rgb(28, 23, 48)'; })());
   await p.waitForSelector('dialog[open]', { state: 'detached' }); // com a lista aberta, o botão não recebe o foco
+  await p.waitForFunction(() => document.documentElement.style.overflow !== 'hidden'); // o aviso de fechar chega depois e devolve o foco a quem abriu: em máquina cheia, tirava o foco do botão do tema, e o Enter reabria a lista
   await p.focus(luz); await p.keyboard.press('Enter'); await p.waitForTimeout(100);
   await confereTema('o botão troca com o teclado', p, false);
   await p.reload(); await p.waitForSelector('.lp .pessoa'); await p.waitForTimeout(500);

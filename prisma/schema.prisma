@@ -255,6 +255,7 @@ model JobPosition {
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
   levels           JobLevel[]
+  people           Person[]
 
   @@index([projectId])
 }
@@ -266,6 +267,7 @@ model JobLevel {
   name             String
   order            Int // 0 = primeiro nível da carreira
   responsibilities String      @default("")
+  people           Person[]
 
   @@index([positionId])
 }
@@ -329,6 +331,13 @@ model Person {
   squadCards   SquadCard[]
   personEvents PersonEvent[]
   initiatives  InitiativeParticipant[]
+  positionId   String?
+  position     JobPosition?       @relation(fields: [positionId], references: [id], onDelete: SetNull)
+  levelId      String? // quando há nível, a posição é a dele (lib/positionData.ts, `setPersonLevel`)
+  level        JobLevel?          @relation(fields: [levelId], references: [id], onDelete: SetNull)
+
+  @@index([positionId])
+  @@index([levelId])
 }
 
 model SquadMembership {

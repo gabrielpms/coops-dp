@@ -24,13 +24,14 @@ type Deck = { kind: 'user' } | { kind: 'cycles' } | { kind: 'lead'; editing: Lea
 const plural = (n: number, a: string, b: string) => (n === 1 ? a : b);
 const pad = (n: number) => String(n).padStart(2, '0');
 
-export function AdminProjectClient({ user, project, positions, categories, looseSkills, looseItems, leaderships, squads, people, drafts, managedUsers }: {
+export function AdminProjectClient({ user, project, positions, categories, looseSkills, looseItems, leaderships, squads, people, drafts, managedUsers, initialTab = 'lid' }: {
+  /** a aba em que a tela abre */ initialTab?: Tab;
   managedUsers: ManagedUser[];
   user: UserData; project: { id: string; name: string; segment: string; indicators: string[]; competitors: string[]; cycleMonths: CycleMonths }; positions: PositionView[]; categories: CategoryView[]; looseSkills: string[]; looseItems: { id: string; name: string }[];
   leaderships: LeadershipView[]; squads: LeadSquad[]; people: LeadPerson[]; drafts: { leadership: LeadershipDraft | null; category: CategoryDraft | null; position: PositionDraft | null; pdata: ProjectDataDraft | null; udata: UserDraft | null };
 }) {
   const { go, refresh } = useCoopsRouter();
-  const [tab, setTab] = useState<Tab>('lid');
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [deck, setDeck] = useState<Deck | null>(null);
   const [dLead, setDLead] = useState(drafts.leadership);
   const [dPos, setDPos] = useState(drafts.position);
@@ -45,7 +46,7 @@ export function AdminProjectClient({ user, project, positions, categories, loose
 
   const banner: Record<Tab, { view: BannerView; title: string; desc: string; cta: { label: string; onClick: () => void } }> = {
     lid: { view: 'lid', title: 'Liderança', desc: 'Quem lidera cada time no projeto. Toque numa carta para associar squads e pessoas.', cta: { label: '+ Adicionar liderança', onClick: () => setDeck({ kind: 'lead', editing: null }) } },
-    pos: { view: 'pos', title: 'Posições e níveis', desc: 'As posições do time, os níveis de cada uma e o que cada nível entrega.', cta: { label: '+ Posição', onClick: () => setDeck({ kind: 'pos', editing: null }) } },
+    pos: { view: 'pos', title: 'Posições e níveis', desc: 'As posições do time, os níveis de cada uma e o que cada nível entrega. As pessoas veem o seu nível e o próximo.', cta: { label: '+ Posição', onClick: () => setDeck({ kind: 'pos', editing: null }) } },
     hab: { view: 'hab', title: 'Categorias de skill', desc: 'As categorias e skills que aparecem no deck de Skills de cada pessoa do projeto.', cta: { label: '+ Nova categoria', onClick: () => setDeck({ kind: 'cat', editing: null }) } },
     dados: { view: 'dados', title: 'Dados do projeto', desc: 'Segmento, indicadores-chave e concorrentes: tudo isso alimenta o deck da empresa.', cta: { label: 'Editar dados do projeto', onClick: () => setDeck({ kind: 'dados', step: 0 }) } },
   };

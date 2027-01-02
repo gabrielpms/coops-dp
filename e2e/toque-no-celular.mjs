@@ -86,10 +86,10 @@ const pilhas = a.locator('.coops-pile'), np = await pilhas.count(); confere('o p
 // ---------- decks de perguntas, carta por carta, até o resumo; os botões ficam dentro da tela também em 360 px
 const DECKS = [
   [m, `${P}/time`, 'button:has-text("+ Membro")', 'membro'], [m, `${P}/squads/${sq}/alavancas`, 'button:text-is("+ Alavanca")', 'alavanca'], [m, `${P}/squads/${sq}/desafios`, 'button:text-is("+ Desafio")', 'desafio'],
-  [m, `${P}/ecossistema`, 'button:text-is("+ Produto")', 'produto'], [m, `${P}/ecossistema/${prod}/indicadores`, 'button:text-is("+ Indicador")', 'indicador'], [m, `/admin/${pr}`, 'button:has-text("+ Posição")', 'posição'], [a, `${pes}/entregas`, 'button:text-is("+ Nova entrega")', 'entrega'],
+  [m, `${P}/ecossistema`, 'button:text-is("+ Produto")', 'produto'], [m, `${P}/ecossistema/${prod}/indicadores`, 'button:text-is("+ Indicador")', 'indicador'], [m, `/admin/${pr}`, 'button:has-text("+ Posição")', 'posição'], [m, pes, '.pn-tag', 'nível'], [a, `${pes}/entregas`, 'button:text-is("+ Nova entrega")', 'entrega'],
 ];
 await Promise.all([m, a].map(async (quem) => { for (const [p, url, botao, nome] of DECKS) { if (p !== quem) continue;
-  await p.goto(BASE + url); if (nome === 'posição') await p.click('[role=tab]:has-text("Posições e níveis")'); await p.locator(botao).first().click(); await p.waitForSelector(SHEET);
+  await p.goto(BASE + url); if (nome === 'posição') await p.click('[role=tab]:has-text("Posições e níveis")'); await p.locator(botao).first().click(); if (nome === 'nível') await p.click(`${FOCO} button:text-is("Definir posição")`); await p.waitForSelector(SHEET);
   const n = await p.locator('.wz-dots button').count(); let i = 0;
   for (; i < n; i++) {
     await mede(p, `deck de ${nome}, carta ${i + 1} de ${n}`); if (i === n - 1) break;
@@ -104,4 +104,12 @@ await Promise.all([m, a].map(async (quem) => { for (const [p, url, botao, nome] 
   confere(`deck de ${nome}: botões e traços dentro da tela em 360 px`, await p.evaluate(() => [...document.querySelectorAll('.wz-nav button')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })));
   await p.setViewportSize({ width: 390, height: 844 });
 } }));
+
+// ---------- no banner do perfil, a tag de nível e a etiqueta da conversa juntas, e a carta que o nível abre
+const nivel = (await db.jobLevel.findFirstOrThrow({ where: { name: 'Júnior', position: { projectId: pr } } })).id; confere('define o nível', (await api(m, 'PUT', `/api/projects/${pr}/people/${ana}/position`, { levelId: nivel })).ok);
+for (const [quem, p] of [['manager', m], ['pessoa', a]]) {
+  await p.goto(BASE + pes); await mede(p, `${quem}: banner com o nível e a conversa`);
+  confere(`${quem}: as duas etiquetas aparecem no banner e não se encostam`, await p.evaluate(() => { const [x, y] = ['.pn-tag', '.hp-tags .yt'].map((s) => document.querySelector(s)?.getBoundingClientRect()); return !!x && !!y && (x.bottom <= y.top || y.bottom <= x.top); }));
+  await p.locator('.pn-tag').click(); await p.waitForSelector(FOCO); await mede(p, `${quem}: carta do nível`); await p.keyboard.press('Escape'); await p.waitForSelector(FOCO, { state: 'detached' });
+}
 await fim(b, errors);

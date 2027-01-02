@@ -64,9 +64,6 @@
 .h06:hover .h06-chip{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1)}
 .h06:hover .h06-chipin{animation:h06Float 1.6s ease-in-out infinite}
 @keyframes h06Float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-.h06-pill{display:inline-block;transition:transform .45s cubic-bezier(.34,1.6,.64,1)}
-.h06:hover .h06-pill{transform:translateY(-3px) rotate(-2deg)}
-.h06:hover .h06-pill2{transform:translateY(-3px) rotate(2deg);transition-delay:.06s}
 .h06 h1{transition:letter-spacing .5s ease}
 .h06:hover h1{letter-spacing:-0.03em}
 @media (prefers-reduced-motion: reduce){.h06 *{animation:none!important;transition:none!important}}
@@ -107,3 +104,117 @@
   .coops-hd--proj .coops-hd-nav{order:3;flex:1 0 100%;box-sizing:border-box}
   .coops-hd--proj .coops-hd-nav a{flex:1;white-space:nowrap;padding:10px 8px!important;text-align:center;box-sizing:border-box;min-height:44px!important;display:flex;align-items:center;justify-content:center}
 }
+/* Tag do papel no hero e a carta em foco que ela abre (components/person/PositionTag.tsx) */
+/* O desenho da etiqueta da conversa (.yt): 34 px à vista, 44 de toque e sombra só para baixo. O raio é de pílula em uma linha e segura o nome longo em duas */
+.pn-tag{position:relative;box-sizing:border-box;max-width:100%;min-height:34px;display:inline-flex;align-items:center;gap:var(--sp-8);padding:5px 12px 5px 14px;font-family:inherit;font-size:var(--fs-14);font-weight:600;line-height:1.3;text-align:left;text-decoration:none;color:var(--ink-900);background:var(--deck-agente);border:1.5px solid var(--ink-900);border-radius:var(--r-18);box-shadow:0 3px 0 var(--ink-900);cursor:pointer;overflow-wrap:anywhere;transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease}
+.pn-tag::after{content:"";position:absolute;inset:-7px 0}
+.pn-tag:hover{color:var(--ink-900);transform:translateY(-2px);box-shadow:0 5px 0 var(--ink-900)}.pn-tag:active{transform:translateY(3px);box-shadow:none}.pn-tag:focus-visible{outline:3px solid var(--ink-900);outline-offset:2px}
+.pn-tag>svg{flex:none;width:16px;height:16px;overflow:visible}.pn-tag>svg path{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.pn-tag:is(:hover,:focus-visible)>svg path:first-child{transform:translate(1.5px,-1.5px)}.pn-tag:is(:hover,:focus-visible)>svg path:last-child{transform:translate(-1.5px,1.5px)}
+.pn-tag>span:not(.pn-mini){min-width:0}
+/* escada em miniatura: um degrau por nível (de 2 a 6), cheios até o atual */
+.pn-mini{flex:none;display:inline-flex;align-items:flex-end;gap:2px;height:14px}
+.pn-mini i{width:4px;box-sizing:border-box;border:1px solid var(--ink-900);border-radius:2px}.pn-mini i[data-on]{background:var(--ink-900)}
+/* carta em foco */
+.pn-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-12)}
+.pn-head>div{min-width:0;display:flex;flex-direction:column;gap:var(--sp-6);overflow-wrap:anywhere}
+.pn-head h2{margin:0;font-size:var(--fs-28);font-weight:800;letter-spacing:-.025em;line-height:1.1}
+.pn-head div>span:last-child{font-size:var(--fs-16);line-height:1.35}
+.pn-k{font:400 var(--fs-11)/1.4 var(--font-mono);letter-spacing:.08em;color:color-mix(in srgb,var(--ink-900) 68%,transparent)}
+.pn-path{font-size:var(--fs-12);letter-spacing:0}
+.pn-sec{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-6);overflow-wrap:anywhere}
+.pn-sec h3{margin:0;font-size:var(--fs-18);font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.pn-sec p{margin:0;font-size:var(--fs-15);line-height:1.5;white-space:pre-line}
+/* o que falta (ou o nível atual, quando não há próximo): a única parte clara da carta */
+.pn-next{box-sizing:border-box;padding:var(--sp-16);background:var(--paper);border:2px solid var(--ink-900);border-radius:var(--r-18)}
+.pn-next h3{font-size:var(--fs-22);font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.pn-sec strong{font-size:var(--fs-15);line-height:1.5}
+.pn-now{padding-inline:var(--sp-16)}
+.pn-more{padding-top:var(--sp-16);border-top:1.5px solid color-mix(in srgb,var(--ink-900) 25%,transparent)}
+/* outros níveis: as linhas do detalhe de Skills */
+.pn-list{width:100%;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--sp-8)}
+.pn-list li{display:flex;gap:var(--sp-12);padding:12px 14px;border:1.5px solid color-mix(in srgb,var(--ink-900) 30%,transparent);border-radius:var(--r-14)}
+.pn-list li>span{flex:0 0 36px;height:36px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:700 var(--fs-14)/1 var(--font-mono);border:1.5px solid var(--ink-900);border-radius:var(--r-10)}
+.pn-list li>div{min-width:0;padding-top:var(--sp-6)}
+.pn-list b{font-size:var(--fs-15);line-height:1.5}
+.pn-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-8) var(--sp-12);padding-top:var(--sp-16);border-top:1.5px solid color-mix(in srgb,var(--ink-900) 25%,transparent)}
+.pn-foot .coops-btn{margin-left:auto}
+.pn-see{flex:1 1 100%;display:flex;align-items:center;gap:var(--sp-6);min-width:0;overflow-wrap:anywhere;font-size:var(--fs-13);line-height:1.4}.pn-see svg{flex:none}
+.pn-link{display:inline-flex;align-items:center;min-height:44px;font-size:var(--fs-14);font-weight:600;color:var(--ink-900);text-underline-offset:3px}.pn-link:hover{color:var(--ink-900)}
+@media (prefers-reduced-motion:reduce){.pn-tag,.pn-tag>svg path{transition:none}.pn-tag:is(:hover,:active),.pn-tag:is(:hover,:focus-visible)>svg path{transform:none!important}}
+/* Deck de posição e nível (components/person/PersonPositionDeck.tsx) */
+.pos-kicker{font-family:var(--font-mono);font-size:var(--fs-11);letter-spacing:.08em;line-height:1.4}
+.pos-q{display:contents;overflow-wrap:anywhere}
+.pos-peek{border-radius:var(--r-14);background:var(--paper);border:1.5px solid var(--ink-900);padding:12px 14px;display:flex;flex-direction:column;gap:var(--sp-6)}
+.pos-said{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* O hero do perfil: o squad em cima, o nome e as quatro tags (ProfileClient, PositionTag e YearTag) */
+/* A linha de cima: o squad */
+.hp-top{position:relative;z-index:2;max-width:100%;min-height:20px;display:flex;align-items:center;justify-content:center}
+.h06:has(.hp-top){padding-top:28px!important}
+.hp-squad{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 var(--fs-12)/20px var(--font-mono);letter-spacing:.1em;text-transform:uppercase}
+/* Quem pode mudar o squad toca na linha toda: nome e lápis, ou "+ Squad". 32 px à vista, 44 de toque */
+.h06:has(.hp-muda){padding-top:22px!important}
+.hp-muda{position:relative;box-sizing:border-box;min-width:0;max-width:100%;min-height:32px;display:flex;align-items:center;gap:var(--sp-8);padding:4px 12px;border:1.5px solid var(--ink-900);border-radius:var(--r-pill);background:var(--lilac-200);color:var(--ink-900);font-family:inherit;font-size:var(--fs-13);font-weight:600;cursor:pointer;transition:background .2s ease}
+.hp-muda::after{content:"";position:absolute;inset:-7.5px}.hp-muda:is(:hover,:focus-visible){background:var(--paper)}.hp-muda:focus-visible{outline:3px solid var(--ink-900);outline-offset:2px}
+.hp-muda svg{flex:none;width:14px;height:14px}.hp-muda[data-sem]{border-style:dashed;background:none}
+/* As quatro tags, em duas duplas: quem é (papel e skill) e como está (conversa e tempo). De 901 px para cima, uma linha */
+.hp-tags{position:relative;width:100%;margin-top:var(--sp-6);display:flex;align-items:center;justify-content:center;gap:var(--sp-8)}
+.hp-dupla{display:contents}.hp-dupla:empty{display:none}.hp-dupla>*{flex:none}
+.hp-tags :is(.pn-tag,.yt){min-height:36px;font-size:var(--fs-15);white-space:nowrap}.hp-tags :is(.pn-tag,.yt)::after{inset:-6px 0}
+.hp-tags .pn-tag{flex:0 1 auto;min-width:0;max-width:100%;border-radius:var(--r-18)}.hp-tags .pn-tag[data-sem]{background:var(--paper)}
+/* cargo, escada e nível. Quem cede é o cargo, com reticências, até a metade da tag (ou o próprio tamanho, `--letras`, se for curto); só depois, o nível */
+.hp-papel{min-width:0;display:flex;align-items:center;gap:0 var(--sp-8);text-align:left}
+.hp-papel>*{min-width:0;display:inline-flex;align-items:center;gap:var(--sp-8)}.hp-papel>:first-child:not(:last-child){flex:0 1000000 auto;min-width:min(50%,calc(var(--letras)*.5em + .4em))}
+.hp-papel b{min-width:0;font-weight:700}.hp-papel b[data-falta]{font-weight:400}
+/* só informa: sem borda, sem sombra, sem sinal */
+.hp-info{display:inline-flex;align-items:center;min-height:36px;min-width:0;box-sizing:border-box;padding:5px 14px;border-radius:var(--r-pill);background:var(--lilac-200);font-size:var(--fs-15);font-weight:600;line-height:1.3;white-space:nowrap}
+.hp-skill{flex:0 1 auto!important;max-width:320px;gap:var(--sp-6);border-radius:var(--r-18);background:var(--deck-skills);text-align:left}.hp-skill svg{flex:none;width:14px;height:14px}
+/* o que não cabe corta na letra, com reticências: a linha nunca quebra, e não sobra vão antes da escada */
+.hp-papel b,.hp-nome,.hp-barra>span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hp-rotulo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hp-curto{display:none}
+@media (min-width:901px){.hp-tags .pn-tag{flex-shrink:5}}
+@media (max-width:1099px){
+  .hp-skill{max-width:210px}
+  .hp-longo{display:none}.hp-curto{display:inline}
+  .hp-tags :is(.pn-tag,.yt,.hp-info){font-size:var(--fs-14)}
+}
+@media (max-width:900px){
+  .h06{padding-inline:var(--sp-12)!important}
+  .hp-tags{flex-direction:column;gap:var(--sp-10)}.hp-dupla{display:flex;align-items:center;justify-content:center;gap:var(--sp-6);width:100%}
+  .hp-dupla :is(.yt,.hp-info){font-size:var(--fs-13);padding-inline:var(--sp-10);gap:var(--sp-6)}.hp-tags .yt svg{width:14px;height:14px}
+  .hp-papel{flex-wrap:wrap}.hp-papel>*{max-width:100%}
+  /* com skill: papel e skill dividem a linha, cada um com dois andares */
+  .hp-dupla:has(.hp-skill)>*{min-height:48px;font-size:var(--fs-13)}.hp-dupla:has(.hp-skill)>.pn-tag{padding-inline:var(--sp-10);gap:var(--sp-6)}.hp-dupla:has(.hp-skill)>.pn-tag::after{inset:0}
+  .hp-dupla:has(.hp-skill) .hp-papel{flex-direction:column;flex-wrap:nowrap;align-items:flex-start}
+  /* a skill quebra entre palavras, em até duas linhas, e não fica mais estreita que a palavra mais longa */
+  .hp-dupla>.hp-skill{display:grid;grid-template-columns:auto fit-content(7.2em);min-width:min-content;flex-shrink:2!important}
+  .hp-tags .hp-nome{min-width:auto;overflow:visible;white-space:normal}.hp-tags .hp-nome::before{content:"";display:block;width:6em} /* piso da coluna: um min-width aqui faria o grid ignorar a palavra longa */
+  .hp-tags .hp-nome>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:8em;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+}
+@media (max-width:374px){.hp-dupla>.hp-skill{grid-template-columns:fit-content(7.4em)}.hp-skill svg{display:none}.hp-dupla{gap:var(--sp-4)}.hp-dupla :is(.yt,.hp-info){padding-inline:var(--sp-6);gap:var(--sp-4)}}
+/* Champion, a carta em Power ups: mesma forma, na cor do champion e com seta no lugar do x */
+.hp-pu{text-decoration:none;color:var(--paper)}.hp-pu .pu-tile{background:var(--deck-brain)!important}.hp-pu>span{overflow-wrap:anywhere}.coops-pu.hp-pu:is(:hover,:focus-visible){border-color:var(--deck-brain)!important;color:var(--paper)}.coops-pu.hp-pu:focus-visible{outline:3px solid var(--deck-brain);outline-offset:2px}
+.coops-pu.hp-pu:is(:hover,:focus-visible) .pu-tile{animation-name:hpGlow}@keyframes hpGlow{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--deck-brain) 22%,transparent),0 0 22px color-mix(in srgb,var(--deck-brain) 75%,transparent)}}
+.hp-pu-vai{flex:none;width:44px;margin-right:-8px;display:flex;justify-content:center;color:var(--ink-300)}
+/* no celular, a lista é uma coluna: cartas na largura toda e sem o espaço vazio, que só completa a segunda coluna */
+@media (max-width:620px){#power-ups .hp-lista>*{flex:1 1 100%!important;max-width:none!important}#power-ups .hp-lista>.hp-vago{display:none!important}}
+/* A carta: os fatos antes do nível */
+.hp-fatos{margin:0;display:flex;flex-direction:column}
+.hp-fatos>*{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;column-gap:var(--sp-10);min-height:52px;box-sizing:border-box;border-bottom:1.5px solid color-mix(in srgb,var(--ink-900) 20%,transparent)}
+.hp-fatos>:last-child{border-bottom:0}
+.hp-fatos dt{font-size:var(--fs-13)}.hp-fatos dd{margin:0;padding:var(--sp-6) 0;min-width:0;overflow-wrap:anywhere}.hp-fatos dd:last-child:not(:nth-child(2)){padding:var(--sp-4) 0}
+.hp-fatos b{display:block;font-size:var(--fs-15);line-height:1.3}.hp-fatos small{display:block;font-size:var(--fs-13);line-height:1.35}
+.hp-fatos .coops-btn{min-width:84px}
+@media (max-width:520px){ /* no celular, o nome do fato fica em cima do valor */
+  .hp-fatos>*{grid-template-columns:minmax(0,1fr) auto;padding:var(--sp-8) 0}.hp-fatos :is(dt,dd){grid-column:1}.hp-fatos dd,.hp-fatos dd:last-child:not(:nth-child(2)){padding:0}.hp-fatos dd:nth-child(3){grid-column:2;grid-row:1/3}
+}
+/* A folha da data (components/person/JoinedSheet.tsx) */
+.hp-data{display:flex;flex-direction:column;gap:var(--sp-12);padding:var(--sp-28);border-radius:var(--r-26);background:var(--deck-agente);color:var(--ink-900);border:2px solid var(--ink-900)}
+.hp-data-conta{font-size:var(--fs-14);font-weight:600}.hp-data-conta:empty{display:none}
+.hp-data-erro{font-size:var(--fs-14);font-weight:600;color:var(--deck-jornada)}
+.hp-data-pe{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-12)}.hp-data-pe>:last-child{margin-left:auto}
+/* A barra ao rolar */
+#mb-bar .hp-barra{min-width:0;display:flex;flex-direction:column}
+#mb-bar .hp-skill{border-radius:var(--r-pill)}
+#mb-bar .hp-info{min-height:28px;padding:3px 10px;font-size:var(--fs-12)}#mb-bar .hp-info:not(.hp-skill){flex:none}

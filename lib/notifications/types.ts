@@ -1,4 +1,4 @@
-export const NOTIFICATION_TYPES = ['EVENTO', 'COMENTARIO', 'NOTA_SKILL', 'JORNADA', 'INICIATIVA', 'ENTREGA', 'PEDIDO', 'SAUDE', 'ACESSO', 'CONTA', 'SUGESTAO'] as const;
+export const NOTIFICATION_TYPES = ['EVENTO', 'COMENTARIO', 'NOTA_SKILL', 'JORNADA', 'INICIATIVA', 'ENTREGA', 'PEDIDO', 'SAUDE', 'ACESSO', 'CONTA', 'SUGESTAO', 'POSICAO'] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
 /** Guardado em `Notification.meta`. Serve para montar a carta no servidor; não sai na API. */

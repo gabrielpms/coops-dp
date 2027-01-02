@@ -72,6 +72,8 @@ export function present(n: PresentInput): { title: string; detail: string | null
     case 'SUGESTAO':
       if (meta.kind === 'ACEITA') return { title: many ? `${who} pôs na fila ${n.count} sugestões suas` : `${who} pôs na fila a sua sugestão`, detail: many && detail ? `A mais recente: ${detail}` : detail, href: deck('brain-gym') };
       return { title: many ? `${n.count} sugestões novas no seu Brain gym` : `${who} sugeriu um conteúdo para você`, detail: many ? latest('A') : detail, href: deck('brain-gym') };
+    case 'POSICAO':
+      return { title: `${who} atualizou a sua posição e o seu nível`, detail: 'Abra o seu perfil para ver.', href: n.personId ? `${project}/pessoas/${n.personId}` : `${project}/time` };
     default:
       return { title: `${who} fez algo no projeto`, detail: null, href: '/hub' };
   }
