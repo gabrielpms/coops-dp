@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ECO_COLORS, ECO_DECKS, ECO_DIRECTIONS, ECO_LIMITS, ECO_RULES, ECO_STAGES } from './ecosystem';
+import { todayIso } from './format';
 import { nameKey, POSITION_MAX } from './positions';
 
 export const SEGMENTS = ['Fintech', 'Healthtech', 'Varejo', 'Educação', 'Mobilidade', 'SaaS B2B', 'Logística', 'Mídia'] as const;
@@ -193,6 +194,13 @@ export type PositionInput = z.infer<typeof positionSchema>;
 export const LEVEL_GONE = 'Esse nível não existe mais. Recarregue a página e tente de novo.';
 /** Nível de uma pessoa; a posição vem dele. `null` tira os dois. */
 export const personPositionSchema = z.object({ levelId: z.string().uuid(LEVEL_GONE).nullable() });
+const BAD_DAY = 'Data inválida', JOINED_MIN = '1950-01-01';
+/** O dia existe no calendário: 2026-02-31 tem o formato certo, mas não existe. */
+const realDay = (v: string) => { const t = /^\d{4}-\d{2}-\d{2}$/.test(v) ? Date.parse(`${v}T00:00:00Z`) : NaN; return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === v; };
+/** Dia em que a pessoa entrou na empresa, até hoje em Brasília. `null` tira a data. */
+export const personJoinedSchema = z.object({
+  joinedAt: z.string(BAD_DAY).refine((v) => realDay(v) && v >= JOINED_MIN, BAD_DAY).refine((v) => v <= todayIso(), 'Escolha uma data até hoje.').nullable(),
+});
 export const CATEGORY_SUGGESTIONS = ['Pesquisa e descoberta', 'Interação e prototipação', 'Visual e sistemas', 'Escrita e conteúdo', 'Dados e experimentação', 'Negócio e liderança'];
 export const LEADER_TITLES = ['Head de Design', 'Design Manager', 'Design Lead', 'Diretor(a) de Design'];
 
