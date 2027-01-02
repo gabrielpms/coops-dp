@@ -5,6 +5,7 @@ import { BottomSheet } from '@/components/ds/BottomSheet';
 import { label } from '../ds/tokens';
 import { CYCLE_MONTHS, CYCLE_NAME, currentCycleFor, cycleSpan, type CycleMonths } from '@/lib/cycles';
 import { cycleLabel } from '@/lib/format';
+import { request } from '@/components/net/request';
 
 /** Duração dos ciclos do projeto: 3, 4 ou 6 meses. */
 export function CycleDeck({ projectId, current, onClose, onSaved }: { projectId: string; current: CycleMonths; onClose: () => void; onSaved: () => void }) {
@@ -15,7 +16,7 @@ export function CycleDeck({ projectId, current, onClose, onSaved }: { projectId:
   const save = async () => {
     setBusy(true); setErr(null);
     try {
-      const r = await fetch(`/api/projects/${projectId}/cycles`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ months }) });
+      const r = await request(`/api/projects/${projectId}/cycles`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ months }) });
       if (!r.ok) { setErr((await r.json().catch(() => ({}))).error ?? 'Não deu para salvar. Tente de novo.'); return; }
       onSaved();
     } catch { setErr('Sem conexão. Tente de novo.'); } finally { setBusy(false); }

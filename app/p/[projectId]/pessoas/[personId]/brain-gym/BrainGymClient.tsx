@@ -20,6 +20,7 @@ import { firstName, GONE_NAME, plural } from '@/lib/format';
 import type { SuggestionView } from '@/lib/suggestions';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
+import { request } from '@/components/net/request';
 
 type State = 'fila' | 'estudando' | 'concluido';
 type Filter = 'todos' | 'sugestoes' | State;
@@ -85,7 +86,7 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
     locked.current.add(s.id); setNotice(null);
     setActing((a) => ({ ...a, [s.id]: action })); setErrors((e) => ({ ...e, [s.id]: undefined }));
     let status = 0;
-    try { status = (await fetch(`/api/people/${person.id}/suggestions/${s.id}`, action === 'RETIRAR' ? { method: 'DELETE' } : { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ answer: action }) })).status; } catch { /* sem conexão: status 0 */ }
+    try { status = (await request(`/api/people/${person.id}/suggestions/${s.id}`, action === 'RETIRAR' ? { method: 'DELETE' } : { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ answer: action }) })).status; } catch { /* sem conexão: status 0 */ }
     locked.current.delete(s.id); setActing((a) => ({ ...a, [s.id]: undefined }));
     // o foco só anda se ainda está nesta sugestão, na lista ou aberta, ou se sumiu quando o botão travou
     const at = document.activeElement, mine = !at || at === document.body || !!cardOf(s.id)?.contains(at) || !!detailOf(s.id)?.contains(at);

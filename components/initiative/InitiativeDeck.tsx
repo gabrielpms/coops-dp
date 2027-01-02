@@ -6,6 +6,7 @@ import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
 import { PeoplePicker, toggled, type Pessoa } from './PeoplePicker';
+import { request } from '@/components/net/request';
 
 export type InitiativeForm = { product: string; problem: string; need: string; /** ids das pessoas do projeto; um rascunho antigo não tem */ participants?: string[] };
 export type InitiativeDraft = { form: InitiativeForm; step: number };
@@ -61,7 +62,7 @@ export function InitiativeDeck({ projectId, people, me, draft, onDraftChange, on
   const submit = async () => {
     setBusy(true); setServerError(null);
     try {
-      const res = await fetch(`/api/projects/${projectId}/initiatives`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...form, participants: chosen.map((p) => p.id) }) });
+      const res = await request(`/api/projects/${projectId}/initiatives`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...form, participants: chosen.map((p) => p.id) }) });
       const data = await res.json().catch(() => ({})); // o servidor pode falhar sem corpo, e isso não é falta de conexão
       if (!res.ok) {
         setServerError(data.error ?? 'Não deu para criar. Tente de novo.');
@@ -132,14 +133,15 @@ export function InitiativeEditDeck({ initiativeId, current, analyzed, draft, onD
   const submit = async () => {
     const body = changedTexts(d.form, current);
     setBusy(true); setServerError(null);
-    await d.hold();
+    const ready = await d.hold();
     if (!Object.keys(body).length) {
       if (draft) fetch(`/api/drafts?scope=initiative-edit&entityId=${initiativeId}`, { method: 'DELETE' }).catch(() => {});
       d.done(); onClose(); return;
     }
     let gone = false;
     try {
-      const res = await fetch(`/api/initiatives/${initiativeId}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      if (!ready) throw new Error('rascunho');
+      const res = await request(`/api/initiatives/${initiativeId}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       if (res.ok) { d.done(); onSaved(); return; }
       const data = await res.json().catch(() => ({}));
       setServerError(data.error ?? 'Não deu para salvar. Tente de novo.');
@@ -170,7 +172,7 @@ export function InitiativeEditDeck({ initiativeId, current, analyzed, draft, onD
     </>) },
   ];
   return (
-    <BottomSheet tag={EDIT_TAG} title="Editar iniciativa" onClose={onClose}>
+    <BottomSheet tag={EDIT_TAG} title="Editar iniciativa" onClose={() => { if (!busy) onClose(); }}>
       <QuestionDeck tag={EDIT_TAG} cards={cards} step={step} onGo={go} busy={busy} error={serverError} nextLabel={step === EDIT_LAST ? 'Salvar mudanças' : 'Próxima'} />
     </BottomSheet>
   );

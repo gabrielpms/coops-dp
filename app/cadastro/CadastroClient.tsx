@@ -7,6 +7,7 @@ import { useCoopsRouter, CoopsLink } from '@/components/nav/useCoopsRouter';
 import { Spinner } from '@/components/ds/ScreenLoader';
 import { PasswordField } from '@/components/ds/PasswordField';
 import { label } from '@/components/ds/tokens';
+import { request } from '@/components/net/request';
 
 const F = [
   { bg: 'var(--paper)', label: 'TIME', icon: 'M20 22m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M44 22m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M6 50c1-9 7-14 14-14s13 5 14 14M30 50c1-9 7-14 14-14s13 5 14 14', title: 'Cada pessoa é uma carta', detail: '4 decks de desenvolvimento', avatar: true, head: 'Seu time, em cartas.', sub: 'Cada pessoa ganha uma carta com eventos, skills, brain gym e jornada.', bubble: 'Começa por você: sua carta é a primeira.' },
@@ -107,7 +108,7 @@ export function CadastroClient({ invite }: { invite?: InviteView }) {
     setBusy(true); setError('');
     try {
       if (v.password.length < 8) { setError('A senha precisa ter pelo menos 8 caracteres'); setBusy(false); document.getElementById('cad-senha')?.focus(); return; }
-      const r = await fetch('/api/auth/signup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...v, invite: invite?.code }) });
+      const r = await request('/api/auth/signup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...v, invite: invite?.code }) });
       const d = await r.json();
       if (!r.ok) { setError(d.error ?? 'Não foi possível criar a conta.'); setBusy(false); return; }
       go(d.next);
