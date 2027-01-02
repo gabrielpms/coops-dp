@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { label } from '../ds/tokens';
 import { dayLong } from '@/lib/format';
+import { request } from '@/components/net/request';
 
 type Tok = { id: string; name: string; last4: string; lastUsedAt: string | null; createdAt: string };
 const box = { background: 'var(--ink-800)', border: '1px solid var(--ink-600)', borderRadius: 'var(--r-14)', padding: 'var(--sp-16)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' } as const;
@@ -23,7 +24,7 @@ export function McpDeck({ onClose }: { onClose: () => void }) {
   const apply = (d: { url?: string; tokens?: Tok[] }) => { if (d.url) setUrl(d.url); if (d.tokens) setTokens(d.tokens); };
   useEffect(() => {
     setUrl(`${window.location.origin}/api/mcp`); // o endereço não depende do banco: aparece mesmo se a lista de tokens falhar
-    fetch('/api/me/integrations/mcp')
+    request('/api/me/integrations/mcp')
       .then(async (r) => {
         const d = await r.json().catch(() => ({}));
         if (!r.ok) { setError(d.error ?? `Não deu para carregar os tokens (erro ${r.status}).`); setTokens([]); return; }
@@ -35,7 +36,7 @@ export function McpDeck({ onClose }: { onClose: () => void }) {
   const send = async (method: 'POST' | 'DELETE', body: object) => {
     setBusy(true); setError(null);
     try {
-      const r = await fetch('/api/me/integrations/mcp', { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const r = await request('/api/me/integrations/mcp', { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { setError(d.error ?? 'Não deu certo. Tente de novo.'); return null; }
       apply(d); return d;

@@ -9,6 +9,7 @@ import { forgetSession } from '@/components/nav/forgetSession';
 import { dayLong } from '@/lib/format';
 import type { DeletionRequested, DeletionStatus } from '@/lib/privacy/types';
 import { PassProjectDeck } from './PassProjectDeck';
+import { request } from '@/components/net/request';
 
 const text = { display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)', fontSize: 'var(--fs-16)', lineHeight: 1.45, overflowWrap: 'anywhere' } as const;
 const quiet = { margin: 0, color: 'var(--ink-300)' } as const;
@@ -47,7 +48,7 @@ export function DeleteAccountSheet({ status, failed, isManager, onStatus, onRelo
     working.current = true; setBusy(true); setError(null);
     let left = false;
     try {
-      const r = await fetch('/api/me/deletion', { method, headers: { 'content-type': 'application/json' }, ...(method === 'POST' ? { body: JSON.stringify({ currentPassword: password }) } : {}) });
+      const r = await request('/api/me/deletion', { method, headers: { 'content-type': 'application/json' }, ...(method === 'POST' ? { body: JSON.stringify({ currentPassword: password }) } : {}) }, 60_000);
       const d = await r.json().catch(() => ({}));
       if (!r.ok) {
         if (d.code === 'OWNS_PROJECT' && status) onStatus({ ...status, ownsProjects: d.projects });

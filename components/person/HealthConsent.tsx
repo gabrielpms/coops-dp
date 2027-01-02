@@ -3,12 +3,13 @@ import { useEffect, useRef, useState, type Ref } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { Button } from '@/components/ds/Button';
 import { label } from '@/components/ds/tokens';
+import { request } from '@/components/net/request';
 
 const alertStyle = { fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' } as const;
 /** Grava ou retira o acordo. Devolve a mensagem quando não deu certo. */
 async function save(personId: string, method: 'POST' | 'DELETE', fallback: string): Promise<string | null> {
   try {
-    const r = await fetch(`/api/people/${personId}/health/consent`, { method });
+    const r = await request(`/api/people/${personId}/health/consent`, { method });
     return r.ok ? null : (await r.json().catch(() => ({}))).error ?? fallback;
   } catch { return 'Sem conexão. Tente de novo.'; }
 }

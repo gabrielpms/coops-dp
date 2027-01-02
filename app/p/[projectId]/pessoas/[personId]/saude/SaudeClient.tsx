@@ -13,6 +13,7 @@ import { label } from '@/components/ds/tokens';
 import { cycleLabel, firstName } from '@/lib/format';
 import { HEALTH_DIMS } from '@/lib/validation';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
+import { request } from '@/components/net/request';
 
 type H = { id: string; cycle: string; saude: number; design: number; produto: number; negocio: number; note: string; at: string };
 type Dim = 'saude' | 'design' | 'produto' | 'negocio';
@@ -72,11 +73,11 @@ export function SaudeClient({ user, person, projectId, isOwn, leader, consentAt,
     if (!answered) { setErr('Dê uma nota para as quatro cartas para enviar.'); return; }
     setBusy(true); setErr(null);
     try {
-      const r = await fetch(`/api/people/${person.id}/health`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...v, note }) });
+      const r = await request(`/api/people/${person.id}/health`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...v, note }) });
       const j = await r.json();
       if (j.code === 'NO_CONSENT') { swap(false); return; } // retirado em outra aba: o que foi marcado continua aqui
       if (!r.ok) { setErr(j.error ?? 'Não deu para enviar. Tente de novo.'); return; }
-      dirty.current = false; clearTimeout(timer.current); await fetch(`/api/drafts?scope=health&entityId=${person.id}`, { method: 'DELETE' }).catch(() => {}); setSent(true); refresh();
+      dirty.current = false; clearTimeout(timer.current); await request(`/api/drafts?scope=health&entityId=${person.id}`, { method: 'DELETE' }, 8000).catch(() => {}); setSent(true); refresh();
     } catch { setErr('Sem conexão. Tente de novo.'); } finally { setBusy(false); }
   };
 

@@ -7,6 +7,7 @@ import { QuestionDeck, type DeckCard } from '@/components/wizard/QuestionDeck';
 import { Err, Help, SummaryRow, Title } from '@/components/wizard/parts';
 import { firstName } from '@/lib/format';
 import type { DeletionAnswerInput, DeletionAnswered } from '@/lib/privacy/types';
+import { request } from '@/components/net/request';
 
 export type AnswerForm = { answer: 'aprovar' | 'recusar' | null; records: 'guardar' | 'apagar' | null; reason: string };
 export const EMPTY_ANSWER: AnswerForm = { answer: null, records: null, reason: '' };
@@ -27,7 +28,7 @@ export function DeletionAnswerDeck({ id, person, project, form, onForm, onClose,
     setBusy(true); setError(null);
     const body: DeletionAnswerInput = refusing ? { projectId: project.projectId, approve: false, reason } : { projectId: project.projectId, approve: true, keepRecords: form.records === 'guardar' };
     try {
-      const r = await fetch(`/api/deletions/${id}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const r = await request(`/api/deletions/${id}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }, 60_000);
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { setError(d.error ?? 'Não deu para responder. Tente de novo.'); return; }
       onAnswered(refusing ? 'refused' : (d as DeletionAnswered).deleted ? 'deleted' : 'approved');

@@ -16,6 +16,8 @@ Ideias do PM para a Coops, à espera da decisão do Gabriel. O que ele aceita vi
 | 23 | **Avisar que o parecer ficou velho** | IC e manager | O contexto muda depois da análise, e nada indica que o parecer não o considerou. | Pequeno | Teste do QA em Iniciativas, 28/12/2026 |
 | 35 | **Ver o detalhe de cada mês em Sinais de uso** | Manager e equipe da Coops | O que continua, o que não vale mais e cada parte das iniciativas só aparecem no mês atual. No começo do mês, falta o detalhe do último mês completo. | Pequeno | `docs/iniciativas/sinais-de-uso/qa.md` |
 | 36 | **Ir de Sinais de uso para Time** | Manager | A tela diz quantas pessoas estão há 30 dias ou mais sem check-in, mas não leva a elas. Time já tem o filtro "Precisam de atenção". | Pequeno | `docs/iniciativas/sinais-de-uso/qa.md` |
+| 37 | **O foco do teclado fica no botão ao enviar** | IC e manager | Ao salvar um deck, o botão desliga durante a espera e perde o foco. Quem usa teclado ou leitor de tela precisa achar o botão de novo para tentar outra vez. Vale para todos os decks. | Pequeno | `docs/iniciativas/envio-sem-resposta/especificacao.md`, "Decisões" |
+| 38 | **Segurar todo deck enquanto envia** | IC e manager | Nova pessoa, entrega, registro e outros decks ainda fecham no meio do envio, e aí uma falha não avisa em lugar nenhum. Com a folha presa, o X também deveria parecer desligado. | Pequeno | `docs/iniciativas/envio-sem-resposta/qa.md` |
 
 O que já entrou na fila ou foi entregue saiu desta tabela.
 

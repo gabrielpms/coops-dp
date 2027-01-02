@@ -2,6 +2,7 @@ import { Button } from '@/components/ds/Button';
 import type { CSSProperties, ReactNode, Ref } from 'react';
 import { EcoIcon, type EcoIconName } from '@/components/ds/icons/EcosystemIcons';
 import { label, mono } from '@/components/ds/tokens';
+import { request } from '@/components/net/request';
 
 const paper = (pct: number) => `color-mix(in srgb, var(--paper) ${pct}%, transparent)`;
 const ink = (pct: number) => `color-mix(in srgb, var(--ink-900) ${pct}%, transparent)`;
@@ -55,7 +56,7 @@ export const gridStyle: CSSProperties = { display: 'grid', gridTemplateColumns: 
 /** Chamada às rotas do ecossistema: devolve o corpo ou a mensagem para mostrar. */
 export async function ecoFetch<T = unknown>(url: string, method: 'POST' | 'PATCH' | 'DELETE', body?: unknown): Promise<{ data: T } | { error: string }> {
   try {
-    const r = await fetch(url, { method, ...(body ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}) });
+    const r = await request(url, { method, ...(body ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}) });
     const data = await r.json().catch(() => ({}));
     return r.ok ? { data } : { error: data.error ?? `Não deu para ${method === 'DELETE' ? 'remover' : 'salvar'}. Tente de novo.` };
   } catch { return { error: 'Sem conexão. Tente de novo.' }; }
