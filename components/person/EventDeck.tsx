@@ -8,7 +8,7 @@ import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
 import { label } from '../ds/tokens';
 import { RadioPills } from '../ds/RadioPills';
-import { EVENT_TYPE_LABEL } from '@/lib/validation';
+import { CHECKIN_LIST_MAX, EVENT_TYPE_LABEL } from '@/lib/validation';
 import type { Estado, ItemAberto, Lista, Retomada } from '@/lib/checkin';
 import { MONTHS_LONG } from '@/lib/format';
 import { todayIso } from './todayIso';
@@ -22,6 +22,8 @@ const LASTS: Record<EventKind, number> = { CHECKIN: 6, FEEDBACK: 4, PROMOCAO: 4,
 /** Como cada item retomado aparece, no deck e na carta em foco. */
 export const ESTADO_LABEL: Record<Estado, string> = { CONTINUA: 'Continua', FEITO: 'Feito', NAO_VALE: 'Não vale mais' };
 const ESTADOS = (['CONTINUA', 'FEITO', 'NAO_VALE'] as const).map((e) => [e, ESTADO_LABEL[e]] as const);
+/** As listas do check-in e a carta de cada uma, na ordem do deck. */
+const LISTAS = [['pedidos', 'ped'], ['radar', 'rad'], ['combinados', 'comb'], ['proximo', 'prox']] as const;
 const itemKey = (it: Pick<ItemAberto, 'lista' | 'i'>) => `${it.lista}:${it.i}`;
 const longDate = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return `${d} de ${MONTHS_LONG[m - 1]} de ${y}`; };
 const dayMonth = (iso: string) => { const [, m, d] = iso.split('-').map(Number); return `${d} de ${MONTHS_LONG[m - 1]}`; };
@@ -47,13 +49,37 @@ function Continuam({ itens }: { itens: string[] }) {
   </>);
 }
 
-/** `from`: quantos itens já aparecem acima, para a numeração seguir. */
-function ListEditor({ items, onChange, aria, ph, from = 0 }: { items: string[]; onChange: (v: string[]) => void; aria: string; ph: string; from?: number }) {
+/**
+ * Foco na caixa do limite. O deck anima a altura até a carta caber: a rolagem espera ele chegar, senão a caixa termina abaixo da borda.
+ * Confere a altura a cada quadro, e não por tempo, para valer também com a página lenta. Se a pessoa rolar, tocar ou digitar antes, quem manda é ela.
+ */
+const focaLimite = (el: HTMLElement) => {
+  el.focus({ preventScroll: true });
+  const carta = el.closest('.coops-wz-card'), deck = carta?.parentElement, gestos = ['wheel', 'touchmove', 'pointerdown', 'keydown'];
+  let quadro = 0, antes = -1, total = 0;
+  const para = () => { cancelAnimationFrame(quadro); gestos.forEach((g) => window.removeEventListener(g, para, true)); };
+  const olha = () => {
+    const h = deck?.getBoundingClientRect().height ?? 0, cabe = !carta || carta.scrollHeight - carta.clientHeight <= 8; // a borda da carta sempre passa 4 px
+    if ((cabe && h === antes) || ++total > 90) { para(); el.scrollIntoView({ block: 'center' }); return; }
+    antes = h;
+    quadro = requestAnimationFrame(olha);
+  };
+  gestos.forEach((g) => window.addEventListener(g, para, { capture: true, passive: true }));
+  quadro = requestAnimationFrame(olha);
+  return para;
+};
+/** `from`: quantos itens já aparecem acima, para a numeração seguir. `max`: ao chegar nele, a caixa do limite (`limitId`) toma o lugar do campo. */
+function ListEditor({ items, onChange, aria, ph, from = 0, max = Infinity, limitId }: { items: string[]; onChange: (v: string[]) => void; aria: string; ph: string; from?: number; max?: number; limitId?: string }) {
   const [v, setV] = useState('');
+  const full = items.length >= max, extra = items.length - max, itens = from ? 'itens novos' : 'itens';
+  const limit = useRef<HTMLDivElement>(null), field = useRef<HTMLInputElement>(null), was = useRef(full);
+  // o campo e a caixa trocam de lugar: o foco vai junto
+  useEffect(() => { if (was.current === full) return; was.current = full; if (full && limit.current) return focaLimite(limit.current); field.current?.focus(); }, [full]);
   const add = () => { const t = v.trim(); if (t) { onChange([...items, t]); setV(''); } };
   return (<>
     {items.map((it, i) => <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', borderRadius: 'var(--r-12)', border: '1.5px solid var(--ink-900)', background: 'var(--paper)', padding: '6px 6px 6px 12px' }}><span style={{ ...label(11), fontWeight: 700 }}>{from + i + 1}</span><span style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-14)', overflowWrap: 'anywhere' }}>{it}</span><button type="button" aria-label={`Remover ${it}`} onClick={() => onChange(items.filter((_, j) => j !== i))} style={{ width: 44, height: 44, border: 0, background: 'transparent', cursor: 'pointer' }}>✕</button></div>)}
-    <form onSubmit={(e) => { e.preventDefault(); add(); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}><Input type="text" aria-label={aria} placeholder={ph} value={v} onChange={(e) => setV(e.target.value)} style={{ flex: '1 1 auto' }} /><Button variant="dark" type="submit">+ Adicionar</Button></form>
+    {full ? <div ref={limit} id={limitId} tabIndex={-1} role="status" style={{ border: '1.5px dashed var(--ink-900)', borderRadius: 'var(--r-12)', padding: 'var(--sp-12)', fontSize: 'var(--fs-14)', fontWeight: 600, lineHeight: 1.4 }}>{extra > 0 ? `Esta lista tem ${items.length} ${itens}, e o limite é ${max}. Remova ${extra} para registrar.` : `Esta lista chegou a ${max} ${itens}, o limite. Para incluir outro, remova um.`}</div>
+      : <form onSubmit={(e) => { e.preventDefault(); add(); }} style={{ display: 'flex', gap: 'var(--sp-8)' }}><Input ref={field} type="text" aria-label={aria} placeholder={ph} value={v} onChange={(e) => setV(e.target.value)} style={{ flex: '1 1 auto' }} /><Button variant="dark" type="submit">+ Adicionar</Button></form>}
   </>);
 }
 
@@ -90,6 +116,12 @@ export function EventDeck({ personId, personName, kind, retomada: aberta = null,
   const lbl = EVENT_TYPE_LABEL[kind];
   const TAG = `DECK DE REGISTROS · NOVO REGISTRO · ${lbl.toUpperCase()}`;
 
+  // rascunho antigo com lista acima do limite: "Registrar" volta a ela, com o foco na caixa que explica
+  const [over, setOver] = useState<{ id: string } | null>(null);
+  useEffect(() => {
+    const box = over && document.getElementById(over.id);
+    if (box) return focaLimite(box);
+  }, [over]);
   const submit = async () => {
     setBusy(true); setServerError(null); setStale(null);
     const base = { type: kind, title: form.title.trim(), date, body: form.body.trim() };
@@ -106,7 +138,11 @@ export function EventDeck({ personId, personName, kind, retomada: aberta = null,
     const to = Math.max(0, k);
     if (to > TEMA && !form.title.trim()) { setErr(true); d.goTo(TEMA); return; }
     setErr(false);
-    if (to > LAST) { void submit(); return; }
+    if (to > LAST) {
+      const cheia = kind === 'CHECKIN' && LISTAS.find(([k]) => form[k].length > CHECKIN_LIST_MAX);
+      if (cheia) { setServerError(null); d.goTo(cards.findIndex((c) => c.id === cheia[1])); setOver({ id: `ev-${cheia[1]}-limite` }); return; }
+      void submit(); return;
+    }
     d.goTo(to);
   };
   const T = { check: 'Qual o tema central da conversa?', fb: 'Qual o título do feedback?', other: kind === 'PROMOCAO' ? 'Qual a promoção?' : kind === 'MERITO' ? 'Qual o mérito?' : 'Qual a mudança?' };
@@ -119,7 +155,7 @@ export function EventDeck({ personId, personName, kind, retomada: aberta = null,
     <Err show={err}>Dê um título ao registro para seguir.</Err>
   </>) };
   const text = (id: string, bg: string, q: string, help: string, key: 'body' | 'msg', aria: string, optional = true): DeckCard => ({ id, bg, optional, node: (<><Title>{q}</Title><Help>{help}</Help><TextArea aria-label={aria} value={form[key]} onChange={(e) => set({ [key]: e.target.value })} style={{ minHeight: 170 }} /></>) });
-  const list = (id: string, bg: string, q: string, help: string, key: 'pedidos' | 'radar' | 'combinados' | 'proximo', aria: string, seguem: string[] = []): DeckCard => ({ id, bg, optional: true, node: (<><Title>{q}</Title><Help>{help}</Help><Continuam itens={seguem} /><ListEditor from={seguem.length} items={form[key]} onChange={(v) => set({ [key]: v })} aria={aria} ph="Escreva e adicione" /></>) });
+  const list = (id: string, bg: string, q: string, help: string, key: 'pedidos' | 'radar' | 'combinados' | 'proximo', aria: string, seguem: string[] = []): DeckCard => ({ id, bg, optional: true, node: (<><Title>{q}</Title><Help>{help}</Help><Continuam itens={seguem} /><ListEditor from={seguem.length} max={CHECKIN_LIST_MAX} limitId={`ev-${id}-limite`} items={form[key]} onChange={(v) => set({ [key]: v })} aria={aria} ph="Escreva e adicione" /></>) });
   const dePara = (q: string, help: string, a: string, b: string): DeckCard => ({ id: 'depara', bg: 'var(--deck-skills)', optional: true, node: (<><Title>{q}</Title><Help>{help}</Help><label htmlFor="ev-de" style={label()}>DE</label><Input id="ev-de" type="text" placeholder={a} value={form.de} onChange={(e) => set({ de: e.target.value })} /><label htmlFor="ev-para" style={label()}>PARA</label><Input id="ev-para" type="text" placeholder={b} value={form.para} onChange={(e) => set({ para: e.target.value })} /></>) });
   const summary = (rows: [string, string][]): DeckCard => ({ id: 'resumo', bg: 'var(--lilac-300)', summary: true, node: (<><Title>Confere {kind === 'CHECKIN' ? 'o check-in' : kind === 'FEEDBACK' ? 'o feedback' : 'o registro'}?</Title><Help>Ele entra no deck de Registros de {personName} como uma carta de {lbl.toLowerCase()}.</Help><div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>{rows.map(([k, v]) => <SummaryRow key={k} k={k} v={v} />)}</div></>) });
 

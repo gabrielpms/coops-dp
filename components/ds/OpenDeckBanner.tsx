@@ -13,21 +13,22 @@ export const Lock = ({ size }: { size: number }) => <svg width={size} height={si
  * A aparência mora em styles/banner.css: ajuste lá, não na tela.
  * `layers` desenha a pilha atrás do ícone (deck de cartas): 1 camada com 1+ cartas, 2 com 3+. `empty` traceja a caixa.
  * O quadro mostra `avatar` ou `tile`; com `tileHref` vira link e com `onTile` vira botão.
+ * A pessoa do `avatar` reage a quem aponta o banner. `parado` desliga: use onde um sorriso diria o contrário da tela (saúde, histórico de ciclos), em tela de tarefa (Administração) ou com o convite da pessoa pendente.
  */
-export function OpenDeckBanner({ bg, icon, title, desc, kicker, stats, chip, back, onBack, alertsPage, layers, empty, avatar, tile, tileBg, tileHref, onTile, tileLabel, cta, locked, bannerRef }: {
+export function OpenDeckBanner({ bg, icon, title, desc, kicker, stats, chip, back, onBack, alertsPage, layers, empty, avatar, parado, tile, tileBg, tileHref, onTile, tileLabel, cta, locked, bannerRef }: {
   bg: string; icon: ReactNode; title: string; desc?: string; kicker?: string; stats?: [string, string][]; chip?: ReactNode;
   back?: { href: string; label: string }; onBack?: () => void; alertsPage?: AlertPage;
   layers?: number; empty?: boolean;
-  avatar?: AvatarConfig | null; tile?: ReactNode; tileBg?: string; tileHref?: string; onTile?: () => void; tileLabel?: string;
+  avatar?: AvatarConfig | null; parado?: boolean; tile?: ReactNode; tileBg?: string; tileHref?: string; onTile?: () => void; tileLabel?: string;
   cta?: { label: string; onClick: () => void } | null; locked?: string; bannerRef?: Ref<HTMLElement>;
 }) {
   const id = useId();
   const frame = { className: `coops-mban-me${avatar ? ' coops-mban-me--avatar' : ''}`, style: tileBg ? { ['--tile' as string]: tileBg } as CSSProperties : undefined };
-  const inside = avatar ? <Avatar {...avatar} bg={tileBg ?? 'var(--paper)'} size={82} label="" /> : tile;
+  const inside = avatar ? <Avatar {...avatar} bg={tileBg ?? 'var(--paper)'} size={82} label="" reage={!parado} /> : tile;
   return (
     <>
     {back && <BackLink href={back.href} label={back.label} alerts={alertsPage} onNavigate={onBack} />}
-    <section ref={bannerRef} className={`coops-mban ${layers === undefined ? 'ad-hv' : 'coops-icdemo'}`} aria-labelledby={id} style={{ ['--bg' as string]: bg }}>
+    <section ref={bannerRef} className={`coops-mban ${layers === undefined ? 'ad-hv' : 'coops-icdemo'}`} aria-labelledby={id} data-reage={avatar && !parado ? '' : undefined} style={{ ['--bg' as string]: bg }}>
       <span aria-hidden="true" className="coops-mban-ring" />
       <div aria-hidden="true" className="coops-mban-pile">
         {(layers ?? 0) >= 2 && <span className="coops-dkly" data-layer="2" />}

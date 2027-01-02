@@ -32,7 +32,7 @@ await next(p); await p.click('button:text-is("Blazer")'); await next(p);
 await p.click('button[aria-pressed]:has-text("Onboarding")'); await next(p);
 confere('pessoa do squad já vem marcada', await p.locator('button[aria-pressed=true]:has-text("Rafael Lima")').count() === 1);
 await next(p); await p.screenshot({ path: S + '2-resumo-lid.png' });
-await p.click('button:text-is("Adicionar e enviar convite")'); await p.waitForSelector('button[aria-label="Associar squads e pessoas a Bianca Rocha"]'); await p.waitForTimeout(500);
+await p.click('button:text-is("Adicionar liderança")'); await p.waitForSelector('button[aria-label="Associar squads e pessoas a Bianca Rocha"]'); await p.waitForTimeout(500);
 confere('carta da liderança', (await p.locator('button[aria-label="Associar squads e pessoas a Bianca Rocha"]').innerText()).replace(/\s+/g, ' ').slice(0, 120), /Bianca Rocha/);
 // edita e remove
 await p.click('button[aria-label="Associar squads e pessoas a Bianca Rocha"]'); await p.waitForSelector('[role=dialog]'); await next(p, 4);

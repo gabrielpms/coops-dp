@@ -51,9 +51,9 @@ export function AppHeader({ name, email, role, avatar }: { name: string; email: 
         <span className="coops-hd-role" style={{ ...label(12, '0'), color: 'var(--ink-900)', background: 'var(--lilac-300)', borderRadius: 'var(--r-pill)', padding: '6px 10px' }}>{role}</span>
         <NewsCenter who={email} role={role} />
         <div ref={box} style={{ position: 'relative' }}>
-          <button type="button" className="hb-av" onClick={() => setOpen((o) => !o)} aria-haspopup="true" aria-expanded={open} aria-label="Abrir o menu da sua conta"
+          <button type="button" className="hb-av" data-reage="" onClick={() => setOpen((o) => !o)} aria-haspopup="true" aria-expanded={open} aria-label="Abrir o menu da sua conta"
             style={{ display: 'block', padding: 0, border: 0, background: 'transparent', borderRadius: '50%', cursor: 'pointer', lineHeight: 0, boxShadow: open ? '0 0 0 2px var(--ink-900), 0 0 0 4px var(--lilac-300)' : 'none' }}>
-            <Avatar {...(avatar ?? DEFAULT_AVATAR)} crown={role === 'MANAGER' ? true : avatar?.crown} size={44} label="Seu avatar" />
+            <Avatar {...(avatar ?? DEFAULT_AVATAR)} crown={role === 'MANAGER' ? true : avatar?.crown} size={44} label="Seu avatar" reage />
           </button>
           {open && (
             <div role="menu" aria-label="Sua conta" style={{ animation: 'hbPop 260ms cubic-bezier(.34,1.4,.64,1) both', transformOrigin: 'top right', position: 'absolute', right: 0, top: 56, zIndex: 20, width: 280, maxWidth: 'calc(100vw - 32px)', boxSizing: 'border-box', borderRadius: 'var(--r-22)', background: 'var(--ink-800)', border: '1.5px solid var(--ink-600)', boxShadow: '0 24px 50px rgba(0,0,0,0.55)', padding: 'var(--sp-10)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}>

@@ -1,4 +1,6 @@
+import type { Prisma } from '@prisma/client';
 import { db } from './db';
+import { accessibleWhere } from './projects';
 import type { ProjectDraft } from '@/components/wizard/ProjectDeck';
 
 /** Rascunho de deck de perguntas, lido junto com a página para o deck abrir sem esperar. */
@@ -17,4 +19,13 @@ export async function readDrafts(userId: string, wanted: { scope: string; entity
     const p = rows.find((r) => r.scope === w.scope && r.entityId === (w.entityId ?? ''))?.payload as { form?: unknown; step?: number } | null | undefined;
     return p?.form ? { form: p.form, step: p.step ?? 0 } : null;
   });
+}
+
+/** Escopos em que o `entityId` é uma iniciativa: 'initiative-edit', 'initiative-close', 'initiative:doubts', 'initiative:context', 'initiative:comments'. O da criação ('initiative') leva o id do projeto. */
+export const ofInitiative = (scope: string) => /^initiative[-:]/.test(scope);
+
+/** Segura a iniciativa do rascunho até o fim da transação. Excluir trava a mesma linha: ou o rascunho entra antes e é apagado junto, ou a iniciativa já saiu e ele não entra. */
+export async function holdInitiative(tx: Prisma.TransactionClient, id: string, userId: string): Promise<boolean> {
+  await tx.$queryRaw`SELECT "id" FROM "Initiative" WHERE "id" = ${id} FOR KEY SHARE`;
+  return !!(await tx.initiative.findFirst({ where: { id, project: accessibleWhere(userId) }, select: { id: true } }));
 }

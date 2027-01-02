@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { db } from '@/lib/db';
 import { fail, isResponse, json, parse } from '@/lib/api/http';
-import { closedFail, isClosed, NAO_ENCONTRADA, openInitiativeAccess } from '@/lib/initiatives';
+import { closedFail, doubtGone, isClosed, NAO_ENCONTRADA, openInitiativeAccess } from '@/lib/initiatives';
 import { travar, TX } from '@/lib/initiativeClose';
 import { agentReply } from '@/lib/agentStub';
 
@@ -21,7 +21,7 @@ export async function POST(req: Request, { params }: Ctx) {
     if (!i) return fail(404, NAO_ENCONTRADA);
     if (isClosed(i)) return closedFail();
     const doubt = await tx.agentDoubt.findFirst({ where: { id: doubtId, initiativeId: id }, include: { messages: { where: { role: 'USER' }, orderBy: { createdAt: 'asc' } } } });
-    if (!doubt) return fail(404, 'Dúvida não encontrada');
+    if (!doubt) return doubtGone();
     const reply = agentReply([...doubt.messages.map((m) => m.text), body.text]);
     const at = Date.now(); // horários explícitos: a resposta do agente sempre vem depois da fala da pessoa
     await tx.agentMessage.create({ data: { doubtId, role: 'USER', text: body.text, createdAt: new Date(at) } });

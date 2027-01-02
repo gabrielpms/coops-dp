@@ -18,6 +18,9 @@ function sign(inviteId: string): string {
 export const inviteCode = (inviteId: string) => `${inviteId}.${sign(inviteId)}`;
 export const invitePath = (inviteId: string) => `/convite/${inviteCode(inviteId)}`;
 
+/** A pessoa foi convidada e ainda não entrou: tem e-mail, mas não tem conta ligada. Para a tela vai só o sim ou não, nunca o e-mail. */
+export const invitePending = (p: { userId: string | null; email: string | null }) => !p.userId && !!p.email;
+
 /** O id do convite, se a assinatura confere. */
 export function readInviteCode(code: unknown): string | null {
   if (typeof code !== 'string' || code.length > 200) return null;

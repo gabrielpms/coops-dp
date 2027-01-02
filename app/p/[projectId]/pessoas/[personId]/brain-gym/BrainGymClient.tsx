@@ -32,7 +32,7 @@ type Notice = { severity: 'block' | 'warn' | 'info'; text: string };
 const STATE_LABEL = { fila: 'NA FILA', estudando: 'ESTUDANDO', concluido: 'CONCLUÍDO' };
 
 export function BrainGymClient({ user, person, projectId, isOwn, skills, items: initial, suggestions, draft: d0 }: {
-  user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null }; projectId: string; isOwn: boolean;
+  user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null; invited: boolean }; projectId: string; isOwn: boolean;
   skills: { id: string; name: string }[]; items: StudyView[]; suggestions: SuggestionView[]; draft: StudyDraft | null;
 }) {
   const { refresh: reload } = useCoopsRouter();
@@ -164,7 +164,7 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
     <div style={{ minHeight: '100vh', boxSizing: 'border-box', padding: '24px 32px 64px' }}>
       <div style={{ maxWidth: 1216, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-28)' }}>
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
-        <OpenDeckBanner bg="var(--deck-brain)" icon={<BannerBrain />} avatar={{ ...DEFAULT_AVATAR_CFG, ...(person.avatar ?? {}) }} tileBg="#D987B8" tileHref={`/p/${projectId}/pessoas/${person.id}`} back={{ href: `/p/${projectId}/pessoas/${person.id}`, label: `${isOwn ? 'Meu perfil' : person.name}` }}
+        <OpenDeckBanner bg="var(--deck-brain)" icon={<BannerBrain />} avatar={{ ...DEFAULT_AVATAR_CFG, ...(person.avatar ?? {}) }} parado={person.invited} tileBg="#D987B8" tileHref={`/p/${projectId}/pessoas/${person.id}`} back={{ href: `/p/${projectId}/pessoas/${person.id}`, label: `${isOwn ? 'Meu perfil' : person.name}` }}
           title="Brain gym" desc={isOwn ? ownDesc : `O que ${fn} está estudando, com o progresso de cada conteúdo. Você sugere, e ${fn} escolhe o que entra no deck.`} cta={{ label: isOwn ? '+ Conteúdo' : '+ Sugerir conteúdo', onClick: () => setSheet({ k: 'pick' }) }} />
         {notice && <div ref={noticeRef} style={{ scrollMarginTop: 'var(--sp-20)' }}><InlineNotice severity={notice.severity} role={notice.severity === 'info' ? 'status' : 'alert'}>{notice.text}</InlineNotice></div>}
         <div ref={tabsRef} role="tablist" aria-label="Filtrar conteúdos" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>

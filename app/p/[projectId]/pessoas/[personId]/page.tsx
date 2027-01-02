@@ -24,7 +24,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function PessoaPage({ params }: { params: Promise<{ projectId: string; personId: string }> }) {
   const { projectId, personId } = await params;
-  const { user, person, isOwn, isManager } = await loadPersonPage(projectId, personId);
+  const { user, person, isOwn, isManager, invited } = await loadPersonPage(projectId, personId);
   const healthSeen = await healthAccess(personId, user.id);
   const { cycle } = await projectCycle(projectId);
   const [squadOptions, project, powerUps, deliveries, study, ratings, draft, goalsAll, healthRows, eventsByType, lastEvent, focos, champFrentes, allGoals, pendingSuggestions, positionData, year] = await Promise.all([
@@ -54,17 +54,19 @@ export default async function PessoaPage({ params }: { params: Promise<{ project
   const healthPrev = healthLast ? healthRows.find((h) => h.cycle !== healthLast.cycle) ?? null : null;
   const skills = project.skills.map((s) => ({ name: s.name, self: ratings.find((r) => r.skillId === s.id)?.selfScore ?? 0 }));
   const rated = skills.filter((s) => s.self > 0);
+  // a carta do Brain gym fala do mesmo grupo que o número dela conta: em andamento; senão, na fila; senão, o mais recente
+  const studying = study.filter((s) => s.progress > 0 && s.progress < s.total), queued = study.filter((s) => s.progress === 0), latest = studying[0] ?? queued[0] ?? study[0];
   return (
     <ProfileClient
       roleLine={<PositionTag key="cargo" projectId={projectId} person={{ id: person.id, name: person.name, title: person.title ?? '', hasAccount: !!person.userId }} goals={objectivesOf(goalsAll).length} {...positionData} />}
       user={{ name: user.name, email: user.email, role: user.role, avatar: user.avatar as any }}
       project={{ id: projectId, name: project.name, skills: project.skills.map((s) => s.name) }}
-      person={{ id: person.id, name: person.name, title: person.title ?? '', avatar: (person.avatar as any) ?? null, mainSkill: person.mainSkill ?? '', joinedAt: person.joinedAt ? person.joinedAt.toISOString() : null, createdAt: person.createdAt.toISOString(), squads: person.squads.filter((m) => !m.squad.deletedAt).map((m) => ({ id: m.squad.id, name: m.squad.name, color: m.squad.color, crown: m.crown })) }}
+      person={{ id: person.id, name: person.name, title: person.title ?? '', avatar: (person.avatar as any) ?? null, invited, mainSkill: person.mainSkill ?? '', joinedAt: person.joinedAt ? person.joinedAt.toISOString() : null, createdAt: person.createdAt.toISOString(), squads: person.squads.filter((m) => !m.squad.deletedAt).map((m) => ({ id: m.squad.id, name: m.squad.name, color: m.squad.color, crown: m.crown })) }}
       champions={champFrentes.map((c) => ({ id: c.id, title: c.title, pct: (c.level ?? 1) * 20, squadId: c.squad.id, squadName: c.squad.name }))}
       isOwn={isOwn} isManager={isManager} squadOptions={squadOptions}
       powerUps={powerUps.map((p) => ({ id: p.id, type: p.type, name: p.name, skill: p.skill ?? '', frequency: p.frequency ?? '', progress: p.progress }))}
       skillsSummary={{ cycle, total: skills.length, top: rated.slice(0, 3), avg: rated.length ? rated.reduce((a, s) => a + s.self, 0) / rated.length : 0, rated: rated.length }}
-      studySummary={{ pendingSuggestions, total: study.length, active: study.filter((s) => s.progress < s.total).length, latest: study[0] ? { title: study[0].title, type: study[0].type, pct: Math.round((study[0].progress / study[0].total) * 100) } : null }}
+      studySummary={{ pendingSuggestions, total: study.length, active: studying.length, queued: queued.length, latest: latest ? { title: latest.title, type: latest.type, pct: Math.round((latest.progress / latest.total) * 100) } : null }}
       deliverySummary={{ total: deliveries.length, delivered: deliveries.filter((d) => d.status === 'ENTREGUE').length, ongoing: deliveries.filter((d) => d.status === 'EM_ANDAMENTO').length, paused: deliveries.filter((d) => d.status === 'PAUSADA').length, latest: deliveries[0] ? { title: deliveries[0].title } : null }}
       journeySummary={{ done: cycleProgress(objectivesOf(goalsAll)).reached, focos: focos.map((x) => x.title),  total: goalsAll.length, goals: objectivesOf(goalsAll).length, avg: cycleProgress(objectivesOf(goalsAll)).percent, first: goalsAll[0]?.title ?? null, carry: carry?.cycle && carry.goals.length ? carryTitle(carry.goals.length, carry.cycle) : null }}
       healthLocked={!healthSeen.canSee} healthLeader={healthSeen.leader}

@@ -31,11 +31,11 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
   /** quem está vendo não é a pessoa nem a liderança direta dela */ healthLocked: boolean; healthLeader: string | null;
   /** squads do projeto (só o manager recebe): alimenta o botão de colocar a pessoa em um squad */ squadOptions: SquadOpt[];
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; project: { id: string; name: string; skills: string[] };
-  person: { id: string; name: string; title: string; avatar: AvatarConfig | null; mainSkill: string; joinedAt: string | null; createdAt: string; squads: { id: string; name: string; color: string; crown: boolean }[] };
+  person: { id: string; name: string; title: string; avatar: AvatarConfig | null; invited: boolean; mainSkill: string; joinedAt: string | null; createdAt: string; squads: { id: string; name: string; color: string; crown: boolean }[] };
   champions: { id: string; title: string; pct: number; squadId: string; squadName: string }[];
   isOwn: boolean; isManager: boolean; powerUps: PU[];
   skillsSummary: { cycle: string; total: number; top: { name: string; self: number }[]; avg: number; rated: number };
-  studySummary: { /** sugestões à espera de resposta; 0 para quem não é a própria pessoa */ pendingSuggestions: number; total: number; active: number; latest: { title: string; type: string; pct: number } | null };
+  studySummary: { /** sugestões à espera de resposta; 0 para quem não é a própria pessoa */ pendingSuggestions: number; total: number; /** em andamento, como no Brain gym */ active: number; /** na fila, com 0% */ queued: number; latest: { title: string; type: string; pct: number } | null };
   deliverySummary: { total: number; delivered: number; ongoing: number; paused: number; latest: { title: string } | null };
   journeySummary: { done: number; focos: string[]; total: number; goals: number; avg: number; first: string | null; /** "2 cartas ficaram do Q4 2026", quando há o que decidir */ carry: string | null }; healthSummary: { avg: number; cycle: string; current: boolean; low: string | null; delta: number | null; prevCycle: string | null } | null;
   eventSummary: { total: number; last: { title: string; type: string; date: string } | null; checkins: number; feedbacks: number };
@@ -69,6 +69,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
     <DeckPile href={href} aria={aria} bg={bg} {...layers} badge={badge}><CardTop icon={icon} big={big} bigLabel={bigLabel} />{kids}</DeckPile>
   );
   const waiting = studySummary.pendingSuggestions, waitingText = waiting ? `${waiting} ${plural(waiting, 'sugestão', 'sugestões')}` : '';
+  const soFila = !studySummary.active && studySummary.queued > 0; // nada em andamento: o número é o da fila
   const dec = (n: number) => n.toFixed(1).replace('.', ',');
   const squadLine = person.squads.length ? person.squads.map((q) => q.name.toUpperCase()).join(' · ') : project.name.toUpperCase();
   const chips = [['-156px', '-12px', '-16deg', '0ms', 'var(--deck-saude)', '0ms'], ['-128px', '48px', '-6deg', '50ms', 'var(--deck-skills)', '180ms'], ['-118px', '-72px', '-24deg', '100ms', 'var(--deck-agente)', '360ms'], ['128px', '-52px', '12deg', '150ms', 'var(--deck-brain)', '540ms'], ['126px', '62px', '20deg', '200ms', 'var(--deck-jornada)', '720ms'], ['172px', '22px', '8deg', '250ms', 'var(--lilac-200)', '900ms']];
@@ -100,13 +101,13 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
         <AppHeader name={user.name} email={user.email} role={user.role} avatar={user.avatar} />
         <BackLink href={back.href} label={back.text} />
 
-        <section className="h06" aria-label={`Perfil de ${person.name}`} style={{ position: 'relative', overflow: 'hidden', borderRadius: 'var(--r-32)', background: 'var(--lilac-300)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: '44px 28px 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 'var(--sp-12)' }}>
+        <section className="h06" data-reage={person.invited ? undefined : ''} aria-label={`Perfil de ${person.name}`} style={{ position: 'relative', overflow: 'hidden', borderRadius: 'var(--r-32)', background: 'var(--lilac-300)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: '44px 28px 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 'var(--sp-12)' }}>
           <div className="h06-ring" aria-hidden="true" style={{ position: 'absolute', left: -60, top: -60, width: 220, height: 220, borderRadius: '50%', border: '1.5px solid color-mix(in srgb, var(--ink-900) 25%, transparent)' }} />
           <div className="h06-ring h06-ring2" aria-hidden="true" style={{ position: 'absolute', right: -80, bottom: -90, width: 280, height: 280, borderRadius: '50%', border: '1.5px solid color-mix(in srgb, var(--ink-900) 25%, transparent)' }} />
           <span style={{ position: 'relative', ...mono(12, '0.1em') }}>{(isOwn ? 'MEU PERFIL · ' : '') + (person.squads.length ? `SQUAD ${squadLine}` : squadLine) + (leads ? ' · LIDERADA' : '')}</span>
           <div className="h06-stage" style={{ position: 'relative' }}>
             {chips.map(([x, y, r, d, c, ad], i) => <span key={i} className="h06-chip" aria-hidden="true" style={{ '--x': x, '--y': y, '--r': r, '--d': d } as React.CSSProperties}><span className="h06-chipin" style={{ background: c, animationDelay: ad }} /></span>)}
-            <div className="h06-av" style={{ position: 'relative', zIndex: 1, borderRadius: '50%', border: '2px solid var(--ink-900)', boxShadow: '8px 8px 0 var(--ink-900)', lineHeight: 0 }}><Avatar {...cfg} bg="var(--paper)" size={168} label={person.name} /></div>
+            <div className="h06-av" style={{ position: 'relative', zIndex: 1, borderRadius: '50%', border: '2px solid var(--ink-900)', boxShadow: '8px 8px 0 var(--ink-900)', lineHeight: 0 }}><Avatar {...cfg} bg="var(--paper)" size={168} label={person.name} reage={!person.invited} /></div>
           </div>
           <h1 style={{ position: 'relative', margin: '10px 0 0', fontSize: 'clamp(36px, 6vw, 56px)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1 }}>{person.name}</h1>
           {roleLine}
@@ -173,7 +174,7 @@ export function ProfileClient({ user, project, person, champions, isOwn, isManag
               {skillsSummary.top.length > 0 && <div aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)', fontSize: 'var(--fs-14)' }}>{skillsSummary.top.map((sk) => <span key={sk.name} style={{ display: 'flex', justifyContent: 'space-between' }}><span>{sk.name}</span><span style={{ fontFamily: "'JetBrains Mono', monospace" }}>{'●'.repeat(sk.self)}{'○'.repeat(5 - sk.self)}</span></span>)}</div>}
               <CardFoot>{isOwn && skillsSummary.rated < skillsSummary.total ? `Autoavaliação do ${qOf(skillsSummary.cycle)} aberta` : `${skillsSummary.total} ${plural(skillsSummary.total, 'skill do projeto', 'skills do projeto')} · ${isOwn ? 'autoavaliação' : asManager ? 'avaliar' : 'ver notas'}`}</CardFoot>
             </>)}
-            {studySummary.total === 0 ? <EmptyDeckCard kind="gym" name={fn} suggestions={waiting} asManager={asManager} skillCount={nSkills} href={`${base}/brain-gym`} /> : pile(`${base}/brain-gym`, `Abrir o deck de Brain gym${waiting ? `, ${waitingText} à espera` : ''}`, 'var(--deck-brain)', { b1: '#D884B6' }, <PiBrain />, String(studySummary.active), 'ESTUDANDO', <>
+            {studySummary.total === 0 ? <EmptyDeckCard kind="gym" name={fn} suggestions={waiting} asManager={asManager} skillCount={nSkills} href={`${base}/brain-gym`} /> : pile(`${base}/brain-gym`, `Abrir o deck de Brain gym${waiting ? `, ${waitingText} à espera` : ''}`, 'var(--deck-brain)', { b1: '#D884B6' }, <PiBrain />, String(soFila ? studySummary.queued : studySummary.active), soFila ? 'NA FILA' : 'ESTUDANDO', <>
               <CardKicker>{studySummary.latest ? `BRAIN GYM · ${STUDY_LABEL[studySummary.latest.type] ?? ''}` : 'BRAIN GYM'}</CardKicker><CardTitle>{studySummary.latest?.title ?? 'Nada no deck ainda'}</CardTitle>
               {studySummary.latest && <div aria-hidden="true" style={{ display: 'grid', gridTemplateColumns: 'repeat(10, minmax(0, 1fr))', gap: 'var(--sp-4)' }}>{Array.from({ length: 10 }, (_, i) => <span key={i} style={{ height: 14, borderRadius: 'var(--r-4)', border: '1.5px solid var(--ink-900)', ...(i < Math.round(studySummary.latest!.pct / 10) ? { background: 'var(--ink-900)' } : {}) }} />)}</div>}
               <CardFoot>{studySummary.latest ? `${studySummary.latest.pct}% · ${studySummary.total} ${plural(studySummary.total, 'conteúdo', 'conteúdos')}` : 'Livros, cursos e vídeos ligados às suas skills'}</CardFoot>

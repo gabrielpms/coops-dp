@@ -22,7 +22,7 @@ vi.mock('@/lib/db', () => {
     $executeRaw: vi.fn(async () => { if (s.broken) throw new Error('banco fora'); return 1; }), // só as novidades usam
     $queryRaw: vi.fn(async () => [{ id: 'pe1' }]),
     $transaction: vi.fn(async (f: any) => f(db)),
-    project: { findFirst: vi.fn(async () => ({ id: 'p1', ownerId: 'dono' })) },
+    project: { findFirst: vi.fn(async () => ({ id: 'p1', ownerId: 'dono', owner: { name: 'Caio Dono' } })) },
     user: { findFirst: vi.fn(async () => (s.active ? { id: 'x' } : null)) },
     person: { findFirst: vi.fn(async () => ({ id: 'pe1', projectId: 'p1', userId: 'designer', name: 'Bia', reportsTo: s.lead ? [{ leadership: { person: { userId: s.lead } } }] : [] })) },
     personEvent: { findMany: vi.fn(async () => []), create: vi.fn(async ({ data }: any) => ({ id: 'ev1', ...data })) },
@@ -151,7 +151,8 @@ describe('novidades · gravação', () => {
   });
   it('"Avisar o manager": cliques repetidos da mesma pessoa contam uma vez; de outra pessoa, somam', async () => {
     const ask = () => NOTIFY(post({ alertId: 'a1' }), { params: Promise.resolve({ id: 'p1' }) });
-    for (const me of [ana, ana, ana, bia]) { s.me = { ...me, role: 'IC' }; expect((await ask()).status).toBe(200); }
+    s.lead = 'lider'; // a resposta traz o nome de quem recebeu, e não o da liderança
+    for (const me of [ana, ana, ana, bia]) { s.me = { ...me, role: 'IC' }; const r = await ask(); expect([r.status, await r.json()]).toEqual([200, { ok: true, to: 'Caio Dono' }]); }
     expect(s.rows).toHaveLength(1);
     expect(s.rows[0]).toMatchObject({ type: 'PEDIDO', userId: 'dono', count: 2, actorName: 'Bia' });
   });
