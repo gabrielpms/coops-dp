@@ -1,6 +1,6 @@
 # Avatares animados na plataforma
 
-Status: pronto para merge
+Status: no ar
 Pedido em: 26/12/2026 · Branch: claude/project-thread-o15m0x · PR: https://github.com/gabrielpms/coops-dp/pull/210
 
 ## Pedido
@@ -115,3 +115,4 @@ Protótipo: [`prototipo.html`](prototipo.html). Abre direto, sem rede. Recomenda
 - 01/01/2027: no perfil, o gesto do rosto entra no lugar do balanço do círculo. Foi proposto ao Gabriel junto com as opções, e ele não pediu para manter. (PM)
 - 01/01/2027: convite pendente fica parado em todas as telas, como dito ao Gabriel, e não só na carta de Time. O histórico de ciclos entra na regra da saúde. (PM)
 - 01/01/2027: o detalhe do QA na borda de baixo da carta fica como está. A carta já oscilava ali antes, e o acerto é da carta, não do rosto. (PM)
+- 02/01/2027: construção aprovada, com merge na main. (Gabriel)
