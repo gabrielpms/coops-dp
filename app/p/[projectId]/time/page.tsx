@@ -1,3 +1,4 @@
+import { invitePending } from '@/lib/invites';
 import { notFound, redirect } from 'next/navigation';
 import { currentUser } from '@/lib/session';
 import { db } from '@/lib/db';
@@ -32,7 +33,7 @@ export default async function TimePage({ params }: { params: Promise<{ projectId
 
   const people: TimePerson[] = persons.map((p) => ({
     id: p.id, name: p.name, title: p.title ?? '', avatar: (p.avatar as any) ?? null, mainSkill: p.mainSkill ?? '', joinedAt: p.joinedAt ? p.joinedAt.toISOString() : null,
-    isMe: p.userId === u.id, invited: !p.userId && !!p.email,
+    isMe: p.userId === u.id, invited: invitePending(p),
     squadIds: p.squads.filter((m) => !m.squad.deletedAt).map((m) => m.squad.id),
     signals: signals.get(p.id) ?? [],
   }));
