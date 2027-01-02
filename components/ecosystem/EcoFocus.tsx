@@ -1,7 +1,8 @@
 'use client';
+import { Fragment } from 'react';
 import { Button } from '@/components/ds/Button';
-import { useEffect, useRef, type ReactNode } from 'react';
-import { FocusCard, FocusClose } from '@/components/ds/FocusCard';
+import { FocusCard } from '@/components/ds/FocusCard';
+import { FocusBar, FocusNav, useFocusNav } from '@/components/ds/FocusNav';
 import { EcoIcon, ecoCardIcon } from '@/components/ds/icons/EcosystemIcons';
 import { label } from '@/components/ds/tokens';
 import { ECO_RULES, type EcoCardView } from '@/lib/ecosystem';
@@ -10,34 +11,13 @@ import { Meter } from './parts';
 
 /** rótulo que o desenho já diz e o leitor de tela precisa ouvir */
 const soLeitor = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' } as const;
-const Hop = ({ off, onClick, aria, children }: { off: boolean; onClick: () => void; aria: string; children: ReactNode }) => (
-  <Button variant="outline" size="md" aria-label={aria} aria-disabled={off} onClick={off ? undefined : onClick} style={{ cursor: off ? 'default' : 'pointer', opacity: off ? 0.35 : 1 }}>{children}</Button>
-);
 
-/** Carta em foco: valor, dados e descrição, tudo à vista (nada expande aqui dentro), e passagem pelas cartas do filtro. As setas do teclado também passam. */
-export function EcoFocus({ card, all, order, origin, productName, cycle, onHop, onEdit, onClose }: {
-  card: EcoCardView; /** cartas do deck */ all: EcoCardView[]; /** ids das cartas do filtro */ order: string[]; origin: DOMRect | null; productName: string; cycle: EcoCycle; onHop: (id: string) => void; onEdit: (() => void) | null; onClose: () => void;
+/** Carta em foco: valor, dados e descrição, tudo à vista (nada expande aqui dentro), e passagem pelas cartas do filtro (FocusNav). */
+export function EcoFocus({ card, order, origin, productName, cycle, onHop, onEdit, onClose }: {
+  card: EcoCardView; /** ids das cartas do filtro */ order: string[]; origin: DOMRect | null; productName: string; cycle: EcoCycle; onHop: (id: string) => void; onEdit: (() => void) | null; onClose: () => void;
 }) {
   const m = ECO_META[card.deck], rule = ECO_RULES[card.deck], face = cardFace(card, cycle);
-  const pos = order.indexOf(card.id);
-  const hop = (d: number) => { const id = order[pos + d]; if (pos >= 0 && id) onHop(id); };
-  const hopRef = useRef(hop); hopRef.current = hop;
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (e.key === 'ArrowLeft') hopRef.current(-1); if (e.key === 'ArrowRight') hopRef.current(1); };
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, []);
-  // outra carta começa do topo, e o teclado continua dentro dela: o botão que tinha o foco pode ter sido trocado junto
-  const first = useRef(true);
-  useEffect(() => {
-    if (first.current) { first.current = false; return; }
-    const el = document.querySelector<HTMLElement>('.coops-focus');
-    if (!el) return;
-    el.scrollTop = 0;
-    if (!el.contains(document.activeElement)) el.focus({ preventScroll: true });
-  }, [card.id]);
-  // o Fechar passa pelo overlay do FocusCard, para a carta voltar ao lugar com a animação
-  const close = () => { const ov = document.querySelector<HTMLButtonElement>('button.coops-overlay'); if (ov) ov.click(); else onClose(); };
+  const { pos, hop } = useFocusNav(card.id, order, onHop);
   const now = card.scoreNow ?? 0, target = card.scoreTarget ?? 0, gap = target - now;
   const progress = card.deck === 'indicadores' ? goalProgress(card.value, card.target, card.direction) : null;
   // o que a pílula já diz (tipo, frequência, status, adoção) não se repete aqui
@@ -48,12 +28,9 @@ export function EcoFocus({ card, all, order, origin, productName, cycle, onHop, 
   const pills: [string, boolean][] = [...(card.kind ? [[card.kind.toUpperCase(), true] as [string, boolean]] : []), ...(face.tag ? [[face.tag, false] as [string, boolean]] : [])];
   return (
     <FocusCard origin={origin} bg={m.bg} ariaLabel={face.title} width={760} extraClass="coops-icdemo" onClose={onClose}>
-      <div key={card.id} className="coops-fx-body eco-fx" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-20)', overflowWrap: 'anywhere' }}>
-        <div className="eco-fx-top">
-          <EcoIcon name={ecoCardIcon(card.deck, card.kind)} size={44} />
-          <span style={{ ...label(12, '0'), flex: 1, minWidth: 0, color: 'color-mix(in srgb, var(--ink-900) 72%, transparent)' }}>{m.title.toUpperCase()} › {m.noun} {all.findIndex((c) => c.id === card.id) + 1} DE {all.length}</span>
-          <FocusClose onClick={close} />
-        </div>
+      <div className="coops-fx-body eco-fx" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-20)', overflowWrap: 'anywhere' }}>
+        <FocusNav icon={<EcoIcon name={ecoCardIcon(card.deck, card.kind)} size={44} />} name={m.noun} count={order.length > 1 ? `${pos + 1} DE ${order.length}` : undefined} hop={hop} onClose={onClose} />
+        <Fragment key={card.id}>
         <div className="eco-fx-hero">
           <div className="eco-fx-t">
             <h2 style={{ margin: 0, fontSize: 'clamp(22px, 5vw, 34px)', fontWeight: 800, letterSpacing: '-0.025em', lineHeight: 1.1 }}>{face.title}</h2>
@@ -76,14 +53,9 @@ export function EcoFocus({ card, all, order, origin, productName, cycle, onHop, 
           <span style={label(11, '0')}>{m.dLabel}</span>
           <p style={{ margin: 0, fontSize: 'var(--fs-16)', lineHeight: 1.6, whiteSpace: 'pre-line' }}>{card.description || 'Sem descrição ainda.'}</p>
         </div>
+        </Fragment>
       </div>
-      {/* fora do bloco que troca com a carta: o foco do teclado continua em Anterior/Próxima */}
-      <div className="coops-fx-foot" style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap', alignItems: 'center', paddingTop: 6 }}>
-        <Hop off={pos <= 0} onClick={() => hop(-1)} aria="Carta anterior">← Anterior</Hop>
-        <span role="status" style={{ flex: '1 1 auto', textAlign: 'center', ...label(11, '0') }}>{pos + 1} DE {order.length}</span>
-        <Hop off={pos >= order.length - 1} onClick={() => hop(1)} aria="Próxima carta">Próxima →</Hop>
-        {onEdit && <Button size="md" onClick={onEdit} className="eco-fx-edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>Editar carta</Button>}
-      </div>
+      {onEdit && <FocusBar><Button size="md" onClick={onEdit} className="eco-fx-edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>Editar carta</Button></FocusBar>}
     </FocusCard>
   );
 }

@@ -22,7 +22,7 @@ import { HelpBuoy, NewsBell } from '@/components/ds/icons/NewsIcons';
 import { Lua, Sol } from '@/components/ds/icons/ThemeIcons';
 import { BannerIcon, IconBars, IconBino, IconBrief, IconBuild, IconCycle, IconDeck, IconHeart, IconPlug, IconRank, IconUsers } from '@/components/ds/icons/AdminIcons';
 import { PiBrain, PiEntregas, PiEventos, PiJornada, PiSaude, PiSkills } from '@/components/ds/icons/ProfileIcons';
-import { AvatarEditorDemo, BannersDemo, CloseDemo, EcoEmptyDemo, ChoiceDemo, FilterDemo, FormPiecesDemo, HeaderDemo, PileDemo, SheetDemo, SuggestionDemo, YearTagDemo } from './DsPieces';
+import { AvatarEditorDemo, BannersDemo, CloseDemo, EcoEmptyDemo, ChoiceDemo, FilterDemo, FocusNavDemo, FormPiecesDemo, HeaderDemo, PileDemo, ScreenImageDemo, SheetDemo, SuggestionDemo, YearTagDemo } from './DsPieces';
 import { TIMING } from '@/lib/motion/deckMotion';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -156,6 +156,8 @@ export function DsPage() {
       <Sec t="Banner do deck" d="Ícone animado no hover ou foco do banner; o avatar leva de volta ao perfil."><BannerDemo avatar={{ hairStyle: 'coque', skin: SKINS[4] }} /><BannersDemo /></Sec>
       <Sec t="Deck de perguntas" d="Uma carta por vez; as próximas aparecem atrás e as respondidas saem pela esquerda."><WizardDemo /></Sec>
       <Sec t="Calendário e carta em foco" d="Demos interativas dos componentes reais."><DsDemos /></Sec>
+      <Sec t="Passar de carta e ação da carta em foco" d="FocusNav e FocusBar de components/ds: nome e posição, setas que dão a volta e a barra de uma ação, no Ecossistema e no parecer."><FocusNavDemo /></Sec>
+      <Sec t="Imagem da tela" d="ScreenImage: uma tela do material, inteira e sem corte, com a legenda. Sem a imagem, só a legenda."><ScreenImageDemo /></Sec>
       <Sec t="Avisos" d="Pill agrupado por gravidade, cartas de aviso (bloqueio, atenção, info), ícones, aviso em linha e toast."><AlertsDemo /></Sec>
       <Sec t="Novidades" d="Botão de ícone com contador e carta-link de histórico: clara quando é nova, escura depois de lida. A cor do deck fica só na placa."><NewsDemo /></Sec>
       <Sec t="Ano da pessoa" d="YearTag do hero do perfil: a última conversa e um ícone por tipo de novidade. Os detalhes abrem em carta em foco, como no resto da plataforma, e não em dropdown. A aparência mora em styles/year-tag.css."><YearTagDemo /></Sec>

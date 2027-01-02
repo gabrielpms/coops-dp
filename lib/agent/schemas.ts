@@ -39,7 +39,15 @@ function build(strict: boolean) {
   const lvl = oneOf(['ALTO', 'MEDIO', 'BAIXO'], 'MEDIO');
   const tela = opt(80, 'Tela 2');
 
-  return {
+  // os itens que podem receber contexto para reanálise (lib/agent/reanalysisRules.ts), pela letra da chave
+  const pontos = {
+    p: obj({ item: txt(400), tipo: oneOf(['CORRECAO', 'DECISAO', 'LACUNA'], 'CORRECAO'), frentes: list(frente, 3), impacto: lvl, esforco: lvl, tela }),
+    h: obj({ tela, titulo: txt(160), severidade: sev, principio: opt(160), descricao: txt(1000), recomendacao: opt(800) }),
+    m: obj({ tela, camada: oneOf(['NEGOCIO', 'PRODUTO', 'EXPERIENCIA'], 'PRODUTO'), evento: txt(200), porque: opt(700), pergunta: opt(300), gatilho: opt(300), atributos: opt(400), metrica: opt(400) }),
+    e: obj({ tela, titulo: txt(160), severidade: sev, descricao: txt(1000), recomendacao: opt(800), fonte: opt(500, 'UX Estratégico, cap. 4: “trecho copiado”') }),
+  };
+
+  const passos = {
     rotear: obj({
       tipoMaterial: opt(200),
       frentes: z.array(frente).min(1).max(3).describe(`["${FRENTES.join('","')}"]`),
@@ -50,20 +58,20 @@ function build(strict: boolean) {
     heuristica: obj({
       score,
       resumo: txt(1600),
-      achados: list(obj({ tela, titulo: txt(160), severidade: sev, principio: opt(160), descricao: txt(1000), recomendacao: opt(800) }), 15),
+      achados: list(pontos.h, 15),
       funciona: list(txt(400), 6),
       perguntas: list(txt(400), 6),
     }),
     metricas: obj({
       coreAction: txt(400),
       confirmada: z.boolean().catch(false).describe('false'),
-      pontos: list(obj({ tela, camada: oneOf(['NEGOCIO', 'PRODUTO', 'EXPERIENCIA'], 'PRODUTO'), evento: txt(200), porque: opt(700), pergunta: opt(300), gatilho: opt(300), atributos: opt(400), metrica: opt(400) }), 25),
+      pontos: list(pontos.m, 25),
       lacunas: list(txt(400), 12),
     }),
     estrategia: obj({
       score,
       problema: obj({ veredito: oneOf(['CLARO', 'PARCIAL', 'AUSENTE'], 'PARCIAL'), justificativa: txt(1400) }),
-      gaps: list(obj({ tela, titulo: txt(160), severidade: sev, descricao: txt(1000), recomendacao: opt(800), fonte: opt(500, 'UX Estratégico, cap. 4: “trecho copiado”') }), 12),
+      gaps: list(pontos.e, 12),
       cenarios: list(obj({ titulo: txt(200), plausibilidade: oneOf(['PROVAVEL', 'PLAUSIVEL', 'POSSIVEL', 'SURPRESA'], 'POSSIVEL'), sinalAlerta: opt(400), mitigacao: opt(500) }), 8),
       horizontes: orElse(obj({ h1: opt(1000), h2: opt(1000), h3: opt(1000) }), { h1: '', h2: '', h3: '' }),
       dicas: orElse(obj({ quick: list(txt(400), 8), estruturantes: list(txt(400), 8) }), { quick: [], estruturantes: [] }),
@@ -78,7 +86,7 @@ function build(strict: boolean) {
       coreAction: opt(400),
       maiorRisco: opt(600),
       recomendacao: opt(700),
-      prioridades: list(obj({ item: txt(400), tipo: oneOf(['CORRECAO', 'DECISAO', 'LACUNA'], 'CORRECAO'), frentes: list(frente, 3), impacto: lvl, esforco: lvl, tela }), 10),
+      prioridades: list(pontos.p, 10),
       proximosPassos: list(obj({ acao: txt(400), dono: oneOf(['DESIGN', 'PRODUTO', 'DADOS', 'ENGENHARIA', 'NEGOCIO', 'ATENDIMENTO', 'COMPLIANCE'], 'PRODUTO') }), 6),
       momento: z.coerce.number().int().min(1).max(5).describe('1-5'),
       motivoMomento: opt(600),
@@ -86,9 +94,10 @@ function build(strict: boolean) {
       ferramentas: list(z.string().describe('"id do catálogo"'), 6).transform((ids) => ids.filter((i) => TOOL_IDS.includes(i)).slice(0, 6)).describe('["id do catálogo", … de 4 a 6 itens]'),
     }),
   };
+  return { passos, pontos };
 }
 
-const cut = build(false);
+const cut = build(false).passos, strict = build(true);
 export const routerSchema = cut.rotear;
 export const heuristicaSchema = cut.heuristica;
 export const metricasSchema = cut.metricas;
@@ -102,7 +111,9 @@ export type Skipped = Partial<Record<Frente, 'DESLIGADA' | 'SEM_TELAS'>>;
 export type Resultados = Partial<{ rotear: Router; heuristica: z.infer<typeof heuristicaSchema>; metricas: z.infer<typeof metricasSchema>; estrategia: z.infer<typeof estrategiaSchema>; consolidar: Consolidado; skipped: Skipped }>;
 export const FRONT_SCHEMA = { heuristica: heuristicaSchema, metricas: metricasSchema, estrategia: estrategiaSchema } as const;
 /** Os mesmos formatos, para o conector: recusam o que passa do limite em vez de cortar. */
-export const STRICT_SCHEMA = build(true);
+export const STRICT_SCHEMA = strict.passos;
+/** Os campos de um ponto, com os mesmos limites: o que a reanálise pode mudar nele. */
+export const STRICT_POINT = strict.pontos;
 /** O formato de cada passo, em texto, com o limite de cada campo. */
 export const shapeOf = (step: keyof typeof cut): string => cut[step].description!;
 

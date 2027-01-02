@@ -1,3 +1,4 @@
+import { CONTEXT_MAX, POINT_KEY } from './reanalysis';
 import { z } from 'zod';
 import { ECO_COLORS, ECO_DECKS, ECO_DIRECTIONS, ECO_LIMITS, ECO_RULES, ECO_STAGES } from './ecosystem';
 import { nameKey, POSITION_MAX } from './positions';
@@ -335,6 +336,12 @@ export const participantsPatchSchema = z.object({ add: mesaIds, remove: mesaIds 
 export const COMMENT_MAX = 1000;
 /** Comentário na iniciativa. A conversa (`thread`) é conferida por `conversaDaIniciativa` (lib/initiativeTeam.ts). */
 export const initiativeCommentSchema = z.object({ thread: z.string().max(120, 'Essa conversa não é desta iniciativa.'), text: text(COMMENT_MAX, upTo('O comentário', COMMENT_MAX)).min(1, 'Escreva o comentário para enviar.') });
+
+// ---------- Reanálise de um ponto do parecer ----------
+const contextText = text(CONTEXT_MAX, upTo('O contexto', CONTEXT_MAX)).min(1, 'Escreva o contexto para salvar.');
+export const PONTO_INVALIDO = 'Esse ponto não existe neste parecer. Atualize a página.';
+export const analysisNoteSchema = z.object({ runId: z.string().min(1).max(100), point: z.string().regex(POINT_KEY, PONTO_INVALIDO), text: contextText });
+export const analysisNotePatchSchema = z.object({ text: contextText });
 
 // ---------- Mesa da iniciativa (M8.3) ----------
 export const CONTEXT_KINDS = ['IMPACTO', 'OBJETIVO', 'USUARIOS', 'METRICAS', 'SABEMOS', 'REGRAS', 'REFERENCIAS', 'TENTATIVAS', 'FLUXO'] as const;

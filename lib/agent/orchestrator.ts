@@ -4,12 +4,13 @@ import { converse, uploadFile, type SkillRef } from './anthropic';
 import type { EngineSkillKey } from './catalog';
 import { hasScreens, sendable, type RunInput, type Via } from './context';
 import { consolidarPrompt, frontPrompt, routerPrompt, SYSTEM } from './prompts';
+import type { Review } from './reanalysisRules';
 import { consolidadoSchema, extractJson, FRONT_SCHEMA, routerSchema, type Consolidado, type Frente, type Resultados, type Router, type Skipped } from './schemas';
 
 export type StepId = 'rotear' | Frente | 'consolidar';
 export type StepStatus = 'PENDING' | 'DONE' | 'FAILED';
 export type StepState = { id: StepId; label: string; status: StepStatus; tokensIn: number; tokensOut: number; error?: string };
-export type RunState = { steps: StepState[]; files: Record<string, string>; results: Resultados };
+export type RunState = { steps: StepState[]; files: Record<string, string>; results: Resultados; /** o que a reanálise de pontos mudou; ausente sem reanálise */ review?: Review };
 
 export const LABELS: Record<StepId, string> = {
   rotear: 'Lendo o material e escolhendo as frentes', heuristica: 'Heurística de usabilidade', metricas: 'Métricas e tagueamento', estrategia: 'Leitura estratégica', consolidar: 'Consolidando o parecer',

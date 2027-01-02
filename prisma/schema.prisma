@@ -367,6 +367,7 @@ model Initiative {
   closedAt      DateTime?
   participants  InitiativeParticipant[]
   comments      InitiativeComment[]
+  analysisNotes AnalysisNote[]
   createdById   String? // quem abriu; nulo nas iniciativas anteriores às Novidades
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
@@ -800,8 +801,34 @@ model AgentRun {
   createdById  String
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
+  notes        AnalysisNote[]
 
   @@index([initiativeId, createdAt])
+}
+
+// Contexto que alguém deu a um ponto do parecer e a resposta da reanálise; uma linha por rodada (lib/reanalysisData.ts).
+model AnalysisNote {
+  id            String     @id @default(uuid())
+  initiativeId  String
+  initiative    Initiative @relation(fields: [initiativeId], references: [id], onDelete: Cascade)
+  runId         String // o parecer a que o ponto pertence
+  run           AgentRun   @relation(fields: [runId], references: [id], onDelete: Cascade)
+  point         String // letra da lista e posição no parecer: p0, h3, m12, e1 (lib/reanalysis.ts)
+  title         String // título do ponto quando o contexto foi escrito
+  text          String
+  authorId      String
+  authorName    String
+  status        String     @default("SALVO") // SALVO · REAVALIANDO · MANTIDO · AJUSTADO · DESCARTADO
+  requestedById String? // de quem é o Claude que pegou o pedido
+  startedAt     DateTime? // depois do prazo sem resposta, a tela lê como não concluída
+  reply         String?
+  changes       Json? // Mudanca[]: o que mudou no ponto, calculado pelo servidor
+  answeredAt    DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([initiativeId, createdAt])
+  @@index([runId, point])
 }
 
 // ---------- Avisos (DS · Avisos): dispensados por pessoa; voltam em 7 dias ou ao tentar a ação afetada ----------

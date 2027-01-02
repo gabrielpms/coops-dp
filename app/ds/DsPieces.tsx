@@ -3,7 +3,7 @@ import { AddCard, Card, CardFoot, CardKicker, CardTitle, CardTop, DeckPile } fro
 import { EmptyBox, EmptyPanel } from '@/components/ds/EmptyState';
 import { FilterPill } from '@/components/ds/FilterPill';
 import { RadioPills } from '@/components/ds/RadioPills';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { AdminBanner, AdminCard } from '@/components/admin/AdminBanner';
 import { AvatarEditor, DEFAULT_AVATAR_CFG } from '@/components/avatar/AvatarEditor';
@@ -15,7 +15,10 @@ import { SuggestionCard } from '@/components/person/SuggestionCard';
 import { YearTag } from '@/components/person/YearTag';
 import type { SuggestionView } from '@/lib/suggestions';
 import type { YearItem, YearLine } from '@/lib/yearLine';
-import { FocusClose } from '@/components/ds/FocusCard';
+import { FocusCard, FocusClose } from '@/components/ds/FocusCard';
+import { FocusBar, FocusNav, useFocusNav } from '@/components/ds/FocusNav';
+import { ScreenImage } from '@/components/ds/ScreenImage';
+import { CAPA } from '@/components/landing/videoDados';
 import { PasswordField } from '@/components/ds/PasswordField';
 import { ProjectProvider } from '@/components/ds/ProjectContext';
 import { EcoIcon } from '@/components/ds/icons/EcosystemIcons';
@@ -115,6 +118,33 @@ export function BannersDemo() {
 
 /** Botão de fechar sobre carta clara. O do painel, sobre fundo escuro, aparece em "Painel que sobe da base". */
 export const CloseDemo = () => <div style={{ ...lightCard, padding: 'var(--sp-16)', alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center' }}><FocusClose onClick={noop} /><span style={{ fontSize: 'var(--fs-14)' }}>Fechar a carta</span></div>;
+
+/** Passagem entre cartas em foco e a barra da ação, como no Ecossistema e no parecer: as setas dão a volta. */
+const TRES = ['Primeira carta', 'Segunda carta', 'Terceira carta'];
+function FocusNavCard({ id, origin, onHop, onClose }: { id: string; origin: DOMRect | null; onHop: (id: string) => void; onClose: () => void }) {
+  const { pos, hop } = useFocusNav(id, TRES, onHop);
+  return (
+    <FocusCard origin={origin} bg="var(--deck-skills)" ariaLabel={id} width={760} extraClass="coops-icdemo" onClose={onClose}>
+      <div className="coops-fx-body eco-fx" style={col}>
+        <FocusNav icon={<EcoIcon name="k-eye" size={44} />} name="CARTA" count={`${pos + 1} DE ${TRES.length}`} hop={hop} onClose={onClose} />
+        <Fragment key={id}><h2 style={{ margin: 0, fontSize: 'var(--fs-28)', fontWeight: 800 }}>{id}</h2><p style={{ margin: 0, fontSize: 'var(--fs-16)', lineHeight: 1.6 }}>As setas do teclado também passam. Da última carta, a próxima é a primeira.</p></Fragment>
+      </div>
+      <FocusBar><Button size="md" className="eco-fx-edit" onClick={onClose}>Uma ação só</Button></FocusBar>
+    </FocusCard>
+  );
+}
+export function FocusNavDemo() {
+  const [open, setOpen] = useState<{ id: string; rect: DOMRect | null } | null>(null);
+  return (
+    <>
+      <Button variant="accent" size="md" onClick={(e) => setOpen({ id: TRES[0], rect: e.currentTarget.getBoundingClientRect() })} style={{ alignSelf: 'flex-start' }}>Abrir cartas com passagem</Button>
+      {open && <FocusNavCard {...open} origin={open.rect} onHop={(id) => setOpen({ ...open, id })} onClose={() => setOpen(null)} />}
+    </>
+  );
+}
+
+/** Imagem de uma tela do material, com e sem a imagem na mesa. */
+export const ScreenImageDemo = () => <div style={{ ...grid, gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))' }}><div style={lightCard}><Name>Com imagem</Name><ScreenImage n={2} name="Seus dados" src={CAPA} /></div><div style={lightCard}><Name>Removida da mesa</Name><ScreenImage n={3} name="Documento" src={null} /></div></div>;
 
 /** Peças de preencher e de conferir usadas dentro dos decks de perguntas. */
 export function FormPiecesDemo() {

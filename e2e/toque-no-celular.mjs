@@ -32,6 +32,13 @@ await api(m, 'POST', `/api/products/${prod}/cards`, { deck: 'dims', title: 'Conf
 const ini = (await api(m, 'POST', `/api/projects/${pr}/initiatives`, { product: 'Conta Aurora', problem: 'A pessoa para na foto do documento.', need: 'Concluir o cadastro na primeira tentativa.' })).initiative.id;
 for (const d of await db.agentDoubt.findMany({ where: { initiativeId: ini } })) { await api(m, 'POST', `/api/initiatives/${ini}/doubts/${d.id}/messages`, { text: 'Pessoas abrindo a primeira conta.' }); await api(m, 'POST', `/api/initiatives/${ini}/doubts/${d.id}/resolve`); }
 await api(m, 'POST', `/api/initiatives/${ini}/table`);
+// um parecer pronto, com um ponto à espera da reanálise
+const frente = { titulo: 'Catorze campos obrigatórios em uma tela só', severidade: 'CRITICO', descricao: LONGO, recomendacao: LONGO, tela: '' };
+await db.agentRun.create({ data: { initiativeId: ini, createdById: (await db.user.findUniqueOrThrow({ where: { email: `toque-m${st}@x.com` } })).id, source: 'MCP', status: 'DONE', input: { initiative: {}, project: { indicators: [], competitors: [] }, cards: [], doubts: [], attachments: [] }, state: { steps: [], files: {}, results: {
+  rotear: { suposicoes: ['Uma tela só'] }, heuristica: { score: 54, resumo: LONGO, achados: [frente, { ...frente, severidade: 'BAIXO' }], funciona: ['O título é claro.'], perguntas: [] }, metricas: { coreAction: 'Concluir o cadastro', confirmada: false, lacunas: [], pontos: [{ tela: '', camada: 'PRODUTO', evento: 'cadastro_enviado', porque: LONGO }] },
+  estrategia: { score: 61, problema: { veredito: 'PARCIAL', justificativa: LONGO }, gaps: [frente], cenarios: [], horizontes: {}, dicas: { quick: ['Salvar rascunho'], estruturantes: [] }, provocacoes: [], funciona: [] },
+  consolidar: { resumo: LONGO, prioridades: [{ item: 'Dividir o formulário', tipo: 'CORRECAO', frentes: ['heuristica'], impacto: 'ALTO', esforco: 'MEDIO', tela: '' }], proximosPassos: [], momento: 2, recomendacao: LONGO, maiorRisco: '', ferramentas: [] } } } } });
+await api(m, 'POST', `/api/initiatives/${ini}/reanalysis`, { runId: (await db.agentRun.findFirstOrThrow({ where: { initiativeId: ini } })).id, point: 'h0', text: LONGO.slice(0, 900) });
 await api(m, 'POST', `/api/people/${ana}/events`, { type: 'CHECKIN', title: 'Check-in de janeiro', body: 'Conversa sobre o ciclo.' });
 
 // ---------- a própria pessoa, para ver os decks que só ela edita
@@ -43,7 +50,7 @@ await api(a, 'POST', `/api/people/${ana}/deliveries`, { title: 'Captura guiada',
 await api(a, 'POST', `/api/people/${ana}/powerups`, { type: 'CURSO', name: 'Curso de pesquisa', progress: 0 });
 
 const TELAS = {
-  manager: [m, ['/hub', '/admin', '/admin/uso', '/admin/integracoes', `/admin/${pr}`, `/admin/${pr}/usuarios`, `${P}/time`, `${P}/iniciativas`, `${P}/iniciativas/${ini}`, `${P}/iniciativas/${ini}/mesa`, `${P}/ecossistema`, `${P}/ecossistema/${prod}`, `${P}/ecossistema/${prod}/indicadores`, `${P}/ecossistema/${prod}/dims`,
+  manager: [m, ['/hub', '/admin', '/admin/uso', '/admin/integracoes', `/admin/${pr}`, `/admin/${pr}/usuarios`, `${P}/time`, `${P}/iniciativas`, `${P}/iniciativas/${ini}`, `${P}/iniciativas/${ini}/mesa`, `${P}/iniciativas/${ini}/analise`, ...['prioridades', 'usabilidade', 'metricas', 'estrategia'].map((k) => `${P}/iniciativas/${ini}/analise/${k}`), `${P}/ecossistema`, `${P}/ecossistema/${prod}`, `${P}/ecossistema/${prod}/indicadores`, `${P}/ecossistema/${prod}/dims`,
     `${P}/squads/${sq}`, ...['desafios', 'frentes', 'estrategia', 'indicadores', 'alavancas', 'saude'].map((d) => `${P}/squads/${sq}/${d}`), `${P}/squads/${sq}/ciclos`, pes, ...['skills', 'brain-gym', 'jornada', 'entregas', 'eventos', 'ciclos'].map((d) => `${pes}/${d}`)]],
   pessoa: [a, ['/hub', pes, ...['skills', 'brain-gym', 'jornada', 'entregas', 'eventos', 'saude'].map((d) => `${pes}/${d}`), `${P}/iniciativas`, `${P}/ecossistema/${prod}/indicadores`]],
 };
@@ -54,6 +61,13 @@ await Promise.all(Object.entries(TELAS).map(async ([quem, [p, urls]]) => { for (
 for (const [deck, nome] of [['indicadores', 'Contas canceladas'], ['dims', 'Confiança']]) {
   await m.goto(`${BASE}${P}/ecossistema/${prod}/${deck}`); await m.click(`[data-card-id][aria-label$="${nome}"]`); await m.waitForSelector(FOCO); await mede(m, `carta aberta: ${nome}`);
   confere(`${nome}: valor, meta e barra à vista sem rolar`, await m.evaluate(() => { const c = document.querySelector('.eco-fx-v').getBoundingClientRect(), pe = document.querySelector('.coops-fx-foot').getBoundingClientRect(); return document.querySelector('div[role=dialog]').scrollTop === 0 && c.top > 0 && c.bottom <= pe.top; }));
+}
+
+// ---------- o parecer: a carta aberta, a folha do contexto e a do pedido
+await m.goto(`${BASE}${P}/iniciativas/${ini}/analise/usabilidade`);
+for (const [id, botao, nome] of [['h0', 'Pedir a reanálise', 'pedido da reanálise'], ['h0', 'Editar', 'contexto salvo'], ['h1', 'Adicionar contexto', 'contexto novo']]) {
+  await m.click(`[data-card-id=${id}]`); await m.waitForSelector(FOCO); await mede(m, `ponto do parecer, antes de ${nome}`);
+  await m.click(`.coops-fx-foot button:text-is("${botao}")`); await m.waitForSelector(SHEET); await mede(m, `folha do ${nome}`); await m.keyboard.press('Escape'); await m.waitForSelector(FOCO); await m.keyboard.press('Escape'); await m.waitForSelector(FOCO, { state: 'detached' });
 }
 
 // ---------- passar de carta com a descrição longa rolada: a seguinte abre do topo, e o foco fica na carta
