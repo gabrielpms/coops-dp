@@ -14,6 +14,7 @@ O Gabriel pediu, em 01/01/2027, que o PM e o designer explorem mais e melhores s
 | "No mobile precisamos pensar em uma solução melhor", com um círculo em volta das pílulas empilhadas no hero do perfil | **O celular cheio vem primeiro, e o conjunto conta mais que a peça.** O que informa, o que abre e o que é ação têm formas diferentes. |
 | No hero do perfil, gostou do bloco do nível e estranhou "as informações em texto" e o "Mudar" do squad; sugeriu juntar papel e nível "numa mesma coisa" | **O que se lê junto fica na mesma peça, e nada fica solto.** O que se toca tem cara de peça, não de link perdido. |
 | "A ideia era usar tags para ser uma visão simplificada"; "Desktop e mobile podem ter visualizações diferentes" | **No hero, poucas tags curtas, lidas num relance.** Juntar tudo em um bloco organizado ainda é mostrar demais: o resto vai para a carta. O computador pode mostrar mais que o celular. |
+| O "+ Sugerir" na linha da nota da skill "ficou estranho ali"; entre cinco lugares, escolheu a ação só dentro da skill aberta, com a carta como era | **Carta da lista mostra, carta aberta age.** Não somar uma ação a uma carta que já está cheia. |
 | "Tem mais alguma informação relevante que poderia estar aqui?" | **Pensar no conteúdo, não só na forma.** O que mais ajuda a pessoa naquele momento, e o que pode sair? |
 
 ## Como explorar

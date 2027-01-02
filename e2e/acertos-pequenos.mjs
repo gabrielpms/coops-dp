@@ -175,7 +175,7 @@ async function duvida() {
 
 // ---------- 10 e 11 · perfil ----------
 async function perfilDela() {
-  const decks = '#mb-decks', estudos = async (lista) => { await db.studyItem.deleteMany({ where: { personId: jo.id } }); for (const [k, progress] of lista.entries()) await db.studyItem.create({ data: { personId: jo.id, type: 'LIVRO', title: `Livro ${k}`, total: 10, progress } }); };
+  const decks = '#mb-decks', estudos = async (lista) => { await db.studyItem.deleteMany({ where: { personId: jo.id } }); const t = Date.now(); for (const [k, progress] of lista.entries()) await db.studyItem.create({ data: { personId: jo.id, type: 'LIVRO', title: `Livro ${k}`, total: 10, progress, createdAt: new Date(t - (lista.length - k) * 1000) } }); }; // um segundo entre eles: criados no mesmo milésimo, a ordem seria sorteada
   const uma = await db.skill.findMany({ where: { projectId: pr } }); confere('10 · (preparo: o projeto tem uma skill)', uma.length, 1);
   // progresso de cada livro, do mais antigo ao mais recente → número, rótulo, filtro, e o livro da carta: o mais recente do grupo do número
   const casos = [[[0, 0, 3, 5, 10], '2', 'ESTUDANDO', 'Estudando', 'Livro 3', 50], [[5, 3, 0, 10], '2', 'ESTUDANDO', 'Estudando', 'Livro 1', 30], [[5, 10, 0], '1', 'ESTUDANDO', 'Estudando', 'Livro 0', 50], [[0, 0, 10], '2', 'NA FILA', 'Na fila', 'Livro 1', 0], [[10, 10], '0', 'ESTUDANDO', 'Estudando', 'Livro 1', 100]];

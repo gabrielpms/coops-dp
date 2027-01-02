@@ -9,6 +9,7 @@ import { PersonCard } from '@/components/team/PersonCard';
 import { cardName, type Signal } from '@/lib/signals';
 import { SquadTableCard } from '@/components/team/SquadTableCard';
 import { InlineNotice } from '@/components/ds/InlineNotice';
+import { Toast, type ToastMessage } from '@/components/ds/Toast';
 import { NewsButton } from '@/components/ds/NewsButton';
 import { NewsCard } from '@/components/ds/NewsCard';
 import { BottomSheet } from '@/components/ds/BottomSheet';
@@ -51,6 +52,7 @@ export function CardsDemo() {
 
 /** Avisos (DS · Avisos): pill, cartas por gravidade, aviso em linha, toast e ícones. */
 export function AlertsDemo() {
+  const [toast, setToast] = useState<ToastMessage | null>(null);
   const cards: [string, string, string, string, string, keyof typeof ALERT_ICONS, string, boolean][] = [
     ['block', 'BLOQUEIO', 'Integrações', 'As iniciativas não podem ser analisadas agora', 'Todas as frentes de análise estão desligadas. Ligue ao menos uma em Integrações. Até lá, você ainda pode montar a mesa e anexar material.', 'plug', 'Ligar uma frente', false],
     ['warn', 'ATENÇÃO', 'Time', 'Mariana ainda não entrou no projeto', 'O convite está pendente há mais de 3 dias. Reenvie ou confira o e-mail.', 'people', 'Ver o time', true],
@@ -80,7 +82,8 @@ export function AlertsDemo() {
         </div>))}</div>
       <InlineNotice action={{ label: 'Tentar de novo', onClick: noop }}>Não deu para salvar a mudança.</InlineNotice>
       <InlineNotice severity="info" role="status">Iniciativa excluída.</InlineNotice>
-      <div className="coops-atoast is-on" role="status" style={{ position: 'static', transform: 'none', alignSelf: 'flex-start' }}>Tudo certo</div>
+      <Button variant="ghost" size="compact" style={{ alignSelf: 'flex-start' }} onClick={() => setToast({ text: 'Tudo certo' })}>Mostrar o toast</Button>
+      <Toast message={toast} onEnd={() => setToast(null)} />
     </div>
   );
 }

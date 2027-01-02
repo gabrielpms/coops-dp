@@ -6,6 +6,7 @@ import { BottomSheet } from '@/components/ds/BottomSheet';
 import { AdminCard } from '../admin/AdminBanner';
 import { IconUsers } from '@/components/ds/icons/AdminIcons';
 import { PersonCard, type PersonCardData } from './PersonCard';
+import { request } from '@/components/net/request';
 
 export type Candidate = PersonCardData & { squadName: string | null };
 
@@ -23,7 +24,7 @@ export function AddToSquadSheet({ projectId, squad, candidates, onNew, onClose, 
     if (!picked) return;
     setBusy(true); setError(null);
     try {
-      const r = await fetch(`/api/projects/${projectId}/squads/${squad.id}/members`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ personId: picked }) });
+      const r = await request(`/api/projects/${projectId}/squads/${squad.id}/members`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ personId: picked }) });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) { setError(data.error ?? 'Não deu para adicionar. Tente de novo.'); return; }
       onSaved();

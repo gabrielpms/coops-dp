@@ -118,7 +118,7 @@
 .coops-aempty { border: 1.5px dashed var(--coops-dash); border-radius: var(--coops-r-card); padding: 28px; text-align: center; color: var(--coops-mute); }
 .coops-aempty b { display: block; color: var(--coops-mint); font-size: 18px; margin-bottom: 4px; }
 
-/* toast de confirmação */
+/* toast de confirmação (components/ds/Toast.tsx) */
 .coops-atoast {
   position: fixed; z-index: 100; left: 50%; bottom: 24px;
   transform: translate(-50%, calc(100% + 48px)); visibility: hidden;

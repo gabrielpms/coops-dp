@@ -20,6 +20,7 @@ import { firstName, GONE_NAME, plural } from '@/lib/format';
 import type { SuggestionView } from '@/lib/suggestions';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
+import { request } from '@/components/net/request';
 
 type State = 'fila' | 'estudando' | 'concluido';
 type Filter = 'todos' | 'sugestoes' | State;
@@ -85,7 +86,7 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
     locked.current.add(s.id); setNotice(null);
     setActing((a) => ({ ...a, [s.id]: action })); setErrors((e) => ({ ...e, [s.id]: undefined }));
     let status = 0;
-    try { status = (await fetch(`/api/people/${person.id}/suggestions/${s.id}`, action === 'RETIRAR' ? { method: 'DELETE' } : { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ answer: action }) })).status; } catch { /* sem conexão: status 0 */ }
+    try { status = (await request(`/api/people/${person.id}/suggestions/${s.id}`, action === 'RETIRAR' ? { method: 'DELETE' } : { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ answer: action }) })).status; } catch { /* sem conexão: status 0 */ }
     locked.current.delete(s.id); setActing((a) => ({ ...a, [s.id]: undefined }));
     // o foco só anda se ainda está nesta sugestão, na lista ou aberta, ou se sumiu quando o botão travou
     const at = document.activeElement, mine = !at || at === document.body || !!cardOf(s.id)?.contains(at) || !!detailOf(s.id)?.contains(at);
@@ -114,7 +115,7 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
   const ownDesc = pending.length ? `${pending.length === 1 ? 'Uma sugestão espera' : `${pending.length} sugestões esperam`} a sua resposta. Só entra no deck o que você puser na fila, e “Agora não” aparece só para quem sugeriu.` : 'Livros, cursos e vídeos ligados às skills que você quer subir. Avance em blocos. Cursos criados como power up aparecem aqui sozinhos.';
 
   // progresso (+/−): otimista e salvo na hora. Cada conteúdo grava um valor por vez, para a resposta que chega por último ser a do último toque
-  const patch = (id: string, progress: number, keepalive = false) => fetch(`/api/people/${person.id}/study/${id}`, { method: 'PATCH', keepalive, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ progress }) }).then((r) => r.ok, () => false);
+  const patch = (id: string, progress: number) => fetch(`/api/people/${person.id}/study/${id}`, { method: 'PATCH', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ progress }) }).then((r) => r.ok, () => false);
   const progressOf = (id: string) => latest.current.find((x) => x.id === id)?.progress;
   const step = async (it: StudyView, delta: number) => {
     const curItem = latest.current.find((x) => x.id === it.id) ?? it;
@@ -133,7 +134,7 @@ export function BrainGymClient({ user, person, projectId, isOwn, skills, items: 
     }
   };
   // fechar ou recarregar a página com um toque ainda na vez: ele vai agora
-  const leave = useRef(() => {}); leave.current = () => saving.current.forEach((v, id) => { const now = progressOf(id); if (now !== undefined && now !== v) void patch(id, now, true); });
+  const leave = useRef(() => {}); leave.current = () => saving.current.forEach((v, id) => { const now = progressOf(id); if (now !== undefined && now !== v) void patch(id, now); });
   useEffect(() => { const f = () => leave.current(); window.addEventListener('pagehide', f); return () => window.removeEventListener('pagehide', f); }, []);
   const saveNotes = async () => { if (!cur) return; await fetch(`/api/people/${person.id}/study/${cur.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ notes }) }); put(cur.id, { notes }); setSheet(null); };
   const remove = async () => { if (!cur || !window.confirm(cur.fromPowerUp ? 'Este curso vem de um power up: remover aqui também remove o power up. Continuar?' : 'Remover este conteúdo do deck?')) return; await fetch(`/api/people/${person.id}/study/${cur.id}`, { method: 'DELETE' }); setSheet(null); refresh(); };

@@ -5,6 +5,7 @@ import { trapTab } from '../ds/trapTab';
 import { useCena } from '../avatar/AvatarVivo';
 import { NINA, PESSOA_DO_PAPEL, ROLE_OPTIONS } from './data';
 import { Cara } from './pecas';
+import { request } from '@/components/net/request';
 
 const LS = 'coops.wishlist';
 type Form = { name: string; email: string; role: WishRole | null; teamSize: string; focus: number; pains: number[]; channels: number[]; beta: boolean; consent: boolean };
@@ -101,7 +102,7 @@ export function WishlistSheet({ pedido, onClose }: { pedido: Pedido | null; onCl
     setBusy(true);
     const saved = guardado();
     try {
-      const r = await fetch('/api/wishlist', {
+      const r = await request('/api/wishlist', {
         method: 'POST', headers: { 'content-type': 'application/json', ...(saved.email === f.email.trim().toLowerCase() && saved.token ? { 'x-wishlist-token': saved.token } : {}) },
         body: JSON.stringify({ name: f.name.trim(), email: f.email.trim(), role: f.role, teamSize: f.teamSize, focus: o.focus[f.focus] ?? '', pains: f.pains.map((i) => o.pains[i]), channels: f.channels.map((i) => WISH_CHANNELS[i]), beta: f.beta, consent: true }),
       });
@@ -118,7 +119,7 @@ export function WishlistSheet({ pedido, onClose }: { pedido: Pedido | null; onCl
     const saved = guardado();
     setBusy(true); setErr('');
     try {
-      const r = await fetch('/api/wishlist', { method: 'DELETE', headers: { 'x-wishlist-token': saved.token ?? '' } });
+      const r = await request('/api/wishlist', { method: 'DELETE', headers: { 'x-wishlist-token': saved.token ?? '' } });
       if (!r.ok) { setErr((await r.json().catch(() => ({}))).error ?? 'Não deu para sair da lista. Tente de novo.'); return; }
       try { localStorage.removeItem(LS); } catch {}
       setF(VAZIO); setSent(false); setCopied(false); trocaSaida('fora', '#wl-fora');

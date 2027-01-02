@@ -21,6 +21,7 @@ import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { AgentCardIcon, BannerAgent, type AgentKind } from '@/components/ds/icons/AgentIcons';
 import { label } from '@/components/ds/tokens';
 import { plural } from '@/lib/format';
+import { request } from '@/components/net/request';
 
 type Msg = { id: string; role: 'USER' | 'AGENT'; text: string };
 type Doubt = { id: string; question: string; resolved: boolean; summary: string; messages: Msg[] };
@@ -62,7 +63,7 @@ export function ConfereClient({ user, projectId, initiative, doubts, team, peopl
   const call = async (url: string, method: string, body?: object) => {
     setBusy(true); setError(null);
     try {
-      const res = await fetch(url, { method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+      const res = await request(url, { method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
       const data = await res.json().catch(() => ({}));
       if (data.code === 'DOUBT_GONE') {
         back.current = own.current; // o botão que abriu a folha sai da tela
@@ -129,7 +130,7 @@ export function ConfereClient({ user, projectId, initiative, doubts, team, peopl
               {missing > 0 && <span style={{ ...label(12, '0.08em'), color: 'var(--deck-skills)' }}>FALTAM RESOLVER {missing} {plural(missing, 'DÚVIDA', 'DÚVIDAS')}</span>}
             </>
           )}
-          {canDelete && <DeleteInitiative projectId={projectId} initiativeId={initiative.id} product={initiative.product} holds={holds} canFinish={initiative.tableOpened && !closed} onOpen={refresh} hold={() => Promise.all([hold(), talks.hold()])} release={() => { release(); talks.release(); }} />}
+          {canDelete && <DeleteInitiative projectId={projectId} initiativeId={initiative.id} product={initiative.product} holds={holds} canFinish={initiative.tableOpened && !closed} onOpen={refresh} hold={async () => (await Promise.all([hold(), talks.hold()])).every(Boolean)} release={() => { release(); talks.release(); }} />}
           {error && !current && <span ref={errorRef} role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
         </div>
       </div>

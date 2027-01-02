@@ -8,6 +8,7 @@ import { AddRow, Err, Help, Title } from '../wizard/parts';
 import { chipStyle, label } from '../ds/tokens';
 import { DEFAULT_LEVELS, POSITION_MAX, POSITION_SUGGESTIONS, SUGGESTED_LEVELS, insertIndex, levelSuggestion, nameKey, type PositionView } from '@/lib/positions';
 import { dropLevelsText, removePositionText } from './positionConfirm';
+import { request } from '@/components/net/request';
 
 type LevelForm = { id?: string; name: string; responsibilities: string };
 export type PositionForm = { name: string; responsibilities: string; levels: LevelForm[] };
@@ -81,7 +82,7 @@ export function PositionDeck({ projectId, editing, positions, draft, onDraftChan
     setBusy(true); setServerError(null);
     try {
       const body = { name: form.name.trim(), responsibilities: form.responsibilities.trim(), levels: levels.map((l) => ({ ...(l.id ? { id: l.id } : {}), name: l.name, responsibilities: l.responsibilities.trim() })) };
-      const r = await fetch(`/api/projects/${projectId}/positions${editing ? `/${editing.id}` : ''}`, { method, headers: { 'content-type': 'application/json' }, ...(method === 'DELETE' ? {} : { body: JSON.stringify(body) }) });
+      const r = await request(`/api/projects/${projectId}/positions${editing ? `/${editing.id}` : ''}`, { method, headers: { 'content-type': 'application/json' }, ...(method === 'DELETE' ? {} : { body: JSON.stringify(body) }) });
       const data = await r.json().catch(() => ({}));
       if (r.status === 409) { setErr('taken'); d.goTo(0); return; }
       if (!r.ok) { setServerError(data.error ?? 'Não deu para salvar. Tente de novo.'); return; }

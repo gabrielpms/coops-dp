@@ -1,6 +1,8 @@
 // Roda os roteiros de e2e/ e resume o resultado. Para rodar todos, use o servidor de produção: o de desenvolvimento recompila as
 // páginas a toda hora e reinicia por falta de memória no meio. Ele serve para um roteiro por vez.
-//   source scripts/ambiente-teste.sh && npx next build && npx next start -p 3000
+//   source scripts/ambiente-teste.sh && npx next build && npm run start:teste
+// O start:teste segura as conexões paradas por mais tempo que um roteiro inteiro. Com os 5 s de fábrica, o servidor às vezes fecha uma conexão
+// no instante em que o roteiro a usa de novo, e ele cai com "ECONNRESET" ou "socket hang up" sem haver defeito.
 // Em outro terminal, também depois de carregar scripts/ambiente-teste.sh:
 //   node e2e/rodar.mjs                      todos
 //   node e2e/rodar.mjs time-flow convites   só esses
@@ -12,7 +14,7 @@ const PASTA = new URL('.', import.meta.url).pathname, SAIDA = '/tmp/coops-e2e';
 // Não podem rodar ao lado de outros: eles tiram uma tabela do banco por um instante.
 const SOZINHOS = ['aviso-saude', 'novidades'];
 // Usam a mesma porta de armazenamento falso: um depois do outro.
-const ANEXOS = ['mcp-flow', 'iniciativas-ic', 'iniciativas-arquivos-mesa', 'iniciativas-acabamento', 'decidir-em-conjunto', 'iniciativa-como-entrega', 'iniciativa-como-entrega-telas', 'editar-excluir-iniciativa', 'editar-excluir-bordas', 'limites-e-acesso', 'conversa-na-lista', 'acertos-pequenos'];
+const ANEXOS = ['mcp-flow', 'iniciativas-ic', 'iniciativas-arquivos-mesa', 'iniciativas-acabamento', 'decidir-em-conjunto', 'iniciativa-como-entrega', 'iniciativa-como-entrega-telas', 'editar-excluir-iniciativa', 'editar-excluir-bordas', 'limites-e-acesso', 'conversa-na-lista', 'envio-sem-resposta-amostra', 'acertos-pequenos'];
 
 const existem = readdirSync(PASTA).filter((f) => f.endsWith('.mjs') && f !== 'rodar.mjs').map((f) => f.slice(0, -4));
 const pedidos = process.argv.slice(2), parte = /^([1-9]\d*)\/([1-9]\d*)$/.exec(process.env.PARTE ?? '1/1')?.slice(1).map(Number);

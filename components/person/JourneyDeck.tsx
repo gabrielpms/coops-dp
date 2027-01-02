@@ -7,6 +7,7 @@ import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
 import { chipStyle, label } from '../ds/tokens';
+import { request } from '@/components/net/request';
 
 export type JourneyKind = 'OBJETIVO' | 'FOCO';
 export type JourneyActivity = { title: string; signal: string; status?: 'NAO' | 'PARCIAL' | 'ATINGIDA' };
@@ -40,7 +41,7 @@ export function JourneyDeck({ personId, personName, kind, skills, skillLevels = 
   const submit = async () => {
     setBusy(true); setServerError(null);
     try {
-      const r = await fetch(`/api/people/${personId}/journey`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, activities: isGoal ? acts.map((a) => ({ title: a.title.trim(), signal: a.signal.trim() })) : [], title: form.title.trim(), why: form.why.trim(), signal: form.signal.trim(), measure: form.measure.trim(), practice: form.practice.trim(), ...(isGoal ? {} : { levelFrom: form.levelFrom, levelTo: form.levelTo }) }) });
+      const r = await request(`/api/people/${personId}/journey`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, activities: isGoal ? acts.map((a) => ({ title: a.title.trim(), signal: a.signal.trim() })) : [], title: form.title.trim(), why: form.why.trim(), signal: form.signal.trim(), measure: form.measure.trim(), practice: form.practice.trim(), ...(isGoal ? {} : { levelFrom: form.levelFrom, levelTo: form.levelTo }) }) });
       const data = await r.json();
       if (!r.ok) { setServerError(data.error ?? 'Não deu para salvar. Tente de novo.'); return; }
       d.done(); onSaved();

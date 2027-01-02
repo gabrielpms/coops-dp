@@ -21,23 +21,43 @@ import { clip, cycleLabel, firstName } from '@/lib/format';
 import { cycleWeeks } from '@/lib/cycles';
 import { ACTIVITY_STATUSES, STATUS_LABEL, cycleProgress, goalFraction, goalPercent, goalReached, statusOf, type ActivityStatus } from '@/lib/journeyProgress';
 import { carryTitle, pendingCarry } from '@/lib/journeyCarry';
+import { latestSave } from '@/lib/latestSave';
 import type { AvatarConfig } from '@/components/avatar/Avatar';
 import { useDeckEntry } from '@/lib/motion/useDeckEntry';
+import { request } from '@/components/net/request';
 
 type Filter = 'todas' | 'OBJETIVO' | 'FOCO' | 'anteriores';
 const FILTERS: [Filter, string][] = [['todas', 'Ciclo atual'], ['OBJETIVO', 'Objetivos'], ['FOCO', 'Focos'], ['anteriores', 'Ciclos anteriores']];
 const LS = 'coops.filter.jornada';
 const PROG = ['COMEÇANDO', '', '', '', 'SINAL ATINGIDO'];
 
+/** A carta com o progresso, ou o estado de uma atividade (chave `id#número`), trocado. As outras ficam como estão. */
+const withValue = (g: JourneyView, key: string, v: number | ActivityStatus): JourneyView => {
+  const [id, index] = key.split('#');
+  if (g.id !== id) return g;
+  return index === undefined ? { ...g, progress: v as number } : { ...g, activities: g.activities.map((a, i) => (i === Number(index) ? { ...a, status: v as ActivityStatus } : a)) };
+};
+
 export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, skillLevels, goals: initial, drafts, carryDraft }: {
   /** autoavaliação atual de cada skill do projeto (nome → 1-5) */ skillLevels: Record<string, number>;
   user: { name: string; email: string; role: 'IC' | 'MANAGER'; avatar: AvatarConfig | null }; person: { id: string; name: string; avatar: AvatarConfig | null; invited: boolean }; projectId: string; isOwn: boolean; cycle: string; skills: string[];
   goals: JourneyView[]; drafts: Record<JourneyKind, JourneyDraft | null>; carryDraft: CarryDraft | null;
 }) {
-  const { refresh } = useCoopsRouter();
+  const { refresh: reload } = useCoopsRouter();
   const [goals, setGoals] = useState(initial);
   const latest = useRef(initial);
-  useEffect(() => { setGoals(initial); latest.current = initial; }, [initial]);
+  const show = (next: JourneyView[]) => { latest.current = next; setGoals(next); };
+  // Toques rápidos: cada carta (ou atividade) grava um valor por vez, e vale o último. A chave é o id da carta, com o número da atividade quando há.
+  const [saves] = useState(() => latestSave<number | ActivityStatus>(async (key, v) => {
+    const [id, index] = key.split('#');
+    return (await request(`/api/people/${person.id}/journey/${id}`, { method: 'PATCH', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify(index === undefined ? { progress: v } : { activity: { index: Number(index), status: v } }) })).ok;
+  }, (key, v) => { show(latest.current.map((x) => withValue(x, key, v))); setWarn(key.includes('#') ? 'Não deu para salvar o estado da atividade.' : 'Não deu para salvar o progresso.'); }));
+  const refresh = () => { saves.refreshing(); reload(); };
+  useEffect(() => {
+    // a lista que chega pode ser de antes de um toque que ainda estava a caminho
+    show(initial.map((g) => [g.id, ...g.activities.map((_, i) => `${g.id}#${i}`)].reduce((x, key) => { const v = saves.kept(key); return v === undefined ? x : withValue(x, key, v); }, g)));
+  }, [initial]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { window.addEventListener('pagehide', saves.leave); return () => window.removeEventListener('pagehide', saves.leave); }, [saves]);
   const [filter, setFilter] = useState<Filter>('todas');
   const [sheet, setSheet] = useState<{ k: 'pick' } | { k: 'carry' } | { k: 'new'; kind: JourneyKind } | { k: 'detail'; id: string; rect: DOMRect | null } | { k: 'prog'; rect: DOMRect | null } | null>(null);
   const [dr, setDr] = useState(drafts);
@@ -68,19 +88,11 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
   const cur = sheet?.k === 'detail' ? goals.find((g) => g.id === sheet.id) : null;
   const pastCycles = [...new Set(past.map((g) => g.cycle))];
 
-  const setProgress = async (g: JourneyView, n: number) => {
-    const prev = latest.current; latest.current = prev.map((x) => (x.id === g.id ? { ...x, progress: n } : x)); setGoals(latest.current); setWarn(null);
-    try { const r = await fetch(`/api/people/${person.id}/journey/${g.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ progress: n }) }); if (!r.ok) throw new Error(); }
-    catch { latest.current = prev; setGoals(prev); setWarn('Não deu para salvar o progresso.'); }
-  };
+  const save = (key: string, v: number | ActivityStatus, before: number | ActivityStatus) => { show(latest.current.map((x) => withValue(x, key, v))); setWarn(null); void saves.save(key, v, before); };
+  const newest = (g: JourneyView) => latest.current.find((x) => x.id === g.id) ?? g;
+  const setProgress = (g: JourneyView, n: number) => save(g.id, n, newest(g).progress);
   // O estado de cada atividade define o progresso do objetivo: não alcançada 0, parcial 0,5, alcançada 1.
-  const setActivityStatus = async (g: JourneyView, index: number, status: ActivityStatus) => {
-    const prev = latest.current;
-    latest.current = prev.map((x) => (x.id === g.id ? { ...x, activities: x.activities.map((a, i) => (i === index ? { ...a, status } : a)) } : x));
-    setGoals(latest.current); setWarn(null);
-    try { const r = await fetch(`/api/people/${person.id}/journey/${g.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ activity: { index, status } }) }); if (!r.ok) throw new Error(); }
-    catch { latest.current = prev; setGoals(prev); setWarn('Não deu para salvar o estado da atividade.'); }
-  };
+  const setActivityStatus = (g: JourneyView, index: number, status: ActivityStatus) => save(`${g.id}#${index}`, status, statusOf(newest(g).activities[index]));
   const say = (text: string, more?: { bad?: boolean; undo?: JourneyView }) => setNote((x) => ({ n: (x?.n ?? 0) + 1, text, ...more }));
   /** Decide uma carta do ciclo anterior. Devolve a mensagem quando ela continua no sheet por erro. */
   const decide = async (g: JourneyView, action: 'CONTINUAR' | 'ENCERRAR' | 'DESFAZER', measure?: string): Promise<string | null> => {
@@ -91,7 +103,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
     const name = clip(g.title, 80);
     const failed = (text: string) => { if (action !== 'DESFAZER') { setNote(previous); return text; } say(text, { bad: true, undo: g }); return null; };
     try {
-      const r = await fetch(`/api/people/${person.id}/journey/${g.id}/carry`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, ...(measure === undefined ? {} : { measure }) }) });
+      const r = await request(`/api/people/${person.id}/journey/${g.id}/carry`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, ...(measure === undefined ? {} : { measure }) }) });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) {
         const text = data.error ?? 'Não deu para salvar. Tente de novo.';
@@ -132,7 +144,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
           const on = n <= g.progress;
           const st = { fontFamily: mono.fontFamily, fontSize: big ? 15 : 13, fontWeight: 700, height: big ? 52 : 44, borderRadius: big ? 12 : 11, background: on ? 'var(--ink-900)' : 'transparent', color: on ? (g.kind === 'OBJETIVO' ? 'var(--deck-jornada)' : 'var(--deck-skills)') : 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 0 } as const;
           return canEdit
-            ? <button key={n} type="button" className="jr-pip" aria-label={`${g.title}: progresso ${n} de 5`} aria-pressed={g.progress === n} onClick={(e) => { e.stopPropagation(); void setProgress(g, g.progress === n ? n - 1 : n); }} style={{ ...st, cursor: 'pointer' }}>{n}</button>
+            ? <button key={n} type="button" className="jr-pip" aria-label={`${g.title}: progresso ${n} de 5`} aria-pressed={g.progress === n} onClick={(e) => { e.stopPropagation(); setProgress(g, g.progress === n ? n - 1 : n); }} style={{ ...st, cursor: 'pointer' }}>{n}</button>
             : <span key={n} role="img" aria-label={`Progresso ${n} de 5${g.progress === n ? ' (atual)' : ''}`} style={{ ...st, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{n}</span>;
         })}
       </div>
@@ -250,7 +262,7 @@ export function JornadaClient({ user, person, projectId, isOwn, cycle, skills, s
                 <div style={{ display: 'flex', justifyContent: 'space-between', ...mono, fontSize: 'var(--fs-11)' }}><span>PROGRESSO DO OBJETIVO</span><b>{cur.activities.length > 0 ? `${goalPercent(cur)}% · ${goalReached(cur) ? 'ATINGIDO' : goalFraction(cur) === 0 ? 'NÃO INICIADO' : 'EM ANDAMENTO'}` : (PROG[Math.max(0, cur.progress - 1)] || `${cur.progress} DE 5`)}</b></div>
                 {cur.activities.length > 0 ? <SegBar goal={cur} big /> : pips(cur, true)}
               </div>
-              <Row k="POR QUÊ" v={cur.why || 'Sem contexto registrado.'} />{cur.activities.length > 0 ? <ActivityList items={cur.activities} canEdit={canEdit} onStatus={(i, st) => void setActivityStatus(cur, i, st)} /> : cur.signal ? <Row k="SINAL" v={cur.signal} /> : null}{cur.measure && <Row k="PRAZO OU MEDIDA" v={cur.measure} />}
+              <Row k="POR QUÊ" v={cur.why || 'Sem contexto registrado.'} />{cur.activities.length > 0 ? <ActivityList items={cur.activities} canEdit={canEdit} onStatus={(i, st) => setActivityStatus(cur, i, st)} /> : cur.signal ? <Row k="SINAL" v={cur.signal} /> : null}{cur.measure && <Row k="PRAZO OU MEDIDA" v={cur.measure} />}
             </> : <><Row k="NÍVEL" v={`de ${cur.levelFrom} para ${cur.levelTo}`} /><Row k="COMO VAI PRATICAR" v={cur.practice || 'Sem passos ainda.'} /></>}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-10)', justifyContent: 'space-between' }}>
               {canEdit ? <Button variant="outline" size="md" onClick={remove}>Remover da jornada</Button> : <span />}

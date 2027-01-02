@@ -12,6 +12,7 @@ import { AvatarEditor, DEFAULT_AVATAR_CFG } from '../avatar/AvatarEditor';
 import { chipStyle, label } from '../ds/tokens';
 import { EMAIL_RE } from '@/lib/validation';
 import { SquadChoice, type SquadOpt } from './SquadChoice';
+import { request } from '@/components/net/request';
 
 export type MemberForm = { name: string; title: string; avatar: AvatarConfig; mainSkill: string; joinedAt: string; email: string; squadId: string | null };
 export type MemberDraft = Draft<MemberForm>;
@@ -45,7 +46,7 @@ export function MemberDeck({ projectId, skills, squads = [], defaultSquadId = nu
   const submit = async () => {
     setBusy(true); setServerError(null);
     try {
-      const r = await fetch(`/api/projects/${projectId}/members`, { method: 'POST', headers: { 'content-type': 'application/json' },
+      const r = await request(`/api/projects/${projectId}/members`, { method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ name: form.name.trim(), title: form.title.trim(), avatar: form.avatar, mainSkill: form.mainSkill.trim(), joinedAt: form.joinedAt, email: form.email.trim(), password, squadId: lockedSquad ? lockedSquad.id : askSquad ? form.squadId : null }) });
       const data = await r.json();
       if (!r.ok) { setServerError(data.error ?? 'Não deu para salvar. Tente de novo.'); return; }

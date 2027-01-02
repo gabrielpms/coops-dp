@@ -5,6 +5,9 @@ import { Button } from '@/components/ds/Button';
 import { useCoopsRouter } from '@/components/nav/useCoopsRouter';
 import { draftsSettled } from '@/components/wizard/draftWrites';
 import { plural } from '@/lib/format';
+import { request } from '@/components/net/request';
+import { useWaitLabel, WaitStatus } from '@/components/net/Waiting';
+import { Spinner } from '@/components/ds/ScreenLoader';
 
 /** O que é apagado junto com a iniciativa. */
 export type Holds = { cards: number; files: number; paths: number; comments: number; /** a pessoa respondeu a alguma dúvida do agente */ answers: boolean; analysis: boolean };
@@ -18,7 +21,7 @@ export function holdsText({ cards, files, paths, comments, answers, analysis }: 
 
 type Props = {
   projectId: string; initiativeId: string; product: string; holds: Holds; /** mesa aberta e em andamento: dá para finalizar em vez de excluir */ canFinish: boolean;
-  /** Para de guardar os rascunhos da tela, para nenhum voltar depois de a iniciativa sumir. */ hold: () => Promise<unknown>; /** não excluiu: eles voltam a ser guardados */ release: () => void;
+  /** Para de guardar os rascunhos da tela, para nenhum voltar depois de a iniciativa sumir. `false`: não deu tempo. */ hold: () => Promise<boolean>; /** não excluiu: eles voltam a ser guardados */ release: () => void;
 };
 
 function DeleteSheet({ projectId, initiativeId, product, holds, canFinish, hold, release, onClose }: Props & { onClose: () => void }) {
@@ -31,10 +34,10 @@ function DeleteSheet({ projectId, initiativeId, product, holds, canFinish, hold,
   const remove = async () => {
     if (working.current) return;
     working.current = true; setBusy(true); setError(null);
-    await hold(); await draftsSettled();
     let gone = false;
     try {
-      const r = await fetch(`/api/initiatives/${initiativeId}`, { method: 'DELETE' });
+      if ((await Promise.all([hold(), draftsSettled()])).includes(false)) throw new Error('rascunho'); // ao mesmo tempo, para valer um limite só
+      const r = await request(`/api/initiatives/${initiativeId}`, { method: 'DELETE' });
       // a folha fica até a lista chegar; o endereço da iniciativa sai do histórico
       if (r.ok) { go(`/p/${projectId}/iniciativas?excluida=1`, { replace: true }); return; }
       gone = r.status === 404;
@@ -43,7 +46,7 @@ function DeleteSheet({ projectId, initiativeId, product, holds, canFinish, hold,
     if (!gone) release();
     working.current = false; setBusy(false);
   };
-  const what = holdsText(holds);
+  const what = holdsText(holds), wait = useWaitLabel(busy, 'Excluindo…');
   return (
     <BottomSheet tag="INICIATIVA · EXCLUIR" title="Excluir esta iniciativa?" sub={null} onClose={close}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)', fontSize: 'var(--fs-16)', lineHeight: 1.45, overflowWrap: 'anywhere' }}>
@@ -52,9 +55,10 @@ function DeleteSheet({ projectId, initiativeId, product, holds, canFinish, hold,
         {canFinish && <p style={{ margin: 0, color: 'var(--ink-300)' }}>Se ela só parou, finalize como Cancelada: o que o time aprendeu fica guardado.</p>}
       </div>
       {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
+      {busy && <WaitStatus>{wait}</WaitStatus>}
       <div style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
         <Button ref={cancel} variant="ghost" size="md" aria-disabled={busy} onClick={close}>Cancelar</Button>
-        <Button variant="primary" size="md" aria-disabled={busy} onClick={remove} style={{ cursor: busy ? 'wait' : 'pointer' }}>{busy ? 'Excluindo…' : 'Excluir iniciativa'}</Button>
+        <Button variant="primary" size="md" aria-disabled={busy} onClick={remove} style={{ cursor: busy ? 'wait' : 'pointer' }}>{busy && <Spinner />}{busy ? wait : 'Excluir iniciativa'}</Button>
       </div>
     </BottomSheet>
   );
