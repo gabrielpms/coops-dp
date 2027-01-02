@@ -2,6 +2,7 @@
 import { Card } from '@/components/ds/Card';
 import { TextArea } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
+import { InlineNotice } from '@/components/ds/InlineNotice';
 import { LongText } from '@/components/ds/LongText';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -46,7 +47,15 @@ export function ConfereClient({ user, projectId, initiative, doubts, team, peopl
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const missing = doubts.filter((d) => !d.resolved).length;
-  const current = doubts.find((d) => d.id === openId) ?? null;
+  // a dúvida do problema sai da lista quando alguém preenche o problema em "Editar": a folha aberta segue com a última cópia
+  const live = doubts.find((d) => d.id === openId), seen = useRef<Doubt | null>(null);
+  if (live) seen.current = live;
+  const current = openId ? live ?? seen.current : null;
+  const [gone, setGone] = useState<string | null>(null); // a frase do servidor, com o texto da pessoa ainda na folha
+  const [copied, setCopied] = useState(false);
+  const noticeRef = useRef<HTMLDivElement>(null), errorRef = useRef<HTMLSpanElement>(null), back = useRef<HTMLElement | null>(null);
+  useEffect(() => { if (gone) noticeRef.current?.focus(); }, [gone]);
+  useEffect(() => { if (error && !openId) errorRef.current?.scrollIntoView({ block: 'center' }); }, [error, openId, doubts]); // de novo quando a página chega atualizada, com outra altura
   const text = drafts[openId ?? ''] ?? '';
   const setText = (t: string) => { if (openId) put(openId, t || null); };
   const api = `/api/initiatives/${initiative.id}`;
@@ -56,10 +65,17 @@ export function ConfereClient({ user, projectId, initiative, doubts, team, peopl
     try {
       const res = await request(url, { method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
       const data = await res.json().catch(() => ({}));
+      if (data.code === 'DOUBT_GONE') {
+        back.current = own.current; // o botão que abriu a folha sai da tela
+        if (openId && text.trim()) setGone(data.error); else { setOpenId(null); setError(data.error); own.current?.focus({ preventScroll: true }); }
+        refresh(); return false;
+      }
       if (!res.ok) { if (data.code === 'CLOSED') setClosed(true); setError(data.error ?? 'Não deu certo. Tente de novo.'); return false; }
       return true;
     } catch { setError('Sem conexão. Tente de novo.'); return false; } finally { setBusy(false); }
   };
+  const closeDoubt = () => { if (gone && openId) put(openId, null); else flush(); setGone(null); setOpenId(null); };
+  const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { const f = document.getElementById('conf-reply') as HTMLTextAreaElement | null; f?.focus(); f?.select(); /* sem permissão: o texto fica selecionado para copiar à mão */ } };
   const send = async () => { if (!text.trim()) return; if (await call(`${api}/doubts/${openId}/messages`, 'POST', { text })) { setText(''); refresh(); } };
   const resolve = async () => { if (await call(`${api}/doubts/${openId}/resolve`, 'POST')) { setOpenId(null); refresh(); } };
   const reopen = async (id: string) => { if (await call(`${api}/doubts/${id}/resolve`, 'DELETE')) refresh(); };
@@ -102,7 +118,7 @@ export function ConfereClient({ user, projectId, initiative, doubts, team, peopl
               <AgentCardIcon kind="ask" />
               <span style={label(11, '0.08em')}>DÚVIDA {n + 1}</span>
               <span style={{ fontSize: 'var(--fs-18)', fontWeight: 700, lineHeight: 1.3 }}>{d.question}</span>
-              <Button variant="dark" size="sm" onClick={() => { setOpenId(d.id); setError(null); }} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>{drafts[d.id] ? 'Continuar a resposta' : 'Responder'}</Button>
+              <Button variant="dark" size="sm" onClick={() => { back.current = null; setOpenId(d.id); setError(null); }} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>{drafts[d.id] ? 'Continuar a resposta' : 'Responder'}</Button>
             </Card>
           ))}
         </section>
@@ -115,13 +131,27 @@ export function ConfereClient({ user, projectId, initiative, doubts, team, peopl
             </>
           )}
           {canDelete && <DeleteInitiative projectId={projectId} initiativeId={initiative.id} product={initiative.product} holds={holds} canFinish={initiative.tableOpened && !closed} onOpen={refresh} hold={async () => (await Promise.all([hold(), talks.hold()])).every(Boolean)} release={() => { release(); talks.release(); }} />}
-          {error && !current && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
+          {error && !current && <span ref={errorRef} role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
         </div>
       </div>
 
       {current && (
-        <BottomSheet tag="AGENTE · DÚVIDA" title="Conversa com o agente" sub={null} onClose={() => { flush(); setOpenId(null); }}>
+        <BottomSheet tag="AGENTE · DÚVIDA" title="Conversa com o agente" sub={null} onClose={closeDoubt} returnFocus={back}>
           <p style={{ margin: 0, fontSize: 'var(--fs-20)', fontWeight: 700, lineHeight: 1.3 }}>{current.question}</p>
+          {gone ? <>
+            <div ref={noticeRef} tabIndex={-1} style={{ outline: 'none' }}><InlineNotice severity="info" role="status">{gone}</InlineNotice></div>
+            {initiative.problem && <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
+              <span style={label()}>PROBLEMA, COMO FICOU</span>
+              <span style={{ fontSize: 'var(--fs-16)', lineHeight: 1.45, overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}>{initiative.problem}</span>
+            </div>}
+            <label htmlFor="conf-reply" style={label()}>O QUE VOCÊ ESCREVEU</label>
+            <TextArea id="conf-reply" readOnly aria-describedby="conf-sai" value={text} style={{ minHeight: 100 }} />
+            <span id="conf-sai" style={{ fontSize: 'var(--fs-14)' }}>Copie se quiser aproveitar. Ao fechar, este texto é descartado.</span>
+            <div style={{ display: 'flex', gap: 'var(--sp-10)', flexWrap: 'wrap' }}>
+              <Button variant="ghost" size="md" onClick={copy}>{copied ? 'Copiado ✓' : 'Copiar texto'}</Button>
+              <Button variant="primary" size="md" onClick={closeDoubt}>Fechar</Button>
+            </div>
+          </> : <>
           <div role="log" aria-live="polite" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
             {current.messages.map((m) => (
               <div key={m.id} className="ag-msg" style={{ alignSelf: m.role === 'USER' ? 'flex-end' : 'flex-start', maxWidth: '85%', overflowWrap: 'anywhere', whiteSpace: 'pre-line', borderRadius: 'var(--r-14)', padding: '10px 14px', fontSize: 'var(--fs-15)', lineHeight: 1.45, background: m.role === 'USER' ? 'var(--ink-600)' : '#9BE3C3', color: m.role === 'USER' ? 'var(--paper)' : 'var(--ink-900)' }}>{m.text}</div>
@@ -137,6 +167,7 @@ export function ConfereClient({ user, projectId, initiative, doubts, team, peopl
             <TextArea id="conf-reply" aria-label="Sua resposta" maxLength={2000} placeholder="Explique com suas palavras" value={text} onChange={(e) => setText(e.target.value)} style={{ minHeight: 100 }} />
             <Button variant="dark" size="md" type="submit" className="ag-send" disabled={busy || !text.trim()} style={{ alignSelf: 'flex-start', opacity: text.trim() ? 1 : 0.5 }}>{busy ? 'Enviando…' : 'Enviar'}</Button>
           </form>
+          </>}
           {error && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{error}</span>}
           {closed && <CoopsLink href={`/p/${projectId}/iniciativas/${initiative.id}/mesa`} style={{ fontWeight: 600, fontSize: 'var(--fs-15)', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Ir para a mesa →</CoopsLink>}
         </BottomSheet>

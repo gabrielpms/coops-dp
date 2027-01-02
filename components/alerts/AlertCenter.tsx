@@ -65,9 +65,9 @@ export function AlertCenter({ page }: { page: AlertPage }) {
     return () => document.removeEventListener('visibilitychange', vis);
   }, [load]);
 
-  const say = (msg: string) => {
+  const say = (msg: string, ms = 2000) => {
     setToast(msg); setLive(msg);
-    clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 2000);
+    clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), ms);
   };
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
@@ -132,7 +132,9 @@ export function AlertCenter({ page }: { page: AlertPage }) {
     if (act.key.startsWith('notify-manager:')) {
       const ids = a.children ?? [a.id];
       const res = await request(`${base}/notify`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ alertId: ids[0] }) }).catch(() => null);
-      say(res?.ok ? 'O manager foi avisado' : 'Não deu para avisar agora. Tente de novo.');
+      if (!res?.ok) { say('Não deu para avisar agora. Tente de novo.'); return; }
+      const { to } = await res.json().catch(() => ({})); // o dono do projeto, que pode não ser a liderança do cabeçalho
+      say(to ? `Aviso enviado para ${to}.` : 'Aviso enviado.', 4000);
       return;
     }
     // o passo a passo vive em outra tela do app; o aviso some quando o backend deixar de devolvê-lo

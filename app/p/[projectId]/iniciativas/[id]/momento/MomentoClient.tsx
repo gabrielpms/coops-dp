@@ -37,6 +37,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
   const [openPlay, setOpenPlay] = useState<string | null>(() => plays.find((p) => p.toolId === initialDeck)?.id ?? null);
   const [grid, setGrid] = useState(false); // leque com todas as cartas
   const [facet, setFacet] = useState<Facet>(initialFacet);
+  const keyStyle = { fontFamily: "'JetBrains Mono', monospace", visibility: facet === 'talk' ? 'hidden' : undefined } as const; // na conversa as setas não decidem; a tecla guarda o lugar
   const talks = useConversations(initiative.id, counts);
   const [wait, setWait] = useState(false); // deck sendo montado
   const [error, setError] = useState<string | null>(null);
@@ -288,7 +289,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
                     <div className="s11-stage">
                       <button type="button" disabled={!canPlay} onClick={() => decide(current.id, 'DISCARDED')} aria-pressed={current.decision === 'DISCARDED'} className="s11-side s11-side-x" style={{ borderStyle: current.decision === 'DISCARDED' ? 'solid' : undefined }}>
                         <svg className="s11-ico" width="40" height="40" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 20h36l-3 34H17z" /><path d="M10 20h44M26 20v-6h12v6M26 30v16M38 30v16" /></svg>
-                        <b>← Descartar</b><span className="s11-sidetx">Sai do deck. Dá para rever depois.</span><span className="s11-key" style={{ fontFamily: "'JetBrains Mono', monospace" }}>←</span>
+                        <b>← Descartar</b><span className="s11-sidetx">Sai do deck. Dá para rever depois.</span><span className="s11-key" style={keyStyle}>←</span>
                       </button>
                       <article id="s11-focus" className="s11-focus" aria-labelledby="s11-ftitle" style={{ background: playTool?.bg ?? 'var(--paper)', boxShadow: `0 0 0 3px var(--ink-900), 0 0 0 6px ${toolColor}, 0 30px 70px rgba(0,0,0,0.55)` }}>
                         <header style={{ padding: '22px 26px 18px', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
@@ -325,7 +326,7 @@ export function MomentoClient({ user, projectId, initiative, tools, plays, initi
                       </article>
                       <button type="button" disabled={!canPlay} onClick={() => decide(current.id, 'KEPT')} aria-pressed={current.decision === 'KEPT'} className="s11-side s11-side-k">
                         <svg className="s11-ico" width="40" height="40" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="10" y="30" width="44" height="22" rx="4" /><path d="M32 8v24M22 20l10 12 10-12" /></svg>
-                        <b>Para a mesa →</b><span className="s11-sidetx">O squad vai discutir este caminho.</span><span className="s11-key" style={{ fontFamily: "'JetBrains Mono', monospace" }}>→</span>
+                        <b>Para a mesa →</b><span className="s11-sidetx">O squad vai discutir este caminho.</span><span className="s11-key" style={keyStyle}>→</span>
                       </button>
                     </div>
                   )}
