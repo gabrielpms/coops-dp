@@ -7,12 +7,12 @@ import { fail, isResponse, json, parse, requireUser } from '@/lib/api/http';
 
 type Ctx = { params: Promise<{ id: string }> };
 
-/** "Avisar o manager": quem não resolve o aviso pede ao dono do projeto. */
+/** "Avisar o manager": quem não resolve o aviso pede ao dono do projeto. `to` é o nome dele, que pode não ser a liderança mostrada na tela. */
 export async function POST(req: Request, { params }: Ctx) {
   const u = await requireUser();
   if (isResponse(u)) return u;
   const { id } = await params;
-  const p = await db.project.findFirst({ where: { id, ...accessibleWhere(u.id) }, select: { ownerId: true } });
+  const p = await db.project.findFirst({ where: { id, ...accessibleWhere(u.id) }, select: { ownerId: true, owner: { select: { name: true } } } });
   if (!p) return fail(404, 'Projeto não encontrado');
   const b = await parse(req, z.object({ alertId: z.string().min(1).max(120) }));
   if (isResponse(b)) return b;
@@ -25,5 +25,5 @@ export async function POST(req: Request, { params }: Ctx) {
     console.error('[novidades] "Avisar o manager" falhou:', e);
     return fail(500, 'Não deu para avisar agora. Tente de novo.');
   }
-  return json({ ok: true });
+  return json({ ok: true, to: p.owner.name });
 }

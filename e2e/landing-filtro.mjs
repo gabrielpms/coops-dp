@@ -49,7 +49,7 @@ const estados = async (p) => {
   await p.focus('.pessoa >> nth=2'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(900);
 };
 const aLista = async (p) => { await p.evaluate(() => document.querySelector('#convite .btn').click()); await p.waitForTimeout(300); await p.click('.chip >> nth=3'); await p.click('button[type=submit]'); await p.waitForTimeout(300); };
-const oErro = async (p) => { await p.locator('.erro').scrollIntoViewIfNeeded(); await p.waitForTimeout(200); };
+const oErro = async (p) => { await p.locator('.erro').first().scrollIntoViewIfNeeded(); await p.waitForTimeout(200); };
 // o tocador, parado no mesmo ponto nas duas páginas: tocando, em texto, no fim e sem conseguir carregar
 const noVideo = async (p) => {
   await p.keyboard.press('Escape'); await p.waitForTimeout(300); await p.locator('.quadro').scrollIntoViewIfNeeded(); await p.click('.quadro'); await p.waitForSelector('.mesa-video'); await p.waitForTimeout(600);

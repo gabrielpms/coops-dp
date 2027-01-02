@@ -3,14 +3,14 @@ import { useEffect, useRef, useState } from 'react';
 import { SHEET_EVENT } from '@/lib/alerts/client';
 
 /** Um objeto novo a cada aviso: o mesmo texto duas vezes aparece e é lido duas vezes. */
-export type ToastMessage = { text: string };
+export type ToastMessage = { text: string; /** quanto tempo fica, em ms */ ms?: number };
 
 /**
- * Confirmação curta embaixo da tela, para o que deu certo sem mudar a página de lugar. Some em `ms` ou quando uma folha abre.
+ * Confirmação curta embaixo da tela, para o que deu certo sem mudar a página de lugar. Some em 6 s, ou no `ms` da mensagem, ou quando uma folha abre.
  * O aviso visual e o texto lido são dois: a classe esconde com `visibility`, e uma região que nasce escondida pode não ser lida.
  * Por isso fica sempre na página, com `message` nulo quando não há o que dizer.
  */
-export function Toast({ message, ms = 6000, onEnd }: { message: ToastMessage | null; ms?: number; onEnd: () => void }) {
+export function Toast({ message, onEnd }: { message: ToastMessage | null; onEnd: () => void }) {
   const [live, setLive] = useState('');
   const shown = useRef(''); // o texto continua no aviso enquanto ele desce
   if (message) shown.current = message.text;
@@ -20,11 +20,11 @@ export function Toast({ message, ms = 6000, onEnd }: { message: ToastMessage | n
     if (!message) return;
     setLive('');
     const read = setTimeout(() => setLive(message.text), 150); // depois de o foco chegar aonde vai
-    const gone = setTimeout(() => end.current(), ms);
+    const gone = setTimeout(() => end.current(), message.ms ?? 6000);
     const layer = () => end.current();
     document.addEventListener(SHEET_EVENT, layer);
     return () => { clearTimeout(read); clearTimeout(gone); document.removeEventListener(SHEET_EVENT, layer); };
-  }, [message, ms]);
+  }, [message]);
   return (
     <>
       <div className="coops-asr" role="status">{live}</div>

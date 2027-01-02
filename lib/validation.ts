@@ -289,7 +289,10 @@ export const cardStatusSchema = z.object({ status: z.enum(['ABERTA', 'ENCERRADA'
 export const SQUAD_DECK_SLUGS = { desafios: 'DESAFIO', frentes: 'FRENTE', estrategia: 'ESTRATEGIA', indicadores: 'INDICADOR', alavancas: 'ALAVANCA' } as const;
 
 // ---------- Registros da pessoa (M6) ----------
-const items = z.array(text(300).min(1)).max(20).default([]);
+/** Quantos itens cada lista do check-in aceita de uma vez. Os que continuam do último check-in não entram na conta. */
+export const CHECKIN_LIST_MAX = 20;
+export const checkinListFull = (lista: string) => `A lista “${lista}” aceita até ${CHECKIN_LIST_MAX} itens.`;
+const items = (lista: string) => z.array(text(300).min(1)).max(CHECKIN_LIST_MAX, checkinListFull(lista)).default([]);
 const evBase = { title: text(160).min(1, 'Dê um título ao registro para seguir.'), date: day.optional(), body: text(2000).optional().default('') };
 /** O que o manager marcou na carta de retomada. O texto não vem do navegador: o servidor lê do último check-in (lib/checkin.ts). */
 const retoma = z.object({
@@ -297,7 +300,7 @@ const retoma = z.object({
   itens: z.array(z.object({ lista: z.enum(['PEDIDO', 'COMBINADO']), i: z.number().int().min(0), estado: z.enum(['CONTINUA', 'FEITO', 'NAO_VALE']) }), { message: 'Dados inválidos' }).max(200, 'Dados inválidos'),
 }, { message: 'Dados inválidos' });
 export const eventSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('CHECKIN'), ...evBase, pedidos: items, radar: items, combinados: items, proximo: items, retoma: retoma.optional() }),
+  z.object({ type: z.literal('CHECKIN'), ...evBase, pedidos: items('Pedidos'), radar: items('Radar'), combinados: items('Combinados'), proximo: items('Próximo encontro'), retoma: retoma.optional() }),
   z.object({ type: z.literal('FEEDBACK'), ...evBase, autor: text(120).optional().default(''), anexos: z.array(text(300).min(1)).max(10).default([]) }),
   z.object({ type: z.literal('PROMOCAO'), ...evBase, de: text(120).optional().default(''), para: text(120).optional().default(''), msg: text(1000).optional().default('') }),
   z.object({ type: z.literal('MERITO'), ...evBase, msg: text(1000).optional().default('') }),
