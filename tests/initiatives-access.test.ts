@@ -12,7 +12,7 @@ vi.mock('@/lib/db', () => {
   const write = (name: string, out: unknown = {}) => async () => { s.writes.push(name); return out; };
   const db: any = {
       project: { findFirst: async ({ where }: any) => (where.id === 'p1' && sees(where) ? { id: 'p1', name: 'Projeto' } : null) },
-      initiative: { findFirst: async ({ where }: any) => (sees(where.project) ? { id: 'i1', projectId: 'p1', product: 'X', status: 'ABERTA', tableOpenedAt: new Date() } : null), create: write('initiative.create', { id: 'i9' }) },
+      initiative: { findFirst: async ({ where }: any) => (sees(where.project) ? { id: 'i1', projectId: 'p1', product: 'X', status: 'ABERTA', tableOpenedAt: new Date() } : null), findUnique: async () => ({ status: 'ABERTA' }), create: write('initiative.create', { id: 'i9' }) },
       person: { findMany: async () => [] },
       draft: { deleteMany: write('draft.deleteMany') },
       contextCard: { upsert: write('contextCard.upsert') },
@@ -24,6 +24,7 @@ vi.mock('@/lib/db', () => {
       oAuthCode: { create: write('oAuthCode.create') },
       user: { update: write('user.update') },
       $transaction: (f: any) => f(db),
+      $queryRaw: async () => [],
   };
   return { db };
 });
