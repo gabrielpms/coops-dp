@@ -159,9 +159,9 @@ try {
   ok('análise concluída no banco, com origem MCP', run?.status === 'DONE' && run.source === 'MCP');
   await p.click('button:text-is("Ver o parecer")'); await p.waitForURL('**/analise');
   ok('o parecer aparece na plataforma', (await p.locator('body').innerText()).includes(run.result.consolidar.resumo.slice(0, 40))); if (SHOTS) await p.screenshot({ path: `${SHOTS}/3-parecer.png`, fullPage: true });
-  await p.click('button:has-text("Leitura estratégica")'); await p.locator('text=LEITURAS').waitFor({ timeout: 10000 }).catch(() => {});
-  const estr = await p.locator('body').innerText();
-  ok('a leitura estratégica mostra o trecho, a interpretação e as leituras', estr.includes('“trecho copiado do livro”. Interpretação: supus') && estr.includes('artigos 31, 36 e 30')); if (SHOTS) { await p.waitForTimeout(1200); await shot('3b-estrategia'); await p.locator('text=LEITURAS').scrollIntoViewIfNeeded(); await shot('3c-leituras'); }
+  await p.click('a[aria-label^="Abrir Estratégia"]'); await p.waitForURL('**/analise/estrategia'); let estr = '';
+  for (const id of ['e0', 'e-leituras']) { await p.click(`[data-card-id="${id}"]`); await p.waitForSelector('.coops-focus'); await p.waitForTimeout(600); estr += await p.locator('.coops-focus').innerText(); await shot(`3b-${id}`); await p.keyboard.press('Escape'); await p.waitForSelector('.coops-focus', { state: 'detached' }); }
+  ok('a leitura estratégica mostra o trecho, a interpretação e as leituras', estr.includes('“trecho copiado do livro”. Interpretação: supus') && estr.includes('artigos 31, 36 e 30'));
   await p.goto(`${BASE}/p/${pid}/iniciativas/${iid}/mesa`); ok('a mesa mostra o momento', await p.locator(`text=Momento ${run.result.consolidar.momento} ·`).waitFor({ timeout: 10000 }).then(() => true, () => false));
   await p.click('button:text-is("Analisar de novo com o meu Claude")'); ok('analisar de novo pede para recomeçar', await p.locator('text=com recomecar=true').isVisible());
 

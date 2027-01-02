@@ -112,6 +112,8 @@
 /* carta em foco: o valor mora no topo, com o título; dados e descrição ficam à vista, e a carta rola se for longa */
 .coops-focus .eco-fx{gap:var(--sp-20)!important}
 .coops-focus .eco-fx>.eco-fx-top{display:flex;align-items:center;gap:var(--sp-12);padding-bottom:8px;margin-bottom:0;border-bottom:0}
+.eco-fx>.eco-fx-top~*{animation:coopsFadeIn 260ms ease backwards}
+@media (prefers-reduced-motion:reduce){.eco-fx>.eco-fx-top~*{animation:none}}
 .eco-fx-hero{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--sp-16) var(--sp-28)}
 .eco-fx-t{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:var(--sp-10)}
 .eco-fx-v{position:relative;flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:var(--sp-10)}

@@ -92,7 +92,7 @@ export function EcoDeckClient({ user, isManager, projectId, product, deck, cards
           {isManager && cards.length > 0 && <AddCard title={m.add} sub={m.addSub} onClick={add} />}
         </div>
       </div>
-      {cur && focus && <EcoFocus card={cur} all={cards} order={shown.map((c) => c.id)} origin={focus.rect} productName={product.name} cycle={cycle}
+      {cur && focus && <EcoFocus card={cur} order={shown.map((c) => c.id)} origin={focus.rect} productName={product.name} cycle={cycle}
         onHop={(id) => setFocus({ id, rect: cardEl(id)?.getBoundingClientRect() ?? null })} onEdit={isManager ? () => { setFocus(null); setEdit({ card: cur }); } : null} onClose={() => setFocus(null)} />}
       {edit && <EcoCardDeck key={edit.card?.id ?? 'nova'} productId={product.id} deck={deck} editing={edit.card} cycle={cycle} draft={draft} onDraftChange={setDraft} onClose={() => setEdit(null)} onSaved={saved} onRemoved={removed} />}
     </div>

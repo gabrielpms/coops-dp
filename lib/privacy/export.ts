@@ -44,9 +44,10 @@ export async function loadMyData(userId: string) {
   });
   const mine = new Set(cards.map((c) => c.id)), emails = [...new Set([u.email, ...cards.flatMap((c) => c.email ?? [])])];
   const at = { orderBy: { createdAt: 'asc' } } as const, project = { select: { projectId: true, product: true } } as const;
-  const [opened, talk, notes, files, choices, runs, squadCards, products, ecoCards, news, invites, dismissed, seenSquad, seenEco, authors] = await Promise.all([
+  const [opened, talk, contexts, notes, files, choices, runs, squadCards, products, ecoCards, news, invites, dismissed, seenSquad, seenEco, authors] = await Promise.all([
     db.initiative.findMany({ where: { createdById: userId }, ...at, select: { projectId: true, product: true, problem: true, need: true, createdAt: true } }),
     db.initiativeComment.findMany({ where: { authorId: userId }, ...at, select: { text: true, createdAt: true, initiative: project } }),
+    db.analysisNote.findMany({ where: { authorId: userId }, ...at, select: { title: true, text: true, createdAt: true, initiative: project } }),
     db.eventComment.findMany({ where: { authorId: userId, event: { personId: { notIn: [...mine] } } }, ...at, select: { text: true, createdAt: true, event: { select: { person: { select: { projectId: true } } } } } }),
     db.attachment.findMany({ where: { uploadedById: userId }, ...at, select: { name: true, size: true, createdAt: true, initiative: project } }),
     db.responseCard.findMany({ where: { decidedById: userId }, orderBy: { updatedAt: 'asc' }, select: { title: true, decision: true, note: true, play: { select: { toolId: true, initiative: project } } } }),
@@ -65,7 +66,7 @@ export async function loadMyData(userId: string) {
 
   // todo projeto em que ela deixou alguma coisa, mesmo sem carta nele
   const ids = [...new Set([...cards.map((c) => c.projectId), ...u.projectsOwned.map((p) => p.id), ...[opened, products, invites, news, dismissed].flatMap((l) => l.map((x) => x.projectId)),
-    ...[talk, files, runs].flatMap((l) => l.map((x) => x.initiative.projectId)), ...choices.map((c) => c.play.initiative.projectId), ...notes.map((n) => n.event.person.projectId), ...squadCards.map((c) => c.squad.projectId), ...ecoCards.map((c) => c.product.projectId), ...seenSquad.map((s) => s.squad.projectId), ...seenEco.map((s) => s.product.projectId)])];
+    ...[talk, contexts, files, runs].flatMap((l) => l.map((x) => x.initiative.projectId)), ...choices.map((c) => c.play.initiative.projectId), ...notes.map((n) => n.event.person.projectId), ...squadCards.map((c) => c.squad.projectId), ...ecoCards.map((c) => c.product.projectId), ...seenSquad.map((s) => s.squad.projectId), ...seenEco.map((s) => s.product.projectId)])];
   const names = new Map((await db.project.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } })).map((p) => [p.id, p.name]));
 
   const carta = (c: (typeof cards)[number]) => ({
@@ -104,6 +105,7 @@ export async function loadMyData(userId: string) {
         convitesAceitos: here(invites, (i) => i.projectId).map((i) => ({ nome: i.name, email: i.email, papel: i.position === 'MANAGER' ? 'Manager' : 'IC', em: i.createdAt })),
         iniciativasQueAbriu: here(opened, (i) => i.projectId).map((i) => ({ produto: i.product, problema: i.problem, necessidade: i.need, em: i.createdAt })),
         comentariosEmIniciativas: here(talk, (c) => c.initiative.projectId).map((c) => ({ iniciativa: c.initiative.product, texto: c.text, em: c.createdAt })),
+        contextosParaReanalise: here(contexts, (c) => c.initiative.projectId).map((c) => ({ iniciativa: c.initiative.product, ponto: c.title, texto: c.text, em: c.createdAt })),
         comentariosEmRegistrosDeOutrasPessoas: here(notes, (n) => n.event.person.projectId).map((n) => ({ texto: n.text, em: n.createdAt })),
         decisoes: here(choices, (c) => c.play.initiative.projectId).map((c) => ({ iniciativa: c.play.initiative.product, ferramenta: toolById(c.play.toolId)?.title ?? null, caminho: c.title, decisao: c.decision === 'KEPT' ? 'Escolhido' : 'Descartado', nota: c.note })),
         arquivosEnviados: here(files, (f) => f.initiative.projectId).map((f) => ({ arquivo: f.name, bytes: f.size, iniciativa: f.initiative.product, em: f.createdAt })),

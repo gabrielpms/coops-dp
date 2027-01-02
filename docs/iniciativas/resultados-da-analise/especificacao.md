@@ -114,6 +114,8 @@ Duas ferramentas novas, com o acesso das outras:
 - **`obter_reanalise(iniciativaId)`**: pega as notas sem resposta do parecer atual, marca `REAVALIANDO` com `startedAt` e devolve o texto: papel e regras, contexto da iniciativa, arquivos (`obter_anexo`), o parecer atual, cada ponto com a chave, o conteúdo, as rodadas anteriores e o contexto novo, e o formato. Chamar de novo devolve o mesmo trabalho. Sem nota pendente, diz isso. O contexto escrito pela pessoa entra como dado, não como instrução.
 - **`enviar_reanalise(iniciativaId, resultado)`**: `{ pontos: [{ ponto, decisao: MANTIDO|AJUSTADO|DESCARTADO, motivo (até 900), novo? }], outros: [{ ponto, de, motivo, novo }], scoreUsabilidade?, scoreEstrategico?, conclusoes?: [{ categoria, de, texto }] }`. `novo` traz só os campos do ponto que mudam, com os limites de `STRICT_SCHEMA`. Recusa com a lista de problemas, sem guardar nada, quando: falta resposta para um ponto pedido, a chave não existe ou não foi pedida, `AJUSTADO` não muda nada, `MANTIDO` ou `DESCARTADO` traz `novo`, `outros` repete ponto pedido ou tem `de` fora dos pedidos. Nota só muda com ponto ajustado ou descartado na categoria dela, ou efeito em outro ponto dela.
 
+**Ajustes feitos no desenvolvimento:** cada item de `pontos` traz `rodada`, o código curto que vem em `obter_reanalise` e muda se o texto for editado, para a resposta do texto antigo nunca entrar no novo. `conclusoes` não aceita `metricas`, que a tela monta. Ponto descartado que recebe outra rodada volta com `MANTIDO` ou `AJUSTADO`. `PATCH` e `DELETE` em parecer antigo respondem 409 `OLD_RUN`. `state.review.historico` guarda os valores de antes de cada reanálise.
+
 **Quem calcula o que mudou é o servidor**, comparando antes e depois, e não o Claude. Campos curtos (gravidade, impacto, esforço, tipo, tela, camada, evento, título) trazem antes e agora, com os rótulos da tela; os longos, só o antes.
 
 **Regras que vão no pedido**, da skill de usabilidade: só mudar o que o contexto justifica; restrição de negócio ou técnica não apaga um problema de uso, muda a recomendação; descartar só quando o contexto mostra que o ponto não existe; dizer o motivo em linguagem simples; não inventar dado.
@@ -155,6 +157,12 @@ Avisar em Novidades quando a reanálise termina, reanalisar as cartas de lista, 
 
 8. Anterior e próxima não cobrem nem cortam o conteúdo de um jeito que pareça defeito, e nenhum controle parece quebrado no primeiro e no último item. A contagem aparece uma vez só. A solução vale para a carta do Ecossistema também.
 9. De qualquer ponto, a pessoa acha sem procurar como dar contexto, e entende antes de escrever o que vai acontecer. O protótipo mostra todos os estados da tabela, e a lista mostra quais pontos têm contexto esperando ou foram reavaliados.
+10. Ciclo completo com o conector: escrever o contexto em um achado, levar o pedido, o Claude responder, e a tela aberta mostrar mantido, ajustado (com o antes) ou descartado, sem recarregar. Nota, contagens, lista e abertura acompanham.
+11. Resposta inválida do Claude não muda nada no parecer e diz o que corrigir. Duas pessoas ao mesmo tempo não perdem contexto nem resposta.
+12. Só quem tem acesso à iniciativa lê ou escreve. Só quem escreveu edita ou apaga. Encerrada é só leitura, na tela, na rota e no conector.
+13. Analisar de novo leva os contextos já dados, e o parecer novo começa sem reanálises.
+14. Pareceres que já existem abrem na tela nova, sem erro, inclusive os feitos sem telas e os sem o motivo da frente que não rodou.
+15. Falta de conexão ou erro ao salvar aparece na folha, e o texto escrito não se perde.
 
 ## Design
 
@@ -393,3 +401,5 @@ Feita em 01/01/2027, em 1280 e 390 px, com [`fonte/auditoria.cjs`](fonte/auditor
 - 02/01/2027: a reanálise ajusta o parecer no lugar e guarda o que era antes, em vez de criar outro parecer. Assim a pessoa vê a mudança no ponto que contestou (PM).
 - 02/01/2027: o servidor calcula o que mudou, para o antes e depois nunca depender do que o Claude disser (PM).
 - 02/01/2027: 30 minutos sem resposta viram "não concluída". É uma estimativa: a análise inteira leva minutos, e a resposta atrasada continua valendo (PM).
+- 02/01/2027: o número da prioridade é o da análise, e não a posição na tela, para bater com o que o Claude cita (front-end e PM).
+- 02/01/2027: o aviso de cada categoria conta só os pontos dela, e o pedido leva todos. A folha lista quais vão (PM).

@@ -183,7 +183,7 @@ try {
     ok(`10 · ${who}: ${want} em ${routes.length} rotas`, !wrong.length, wrong);
   }
   ok('10 · nada mudou depois das tentativas', JSON.stringify([(await ic.api(`/api/initiatives/${iid}/analysis`)).data, objects.size]) === before);
-  for (const path of ['', `/${iid}`, `/${iid}/mesa`, `/${iid}/momento`, `/${iid}/analise`]) for (const u of [ic2, out]) { 
+  for (const path of ['', `/${iid}`, `/${iid}/mesa`, `/${iid}/momento`, `/${iid}/analise`, `/${iid}/analise/estrategia`]) for (const u of [ic2, out]) { 
     // o status pode vir 200 porque o Next já começou a enviar a tela de carregamento: vale o conteúdo, na resposta e na tela
     const url = `${BASE}/p/${pid}/iniciativas${path}`; const html = await (await u.ctx.request.get(url)).text(); await u.p.goto(url); await u.p.waitForLoadState('networkidle'); const seen = html + await u.p.locator('body').innerText();
     const leak = ['Abertura de conta', 'Nimbo Pay', 'abandona o cadastro', 'cadastro.png', 'cadastro pede demais'].filter((x) => seen.includes(x)); const blocked = /could not be found|não encontrad/i.test(await u.p.locator('body').innerText());
