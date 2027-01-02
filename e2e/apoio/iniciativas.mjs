@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { PrismaClient } from '@prisma/client';
 import { placar } from './placar.mjs';
-import { esperaPronta } from './pagina.mjs';
+import { buscaSemRede, esperaPronta } from './pagina.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 if (!/127\.0\.0\.1|localhost/.test(process.env.DATABASE_URL ?? '')) { console.error('Rode só no banco descartável: source scripts/ambiente-teste.sh'); process.exit(1); }
 
@@ -36,7 +36,7 @@ export async function pessoa(nome, email, opcoes = {}) {
   const aba = async () => {
     const p = esperaPronta(await ctx.newPage()); p.setDefaultTimeout(20_000);
     p.on('pageerror', (e) => errors.push(`pageerror (${nome}) em ${new URL(p.url()).pathname}: ${e.message.slice(0, 200)}`));
-    p.on('console', (m) => { if (m.type() === 'error' && !/status of (40[0-9]|50[0-9])|ERR_FAILED|ERR_INTERNET/.test(m.text())) errors.push(`console (${nome}) ${m.text().slice(0, 300)}`); });
+    p.on('console', (m) => { if (m.type() === 'error' && !/status of (40[0-9]|50[0-9])|ERR_FAILED|ERR_INTERNET/.test(m.text()) && !buscaSemRede(p, m)) errors.push(`console (${nome}) ${m.text().slice(0, 300)}`); });
     return p;
   };
   return { nome, email, ctx, api, aba };

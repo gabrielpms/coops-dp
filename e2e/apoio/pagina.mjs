@@ -5,8 +5,25 @@ export async function primeiraEntrada(p, base, email, provisoria, nova = 'so-da-
   await p.waitForLoadState('networkidle'); await p.fill('#ns-senha', nova); await p.click('button[type=submit]'); await p.waitForURL('**/hub');
 }
 
-/** Depois de abrir ou recarregar uma página, espera ela responder a cliques. Sem isso, com a máquina ocupada, o primeiro clique se perde. */
+const semRede = new WeakSet(); // navegadores com a rede cortada pelo roteiro
+/** O Next adianta a página de um link quando ele entra na tela. Com a rede cortada pelo roteiro não consegue, e registra isso no console: é esperado. Com rede, continua sendo erro. */
+export const buscaSemRede = (p, m) => semRede.has(p.context()) && m.text().startsWith('Failed to fetch RSC payload');
+function acompanhaRede(ctx) {
+  if (ctx.acompanhada) return; ctx.acompanhada = true;
+  const original = ctx.setOffline.bind(ctx);
+  ctx.setOffline = async (cortada) => {
+    if (cortada) semRede.add(ctx);
+    await original(cortada);
+    if (!cortada) { await Promise.all(ctx.pages().map((p) => p.evaluate(() => 0).catch(() => {}))); semRede.delete(ctx); } // a ida e volta garante que os avisos de antes já chegaram
+  };
+}
+
+/**
+ * Depois de abrir ou recarregar uma página, espera ela responder a cliques. Sem isso, com a máquina ocupada, o primeiro clique se perde.
+ * Também acompanha quando o roteiro corta a rede, para `buscaSemRede`.
+ */
 export function esperaPronta(p) {
+  acompanhaRede(p.context());
   for (const m of ['goto', 'reload']) { const original = p[m].bind(p); p[m] = async (...a) => { const r = await original(...a); await p.waitForLoadState('networkidle'); return r; }; }
   return p;
 }
