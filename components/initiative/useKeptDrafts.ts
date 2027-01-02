@@ -54,6 +54,8 @@ export function useKeptDrafts<T>(scope: string, initiativeId: string) {
     if (value === null) flush(); else timer.current = setTimeout(flush, WAIT_MS);
   };
 
+  /** Grava o que falta e espera terminar. `false`: não gravou, e o rascunho continua só nesta tela. */
+  const settle = async () => { if (dirty.current) flush(); return (await inTime(line.current, cancel)) && !dirty.current; };
   /** Antes de excluir a iniciativa: grava o que falta, espera e para. Sem isso, um rascunho chegaria depois de ela sumir. `false`: não deu tempo. */
   const hold = async () => { if (dirty.current) flush(); const ok = await inTime(line.current, cancel); held.current = true; clearTimeout(timer.current); return ok; };
   const release = () => { held.current = false; if (dirty.current || !loaded.current) flush(); };
@@ -64,5 +66,5 @@ export function useKeptDrafts<T>(scope: string, initiativeId: string) {
     window.addEventListener('pagehide', leave);
     return () => { window.removeEventListener('pagehide', leave); clearTimeout(timer.current); leave(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return { drafts, ready, put, flush, hold, release };
+  return { drafts, ready, put, flush, settle, hold, release };
 }

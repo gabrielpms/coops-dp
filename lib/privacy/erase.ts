@@ -31,6 +31,7 @@ export async function eraseAccount(tx: Tx, userId: string, keepIn: Set<string>):
   // o que é do time ou de outras pessoas fica, sem o nome dela
   const anon = { authorName: GONE_NAME };
   await tx.initiativeComment.updateMany({ where: { authorId: userId }, data: anon });
+  await tx.analysisNote.updateMany({ where: { authorId: userId }, data: anon });
   await tx.eventComment.updateMany({ where: { authorId: userId, event: { personId: { notIn: keep } } }, data: anon });
   if (user.deletion) await tx.notification.deleteMany({ where: { type: 'CONTA', targetId: user.deletion.id } });
   await tx.notification.updateMany({ where: { actorId: userId }, data: { actorId: null, actorName: GONE_NAME } });

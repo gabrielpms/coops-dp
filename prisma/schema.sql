@@ -724,3 +724,64 @@ ALTER TABLE "Person" ADD CONSTRAINT "Person_positionId_fkey" FOREIGN KEY ("posit
 
 -- AddForeignKey
 ALTER TABLE "Person" ADD CONSTRAINT "Person_levelId_fkey" FOREIGN KEY ("levelId") REFERENCES "JobLevel"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- CreateTable
+CREATE TABLE "AgentRun" (
+    "id" TEXT NOT NULL,
+    "initiativeId" TEXT NOT NULL,
+    "kind" TEXT NOT NULL DEFAULT 'ANALISE',
+    "source" TEXT NOT NULL DEFAULT 'API',
+    "status" TEXT NOT NULL DEFAULT 'QUEUED',
+    "state" JSONB NOT NULL,
+    "input" JSONB,
+    "model" TEXT,
+    "tokensIn" INTEGER NOT NULL DEFAULT 0,
+    "tokensOut" INTEGER NOT NULL DEFAULT 0,
+    "error" TEXT,
+    "lockedAt" TIMESTAMP(3),
+    "createdById" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "AgentRun_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE INDEX "AgentRun_initiativeId_createdAt_idx" ON "AgentRun"("initiativeId", "createdAt");
+
+-- AddForeignKey
+ALTER TABLE "AgentRun" ADD CONSTRAINT "AgentRun_initiativeId_fkey" FOREIGN KEY ("initiativeId") REFERENCES "Initiative"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- CreateTable
+CREATE TABLE "AnalysisNote" (
+    "id" TEXT NOT NULL,
+    "initiativeId" TEXT NOT NULL,
+    "runId" TEXT NOT NULL,
+    "point" TEXT NOT NULL,
+    "title" TEXT NOT NULL,
+    "text" TEXT NOT NULL,
+    "authorId" TEXT NOT NULL,
+    "authorName" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'SALVO',
+    "requestedById" TEXT,
+    "startedAt" TIMESTAMP(3),
+    "reply" TEXT,
+    "changes" JSONB,
+    "answeredAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "AnalysisNote_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE INDEX "AnalysisNote_initiativeId_createdAt_idx" ON "AnalysisNote"("initiativeId", "createdAt");
+
+-- CreateIndex
+CREATE INDEX "AnalysisNote_runId_point_idx" ON "AnalysisNote"("runId", "point");
+
+-- AddForeignKey
+ALTER TABLE "AnalysisNote" ADD CONSTRAINT "AnalysisNote_initiativeId_fkey" FOREIGN KEY ("initiativeId") REFERENCES "Initiative"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "AnalysisNote" ADD CONSTRAINT "AnalysisNote_runId_fkey" FOREIGN KEY ("runId") REFERENCES "AgentRun"("id") ON DELETE CASCADE ON UPDATE CASCADE;

@@ -16,6 +16,9 @@ O Gabriel pediu, em 01/01/2027, que o PM e o designer explorem mais e melhores s
 | "A ideia era usar tags para ser uma visão simplificada"; "Desktop e mobile podem ter visualizações diferentes" | **No hero, poucas tags curtas, lidas num relance.** Juntar tudo em um bloco organizado ainda é mostrar demais: o resto vai para a carta. O computador pode mostrar mais que o celular. |
 | O "+ Sugerir" na linha da nota da skill "ficou estranho ali"; entre cinco lugares, escolheu a ação só dentro da skill aberta, com a carta como era | **Carta da lista mostra, carta aberta age.** Não somar uma ação a uma carta que já está cheia. |
 | "Tem mais alguma informação relevante que poderia estar aqui?" | **Pensar no conteúdo, não só na forma.** O que mais ajuda a pessoa naquele momento, e o que pode sair? |
+| Na análise das iniciativas, antes dos resultados, as categorias que existem e um resumo de cada uma | **Situar antes de detalhar.** Primeiro o que há para ver e o que cada parte concluiu; o resultado vem depois da escolha. |
+| Na análise, dar mais contexto para reanalisar o ponto de que a pessoa discorda, e botões de passar de carta que não pareçam estranhos | **A pessoa precisa poder responder à análise.** Resultado do agente não é palavra final. E controle apagado, sumido ou sobre o conteúdo parece defeito. |
+| O botão "Discorda? Dê mais contexto" ficou passivo agressivo | **O botão diz a ação, e só.** Sem pergunta, sem supor o que a pessoa sente e sem cobrar: "Adicionar contexto". Vale também para títulos, avisos e resumos. |
 
 ## Como explorar
 

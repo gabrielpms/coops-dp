@@ -15,14 +15,15 @@ import { STRICT_SCHEMA, type Resultados } from '@/lib/agent/schemas';
 import { latestRun, publicRun, type PublicRun } from '@/lib/agent/runs';
 import type { SessionUser } from '@/lib/session';
 
-type Fail = { ok: false; message: string };
-const bad = (message: string): Fail => ({ ok: false, message });
+export type Fail = { ok: false; message: string };
+export const bad = (message: string): Fail => ({ ok: false, message });
 
+export const ENCERRADA = 'Esta iniciativa está encerrada. Reabra na mesa, na plataforma, para analisar.';
 /** O Claude do usuário só enxerga iniciativas de projetos a que ele tem acesso, e quem tem acesso conduz a análise, IC ou manager (a mesma regra da tela). */
-async function access(user: SessionUser, id: string): Promise<{ ok: true; initiative: { id: string; projectId: string; product: string; tableOpenedAt: Date | null } } | Fail> {
+export async function access(user: SessionUser, id: string): Promise<{ ok: true; initiative: { id: string; projectId: string; product: string; tableOpenedAt: Date | null } } | Fail> {
   const initiative = await db.initiative.findFirst({ where: { id, project: accessibleWhere(user.id) }, select: { id: true, projectId: true, product: true, tableOpenedAt: true, closedAt: true } });
   if (!initiative) return bad(NAO_ENCONTRADA);
-  return initiative.closedAt ? bad('Esta iniciativa está encerrada. Reabra na mesa, na plataforma, para analisar.') : { ok: true, initiative };
+  return initiative.closedAt ? bad(ENCERRADA) : { ok: true, initiative };
 }
 
 /** As configurações do dono do projeto valem também no MCP: as frentes e o orquestrador que ele desligou não entram na análise. */
@@ -105,7 +106,7 @@ function promptFor(id: StepId, input: RunInput, results: Resultados): string {
 }
 
 /** Os arquivos que o conector entrega, com as telas numeradas como o método cita (Tela 1, Tela 2…). */
-function filesText(input: RunInput, id: StepId): string {
+export function filesText(input: RunInput, id: StepId): string {
   const files = readable(input);
   if (id === 'consolidar' || !files.length) return '';
   const row = (label: string, a: (typeof files)[number]) => `- ${label} · id ${a.id} · ${a.name} (${a.mime})`;
@@ -117,7 +118,7 @@ function filesText(input: RunInput, id: StepId): string {
   ].join('\n');
 }
 /** Os que ele não entrega, para a análise não supor o conteúdo pelo nome. */
-function unreadText(input: RunInput): string {
+export function unreadText(input: RunInput): string {
   const out = unread(input);
   return out.length ? `ARQUIVOS NÃO LIDOS (estão na mesa, mas o conector não entrega; não contam como tela):\n${out.map((a) => `- ${a.name}: ${a.why}`).join('\n')}\nNão suponha o conteúdo deles. Se fizerem falta para uma conclusão, diga que não foram lidos.` : '';
 }
@@ -173,13 +174,13 @@ async function openBriefing(user: SessionUser, initiativeId: string, restart: bo
 
 const MAX_ISSUES = 40;
 /** A recusa lista todos os campos de uma vez, para o Claude corrigir numa só tentativa. */
-function refusal(issues: readonly { path: PropertyKey[]; message: string }[]): string {
+export function refusal(issues: readonly { path: PropertyKey[]; message: string }[], depois = 'Depois envie o objeto inteiro de novo, no mesmo passo.'): string {
   const rest = issues.length - MAX_ISSUES;
   return [
     'O resultado não passou na validação e nada foi guardado. Corrija estes campos (os números contam a partir de 0):',
     ...issues.slice(0, MAX_ISSUES).map((i) => `- ${i.path.join('.') || 'raiz'}: ${i.message}`),
     rest > 0 && `- e mais ${rest} campo(s) com problema`,
-    'Texto acima do limite: reescreva mais curto, sem cortar frase no meio. Depois envie o objeto inteiro de novo, no mesmo passo.',
+    `Texto acima do limite: reescreva mais curto, sem cortar frase no meio. ${depois}`,
   ].filter(Boolean).join('\n');
 }
 

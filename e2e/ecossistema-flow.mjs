@@ -99,9 +99,12 @@ await p.goto(eco); ok('totais na lista', (await txt(p.locator('section.coops-mba
 await p.goto(`${eco}/${pid}/apostas`); const filtros = p.locator('[aria-label="Filtrar cartas"] button');
 ok('filtros só com tipos usados', (await filtros.allInnerTexts()).join(' | ') === 'Todas · 4 | Em aberto · 1 | Validando · 2 | Perdemos · 1', (await filtros.allInnerTexts()).join(' | '));
 await p.click('[aria-label="Filtrar cartas"] button:has-text("Validando")'); await p.locator('[data-card-id]').first().click(); await p.waitForSelector(modal); await p.waitForTimeout(500);
-await p.click('button:text-is("Próxima →")'); ok('próxima respeita o filtro', /2 DE 2/.test(await txt(p.locator('.coops-fx-foot'))) && await p.locator('[aria-label="Próxima carta"]').getAttribute('aria-disabled') === 'true');
-await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(100); ok('seta do teclado volta', /1 DE 2/.test(await txt(p.locator('.coops-fx-foot')))); await p.screenshot({ path: S + '2-foco.png' });
-await p.keyboard.press('Escape'); await p.waitForSelector(modal, { state: 'detached' }); await p.locator('[data-card-id]').first().click(); await p.waitForSelector(modal); await p.waitForTimeout(500); await p.mouse.click(10, 10); await p.waitForSelector(modal, { state: 'detached' });
+const topo = () => txt(p.locator('.eco-fx-top')), setas = () => p.locator('.eco-fx-top .tw-calnav:enabled').count(), proxima = '[aria-label="Próxima carta"]';
+await p.click(proxima); ok('próxima respeita o filtro', /APOSTA 2 DE 2/.test(await topo()) && await setas() === 2, await topo());
+await p.click(proxima); ok('da última, a próxima é a primeira, e as setas continuam à vista', /1 DE 2/.test(await topo()) && await setas() === 2); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(100); ok('a seta do teclado também dá a volta', /2 DE 2/.test(await topo()));
+await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(100); ok('seta do teclado volta', /1 DE 2/.test(await topo())); ok('a barra tem só Editar carta', (await p.locator('.coops-fx-foot button').allInnerTexts()).join() === 'Editar carta'); await p.screenshot({ path: S + '2-foco.png' });
+await p.click(proxima); await p.waitForTimeout(100); await p.keyboard.press('Escape'); await p.waitForSelector(modal, { state: 'detached' }); ok('fechar devolve o foco à carta que estava à vista', await p.locator('[data-card-id]').nth(1).evaluate((e) => e === document.activeElement || e.contains(document.activeElement)).catch(() => false));
+await p.locator('[data-card-id]').first().click(); await p.waitForSelector(modal); await p.waitForTimeout(500); await p.mouse.click(10, 10); await p.waitForSelector(modal, { state: 'detached' });
 await p.locator('[data-card-id]').first().click(); await p.click(`${modal} [aria-label=Fechar]`); await p.waitForSelector(modal, { state: 'detached' }); ok('Esc, clique fora e Fechar fecham', true);
 
 // ---- editar e remover carta
@@ -122,7 +125,7 @@ await p.click('button:has-text("Ligar deck")'); await p.click(`${card} button:ha
 const q = await mk(); await q.goto(BASE + '/entrar'); await q.fill('#ent-email', icEmail); await q.fill('#ent-senha', senha); await q.click('button[type=submit]'); await q.waitForURL('**/nova-senha*'); await q.fill('#ns-senha', senha + '-so-minha'); await q.click('button[type=submit]'); await q.waitForURL('**/hub');
 await q.goto(eco); await q.waitForSelector('a[aria-label^="Abrir o produto"]'); const acoes = 'button:text-matches("^\\\\+ |Editar|Novo produto|Ligar deck|Remover")'; let semAcao = await q.locator(acoes).count() === 0;
 await q.goto(`${eco}/${pid}`); await q.waitForSelector('[data-pile]'); semAcao &&= await q.locator(acoes).count() === 0;
-for (const [id] of DECKS) { await q.goto(`${eco}/${pid}/${id}`); const vista = q.waitForResponse((r) => r.url().endsWith(`/${id}/seen`)).catch(() => null); await q.locator('[data-card-id]').first().click(); await q.waitForSelector(modal); semAcao &&= await q.locator(acoes).count() === 0 && await q.locator('text=Só o manager edita').isVisible(); await vista; }
+for (const [id] of DECKS) { await q.goto(`${eco}/${pid}/${id}`); const vista = q.waitForResponse((r) => r.url().endsWith(`/${id}/seen`)).catch(() => null); await q.locator('[data-card-id]').first().click(); await q.waitForSelector(modal); semAcao &&= await q.locator(acoes).count() === 0 && await q.locator('text=Só o manager edita').isVisible() && await q.locator('.coops-fx-foot').count() === 0; await vista; }
 ok('IC vê as três telas e os 8 decks sem ações', semAcao);
 ind = await abrir(q, 'Indicador antigo'); ok('IC não vê o convite', ind.includes('60% da meta do ciclo') && !ind.includes(convite), ind);
 await abrir(p, 'Indicador antigo'); await p.click('button:text-is("Editar carta")'); await next(); await p.click(`${card} [role=radio]:text-is("Caindo")`); await next(); await p.click('button:text-is("Salvar carta")'); await p.waitForSelector(sheet, { state: 'detached' });

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { loadAttachment } from '@/lib/agent/runs';
 import { claudeReads, isText } from '@/lib/material';
 import type { SessionUser } from '@/lib/session';
+import { nextReanalysis, submitReanalysis } from './reanalysis';
 import { attachmentFor, listInitiatives, nextBriefing, referenceFor, submitStep } from './runs';
 
 export const SERVER_INFO = { name: 'coops', title: 'Coops · iniciativas', version: '1.0.0' };
@@ -12,6 +13,7 @@ const LONG_RESULT = { 'anthropic/maxResultSizeChars': 200_000 };
 const INSTRUCTIONS = [
   'Servidor do Coops para analisar iniciativas com o seu Claude. Fluxo: listar_iniciativas → obter_briefing (traz o método da skill, o contexto e o formato) → obter_anexo para ver cada tela ou texto → enviar_resultado com o JSON do passo.',
   'Repita obter_briefing/enviar_resultado até a plataforma informar que a análise foi concluída. O resultado aparece na mesa da iniciativa, na plataforma.',
+  'Para reavaliar pontos do parecer que receberam contexto do time: obter_reanalise (traz os pontos, as regras e o formato) → enviar_reanalise com o JSON de todos os pontos.',
 ].join(' ');
 
 type Tool = { name: string; title: string; description: string; inputSchema: object; _meta?: object; args: z.ZodType<any>; run: (user: SessionUser, a: any) => Promise<Content[] | string> };
@@ -103,6 +105,28 @@ export const TOOLS: Tool[] = [
       return r.next.done
         ? `Passo "${a.passo}" recebido. Análise concluída: o parecer já está na mesa da iniciativa, na plataforma.`
         : `Passo "${a.passo}" recebido.\n\n===== PRÓXIMO PASSO =====\n\n${r.next.text}`;
+    },
+  },
+  {
+    name: 'obter_reanalise', title: 'Obter os pontos para reavaliar', _meta: LONG_RESULT,
+    description: 'Devolve os pontos do parecer atual que receberam contexto do time e ainda não foram reavaliados: as regras, o parecer, cada ponto com o contexto novo e o formato da resposta. Marca a reanálise como começada. Chamar de novo devolve o mesmo trabalho.',
+    inputSchema: { type: 'object', properties: { iniciativaId: { type: 'string', description: 'Id da iniciativa' } }, required: ['iniciativaId'], additionalProperties: false },
+    args: idArg,
+    run: async (user, a) => {
+      const r = await nextReanalysis(user, a.iniciativaId);
+      if (!r.ok) throw new ToolError(r.message);
+      return r.text;
+    },
+  },
+  {
+    name: 'enviar_reanalise', title: 'Enviar a reanálise dos pontos',
+    description: 'Envia a resposta de todos os pontos de obter_reanalise (mantido, ajustado ou descartado, com o motivo e o que muda). A plataforma confere tudo e guarda de uma vez; se algo for recusado, nada muda e a resposta diz o que corrigir.',
+    inputSchema: { type: 'object', properties: { iniciativaId: { type: 'string' }, resultado: { type: 'object', description: 'O objeto JSON no formato pedido em obter_reanalise' } }, required: ['iniciativaId', 'resultado'], additionalProperties: false },
+    args: idArg.extend({ resultado: z.unknown() }),
+    run: async (user, a) => {
+      const r = await submitReanalysis(user, a.iniciativaId, a.resultado);
+      if (!r.ok) throw new ToolError(r.message);
+      return r.text;
     },
   },
 ];
