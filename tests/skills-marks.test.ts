@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isLow, settleSent, withSent, type Sent } from '@/app/p/[projectId]/pessoas/[personId]/skills/sentSuggestions';
+import { settleSent, withSent, type Sent } from '@/app/p/[projectId]/pessoas/[personId]/skills/sentSuggestions';
 import { settleMarks, withMarks, type Mark } from '@/app/p/[projectId]/pessoas/[personId]/skills/gradeMarks';
 
 const srv = (self: number, manager = 0) => [{ id: 'a', self, manager }];
@@ -40,5 +40,4 @@ describe('sugestões enviadas ainda não trazidas pelo servidor', () => {
     const left = settleSent([p('nova')], skills('nova'));
     expect(ids(withSent(skills(), left))).toEqual([[], []]);
   });
-  it('o convite vale para a nota 1 ou 2 do manager', () => expect([0, 1, 2, 3, 4, 5].filter(isLow)).toEqual([1, 2]));
 });

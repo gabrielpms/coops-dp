@@ -4,9 +4,6 @@ export type Pending = { id: string; title: string; authorName: string; isMine: b
 export type Sent = Pending & { skillId: string };
 type WithPending = { id: string; pending: Pending[] };
 
-/** Nota do manager que traz o convite: "Ainda não pratica" e "Pratica com apoio". */
-export const isLow = (manager: number) => manager === 1 || manager === 2;
-
 const listed = (server: WithPending[], x: Sent) => server.some((s) => s.pending.some((p) => p.id === x.id));
 
 /** Põe por cima dos dados do servidor o que acabou de ser enviado, sem repetir. `sent` vem da mais nova para a mais antiga. */
