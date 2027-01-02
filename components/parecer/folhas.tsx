@@ -50,7 +50,7 @@ export function ContextoSheet({ alvo, texto, antigos, onTexto, onUsar, onDescart
   return (
     <BottomSheet portal tag={`REANÁLISE · ${alvo.nome.toUpperCase()}`} title="Contexto para a reanálise" sub={null} onClose={() => (velho && !tentou.current ? void abrir() : onClose())}>
       <p style={{ margin: 0, fontSize: 'var(--fs-16)', lineHeight: 1.5, overflowWrap: 'anywhere' }}>{alvo.titulo}</p>
-      <TextArea ref={campo} tone="desk" aria-label="Contexto para a reanálise" aria-invalid={!!erro || undefined} aria-describedby={erro || velho ? 'rean-erro' : 'rean-dica'} readOnly={!!fazendo} maxLength={CONTEXT_MAX} placeholder="Escreva o contexto" value={texto} onChange={(e) => { onTexto(e.target.value); setErro(null); }} style={{ minHeight: 130 }} />
+      <TextArea ref={campo} tone="desk" aria-label="Contexto" aria-invalid={!!erro || undefined} aria-describedby={erro || velho ? 'rean-erro' : 'rean-dica'} readOnly={!!fazendo} maxLength={CONTEXT_MAX} placeholder="Escreva o contexto" value={texto} onChange={(e) => { onTexto(e.target.value); setErro(null); }} style={{ minHeight: 130 }} />
       {erro || velho ? <span id="rean-erro" role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, lineHeight: 1.5, color: 'var(--deck-jornada)' }}>{erro ?? 'Alguém analisou esta iniciativa de novo enquanto você escrevia. O seu texto está guardado: abra o parecer novo e escolha o ponto em que ele vale.'}</span>
         : <span id="rean-dica" style={passo}>Serve um dado de uso, uma regra, uma decisão já tomada ou algo que não aparece nas telas.</span>}
       {!texto && !velho && antigos.map((a) => (

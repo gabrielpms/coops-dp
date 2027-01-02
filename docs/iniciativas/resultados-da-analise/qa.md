@@ -111,3 +111,43 @@ Os 15 passam. O 2 e o 15 foram retestados por completo; 4, 8, 10 e 14, nos ponto
 ### Não testado
 
 - O mesmo da rodada 1: Claude real, leitor de tela real, navegadores além do Chromium, celular de verdade, pareceres de produção e os exemplos novos em `/ds`, vistos só no código.
+
+## Rodada 3 · 02/01/2027 · APROVADO, com uma pendência antes do merge
+
+Só os textos mudaram desde a rodada 2 (commit `09d64ad`). Conferi na plataforma rodando (`next start`, banco descartável), em 1280 px e 390 px, com um parecer realista.
+
+**O app está certo. O teste `e2e/parecer-reanalise.mjs` quebrou com a troca de textos** e roda em cada pull request: corrija antes do merge.
+
+### Textos
+
+| Onde | Resultado |
+|---|---|
+| Botão "Adicionar contexto", antes e depois da resposta, nas quatro categorias | passou, 1 linha |
+| Rodapé da carta, "Já dá para pedir a reanálise" | passou, 1 linha, inteiro em 1280 e 390 |
+| Título da folha, "Contexto para a reanálise" | passou; 1 linha em 1280 e 2 em 390, como o título anterior, sem corte |
+| Nome do campo para leitor de tela | passou |
+| Carta com contexto salvo, "Você já pode pedir a reanálise ao seu Claude" | passou |
+| Folha do pedido sem nenhum ponto | passou |
+| Aviso do parecer anterior, com um e com vários textos | passou |
+| Nenhum texto antigo na tela, nos nomes para leitor de tela e no código das telas | passou |
+
+O protótipo mantém os textos antigos, como a especificação diz. Nenhum erro no console.
+
+### Roteiros
+
+- `toque-no-celular`: passou.
+- `parecer-reanalise`: **falhou**. Com o seletor corrigido em uma cópia fora do repositório, as 202 conferências passam.
+
+### Problemas
+
+1. **Importante · `dev-frontend`.** O roteiro `parecer-reanalise` falha em `recusas`, `ciclo` e `substituido`.
+   - Passos: `node e2e/rodar.mjs parecer-reanalise`.
+   - Esperado: passar. Obtido: "Element is not an <input>, <textarea>…".
+   - Causa: a folha e o campo agora têm o mesmo nome, e o seletor `CAMPO` (linha 8) encontra a folha primeiro.
+   - Correção: `CAMPO = 'textarea[aria-label="Contexto para a reanálise"]'`.
+2. **Detalhe · `designer`.** Pelo mesmo motivo, o leitor de tela deve dizer "Contexto para a reanálise" duas vezes ao abrir a folha. Lido no código, não ouvido em um leitor real.
+
+### Não testado
+
+- Os outros roteiros e os critérios de aceite, que não mudaram desde a rodada 2.
+- O que já estava fora nas rodadas anteriores: Claude real, leitor de tela real, outros navegadores e celular de verdade.

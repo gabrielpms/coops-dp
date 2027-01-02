@@ -5,7 +5,7 @@ import { aparece, gravando } from './apoio/pagina.mjs';
 import { pequenos } from './apoio/medidas.mjs';
 import { analisa, anexos, ate, b, cabe, comMesa, conector, confere, db, dona, foto, joana, mcp, poe, R, roda, teo, url } from './apoio/iniciativas.mjs';
 
-const LARGURAS = [[1280, 900], [390, 844]], CARTA = '.coops-focus', FOLHA = 'section[role=dialog]', BARRA = '.coops-fx-foot', DAR = 'button:has-text("Adicionar contexto")', AVISO = '.coops-anotice:has-text("espera")', CAMPO = '[aria-label="Contexto para a reanálise"]';
+const LARGURAS = [[1280, 900], [390, 844]], CARTA = '.coops-focus', FOLHA = 'section[role=dialog]', BARRA = '.coops-fx-foot', DAR = 'button:has-text("Adicionar contexto")', AVISO = '.coops-anotice:has-text("espera")', CAMPO = 'textarea[aria-label="Contexto"]';
 const desenha = async (texto) => { const p = await b.newPage({ viewport: { width: 200, height: 360 } }); await p.setContent(`<body style="font:20px sans-serif;background:#eee">${texto}`); const png = await p.screenshot(); await p.close(); return png; };
 const TELAS = ['entrada.png', 'seus-dados.png', 'documento.png'], PNG = await Promise.all(TELAS.map(desenha));
 

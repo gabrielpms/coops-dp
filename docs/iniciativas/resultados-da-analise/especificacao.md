@@ -435,7 +435,7 @@ Ajuste pedido pelo Gabriel em 02/01/2027, ao ver a tela pronta: "Texfo do botao 
 | "Discorda? Dê mais contexto" | "Adicionar contexto" | `components/parecer/ParecerFocus.tsx` |
 | "Ainda discorda? Dê mais contexto" | "Adicionar contexto" | `components/parecer/ParecerFocus.tsx` |
 | "…e toque em “Discorda? Dê mais contexto”." (um texto ou vários) | "…e toque em “Adicionar contexto”." | `CategoriaClient.tsx`, na página da categoria |
-| "O que a análise não sabia?" (título da folha) e "O que a análise não sabia" (`aria-label` do campo) | "Contexto para a reanálise" | `components/parecer/folhas.tsx` |
+| "O que a análise não sabia?" (título da folha) e "O que a análise não sabia" (`aria-label` do campo, que ficou só "Contexto", para o leitor de tela não repetir o título) | "Contexto para a reanálise" | `components/parecer/folhas.tsx` |
 | "Nenhum ponto espera a reanálise. Abra um ponto e dê mais contexto para pedir." | "Nenhum ponto espera a reanálise. Para pedir, abra um ponto e toque em “Adicionar contexto”." | `components/parecer/folhas.tsx` |
 | "O contexto está salvo. Falta pedir a reanálise ao seu Claude." | "O contexto está salvo. Você já pode pedir a reanálise ao seu Claude." | `components/parecer/conversa.tsx` |
 | "Falta pedir a reanálise" (rodapé da carta na lista) | "Já dá para pedir a reanálise" | `components/parecer/estado.ts` |
