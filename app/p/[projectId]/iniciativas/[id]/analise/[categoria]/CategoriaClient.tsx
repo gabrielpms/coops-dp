@@ -1,9 +1,11 @@
 'use client';
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { McpDeck } from '@/components/admin/McpDeck';
 import { AppHeader } from '@/components/ds/AppHeader';
 import { Card, CardFoot, CardKicker, CardTitle, CardTop } from '@/components/ds/Card';
 import { FilterPill } from '@/components/ds/FilterPill';
+import { useFocusReturn } from '@/components/ds/FocusNav';
+import { InlineNotice } from '@/components/ds/InlineNotice';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { EcoIcon } from '@/components/ds/icons/EcosystemIcons';
 import { label } from '@/components/ds/tokens';
@@ -12,9 +14,9 @@ import { useKeptDrafts } from '@/components/initiative/useKeptDrafts';
 import { AvisoEsperando } from '@/components/parecer/AvisoEsperando';
 import { Bloco, LOOK, Texto, VEREDITO, alvoDe, cartas, type Carta } from '@/components/parecer/cartas';
 import { descartado, doPonto, esperando, etiqueta, resumoDoEstado, rodadaDe, tocado } from '@/components/parecer/estado';
-import { ContextoSheet, PedidoSheet } from '@/components/parecer/folhas';
+import { ContextoSheet, PedidoSheet, type Antigo } from '@/components/parecer/folhas';
 import { ParecerFocus, type Acao } from '@/components/parecer/ParecerFocus';
-import { CATEGORIAS, KEYS, conclusao, corte, rodou, totalDe } from '@/components/parecer/textos';
+import { CATEGORIAS, KEYS, conclusao, rodou, totalDe } from '@/components/parecer/textos';
 import { useReanalise } from '@/components/parecer/useReanalise';
 import type { Categoria } from '@/lib/reanalysis';
 import type { ParecerProps } from '../parecer';
@@ -28,14 +30,14 @@ export function CategoriaClient({ user, base, initiative, results, telas, rean: 
   const m = CATEGORIAS[k], { pile, icon } = LOOK[k];
   const [filtro, setFiltro] = useState(TODOS);
   const [foco, setFoco] = useState<{ id: string; rect: DOMRect | null } | null>(null);
-  // ao fechar, o foco vai para a carta que estava à vista: a pessoa pode ter passado para outra, e o FocusCard devolve à que abriu
-  const aberta = useRef(''), fechou = useRef(false); if (foco) aberta.current = foco.id;
-  useEffect(() => { if (!foco && fechou.current) { fechou.current = false; el(aberta.current)?.focus({ preventScroll: true }); } }, [foco]);
+  const fechando = useFocusReturn(foco?.id, el);
   // uma folha por vez, no lugar da carta, como em Editar carta no Ecossistema; `id` é a carta que volta quando ela fecha
   const [folha, setFolha] = useState<{ tipo: Acao | 'conectar'; id: string | null } | null>(null);
-  const { results: r, rean, semRede, buscar, salvar, apagar } = useReanalise({ initiativeId: initiative.id, results, rean: rean0, pedido: folha?.tipo === 'pedido', escrevendo: folha?.tipo === 'contexto' });
-  const { drafts, put, flush } = useKeptDrafts<string>('initiative:reanalysis', initiative.id);
+  const { drafts, put, flush, settle } = useKeptDrafts<string>('initiative:reanalysis', initiative.id);
+  const { results: r, rean, semRede, buscar, abrirNovo, salvar, apagar } = useReanalise({ initiativeId: initiative.id, results, rean: rean0, pedido: folha?.tipo === 'pedido', escrevendo: folha?.tipo === 'contexto', guardar: settle });
   const rascunho = (id: string) => `${rean0.runId}:${id}`; // a chave do ponto só vale dentro do parecer dela
+  // o que a pessoa escreveu e não salvou quando alguém analisou de novo: ela escolhe em que ponto vale agora
+  const antigos: Antigo[] = rean.encerrada ? [] : Object.entries(drafts).flatMap(([id, texto]) => { const [run, ponto] = id.split(':'); return run !== rean0.runId && ponto && texto.trim() ? [{ id, ponto, texto }] : []; });
   const nome = (id: string) => alvoDe(r, telas, rean, id);
 
   const { itens: brutos, apoio } = cartas(k, r, telas, rean);
@@ -48,7 +50,7 @@ export function CategoriaClient({ user, base, initiative, results, telas, rean: 
   const on = filtro === CONTEXTO && comContexto.length ? CONTEXTO : filtros.length > 1 && filtros.some((f) => f.g === filtro) ? filtro : TODOS;
   const vistos = on === TODOS ? todos : on === CONTEXTO ? comContexto : todos.filter((c) => c.grupo?.includes(on));
 
-  const inteira = conclusao(r, k, totalDe(telas), rean), curta = corte(inteira, 260), mudou = rean.conclusoes[k];
+  const inteira = conclusao(r, k, totalDe(telas), rean), curta = conclusao(r, k, totalDe(telas), rean, 260), mudou = rean.conclusoes[k];
   const leitura: Carta = { id: CONCLUSAO, kicker: '', foot: '', noun: 'CONCLUSÃO', title: 'A conclusão inteira', corpo: <Texto>{inteira}</Texto>, lado: mudou && <Bloco rotulo={`AJUSTADA PELA REANÁLISE ${doPonto(nome(mudou.de)?.nome ?? 'outro ponto').toUpperCase()}`}>{`Antes: ${mudou.antes}`}</Bloco> };
   const ordem = vistos.some((c) => c.id === foco?.id) ? vistos : apoio;
   const cur = foco && (foco.id === CONCLUSAO ? leitura : [...todos, ...apoio].find((c) => c.id === foco.id));
@@ -58,8 +60,9 @@ export function CategoriaClient({ user, base, initiative, results, telas, rean: 
   /** O contexto sem resposta que a própria pessoa escreveu: é o que dá para editar e apagar. */
   const meu = (id: string) => { const x = rodadaDe(rean, id); return x?.meu && (x.estado === 'SALVO' || x.estado === 'FALHOU') ? x : null; };
   const textoDe = (id: string) => drafts[rascunho(id)] ?? meu(id)?.contexto ?? '';
+  const escrever = (id: string, t: string) => put(rascunho(id), t === (meu(id)?.contexto ?? '') ? null : t);
   const alvo = folha?.tipo === 'contexto' && folha.id ? nome(folha.id) : null;
-  const gravou = async (id: string, g: ReturnType<typeof salvar>) => { const x = await g; if (x.ok) put(rascunho(id), null); return x; };
+  const gravou = async (id: string, g: ReturnType<typeof salvar>) => { const x = await g; if (x.ok) put(rascunho(id), null); else if (x.antigo) put(rascunho(id), textoDe(id)); /* o texto já salvo também precisa chegar ao parecer novo */ return x; };
 
   const grade = (l: Carta[]) => (
     <div style={gridStyle}>{l.map((c) => {
@@ -89,16 +92,17 @@ export function CategoriaClient({ user, base, initiative, results, telas, rean: 
         {(filtros.length > 1 || comContexto.length > 0) && <div role="group" aria-label="Filtrar cartas" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
           {[{ g: TODOS, n: vale(todos) }, ...(filtros.length > 1 ? filtros : []), ...(comContexto.length ? [{ g: CONTEXTO, n: comContexto.length }] : [])].map(({ g, n }) => <FilterPill key={g} as="toggle" on={g === on} onClick={() => setFiltro(g)}>{g} · {n}</FilterPill>)}
         </div>}
+        {antigos.length > 0 && <InlineNotice severity="info" role="status">{antigos.length === 1 ? 'Um contexto seu ficou do parecer anterior e não foi salvo. Abra o ponto em que ele vale' : `${antigos.length} contextos seus ficaram de um parecer anterior e não foram salvos. Abra o ponto em que cada um vale`} e toque em “Discorda? Dê mais contexto”.</InlineNotice>}
         {faltam > 0 && <AvisoEsperando n={faltam} onPedir={() => abrirFolha('pedido', null)} />}
         {vistos.length > 0 && grade(vistos)}
         {on === TODOS && apoio.length > 0 && <section aria-labelledby="an-apoio" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-20)' }}><SectionHead id="an-apoio" title="Para a conversa" hint="O que levar para o time" />{grade(apoio)}</section>}
       </div>
-      {alvo && <ContextoSheet alvo={alvo} texto={textoDe(alvo.id)} onTexto={(t) => put(rascunho(alvo.id), t === (meu(alvo.id)?.contexto ?? '') ? null : t)}
+      {alvo && <ContextoSheet alvo={alvo} texto={textoDe(alvo.id)} onTexto={(t) => escrever(alvo.id, t)} antigos={antigos} onUsar={(a) => { escrever(alvo.id, a.texto); put(a.id, null); }} onDescartar={(a) => put(a.id, null)} onNovo={abrirNovo}
         onSalvar={() => gravou(alvo.id, salvar(alvo.id, textoDe(alvo.id).trim(), meu(alvo.id)?.id))} onApagar={meu(alvo.id) ? () => gravou(alvo.id, apagar(meu(alvo.id)!.id)) : null} onFeito={fecharFolha} onClose={fecharFolha} />}
       {folha?.tipo === 'pedido' && <PedidoSheet initiative={initiative} rean={rean} nome={nome} semRede={semRede} onConnect={() => setFolha({ ...folha, tipo: 'conectar' })} onClose={fecharFolha} onVer={() => { if (!folha.id) setFiltro(CONTEXTO); fecharFolha(); }} />}
       {folha?.tipo === 'conectar' && <McpDeck onClose={() => setFolha({ ...folha, tipo: 'pedido' })} />}
       {cur && foco && <ParecerFocus carta={cur} icon={cur.icon ?? icon} bg={pile.bg} origin={foco.rect} rean={rean} nome={nome} telas={telas} order={foco.id === CONCLUSAO ? [] : ordem.map((c) => c.id)} onHop={(id) => setFoco({ id, rect: caixa(id) })}
-        onAcao={cur.ponto && !rean.encerrada ? (x) => abrirFolha(x, cur.id) : undefined} onClose={() => { fechou.current = true; setFoco(null); }} />}
+        onAcao={cur.ponto && !rean.encerrada ? (x) => abrirFolha(x, cur.id) : undefined} onClose={() => { fechando(); setFoco(null); }} />}
     </div>
   );
 }

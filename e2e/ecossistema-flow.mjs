@@ -103,7 +103,8 @@ const topo = () => txt(p.locator('.eco-fx-top')), setas = () => p.locator('.eco-
 await p.click(proxima); ok('próxima respeita o filtro', /APOSTA 2 DE 2/.test(await topo()) && await setas() === 2, await topo());
 await p.click(proxima); ok('da última, a próxima é a primeira, e as setas continuam à vista', /1 DE 2/.test(await topo()) && await setas() === 2); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(100); ok('a seta do teclado também dá a volta', /2 DE 2/.test(await topo()));
 await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(100); ok('seta do teclado volta', /1 DE 2/.test(await topo())); ok('a barra tem só Editar carta', (await p.locator('.coops-fx-foot button').allInnerTexts()).join() === 'Editar carta'); await p.screenshot({ path: S + '2-foco.png' });
-await p.keyboard.press('Escape'); await p.waitForSelector(modal, { state: 'detached' }); await p.locator('[data-card-id]').first().click(); await p.waitForSelector(modal); await p.waitForTimeout(500); await p.mouse.click(10, 10); await p.waitForSelector(modal, { state: 'detached' });
+await p.click(proxima); await p.waitForTimeout(100); await p.keyboard.press('Escape'); await p.waitForSelector(modal, { state: 'detached' }); ok('fechar devolve o foco à carta que estava à vista', await p.locator('[data-card-id]').nth(1).evaluate((e) => e === document.activeElement || e.contains(document.activeElement)).catch(() => false));
+await p.locator('[data-card-id]').first().click(); await p.waitForSelector(modal); await p.waitForTimeout(500); await p.mouse.click(10, 10); await p.waitForSelector(modal, { state: 'detached' });
 await p.locator('[data-card-id]').first().click(); await p.click(`${modal} [aria-label=Fechar]`); await p.waitForSelector(modal, { state: 'detached' }); ok('Esc, clique fora e Fechar fecham', true);
 
 // ---- editar e remover carta

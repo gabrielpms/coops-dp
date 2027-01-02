@@ -1,6 +1,7 @@
 'use client';
 import { AddCard, Card, CardFoot, CardKicker, CardTitle, CardTop } from '@/components/ds/Card';
 import { FilterPill } from '@/components/ds/FilterPill';
+import { useFocusReturn } from '@/components/ds/FocusNav';
 import { useEffect, useRef, useState } from 'react';
 import { OpenDeckBanner } from '@/components/ds/OpenDeckBanner';
 import { AppHeader } from '@/components/ds/AppHeader';
@@ -42,6 +43,7 @@ export function EcoDeckClient({ user, isManager, projectId, product, deck, cards
   const empty = !cards.length || holdEmpty;
   const banner = () => { const b = bannerRef.current; return { icon: b?.querySelector('.coops-mban-ic'), layer1: b?.querySelector('[data-layer="1"]'), subtitle: b?.querySelector('[data-subtitle]'), stats: b?.querySelectorAll('[data-stat]') }; };
   const cardEl = (id: string) => gridRef.current?.querySelector<HTMLElement>(`[data-card-id="${CSS.escape(id)}"]`) ?? null;
+  const closing = useFocusReturn(focus?.id, cardEl);
   const saved = (card: EcoCardView) => {
     if (edit?.card) {
       setCards((l) => l.map((c) => (c.id === card.id ? card : c)));
@@ -93,7 +95,7 @@ export function EcoDeckClient({ user, isManager, projectId, product, deck, cards
         </div>
       </div>
       {cur && focus && <EcoFocus card={cur} order={shown.map((c) => c.id)} origin={focus.rect} productName={product.name} cycle={cycle}
-        onHop={(id) => setFocus({ id, rect: cardEl(id)?.getBoundingClientRect() ?? null })} onEdit={isManager ? () => { setFocus(null); setEdit({ card: cur }); } : null} onClose={() => setFocus(null)} />}
+        onHop={(id) => setFocus({ id, rect: cardEl(id)?.getBoundingClientRect() ?? null })} onEdit={isManager ? () => { setFocus(null); setEdit({ card: cur }); } : null} onClose={() => { closing(); setFocus(null); }} />}
       {edit && <EcoCardDeck key={edit.card?.id ?? 'nova'} productId={product.id} deck={deck} editing={edit.card} cycle={cycle} draft={draft} onDraftChange={setDraft} onClose={() => setEdit(null)} onSaved={saved} onRemoved={removed} />}
     </div>
   );

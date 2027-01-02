@@ -8,9 +8,10 @@ import { doPonto, rodadaDe, type NomeDoPonto } from './estado';
 const Mudou = ({ l }: { l: Mudanca[] }) => <>{l.map(({ campo, antes, agora }, i) => <p key={i}>{agora ? <><b>{campo}:</b> antes {antes || 'em branco'}, agora {agora}.</> : <><b>{campo} de antes:</b> {antes || 'em branco'}</>}</p>)}</>;
 const Msg = ({ quem, quando, children }: { quem: string; quando?: string; children: ReactNode }) => <article className="co-msg"><header><b>{quem}</b>{quando && <time dateTime={quando}>{dayLong(quando)}</time>}</header>{children}</article>;
 const Conversa = ({ rotulo, children }: { rotulo: string; children: ReactNode }) => <div className="eco-fx-desc"><span style={label(11, '0')}>{rotulo}</span><div className="co-talk" data-tone="card"><div className="co-talk-log">{children}</div></div></div>;
+/** A resposta vem antes do contexto: é ela que a pessoa voltou para ver. */
 const Troca = ({ x, encerrada }: { x: Rodada; encerrada: boolean }) => (<>
-  <Msg quem={x.autor} quando={x.quando}><p>{x.contexto}</p></Msg>
-  {x.resposta && <Msg quem="Claude" quando={x.resposta.quando}><Mudou l={x.resposta.mudou.filter((m) => m.agora)} /><p>{x.resposta.texto}</p><Mudou l={x.resposta.mudou.filter((m) => !m.agora)} /></Msg>}
+  {x.resposta && <Msg quem="Resposta do Claude" quando={x.resposta.quando}><Mudou l={x.resposta.mudou.filter((m) => m.agora)} /><p>{x.resposta.texto}</p><Mudou l={x.resposta.mudou.filter((m) => !m.agora)} /></Msg>}
+  <Msg quem={x.resposta ? `Contexto de ${x.autor}` : x.autor} quando={x.quando}><p>{x.contexto}</p></Msg>
   {!x.resposta && <span className="co-talk-quiet" role="status">{encerrada ? 'A iniciativa foi encerrada antes da reanálise. O contexto fica guardado aqui.' : x.estado === 'REAVALIANDO' ? 'O Claude está reavaliando este ponto. Pode fechar e voltar depois.' : x.estado === 'FALHOU' ? 'A reanálise não foi concluída. O contexto continua salvo, e você pode pedir de novo.' : 'O contexto está salvo. Falta pedir a reanálise ao seu Claude.'}</span>}
 </>);
 

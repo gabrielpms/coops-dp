@@ -20,6 +20,16 @@ describe('textos do parecer', () => {
     expect(selo('Sem tela')).toBe('');
     expect([leu(null), leu([])].join()).toMatch(/leu as telas do material.*sem telas/);
   });
+  it('lê a lista e o intervalo de telas, e não confunde com outro número', () => {
+    for (const [t, ns] of [['Tela 2', [2]], ['Telas 1 a 3', [1, 2, 3]], ['Telas 1, 2 e 4', [1, 2, 4]], ['Telas 1, 2, e 4', [1, 2, 4]], ['Telas 1-3 e 5', [1, 2, 3, 5]], ['Tela 1 até a tela 3', [1, 2, 3]], ['Tela 1 e Tela 3', [1, 3]], ['Tela 1 a Tela 3', [1, 2, 3]], ['Tela 2 (passo 3 de 4)', [2]], ['Tela 2: 3 campos', [2]], ['Tela 2, Tela 2', [2]], ['2 e 3', [2, 3]], ['tela 03', [3]], ['Passo 3', []], ['Telas 4 a 9', [4, 5]]] as [string, number[]][]) expect([t, telasDe(t, 5)]).toEqual([t, ns]);
+    expect(telasDe('Telas 1 a 999999999', totalDe(null))).toHaveLength(200);
+  });
+  it('a ação principal longa é cortada dentro das aspas', () => {
+    const r = { metricas: { coreAction: 'Enviar o pedido de abertura de conta completo, com dados, documento e selfie, '.repeat(5), confirmada: true, lacunas: [], pontos: [{ tela: 'Tela 1' }] } } as unknown as Resultados, t = conclusao(r, 'metricas', 1, rean({}), 200);
+    expect(t).toMatch(/^Há 1 ponto para medir em 1 tela\. A ação principal é “Enviar o pedido .*[a-z]…”\.$/);
+    expect(t.length).toBeLessThanOrEqual(200);
+    expect(conclusao(r, 'metricas', 1, rean({})).length).toBeGreaterThan(400);
+  });
   it('a conclusão de métricas não conta o que foi descartado', () => {
     const r = { metricas: { coreAction: 'Concluir.', confirmada: true, lacunas: [], pontos: [{ tela: 'Tela 1' }, { tela: 'Tela 2' }] } } as unknown as Resultados;
     expect(conclusao(r, 'metricas', 2, rean({}))).toBe('São 2 pontos para medir em 2 telas. A ação principal é “Concluir”.');

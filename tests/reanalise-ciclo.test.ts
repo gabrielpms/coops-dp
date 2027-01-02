@@ -70,6 +70,13 @@ describe('dar contexto', () => {
     for (const [point, text] of [['h0', '  '], ['h0', 'x'.repeat(1001)], ['x1', 'a'], ['h2', 'a'], ['h00', 'a'], ['e0', 'a']]) expect((await da(ana, point, text)).status).toBe(400);
     expect(s.notes).toEqual([]);
   });
+  it('salvar de novo o mesmo texto, depois de a resposta se perder, dá certo e não duplica', async () => {
+    await da(ana, 'h0', 'Mesmo texto.');
+    expect(await da(ana, 'h0', ' Mesmo texto. ')).toMatchObject({ status: 201, d: { review: { pontos: { h0: { rodadas: [{ contexto: 'Mesmo texto.' }] } } } } });
+    expect(s.notes).toHaveLength(1);
+    expect((await da(ana, 'h0', 'Outro texto.')).d.code).toBe('OPEN_NOTE');
+    expect((await da(mgr, 'h0', 'Mesmo texto.')).d.code).toBe('OPEN_NOTE');
+  });
   it('parecer antigo e ponto com contexto sem resposta respondem 409', async () => {
     await da(ana, 'h0');
     expect(await da(mgr, 'h0')).toMatchObject({ status: 409, d: { code: 'OPEN_NOTE' } });

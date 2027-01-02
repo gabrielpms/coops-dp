@@ -22,7 +22,7 @@ const OWNER: Record<string, string> = { DESIGN: 'Design', PRODUTO: 'Produto', DA
 const TIPO: Record<string, string> = { DECISAO: 'DECISÃO DO TIME', LACUNA: 'LACUNA DE DESIGN', CORRECAO: 'CORREÇÃO' };
 export const VEREDITO: Record<string, string> = { CLARO: 'problema claro', PARCIAL: 'problema claro em parte', AUSENTE: 'problema não descrito' };
 /** O rótulo das cartas de apoio. */
-const APOIO: Record<string, string> = { passos: 'QUEM FAZ O QUÊ', recomendacao: 'O QUE O AGENTE SUGERE', risco: 'O QUE OBSERVAR', 'h-funciona': 'O QUE MANTER', 'h-perguntas': 'O QUE FALTA SABER', 'm-lacunas': 'O QUE FALTA DESENHAR', 'e-cenarios': 'CENÁRIOS DE RISCO', 'e-horizontes': 'HORIZONTES', 'e-dicas': 'O QUE FAZER', 'e-provocacoes': 'O QUE DISCUTIR', 'e-funciona': 'O QUE MANTER', 'e-leituras': 'DE ONDE VEIO' };
+const APOIO: Record<string, string> = { acao: 'O QUE A PESSOA PRECISA FAZER', passos: 'QUEM FAZ O QUÊ', recomendacao: 'O QUE O AGENTE SUGERE', risco: 'O QUE OBSERVAR', 'h-funciona': 'O QUE MANTER', 'h-perguntas': 'O QUE FALTA SABER', 'm-lacunas': 'O QUE FALTA DESENHAR', 'e-cenarios': 'CENÁRIOS DE RISCO', 'e-horizontes': 'HORIZONTES', 'e-dicas': 'O QUE FAZER', 'e-provocacoes': 'O QUE DISCUTIR', 'e-funciona': 'O QUE MANTER', 'e-leituras': 'DE ONDE VEIO' };
 
 // Selos e itens de lista dentro da carta em foco.
 const Pill = ({ children }: { children: ReactNode }) => <span style={{ ...label(11, '0.06em'), color: 'var(--ink-900)', border: '1.5px solid var(--ink-900)', borderRadius: 'var(--r-12)', padding: '2px 8px', display: 'inline-block', alignSelf: 'flex-start', maxWidth: '100%', boxSizing: 'border-box' }}>{children}</span>;
@@ -56,7 +56,7 @@ export function cartas(k: Categoria, r: Resultados, telas: TelaDoMaterial[] | nu
     const ps = ordenadas(c.prioridades);
     return {
       itens: ps.map((p) => {
-        const i = c.prioridades.indexOf(p), t = selo(p.tela), ns = telasDe(p.tela, n), d = daTela(r, ns, n, p.frentes, (id) => !descartado(rean, id)), onde = ns.length ? plural(ns.length, `na Tela ${ns[0]}`, `nas Telas ${ns.join(' e ')}`) : 'sem citar uma tela';
+        const i = c.prioridades.indexOf(p), t = selo(p.tela), ns = telasDe(p.tela, n), d = daTela(r, ns, n, p.frentes, (id) => !descartado(rean, id)), onde = ns.length ? plural(ns.length, `na Tela ${ns[0]}`, `nas Telas ${ns.join(', ').replace(/, ([^,]*)$/, ' e $1')}`) : 'sem citar uma tela';
         return { id: `p${i}`, ponto: true, noun: `PRIORIDADE ${i + 1}`, tag: `IMPACTO ${LVL[p.impacto].toUpperCase()}`, kicker: `PRIORIDADE ${i + 1}${t ? ` · ${t.toUpperCase()}` : ''}`, title: p.item, foot: `Esforço ${LVL[p.esforco].toLowerCase()} · ${p.frentes.length > 1 ? `${p.frentes.length} frentes apontam` : lista(p.frentes)}`, tela: p.tela,
           pills: [`IMPACTO ${LVL[p.impacto].toUpperCase()}`, `ESFORÇO ${LVL[p.esforco].toUpperCase()}`, TIPO[p.tipo], ...(t ? [t.toUpperCase()] : [])], dados: [[plural(p.frentes.length, 'Frente', 'Frentes'), lista(p.frentes)]],
           corpo: d.itens.length + d.pontos.length > 0 && <Bloco rotulo={`O QUE ${plural(p.frentes.length, 'ESSA FRENTE APONTOU', 'ESSAS FRENTES APONTARAM')} ${onde.toUpperCase()}`}>
@@ -65,7 +65,7 @@ export function cartas(k: Categoria, r: Resultados, telas: TelaDoMaterial[] | nu
               {d.pontos.map((m, i) => <Item key={i}><Pills><Pill>PONTO PARA MEDIR</Pill></Pills><b>{m.evento}</b><Linha rotulo="Pergunta" texto={m.pergunta} /></Item>)}</>
           </Bloco> };
       }),
-      apoio: [...apoio('passos', 'Próximos passos', passos.map((p) => p.acao), 'PASSO', 'PASSOS', <>{passos.map((p, i) => <Item key={i}><span>{p.acao}</span><Pill>{(OWNER[p.dono] ?? p.dono).toUpperCase()}</Pill></Item>)}</>), ...texto('recomendacao', 'Recomendação principal', c.recomendacao), ...texto('risco', 'Maior risco', c.maiorRisco)],
+      apoio: [...texto('acao', 'Ação principal', r.metricas ? '' : c.coreAction?.trim()), /* sem Métricas, é aqui que ela aparece */ ...apoio('passos', 'Próximos passos', passos.map((p) => p.acao), 'PASSO', 'PASSOS', <>{passos.map((p, i) => <Item key={i}><span>{p.acao}</span><Pill>{(OWNER[p.dono] ?? p.dono).toUpperCase()}</Pill></Item>)}</>), ...texto('recomendacao', 'Recomendação principal', c.recomendacao), ...texto('risco', 'Maior risco', c.maiorRisco)],
     };
   }
   if (k === 'usabilidade') { const h = r.heuristica!; return { itens: achado('h', 'ACHADO', h.achados), apoio: [...apoio('h-funciona', 'O que já funciona', h.funciona, 'ACERTO', 'ACERTOS'), ...apoio('h-perguntas', 'Perguntas para o time', h.perguntas, 'PERGUNTA', 'PERGUNTAS')] }; }

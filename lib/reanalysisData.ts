@@ -78,7 +78,9 @@ export const salvarContexto = (actor: { id: string; name: string }, initiativeId
   if (run.id !== b.runId) return ANTIGO();
   const item = pontosDe(estadoDoParecer(run).results).get(b.point);
   if (!item) return recusa(400, PONTO_INVALIDO);
-  if (await tx.analysisNote.findFirst({ where: { runId: run.id, point: b.point, status: { in: SEM_RESPOSTA } }, select: { id: true } })) return recusa(409, 'Este ponto já tem um contexto esperando a reanálise. Atualize a página para ver.', 'OPEN_NOTE');
+  const aberta = await tx.analysisNote.findFirst({ where: { runId: run.id, point: b.point, status: { in: SEM_RESPOSTA } }, select: { authorId: true, text: true } });
+  if (aberta?.authorId === actor.id && aberta.text === b.text) return null; // já gravado: a resposta se perdeu no caminho, e a pessoa tentou de novo
+  if (aberta) return recusa(409, 'Este ponto já tem um contexto esperando a reanálise. Atualize a página para ver.', 'OPEN_NOTE');
   await tx.analysisNote.create({ data: { initiativeId, runId: run.id, point: b.point, title: tituloDe(b.point, item), text: b.text, authorId: actor.id, authorName: actor.name } });
   return null;
 });

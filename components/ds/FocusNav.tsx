@@ -33,6 +33,17 @@ export function useFocusNav(id: string, order: string[], onHop?: (id: string) =>
   return { pos, hop };
 }
 
+/**
+ * Ao fechar, o foco vai para a carta que estava à vista: a pessoa pode ter passado para outra, e o FocusCard devolve à que abriu.
+ * `id` é a carta aberta; `card` acha a carta dela na lista. Chame o que ela devolve no `onClose`, antes de fechar.
+ */
+export function useFocusReturn(id: string | undefined, card: (id: string) => HTMLElement | null) {
+  const last = useRef(''), closing = useRef(false);
+  if (id) last.current = id;
+  useEffect(() => { if (!id && closing.current) { closing.current = false; card(last.current)?.focus({ preventScroll: true }); } }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  return () => { closing.current = true; };
+}
+
 /** O Fechar do topo passa pelo overlay do FocusCard, para a carta voltar ao lugar com a animação. */
 const fechar = (onClose: () => void) => { const ov = document.querySelector<HTMLButtonElement>('button.coops-overlay'); if (ov) ov.click(); else onClose(); };
 

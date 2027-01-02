@@ -358,6 +358,68 @@ Feita em 01/01/2027, em 1280 e 390 px, com [`fonte/auditoria.cjs`](fonte/auditor
 - Etiquetas, pílulas e itens têm margem interna escrita em pixels (`3px 8px`, `6px 12px`, `2px 8px` e `10px 12px`), copiada das telas de onde vieram. O teste de tokens não pega esse formato. Trocar por token pede mudar as telas atuais também.
 - As páginas de categoria são longas no celular (de 4.800 a 5.800 px, e 7.500 com 15 achados), porque cada carta ocupa uma linha, como em todo deck.
 
+### Ajustes depois do QA
+
+Três decisões de 02/01/2027, sobre os problemas 1, 2 e 7 e a sugestão do fim da rodada 1 do [QA](qa.md). Nenhuma peça nova.
+
+**1. Ação principal quando Métricas não rodou (problema 1)**
+
+Vira uma carta em Prioridades, a primeira de "Para a conversa", antes de Próximos passos. Ela vem de `consolidar`, como o resto daquela página, e Prioridades existe em todo parecer.
+
+- **Onde:** `components/parecer/cartas.tsx`, no `apoio` de Prioridades, com a função `texto` que já faz Recomendação principal e Maior risco. Chave `acao`.
+- **Quando:** só se `r.metricas` não existe e `consolidar.coreAction` tem texto. Com Métricas, continua só lá.
+
+| Lugar | Texto |
+|---|---|
+| Rótulo | "O QUE A PESSOA PRECISA FAZER" |
+| Título | "Ação principal" |
+| Corpo | `consolidar.coreAction` |
+| Rodapé | "Ler inteiro", que abre a carta em foco com o texto todo |
+
+- **Alternativa descartada:** na pilha tracejada de Métricas, depois do motivo. A pilha não abre, então um texto de até 400 caracteres ficaria cortado sem ter onde ler o resto, e diria ao mesmo tempo "não analisada" e uma conclusão.
+
+**2. Contexto escrito enquanto o parecer mudou (problema 2)**
+
+O texto antigo aparece no parecer novo, e a pessoa escolhe em que ponto ele vale. A tela não adivinha: o "achado 2" do parecer novo pode ser outro assunto.
+
+Texto antigo é todo rascunho de `initiative:reanalysis` cuja chave começa com um `runId` diferente do atual. Só quem escreveu vê. Com a iniciativa encerrada, nada disto aparece.
+
+*a) Na folha, quando o parecer já mudou* (`ContextoSheet`, em `components/parecer/folhas.tsx`). Vale para salvar e para apagar, com a resposta 409 `OLD_RUN`:
+- No lugar do erro: "Alguém analisou esta iniciativa de novo enquanto você escrevia. O seu texto está guardado: abra o parecer novo e escolha o ponto em que ele vale."
+- "Salvar contexto" dá lugar a **"Abrir o parecer novo"**, e "Apagar contexto" some. O botão grava o rascunho, espera terminar e só então atualiza a página. Sem a espera, o parecer novo pode ler o rascunho sem as últimas palavras.
+- `Gravou`, em `useReanalise.ts`, passa a trazer o código do erro. A folha não deve comparar o texto da mensagem.
+- Fechar pelo X ou por Esc também leva ao parecer novo, com a mesma espera.
+
+*b) Na página da categoria* (`CategoriaClient.tsx`): um `InlineNotice` `info`, com `role="status"`, acima das cartas, onde já fica o aviso de pontos que esperam a reanálise. Com os dois, este vem primeiro. Aparece em todas as categorias, até o texto ser usado ou descartado:
+- Um texto: "Um contexto seu ficou do parecer anterior e não foi salvo. Abra o ponto em que ele vale e toque em “Discorda? Dê mais contexto”."
+- Dois ou mais: "2 contextos seus ficaram de um parecer anterior e não foram salvos. Abra o ponto em que cada um vale e toque em “Discorda? Dê mais contexto”."
+
+*c) Na folha de qualquer ponto do parecer novo*, enquanto o campo está vazio: a caixa que a folha já usa (`box`), entre o campo e "O que acontece depois", uma para cada texto:
+- Rótulo: "DO PARECER ANTERIOR, NÃO SALVO"
+- Linha de apoio: "Escrito em Usabilidade. Só você vê." O nome da categoria vem da primeira letra da chave (`p`, `h`, `m`, `e`).
+- O texto inteiro, com as quebras de linha.
+- `Button` `accent` `compact` **"Usar este texto"**: põe o texto no campo, tira o rascunho antigo e leva o foco ao campo. Nada é salvo até a pessoa tocar em "Salvar contexto".
+- `Button` `ghost` `compact` **"Descartar"**: apaga só aquele texto e leva o foco ao campo.
+
+- **Alternativa descartada:** já trazer o texto preenchido no ponto de mesma chave ou de mesmo título. A chave pode apontar para outro assunto, e o título muda de uma análise para outra.
+
+**3. Ação principal muito longa na pilha de Métricas (problema 7)**
+
+O corte passa a acontecer dentro das aspas: "São 25 pontos para medir em 3 telas. A ação principal é “Enviar o pedido de abertura de conta completo, com dados, documento e…”."
+
+- **Onde:** `conclusao`, em `components/parecer/textos.ts`, recebe o limite de caracteres. Para Métricas, desconta a parte fixa da frase e corta a ação entre palavras, sempre com reticências. As outras categorias continuam com `corte`.
+- **Vale também no banner de Métricas**, com o limite dele (260). "Ler a conclusão inteira" continua aparecendo quando houve corte.
+- **Alternativa descartada:** cortar a frase toda entre palavras. Com um texto longo, as aspas ficariam abertas e o corte poderia cair antes da ação.
+
+**4. Contexto longo antes da resposta (sugestão do fim)**
+
+Quando há resposta, ela vem primeiro, e o contexto fica logo abaixo. É a resposta que a pessoa voltou para ver, e o que mudou fica no alto.
+
+- **Onde:** `Troca`, em `components/parecer/conversa.tsx`. Vale para a última rodada e para as anteriores, para a ordem ser uma só.
+- **Nomes nas mensagens:** "Resposta do Claude" e "Contexto de Joana Reis". Sem eles, a ordem invertida pareceria uma conversa fora de ordem.
+- **Sem resposta ainda:** nada muda. O contexto aparece com o nome da pessoa, e a etiqueta e a barra já dizem o que falta.
+- **Alternativa descartada:** cortar o contexto com um "ler inteiro". Ou o texto cresceria no lugar, o que a regra do Gabriel proíbe, ou abriria uma carta por cima de outra.
+
 ### Onde foi parar cada campo
 
 | Campo | Hoje | Na tela nova |
@@ -369,7 +431,7 @@ Feita em 01/01/2027, em 1280 e 390 px, com [`fonte/auditoria.cjs`](fonte/auditor
 | Recomendação principal e maior risco | Carta Resumo | Prioridades, uma carta para cada |
 | Momento e ferramentas do momento | Topo | Link no topo da abertura |
 | Notas de usabilidade e maturidade | Topo e cartas | Pilhas e banners das duas categorias |
-| Ação principal (core action) | Topo e Métricas | Pilha e banner de Métricas, com "ainda a confirmar" |
+| Ação principal (core action) | Topo e Métricas | Pilha e banner de Métricas, com "ainda a confirmar". Sem Métricas, carta "Ação principal" em Prioridades |
 | Heurística: resumo | Carta Usabilidade | Pilha e banner de Usabilidade; inteiro na carta em foco |
 | Heurística: achado, gravidade, tela, princípio | Carta Usabilidade | Carta do achado |
 | Heurística: descrição inteira e recomendação | Carta Usabilidade | Carta em foco do achado |

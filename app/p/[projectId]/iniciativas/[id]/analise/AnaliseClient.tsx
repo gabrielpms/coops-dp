@@ -14,7 +14,7 @@ import { LOOK, Texto, alvoDe, itens } from '@/components/parecer/cartas';
 import { esperando, reavaliados } from '@/components/parecer/estado';
 import { PedidoSheet } from '@/components/parecer/folhas';
 import { ParecerFocus } from '@/components/parecer/ParecerFocus';
-import { CATEGORIAS, KEYS, conclusao, corte, leu, motivo, rodou, totalDe } from '@/components/parecer/textos';
+import { CATEGORIAS, KEYS, conclusao, leu, motivo, rodou, totalDe } from '@/components/parecer/textos';
 import { useReanalise } from '@/components/parecer/useReanalise';
 import { dayLong, plural } from '@/lib/format';
 import type { Categoria, Reanalise } from '@/lib/reanalysis';
@@ -51,7 +51,7 @@ export function AnaliseClient({ user, base, initiative, results, telas, rean: re
             {KEYS.map((k) => {
               const m = CATEGORIAS[k], { pile, icon } = LOOK[k];
               if (!rodou(r, k)) return <div key={k} className="ds-pile coops-enter"><Card as="article" data-pending bg={pile.bg} aria-label={`${m.nome}: não analisada`} className=""><CardTop icon={<EcoIcon name={icon} stroke={pile.bg} />} /><CardKicker>{m.pergunta.toUpperCase()}</CardKicker><CardTitle>{m.nome}</CardTitle><CardFoot dashed lines={7}>{motivo(r, k)}</CardFoot></Card></div>;
-              const [big, bigLabel] = m.numero(r, rean), nota = novidade(k, rean), texto = corte(conclusao(r, k, totalDe(telas), rean), nota ? 200 - nota.length : 200);
+              const [big, bigLabel] = m.numero(r, rean), nota = novidade(k, rean), texto = conclusao(r, k, totalDe(telas), rean, nota ? 200 - nota.length : 200);
               return <DeckPile key={k} id={k} href={`${base}/analise/${k}`} aria={`Abrir ${m.nome}. ${m.pergunta} ${nota} ${texto}`} bg={pile.bg} b1={pile.b1} b2={pile.b2}><CardTop icon={<EcoIcon name={icon} />} big={big} bigLabel={bigLabel} /><CardKicker>{m.pergunta.toUpperCase()}</CardKicker><CardTitle>{m.nome}</CardTitle><CardFoot lines={7}>{nota && <b>{nota} </b>}{texto}</CardFoot></DeckPile>;
             })}
           </div>

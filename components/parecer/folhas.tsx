@@ -6,8 +6,9 @@ import { Button } from '@/components/ds/Button';
 import { TextArea } from '@/components/ds/Field';
 import { label } from '@/components/ds/tokens';
 import { plural } from '@/lib/format';
-import { CONTEXT_MAX, type Reanalise } from '@/lib/reanalysis';
+import { CATEGORIA_DE, CONTEXT_MAX, type Reanalise } from '@/lib/reanalysis';
 import { esperando, etiqueta, reavaliando, rodadaDe, type Alvo, type NomeDoPonto } from './estado';
+import { CATEGORIAS } from './textos';
 import type { Gravou } from './useReanalise';
 
 // A mesma caixa e a mesma área do pedido de components/initiative/ClaudeAnalysisSheet.tsx.
@@ -15,14 +16,18 @@ const box = { background: 'var(--ink-800)', border: '1px solid var(--ink-600)', 
 const passo = { fontSize: 'var(--fs-14)', lineHeight: 1.5, color: 'var(--ink-300)' } as const;
 const Rotulo = ({ children }: { children: string }) => <span style={{ ...label(11, '0.08em'), color: 'var(--lilac-300)' }}>{children}</span>;
 
+/** Um contexto que ficou de um parecer anterior, sem salvar. `id` é a chave do rascunho; `ponto`, a do ponto naquele parecer. */
+export type Antigo = { id: string; ponto: string; texto: string };
+
 /** Escrever o contexto de um ponto. O texto mora em quem abre a folha: fechar sem salvar ou falhar ao salvar não perde nada. */
-export function ContextoSheet({ alvo, texto, onTexto, onSalvar, onApagar, onFeito, onClose }: {
-  alvo: Alvo; texto: string; onTexto: (t: string) => void; onSalvar: () => Promise<Gravou>; /** só com um contexto salvo e sem resposta */ onApagar: (() => Promise<Gravou>) | null; onFeito: () => void; onClose: () => void;
+export function ContextoSheet({ alvo, texto, antigos, onTexto, onUsar, onDescartar, onSalvar, onApagar, onNovo, onFeito, onClose }: {
+  alvo: Alvo; texto: string; antigos: Antigo[]; onTexto: (t: string) => void; onUsar: (a: Antigo) => void; onDescartar: (a: Antigo) => void; onSalvar: () => Promise<Gravou>; /** só com um contexto salvo e sem resposta */ onApagar: (() => Promise<Gravou>) | null; /** guarda o texto e abre o parecer que substituiu este; `false` se não deu para guardar */ onNovo: () => Promise<boolean>; onFeito: () => void; onClose: () => void;
 }) {
   const [erro, setErro] = useState<string | null>(null);
-  const [fazendo, setFazendo] = useState<'salvar' | 'apagar' | null>(null);
-  const espera = useWaitLabel(!!fazendo, fazendo === 'apagar' ? 'Apagando…' : 'Salvando…');
-  const campo = useRef<HTMLTextAreaElement>(null), ocupado = useRef(false), vivo = useRef(true);
+  const [fazendo, setFazendo] = useState<'salvar' | 'apagar' | 'abrir' | null>(null);
+  const [velho, setVelho] = useState(false); // alguém analisou de novo: aqui não dá mais para salvar
+  const espera = useWaitLabel(!!fazendo, fazendo === 'apagar' ? 'Apagando…' : fazendo === 'abrir' ? 'Abrindo…' : 'Salvando…');
+  const campo = useRef<HTMLTextAreaElement>(null), acao = useRef<HTMLButtonElement>(null), ocupado = useRef(false), tentou = useRef(false), vivo = useRef(true);
   useEffect(() => { vivo.current = true; return () => { vivo.current = false; }; }, []);
   const grava = async (qual: 'salvar' | 'apagar', f: () => Promise<Gravou>) => {
     if (ocupado.current) return;
@@ -32,21 +37,40 @@ export function ContextoSheet({ alvo, texto, onTexto, onSalvar, onApagar, onFeit
     ocupado.current = false;
     if (!vivo.current) return; // fechou no meio: a gravação vale, e a carta já mostra
     setFazendo(null);
-    if (r.ok) onFeito(); else setErro(r.erro);
+    if (r.ok) onFeito(); else if (r.antigo) { setVelho(true); acao.current?.focus(); } else setErro(r.erro);
   };
+  const abrir = async () => {
+    if (ocupado.current) return;
+    ocupado.current = tentou.current = true; setFazendo('abrir'); setErro(null);
+    if (await onNovo()) return; // a página nova chega no lugar desta
+    ocupado.current = false;
+    if (vivo.current) { setFazendo(null); setErro('Sem conexão. O seu texto continua aqui. Tente de novo.'); }
+  };
+  const escolher = (f: (a: Antigo) => void, a: Antigo) => { f(a); setErro(null); campo.current?.focus(); };
   return (
-    <BottomSheet portal tag={`REANÁLISE · ${alvo.nome.toUpperCase()}`} title="O que a análise não sabia?" sub={null} onClose={onClose}>
+    <BottomSheet portal tag={`REANÁLISE · ${alvo.nome.toUpperCase()}`} title="O que a análise não sabia?" sub={null} onClose={() => (velho && !tentou.current ? void abrir() : onClose())}>
       <p style={{ margin: 0, fontSize: 'var(--fs-16)', lineHeight: 1.5, overflowWrap: 'anywhere' }}>{alvo.titulo}</p>
-      <TextArea ref={campo} tone="desk" aria-label="O que a análise não sabia" aria-invalid={!!erro || undefined} aria-describedby={erro ? 'rean-erro' : 'rean-dica'} readOnly={!!fazendo} maxLength={CONTEXT_MAX} placeholder="Escreva o contexto" value={texto} onChange={(e) => { onTexto(e.target.value); setErro(null); }} style={{ minHeight: 130 }} />
-      {erro ? <span id="rean-erro" role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{erro}</span>
+      <TextArea ref={campo} tone="desk" aria-label="O que a análise não sabia" aria-invalid={!!erro || undefined} aria-describedby={erro || velho ? 'rean-erro' : 'rean-dica'} readOnly={!!fazendo} maxLength={CONTEXT_MAX} placeholder="Escreva o contexto" value={texto} onChange={(e) => { onTexto(e.target.value); setErro(null); }} style={{ minHeight: 130 }} />
+      {erro || velho ? <span id="rean-erro" role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, lineHeight: 1.5, color: 'var(--deck-jornada)' }}>{erro ?? 'Alguém analisou esta iniciativa de novo enquanto você escrevia. O seu texto está guardado: abra o parecer novo e escolha o ponto em que ele vale.'}</span>
         : <span id="rean-dica" style={passo}>Serve um dado de uso, uma regra, uma decisão já tomada ou algo que não aparece nas telas.</span>}
+      {!texto && !velho && antigos.map((a) => (
+        <div key={a.id} style={box}>
+          <Rotulo>DO PARECER ANTERIOR, NÃO SALVO</Rotulo>
+          <span style={passo}>Escrito em {CATEGORIAS[CATEGORIA_DE[a.ponto[0]]].nome}. Só você vê.</span>
+          <p style={{ margin: 0, fontSize: 'var(--fs-15)', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{a.texto}</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
+            <Button variant="accent" size="compact" onClick={() => escolher(onUsar, a)}>Usar este texto</Button>
+            <Button variant="ghost" size="compact" onClick={() => escolher(onDescartar, a)}>Descartar</Button>
+          </div>
+        </div>
+      ))}
       <div style={box}>
         <Rotulo>O QUE ACONTECE DEPOIS</Rotulo>
         <span style={passo}>O contexto fica salvo neste ponto, e quem participa da iniciativa vê. Depois, você leva o pedido ao seu Claude. Ele pode manter, ajustar ou descartar o ponto, e explica o motivo aqui.</span>
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8)' }}>
-        <Button variant="accent" aria-disabled={!!fazendo} onClick={() => void grava('salvar', onSalvar)}>{fazendo === 'salvar' ? espera : 'Salvar contexto'}</Button>
-        {onApagar && <Button variant="ghost" aria-disabled={!!fazendo} onClick={() => void grava('apagar', onApagar)}>{fazendo === 'apagar' ? espera : 'Apagar contexto'}</Button>}
+        <Button ref={acao} variant="accent" aria-disabled={!!fazendo} onClick={() => void (velho ? abrir() : grava('salvar', onSalvar))}>{fazendo === 'salvar' || fazendo === 'abrir' ? espera : velho ? 'Abrir o parecer novo' : 'Salvar contexto'}</Button>
+        {onApagar && !velho && <Button variant="ghost" aria-disabled={!!fazendo} onClick={() => void grava('apagar', onApagar)}>{fazendo === 'apagar' ? espera : 'Apagar contexto'}</Button>}
       </div>
     </BottomSheet>
   );

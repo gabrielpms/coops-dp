@@ -22,7 +22,7 @@ export function ParecerFocus({ carta: c, icon, bg, origin, rean, nome, telas, or
   const { pos, hop } = useFocusNav(c.id, order, onHop);
   const n = telasDe(c.tela, telas?.length ?? 0)[0], tela = n ? telas![n - 1] : null;
   const fora = descartado(rean, c.id), x = rodadaDe(rean, c.id), espera = x?.estado === 'SALVO' || x?.estado === 'FALHOU', estado = etiqueta(rean, c.id);
-  const selos = [...(c.pills ?? []), ...(estado ? [estado] : [])];
+  const selos = [...(c.pills ?? []), estado].filter(Boolean); // parecer antigo: um campo que ainda não existia não deixa selo vazio
   return (
     <FocusCard origin={origin} bg={bg} ariaLabel={c.title} width={760} extraClass="coops-icdemo" onClose={onClose}>
       <div className="coops-fx-body eco-fx" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-20)', overflowWrap: 'anywhere' }}>
