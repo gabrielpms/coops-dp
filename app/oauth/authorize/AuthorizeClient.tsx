@@ -2,6 +2,7 @@
 import { Button } from '@/components/ds/Button';
 import { useState } from 'react';
 import { label } from '@/components/ds/tokens';
+import { request } from '@/components/net/request';
 
 type Params = { client_id: string; redirect_uri: string; code_challenge: string; state: string };
 export function AuthorizeClient({ app, host, params, user, isManager, problem }: { app?: string; host?: string; params?: Params; user?: { name: string; email: string }; isManager?: boolean; problem?: string }) {
@@ -11,7 +12,7 @@ export function AuthorizeClient({ app, host, params, user, isManager, problem }:
     if (!params) return;
     setBusy(approve ? 'yes' : 'no'); setError('');
     try {
-      const r = await fetch('/api/oauth/authorize', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...params, state: params.state || undefined, approve }) });
+      const r = await request('/api/oauth/authorize', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...params, state: params.state || undefined, approve }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { setError(d.error ?? 'Não deu certo. Tente de novo.'); setBusy(null); return; }
       window.location.assign(d.redirect);

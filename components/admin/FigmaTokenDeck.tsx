@@ -6,6 +6,7 @@ import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
 import { GUIDES, GuideSteps } from './IntegrationGuide';
+import { request } from '@/components/net/request';
 
 const TAG = 'INTEGRAÇÕES · FIGMA';
 const TOKEN_RE = /^[A-Za-z0-9_.-]{20,300}$/;
@@ -22,7 +23,7 @@ export function FigmaTokenDeck({ configured, last4, onClose, onSaved }: { config
   const call = async (method: 'PUT' | 'DELETE') => {
     setBusy(true); setServerError(null);
     try {
-      const r = await fetch('/api/me/integrations/figma', { method, headers: { 'content-type': 'application/json' }, body: method === 'PUT' ? JSON.stringify({ token: token.trim() }) : undefined });
+      const r = await request('/api/me/integrations/figma', { method, headers: { 'content-type': 'application/json' }, body: method === 'PUT' ? JSON.stringify({ token: token.trim() }) : undefined }, 45_000);
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { setServerError(d.error ?? 'Não deu para salvar. Tente de novo.'); return; }
       onSaved(method === 'PUT' ? 'Figma conectado. Agora dá para importar telas por link nas iniciativas.' : 'Figma desconectado.');

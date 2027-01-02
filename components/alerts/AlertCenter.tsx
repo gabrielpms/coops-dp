@@ -8,6 +8,7 @@ import { RETRIGGER_EVENT, SHEET_EVENT } from '@/lib/alerts/client';
 import { RESOLVER_LABEL, SEVERITY, actionFor, pillSummary, retriggerIds, visibleAlerts, type Alert, type AlertPage, type Dismissed } from '@/lib/alerts/rules';
 import { Toast, type ToastMessage } from '@/components/ds/Toast';
 import { ALERT_ICONS } from '@/components/ds/icons/AlertIcons';
+import { request } from '@/components/net/request';
 
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const groupTitle = (items: Alert[]) => items[0].groupKey === 'invite-pending' ? `${items.length} convites pendentes há mais de 3 dias` : `${items.length} ${items[0].category.toLowerCase()} pedem a mesma ação`;
@@ -125,7 +126,7 @@ export function AlertCenter({ page }: { page: AlertPage }) {
     const act = actionFor(a, viewerRole);
     if (act.key.startsWith('notify-manager:')) {
       const ids = a.children ?? [a.id];
-      const res = await fetch(`${base}/notify`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ alertId: ids[0] }) }).catch(() => null);
+      const res = await request(`${base}/notify`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ alertId: ids[0] }) }).catch(() => null);
       if (!res?.ok) { say('Não deu para avisar agora. Tente de novo.'); return; }
       const { to } = await res.json().catch(() => ({})); // o dono do projeto, que pode não ser a liderança do cabeçalho
       say(to ? `Aviso enviado para ${to}.` : 'Aviso enviado.', 4000);
@@ -141,7 +142,7 @@ export function AlertCenter({ page }: { page: AlertPage }) {
     dismissing.current = true;
     const ids = a.children ?? [a.id];
     // a carta só sai depois de salvar: a tela não diz que dispensou o que o servidor não gravou
-    const res = await fetch(`${base}/dismiss`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ alertIds: ids }) }).catch(() => null);
+    const res = await request(`${base}/dismiss`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ alertIds: ids }) }).catch(() => null);
     dismissing.current = false;
     if (!res?.ok) { say('Não deu para dispensar agora. Tente de novo.'); return; }
     flyOut(a.id, () => {

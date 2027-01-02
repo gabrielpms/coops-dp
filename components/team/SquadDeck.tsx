@@ -7,6 +7,7 @@ import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { Avatar, type AvatarConfig } from '../avatar/Avatar';
 import { label } from '../ds/tokens';
 import { SQUAD_COLORS } from '@/lib/validation';
+import { request } from '@/components/net/request';
 
 export type SquadForm = { name: string; description?: string; color: string; members: { personId: string; crown: boolean }[] };
 export type SquadDraft = Draft<SquadForm>;
@@ -32,7 +33,7 @@ export function SquadDeck({ projectId, persons, draft, onDraftChange, onClose, o
   const submit = async () => {
     setBusy(true); setServerError(null);
     try {
-      const r = await fetch(`/api/projects/${projectId}/squads`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: form.name.trim(), description: (form.description ?? '').trim(), color: form.color, members }) });
+      const r = await request(`/api/projects/${projectId}/squads`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: form.name.trim(), description: (form.description ?? '').trim(), color: form.color, members }) });
       const data = await r.json();
       if (!r.ok) { setServerError(data.error ?? 'Não deu para salvar. Tente de novo.'); return; }
       d.done(); onSaved();

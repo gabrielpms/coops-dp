@@ -1,11 +1,12 @@
 'use client';
 import { Input, TextArea } from '@/components/ds/Field';
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useRef, useState, type RefObject } from 'react';
 import { BottomSheet } from '@/components/ds/BottomSheet';
 import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
 import { chipStyle, label } from '../ds/tokens';
+import { request } from '@/components/net/request';
 
 export type StudyType = 'CURSO' | 'LIVRO' | 'VIDEO' | 'ARTIGO' | 'PODCAST' | 'LINK';
 export const STUDY_META: Record<StudyType, { label: string; hint: string; q: string; unit: string }> = {
@@ -61,18 +62,15 @@ export function StudyDeck({ personId, suggestTo, skill, returnFocus, type, skill
   const sending = useRef(false); // trava na hora: o segundo toque chega antes de `busy` aparecer na tela
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const sheet = useRef<HTMLElement>(null);
-  // com o resumo longo, a mensagem e o botão de tentar de novo ficariam abaixo da dobra
-  useEffect(() => { if (serverError) sheet.current?.querySelector('.wz-nav')?.scrollIntoView({ block: 'nearest' }); }, [serverError]);
   const TAG = `BRAIN GYM · ${suggestTo ? 'SUGERIR' : 'NOVO CONTEÚDO'} · ${m.label.toUpperCase()}`;
 
   const submit = async () => {
     sending.current = true; setBusy(true); setServerError(null);
-    await d.hold(); // um rascunho ainda a caminho chegaria depois do envio, que o apaga, e voltaria
     const title = form.title.trim();
     let error: string | null = null, id: string | undefined;
     try {
-      const r = await fetch(`/api/people/${personId}/${suggestTo ? 'suggestions' : 'study'}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type, title, total: form.total, url: form.url.trim(), skillId: skill?.id ?? (form.skillId || null), ...(suggestTo ? { reason: reason.trim(), ...(skill ? { fromSkill: true } : {}) } : {}) }) });
+      if (!(await d.hold())) throw new Error('rascunho'); // um rascunho ainda a caminho chegaria depois do envio, que o apaga, e voltaria
+      const r = await request(`/api/people/${personId}/${suggestTo ? 'suggestions' : 'study'}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type, title, total: form.total, url: form.url.trim(), skillId: skill?.id ?? (form.skillId || null), ...(suggestTo ? { reason: reason.trim(), ...(skill ? { fromSkill: true } : {}) } : {}) }) });
       if (!r.ok) {
         const said = r.status < 500 ? ((await r.json().catch(() => null)) as { error?: string } | null)?.error : null;
         error = said ?? (suggestTo ? 'Não deu para enviar. O que você escreveu continua aqui. Tente de novo.' : 'Não deu para salvar. Tente de novo.');
@@ -122,7 +120,7 @@ export function StudyDeck({ personId, suggestTo, skill, returnFocus, type, skill
     </>) },
   ];
   return (
-    <BottomSheet tag={TAG} title={`${suggestTo ? 'Sugerir' : 'Novo'} ${m.label.toLowerCase()}`} onClose={unlessSending(onClose)} sheetRef={sheet} {...(skill ? { sub: <ForSkill name={skill.name}> Uma pergunta por carta.</ForSkill> } : {})} returnFocus={returnFocus}>
+    <BottomSheet tag={TAG} title={`${suggestTo ? 'Sugerir' : 'Novo'} ${m.label.toLowerCase()}`} onClose={unlessSending(onClose)} {...(skill ? { sub: <ForSkill name={skill.name}> Uma pergunta por carta.</ForSkill> } : {})} returnFocus={returnFocus}>
       <button type="button" onClick={unlessSending(onChangeType)} style={{ alignSelf: 'flex-start', fontFamily: 'inherit', fontSize: 'var(--fs-14)', color: 'var(--lilac-300)', background: 'none', border: 0, minHeight: 44, cursor: 'pointer', padding: 0 }}>Trocar o tipo</button>
       <QuestionDeck tag={TAG} cards={cards} step={d.step} onGo={go} busy={busy} busyLabel={suggestTo ? 'Enviando…' : 'Criando carta…'} error={serverError} nextLabel={d.step < last ? 'Próxima' : suggestTo ? 'Enviar' : 'Criar carta'} />
     </BottomSheet>

@@ -7,6 +7,7 @@ import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { AddRow, ChipList, Err, Help, SummaryRow, Title } from '../wizard/parts';
 import { chipStyle, label } from '../ds/tokens';
 import { INDICATOR_SUGGESTIONS, SEGMENTS } from '@/lib/validation';
+import { request } from '@/components/net/request';
 
 export type ProjectDataForm = { name: string; segment: string; indicators: string[]; competitors: string[] };
 export type ProjectDataDraft = Draft<ProjectDataForm>;
@@ -29,7 +30,7 @@ export function ProjectDataDeck({ projectId, initial, draft, onDraftChange, onCl
   const submit = async () => {
     setBusy(true); setServerError(null);
     try {
-      const r = await fetch(`/api/projects/${projectId}/data`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: form.name.trim(), segment: form.segment.trim(), indicators: form.indicators, competitors: form.competitors }) });
+      const r = await request(`/api/projects/${projectId}/data`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: form.name.trim(), segment: form.segment.trim(), indicators: form.indicators, competitors: form.competitors }) });
       const data = await r.json();
       if (!r.ok) { setServerError(data.error ?? 'Não deu para salvar. Tente de novo.'); return; }
       d.done(); onSaved();

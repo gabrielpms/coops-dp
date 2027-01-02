@@ -7,6 +7,7 @@ import { InlineNotice } from '@/components/ds/InlineNotice';
 import { ago, dayLong, plural } from '@/lib/format';
 import type { Comentario } from '@/lib/initiativeThreads';
 import type { Conversations } from './useConversations';
+import { request } from '@/components/net/request';
 
 const MAX = 1000;
 const LOAD_FAIL = 'Não deu para abrir a conversa.';
@@ -14,7 +15,7 @@ type Reply = { ok: boolean; status: number; data: { comments?: Comentario[]; com
 
 async function call(url: string, method: string, body?: object): Promise<Reply> {
   try {
-    const r = await fetch(url, { method, cache: 'no-store', headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
+    const r = await request(url, { method, cache: 'no-store', headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
     return { ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) };
   } catch { return { ok: false, status: 0, data: { error: 'Sem conexão. Tente de novo.' } }; }
 }

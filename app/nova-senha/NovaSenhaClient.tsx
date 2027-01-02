@@ -5,6 +5,7 @@ import { Button } from '@/components/ds/Button';
 import { PasswordField } from '@/components/ds/PasswordField';
 import { label } from '@/components/ds/tokens';
 import { CoopsLink, useCoopsRouter } from '@/components/nav/useCoopsRouter';
+import { request } from '@/components/net/request';
 
 /** Primeiro acesso com a senha provisória: a pessoa cria a sua antes de ver qualquer projeto. */
 export function NovaSenhaClient({ email, next }: { email: string; next?: string }) {
@@ -15,7 +16,7 @@ export function NovaSenhaClient({ email, next }: { email: string; next?: string 
   const post = async (url: string, body: object, then: () => void) => {
     setBusy(true); setError('');
     try {
-      const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const r = await request(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { setError(d.error ?? 'Não deu certo. Tente de novo.'); setBusy(false); return; }
       then();

@@ -9,6 +9,9 @@ import { QuestionDeck, type DeckCard } from '../wizard/QuestionDeck';
 import { useDeckDraft, type Draft } from '../wizard/useDeckDraft';
 import { Err, Help, SummaryRow, Title } from '../wizard/parts';
 import { PeoplePicker, toggled, type Pessoa } from './PeoplePicker';
+import { request } from '@/components/net/request';
+import { useWaitLabel, WaitStatus } from '@/components/net/Waiting';
+import { Spinner } from '@/components/ds/ScreenLoader';
 
 export const OUTCOMES = { ENTREGUE: 'Entregue', PARCIAL: 'Entregue em parte', CANCELADA: 'Cancelada' } as const;
 const RESULTS = { VEIO: 'Veio', PARTE: 'Veio em parte', NAO: 'Não veio', CEDO: 'Ainda é cedo' } as const;
@@ -27,7 +30,7 @@ const baseOf = ({ outcome, note, result, impact, delivery }: Closing) => JSON.st
 
 async function send(url: string, method: 'POST' | 'PATCH', body: object): Promise<{ status: number; error?: string }> {
   try {
-    const r = await fetch(url, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const r = await request(url, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     if (r.ok) return { status: r.status };
     return { status: r.status, error: (await r.json().catch(() => ({}))).error ?? 'Não deu para salvar. Tente de novo.' };
   } catch { return { status: 0, error: 'Sem conexão. Tente de novo.' }; }
@@ -78,8 +81,8 @@ export function CloseDeck({ initiativeId, product, people, suggested, closing, d
 
   const submit = async () => {
     setBusy(true); setServerError(null);
-    await d.hold(); // o último texto digitado ainda ia para o rascunho, que o encerramento apaga
-    const { status, error } = await send(`/api/initiatives/${initiativeId}/close`, 'POST', {
+    // o último texto digitado ainda ia para o rascunho, que o encerramento apaga: se ele não chega a tempo, nada é enviado
+    const { status, error } = !(await d.hold()) ? { status: 0, error: 'Sem conexão. Tente de novo.' } : await send(`/api/initiatives/${initiativeId}/close`, 'POST', {
       outcome: form.outcome, note: form.note.trim(), participants: cancelled ? [] : chosen.map((p) => p.id), delivery: form.delivery.trim(), result: cancelled ? null : form.result, impact: form.impact.trim(),
     });
     setBusy(false);
@@ -131,7 +134,7 @@ export function CloseDeck({ initiativeId, product, people, suggested, closing, d
     </>) },
   ];
   return (
-    <BottomSheet tag={TAG} title="Finalizar iniciativa" onClose={onClose}>
+    <BottomSheet tag={TAG} title="Finalizar iniciativa" onClose={() => { if (!busy) onClose(); /* a resposta, boa ou ruim, aparece aqui */ }}>
       <QuestionDeck tag={TAG} cards={cards} step={step} onGo={go} busy={busy} busyLabel="Finalizando…" error={serverError} nextLabel={step < last ? 'Próxima' : toProfile ? 'Finalizar e registrar no perfil' : 'Finalizar'} />
     </BottomSheet>
   );
@@ -144,6 +147,7 @@ function ResultSheet({ initiativeId, title, value, onChange, onClose, onSaved }:
   const [err, setErr] = useState(false);
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const wait = useWaitLabel(busy, 'Salvando…');
   const save = async () => {
     if (!value.result) { setErr(true); return; }
     setBusy(true); setServerError(null);
@@ -152,12 +156,13 @@ function ResultSheet({ initiativeId, title, value, onChange, onClose, onSaved }:
     if (error) setServerError(error); else onSaved();
   };
   return (
-    <BottomSheet tag="INICIATIVA · RESULTADO" title={title} onClose={onClose}>
+    <BottomSheet tag="INICIATIVA · RESULTADO" title={title} onClose={() => { if (!busy) onClose(); }}>
       <div className="coops-wz-card" style={{ boxSizing: 'border-box', borderRadius: 'var(--r-26)', background: 'var(--deck-skills)', color: 'var(--ink-900)', border: '2px solid var(--ink-900)', padding: 'var(--sp-28)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
         <ResultQuestion result={value.result} impact={value.impact} error={err} onChange={(p) => { onChange(p); if (p.result) setErr(false); }} />
       </div>
       {serverError && <span role="alert" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--deck-jornada)' }}>{serverError}</span>}
-      <Button variant="primary" size="md" disabled={busy} onClick={save} style={{ alignSelf: 'flex-end', cursor: busy ? 'wait' : 'pointer' }}>{busy ? 'Salvando…' : 'Salvar resultado'}</Button>
+      {busy && <WaitStatus>{wait}</WaitStatus>}
+      <Button variant="primary" size="md" disabled={busy} onClick={save} style={{ alignSelf: 'flex-end', cursor: busy ? 'wait' : 'pointer' }}>{busy && <Spinner />}{busy ? wait : 'Salvar resultado'}</Button>
     </BottomSheet>
   );
 }
