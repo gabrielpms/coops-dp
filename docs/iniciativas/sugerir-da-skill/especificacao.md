@@ -1,6 +1,6 @@
 # Sugerir conteúdo a partir da skill
 
-Status: pronto para merge
+Status: aprovado pelo Gabriel em 02/01/2027
 Pedido em: 01/01/2027 · Branch: claude/project-thread-pw4f2x · PR: https://github.com/gabrielpms/coops-dp/pull/213
 
 ## Pedido
